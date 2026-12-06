@@ -35,7 +35,9 @@ final class Ch6OwnVoice {
                 .subtitle("Mission objective 4")
                 .desc("Place the relay at &6y 100 or higher&r, under &6open sky&r, with an &6antenna of six lightning rods&r (or iron bars, or walls) straight above it. Use it to check the site.",
                         "",
-                        "A mountain top, or a tower you build.")
+                        "A mountain top, or a tower you build.",
+                        "",
+                        "&7Long-range communications: Marian Colony's launch readiness +10.")
                 .event("relay_online", "Use the relay at y 100+, under open sky, with 6 rods above")
                 .give("allclear:cradlium_ingot", 4).loot("tier3").xp(250);
 

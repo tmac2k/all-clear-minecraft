@@ -120,7 +120,7 @@ final class Ch4QuietEarth {
                 .desc("The crystal grows where the orange was. What made them, now keeps them off you.",
                         "",
                         "&6At the smithing table: an upgrade, a piece of the Cradle suit, a Vigilite plating. Four times.&r")
-                .more("&6Keep it for chapter 3&r: STEWARD's facility is full of a lattice field that only this suit, or better, holds out.")
+                .more("&6Keep it&r: STEWARD's facility is full of a lattice field that only this suit, or better, holds out.")
                 .item("allclear:vigilite_helmet", 1).item("allclear:vigilite_chestplate", 1)
                 .item("allclear:vigilite_leggings", 1).item("allclear:vigilite_boots", 1)
                 .choice("mekanism:alloy_infused*8", "create:precision_mechanism*2", "minecraft:totem_of_undying*1").xp(300);

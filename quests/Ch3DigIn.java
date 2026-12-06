@@ -144,13 +144,17 @@ final class Ch3DigIn {
 
         c.quest("mine", 2, -1.5).title("A Working Mine").icon("create:mechanical_drill").shape("gear").size(1.25).after("beacon")
                 .subtitle("Mission objective 2")
-                .desc("A drill and somewhere to put what it digs, beside the beacon.")
+                .desc("A drill and somewhere to put what it digs, beside the beacon.",
+                        "",
+                        "&7Establish mining: Marian Colony's launch readiness +10.")
                 .event("base_mining", "Use the beacon with a drill and storage within 12 blocks")
                 .give("minecraft:diamond", 2).loot("tier1").xp(150);
 
         c.quest("power", 2, 1.5).title("Smelters and Power").icon("minecraft:blast_furnace").shape("gear").size(1.25).after("beacon")
                 .subtitle("Mission objective 3")
-                .desc("Something to smelt with and something to power it, beside the beacon.")
+                .desc("Something to smelt with and something to power it, beside the beacon.",
+                        "",
+                        "&7Resources, power, technology: Marian Colony's launch readiness +10.")
                 .event("base_power", "Use the beacon with smelting and power within 12 blocks")
                 .give("minecraft:redstone_block", 2).loot("tier1").xp(150);
 

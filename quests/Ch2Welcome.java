@@ -79,6 +79,14 @@ final class Ch2Welcome {
                 .event("first_report", "Place your radio near settlers and use it")
                 .xp(200);
 
+        c.quest("confirm", 6.5, 2).title("Verify the All-Clear").icon("allclear:short_range_radio").shape("gear").size(1.25).after("report")
+                .subtitle("Mission objective 1")
+                .desc("Report home that Earth is safe, as the recall said.",
+                        "",
+                        "&7Done when the first report gets its reply. Marian Colony's launch readiness +10.")
+                .event("mission_confirm", "Hear the reply to your first report")
+                .xp(50);
+
         c.quest("steward", 9, 0).title("STEWARD").icon("allclear:steward_hex_panel").shape("gear").size(1.5).after("report")
                 .subtitle("Looking after things")
                 .desc("&bI added a line to your report: all is well.&r",

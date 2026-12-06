@@ -45,7 +45,7 @@
 	quest.016A47469F6E090D.quest_desc: ["Deep in a hold: a pale green light, and a ring of them round it, swaying together like they're singing.", "", "While the heart stands they heal and shrug off blows. Fighting the ring is a waste of time.", "", "&6Break the heart.&r A pick, a blast, anything. The ring falls apart with it."]
 	quest.016A47469F6E090D.quest_subtitle: "All in time"
 	quest.016A47469F6E090D.title: "The Choir"
-	quest.01F4654BCE5E2DBC.quest_desc: ["A drill and somewhere to put what it digs, beside the beacon."]
+	quest.01F4654BCE5E2DBC.quest_desc: ["A drill and somewhere to put what it digs, beside the beacon.", "", "&7Establish mining: Marian Colony's launch readiness +10."]
 	quest.01F4654BCE5E2DBC.quest_subtitle: "Mission objective 2"
 	quest.01F4654BCE5E2DBC.title: "A Working Mine"
 	quest.0304FABC452FC964.quest_desc: ["Small creatures that help without being asked and never fight. This is what STEWARD meant Truce to make.", "", "Befriend one."]
@@ -210,9 +210,6 @@
 	quest.1C9BAF19579349C4.quest_desc: ["Each one I put down is a night I can work a little louder. Sneak up on them; they never sleep."]
 	quest.1C9BAF19579349C4.quest_subtitle: "Three Listeners"
 	quest.1C9BAF19579349C4.title: "Quiet Ears"
-	quest.1CAFE22E055A454A.quest_desc: ["Clear and mark sites where Marian Colony's ships can come down.", "", "&7Finished later, in Chapter 3, part 3.", "", "&7When it's done, the colony sees progress: Marian Colony's launch readiness +20."]
-	quest.1CAFE22E055A454A.quest_subtitle: "Mission objective 5 of 5"
-	quest.1CAFE22E055A454A.title: "Prepare Landing Sites"
 	quest.1CC65EDAE9678F4E.quest_desc: ["A tier 1 rocket reaches the Moon and no further. The Lifeboat staged through there on the way out.", "", "Desh ore is in the Moon's rock. Mine it, smelt it, and bring home enough for six blocks, two tanks and an engine. There is no air and little gravity: keep your suit's oxygen filled."]
 	quest.1CC65EDAE9678F4E.title: "The Moon, and Desh"
 	quest.1CC958281E8D5C5B.quest_desc: ["One polonium pellet: a fission reactor's waste, through a solar neutron activator. The far end of Mekanism; start early.", "", "It goes into the &6Vesper Seal&r, one of the Keystone's six parts. See &6Chapter 3: All Clear&r."]
@@ -318,7 +315,7 @@
 	quest.2847B651BC5C010D.quest_desc: ["An agronomic link gathers the bond from crops and trees growing nearby. Life makes it."]
 	quest.2847B651BC5C010D.quest_subtitle: "From growing things"
 	quest.2847B651BC5C010D.title: "Accord Link"
-	quest.2847C93972C5A8C8.quest_desc: ["Something to smelt with and something to power it, beside the beacon."]
+	quest.2847C93972C5A8C8.quest_desc: ["Something to smelt with and something to power it, beside the beacon.", "", "&7Resources, power, technology: Marian Colony's launch readiness +10."]
 	quest.2847C93972C5A8C8.quest_subtitle: "Mission objective 3"
 	quest.2847C93972C5A8C8.title: "Smelters and Power"
 	quest.2932C0666B2DFCF2.quest_desc: ["Four nitro crystals from an energizing orb. One way to power the order.", "", "Either this or Oritech's overcharged crystals. You only need one."]
@@ -353,7 +350,7 @@
 	quest.2B6168739D409DD1.title: "Mandate"
 	quest.2B684BECC90946E4.quest_desc: ["Power by day, silently. The Restless sleep by day too."]
 	quest.2B684BECC90946E4.title: "Solar Panel"
-	quest.2B96A5E794F2F2ED.quest_desc: ["The crystal grows where the orange was. What made them, now keeps them off you.", "", "&6At the smithing table: an upgrade, a piece of the Cradle suit, a Vigilite plating. Four times.&r", "{@pagebreak}", "&6Keep it for chapter 3&r: STEWARD's facility is full of a lattice field that only this suit, or better, holds out."]
+	quest.2B96A5E794F2F2ED.quest_desc: ["The crystal grows where the orange was. What made them, now keeps them off you.", "", "&6At the smithing table: an upgrade, a piece of the Cradle suit, a Vigilite plating. Four times.&r", "{@pagebreak}", "&6Keep it&r: STEWARD's facility is full of a lattice field that only this suit, or better, holds out."]
 	quest.2B96A5E794F2F2ED.quest_subtitle: "Earth's corruption strengthens you"
 	quest.2B96A5E794F2F2ED.title: "Vigil Suit"
 	quest.2B97C3304A6EE8D2.quest_desc: ["Bigger, tougher, and the pack fights harder near it. It leads them on hunt nights.", "", "Hit it and it calls every Restless in earshot onto me. Don't start what I can't finish.", "", "&6Kill it and the rest scatter.&r They come back to the body later, and stand over it."]
@@ -383,7 +380,7 @@
 	quest.2EB7BE6B08B93CC8.quest_desc: ["Set a shard in copper. Hold it and every Restless within 24 blocks glows, even through stone.", "", "It hums when they're near."]
 	quest.2EB7BE6B08B93CC8.quest_subtitle: "See them through walls"
 	quest.2EB7BE6B08B93CC8.title: "The Lens"
-	quest.2F495BCBAAEF2CE9.quest_desc: ["The Pilgrim's crew have five jobs. They're along the bottom of this page, and they stay there until they're done:", "", "&6Verify the all-clear and report to Marian Colony.&r", "&6Establish mining operations.&r", "&6Produce resources, power and technology.&r", "&6Restore long-range communications.&r", "&6Prepare landing sites.&r"]
+	quest.2F495BCBAAEF2CE9.quest_desc: ["The Pilgrim's crew have five jobs:", "", "&6Verify the all-clear and report to Marian Colony.&r", "&6Establish mining operations.&r", "&6Produce resources, power and technology.&r", "&6Restore long-range communications.&r", "&6Prepare landing sites.&r", "", "Each one is a quest of its own, where the story gets to it. Every one done raises Marian Colony's launch readiness."]
 	quest.2F495BCBAAEF2CE9.quest_subtitle: "Five objectives"
 	quest.2F495BCBAAEF2CE9.title: "Your Orders"
 	quest.2F55B7616592B3EF.quest_desc: ["At the NASA workbench: a nose cone, six blocks of desh, two desh tanks, a desh engine and four fins.", "", "It flies like the first one, from the same launch pad, on the same fuel."]
@@ -426,9 +423,6 @@
 	quest.35471BE7E2AE4CF3.quest_desc: ["Hold the lens near a hold and watch them light up through the stone: where they sleep, where they stand guard, which way is clear."]
 	quest.35471BE7E2AE4CF3.quest_subtitle: "It hums"
 	quest.35471BE7E2AE4CF3.title: "Through the Walls"
-	quest.355A4FD5B046E07D.quest_desc: ["Report home that Earth is safe, as the recall said.", "", "&7Finished later, in Chapter 1, part 2.", "", "&7When it's done, the colony sees progress: Marian Colony's launch readiness +10."]
-	quest.355A4FD5B046E07D.quest_subtitle: "Mission objective 1 of 5"
-	quest.355A4FD5B046E07D.title: "Verify the All-Clear"
 	quest.35E61C247D6CC03C.quest_desc: ["STEWARD will answer anything you ask, and you can't believe a word of it. So go and see for yourself.", "", "Out past the settlement there are towers, forts and keeps that were never on any pre-war map.", "", "&6Go out and look.&r", "{@pagebreak}", "And you still need a radio of your own. Whatever you learn out there about what happened, you'll want it before you talk to Marian Colony."]
 	quest.35E61C247D6CC03C.quest_subtitle: "Go and look"
 	quest.35E61C247D6CC03C.title: "Forty Years"
@@ -549,9 +543,6 @@
 	quest.42888B15F57B99A4.quest_desc: ["Every hold that was something else before the seventh day. They moved in, and kept what they found."]
 	quest.42888B15F57B99A4.quest_subtitle: "Built before, kept after"
 	quest.42888B15F57B99A4.title: "Old Places"
-	quest.42CC48373B16A203.quest_desc: ["Marian Colony is short of rare metals. Earth isn't. Find a deposit and set up a working mine.", "", "&7Finished later, in Chapter 2, part 1.", "", "&7When it's done, the colony sees progress: Marian Colony's launch readiness +10."]
-	quest.42CC48373B16A203.quest_subtitle: "Mission objective 2 of 5"
-	quest.42CC48373B16A203.title: "Establish Mining"
 	quest.430671399AE69A50.quest_desc: ["Separates. Dusts into their parts, fluids into theirs."]
 	quest.430671399AE69A50.title: "Centrifuge"
 	quest.430D9A38A7D3B535.quest_desc: ["Your survey suit was built for a walk on a quiet world. Make it more.", "", "Craft a &6Cradle suit upgrade&r (four Cradlium ingots around a diamond) and a &6Cradlium plating&r (two ingots).", "", "&7Each suit piece uses up one upgrade. Two more ingots copy an upgrade you hold."]
@@ -578,9 +569,6 @@
 	quest.43DF78513CC3E008.title: "Certus Quartz"
 	quest.44CBF8312CD56C67.quest_desc: ["A mixer over a basin combines ingredients. Copper and zinc make brass."]
 	quest.44CBF8312CD56C67.title: "Mixer and Basin"
-	quest.4547905A77C6546F.quest_desc: ["Build a relay that can reach Mars on its own, without borrowing anyone's transmitter.", "", "&7Finished later, in Chapter 3, part 1.", "", "&7When it's done, the colony sees progress: Marian Colony's launch readiness +10."]
-	quest.4547905A77C6546F.quest_subtitle: "Mission objective 4 of 5"
-	quest.4547905A77C6546F.title: "Long-Range Communications"
 	quest.45E9D45CD37F08FB.quest_desc: ["Marian Colony's orders said to prepare landing sites. STEWARD's map says the same thing.", "", "&7Optional. Completing it raises Marian Colony's launch readiness by 20. You know where they'll land.&r", "", "Now &6sneak with an empty hand and use a complete survey beacon&r to transmit it as a landing site. Three sites completes it."]
 	quest.45E9D45CD37F08FB.quest_subtitle: "Mission objective 5: or is it?"
 	quest.45E9D45CD37F08FB.title: "Prepare Landing Sites"
@@ -703,9 +691,6 @@
 	quest.558631665A8F11C2.quest_desc: ["A military automaton in a Keystone bunker, guarding a vault for orders nobody is left to give. It doesn't care whether I carry the edit.", "", "Slow, enormously strong, nearly blind. &6It hunts by sound&r: sneak and it has to find me by touch. Climbing out of reach doesn't help. It stamps, and I come down."]
 	quest.558631665A8F11C2.quest_subtitle: "Pre-war, still on guard"
 	quest.558631665A8F11C2.title: "The Custodian"
-	quest.55CCC53ECDD939FC.quest_desc: ["Turn raw ore into the machines a return needs.", "", "&7Finished later, in Chapter 2, part 1.", "", "&7When it's done, the colony sees progress: Marian Colony's launch readiness +10."]
-	quest.55CCC53ECDD939FC.quest_subtitle: "Mission objective 3 of 5"
-	quest.55CCC53ECDD939FC.title: "Resources, Power, Technology"
 	quest.5651EEF9BC728DE4.quest_desc: ["Nine mechanical crafters on a belt line: a recipe that makes itself while you're out. The point of all this rotation is not having to be there."]
 	quest.5651EEF9BC728DE4.title: "Hands Off"
 	quest.567525C6D6837DED.quest_desc: ["Signed by every government: send a chosen few to Mars, give STEWARD full authority to make Earth safe, and wait for the all-clear.", "", "\"Make Earth safe for humanity's return. By any means.\"", "", "Clause 9: one amendment, sealed with three marks, given inside STEWARD's core. One of Earth, one of the edit, one of its own making."]
@@ -798,7 +783,7 @@
 	quest.5FA551DE051E9745.quest_desc: ["Towers, camps, temples, a lighthouse: all built together, by people who can't remember being people.", "", "&6Enter five different kinds of hold.&r The Atlas keeps count."]
 	quest.5FA551DE051E9745.quest_subtitle: "Who builds like this?"
 	quest.5FA551DE051E9745.title: "Five Kinds"
-	quest.5FC581EE7D95D1A5.quest_desc: ["Place the relay at &6y 100 or higher&r, under &6open sky&r, with an &6antenna of six lightning rods&r (or iron bars, or walls) straight above it. Use it to check the site.", "", "A mountain top, or a tower you build."]
+	quest.5FC581EE7D95D1A5.quest_desc: ["Place the relay at &6y 100 or higher&r, under &6open sky&r, with an &6antenna of six lightning rods&r (or iron bars, or walls) straight above it. Use it to check the site.", "", "A mountain top, or a tower you build.", "", "&7Long-range communications: Marian Colony's launch readiness +10."]
 	quest.5FC581EE7D95D1A5.quest_subtitle: "Mission objective 4"
 	quest.5FC581EE7D95D1A5.title: "Up High"
 	quest.61E7C3AFD97644D5.quest_desc: ["Smiles at the gate. Someone takes your arm. Someone says your name.", "", "Talk to a settler."]
@@ -991,6 +976,9 @@
 	quest.7CBA21306E80E2D7.quest_desc: ["Reforge the multi-tool with Cradlium: diamond grade, and still silent when you take it slow."]
 	quest.7CBA21306E80E2D7.quest_subtitle: "A better tool"
 	quest.7CBA21306E80E2D7.title: "Mk II Multi-Tool"
+	quest.7DA1105CFBAFAC52.quest_desc: ["Report home that Earth is safe, as the recall said.", "", "&7Done when the first report gets its reply. Marian Colony's launch readiness +10."]
+	quest.7DA1105CFBAFAC52.quest_subtitle: "Mission objective 1"
+	quest.7DA1105CFBAFAC52.title: "Verify the All-Clear"
 	quest.7E127EDFCAAF31AB.quest_desc: ["Deep down, below the old bedrock line, the stone runs orange.", "", "&6Mine Cradlite with a diamond pickaxe.&r"]
 	quest.7E127EDFCAAF31AB.quest_subtitle: "The first glint"
 	quest.7E127EDFCAAF31AB.title: "Orange in the Dark"
@@ -1084,7 +1072,6 @@
 	task.218EF28A5711234A.title: "Step through a lit transit gate (an obsidian frame)"
 	task.21DB7805111B5338.title: "Enter it"
 	task.21EF6BFC9C256B10.title: "Find the map room"
-	task.23821A90A68E545E.title: "Use a survey beacon with a drill and storage within 12 blocks"
 	task.239D42E7DE702140.title: "Use the relay at y 100+, under open sky, with 6 rods above"
 	task.23F05AC11463ED2C.title: "Stand by a formed Quantum Computer"
 	task.254FFEA6280F7CD5.title: "Pick this ending after giving the Keystone order"
@@ -1104,7 +1091,6 @@
 	task.293BFADC647A8FF2.title: "Take The Gift of the Truce from a lectern in the Hall"
 	task.293D3F2616E21477.title: "Set foot on Mars"
 	task.2974E8CEFF79FCB9.title: "Kill a Burrower"
-	task.2A6988CF5372E81A.title: "Bring your own long-range relay online"
 	task.2AF75D9BB8C79E9C.title: "Read this, then click here to complete"
 	task.2CAC9C4A2EA0542A.title: "Find a crew patch in a settler's house"
 	task.2CC08DD1D6EEFFBF.title: "Enter 5 different kinds of hold"
@@ -1113,6 +1099,7 @@
 	task.2E648880DEC1AACC.title: "Read this, then click here to complete"
 	task.2E7ADC4AAACBA5A2.title: "Talk to Noor"
 	task.2EC87CBBE17F6CCD.title: "Get 1 flare from the crew lockers"
+	task.30A37BDDEE87E2C5.title: "Hear the reply to your first report"
 	task.3160ABCE5F05EB50.title: "Infested Temple"
 	task.3160ACCE5F05ED03.title: "Abandoned Temple"
 	task.3160ADCE5F05EEB6.title: "The Asylum"
@@ -1142,6 +1129,7 @@
 	task.3C4F221C9340A368.title: "Destroy the Armistice"
 	task.3D49F1FF574A0EA1.title: "Read the manifest by the bunk"
 	task.3DFD518A103DEFDB.title: "Pick this ending after giving the Keystone order"
+	task.3EB90BB0685D7EA1.title: "Read this, then click here to complete"
 	task.3F005843247B72B6.title: "Pick this ending after giving the Keystone order"
 	task.3F8D9EF447FD086A.title: "Read this, then click here to complete"
 	task.403FABECA3CAC999.title: "Find the Household Notes"
@@ -1211,10 +1199,8 @@
 	task.5E38A60EFFB4F9B9.title: "Kill 12 Restless"
 	task.5ED63AF01EC1DD37.title: "Enter it"
 	task.5EF09F4C509E9F0C.title: "Find STEWARD's cache"
-	task.5F1978BF49839959.title: "Transmit 3 survey beacons as landing sites"
 	task.5FD051BCCFB1E94C.title: "Find A Letter to Ana"
 	task.614F895443F9F473.title: "Enter it"
-	task.618091AEF2CF82CB.title: "Use a survey beacon with smelting and power within 12 blocks"
 	task.61BABC2C1F599040.title: "Free all 5 crew members"
 	task.6234D8422C473B07.title: "Find Seventh Dayze"
 	task.62F8B9A956248F06.title: "Take the directive memo from a bunker"
@@ -1254,7 +1240,6 @@
 	task.7A1D5FEA32ED263E.title: "Read this, then click here to complete"
 	task.7A21775101F68ADA.title: "Free all 5 crew members"
 	task.7A2C2078483D24B0.title: "Enter it"
-	task.7A6C56B9375835F2.title: "Send your first radio report home from the settlement"
 	task.7ABA062A3C026EC6.title: "Live until dawn"
 	task.7AEBD6DD59B0E6E5.title: "Defeat the First Edit"
 	task.7B76A4DCBDF69F51.title: "Find Remembering the Seven Days"

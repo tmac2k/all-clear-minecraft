@@ -6,8 +6,8 @@
 	icon: { id: "allclear:hull_plate" }
 	id: "06D1EC10A710DBB0"
 	images: [
-		{ height: 11.25d, id: "09C3AD52E82404E7", image: "allclear:textures/gui/quests/band_amber.png", order: -2, rotation: 0.0d, width: 12.7d, x: 1.3999999999999995d, y: -0.125d }
-		{ height: 0.5d, id: "24983166D5156CFC", image: "allclear:textures/gui/quests/labels/story1_ch0_0.png", order: 1, rotation: 0.0d, width: 5.142857142857143d, x: -1.9285714285714284d, y: -5.75d }
+		{ height: 11.25d, id: "09C3AD52E82404E7", image: "allclear:textures/gui/quests/band_amber.png", order: -2, rotation: 0.0d, width: 10.625d, x: 2.4375d, y: -0.125d }
+		{ height: 0.5d, id: "24983166D5156CFC", image: "allclear:textures/gui/quests/labels/story1_ch0_0.png", order: 1, rotation: 0.0d, width: 5.142857142857143d, x: 0.1464285714285718d, y: -5.75d }
 		{ height: 11.25d, id: "1038C552EB2C4BEF", image: "allclear:textures/gui/quests/band_amber.png", order: -2, rotation: 0.0d, width: 6.2214285714285715d, x: 11.610714285714286d, y: -0.125d }
 		{ height: 0.5d, id: "1ABD1966CF29FCF4", image: "allclear:textures/gui/quests/labels/story1_ch1_1.png", order: 1, rotation: 0.0d, width: 5.321428571428571d, x: 11.610714285714284d, y: -5.75d }
 		{ height: 11.25d, id: "1038C652EB2C4DA2", image: "allclear:textures/gui/quests/band_amber.png", order: -2, rotation: 0.0d, width: 6.507142857142856d, x: 18.725d, y: -0.125d }
@@ -20,7 +20,7 @@
 		{ height: 0.5d, id: "1ABD1566CF29F628", image: "allclear:textures/gui/quests/labels/story1_ch1_5.png", order: 1, rotation: 0.0d, width: 6.928571428571429d, x: 39.51428571428572d, y: -5.75d }
 		{ height: 11.25d, id: "1AED7D52F1D0BC97", image: "allclear:textures/gui/quests/band_amber.png", order: -2, rotation: 0.0d, width: 11.375d, x: 50.2875d, y: -0.125d }
 		{ height: 0.5d, id: "340F8166DD5169AC", image: "allclear:textures/gui/quests/labels/story1_ch2_6.png", order: 1, rotation: 0.0d, width: 5.571428571428571d, x: 47.83571428571429d, y: -5.75d }
-		{ height: 1.1d, id: "2B650A79F6E8D11F", image: "allclear:textures/gui/quests/labels/banner_story1.png", order: -1, rotation: 0.0d, width: 9.053846153846154d, x: 25.5125d, y: -6.95d }
+		{ height: 1.1d, id: "2B650A79F6E8D11F", image: "allclear:textures/gui/quests/labels/banner_story1.png", order: -1, rotation: 0.0d, width: 9.053846153846154d, x: 26.55d, y: -6.95d }
 	]
 	order_index: 0
 	quest_links: [ ]
@@ -108,73 +108,16 @@
 			icon: { id: "allclear:keystone" }
 			id: "06177E0FBC11227C"
 			optional: true
+			rewards: [
+				{ auto: "enabled", id: "1A7D4B37DC5D00F3", type: "xp", xp: 10 }
+			]
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [
-				{ id: "3EB90BB0685D7EA1", item: { count: 1, id: "allclear:keystone" }, type: "item" }
+				{ id: "3EB90BB0685D7EA1", type: "checkmark" }
 			]
 			x: 6.5d
 			y: -1.5d
-		}
-		{
-			dependencies: ["2ADD30491FD24A28"]
-			icon: { id: "allclear:short_range_radio" }
-			id: "355A4FD5B046E07D"
-			shape: "octagon"
-			size: 0.9d
-			tasks: [
-				{ advancement: "allclear:story/mission_confirm", criterion: "", icon: { id: "allclear:short_range_radio" }, id: "7A6C56B9375835F2", type: "advancement" }
-			]
-			x: -4.0d
-			y: 2.0d
-		}
-		{
-			dependencies: ["2ADD30491FD24A28"]
-			icon: { id: "minecraft:iron_pickaxe" }
-			id: "42CC48373B16A203"
-			shape: "octagon"
-			size: 0.9d
-			tasks: [
-				{ advancement: "allclear:story/mission_mining", criterion: "", icon: { id: "minecraft:iron_pickaxe" }, id: "23821A90A68E545E", type: "advancement" }
-			]
-			x: -2.0d
-			y: 2.0d
-		}
-		{
-			dependencies: ["2ADD30491FD24A28"]
-			icon: { id: "minecraft:blast_furnace" }
-			id: "55CCC53ECDD939FC"
-			shape: "octagon"
-			size: 0.9d
-			tasks: [
-				{ advancement: "allclear:story/mission_power", criterion: "", icon: { id: "minecraft:blast_furnace" }, id: "618091AEF2CF82CB", type: "advancement" }
-			]
-			x: 0.0d
-			y: 2.0d
-		}
-		{
-			dependencies: ["2ADD30491FD24A28"]
-			icon: { id: "minecraft:lightning_rod" }
-			id: "4547905A77C6546F"
-			shape: "octagon"
-			size: 0.9d
-			tasks: [
-				{ advancement: "allclear:story/mission_link", criterion: "", icon: { id: "minecraft:lightning_rod" }, id: "2A6988CF5372E81A", type: "advancement" }
-			]
-			x: 2.0d
-			y: 2.0d
-		}
-		{
-			dependencies: ["2ADD30491FD24A28"]
-			icon: { id: "minecraft:beacon" }
-			id: "1CAFE22E055A454A"
-			shape: "octagon"
-			size: 0.9d
-			tasks: [
-				{ advancement: "allclear:story/mission_landing", criterion: "", icon: { id: "minecraft:beacon" }, id: "5F1978BF49839959", type: "advancement" }
-			]
-			x: 4.0d
-			y: 2.0d
 		}
 		{
 			dependencies: ["2ADD30491FD24A28"]
@@ -678,6 +621,21 @@
 			]
 			x: 52.225d
 			y: 0.0d
+		}
+		{
+			dependencies: ["2C34CE7987CAD6E0"]
+			icon: { id: "allclear:short_range_radio" }
+			id: "7DA1105CFBAFAC52"
+			rewards: [
+				{ auto: "enabled", id: "27CF7A332D77696B", type: "xp", xp: 50 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ advancement: "allclear:story/mission_confirm", criterion: "", icon: { id: "allclear:short_range_radio" }, id: "30A37BDDEE87E2C5", type: "advancement" }
+			]
+			x: 52.225d
+			y: 2.0d
 		}
 		{
 			dependencies: ["2C34CE7987CAD6E0"]
