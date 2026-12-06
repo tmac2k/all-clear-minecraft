@@ -82,7 +82,7 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["7A489E837B55A1D6", "71B6D521E5D17F28"]
+			dependencies: ["7A489E837B55A1D6"]
 			icon: { id: "simulated:docking_connector" }
 			id: "0D3CEF8A1C23F937"
 			optional: true

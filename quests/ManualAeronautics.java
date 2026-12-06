@@ -22,12 +22,12 @@ final class ManualAeronautics {
                         "",
                         "&7Land well short of the plaza: STEWARD watches its sky.")
                 .item("aeronautics:smart_propeller", 2).loot("tier3").xp(250);
-        // Capstone for Skyward (fun review r2): opens once ARGUS is down and the sky is open.
-        c.quest("dock", 8, 0).title("Docking").icon("simulated:docking_connector").optional().after("airship", "ch8.argus")
-                .subtitle("An open sky")
+        // Capstone (fun review r2).
+        c.quest("dock", 8, 0).title("Docking").icon("simulated:docking_connector").optional().after("airship")
+                .subtitle("A fleet")
                 .desc("Docking connectors join two craft in the air. A fleet.",
                         "",
-                        "&7With ARGUS down, nothing in orbit shoots at what flies. Whatever comes down from Mars will want a tender to meet it.&r")
+                        "&7Whatever comes down from Mars will want a tender to meet it.&r")
                 .item("simulated:docking_connector", 2).loot("tier4").xp(200);
         return c;
     }

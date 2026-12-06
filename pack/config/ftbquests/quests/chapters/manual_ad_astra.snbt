@@ -166,7 +166,7 @@
 			y: 1.0d
 		}
 		{
-			dependencies: ["1CC65EDAE9678F4E", "6D667C1BB19B36B8"]
+			dependencies: ["1CC65EDAE9678F4E"]
 			icon: { id: "ad_astra:desh_plate" }
 			id: "7352E224AF0BC7E3"
 			rewards: [

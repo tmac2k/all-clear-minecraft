@@ -103,7 +103,7 @@
 	quest.09A80A209E657453.quest_desc: ["Small things the edit reached that were never people. They help without being asked, and they never fight.", "", "Befriend one. Nothing to learn about fighting them; there's nothing to fight."]
 	quest.09A80A209E657453.quest_subtitle: "What the Truce was meant to be"
 	quest.09A80A209E657453.title: "Edited Creatures"
-	quest.0A31B4CD4805E0AA.quest_desc: ["Four overcharged crystals. Either these or Powah's nitro crystals: the cell takes either.", "", "It goes into the &6Keystone Cell&r, one of the Keystone's six parts. See &6Chapter 3: All Clear&r."]
+	quest.0A31B4CD4805E0AA.quest_desc: ["Four overcharged crystals. Either these or Powah's nitro crystals: the cell takes either.", "", "It goes into the &6Keystone Cell&r, one of the Keystone's six parts."]
 	quest.0A31B4CD4805E0AA.quest_subtitle: "Keystone Cell"
 	quest.0A31B4CD4805E0AA.title: "For the Keystone"
 	quest.0A55F7D024DFBBEA.quest_desc: ["See the network, and craft from it."]
@@ -122,8 +122,8 @@
 	quest.0CFE88777F59B3DA.quest_desc: ["The Pilgrim's crew manifest hangs by the bunk. Use it.", "", "It shows the six of you as Marian Colony has you. It changes as you find the others, so read it again after each one you free."]
 	quest.0CFE88777F59B3DA.quest_subtitle: "Six names"
 	quest.0CFE88777F59B3DA.title: "The Manifest"
-	quest.0D3CEF8A1C23F937.quest_desc: ["Docking connectors join two craft in the air. A fleet.", "", "&7With ARGUS down, nothing in orbit shoots at what flies. Whatever comes down from Mars will want a tender to meet it.&r"]
-	quest.0D3CEF8A1C23F937.quest_subtitle: "An open sky"
+	quest.0D3CEF8A1C23F937.quest_desc: ["Docking connectors join two craft in the air. A fleet.", "", "&7Whatever comes down from Mars will want a tender to meet it.&r"]
+	quest.0D3CEF8A1C23F937.quest_subtitle: "A fleet"
 	quest.0D3CEF8A1C23F937.title: "Docking"
 	quest.0D6030F2E64BEC28.quest_desc: ["A power cell banks energy for a whole base and shares it between cells in the same network."]
 	quest.0D6030F2E64BEC28.title: "Power Cells"
@@ -212,7 +212,7 @@
 	quest.1C9BAF19579349C4.title: "Quiet Ears"
 	quest.1CC65EDAE9678F4E.quest_desc: ["A tier 1 rocket reaches the Moon and no further. The Lifeboat staged through there on the way out.", "", "Desh ore is in the Moon's rock. Mine it, smelt it, and bring home enough for six blocks, two tanks and an engine. There is no air and little gravity: keep your suit's oxygen filled."]
 	quest.1CC65EDAE9678F4E.title: "The Moon, and Desh"
-	quest.1CC958281E8D5C5B.quest_desc: ["One polonium pellet: a fission reactor's waste, through a solar neutron activator. The far end of Mekanism; start early.", "", "It goes into the &6Vesper Seal&r, one of the Keystone's six parts. See &6Chapter 3: All Clear&r."]
+	quest.1CC958281E8D5C5B.quest_desc: ["One polonium pellet: a fission reactor's waste, through a solar neutron activator. The far end of Mekanism; start early.", "", "It goes into the &6Vesper Seal&r, one of the Keystone's six parts."]
 	quest.1CC958281E8D5C5B.quest_subtitle: "Vesper Seal"
 	quest.1CC958281E8D5C5B.title: "For the Keystone"
 	quest.1CCCB59F2F846DEB.quest_desc: ["A propeller bearing with sails on it pushes whatever it's built into. Rotation in, thrust out."]
@@ -224,7 +224,7 @@
 	quest.1D4697085A8344C6.quest_subtitle: "Eyes in the sky"
 	quest.1D4697085A8344C6.title: "ARGUS"
 	quest.1E0C186C5324B4AD.quest_desc: ["The top tier. A reactor that could run a colony."]
-	quest.1E0C186C5324B4AD.quest_subtitle: "After the end"
+	quest.1E0C186C5324B4AD.quest_subtitle: "The top tier"
 	quest.1E0C186C5324B4AD.title: "Nitro"
 	quest.1EA9122E0B913FE7.quest_desc: ["Under the oldest grave the Restless ever dug: six more graves, and something breathing for all of them.", "", "It hunts like every Packleader I've ever met at once, and the hunt above answers when it calls. It tired before I did. At the end it sounded like grief.", "", "When it went still, every Restless for miles stopped where it stood."]
 	quest.1EA9122E0B913FE7.quest_subtitle: "Under the first grave"
@@ -252,7 +252,7 @@
 	quest.224F4313B23CD083.quest_desc: ["A hologram of the Earth, with lights on it."]
 	quest.224F4313B23CD083.quest_subtitle: "Lights on the map"
 	quest.224F4313B23CD083.title: "The Map Room"
-	quest.2286708FB533EA02.quest_desc: ["Four precision mechanisms. Build the sequenced assembly line once and let it run.", "", "It goes into the &6Mandate Seal&r, one of the Keystone's six parts. See &6Chapter 3: All Clear&r."]
+	quest.2286708FB533EA02.quest_desc: ["Four precision mechanisms. Build the sequenced assembly line once and let it run.", "", "It goes into the &6Mandate Seal&r, one of the Keystone's six parts."]
 	quest.2286708FB533EA02.quest_subtitle: "Mandate Seal"
 	quest.2286708FB533EA02.title: "For the Keystone"
 	quest.22ABDC3FE37DBA10.quest_desc: ["A transmitter, a receiver and a dialing device. Your mine, your farm and your relay, one step apart.", "", "&7The walk to the facility is still yours to make: nothing dials into a place you haven't been."]
@@ -562,7 +562,7 @@
 	quest.4354447D4155F187.title: "What They Heard"
 	quest.439C8B3278A30623.quest_desc: ["Alloys metals. Electrum, steel and the stronger stuff."]
 	quest.439C8B3278A30623.title: "Foundry"
-	quest.43A098D1EA188AD6.quest_desc: ["Two quantum entangled singularities: a singularity from a matter condenser, then ender dust and a controlled explosion.", "", "It goes into the &6Marian Colony Uplink&r, one of the Keystone's six parts. See &6Chapter 3: All Clear&r."]
+	quest.43A098D1EA188AD6.quest_desc: ["Two quantum entangled singularities: a singularity from a matter condenser, then ender dust and a controlled explosion.", "", "It goes into the &6Marian Colony Uplink&r, one of the Keystone's six parts."]
 	quest.43A098D1EA188AD6.quest_subtitle: "Marian Colony Uplink"
 	quest.43A098D1EA188AD6.title: "For the Keystone"
 	quest.43DF78513CC3E008.quest_desc: ["Grows in meteorite craters and from budding certus. The start of everything AE2."]
@@ -806,7 +806,7 @@
 	quest.6311DE8CE16D7BD6.title: "Concord Seal"
 	quest.6312CBB570AF9512.quest_desc: ["Shafts carry rotation in a line, cogs turn corners and change speed. Large to small doubles it."]
 	quest.6312CBB570AF9512.title: "Shafts and Cogs"
-	quest.639B9AFC89A5EAAB.quest_desc: ["A multiblock reactor running on uraninite. A lot of power, and a lot of responsibility.", "", "&7Opens in Chapter 2, part 3, with Powah's higher tiers."]
+	quest.639B9AFC89A5EAAB.quest_desc: ["A multiblock reactor running on uraninite. A lot of power, and a lot of responsibility.", "", "&7Craft the parts now. Building it waits for Powah's higher tiers: the tooltip says when."]
 	quest.639B9AFC89A5EAAB.title: "Reactor"
 	quest.63AE360825325CB5.quest_desc: ["\"Those old bunkers aren't safe. There's nothing in them you need.\"", "", "Half-buried concrete, a cracked seal, the Keystone mark on the door. Whoever built these had their own radios once, and didn't trust anyone else's.", "", "&6Find one. New Field Manuals are open.&r", "{@pagebreak}", "Opens: Mekanism and the Accord."]
 	quest.63AE360825325CB5.quest_subtitle: "The settlers say not to bother"
@@ -814,7 +814,7 @@
 	quest.644CCC4E29F916A3.quest_desc: ["Three skulls and soul sand: a weapon the war built and nobody could control. Build it somewhere far from anything you love, and put it down.", "", "What it leaves behind powers the best machines there are."]
 	quest.644CCC4E29F916A3.quest_subtitle: "A pre-war weapon"
 	quest.644CCC4E29F916A3.title: "Armistice"
-	quest.649F129946EB43CF.quest_desc: ["Four nitro crystals from the energizing orb. Either these or Oritech's overcharged crystals: the cell takes either.", "", "It goes into the &6Keystone Cell&r, one of the Keystone's six parts. See &6Chapter 3: All Clear&r."]
+	quest.649F129946EB43CF.quest_desc: ["Four nitro crystals from the energizing orb. Either these or Oritech's overcharged crystals: the cell takes either.", "", "It goes into the &6Keystone Cell&r, one of the Keystone's six parts."]
 	quest.649F129946EB43CF.quest_subtitle: "Keystone Cell"
 	quest.649F129946EB43CF.title: "For the Keystone"
 	quest.64B158FE5C514790.quest_desc: ["A primer, in a town with no children.", "", "\"Everyone who is like us is our family.\""]
@@ -850,7 +850,7 @@
 	quest.68E2DC4B9EE23B6D.quest_subtitle: "The Sky"
 	quest.68E2DC4B9EE23B6D.title: "Heavenly Rider"
 	quest.6959021BD71DF2A4.quest_desc: ["One cable, a thousand channels. Wire a whole base through a single line."]
-	quest.6959021BD71DF2A4.quest_subtitle: "After the end"
+	quest.6959021BD71DF2A4.quest_subtitle: "One line, every channel"
 	quest.6959021BD71DF2A4.title: "P2P Tunnels"
 	quest.6ACC8E50FF24C0A1.quest_desc: ["After dark, watch the Restless near the walls. Watch who they hunt, and who they don't."]
 	quest.6ACC8E50FF24C0A1.quest_subtitle: "At the walls"
@@ -911,7 +911,7 @@
 	quest.726B1E72EAC0643E.title: "An Accord Jar"
 	quest.7282E3EB1ECE7FFB.quest_desc: ["A screen, a controller and a module: your stores, your power and your tanks, read off a wall.", "", "STEWARD's facility is lined with them. Yours tell the truth."]
 	quest.7282E3EB1ECE7FFB.title: "Screens"
-	quest.7352E224AF0BC7E3.quest_desc: ["Six desh plates, pressed from Moon desh.", "", "It goes into the &6Sky Vane&r, one of the Keystone's six parts. See &6Chapter 3: All Clear&r."]
+	quest.7352E224AF0BC7E3.quest_desc: ["Six desh plates, pressed from Moon desh.", "", "It goes into the &6Sky Vane&r, one of the Keystone's six parts."]
 	quest.7352E224AF0BC7E3.quest_subtitle: "Sky Vane"
 	quest.7352E224AF0BC7E3.title: "For the Keystone"
 	quest.743FA19E718E3D9E.quest_desc: ["Palisades and gates. Whatever they're afraid of, it isn't you."]

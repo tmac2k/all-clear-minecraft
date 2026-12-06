@@ -103,7 +103,7 @@
 			y: -1.0d
 		}
 		{
-			dependencies: ["44CBF8312CD56C67", "157E703040BCB4E2"]
+			dependencies: ["44CBF8312CD56C67"]
 			icon: { id: "create:brass_ingot" }
 			id: "3BE6304B5053587F"
 			rewards: [
@@ -189,7 +189,7 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["2A6EBC9F9264D63A", "6D667C1BB19B36B8"]
+			dependencies: ["2A6EBC9F9264D63A"]
 			icon: { id: "create:precision_mechanism" }
 			id: "2286708FB533EA02"
 			rewards: [

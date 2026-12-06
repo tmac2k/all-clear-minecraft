@@ -121,7 +121,7 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["581D4F3AC10E5CE9", "1845EA21F11C904F"]
+			dependencies: ["581D4F3AC10E5CE9"]
 			icon: { id: "ae2:me_p2p_tunnel" }
 			id: "6959021BD71DF2A4"
 			optional: true
@@ -136,7 +136,7 @@
 			y: -1.0d
 		}
 		{
-			dependencies: ["581D4F3AC10E5CE9", "261AA3E49C81618D"]
+			dependencies: ["581D4F3AC10E5CE9"]
 			icon: { id: "ae2:quantum_ring" }
 			id: "76560B56D8E7FDF7"
 			optional: true
@@ -151,7 +151,7 @@
 			y: 1.0d
 		}
 		{
-			dependencies: ["581D4F3AC10E5CE9", "6D667C1BB19B36B8"]
+			dependencies: ["581D4F3AC10E5CE9"]
 			icon: { id: "ae2:quantum_entangled_singularity" }
 			id: "43A098D1EA188AD6"
 			rewards: [

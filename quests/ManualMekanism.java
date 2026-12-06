@@ -30,14 +30,14 @@ final class ManualMekanism {
         c.quest("miner", 10, 0).title("Digital Miner").icon("mekanism:digital_miner").shape("gear").size(1.5).after("purify", "power")
                 .desc("Mines a whole area from where it stands, by filter. Quiet, steady, and it never needs to come up for air.")
                 .item("mekanism:digital_miner", 1).give("allclear:cradlium_ingot", 4).xp(250);
-        // Capstones for Skyward (fun review r2): open with chapter 8, so the tier 4 roll still buys something before the order.
-        c.quest("sps", 12, -1).title("Antimatter").icon("mekanism:sps_casing").optional().after("miner", "ch8.sky")
+        // Capstones (fun review r2): the tier 4 roll still buys something before the order.
+        c.quest("sps", 12, -1).title("Antimatter").icon("mekanism:sps_casing").optional().after("miner")
                 .subtitle("Past the Vesper seal")
                 .desc("The polonium that seals the Vesper mark, pushed further: a supercritical phase shifter turns it into antimatter.",
                         "",
                         "&7STEWARD, on the relay: \"I kept the plans for forty years. Nobody was left to ask for them.\"&r")
                 .item("mekanism:sps_casing", 1).loot("tier4").xp(300);
-        c.quest("fusion", 12, 1).title("Fusion").icon("mekanism:fusion_reactor_controller").optional().after("miner", "ch8.sky")
+        c.quest("fusion", 12, 1).title("Fusion").icon("mekanism:fusion_reactor_controller").optional().after("miner")
                 .subtitle("Power to be heard")
                 .desc("A star in a box. Pre-war Earth was nearly there.",
                         "",

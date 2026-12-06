@@ -110,7 +110,7 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["22ABDC3FE37DBA10", "261AA3E49C81618D"]
+			dependencies: ["22ABDC3FE37DBA10"]
 			icon: { id: "rftoolsbuilder:builder" }
 			id: "4C533B998DE5018E"
 			optional: true

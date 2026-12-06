@@ -29,13 +29,13 @@ final class ManualAE2 {
         c.quest("autocraft", 10, 0).title("Autocrafting").icon("ae2:molecular_assembler").shape("gear").size(1.5).after("drive", "terminal")
                 .desc("Pattern providers and molecular assemblers: ask the network for something and it makes it.")
                 .item("ae2:pattern_provider", 1).item("ae2:molecular_assembler", 1).give("allclear:cradlium_ingot", 4).xp(250);
-        // After the story: cosmetic, for the worlds that go on.
-        c.quest("p2p", 12, -1).title("P2P Tunnels").icon("ae2:me_p2p_tunnel").optional().after("autocraft", "ch9.order")
-                .subtitle("After the end")
+        // Optional extra: opens with the rest of the manual.
+        c.quest("p2p", 12, -1).title("P2P Tunnels").icon("ae2:me_p2p_tunnel").optional().after("autocraft")
+                .subtitle("One line, every channel")
                 .desc("One cable, a thousand channels. Wire a whole base through a single line.")
                 .item("ae2:me_p2p_tunnel", 2).loot("tier4").xp(200);
-        // Capstone for Skyward (fun review r2): opens with chapter 8, beside the Marian Colony Uplink it shares a trick with.
-        c.quest("quantum", 12, 1).title("Quantum Link").icon("ae2:quantum_ring").optional().after("autocraft", "ch8.sky")
+        // Capstone beside the Marian Colony Uplink it shares a trick with (fun review r2).
+        c.quest("quantum", 12, 1).title("Quantum Link").icon("ae2:quantum_ring").optional().after("autocraft")
                 .subtitle("The Uplink's trick, twice")
                 .desc("A network that spans any distance. Your bases, joined.",
                         "",

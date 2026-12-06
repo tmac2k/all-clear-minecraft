@@ -33,7 +33,7 @@ final class ManualCreate {
         c.quest("mixer", 8, -1).title("Mixer and Basin").icon("create:mechanical_mixer").after("press")
                 .desc("A mixer over a basin combines ingredients. Copper and zinc make brass.")
                 .item("create:mechanical_mixer", 1).item("create:basin", 1).give("create:zinc_ingot", 4);
-        c.quest("brass", 10, -1).title("Brass").icon("create:brass_ingot").after("mixer", "ch2.steward")
+        c.quest("brass", 10, -1).title("Brass").icon("create:brass_ingot").after("mixer")
                 .desc("The second tier. Brass makes the smarter machines.")
                 .item("create:brass_ingot", 8).xp(60);
         c.quest("belts", 6, 3).title("Belts").icon("create:belt_connector").after("cogs")

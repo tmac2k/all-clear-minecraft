@@ -30,14 +30,14 @@ final class Ch3Hub {
 
     /**
      * The last quest of a Field Manual: the one thing the Keystone needs from that mod, so each manual
-     * ends at its spoke on the chapter 3 page. Opens with chapter 3.
+     * ends at its spoke on the Keystone page. Opens with the rest of the manual.
      */
     static void spoke(BuildQuests.Chapter c, double x, double y, String after, String item, int count, String part, String what) {
-        c.quest("keystone", x, y).title("For the Keystone").icon(item).shape("hexagon").size(1.25).after(after, "ch6.voice")
+        c.quest("keystone", x, y).title("For the Keystone").icon(item).shape("hexagon").size(1.25).after(after)
                 .subtitle(part)
                 .desc(what,
                         "",
-                        "It goes into the &6" + part + "&r, one of the Keystone's six parts. See &6Chapter 3: All Clear&r.")
+                        "It goes into the &6" + part + "&r, one of the Keystone's six parts.")
                 .item(item, count)
                 .xp(150);
     }

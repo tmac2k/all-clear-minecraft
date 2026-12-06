@@ -124,7 +124,7 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["1B5662D10F493182", "261AA3E49C81618D"]
+			dependencies: ["1B5662D10F493182"]
 			icon: { id: "mekanism:sps_casing" }
 			id: "3186D825FB8CABED"
 			optional: true
@@ -139,7 +139,7 @@
 			y: -1.0d
 		}
 		{
-			dependencies: ["1B5662D10F493182", "261AA3E49C81618D"]
+			dependencies: ["1B5662D10F493182"]
 			icon: { id: "mekanism:fusion_reactor_controller" }
 			id: "24A87CC0FAB2695F"
 			optional: true
@@ -154,7 +154,7 @@
 			y: 1.0d
 		}
 		{
-			dependencies: ["1B5662D10F493182", "6D667C1BB19B36B8"]
+			dependencies: ["1B5662D10F493182"]
 			icon: { id: "mekanism:pellet_polonium" }
 			id: "1CC958281E8D5C5B"
 			rewards: [

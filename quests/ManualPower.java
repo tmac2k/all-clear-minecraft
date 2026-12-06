@@ -51,11 +51,11 @@ final class ManualPower {
         c.quest("thermo", 6, 0).title("Thermo Generator").icon("powah:thermo_generator_starter").after("cell")
                 .desc("Heat and coolant make power: lava or magma underneath, water on top.")
                 .item("powah:thermo_generator_starter", 1).xp(60);
-        c.quest("reactor", 8, 0).title("Reactor").icon("powah:reactor_starter").shape("gear").size(1.5).after("thermo", "ch5.bunkers")
-                .desc("A multiblock reactor running on uraninite. A lot of power, and a lot of responsibility.", "", "&7Opens in Chapter 2, part 3, with Powah's higher tiers.")
+        c.quest("reactor", 8, 0).title("Reactor").icon("powah:reactor_starter").shape("gear").size(1.5).after("thermo")
+                .desc("A multiblock reactor running on uraninite. A lot of power, and a lot of responsibility.", "", "&7Craft the parts now. Building it waits for Powah's higher tiers: the tooltip says when.")
                 .item("powah:reactor_starter", 9).loot("tier3").xp(200);
-        c.quest("nitro", 10, 0).title("Nitro").icon("powah:reactor_nitro").optional().after("reactor", "ch9.order")
-                .subtitle("After the end")
+        c.quest("nitro", 10, 0).title("Nitro").icon("powah:reactor_nitro").optional().after("reactor")
+                .subtitle("The top tier")
                 .desc("The top tier. A reactor that could run a colony.")
                 .item("powah:reactor_nitro", 9).loot("tier4").xp(400);
         Ch3Hub.spoke(c, 10, -2, "reactor", "powah:crystal_nitro", 4, "Keystone Cell", "Four nitro crystals from the energizing orb. Either these or Oritech's overcharged crystals: the cell takes either.");

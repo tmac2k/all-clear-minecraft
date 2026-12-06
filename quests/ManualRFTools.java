@@ -31,8 +31,8 @@ final class ManualRFTools {
                         "&7The walk to the facility is still yours to make: nothing dials into a place you haven't been.")
                 .item("rftoolsutility:matter_transmitter", 1).item("rftoolsutility:matter_receiver", 1).item("rftoolsutility:dialing_device", 1)
                 .loot("tier3").xp(250);
-        // Capstone for Skyward (fun review r2): opens with chapter 8, beside the landing sites.
-        c.quest("builder", 10, -1).title("The Builder").icon("rftoolsbuilder:builder").optional().after("teleport", "ch8.sky")
+        // Capstone (fun review r2), for the landing sites.
+        c.quest("builder", 10, -1).title("The Builder").icon("rftoolsbuilder:builder").optional().after("teleport")
                 .subtitle("Pads, not fields")
                 .desc("Copies, moves and quarries whole volumes with a shape card.",
                         "",

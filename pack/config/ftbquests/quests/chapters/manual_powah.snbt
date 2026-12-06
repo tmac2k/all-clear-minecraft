@@ -77,7 +77,7 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["33AC342DC205525C", "63AE360825325CB5"]
+			dependencies: ["33AC342DC205525C"]
 			icon: { id: "powah:reactor_starter" }
 			id: "639B9AFC89A5EAAB"
 			rewards: [
@@ -93,7 +93,7 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["639B9AFC89A5EAAB", "1845EA21F11C904F"]
+			dependencies: ["639B9AFC89A5EAAB"]
 			icon: { id: "powah:reactor_nitro" }
 			id: "1E0C186C5324B4AD"
 			optional: true
@@ -108,7 +108,7 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["639B9AFC89A5EAAB", "6D667C1BB19B36B8"]
+			dependencies: ["639B9AFC89A5EAAB"]
 			icon: { id: "powah:crystal_nitro" }
 			id: "649F129946EB43CF"
 			rewards: [

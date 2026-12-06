@@ -118,7 +118,7 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["7FEC23B289117055", "6D667C1BB19B36B8"]
+			dependencies: ["7FEC23B289117055"]
 			icon: { id: "oritech:overcharged_crystal" }
 			id: "0A31B4CD4805E0AA"
 			rewards: [
