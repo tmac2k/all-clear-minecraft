@@ -1,0 +1,20 @@
+filename = 'Powah-6.2.10.jar'
+name = 'Powah! (Rearchitected)'
+side = 'both'
+
+[download]
+hash = 'f134ab3e0ace3793abf93129e318eb817898a4e1'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8011715
+project-id = 633483
+
+[[x-prismlauncher-dependencies]]
+addonId = '348521'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '1173950'
+type = 'REQUIRED'

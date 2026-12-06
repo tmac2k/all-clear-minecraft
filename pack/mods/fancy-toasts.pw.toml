@@ -1,0 +1,12 @@
+filename = 'fancytoasts-1.5.1-neoforge-1.21.1.jar'
+name = 'Fancy Toasts | Better Advancements'
+side = 'client'
+
+[download]
+hash = 'ea6d91fa5bc3398cf73fb4e2d614eff8ad40a83e'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8767886
+project-id = 1326436

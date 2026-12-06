@@ -1,0 +1,101 @@
+# STEWARD v3, the Directive Monolith: the tower on the vault's dais. Facility local frame: the vault
+# floor block is at y -48 (stand at -47), +z is the hex wall, the stairs come down in the south-west.
+# Story state by command: chapter 9, facility entered, Mandate forged, keystone used, Destroy chosen.
+size 1600 900
+world shots_monolith 20261204
+wait 100
+run gamemode spectator
+run weather clear
+find allclear:facility
+wait 300
+run time set 6000
+look -24 -37.4 -24 0 -36 0
+wait 200
+run allclear steward monolith dress
+wait 200
+gui off
+shot mono_00_dormant_wide
+look 0 -45.4 -24 0 -36 0
+wait 60
+shot mono_01_dormant_front
+look -15 -44.4 12 -26 -45 12
+wait 40
+shot mono_01b_drive_bank_west
+look 13 -36.4 18 13 -38 26
+wait 40
+shot mono_01c_catwalk_bank_north
+look 4 -44.4 -17 0 -45.5 -11
+wait 20
+shot mono_01d_cradle
+look 0 -45.4 -24 0 -36 0
+wait 20
+run gamemode survival
+run effect give @s minecraft:resistance 100000 4 true
+run effect give @s minecraft:regeneration 100000 4 true
+run effect give @s minecraft:saturation 100000 4 true
+run allclear chapter 9
+run allclear story facility_entered
+run allclear story forged_mandate
+run allclear scene keystone
+wait 200
+run allclear_ending destroy
+wait 60
+gui on
+shot mono_02_woken
+wait 100
+look 8 -45.4 -16 0 -38 0
+run allclear steward attack laser
+wait 40
+shot mono_03_laser_windup
+wait 30
+shot mono_04_laser_fire
+wait 60
+run allclear steward attack purge
+wait 14
+shot mono_05_purge_warning
+wait 18
+shot mono_06_purge_strike
+wait 30
+look 14 -45.4 -10 0 -40 0
+run allclear steward attack seismic
+wait 30
+shot mono_07_seismic_windup
+wait 30
+shot mono_08_seismic_wave
+wait 60
+shot mono_09_sparks
+wait 60
+run allclear steward attack sector
+wait 24
+shot mono_10_sector_outline
+wait 22
+shot mono_11_sector_strike
+wait 40
+look 6 -44.4 -8 0 -40 0
+run allclear steward attack vent
+wait 24
+shot mono_12_vent_warning
+wait 20
+shot mono_13_vent
+wait 40
+look -8 -44.4 -2 -20 -45 0
+run allclear steward monolith disconnect
+wait 30
+shot mono_14_disconnect_floor_relay
+look -14 -45.4 12 -20 -37 22
+wait 30
+shot mono_15_high_relay
+look 0 -45.4 -10 0 -42 0
+run allclear steward monolith window
+wait 40
+shot mono_16_window_core_open
+look -24 -37.4 -24 0 -36 0
+wait 20
+shot mono_17_window_wide
+run allclear steward monolith health21
+run allclear steward monolith unrestricted
+wait 80
+shot mono_18_unrestricted_wide
+look 0 -45.4 -12 0 -38 0
+wait 40
+shot mono_19_unrestricted_front

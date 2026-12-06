@@ -1,0 +1,37 @@
+# Quest book: the three story pages with their new section titles and banners (design feedback, Dec 4),
+# all quests revealed in editing mode. Each page opens at a middle quest, whose panel is clicked away.
+size 1600 900
+guiscale 2
+world quest_labels 20261204
+wait 500
+run allclear intro world off
+wait 40
+run ftbquests editing_mode true
+wait 20
+quests 3A7B7AB156A4AC88
+wait 30
+click 0.93 0.93
+wait 30
+shot labels_01_story1
+close
+wait 10
+quests 7A66090A882B9B83
+wait 30
+click 0.93 0.93
+wait 30
+shot labels_02_story2
+close
+wait 10
+quests 666C5450ABEB1A21
+wait 30
+click 0.93 0.93
+wait 30
+shot labels_03_story3
+close
+wait 10
+quests 432D13F61915659D
+wait 40
+shot labels_04_launch_panel
+close
+wait 10
+quit

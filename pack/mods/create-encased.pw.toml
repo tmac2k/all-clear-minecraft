@@ -1,0 +1,28 @@
+filename = 'Create Encased-1.21.1-1.9.0-ht3.jar'
+name = 'Create Encased'
+side = 'both'
+
+[download]
+hash = 'bc749c8ec3ad4fef7d5a052c904008971158f274'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8549840
+project-id = 829380
+
+[[x-prismlauncher-dependencies]]
+addonId = '238222'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '328085'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '659674'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '238086'
+type = 'OPTIONAL'

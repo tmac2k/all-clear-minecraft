@@ -1,0 +1,24 @@
+filename = 'ftb-library-neoforge-2101.1.36.jar'
+name = 'FTB Library (NeoForge)'
+side = 'both'
+
+[download]
+hash = '07b5bf1c6ac5160a6cfe1b39ed8c1465dc151b00'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8858846
+project-id = 404465
+
+[[x-prismlauncher-dependencies]]
+addonId = '419699'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '238222'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '310111'
+type = 'OPTIONAL'

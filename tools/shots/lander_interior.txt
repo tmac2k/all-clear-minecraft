@@ -1,0 +1,33 @@
+# The Pilgrim's interior at night (playtest Dec 5: skeletons spawned in the dark hold). Ship frame: nose +x,
+# torn port side -z; the cabin car sits at keel y 4, the cargo car a block up, the tail two.
+size 1920 1080
+world shots_lander_interior 20261205
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+gui off
+find allclear:crash_site
+wait 240
+run time set 18000
+# Cargo bay, looking aft toward the tail.
+look -8 8 1 -26 8 3
+wait 200
+shot interior_01_cargo_aft
+# The tail car, looking forward.
+look -26 9 3 -10 8 1
+wait 120
+shot interior_02_tail_fwd
+# The loft over the cabin and cargo bay.
+look 8 13 0 -14 13 1
+wait 120
+shot interior_03_loft
+# The cabin, from the breach: the waking scene should look as it did.
+look 1 7 -12 1 7 3
+wait 120
+shot interior_04_cabin_from_breach
+# The meadow outside the breach at night.
+look 1 9 -30 1 7 0
+wait 120
+shot interior_05_outside
+quit

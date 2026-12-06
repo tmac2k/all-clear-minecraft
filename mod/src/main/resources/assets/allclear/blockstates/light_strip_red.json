@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "across=false,facing=up": {"model": "allclear:block/light_strip_red"},
+    "across=true,facing=up": {"model": "allclear:block/light_strip_red_across"},
+    "across=false,facing=down": {"model": "allclear:block/light_strip_red", "x": 180},
+    "across=true,facing=down": {"model": "allclear:block/light_strip_red_across", "x": 180},
+    "across=false,facing=north": {"model": "allclear:block/light_strip_red", "x": 90},
+    "across=true,facing=north": {"model": "allclear:block/light_strip_red_across", "x": 90},
+    "across=false,facing=east": {"model": "allclear:block/light_strip_red", "x": 90, "y": 90},
+    "across=true,facing=east": {"model": "allclear:block/light_strip_red_across", "x": 90, "y": 90},
+    "across=false,facing=south": {"model": "allclear:block/light_strip_red", "x": 90, "y": 180},
+    "across=true,facing=south": {"model": "allclear:block/light_strip_red_across", "x": 90, "y": 180},
+    "across=false,facing=west": {"model": "allclear:block/light_strip_red", "x": 90, "y": 270},
+    "across=true,facing=west": {"model": "allclear:block/light_strip_red_across", "x": 90, "y": 270}
+  }
+}

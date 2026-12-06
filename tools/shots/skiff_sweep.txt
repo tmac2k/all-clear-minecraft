@@ -1,0 +1,83 @@
+# Skiff seed sweep (fixes plan 2.2): per seed, a fresh world; the integrity pass runs once the deck's ground
+# has generated ([SKIFF] integrity pass ... in the log says what it found), then verify, assemble, full lift
+# throttle, and track: a body whose velocity climbs means it flies.
+size 1280 720
+world skiff_20261206 20261206
+wait 800
+run allclear intro world off
+run allclear skiff verify
+run allclear skiff assemble
+wait 40
+run allclear skiff throttle lift 15
+wait 100
+run allclear skiff track
+run allclear skiff throttle lift 0
+shot skiff_20261206
+leave
+wait 100
+world skiff_424242 424242
+wait 800
+run allclear intro world off
+run allclear skiff verify
+run allclear skiff assemble
+wait 40
+run allclear skiff throttle lift 15
+wait 100
+run allclear skiff track
+run allclear skiff throttle lift 0
+shot skiff_424242
+leave
+wait 100
+world skiff_987654321 987654321
+wait 800
+run allclear intro world off
+run allclear skiff verify
+run allclear skiff assemble
+wait 40
+run allclear skiff throttle lift 15
+wait 100
+run allclear skiff track
+run allclear skiff throttle lift 0
+shot skiff_987654321
+leave
+wait 100
+world skiff_31337 31337
+wait 800
+run allclear intro world off
+run allclear skiff verify
+run allclear skiff assemble
+wait 40
+run allclear skiff throttle lift 15
+wait 100
+run allclear skiff track
+run allclear skiff throttle lift 0
+shot skiff_31337
+leave
+wait 100
+world skiff_1234567 1234567
+wait 800
+run allclear intro world off
+run allclear skiff verify
+run allclear skiff assemble
+wait 40
+run allclear skiff throttle lift 15
+wait 100
+run allclear skiff track
+run allclear skiff throttle lift 0
+shot skiff_1234567
+leave
+wait 100
+world skiff_5550123 5550123
+wait 800
+run allclear intro world off
+run allclear skiff verify
+run allclear skiff assemble
+wait 40
+run allclear skiff throttle lift 15
+wait 100
+run allclear skiff track
+run allclear skiff throttle lift 0
+shot skiff_5550123
+leave
+wait 100
+quit

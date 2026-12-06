@@ -1,0 +1,51 @@
+# P1 Keystone bunker, against Act 3 (A3.2 a half-buried brutalist bunker door, its seal cracked; A3.3
+# flickering teal corridors lined with Truce posters; A3.4 the seven-day monitor wall; A3.7 reading the
+# Protocol by teal monitor light). Local frame (block centres are whole numbers): the entrance faces -z
+# at z = 0, the door x -2..2 with its 1-wide crack at x 0; grade is y -1 (eye 1.6 standing on it); the
+# trench floor is 3 below grade (feet y -3, eye -1.4); the brow shows x -4..4, y 0..3 under the mound.
+# Stairs reach the floor (y -9, eye -7.4) by z 8. Monitor room x -13..13, z 27..38, screens in the wall
+# at z 39 (y -6..-5), desks at z 30, lectern (0, 32). Archive x 4..10, z 14..21; the Protocol's alcove
+# x 6..8, z 22..24, its lectern at (7, 23).
+size 1920 1080
+world shots_bunker 20261129
+wait 100
+run gamemode spectator
+run weather clear
+gui off
+find allclear:bunker
+wait 240
+# A3.2 the entrance: pulled back 14 over the levelled approach and only a little above grade, so the
+# mound and the sky read; the brow is about a third of the frame.
+run time set 3000
+look 0 3.2 -14 0 0.5 0
+wait 300
+shot bunker_01_entrance_wide
+# Straight on from the trench floor, 4 blocks out, centred on the crack.
+look 0 -1.4 -4.5 0 -1.7 0.5
+wait 140
+shot bunker_02_door
+# 45-degree aerial over the footprint (trench to monitor room).
+look 22 32 -10 0.5 0 14
+wait 160
+shot bunker_03_above
+# Down inside: the stair foot, corridors, the monitor room, the archive.
+look 0.5 -7.4 9 0.5 -7.6 26
+wait 160
+shot bunker_04_stairs_corridor
+look 0.5 -7.4 14 0.5 -8 30
+wait 140
+shot bunker_05_corridor
+# Eye height, 2 blocks behind the desk row: the lectern low in the aisle, all seven screens across the top.
+look 0 -7.4 28 0 -7.1 39
+wait 140
+shot bunker_06_monitor_room
+# 3 blocks out from the Protocol's alcove, about 15 degrees off its axis.
+look 5.8 -7.4 18.5 7 -8.2 23
+wait 140
+shot bunker_07_archive
+# Night outside, framed as 01.
+run time set 18000
+look 0 3.2 -14 0 0.5 0
+wait 160
+shot bunker_08_night
+quit

@@ -1,0 +1,3 @@
+{ "type": "minecraft:crafting_shaped", "category": "building", "group": "hull_plate_dyeing", "pattern": ["HHH", "HDH", "HHH"],
+  "key": { "H": { "item": "allclear:hull_plate" }, "D": { "item": "minecraft:light_gray_dye" } },
+  "result": { "id": "allclear:hull_plate_grimy", "count": 8 } }

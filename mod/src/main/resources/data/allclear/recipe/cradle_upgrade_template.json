@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":[" I ","IDI"," I "],"key":{"I":{"item":"allclear:cradlium_ingot"},"D":{"item":"minecraft:diamond"}},"result":{"id":"allclear:cradle_upgrade_template","count":1}}

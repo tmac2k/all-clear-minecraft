@@ -1,0 +1,14 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.blank.idle": {
+      "loop": true,
+      "animation_length": 6,
+      "bones": {
+        "right_arm": {"rotation": {"0.0": {"vector": [0, 0, 4]}}},
+        "left_arm": {"rotation": {"0.0": {"vector": [0, 0, -4]}}},
+        "head": {"rotation": {"0.0": {"vector": [6, 0, 0]}}}
+      }
+    }
+  }
+}

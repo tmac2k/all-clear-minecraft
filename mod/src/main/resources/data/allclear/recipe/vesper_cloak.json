@@ -1,0 +1,3 @@
+{ "type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["V V", "VLV"],
+  "key": { "V": { "item": "allclear:vesper_ingot" }, "L": { "item": "minecraft:leather_chestplate" } },
+  "result": { "id": "allclear:vesper_cloak", "count": 1 } }

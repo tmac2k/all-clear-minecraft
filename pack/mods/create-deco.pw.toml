@@ -1,0 +1,12 @@
+filename = 'createdeco-2.1.3.jar'
+name = 'Create Deco'
+side = 'both'
+
+[download]
+hash = '93d9eff58b46c6953e907d071e6be4e3ce07be38'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7943181
+project-id = 509285

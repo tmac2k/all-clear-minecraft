@@ -1,0 +1,16 @@
+filename = 'ToolBelt-1.21.1-2.2.10.jar'
+name = 'Tool Belt'
+side = 'both'
+
+[download]
+hash = '96862e5d8df67d63b749fc15d18262f3736d1828'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8309722
+project-id = 260262
+
+[[x-prismlauncher-dependencies]]
+addonId = '411896'
+type = 'OPTIONAL'

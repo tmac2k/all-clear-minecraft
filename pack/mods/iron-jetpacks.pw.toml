@@ -1,0 +1,16 @@
+filename = 'IronJetpacks-1.21.1-8.0.11.jar'
+name = 'Iron Jetpacks'
+side = 'both'
+
+[download]
+hash = '96bdaf7fa57b73a3c157edfc5d1afbfc2e23a65d'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7105279
+project-id = 284497
+
+[[x-prismlauncher-dependencies]]
+addonId = '272335'
+type = 'REQUIRED'

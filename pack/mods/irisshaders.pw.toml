@@ -1,0 +1,16 @@
+filename = 'iris-neoforge-1.8.14-beta.1+mc1.21.1.jar'
+name = 'Iris Shaders'
+side = 'client'
+
+[download]
+hash = '1bd129cf7bce65d6b1c0543045f0620c98a0f885'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8242804
+project-id = 455508
+
+[[x-prismlauncher-dependencies]]
+addonId = '394468'
+type = 'REQUIRED'

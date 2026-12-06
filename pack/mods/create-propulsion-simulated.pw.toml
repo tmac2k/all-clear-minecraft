@@ -1,0 +1,16 @@
+filename = 'createpropulsion-1.1.5.jar'
+name = 'Create Propulsion: Simulated'
+side = 'both'
+
+[download]
+hash = '928e9428ee92d07426c296b04a7fffb1e737e290'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8496246
+project-id = 1522736
+
+[[x-prismlauncher-dependencies]]
+addonId = '676721'
+type = 'REQUIRED'

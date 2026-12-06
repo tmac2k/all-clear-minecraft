@@ -1,0 +1,32 @@
+filename = 'Enhanced-Celestials-2-Shaders-NeoForge-1.21.1-2.0.0.3.jar'
+name = 'Enhanced Celestials 2: Shader Support'
+side = 'both'
+
+[download]
+hash = 'c17d15c2bf260382e5fbc0e5d56a4abb51c9a5c7'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8798107
+project-id = 1621851
+
+[[x-prismlauncher-dependencies]]
+addonId = '455508'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '1203668'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '693313'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '1621796'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '394468'
+type = 'REQUIRED'

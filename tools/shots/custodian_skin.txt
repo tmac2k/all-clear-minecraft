@@ -1,0 +1,52 @@
+# The Custodian's own model and skin (client/renderer/CustodianRenderer.java, tools/textures/PaintCustodian.java):
+# front, side, back, the dishes up close, at night (amber lamp), and hunting (red lamp).
+# Dev client: ./gradlew runClient -Pshots=../tools/shots/custodian_skin.txt
+size 1600 900
+world shots_custodian 20261206
+wait 100
+run allclear intro world off
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+run difficulty normal
+run time set noon
+run weather clear
+gui off
+run gamemode spectator
+run tp @s 0.5 252 -6.5 0 10
+wait 80
+run fill -8 249 -12 8 249 12 minecraft:smooth_stone
+run fill -8 250 -12 8 258 12 minecraft:air
+run fill -8 250 6 8 256 6 minecraft:light_gray_concrete
+run fill -8 254 -12 8 254 12 minecraft:light[level=15] replace minecraft:air
+run summon allclear:custodian 0.5 250 0.5 {NoAI:1b,Rotation:[180f,0f],PersistenceRequired:1b}
+wait 40
+run tp @s 0.5 252.0 -4.5 0 12
+wait 30
+shot custodian_01_front
+run tp @s 0.5 254.2 -3.0 0 25
+wait 20
+shot custodian_02_head
+run tp @s 4.5 252.0 0.5 90 10
+wait 20
+shot custodian_03_side
+run tp @s -2.5 252.8 3.8 215 18
+wait 20
+shot custodian_04_back
+run tp @s -2.8 252.3 -2.8 -45 14
+wait 20
+shot custodian_05_three_quarter
+run time set midnight
+run fill -8 254 -12 8 254 12 minecraft:air replace minecraft:light
+run tp @s 0.5 252.0 -4.5 0 12
+wait 40
+shot custodian_06_night_idle
+run kill @e[type=allclear:custodian]
+run summon allclear:custodian 0.5 250 3.5 {Rotation:[180f,0f],PersistenceRequired:1b}
+run gamemode survival
+run effect give @s minecraft:resistance 600 4 true
+run tp @s 0.5 250 -5.5 0 5
+wait 25
+run tp @s 1.5 250 -6.5 10 -12
+wait 5
+shot custodian_07_night_hunting
+quit

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    { "rolls": 1,
+      "entries": [ { "type": "minecraft:item", "name": "minecraft:white_candle",
+        "functions": [
+          { "function": "minecraft:set_name", "target": "item_name", "name": { "translate": "item.allclear.first_grave_candle" } },
+          { "function": "minecraft:set_lore", "mode": "replace_all",
+            "lore": [ { "translate": "item.allclear.first_grave_candle.lore", "color": "gray", "italic": true } ] },
+          { "function": "minecraft:set_components", "components": { "minecraft:rarity": "rare" } }
+        ] } ] },
+    { "rolls": 1,
+      "entries": [ { "type": "minecraft:loot_table", "value": "allclear:rewards/tier3" } ] }
+  ]
+}

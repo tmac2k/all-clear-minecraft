@@ -1,0 +1,12 @@
+filename = 'Patchouli-1.21.1-93-NEOFORGE.jar'
+name = 'Patchouli'
+side = 'both'
+
+[download]
+hash = '5413bb9b8fc35ebe46b06b48bf9afafbd8471140'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7730942
+project-id = 306770

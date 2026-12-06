@@ -1,0 +1,56 @@
+# L1b: the survey skiff's flight test. Frees it from the deck with the dev command, opens the throttles
+# and photographs what it does. Scout frame as in scout.txt.
+size 1920 1080
+world shots_scout_flight 20261202
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+gui off
+find allclear:crash_site scout_lander
+wait 240
+run time set 6000
+look 24 6 -20 0 8 0
+wait 200
+run allclear skiff status
+shot flight_00_parked
+# Free of the deck, engines closed: the levitite alone should let it rest or settle.
+run allclear skiff assemble
+wait 60
+run allclear skiff track
+shot flight_01_assembled
+# Belly thrusters open.
+run allclear skiff throttle lift 6
+wait 60
+run allclear skiff track
+shot flight_02_lift_3s
+wait 100
+run allclear skiff track
+shot flight_03_lift_8s
+# Hold: back to a low setting.
+run allclear skiff throttle lift 3
+wait 100
+run allclear skiff track
+shot flight_04_hold
+# Both engines: ahead.
+run allclear skiff throttle port 8
+run allclear skiff throttle starboard 8
+wait 60
+run allclear skiff track
+look 40 10 -24 16 10 0
+wait 40
+run allclear skiff track
+shot flight_05_ahead
+# Engines closed, belly closed: it should settle.
+run allclear skiff throttle port 0
+run allclear skiff throttle starboard 0
+run allclear skiff throttle lift 0
+wait 200
+run allclear skiff track
+shot flight_06_settling
+run allclear skiff status
+# The deck it left behind.
+look -10 28 -14 0 4 0
+wait 60
+shot flight_07_deck_after
+quit

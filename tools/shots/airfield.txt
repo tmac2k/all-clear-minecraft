@@ -1,0 +1,62 @@
+# The spawn airstrip and the two starter aircraft (docs/kestrel-plan.md). Anchored to the airfield piece:
+# local frame = the crash site's, y 0 = runway surface (aircraft stand at y 1). The runway runs x 69..91,
+# z -80..79; the apron is x 58..91, z -102..-81 with the Kestrel at (80.5, -91.5) and the survey flyer at
+# (66.5, -91.5), both facing +z (down the runway). The crash clearing is round (0, 0).
+size 1920 1080
+world shots_airfield 20261204
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+gui off
+find allclear:crash_site airfield
+wait 300
+run time set 6000
+# Overview: high over the clearing side, looking along the runway from its south end.
+look 40 45 -140 80 0 -20
+wait 300
+shot airfield_01_overview
+# Straight down on the apron: the two bays and their markings.
+look 74 40 -92 74 0 -91.9
+wait 160
+shot airfield_02_apron_top
+# The two aircraft from the front, low, as a pilot walking up from the runway sees them.
+look 74 3 -74 73 1.5 -92
+wait 160
+shot airfield_03_apron_front
+# Kestrel: front three-quarter, side (left, +x), rear three-quarter, top.
+look 86 4 -84 80.5 1.6 -91.5
+wait 120
+shot kestrel_01_front_q
+look 89 2.4 -91.5 80.5 2.0 -91.5
+wait 120
+shot kestrel_02_side
+look 74 4.5 -99 80.5 1.8 -91.5
+wait 120
+shot kestrel_03_rear_q
+look 80.5 12 -91.49 80.5 1 -91.5
+wait 120
+shot kestrel_04_top
+# Seat check: a husk as a stand-in pilot in a second Kestrel out on the grass east of the runway.
+look 93 2.7 -40 93 2.7 -30
+wait 40
+run summon allclear:kestrel ~ ~ ~ {Rotation:[0f,0f],Passengers:[{id:"minecraft:husk",NoAI:1b,PersistenceRequired:1b,Silent:1b}]}
+wait 60
+look 99 3 -36 93 1.8 -40
+wait 120
+shot kestrel_05_pilot
+# Survey flyer on its pad.
+look 72 4 -85 66.5 1.6 -91.5
+wait 120
+shot flyer_on_pad
+# Dusk: the amber nozzles, marker lights and froglights.
+run time set 13000
+look 86 4 -84 80.5 1.6 -91.5
+wait 200
+shot kestrel_06_dusk
+look 80 6 -110 80 0 0
+wait 160
+shot airfield_04_dusk_runway
+quit

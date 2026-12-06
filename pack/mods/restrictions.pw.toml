@@ -1,0 +1,20 @@
+filename = 'restrictions-1.21-7.0.3.jar'
+name = 'Restrictions'
+side = 'both'
+
+[download]
+hash = '168de074e62aee003f2eac2c15c42b896e1f589d'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 6009445
+project-id = 282805
+
+[[x-prismlauncher-dependencies]]
+addonId = '233105'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '245211'
+type = 'OPTIONAL'

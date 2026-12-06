@@ -1,0 +1,28 @@
+filename = 'sophisticatedstoragecreateintegration-1.21.1-0.1.23.246.jar'
+name = 'Sophisticated Storage Create Integration'
+side = 'both'
+
+[download]
+hash = 'f5ecb7f95b7a915f047e10ab016edba1c1ee703c'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 9151604
+project-id = 1226755
+
+[[x-prismlauncher-dependencies]]
+addonId = '328085'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '618298'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '619320'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '238222'
+type = 'OPTIONAL'

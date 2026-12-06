@@ -1,0 +1,64 @@
+# The survey flyer (docs/survey-flyer-spec.md section 9), for comparing against docs/img/survey-flyer/.
+# No find: the anchor is the world origin, so look coordinates are world blocks (+0.5 on x and z).
+# A grass pad at y 150 well above any terrain; the flyer stands at the origin, nose toward +z (yaw 0).
+# A second flyer at x +12 carries a husk as a stand-in pilot (seat check); a stock biplane at x -12
+# shows the Immersive Aircraft craft are unchanged.
+size 1920 1080
+world shots_survey_flyer 20261204
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+gui off
+run tp @s 0 170 0
+wait 100
+run fill -24 149 -24 24 149 24 minecraft:grass_block
+run fill -24 150 -24 24 160 24 minecraft:air
+run summon allclear:survey_flyer 0.5 150 0.5 {Rotation:[0f,0f]}
+run summon allclear:survey_flyer 12.5 150 0.5 {Rotation:[0f,0f],Passengers:[{id:"minecraft:husk",NoAI:1b,PersistenceRequired:1b,Silent:1b}]}
+run summon immersive_aircraft:biplane -12.5 150 0.5 {Rotation:[0f,0f]}
+run time set 12300
+wait 200
+# Concept 1: front three-quarter, slightly above.
+look 6.5 153 7.5 0 151 0
+wait 160
+shot survey_flyer_01_front_q
+# Concept 2: rear three-quarter, above.
+look -6 155 -7.5 0 151 0
+wait 120
+shot survey_flyer_02_rear_q
+# Concept 3: square side (left, +x), square front, straight down.
+look 11 151.4 0 0 151.4 0
+wait 120
+shot survey_flyer_03_side
+look 0 151.4 11 0 151.4 0
+wait 120
+shot survey_flyer_04_front
+look 0 163 0.01 0 150 0
+wait 120
+shot survey_flyer_05_top
+# Close: the nose, the cockpit and seat, a wing tip pod.
+look 2.5 152 5 0 151 2
+wait 120
+shot survey_flyer_06_nose_close
+look 12.5 154 3.5 12 151.5 -0.5
+wait 120
+shot survey_flyer_07_seat
+look 4.5 150.6 3 2.6 150.8 1.3
+wait 120
+shot survey_flyer_08_pod_close
+# All three craft side by side.
+look 0 156 16 0 151 0
+wait 120
+shot survey_flyer_09_lineup
+# Night: glow check.
+run time set 18000
+look 6.5 153 7.5 0 151 0
+wait 200
+shot survey_flyer_10_night_front_q
+look -6 155 -7.5 0 151 0
+wait 120
+shot survey_flyer_11_night_rear_q
+quit

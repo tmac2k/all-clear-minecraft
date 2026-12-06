@@ -1,0 +1,19 @@
+# Stage 0 check: the quest book loads with its text, waking opens chapter 1.
+size 1600 900
+world stage0 20261130
+wait 200
+run allclear intro world off
+run gamemode survival
+wait 60
+run allclear chapter
+quests 2ADD30491FD24A28
+wait 60
+shot stage0_01_wake
+close
+wait 10
+quests 3B09A917984B1C75
+wait 60
+shot stage0_02_recall
+close
+wait 20
+quit

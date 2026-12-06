@@ -1,0 +1,71 @@
+{
+  "properties": {
+    "fuel": 1.25,
+    "yawSpeed": 5.0,
+    "pitchSpeed": 4.0,
+    "engineSpeed": 0.0275,
+    "friction": 0.001,
+    "horizontalDecay": 0.995,
+    "verticalDecay": 0.995,
+    "groundFriction": 0.85,
+    "brakeFactor": 0.98,
+    "pushSpeed": 0.03,
+    "glideFactor": 0.05,
+    "driftDrag": 0.01,
+    "lift": 0.15,
+    "rollFactor": 45.0,
+    "groundPitch": 4.0,
+    "wind": 0.025,
+    "mass": 1.0
+  },
+  "inventorySlots": [
+    {"type": "booster", "x": 17, "y": 66},
+    {"type": "banner", "x": 72, "y": 24},
+    {"type": "upgrade", "x": 50, "y": 46},
+    {"type": "upgrade", "x": 72, "y": 46},
+    {"type": "upgrade", "x": 50, "y": 68},
+    {"type": "upgrade", "x": 72, "y": 68},
+    {"type": "boiler", "x": 17, "y": 40},
+    {"type": "inventory", "x": 98, "y": 18, "cols": 4, "rows": 4}
+  ],
+  "weaponMounts": [],
+  "passengerPositions": [
+    [
+      {"x": 0.0, "y": 0.56, "z": 0.0}
+    ]
+  ],
+  "boundingBoxes": [
+    {"width": 1, "height": 1.8, "x": 0, "y": 1.1, "z": 0.6},
+    {"width": 1, "height": 1.8, "x": 0, "y": 1.1, "z": -0.4},
+    {"width": 1, "height": 1.3, "x": 0, "y": 0.85, "z": -1.4},
+    {"width": 1, "height": 1.1, "x": 0, "y": 0.75, "z": -2.3},
+    {"width": 0.75, "height": 1, "x": 0.875, "y": 0.5, "z": 0.5},
+    {"width": 0.75, "height": 1, "x": 0.875, "y": 0.5, "z": -0.25},
+    {"width": 0.75, "height": 1, "x": 0.875, "y": 0.5, "z": -1},
+    {"width": 0.75, "height": 0.7, "x": 0.69, "y": 0.6, "z": 1.25},
+    {"width": 0.75, "height": 0.7, "x": 0.69, "y": 0.6, "z": 1.95},
+    {"width": 0.75, "height": 0.7, "x": 0.69, "y": 0.6, "z": 2.45},
+    {"width": 0.75, "height": 1.1, "x": 0.875, "y": 0.7, "z": -1.6},
+    {"width": 0.75, "height": 1.1, "x": 0.875, "y": 0.7, "z": -2.35},
+    {"width": 0.5, "height": 0.9, "x": 0.85, "y": 1.7, "z": -2.2},
+    {"width": 0.5, "height": 0.5, "x": 0.85, "y": 1.5, "z": -1.7},
+    {"width": 0.7, "height": 0.3, "x": 1.55, "y": 0.65, "z": -1.15},
+    {"width": 0.7, "height": 0.3, "x": 2.15, "y": 0.65, "z": -1.4},
+    {"width": 0.75, "height": 1, "x": -0.875, "y": 0.5, "z": 0.5},
+    {"width": 0.75, "height": 1, "x": -0.875, "y": 0.5, "z": -0.25},
+    {"width": 0.75, "height": 1, "x": -0.875, "y": 0.5, "z": -1},
+    {"width": 0.75, "height": 0.7, "x": -0.69, "y": 0.6, "z": 1.25},
+    {"width": 0.75, "height": 0.7, "x": -0.69, "y": 0.6, "z": 1.95},
+    {"width": 0.75, "height": 0.7, "x": -0.69, "y": 0.6, "z": 2.45},
+    {"width": 0.75, "height": 1.1, "x": -0.875, "y": 0.7, "z": -1.6},
+    {"width": 0.75, "height": 1.1, "x": -0.875, "y": 0.7, "z": -2.35},
+    {"width": 0.5, "height": 0.9, "x": -0.85, "y": 1.7, "z": -2.2},
+    {"width": 0.5, "height": 0.5, "x": -0.85, "y": 1.5, "z": -1.7},
+    {"width": 0.7, "height": 0.3, "x": -1.55, "y": 0.65, "z": -1.15},
+    {"width": 0.7, "height": 0.3, "x": -2.15, "y": 0.65, "z": -1.4}
+  ],
+  "trails": [
+    {"x": -2.5, "y": 0.625, "z": -1.1, "size": 0.15, "rotate": 0.0, "gray": 1.0, "length": 40},
+    {"x": 2.5, "y": 0.625, "z": -1.1, "size": 0.15, "rotate": 0.0, "gray": 1.0, "length": 40}
+  ]
+}

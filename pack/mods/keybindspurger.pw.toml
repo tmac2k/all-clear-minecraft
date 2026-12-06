@@ -1,0 +1,12 @@
+filename = 'KeybindsPurger-1.4.0-neoforge-1.21.1.jar'
+name = 'KeybindsPurger'
+side = 'client'
+
+[download]
+hash = '8e1baa9ab8aa4b2efaefd39df54b241bd64533df'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7733186
+project-id = 1099143

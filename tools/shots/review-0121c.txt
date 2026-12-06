@@ -1,0 +1,53 @@
+# Re-shoot for review 0121 after the fixes: the Seventh (lit room) and the pylon north of the settlement on the
+# spawn seed, and the hex hall's red door frame (its east jamb now red, the growth door's green jamb off the hall wall).
+size 1600 900
+world shots_review0121c 20261129
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run time set 6000
+run difficulty normal
+gui off
+run tp @s ~70 ~ ~-45
+wait 200
+run allclear dev seventh
+run summon minecraft:marker ~ ~ ~ {Tags:["g7"]}
+wait 100
+run execute at @e[tag=g7,limit=1] run tp @s ~7 ~5 ~-8 facing ~0 ~-1 ~4
+wait 80
+shot r7c_01_grave
+run execute at @e[tag=g7,limit=1] run tp @s ~-0.5 ~4 ~-2 facing ~-0.5 ~-8 ~12
+wait 60
+shot r7c_02_steps_down
+run execute at @e[tag=g7,limit=1] run tp @s ~-0.5 ~-6.2 ~7.5 facing ~-0.5 ~-13 ~18
+wait 60
+shot r7c_03_steps_mid
+run execute at @e[tag=g7,limit=1] run tp @s ~-0.5 ~-14 ~17.5 facing ~0 ~-13 ~28
+wait 60
+shot r7c_04_room_from_door
+run execute at @e[tag=g7,limit=1] run tp @s ~6 ~-10.5 ~30.5 facing ~-2 ~-14 ~20
+wait 60
+shot r7c_05_room_corner
+run difficulty peaceful
+run execute at @e[tag=g7,limit=1] run tp @s ~-50 ~ ~-10
+wait 200
+run allclear dev waypoint
+run summon minecraft:marker ~ ~ ~ {Tags:["wp"]}
+wait 80
+run execute at @e[tag=wp,limit=1] run tp @s ~-5 ~5 ~10 facing ~5 ~0 ~0
+wait 60
+shot rwc_01_pylon
+run execute at @e[tag=wp,limit=1] run tp @s ~-3 ~2.5 ~5 facing ~0 ~0.5 ~1
+wait 60
+shot rwc_02_stump_cache
+find allclear:facility
+wait 300
+run time set 18000
+look 0 1.6 12 0 2.2 22
+wait 160
+shot rfc_01_red_frame
+look 0.5 1.6 15 8 2 15
+wait 80
+shot rfc_02_green_frame
+quit

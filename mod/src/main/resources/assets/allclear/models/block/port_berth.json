@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {"top": "allclear:block/port_fixture_top", "front": "allclear:block/port_berth_front", "side": "allclear:block/port_fixture_side"}
+}

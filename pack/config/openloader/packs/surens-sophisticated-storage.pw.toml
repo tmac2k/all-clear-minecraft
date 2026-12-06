@@ -1,0 +1,13 @@
+name = "Suren's Sophisticated Storage"
+filename = "05_Suren Sophisticated Storage v3.0 Universal.zip"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/D30R79qb/versions/w2fzFwSW/Suren%20Sophisticated%20Storage%20v3.0%20Universal.zip"
+hash-format = "sha512"
+hash = "46356c68ba405fa34444cfd934941ac65f99a0e906362fb1e3c21b83407b132e80855eb2a72ce20abc0a26d014984198e8511a92c7f085be71fdc35695dfbd5d"
+
+[update]
+[update.modrinth]
+mod-id = "D30R79qb"
+version = "w2fzFwSW"

@@ -1,0 +1,85 @@
+# L1b: measures how the survey skiff answers each throttle setting, to tune SkiffPilot's keys. Sets the
+# levers with the dev command and tracks speed and spin after each. No screenshots worth keeping.
+size 1280 720
+world shots_scout_calibrate 20261202
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+gui off
+find allclear:crash_site scout_lander
+wait 240
+look 24 6 -20 0 8 0
+wait 60
+run allclear skiff assemble
+wait 40
+# Climb rates.
+run allclear skiff throttle lift 6
+wait 100
+run allclear skiff track
+run allclear skiff throttle lift 9
+wait 100
+run allclear skiff track
+run allclear skiff throttle lift 12
+wait 60
+run allclear skiff track
+# Hover, then sink rates on the belly throttle alone.
+run allclear skiff throttle lift 3
+wait 140
+run allclear skiff track
+run allclear skiff throttle lift 2
+wait 100
+run allclear skiff track
+run allclear skiff throttle lift 0
+wait 100
+run allclear skiff track
+run allclear skiff throttle lift 3
+wait 100
+run allclear skiff track
+# Sink rates on the descent thruster, belly closed.
+run allclear skiff throttle lift 0
+run allclear skiff throttle down 8
+wait 80
+run allclear skiff track
+run allclear skiff throttle down 15
+wait 60
+run allclear skiff track
+run allclear skiff throttle down 0
+run allclear skiff throttle lift 3
+wait 100
+run allclear skiff track
+# Speeds ahead.
+run allclear skiff throttle port 4
+run allclear skiff throttle starboard 4
+wait 120
+run allclear skiff track
+run allclear skiff throttle port 8
+run allclear skiff throttle starboard 8
+wait 120
+run allclear skiff track
+run allclear skiff throttle port 12
+run allclear skiff throttle starboard 12
+wait 120
+run allclear skiff track
+run allclear skiff throttle port 0
+run allclear skiff throttle starboard 0
+wait 120
+run allclear skiff track
+# Turn rates: starboard engine alone.
+run allclear skiff throttle starboard 2
+wait 60
+run allclear skiff track
+run allclear skiff throttle starboard 4
+wait 60
+run allclear skiff track
+run allclear skiff throttle starboard 8
+wait 60
+run allclear skiff track
+run allclear skiff throttle starboard 0
+wait 20
+run allclear skiff track
+wait 40
+run allclear skiff track
+wait 60
+run allclear skiff track
+quit

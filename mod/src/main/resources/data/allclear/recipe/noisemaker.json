@@ -1,0 +1,3 @@
+{ "type": "minecraft:crafting_shaped", "category": "redstone", "pattern": [" S ", "CNC", " C "],
+  "key": { "S": { "item": "minecraft:string" }, "C": { "item": "minecraft:copper_ingot" }, "N": { "item": "minecraft:iron_nugget" } },
+  "result": { "id": "allclear:noisemaker", "count": 1 } }

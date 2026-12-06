@@ -1,0 +1,13 @@
+name = "Icons - Numerals"
+filename = "34_Icons - Numerals v.1.3.zip"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "9ab2803c26e5b0d85cc79c4ccfdd30b254530a7e"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8288696
+project-id = 1380493

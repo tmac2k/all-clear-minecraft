@@ -1,0 +1,28 @@
+filename = 'ftb-quests-neoforge-2101.1.30.jar'
+name = 'FTB Quests (NeoForge)'
+side = 'both'
+
+[download]
+hash = 'b1b94ae7b01ebb79d43380eaa94773a8dc713016'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8589821
+project-id = 289412
+
+[[x-prismlauncher-dependencies]]
+addonId = '404465'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '404468'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '419699'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '889915'
+type = 'OPTIONAL'

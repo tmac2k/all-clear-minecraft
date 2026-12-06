@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":["PMP","MHM","PMP"],"key":{"P":{"item":"create:precision_mechanism"},"M":{"item":"allclear:mandate_ingot"},"H":{"item":"allclear:hexium_ingot"}},"result":{"id":"allclear:mandate_seal","count":1}}

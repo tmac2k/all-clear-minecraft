@@ -1,0 +1,28 @@
+filename = 'sounds-2.4.22+lts+1.21.1-neoforge.jar'
+name = 'Sound​s'
+side = 'both'
+
+[download]
+hash = 'cbfa42a31515e1bac4bafcdd974fbba29b7d106a'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7325254
+project-id = 925889
+
+[[x-prismlauncher-dependencies]]
+addonId = '306612'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '669659'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '646146'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '667299'
+type = 'REQUIRED'

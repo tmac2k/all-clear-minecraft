@@ -1,0 +1,7 @@
+{
+  "structures": [{"structure": "allclear:ruins", "weight": 1}],
+  "placement": {
+    "type": "minecraft:random_spread", "spacing": 10, "separation": 4, "salt": 7110002,
+    "exclusion_zone": {"other_set": "allclear:settlement", "chunk_count": 5}
+  }
+}

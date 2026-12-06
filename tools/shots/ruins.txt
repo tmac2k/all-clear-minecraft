@@ -1,0 +1,104 @@
+# A2-A4 ambient ruins, against Act 1 (A1.7 Truce poster; amber-hazed overgrown ruins by day, blue-black
+# nights) and Act 2's "amber ruins outside" the settlement. Anchors to a building of the cluster
+# (footprint from local (0, 0) to about (15, 13); y = 0 is the ground) and orbits it.
+size 1920 1080
+world shots_ruins 20261129
+wait 100
+run gamemode spectator
+run weather clear
+gui off
+run tp @s 500 140 300
+wait 60
+find allclear:ruins ruin
+wait 220
+# Wide, morning: the cluster in the landscape, from four sides.
+run time set 1500
+lookg -52 16 -46 7 10 7
+wait 300
+shot ruins_01_wide_sw
+lookg 54 16 -40 7 10 7
+wait 160
+shot ruins_02_wide_se
+# The tower (center about local (24, 30), 58-62 high) from 84 blocks out over the town in front of it,
+# looking up about 16 degrees, aimed off to the left so the tower stands at the right third.
+lookg -1 10 -50 56 40 20
+wait 240
+shot ruins_03_wide_ne
+lookg -46 14 46 7 10 7
+wait 160
+shot ruins_04_wide_nw
+# Aerial: layout, roads, how the buildings sit.
+look -20 75 -20 10 0 10
+wait 200
+shot ruins_05_aerial
+# Ground level, on the avenue's center line. The "road" anchor is the crossing, local +x running up the
+# avenue to the landmark, so a camera at local z = 0 stands in the street, never in a wall.
+find allclear:ruins road
+wait 120
+lookg 6 2.2 0 40 8 0
+wait 140
+shot ruins_06_street
+# From the far end of the avenue, past the crossing: its axis runs straight into the landmark.
+lookg -20 2.6 0 40 14 0
+wait 140
+shot ruins_14_avenue
+find allclear:ruins ruin
+wait 120
+# Golden hour: amber haze. From 135 blocks out over the far end of the avenue (the town runs off the
+# landmark's front toward local -z), 37 over the ground, so the street wall's rooftops stand between
+# the camera and the tower and no grass hill fills the frame; the low sun off to the left (-x).
+run time set 12200
+lookg 64 37 -96 24 34 30
+wait 260
+shot ruins_07_dusk
+# Night: blue-black.
+run time set 18000
+lookg -32 10 32 7 8 7
+wait 160
+shot ruins_08_night
+# Silhouette: the tower from about 145 blocks out over the town (local -z, a little to -x), 20 over the
+# ground: the left street wall and the control building overlap the tower's foot, the waist and the
+# flared lip against the morning sky; no sand or open ground in front.
+run time set 500
+lookg -40 20 -100 24 30 30
+wait 300
+shot ruins_15_silhouette
+# The tower's base from about 28 blocks: the diagonal stone-brick legs with the dark gap under the
+# shell, and the paved apron round it.
+run time set 2000
+lookg 52 5 -2 34 3 18
+wait 200
+shot ruins_16_tower_base
+# A second cluster elsewhere, for variety.
+run time set 2500
+run tp @s -600 140 -500
+wait 60
+find allclear:ruins ruin
+wait 240
+lookg -50 16 -44 7 10 7
+wait 300
+shot ruins_09_second_wide
+find allclear:ruins road
+wait 120
+lookg 8 2.2 -2 30 6 3
+wait 140
+shot ruins_10_second_street
+find allclear:ruins ruin
+wait 120
+look -20 70 -20 10 0 10
+wait 160
+shot ruins_11_second_aerial
+# A third cluster.
+run tp @s 200 140 -900
+wait 60
+find allclear:ruins ruin
+wait 240
+lookg -50 16 -44 7 10 7
+wait 300
+shot ruins_12_third_wide
+find allclear:ruins road
+wait 120
+lookg 4 2.2 2 30 6 -2
+wait 140
+shot ruins_13_third_street
+quit

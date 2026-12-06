@@ -1,0 +1,12 @@
+filename = 'pipezlagfix-1.21.1-1.1.0.jar'
+name = 'Pipez Lag Fix'
+side = 'both'
+
+[download]
+hash = '8e7cbec6bb5c4f31e6586a9c82b77f1ca6c4bf9d'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8113984
+project-id = 1446489

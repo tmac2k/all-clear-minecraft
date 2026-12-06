@@ -1,0 +1,18 @@
+{
+  "providers": [
+    {"type": "space", "advances": {" ": 5}},
+    {
+      "type": "bitmap",
+      "file": "allclear:font/terminal.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "ABCDEFGHIJKLMNOP",
+        "QRSTUVWXYZ012345",
+        "6789-.,:/'()!?&+",
+        "abcdefghijklmnop",
+        "qrstuvwxyz\u0000\u0000\u0000\u0000\u0000\u0000"
+      ]
+    }
+  ]
+}

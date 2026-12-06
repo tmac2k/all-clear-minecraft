@@ -1,0 +1,16 @@
+filename = 'oritechthings-0.0.48.jar'
+name = 'Oritech Things'
+side = 'both'
+
+[download]
+hash = '95c16f0dc932b87db679d390bc39f8adad75e183'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 9254766
+project-id = 1166849
+
+[[x-prismlauncher-dependencies]]
+addonId = '1030830'
+type = 'REQUIRED'

@@ -1,0 +1,126 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "manual_powah"
+	group: "59BAC9B54BD366C1"
+	icon: { id: "powah:energy_cell_basic" }
+	id: "7EF1CF7DD2B1EA42"
+	images: []
+	order_index: 7
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["515A9FE1403D8C83"]
+			icon: { id: "powah:energizing_orb" }
+			id: "06E0E6110F10EDE8"
+			rewards: [
+				{ count: 8, id: "085408F2E74822EF", item: { count: 1, id: "minecraft:iron_ingot" }, type: "item" }
+			]
+			tasks: [
+				{ id: "5E52F44D7503E06D", item: { count: 1, id: "powah:energizing_orb" }, type: "item" }
+				{ id: "5E52F34D7503DEBA", item: { count: 1, id: "powah:energizing_rod_starter" }, type: "item" }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["06E0E6110F10EDE8"]
+			icon: { id: "powah:furnator_starter" }
+			id: "26C8150857BE6F32"
+			rewards: [
+				{ id: "36D21FBC57668333", type: "xp", xp: 30 }
+			]
+			tasks: [
+				{ id: "511864252A136CC5", item: { count: 1, id: "powah:furnator_starter" }, type: "item" }
+			]
+			x: 2.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["06E0E6110F10EDE8"]
+			icon: { id: "powah:solar_panel_starter" }
+			id: "2B684BECC90946E4"
+			rewards: [
+				{ id: "21499EAC35D54A2B", type: "xp", xp: 30 }
+			]
+			tasks: [
+				{ id: "69F7491A146932D1", item: { count: 1, id: "powah:solar_panel_starter" }, type: "item" }
+			]
+			x: 2.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["26C8150857BE6F32", "2B684BECC90946E4"]
+			icon: { id: "powah:energy_cell_starter" }
+			id: "7AE1581B3E2BE947"
+			rewards: [
+				{ id: "49A900919783CF6E", type: "xp", xp: 40 }
+			]
+			tasks: [
+				{ id: "009E334B2D422520", item: { count: 1, id: "powah:energy_cell_starter" }, type: "item" }
+				{ count: 8L, id: "009E344B2D4226D3", item: { count: 1, id: "powah:energy_cable_starter" }, type: "item" }
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["7AE1581B3E2BE947"]
+			icon: { id: "powah:thermo_generator_starter" }
+			id: "33AC342DC205525C"
+			rewards: [
+				{ id: "53848E843A97B015", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ id: "28BA546FF64157BB", item: { count: 1, id: "powah:thermo_generator_starter" }, type: "item" }
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["33AC342DC205525C", "63AE360825325CB5"]
+			icon: { id: "powah:reactor_starter" }
+			id: "639B9AFC89A5EAAB"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "01282B4F8B8D13BC", permission_level: 2, silent: true, type: "command" }
+				{ id: "01282C4F8B8D156F", type: "xp", xp: 200 }
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{ count: 9L, id: "0A65DB52E1EE8B5E", item: { count: 1, id: "powah:reactor_starter" }, type: "item" }
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["639B9AFC89A5EAAB", "1845EA21F11C904F"]
+			icon: { id: "powah:reactor_nitro" }
+			id: "1E0C186C5324B4AD"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "236330A1BB0B3532", permission_level: 2, silent: true, type: "command" }
+				{ id: "236331A1BB0B36E5", type: "xp", xp: 400 }
+			]
+			tasks: [
+				{ count: 9L, id: "3C593A9395CA33A0", item: { count: 1, id: "powah:reactor_nitro" }, type: "item" }
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["639B9AFC89A5EAAB", "6D667C1BB19B36B8"]
+			icon: { id: "powah:crystal_nitro" }
+			id: "649F129946EB43CF"
+			rewards: [
+				{ id: "335F74A9FF46BB76", type: "xp", xp: 150 }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ count: 4L, id: "0C500E9E59F8F13C", item: { count: 1, id: "powah:crystal_nitro" }, type: "item" }
+			]
+			x: 10.0d
+			y: -2.0d
+		}
+	]
+}

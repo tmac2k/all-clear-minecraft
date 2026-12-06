@@ -1,0 +1,56 @@
+# Stage 1 check: day one at the Pilgrim, survival. Thoughts, the visor timer, the shelter check,
+# dusk, night one's pack, and chapter 1 in the quest book. (Shot worlds start on Peaceful with the
+# daylight cycle off: set Normal, and move time with "time add", since "time set" jumps forward a day.)
+size 1600 900
+world stage1 20261130
+wait 120
+run allclear intro world off
+run difficulty normal
+run gamemode survival
+run time add 1000
+wait 220
+shot stage1_01_wake_thought
+# The cabin seats thought comes once the player has been up ten seconds.
+wait 160
+shot stage1_02_seats_thought
+run allclear story read_log
+wait 60
+shot stage1_03_visor
+run allclear shelter
+wait 10
+shot stage1_04_drafts
+run give @s allclear:marian_multitool
+run give @s allclear:cutting_torch
+run give @s allclear:flare 8
+run give @s allclear:hull_hatch
+run give @s allclear:noisemaker
+run give @s allclear:suit_sensor
+run give @s allclear:signal_board 2
+wait 40
+shot stage1_05_kit
+run time add 8700
+wait 200
+shot stage1_06_light_going
+run time add 2350
+wait 200
+shot stage1_07_dusk
+run time add 1800
+wait 100
+count allclear:restless
+# Give the pack time to cross the 40 blocks to the lander.
+wait 500
+count allclear:restless
+shot stage1_08_night_cabin
+run gamemode spectator
+run tp @s ~ ~20 ~
+wait 60
+shot stage1_09_night_from_above
+count allclear:restless
+run tp @s ~ ~-20 ~
+run gamemode survival
+quests 7808A728E46EAD12
+wait 60
+shot stage1_10_book
+close
+wait 20
+quit

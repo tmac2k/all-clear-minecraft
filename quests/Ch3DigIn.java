@@ -1,0 +1,170 @@
+/**
+ * Chapter 3, Dig In (game plan stage 3): the mission goes on, now that the player knows whose mission
+ * it is. Earth's metal, a Cradlium tool, and a mining base the survey beacon signs off: mission
+ * objectives 2 and 3. STEWARD helps the whole way, and marks the base as Marian Colony's first landing site.
+ */
+final class Ch3DigIn {
+    private Ch3DigIn() {}
+
+    static BuildQuests.Chapter build() {
+        var c = new BuildQuests.Chapter("ch3", BuildQuests.Group.STORY, "allclear:cradlium_ingot", "Dig In",
+                "The mission goes on. Whose mission?");
+
+        // ---------------------------------------------------------------- Cradlium and the Cradle suit
+        c.section("Cradlium and the Cradle suit");
+
+        c.quest("goes_on", 0, 0).title("The Mission Goes On").icon("allclear:steward_hex_panel").shape("hexagon").size(1.25).after("ch2.steward", "ch1.pilgrim", "ch1.hunt")
+                .subtitle("Now you know")
+                .desc("The settlers are STEWARD's, and so is the only radio that reaches Mars. Your report went home with its words in it.",
+                        "",
+                        "A radio of your own takes Cradlium, power and machines. Somewhere out there, your crew are still alive.",
+                        "",
+                        "&6Dig in. New Field Manuals are open.&r")
+                .more("Opens: Oritech and Powah (Powah's reactor waits for the bunker).",
+                        "",
+                        "&7Too many machines? One path: a diamond pickaxe, Cradlium from deep down, the Cradle suit, then a survey beacon, Create's water wheel, a mechanical drill, a chest and a furnace. That finishes the chapter. The rest can wait.")
+                .check()
+                .xp(50);
+
+        // The first rung of the suit ladder (docs/questline-review.md): diamond, Cradlium, the Cradle suit.
+        c.quest("edge", 2, 0).title("A Harder Edge").icon("minecraft:diamond_pickaxe").after("goes_on")
+                .subtitle("Diamond, or nothing")
+                .desc("What Marian Colony wants lies in rock that iron only scratches.",
+                        "",
+                        "Find diamonds and make a &6diamond pickaxe&r. It's loud. Dig fast, and don't linger.")
+                .item("minecraft:diamond_pickaxe", 1)
+                .give("minecraft:torch", 16).xp(60);
+
+        // Breadth (polish plan B4): side quests on mechanics the mod already has.
+        c.quest("cradlite", 4, -1.5).title("Orange in the Dark").icon("allclear:raw_cradlium").optional().after("edge")
+                .subtitle("The first glint")
+                .desc("Deep down, below the old bedrock line, the stone runs orange.",
+                        "",
+                        "&6Mine Cradlite with a diamond pickaxe.&r")
+                .event("cradlite_found", "Mine Cradlite ore with a diamond pickaxe")
+                .give("minecraft:torch", 32).xp(60);
+
+        c.quest("deep", 4, 0).title("Deep Rock").icon("allclear:cradlite_ore").after("edge")
+                .subtitle("Below the deepslate line")
+                .desc("&6Cradlite&r forms only where life, water and moving continents have worked rock for billions of years. Mars has none.",
+                        "",
+                        "Deep in the deepslate, never where air has touched it. Its veins glow faintly. Iron only scratches it: bring the diamond pickaxe.")
+                .item("allclear:raw_cradlium", 1)
+                .give("minecraft:torch", 16).xp(60);
+
+        c.quest("ingot", 6, 0).title("Cradlium").icon("allclear:cradlium_ingot").after("deep")
+                .subtitle("What the recall promised")
+                .desc("Smelt it. This is what Marian Colony is running out of, and what made them believe the recall.")
+                .item("allclear:cradlium_ingot", 4)
+                .xp(80);
+
+        c.quest("mk2", 8, -3).title("Mk II Multi-Tool").icon("allclear:marian_multitool_mk2").after("ingot")
+                .subtitle("A better tool")
+                .desc("Reforge the multi-tool with Cradlium: diamond grade, and still silent when you take it slow.")
+                .item("allclear:marian_multitool_mk2", 1)
+                .give("allclear:flare", 4).xp(60);
+
+        c.quest("upgrade", 8, -1.5).title("Plate and Pattern").icon("allclear:cradle_upgrade_template").after("ingot")
+                .subtitle("The suit, made to last")
+                .desc("Your survey suit was built for a walk on a quiet world. Make it more.",
+                        "",
+                        "Craft a &6Cradle suit upgrade&r (four Cradlium ingots around a diamond) and a &6Cradlium plating&r (two ingots).",
+                        "",
+                        "&7Each suit piece uses up one upgrade. Two more ingots copy an upgrade you hold.")
+                .item("allclear:cradle_upgrade_template", 1).item("allclear:cradlium_plating", 1)
+                .xp(80);
+
+        c.quest("suit", 10, -1.5).title("Cradle Suit").icon("allclear:cradlium_chestplate").shape("hexagon").size(1.25).after("upgrade")
+                .subtitle("Earth sustains you")
+                .desc("At a &6smithing table&r: an upgrade, a piece of your suit, a plating. Four times.",
+                        "",
+                        "It's still Marian Colony's suit. Now it holds against claws.",
+                        "",
+                        "&7Lost a piece of the survey suit? Iron or diamond armour takes the plating too.")
+                .item("allclear:cradlium_helmet", 1).item("allclear:cradlium_chestplate", 1)
+                .item("allclear:cradlium_leggings", 1).item("allclear:cradlium_boots", 1)
+                .choice("create:andesite_alloy*32", "minecraft:diamond*4", "minecraft:ender_pearl*8").xp(200);
+
+        c.quest("stockpile", 8, 1.5).title("A Stockpile for Marian Colony").icon("allclear:cradlium_block").optional().after("ingot")
+                .subtitle("For later")
+                .desc("Marian Colony's vault is nearly empty. Put some aside. Later in this chapter your own relay can send it home.")
+                .item("allclear:cradlium_block", 1)
+                .xp(120);
+
+        c.quest("listener", 2, 1.5).title("Blind, Not Deaf").icon("allclear:listener_spawn_egg").optional().after("goes_on")
+                .subtitle("Something new in the dark")
+                .desc("Some of them have lost their eyes, and grown ears to make up for it. A &6Listener&r can't see you at all, and smells you only up close. It hears you from twice as far, and it never sleeps.",
+                        "",
+                        "And a warning: loud work carries. Breaking blocks out loud, the hull cutter. Too much in a day and a pack follows the noise home at dusk. You'll feel it coming. Sneaking with the multi-tool is silent, but slow.")
+                .kill("allclear:listener", 1, "Kill a Listener")
+                .loot("tier1").xp(150);
+
+        c.quest("scorch", 2, 3).title("The Scorch").icon("minecraft:obsidian").optional().after("goes_on")
+                .subtitle("Where the war ended")
+                .desc("Create's blaze burners need blaze rods, and blazes live on the far side of the pre-war transit gates (an obsidian frame, lit).",
+                        "",
+                        "On the far side, the war's last battlefield is still burning. Vigilite runs through its rock, and only a Cradlium pickaxe takes it.")
+                .event("scorch", "Step through a lit transit gate (an obsidian frame)")
+                .give("minecraft:golden_carrot", 6).xp(150);
+
+        c.quest("fortress", 4, 3).title("Black Brick").icon("minecraft:nether_bricks").optional().after("scorch")
+                .subtitle("What the war left standing")
+                .desc("Nether brick halls nobody on Earth remembers building. Blazes guard them.",
+                        "",
+                        "&6Find a fortress.&r Blaze rods make eyes of ender, and the Keystone will want one.")
+                .task(new BuildQuests.Task("advancement", "minecraft:nether/find_fortress", 1, "Find a Nether fortress"))
+                .loot("tier2").xp(120);
+
+        // ---------------------------------------------------------------- The mining base
+        c.section("The mining base");
+        c.quest("beacon", 0, 0).title("Survey Beacon").icon("allclear:survey_beacon").shape("hexagon").size(1.25).after("ingot")
+                .subtitle("The heart of a mining base")
+                .desc("Marian Colony's survey teams set one down wherever they meant to dig. It tells you what a base still lacks.",
+                        "",
+                        "&6Craft a survey beacon, place it where you'll mine, and use it.&r")
+                .more("Within 12 blocks it looks for &6a drill&r, &6storage&r, &6smelting&r and &6power&r.",
+                        "",
+                        "The simple way: Create's &6mechanical drill&r on a &6water wheel&r, a chest, and a furnace. (Oritech's deep drill, millstones, pulverizers and generators count too.)",
+                        "",
+                        "It also reports the nearest Cradlite within 24 blocks.")
+                .event("beacon_placed", "Place a survey beacon and use it")
+                .xp(60);
+
+        c.quest("gift", 0, 1.5).title("Another Gift").icon("minecraft:chest").optional().after("beacon")
+                .subtitle("From a friend")
+                .desc("A chest that wasn't there a minute ago, with a cyan light on top. Exactly what you needed.")
+                .event("steward_cache", "Find STEWARD's cache")
+                .xp(20);
+
+        c.quest("helpers", 2, 3).title("Helping Hands").icon("allclear:facsimile_spawn_egg").optional().after("beacon")
+                .subtitle("They never tire")
+                .desc("Two settlers walk up to your base. They don't eat. They don't sleep. They're here to help.")
+                .event("base_settlers", "Wait for 2 settlers to walk to your base")
+                .xp(20);
+
+        c.quest("mine", 2, -1.5).title("A Working Mine").icon("create:mechanical_drill").shape("gear").size(1.25).after("beacon")
+                .subtitle("Mission objective 2")
+                .desc("A drill and somewhere to put what it digs, beside the beacon.")
+                .event("base_mining", "Use the beacon with a drill and storage within 12 blocks")
+                .give("minecraft:diamond", 2).loot("tier1").xp(150);
+
+        c.quest("power", 2, 1.5).title("Smelters and Power").icon("minecraft:blast_furnace").shape("gear").size(1.25).after("beacon")
+                .subtitle("Mission objective 3")
+                .desc("Something to smelt with and something to power it, beside the beacon.")
+                .event("base_power", "Use the beacon with smelting and power within 12 blocks")
+                .give("minecraft:redstone_block", 2).loot("tier1").xp(150);
+
+        c.quest("landing", 4, 0).title("Marked for Landing").icon("minecraft:beacon").shape("hexagon").size(1.5).after("mine", "power", "suit")
+                .subtitle("\"Lovely work.\"")
+                .desc("&bI've marked this site for the colony's first landing.&r",
+                        "",
+                        "That's what you came here to do. Isn't it?",
+                        "",
+                        "Next: The Quiet Earth.")
+                .event("landing_marked", "Use the beacon with a drill, storage, smelting and power")
+                .xp(250)
+                .command("/allclear chapter 4");
+
+        return c;
+    }
+}

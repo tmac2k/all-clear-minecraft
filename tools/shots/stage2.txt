@@ -1,0 +1,43 @@
+# Stage 2 check: arriving at the settlement, and the first report (the reveal).
+size 1600 900
+world stage2 20261130
+wait 120
+run allclear intro world off
+run difficulty normal
+run gamemode survival
+run time add 2000
+run allclear chapter 2
+run allclear goto settlement
+wait 200
+shot stage2_01_arrival
+# Walk in: put the player near the gate's settlers.
+run tp @s ^ ^ ^34
+wait 120
+shot stage2_02_inside
+# A settler right in front of you, then the report.
+run summon allclear:facsimile ^ ^ ^3
+wait 40
+run allclear scene report
+wait 70
+shot stage2_03_report_sent
+wait 80
+shot stage2_04_face_open
+wait 140
+shot stage2_05_steward_hello
+wait 140
+shot stage2_06_reveal_face
+wait 140
+shot stage2_07_safe
+wait 140
+shot stage2_08_nobody
+wait 140
+shot stage2_09_continue
+wait 160
+shot stage2_10_chapter3
+run allclear chapter
+quests 157E703040BCB4E2
+wait 60
+shot stage2_11_book
+close
+wait 20
+quit

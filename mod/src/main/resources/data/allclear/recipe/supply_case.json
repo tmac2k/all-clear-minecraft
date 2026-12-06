@@ -1,0 +1,3 @@
+{ "type": "minecraft:crafting_shapeless", "category": "misc",
+  "ingredients": [{ "item": "allclear:hull_plate_dark" }, { "item": "allclear:hull_plate_dark" }, { "item": "minecraft:chest" }, { "item": "allclear:light_strip_orange" }],
+  "result": { "id": "allclear:supply_case", "count": 1 } }

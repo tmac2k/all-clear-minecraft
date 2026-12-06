@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "allclear:block/hull_plate", "hull": "allclear:block/hull_plate",
+               "cushion": "allclear:block/hull_plate_orange", "dark": "minecraft:block/polished_deepslate"},
+  "elements": [
+    {"from": [4, 0, 4], "to": [12, 4, 12], "faces": {"north": {"texture": "#dark"}, "south": {"texture": "#dark"}, "east": {"texture": "#dark"}, "west": {"texture": "#dark"}, "down": {"texture": "#dark"}}},
+    {"from": [2, 4, 1], "to": [14, 7, 13], "faces": {"north": {"texture": "#cushion"}, "south": {"texture": "#cushion"}, "east": {"texture": "#cushion"}, "west": {"texture": "#cushion"}, "up": {"texture": "#cushion"}, "down": {"texture": "#dark"}}},
+    {"from": [2, 4, 13], "to": [14, 22, 16], "faces": {"north": {"texture": "#cushion"}, "south": {"texture": "#hull"}, "east": {"texture": "#hull"}, "west": {"texture": "#hull"}, "up": {"texture": "#hull"}, "down": {"texture": "#hull"}}},
+    {"from": [4, 22, 13], "to": [12, 25, 16], "faces": {"north": {"texture": "#hull"}, "south": {"texture": "#hull"}, "east": {"texture": "#hull"}, "west": {"texture": "#hull"}, "up": {"texture": "#hull"}}},
+    {"from": [1, 7, 3], "to": [3, 10, 13], "faces": {"north": {"texture": "#dark"}, "east": {"texture": "#dark"}, "west": {"texture": "#dark"}, "up": {"texture": "#dark"}, "down": {"texture": "#dark"}}},
+    {"from": [13, 7, 3], "to": [15, 10, 13], "faces": {"north": {"texture": "#dark"}, "east": {"texture": "#dark"}, "west": {"texture": "#dark"}, "up": {"texture": "#dark"}, "down": {"texture": "#dark"}}},
+    {"from": [4.5, 8, 12.5], "to": [5.5, 21, 13], "faces": {"north": {"texture": "#dark"}, "east": {"texture": "#dark"}, "west": {"texture": "#dark"}}},
+    {"from": [10.5, 8, 12.5], "to": [11.5, 21, 13], "faces": {"north": {"texture": "#dark"}, "east": {"texture": "#dark"}, "west": {"texture": "#dark"}}}
+  ]
+}

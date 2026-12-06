@@ -1,0 +1,16 @@
+filename = 'ForgedPaginatedAdvancements-0.0.2+1.21.1.jar'
+name = 'ForgedPaginatedAdvancements'
+side = 'both'
+
+[download]
+hash = 'a7c1d2d16babb7edb51c2fe0364a8ac25920b31c'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7127823
+project-id = 1264512
+
+[[x-prismlauncher-dependencies]]
+addonId = '348521'
+type = 'REQUIRED'

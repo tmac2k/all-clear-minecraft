@@ -1,0 +1,12 @@
+filename = 'mcw-lights-1.1.5-mc1.21.1neoforge.jar'
+name = "Macaw's Lights and Lamps"
+side = 'both'
+
+[download]
+hash = '13c1107caf26b2c60d8626b3658b26cc7f634b38'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7304075
+project-id = 502372

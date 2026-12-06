@@ -1,0 +1,13 @@
+name = "Oh The Biomes We've Gone"
+filename = "Oh-The-Biomes-Weve-Gone-NeoForge-2.6.4.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "c234c80c67b9451ac3808cd3677377a9950eef77"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9839882
+project-id = 1070751

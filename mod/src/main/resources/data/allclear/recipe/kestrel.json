@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":["CHC","HEP","CHC"],"key":{"H":{"item":"immersive_aircraft:hull"},"E":{"item":"immersive_aircraft:engine"},"P":{"item":"immersive_aircraft:propeller"},"C":{"item":"allclear:cradlium_ingot"}},"result":{"id":"allclear:kestrel","count":1}}

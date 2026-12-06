@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "state=closed": {"model": "allclear:block/relay_breaker_closed"},
+    "state=open": {"model": "allclear:block/relay_breaker_open"},
+    "state=tripped": {"model": "allclear:block/relay_breaker_tripped"}
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:book" },
+    { "item": "allclear:vigilite_shard" },
+    { "item": "allclear:vigilite_shard" },
+    { "item": "allclear:vigilite_shard" },
+    { "item": "minecraft:copper_ingot" }
+  ],
+  "result": { "count": 1, "id": "ars_nouveau:novice_spell_book" }
+}

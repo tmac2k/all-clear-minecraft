@@ -1,0 +1,13 @@
+name = "Slightly Improved Font (32x)"
+filename = "06_slightly-improved-font-1.1.6.zip"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "ba7e8926acace4e07789070a1864e883ba316798"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9425753
+project-id = 580181

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "allclear:crash_seat",
+    "allclear:supply_case",
+    "allclear:flight_console"
+  ]
+}

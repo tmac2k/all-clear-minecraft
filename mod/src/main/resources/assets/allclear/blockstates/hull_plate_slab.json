@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "type=bottom": {"model": "allclear:block/hull_plate_slab"},
+    "type=top": {"model": "allclear:block/hull_plate_slab_top"},
+    "type=double": {"model": "allclear:block/hull_plate_slab_double"}
+  }
+}

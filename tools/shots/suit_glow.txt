@@ -1,0 +1,28 @@
+# Glow check for the suit armour (docs/armor-brightness-plan.md phase 3): stands at night, close.
+size 1600 900
+world suit_glow 20261202
+wait 120
+run allclear intro world off
+run allclear chapter 8
+run gamemode creative
+run time set 6000
+run weather clear
+run tp @s ~ 120 ~ 0 10
+run fill ~-11 119 ~-1 ~11 119 ~17 minecraft:smooth_stone
+run fill ~-11 120 ~-1 ~11 125 ~17 minecraft:air
+run summon armor_stand ~-6 120 ~7 {Tags:["suit_cr"],Rotation:[0f,0f],ShowArms:1b,NoBasePlate:1b,NoGravity:1b,ArmorItems:[{id:"allclear:cradlium_boots",count:1},{id:"allclear:cradlium_leggings",count:1},{id:"allclear:cradlium_chestplate",count:1},{id:"allclear:cradlium_helmet",count:1}],HandItems:[{id:"allclear:cradlium_sword",count:1},{id:"allclear:cradlium_pickaxe",count:1}]}
+run summon armor_stand ~ 120 ~7 {Tags:["suit_vi"],Rotation:[0f,0f],ShowArms:1b,NoBasePlate:1b,NoGravity:1b,ArmorItems:[{id:"allclear:vigilite_boots",count:1},{id:"allclear:vigilite_leggings",count:1},{id:"allclear:vigilite_chestplate",count:1},{id:"allclear:vigilite_helmet",count:1}],HandItems:[{id:"allclear:vigilite_sword",count:1},{id:"allclear:vigilite_axe",count:1}]}
+run summon armor_stand ~6 120 ~7 {Tags:["suit_hx"],Rotation:[0f,0f],ShowArms:1b,NoBasePlate:1b,NoGravity:1b,ArmorItems:[{id:"allclear:hexium_boots",count:1},{id:"allclear:hexium_leggings",count:1},{id:"allclear:hexium_chestplate",count:1},{id:"allclear:hexium_helmet",count:1}],HandItems:[{id:"allclear:hexium_sword",count:1},{id:"allclear:hexium_shovel",count:1}]}
+gui off
+wait 100
+run time set 18000
+run execute at @e[tag=suit_vi,limit=1] rotated as @e[tag=suit_vi,limit=1] run tp @s ^ ^ ^8 facing entity @e[tag=suit_vi,limit=1] feet
+wait 100
+shot suit_10_night_lineup
+run execute at @e[tag=suit_vi,limit=1] rotated as @e[tag=suit_vi,limit=1] run tp @s ^ ^ ^3.2 facing entity @e[tag=suit_vi,limit=1] feet
+wait 60
+shot suit_11_night_vigilite
+run execute at @e[tag=suit_hx,limit=1] rotated as @e[tag=suit_hx,limit=1] run tp @s ^ ^ ^3.2 facing entity @e[tag=suit_hx,limit=1] feet
+wait 60
+shot suit_12_night_hexium
+quit

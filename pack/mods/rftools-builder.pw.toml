@@ -1,0 +1,24 @@
+filename = 'rftoolsbuilder-1.21-7.0.8.jar'
+name = 'RFTools Builder'
+side = 'both'
+
+[download]
+hash = '3e125cd4f1e2b489406ba8fb23cbba98376f66d8'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 9359687
+project-id = 347706
+
+[[x-prismlauncher-dependencies]]
+addonId = '245211'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '233105'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '326041'
+type = 'REQUIRED'

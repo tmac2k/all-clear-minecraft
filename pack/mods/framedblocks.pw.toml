@@ -1,0 +1,12 @@
+filename = 'FramedBlocks-10.6.3.jar'
+name = 'FramedBlocks'
+side = 'both'
+
+[download]
+hash = '4e3d28804fdc2c0be4d71d444f18b85d2c863b01'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 9137677
+project-id = 441647

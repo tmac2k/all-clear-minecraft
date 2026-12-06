@@ -1,0 +1,3 @@
+{ "type": "minecraft:crafting_shaped", "category": "tools", "pattern": [" C ", "CVC", " S "],
+  "key": { "C": { "item": "minecraft:copper_ingot" }, "V": { "item": "allclear:vigilite_shard" }, "S": { "item": "minecraft:stick" } },
+  "result": { "id": "allclear:vigilite_lens", "count": 1 } }

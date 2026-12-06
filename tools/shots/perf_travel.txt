@@ -1,0 +1,34 @@
+# Pack trials (fixes plan 4.5): per seed, the time from creating the world to joining it, the spawn timings after
+# 20 s, then a spectator flown out to new ground and the chunks generated there in 45 s ("[TIMINGS] new chunks").
+size 1280 720
+world perf_20261206 20261206
+wait 400
+run allclear timings
+run gamemode spectator @s
+run allclear timings reset
+run tp @s 6000 180 6000
+wait 900
+run allclear timings
+leave
+wait 100
+world perf_424242 424242
+wait 400
+run allclear timings
+run gamemode spectator @s
+run allclear timings reset
+run tp @s -6000 180 6000
+wait 900
+run allclear timings
+leave
+wait 100
+world perf_31337 31337
+wait 400
+run allclear timings
+run gamemode spectator @s
+run allclear timings reset
+run tp @s 6000 180 -6000
+wait 900
+run allclear timings
+leave
+wait 100
+quit

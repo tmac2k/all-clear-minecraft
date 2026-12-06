@@ -1,0 +1,12 @@
+filename = 'AI-Improvements-1.21-0.5.3.jar'
+name = 'AI Improvements: Performance Tuning'
+side = 'both'
+
+[download]
+hash = 'b4a8e11384454bcc341043b251db7fb5afdfdf45'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 5426792
+project-id = 233019

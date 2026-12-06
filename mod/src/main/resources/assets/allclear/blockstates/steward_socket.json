@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "lit=false": {"model": "allclear:block/steward_socket_off"},
+    "lit=true": {"model": "allclear:block/steward_socket_on"}
+  }
+}

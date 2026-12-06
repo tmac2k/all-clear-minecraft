@@ -1,0 +1,12 @@
+filename = 'melody_neoforge_1.0.10_MC_1.21.jar'
+name = 'Melody'
+side = 'both'
+
+[download]
+hash = 'e83052a92c4ca0016bcfe7f0207273983dc84698'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 5453382
+project-id = 938643

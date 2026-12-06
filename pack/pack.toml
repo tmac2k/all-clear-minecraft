@@ -1,0 +1,16 @@
+name = "All Clear"
+author = "tmac2k"
+version = "0.0.149"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "7f0bc262a862bdcece2634111175fc45ec0a03634b5a362884fc2123d8adee39"
+
+[versions]
+minecraft = "1.21.1"
+neoforge = "21.1.250"
+
+[options]
+acceptable-game-versions = ["1.21"]

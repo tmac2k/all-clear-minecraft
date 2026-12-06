@@ -1,0 +1,20 @@
+filename = 'rftoolsbase-1.21-6.0.11.jar'
+name = 'RFTools Base'
+side = 'both'
+
+[download]
+hash = '9614bdc12d6c633801b254a983d30dd4cbeb5aee'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8256204
+project-id = 326041
+
+[[x-prismlauncher-dependencies]]
+addonId = '245211'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '233105'
+type = 'REQUIRED'

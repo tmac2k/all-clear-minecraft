@@ -1,0 +1,109 @@
+# Trailer clips (docs/trailer.md): STEWARD's last fight, for the hit at 0:40, the drive section and the climax.
+# Setup from store_steward.txt: Facility local frame, vault floor at y -48 (stand at -47), the tower at (0, 0), +z the
+# hex wall. The camera is the real player in survival (so the attacks aim at the lens), with a suited stand-in in the
+# foreground summoned relative to the camera. Arcs stay small so the stand-in keeps its place in the frame.
+size 1920 1080
+world shots_trailer_steward 20261204
+wait 100
+run gamemode spectator
+run weather clear
+find allclear:facility
+wait 300
+run time set 6000
+look 0 -45.4 -24 0 -36 0
+wait 200
+run allclear steward monolith dress
+wait 200
+gui off
+run gamemode survival
+run effect give @s minecraft:resistance 100000 4 true
+run effect give @s minecraft:regeneration 100000 4 true
+run effect give @s minecraft:saturation 100000 4 true
+run allclear chapter 9
+run allclear story facility_entered
+run allclear story forged_mandate
+run allclear scene keystone
+wait 200
+run allclear_ending destroy
+wait 100
+
+# ==== c20 REVEAL (the hit at 0:40): far and low, the whole shielded tower; a slow crane up
+look 24 -45.4 -18 0 -34 0
+wait 60
+record c20_steward_reveal
+aim 110 3 3.5 0 out
+wait 120
+stop
+
+# ==== c21 from the east, the laser charging and firing past the figure, a slow arc
+look 20 -45.4 -4 0 -38 0
+wait 20
+run execute at @s run summon armor_stand ^2.2 ^-1 ^9 {Tags:["mk"],ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,ArmorItems:[{id:"allclear:cradlium_boots",count:1},{id:"allclear:cradlium_leggings",count:1},{id:"allclear:cradlium_chestplate",count:1},{id:"allclear:cradlium_helmet",count:1}],HandItems:[{id:"minecraft:netherite_sword",count:1},{}],Pose:{Head:[-14f,0f,0f],RightArm:[20f,0f,10f],LeftArm:[-30f,0f,-20f],LeftLeg:[-10f,0f,-4f],RightLeg:[12f,0f,4f]}}
+run execute as @e[tag=mk] at @s rotated as @p run tp @s ~ ~ ~ ~ 0
+wait 40
+record c21_laser
+circle 130 7
+wait 10
+run allclear steward attack laser
+wait 130
+stop
+
+# ==== c22 the purge: warning, then the strike; push in
+look 20 -45.4 -4 0 -38 0
+wait 30
+record c22_purge
+aim 110 3 0.4 0 out
+run allclear steward attack purge
+wait 120
+stop
+
+# ==== c23 from the west, the core open
+run kill @e[tag=mk]
+look -20 -45.4 -6 0 -40 0
+wait 20
+run execute at @s run summon armor_stand ^-2.2 ^-1 ^9 {Tags:["mk"],ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,ArmorItems:[{id:"allclear:cradlium_boots",count:1},{id:"allclear:cradlium_leggings",count:1},{id:"allclear:cradlium_chestplate",count:1},{id:"allclear:cradlium_helmet",count:1}],HandItems:[{id:"minecraft:netherite_sword",count:1},{}],Pose:{Head:[-8f,0f,0f],RightArm:[-60f,0f,10f],LeftArm:[-20f,0f,-15f],LeftLeg:[-14f,0f,-4f],RightLeg:[16f,0f,4f]}}
+run execute as @e[tag=mk] at @s rotated as @p run tp @s ~ ~ ~ ~ 0
+run allclear steward monolith window
+wait 50
+record c23_core_open
+aim 110 2 1.5 0 inout
+wait 120
+stop
+
+# ==== c24 unrestricted: the laser again, from the east, arcing the other way
+run allclear steward monolith health21
+run allclear steward monolith unrestricted
+run kill @e[tag=mk]
+look 19 -45.4 -9 0 -37 0
+wait 20
+run execute at @s run summon armor_stand ^2.2 ^-1 ^9 {Tags:["mk"],ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,ArmorItems:[{id:"allclear:cradlium_boots",count:1},{id:"allclear:cradlium_leggings",count:1},{id:"allclear:cradlium_chestplate",count:1},{id:"allclear:cradlium_helmet",count:1}],HandItems:[{id:"minecraft:netherite_sword",count:1},{}],Pose:{Head:[-14f,0f,0f],RightArm:[20f,0f,10f],LeftArm:[-30f,0f,-20f],LeftLeg:[-10f,0f,-4f],RightLeg:[12f,0f,4f]}}
+run execute as @e[tag=mk] at @s rotated as @p run tp @s ~ ~ ~ ~ 0
+wait 80
+record c24_unrestricted_laser
+circle 130 -7
+wait 10
+run allclear steward attack laser
+wait 130
+stop
+
+# ==== c25 the seismic wave rolling out across the vault; the camera pulls back
+look 19 -45.4 -9 0 -37 0
+wait 30
+record c25_seismic
+track 110 -3 0.5 0 out
+run allclear steward attack seismic
+wait 120
+stop
+
+# ==== c26 CLIMAX: low and close, the tower filling the frame, the last laser; a fast push
+run kill @e[tag=mk]
+look 13 -45.3 -8 0 -34 0
+wait 40
+record c26_climax
+aim 130 4 -0.4 0 in
+wait 20
+run allclear steward attack laser
+wait 120
+stop
+run gamemode spectator
+quit

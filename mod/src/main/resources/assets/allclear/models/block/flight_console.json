@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "minecraft:block/polished_deepslate", "dark": "minecraft:block/polished_deepslate",
+               "hull": "allclear:block/hull_plate", "screen": "allclear:block/monitor_front", "amber": "allclear:block/light_strip_orange"},
+  "elements": [
+    {"from": [0, 0, 3], "to": [16, 9, 16], "faces": {"north": {"texture": "#dark"}, "south": {"texture": "#dark"}, "east": {"texture": "#dark"}, "west": {"texture": "#dark"}, "up": {"texture": "#dark"}, "down": {"texture": "#dark"}}},
+    {"from": [0, 9, 4], "to": [16, 11, 16], "rotation": {"origin": [8, 9, 4], "axis": "x", "angle": -22.5},
+     "faces": {"north": {"texture": "#hull"}, "south": {"texture": "#hull"}, "east": {"texture": "#hull"}, "west": {"texture": "#hull"}, "up": {"texture": "#screen"}, "down": {"texture": "#dark"}}},
+    {"from": [2, 11.05, 6], "to": [5, 11.1, 8], "rotation": {"origin": [8, 9, 4], "axis": "x", "angle": -22.5},
+     "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"up": {"texture": "#amber"}}},
+    {"from": [11, 11.05, 6], "to": [14, 11.1, 8], "rotation": {"origin": [8, 9, 4], "axis": "x", "angle": -22.5},
+     "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"up": {"texture": "#amber"}}},
+    {"from": [1, 0, 2], "to": [15, 2, 3], "faces": {"north": {"texture": "#hull"}, "up": {"texture": "#hull"}, "east": {"texture": "#hull"}, "west": {"texture": "#hull"}}}
+  ]
+}

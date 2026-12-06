@@ -1,0 +1,11 @@
+# Stage 0.2: does a new world load with When Dungeons Arise and Ars Nouveau in the pack?
+size 1280 720
+world load_test 20261130
+wait 200
+run allclear intro world off
+run locate structure #minecraft:village
+run locate structure dungeons_arise:keep_kayra
+run locate biome ars_nouveau:archwood_forest
+wait 40
+shot load_test_01
+quit

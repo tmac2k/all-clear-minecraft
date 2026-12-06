@@ -1,0 +1,76 @@
+# The Pilgrim lander alone, from all round, for comparing against the target concept art
+# (low three-quarter view of the torn flank at dusk). Ship frame: nose +x, torn port side -z,
+# 57 long, up on legs; the drag track runs from the ramp foot out toward -z.
+size 1920 1080
+world shots_lander 20261129
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+gui off
+find allclear:crash_site
+wait 240
+# Dusk, the target's light.
+run time set 12300
+# Target framing: low, down the drag track at the torn port flank, nose on the left (aimed a touch
+# forward since the nose grew 4 blocks, so its tip stays in frame).
+look 11 2.0 -38 2.0 1.5 -2
+wait 300
+shot lander_01_target_view
+# Port side, square on.
+look 0 7 -44 0 7 0
+wait 120
+shot lander_02_port_side
+# Port rear three-quarter: engines, skid and the breach.
+look -46 6 -8 -10 7 2
+wait 120
+shot lander_03_port_rear_q
+# Port front three-quarter: the nose and its slits.
+look 46 5 -26 10 6 0
+wait 120
+shot lander_04_port_front_q
+# Straight at the nose.
+look 52 6 0 0 8 0
+wait 120
+shot lander_05_nose
+# Starboard front three-quarter (the clean side).
+look 40 8 32 0 7 0
+wait 120
+shot lander_06_stbd_front_q
+# Starboard rear three-quarter.
+look -40 8 30 -4 7 0
+wait 120
+shot lander_07_stbd_rear_q
+# High oblique over the port side.
+look 24 34 -44 0 4 0
+wait 160
+shot lander_08_high_oblique
+# Ground level, close, into the breach and up the ramp.
+look 4 1.6 -20 0 5 -5
+wait 120
+shot lander_09_breach_close
+# Under the hull: legs and shadow.
+look -8 1.6 -10 -2 3 4
+wait 120
+shot lander_10_underside
+# Where the player wakes: the cabin aisle, facing the torn flank (dusk).
+look 1.5 7.6 0.5 1.5 7.4 -6
+wait 120
+shot lander_11_wake_view
+# The nose from above and ahead (the angle of the in-game report shots).
+look 44 18 -8 28 6 0
+wait 120
+shot lander_12_nose_high
+# Inside the canopy: the pilot's place at the console, looking out the windscreen over the brow.
+look 28.5 16.6 0.5 40 14 0.5
+wait 120
+shot lander_14_cockpit
+# Up the flight-deck stair from the navigators' stations toward the canopy.
+look 18.5 9.6 0.5 28 15 0.5
+wait 120
+shot lander_15_flight_deck
+# Square on the stern: the twin engines in their thrust frame.
+look -52 7 3 0 7 3
+wait 120
+shot lander_13_stern
+quit

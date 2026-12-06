@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "": [
+      {"model": "allclear:block/hull_plate_field", "weight": 55},
+      {"model": "allclear:block/hull_plate", "weight": 25},
+      {"model": "allclear:block/hull_plate_streak", "weight": 10},
+      {"model": "allclear:block/hull_plate_vent", "weight": 4},
+      {"model": "allclear:block/hull_plate_inset", "weight": 6}
+    ]
+  }
+}

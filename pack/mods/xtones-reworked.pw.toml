@@ -1,0 +1,12 @@
+filename = 'xtonesreworked-1.1.1-1.21.1.jar'
+name = 'Xtones Reworked'
+side = 'both'
+
+[download]
+hash = '2daa001d39b43ba379991b944e022ab365c74cfd'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7032490
+project-id = 694231

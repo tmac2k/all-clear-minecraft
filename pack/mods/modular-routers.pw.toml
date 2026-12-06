@@ -1,0 +1,12 @@
+filename = 'modular-routers-13.2.7+mc1.21.1.jar'
+name = 'Modular Routers'
+side = 'both'
+
+[download]
+hash = 'd67d3df00b08ea5135326cf1a063ae3032a53114'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 9119568
+project-id = 250294

@@ -1,0 +1,36 @@
+# Polish plan B: the three story chapters. A new player's first view, then each chapter with every quest
+# revealed (editing mode), opened at a quest in its middle section.
+size 1600 900
+guiscale 2
+world quest_chapters3 20261203
+wait 500
+run allclear intro world off
+wait 40
+quests 2ADD30491FD24A28
+wait 60
+shot ch3_00_new_player
+close
+wait 10
+run ftbquests editing_mode true
+wait 20
+quests 07CC7B7A82CB44D4
+wait 30
+click 0.93 0.93
+wait 30
+shot ch3_01_stranded
+close
+wait 10
+quests 3CA195E2A88BD893
+wait 30
+click 0.93 0.93
+wait 30
+shot ch3_02_keystone
+close
+wait 10
+quests 5155BB7B9DAEE17F
+wait 30
+click 0.93 0.93
+wait 30
+shot ch3_03_allclear
+close
+quit

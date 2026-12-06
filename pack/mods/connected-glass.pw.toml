@@ -1,0 +1,24 @@
+filename = 'connectedglass-1.1.14-neoforge-mc1.21.jar'
+name = 'Connected Glass'
+side = 'both'
+
+[download]
+hash = '0a44c13d6744e0eeec5bf38f58756a8e86e96f55'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 6811960
+project-id = 383129
+
+[[x-prismlauncher-dependencies]]
+addonId = '454372'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '854949'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '558998'
+type = 'OPTIONAL'

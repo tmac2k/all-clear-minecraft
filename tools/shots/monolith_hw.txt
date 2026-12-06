@@ -1,0 +1,27 @@
+# STEWARD's AE2 hardware in the vault: relay frames, cradle and drive banks, and their controller states in the log.
+size 1600 900
+world shots_monolith_hw 20261205
+wait 100
+run gamemode spectator
+run weather clear
+find allclear:facility
+wait 300
+run time set 6000
+look -15 -44.4 12 -26 -45 12
+wait 200
+run allclear steward monolith dress
+wait 200
+run allclear steward monolith hwstate
+gui off
+shot hw_00_bank_west
+look -8 -44.4 -2 -20 -45 0
+wait 20
+shot hw_01_relay_w
+look 13 -36.4 18 13 -38 26
+wait 20
+shot hw_02_catwalk_bank
+look -18 -36.4 16 -20 -37 22
+wait 20
+shot hw_03_relay_nw
+wait 100
+run allclear steward monolith hwstate

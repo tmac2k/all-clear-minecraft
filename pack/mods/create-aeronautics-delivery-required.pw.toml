@@ -1,0 +1,36 @@
+filename = 'createdeliveryrequired-1.0.2.jar'
+name = 'Create Aeronautics: Delivery Required'
+side = 'both'
+
+[download]
+hash = '6f175ae10ab5cee2e9f3e40e0cc096ca2263c01e'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8127628
+project-id = 1539794
+
+[[x-prismlauncher-dependencies]]
+addonId = '889722'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '263420'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '238086'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '626676'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '676721'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '622888'
+type = 'REQUIRED'

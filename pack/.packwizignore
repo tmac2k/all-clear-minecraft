@@ -1,0 +1,6 @@
+.gitkeep
+config/fancymenu/ui_themes/
+config/fancymenu/user_variables.db
+config/fancymenu/legacy_checklist.txt
+config/fancymenu/custom_gui_screens.txt
+icon.png

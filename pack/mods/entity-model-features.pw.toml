@@ -1,0 +1,16 @@
+filename = 'entity_model_features-3.3.5-1.21-neoforge.jar'
+name = '[EMF] Entity Model Features [Fabric & Forge]'
+side = 'client'
+
+[download]
+hash = 'e78060b9a01bf41b5628bd45ce5ac741f68f092c'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8799082
+project-id = 844662
+
+[[x-prismlauncher-dependencies]]
+addonId = '568563'
+type = 'REQUIRED'

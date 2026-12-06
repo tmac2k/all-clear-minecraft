@@ -1,0 +1,129 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "manual_rftools"
+	group: "59BAC9B54BD366C1"
+	icon: { id: "rftoolsbase:machine_frame" }
+	id: "64A23D319FF32272"
+	images: []
+	order_index: 10
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["6D667C1BB19B36B8"]
+			icon: { id: "rftoolsbase:machine_frame" }
+			id: "5BD5F9E73799ACDC"
+			rewards: [
+				{ count: 8, id: "25CFC94BE8A6638F", item: { count: 1, id: "minecraft:gold_ingot" }, type: "item" }
+			]
+			tasks: [
+				{ count: 2L, id: "051A98B7A7281285", item: { count: 1, id: "rftoolsbase:machine_frame" }, type: "item" }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5BD5F9E73799ACDC"]
+			icon: { id: "rftoolsbase:dimensionalshard" }
+			id: "53C6F1AA165F8296"
+			rewards: [
+				{ id: "4CF3C129ACF5A853", type: "xp", xp: 40 }
+			]
+			tasks: [
+				{ count: 8L, id: "4D4450115B7F53A9", item: { count: 1, id: "rftoolsbase:dimensionalshard" }, type: "item" }
+			]
+			x: 2.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["5BD5F9E73799ACDC"]
+			icon: { id: "rftoolspower:cell1" }
+			id: "0D6030F2E64BEC28"
+			rewards: [
+				{ id: "339B8776C986D683", type: "xp", xp: 40 }
+			]
+			tasks: [
+				{ id: "3D2D07AB262E2245", item: { count: 1, id: "rftoolspower:cell1" }, type: "item" }
+			]
+			x: 2.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["0D6030F2E64BEC28"]
+			icon: { id: "rftoolsutility:screen" }
+			id: "7282E3EB1ECE7FFB"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "3DB459EF3DB069A6", permission_level: 2, silent: true, type: "command" }
+				{ id: "3DB45AEF3DB06B59", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ id: "3168160923CB6D10", item: { count: 1, id: "rftoolsutility:screen" }, type: "item" }
+				{ id: "3168170923CB6EC3", item: { count: 1, id: "rftoolsutility:screen_controller" }, type: "item" }
+			]
+			x: 4.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["53C6F1AA165F8296"]
+			icon: { id: "rftoolsstorage:modular_storage" }
+			id: "749B62EB5C109A4C"
+			rewards: [
+				{ id: "2D703A0105205833", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ id: "2B127F7E5C2493B1", item: { count: 1, id: "rftoolsstorage:modular_storage" }, type: "item" }
+				{ id: "2B127E7E5C2491FE", item: { count: 1, id: "rftoolsstorage:storage_module0" }, type: "item" }
+			]
+			x: 4.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["7282E3EB1ECE7FFB"]
+			icon: { id: "modularrouters:modular_router" }
+			id: "76B0242EBA9FA76A"
+			rewards: [
+				{ id: "65FE869108C6141F", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ id: "162C032BACFAF5F5", item: { count: 1, id: "modularrouters:modular_router" }, type: "item" }
+				{ id: "162C022BACFAF442", item: { count: 1, id: "modularrouters:sender_module_1" }, type: "item" }
+			]
+			x: 6.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["749B62EB5C109A4C", "76B0242EBA9FA76A"]
+			icon: { id: "rftoolsutility:matter_transmitter" }
+			id: "22ABDC3FE37DBA10"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "7B196B14514F0661", permission_level: 2, silent: true, type: "command" }
+				{ id: "7B196A14514F04AE", type: "xp", xp: 250 }
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{ id: "74FF64FCE21315A3", item: { count: 1, id: "rftoolsutility:matter_transmitter" }, type: "item" }
+				{ id: "74FF63FCE21313F0", item: { count: 1, id: "rftoolsutility:matter_receiver" }, type: "item" }
+				{ id: "74FF66FCE2131909", item: { count: 1, id: "rftoolsutility:dialing_device" }, type: "item" }
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["22ABDC3FE37DBA10", "261AA3E49C81618D"]
+			icon: { id: "rftoolsbuilder:builder" }
+			id: "4C533B998DE5018E"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "1651CE1D12BE74AD", permission_level: 2, silent: true, type: "command" }
+				{ id: "1651CD1D12BE72FA", type: "xp", xp: 300 }
+			]
+			tasks: [
+				{ id: "50E3031952B9B41B", item: { count: 1, id: "rftoolsbuilder:builder" }, type: "item" }
+				{ id: "50E3021952B9B268", item: { count: 1, id: "rftoolsbuilder:shape_card_def" }, type: "item" }
+			]
+			x: 10.0d
+			y: -1.0d
+		}
+	]
+}

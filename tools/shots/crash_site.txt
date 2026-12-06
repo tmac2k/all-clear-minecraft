@@ -1,0 +1,67 @@
+# L1 crash site, against Act 1 beats A1.4, A1.5, A1.6 and A1.8. The Pilgrim lies along local x, nose
+# at +x, listing onto its torn port side (-z); the ravine runs along z ~ -18 (floor y = -14) and comes
+# out at its east end around x = 20, where the reveal is.
+size 1920 1080
+world shots_crash 20261129
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+gui off
+find allclear:crash_site
+wait 200
+# A1.5 the reveal: climbing out of the ravine's east end, morning.
+run time set 1500
+look 21 3.6 -17 0 1 -1
+wait 300
+shot crash_01_reveal
+# Wide, day: alone beside the wreck in the clearing.
+run time set 6000
+look 32 13 22 0 0 -2
+wait 160
+shot crash_02_wide_day
+# The torn port flank: the way in.
+look 2 0.5 -13 1 0 -2
+wait 120
+shot crash_03_breach
+# A1.6 inside: six empty seats, lockers, the flight deck.
+look -4 0.7 0 11 0.4 0
+wait 120
+shot crash_04_cabin
+# The empty seats and the breach from the aisle.
+look 2 0.9 2.5 1 0 -6
+wait 100
+shot crash_04b_seats
+# Tail: engines and the skid trail.
+look -27 9 -12 -12 0 0
+wait 120
+shot crash_05_engines
+# Close on the nose and canopy.
+look 22 3.5 6 12 2 0
+wait 100
+shot crash_05b_cockpit
+# Aerial: clearing, crater, skid, ravine.
+look -32 46 -42 0 -4 -6
+wait 200
+shot crash_06_aerial
+# A1.4 dawn: where the player wakes, in the cabin aisle, looking out through the torn flank.
+run time set 200
+look 1.5 0.6 0.5 1.5 0.4 -6
+wait 160
+shot crash_07_wake_dawn
+look 0 -12.4 -17 2 4 0
+wait 100
+shot crash_08_ravine_up
+# A1.8 night: the wreck's orange light the only warm thing in the dark.
+run time set 18000
+look 24 6 -20 0 1 0
+wait 160
+shot crash_09_night
+look 3 2.6 -13 1 0 0
+wait 100
+shot crash_10_night_breach
+# Inside at night: the empty seats under the emergency lights.
+look -4 0.7 1 8 0.6 -1
+wait 100
+shot crash_11_night_cabin
+quit

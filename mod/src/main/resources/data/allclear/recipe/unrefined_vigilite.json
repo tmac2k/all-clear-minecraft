@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [ { "item": "allclear:vigilite_shard" }, { "item": "allclear:vigilite_shard" }, { "item": "allclear:vigilite_shard" }, { "item": "allclear:vigilite_shard" } ], "result": { "id": "allclear:unrefined_vigilite", "count": 1 } }

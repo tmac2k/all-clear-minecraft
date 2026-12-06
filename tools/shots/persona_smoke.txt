@@ -1,0 +1,22 @@
+# Smoke test: the full pack loads with the persona fixes (loot tables, recipes, JEI plugin,
+# the Listener, gates), and nothing errors on a fresh world.
+size 1280 720
+world persona_smoke 20261201
+wait 200
+run allclear intro world off
+run difficulty normal
+run loot give @p loot allclear:rewards/tier1
+run loot give @p loot allclear:rewards/tier2
+run loot give @p loot allclear:rewards/tier3
+run loot give @p loot allclear:rewards/tier4
+run loot give @p loot allclear:rewards/hold
+run summon allclear:listener ~6 ~ ~
+run give @p allclear:mandate_blade
+run give @p allclear:vesper_cloak
+run give @p allclear:concord_bell
+wait 60
+shot persona_smoke_01
+run allclear chapter 6
+wait 60
+shot persona_smoke_02
+quit

@@ -1,0 +1,16 @@
+filename = 'FastSuite-1.21.1-6.0.7.jar'
+name = 'FastSuite'
+side = 'both'
+
+[download]
+hash = '664e62684311f727f1fac18f0de28e5317874b7e'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7527945
+project-id = 475117
+
+[[x-prismlauncher-dependencies]]
+addonId = '283644'
+type = 'REQUIRED'

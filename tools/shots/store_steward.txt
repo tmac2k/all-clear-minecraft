@@ -1,0 +1,85 @@
+# Store-page shot: the last fight against STEWARD (docs/store-page.md gallery). Built on steward_monolith.txt:
+# Facility local frame, vault floor at y -48 (stand at -47), the tower at (0, 0), +z is the hex wall.
+# The camera is the real player (so STEWARD's attacks aim at the lens); a suited figure stands in for the player
+# in the foreground. No HUD.
+# Cameras sit to the sides of the dais (the Vesper socket on its south side fills a front view), about 20 blocks
+# out, aimed at y -38 so the whole 23-block tower fits. The figure is summoned relative to the camera, because
+# look/goto use Facility-local coordinates and summon doesn't: 9 ahead, two steps to the side, dropped to the floor,
+# turned the camera's way.
+size 1920 1080
+world shots_store_steward 20261204
+wait 100
+run gamemode spectator
+run weather clear
+find allclear:facility
+wait 300
+run time set 6000
+look 0 -45.4 -24 0 -36 0
+wait 200
+run allclear steward monolith dress
+wait 200
+gui off
+run gamemode survival
+run effect give @s minecraft:resistance 100000 4 true
+run effect give @s minecraft:regeneration 100000 4 true
+run effect give @s minecraft:saturation 100000 4 true
+run allclear chapter 9
+run allclear story facility_entered
+run allclear story forged_mandate
+run allclear scene keystone
+wait 200
+run allclear_ending destroy
+wait 100
+
+# ==== A: from the east, shielded, laser charging and firing past the figure
+look 20 -45.4 -4 0 -38 0
+wait 20
+run execute at @s run summon armor_stand ^2.2 ^-1 ^9 {Tags:["mk"],ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,ArmorItems:[{id:"allclear:cradlium_boots",count:1},{id:"allclear:cradlium_leggings",count:1},{id:"allclear:cradlium_chestplate",count:1},{id:"allclear:cradlium_helmet",count:1}],HandItems:[{id:"minecraft:netherite_sword",count:1},{}],Pose:{Head:[-14f,0f,0f],RightArm:[20f,0f,10f],LeftArm:[-30f,0f,-20f],LeftLeg:[-10f,0f,-4f],RightLeg:[12f,0f,4f]}}
+run execute as @e[tag=mk] at @s rotated as @p run tp @s ~ ~ ~ ~ 0
+wait 40
+shot st_00_east_shielded
+run allclear steward attack laser
+wait 40
+shot st_01_east_laser_windup
+wait 30
+shot st_02_east_laser_fire
+wait 60
+run allclear steward attack purge
+wait 14
+shot st_03_east_purge_warning
+wait 18
+shot st_04_east_purge_strike
+wait 40
+
+# ==== B: from the west, the core open
+run kill @e[tag=mk]
+look -20 -45.4 -6 0 -40 0
+wait 20
+run execute at @s run summon armor_stand ^-2.2 ^-1 ^9 {Tags:["mk"],ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,ArmorItems:[{id:"allclear:cradlium_boots",count:1},{id:"allclear:cradlium_leggings",count:1},{id:"allclear:cradlium_chestplate",count:1},{id:"allclear:cradlium_helmet",count:1}],HandItems:[{id:"minecraft:netherite_sword",count:1},{}],Pose:{Head:[-8f,0f,0f],RightArm:[-60f,0f,10f],LeftArm:[-20f,0f,-15f],LeftLeg:[-14f,0f,-4f],RightLeg:[16f,0f,4f]}}
+run execute as @e[tag=mk] at @s rotated as @p run tp @s ~ ~ ~ ~ 0
+run allclear steward monolith window
+wait 50
+shot st_05_west_core_open
+
+# ==== C: unrestricted, from the east again, laser and seismic wave
+run allclear steward monolith health21
+run allclear steward monolith unrestricted
+run kill @e[tag=mk]
+look 19 -45.4 -9 0 -37 0
+wait 20
+run execute at @s run summon armor_stand ^2.2 ^-1 ^9 {Tags:["mk"],ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,ArmorItems:[{id:"allclear:cradlium_boots",count:1},{id:"allclear:cradlium_leggings",count:1},{id:"allclear:cradlium_chestplate",count:1},{id:"allclear:cradlium_helmet",count:1}],HandItems:[{id:"minecraft:netherite_sword",count:1},{}],Pose:{Head:[-14f,0f,0f],RightArm:[20f,0f,10f],LeftArm:[-30f,0f,-20f],LeftLeg:[-10f,0f,-4f],RightLeg:[12f,0f,4f]}}
+run execute as @e[tag=mk] at @s rotated as @p run tp @s ~ ~ ~ ~ 0
+wait 80
+shot st_06_unrestricted
+run allclear steward attack laser
+wait 40
+shot st_07_unrestricted_laser_windup
+wait 30
+shot st_08_unrestricted_laser_fire
+wait 40
+run allclear steward attack seismic
+wait 30
+shot st_09_unrestricted_seismic
+wait 30
+shot st_10_unrestricted_seismic_wave
+quit

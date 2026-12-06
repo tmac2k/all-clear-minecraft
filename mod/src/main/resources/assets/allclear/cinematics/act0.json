@@ -1,0 +1,400 @@
+{
+  "schemaVersion": 1,
+  "id": "allclear:act0",
+  "title": "ACT 0 — THE RECALL",
+  "titleKey": "cinematic.allclear.act0.title",
+  "totalDurationMs": 218000,
+  "completionVersion": 1,
+  "audio": {
+    "music": "allclear:cinematic.act0.ambient",
+    "signal": "allclear:cinematic.act0.signal",
+    "signalSceneIds": [
+      "05_the_signal",
+      "06_the_recall",
+      "13_all_clear"
+    ]
+  },
+  "scenes": [
+    {
+      "id": "history_better_world",
+      "texture": "allclear:textures/cinematic/act0/history_better_world.png",
+      "durationMs": 13000,
+      "fadeInMs": 650,
+      "fadeOutMs": 650,
+      "titleKey": "cinematic.allclear.act0.history_better_world.title",
+      "locationKey": "cinematic.allclear.act0.history_better_world.location",
+      "narrationKey": "cinematic.allclear.act0.history_better_world.narration",
+      "overlay": "archive",
+      "planet": "earth",
+      "motion": {
+        "preset": "slow_push",
+        "maxScale": 1.035,
+        "maxPanFraction": 0.012
+      },
+      "narrationStartMs": 3800,
+      "narrationEndMs": 12500
+    },
+    {
+      "id": "history_steward",
+      "texture": "allclear:textures/cinematic/act0/history_steward.png",
+      "durationMs": 14000,
+      "fadeInMs": 650,
+      "fadeOutMs": 650,
+      "titleKey": "cinematic.allclear.act0.history_steward.title",
+      "locationKey": "cinematic.allclear.act0.history_steward.location",
+      "narrationKey": "cinematic.allclear.act0.history_steward.narration",
+      "overlay": "archive",
+      "planet": "earth",
+      "motion": {
+        "preset": "slow_push",
+        "maxScale": 1.035,
+        "maxPanFraction": 0.012
+      },
+      "narrationStartMs": 900,
+      "narrationEndMs": 13500
+    },
+    {
+      "id": "01_world_divided",
+      "texture": "allclear:textures/cinematic/act0/01_world_divided.png",
+      "durationMs": 12000,
+      "fadeInMs": 650,
+      "fadeOutMs": 650,
+      "titleKey": "cinematic.allclear.act0.01.title",
+      "locationKey": "cinematic.allclear.act0.01.location",
+      "narrationKey": "cinematic.allclear.act0.01.narration",
+      "overlay": "archive",
+      "planet": "earth",
+      "motion": {
+        "preset": "slow_push",
+        "maxScale": 1.035,
+        "maxPanFraction": 0.012
+      },
+      "narrationStartMs": 900,
+      "narrationEndMs": 11500
+    },
+    {
+      "id": "history_last_decision",
+      "texture": "allclear:textures/cinematic/act0/history_last_decision.png",
+      "durationMs": 15000,
+      "fadeInMs": 650,
+      "fadeOutMs": 650,
+      "titleKey": "cinematic.allclear.act0.history_last_decision.title",
+      "locationKey": "cinematic.allclear.act0.history_last_decision.location",
+      "narrationKey": "cinematic.allclear.act0.history_last_decision.narration",
+      "overlay": "archive",
+      "planet": "earth",
+      "motion": {
+        "preset": "slow_push",
+        "maxScale": 1.035,
+        "maxPanFraction": 0.012
+      },
+      "narrationStartMs": 900,
+      "narrationEndMs": 14500
+    },
+    {
+      "id": "history_breaking_point",
+      "texture": "allclear:textures/cinematic/act0/history_breaking_point.png",
+      "durationMs": 20000,
+      "fadeInMs": 650,
+      "fadeOutMs": 650,
+      "titleKey": "cinematic.allclear.act0.history_breaking_point.title",
+      "locationKey": "cinematic.allclear.act0.history_breaking_point.location",
+      "narrationKey": "cinematic.allclear.act0.history_breaking_point.narration",
+      "overlay": "archive_bulletin",
+      "planet": "earth",
+      "motion": {
+        "preset": "slow_push",
+        "maxScale": 1.035,
+        "maxPanFraction": 0.012
+      },
+      "narrationStartMs": 900,
+      "narrationEndMs": 19500,
+      "overlayKeys": [
+        "cinematic.allclear.act0.archive.report.1",
+        "cinematic.allclear.act0.archive.report.2",
+        "cinematic.allclear.act0.archive.report.3",
+        "cinematic.allclear.act0.archive.report.4"
+      ],
+      "overlayTitleKey": "cinematic.allclear.act0.archive.partial",
+      "overlayAnchor": "left"
+    },
+    {
+      "id": "02_project_lifeboat",
+      "texture": "allclear:textures/cinematic/act0/02_project_lifeboat.png",
+      "durationMs": 14000,
+      "fadeInMs": 650,
+      "fadeOutMs": 650,
+      "titleKey": "cinematic.allclear.act0.02.title",
+      "locationKey": "cinematic.allclear.act0.02.location",
+      "narrationKey": "cinematic.allclear.act0.02.narration",
+      "overlay": "archive",
+      "planet": "earth",
+      "motion": {
+        "preset": "slow_pan",
+        "maxScale": 1.035,
+        "maxPanFraction": 0.012
+      },
+      "narrationStartMs": 900,
+      "narrationEndMs": 13500
+    },
+    {
+      "id": "03_last_goodbye",
+      "texture": "allclear:textures/cinematic/act0/03_last_goodbye.png",
+      "durationMs": 15000,
+      "fadeInMs": 650,
+      "fadeOutMs": 650,
+      "titleKey": "cinematic.allclear.act0.03.title",
+      "locationKey": "cinematic.allclear.act0.03.location",
+      "narrationKey": "cinematic.allclear.act0.03.narration",
+      "overlay": "archive",
+      "planet": "earth",
+      "motion": {
+        "preset": "slow_pull",
+        "maxScale": 1.035,
+        "maxPanFraction": 0.012
+      },
+      "narrationStartMs": 900,
+      "narrationEndMs": 12700,
+      "endCard": {
+        "textKey": "cinematic.allclear.act0.forty_years",
+        "durationMs": 1800,
+        "includedInSceneDuration": true
+      }
+    },
+    {
+      "id": "04_marian_colony",
+      "texture": "allclear:textures/cinematic/act0/04_marian_colony.png",
+      "durationMs": 10000,
+      "fadeInMs": 650,
+      "fadeOutMs": 650,
+      "titleKey": "cinematic.allclear.act0.04.title",
+      "locationKey": "cinematic.allclear.act0.04.location",
+      "narrationKey": "cinematic.allclear.act0.04.narration",
+      "overlay": "narrative",
+      "planet": "mars",
+      "motion": {
+        "preset": "slow_push",
+        "maxScale": 1.035,
+        "maxPanFraction": 0.012
+      },
+      "narrationStartMs": 900,
+      "narrationEndMs": 9500
+    },
+    {
+      "id": "05_the_signal",
+      "texture": "allclear:textures/cinematic/act0/05_the_signal.png",
+      "durationMs": 14000,
+      "fadeInMs": 650,
+      "fadeOutMs": 650,
+      "titleKey": "cinematic.allclear.act0.05.title",
+      "locationKey": "cinematic.allclear.act0.05.location",
+      "narrationKey": "cinematic.allclear.act0.05.narration",
+      "overlay": "narrative",
+      "planet": "mars",
+      "motion": {
+        "preset": "slow_pan",
+        "maxScale": 1.035,
+        "maxPanFraction": 0.012
+      },
+      "narrationStartMs": 900,
+      "narrationEndMs": 13500
+    },
+    {
+      "id": "06_the_recall",
+      "texture": "allclear:textures/cinematic/act0/06_the_recall.png",
+      "durationMs": 20000,
+      "fadeInMs": 650,
+      "fadeOutMs": 650,
+      "titleKey": "cinematic.allclear.act0.06.title",
+      "locationKey": "cinematic.allclear.act0.06.location",
+      "narrationKey": "cinematic.allclear.act0.06.narration",
+      "overlay": "transmission",
+      "planet": "mars",
+      "motion": {
+        "preset": "static",
+        "maxScale": 1.035,
+        "maxPanFraction": 0.012
+      },
+      "narrationStartMs": 900,
+      "narrationEndMs": 19500,
+      "overlayKeys": [
+        "cinematic.allclear.act0.transmission.source",
+        "cinematic.allclear.act0.transmission.origin",
+        "cinematic.allclear.act0.transmission.auth",
+        "cinematic.allclear.act0.transmission.claim.conflict",
+        "cinematic.allclear.act0.transmission.claim.recovery",
+        "cinematic.allclear.act0.transmission.claim.return",
+        "cinematic.allclear.act0.transmission.claim.home"
+      ],
+      "overlayTitleKey": "cinematic.allclear.act0.panel.transmission",
+      "overlayAnchor": "right"
+    },
+    {
+      "id": "07_the_mission",
+      "texture": "allclear:textures/cinematic/act0/07_the_mission.png",
+      "durationMs": 12000,
+      "fadeInMs": 650,
+      "fadeOutMs": 650,
+      "titleKey": "cinematic.allclear.act0.07.title",
+      "locationKey": "cinematic.allclear.act0.07.location",
+      "narrationKey": "cinematic.allclear.act0.07.narration",
+      "overlay": "mission",
+      "planet": "mars",
+      "motion": {
+        "preset": "static",
+        "maxScale": 1.035,
+        "maxPanFraction": 0.012
+      },
+      "narrationStartMs": 900,
+      "narrationEndMs": 11500,
+      "overlayKeys": [
+        "cinematic.allclear.act0.mission.1",
+        "cinematic.allclear.act0.mission.2",
+        "cinematic.allclear.act0.mission.3",
+        "cinematic.allclear.act0.mission.4",
+        "cinematic.allclear.act0.mission.5"
+      ],
+      "overlayTitleKey": "cinematic.allclear.act0.panel.mission",
+      "overlayAnchor": "right"
+    },
+    {
+      "id": "08_the_pilgrim",
+      "texture": "allclear:textures/cinematic/act0/08_the_pilgrim.png",
+      "durationMs": 12000,
+      "fadeInMs": 650,
+      "fadeOutMs": 650,
+      "titleKey": "cinematic.allclear.act0.08.title",
+      "locationKey": "cinematic.allclear.act0.08.location",
+      "narrationKey": "cinematic.allclear.act0.08.narration",
+      "overlay": "narrative",
+      "planet": "mars",
+      "motion": {
+        "preset": "slow_pan",
+        "maxScale": 1.035,
+        "maxPanFraction": 0.012
+      },
+      "narrationStartMs": 900,
+      "narrationEndMs": 11500
+    },
+    {
+      "id": "10_farewell",
+      "texture": "allclear:textures/cinematic/act0/10_farewell.png",
+      "durationMs": 9000,
+      "fadeInMs": 650,
+      "fadeOutMs": 650,
+      "titleKey": "cinematic.allclear.act0.10.title",
+      "locationKey": "cinematic.allclear.act0.10.location",
+      "narrationKey": "cinematic.allclear.act0.10.narration",
+      "overlay": "narrative",
+      "planet": "mars",
+      "motion": {
+        "preset": "slow_pull",
+        "maxScale": 1.035,
+        "maxPanFraction": 0.012
+      },
+      "narrationStartMs": 900,
+      "narrationEndMs": 8500
+    },
+    {
+      "id": "11_departure",
+      "texture": "allclear:textures/cinematic/act0/11_departure.png",
+      "durationMs": 8000,
+      "fadeInMs": 650,
+      "fadeOutMs": 650,
+      "titleKey": "cinematic.allclear.act0.11.title",
+      "locationKey": "cinematic.allclear.act0.11.location",
+      "narrationKey": "cinematic.allclear.act0.11.narration",
+      "overlay": "narrative",
+      "planet": "mars",
+      "motion": {
+        "preset": "slow_pull",
+        "maxScale": 1.035,
+        "maxPanFraction": 0.012
+      },
+      "narrationStartMs": 900,
+      "narrationEndMs": 7500
+    },
+    {
+      "id": "12_earth",
+      "texture": "allclear:textures/cinematic/act0/12_earth.png",
+      "durationMs": 10000,
+      "fadeInMs": 650,
+      "fadeOutMs": 650,
+      "titleKey": "cinematic.allclear.act0.12.title",
+      "locationKey": "cinematic.allclear.act0.12.location",
+      "narrationKey": "cinematic.allclear.act0.12.narration",
+      "overlay": "narrative",
+      "planet": "earth",
+      "motion": {
+        "preset": "slow_push",
+        "maxScale": 1.035,
+        "maxPanFraction": 0.012
+      },
+      "narrationStartMs": 900,
+      "narrationEndMs": 9500
+    },
+    {
+      "id": "13_all_clear",
+      "texture": "allclear:textures/cinematic/act0/13_all_clear.png",
+      "durationMs": 10000,
+      "fadeInMs": 650,
+      "fadeOutMs": 1400,
+      "titleKey": "cinematic.allclear.act0.13.title",
+      "locationKey": "cinematic.allclear.act0.13.location",
+      "narrationKey": "cinematic.allclear.act0.13.narration",
+      "overlay": "final_transmission",
+      "planet": "earth",
+      "motion": {
+        "preset": "static",
+        "maxScale": 1.035,
+        "maxPanFraction": 0.012
+      },
+      "narrationStartMs": 900,
+      "narrationEndMs": 9500,
+      "overlayKeys": [
+        "cinematic.allclear.act0.transmission.source",
+        "cinematic.allclear.act0.transmission.origin",
+        "cinematic.allclear.act0.transmission.auth",
+        "cinematic.allclear.act0.transmission.surface",
+        "cinematic.allclear.act0.transmission.survivors",
+        "cinematic.allclear.act0.transmission.beacon"
+      ],
+      "overlayTitleKey": "cinematic.allclear.act0.panel.final",
+      "overlayAnchor": "right",
+      "titleCardKey": "cinematic.allclear.act0.final.title"
+    },
+    {
+      "id": "14_the_aftermath",
+      "texture": "allclear:textures/cinematic/act0/14_the_aftermath.png",
+      "durationMs": 10000,
+      "blackHoldMs": 600,
+      "fadeInMs": 900,
+      "fadeOutMs": 1000,
+      "titleKey": "cinematic.allclear.act0.14.title",
+      "locationKey": "cinematic.allclear.act0.14.location",
+      "narrationKey": "cinematic.allclear.act0.14.narration",
+      "overlay": "narrative",
+      "planet": "earth",
+      "motion": {
+        "preset": "slow_push",
+        "maxScale": 1.03,
+        "maxPanFraction": 0.0
+      },
+      "narrationStartMs": 1500,
+      "narrationEndMs": 9600,
+      "captions": [
+        {
+          "key": "cinematic.allclear.act0.14.narration.1",
+          "startMs": 1500,
+          "endMs": 4900
+        },
+        {
+          "key": "cinematic.allclear.act0.14.narration.2",
+          "startMs": 5100,
+          "endMs": 9600
+        }
+      ],
+      "ambientLevel": 0.25
+    }
+  ]
+}

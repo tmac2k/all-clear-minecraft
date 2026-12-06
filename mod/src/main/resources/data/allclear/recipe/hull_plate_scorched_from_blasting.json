@@ -1,0 +1,2 @@
+{ "type": "minecraft:blasting", "category": "blocks", "ingredient": { "item": "allclear:hull_plate" },
+  "result": { "id": "allclear:hull_plate_scorched" }, "experience": 0.1, "cookingtime": 100 }

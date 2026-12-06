@@ -1,0 +1,32 @@
+# Stage 4 check: fantasy WDA structures gone, holds kept, illagers recast, the Choir, the lens.
+size 1600 900
+world stage4 20261130
+wait 120
+run allclear intro world off
+run difficulty normal
+run allclear chapter 4
+run locate structure dungeons_arise:mushroom_village
+run locate structure dungeons_arise:greenwood_pub
+run locate structure dungeons_arise:keep_kayra
+run locate structure dungeons_arise:bandit_towers
+wait 40
+run gamemode survival
+run effect give @s minecraft:resistance 600 4 true
+run allclear hold dungeons_arise:bandit_towers
+wait 300
+count minecraft:pillager
+count minecraft:vindicator
+count allclear:restless
+count allclear:packleader
+run item replace entity @s weapon.mainhand with allclear:vigilite_lens
+run time add 1000
+wait 200
+count allclear:restless
+shot stage4_01_hold
+wait 200
+shot stage4_02_lens
+run gamemode spectator
+run tp @s ~ ~12 ~
+wait 60
+shot stage4_03_above
+quit

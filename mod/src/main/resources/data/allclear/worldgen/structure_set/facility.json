@@ -1,0 +1,4 @@
+{
+  "structures": [{"structure": "allclear:facility", "weight": 1}],
+  "placement": {"type": "allclear:anchored", "salt": 7110005, "anchor": "facility"}
+}

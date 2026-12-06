@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      {"model": "allclear:block/torn_hull_plate", "weight": 3},
+      {"model": "allclear:block/torn_hull_plate_b", "weight": 3},
+      {"model": "allclear:block/torn_hull_plate_c", "weight": 3},
+      {"model": "allclear:block/torn_hull_plate_d", "weight": 2}
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "manual_aeronautics"
+	group: "59BAC9B54BD366C1"
+	icon: { id: "aeronautics:propeller_bearing" }
+	id: "1F274640F55596EF"
+	images: []
+	order_index: 11
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["3E6D28133067B28F"]
+			icon: { id: "aeronautics:levitite" }
+			id: "4C6690E66FE6B256"
+			rewards: [
+				{ count: 16, id: "49A2831E7050DC93", item: { count: 1, id: "create:andesite_alloy" }, type: "item" }
+			]
+			tasks: [
+				{ count: 8L, id: "76693C9E0A32B641", item: { count: 1, id: "aeronautics:levitite" }, type: "item" }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4C6690E66FE6B256"]
+			icon: { id: "aeronautics:propeller_bearing" }
+			id: "1CCCB59F2F846DEB"
+			rewards: [
+				{ id: "620E8C83813081AC", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ id: "6B88BB85BF37C906", item: { count: 1, id: "aeronautics:propeller_bearing" }, type: "item" }
+				{ id: "6B88BC85BF37CAB9", item: { count: 1, id: "aeronautics:andesite_propeller" }, type: "item" }
+			]
+			x: 2.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["4C6690E66FE6B256"]
+			icon: { id: "aeronautics:white_envelope" }
+			id: "236BA4DFAC05E764"
+			rewards: [
+				{ id: "0413E35D737925C1", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ count: 8L, id: "340E82AF18F110FF", item: { count: 1, id: "aeronautics:white_envelope" }, type: "item" }
+				{ id: "340E81AF18F10F4C", item: { count: 1, id: "aeronautics:adjustable_burner" }, type: "item" }
+			]
+			x: 2.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["1CCCB59F2F846DEB", "236BA4DFAC05E764"]
+			icon: { id: "simulated:navigation_table" }
+			id: "4F126F24CB7F7E1C"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "49272CA6D9974D29", permission_level: 2, silent: true, type: "command" }
+				{ id: "49272BA6D9974B76", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ id: "3D936138B853D2BB", item: { count: 1, id: "simulated:navigation_table" }, type: "item" }
+				{ id: "3D936038B853D108", item: { count: 1, id: "simulated:gimbal_sensor" }, type: "item" }
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4F126F24CB7F7E1C"]
+			icon: { id: "aeronautics:smart_propeller" }
+			id: "7A489E837B55A1D6"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "0F4D2F8F62F914C9", permission_level: 2, silent: true, type: "command" }
+				{ id: "0F4D2E8F62F91316", type: "xp", xp: 250 }
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{ count: 2L, id: "7B77D2684162BC77", item: { count: 1, id: "aeronautics:smart_propeller" }, type: "item" }
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["7A489E837B55A1D6", "71B6D521E5D17F28"]
+			icon: { id: "simulated:docking_connector" }
+			id: "0D3CEF8A1C23F937"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "07C76344A4E38A62", permission_level: 2, silent: true, type: "command" }
+				{ id: "07C76444A4E38C15", type: "xp", xp: 200 }
+			]
+			tasks: [
+				{ count: 2L, id: "6EF70EFE5EDE1FA8", item: { count: 1, id: "simulated:docking_connector" }, type: "item" }
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+	]
+}

@@ -1,0 +1,16 @@
+filename = 'MekanismGenerators-1.21.1-10.7.19.85.jar'
+name = 'Mekanism Generators'
+side = 'both'
+
+[download]
+hash = '44c4d8006597580ff7e4101b5a22f7b426cdcaf6'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7904061
+project-id = 268566
+
+[[x-prismlauncher-dependencies]]
+addonId = '268560'
+type = 'REQUIRED'

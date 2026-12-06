@@ -1,0 +1,3 @@
+{ "type": "minecraft:crafting_shaped", "category": "building", "group": "light_strip", "pattern": ["PPP", "DGD"],
+  "key": { "P": { "item": "minecraft:glass_pane" }, "D": { "item": "minecraft:red_dye" }, "G": { "item": "minecraft:redstone" } },
+  "result": { "id": "allclear:light_strip_red", "count": 6 } }

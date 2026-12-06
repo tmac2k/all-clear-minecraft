@@ -1,0 +1,20 @@
+filename = 'merequester-neoforge-1.21.1-1.5.0.jar'
+name = 'ME Requester'
+side = 'both'
+
+[download]
+hash = '4c651fa3934775bb4f3e2e8768d39b543f4a3cae'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8787722
+project-id = 688367
+
+[[x-prismlauncher-dependencies]]
+addonId = '459929'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '223794'
+type = 'REQUIRED'

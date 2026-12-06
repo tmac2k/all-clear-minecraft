@@ -1,0 +1,99 @@
+{
+  "entity.facsimile.android_hurt": {"subtitle": "subtitles.allclear.android.hurt", "sounds": [{"name": "minecraft:mob/irongolem/hit1", "pitch": 1.6}, {"name": "minecraft:mob/irongolem/hit2", "pitch": 1.7}, {"name": "minecraft:block/beacon/deactivate", "pitch": 2.0, "volume": 0.4}]},
+  "entity.facsimile.android_death": {"subtitle": "subtitles.allclear.android.death", "sounds": [{"name": "minecraft:block/beacon/deactivate", "pitch": 1.4}, {"name": "minecraft:mob/irongolem/death", "pitch": 1.5, "volume": 0.7}]},
+  "entity.custodian.hurt": {"subtitle": "subtitles.allclear.custodian.hurt", "sounds": [{"name": "minecraft:mob/irongolem/hit3", "pitch": 0.55}, {"name": "minecraft:mob/irongolem/hit4", "pitch": 0.5}, {"name": "minecraft:random/anvil_land", "pitch": 0.5, "volume": 0.3}]},
+  "entity.custodian.death": {"subtitle": "subtitles.allclear.custodian.death", "sounds": [{"name": "minecraft:mob/irongolem/death", "pitch": 0.45}]},
+  "entity.custodian.windup": {"subtitle": "subtitles.allclear.custodian.windup", "sounds": [{"name": "minecraft:mob/ravager/roar1", "pitch": 0.55}, {"name": "minecraft:mob/ravager/roar2", "pitch": 0.6}]},
+  "entity.custodian.slam": {"subtitle": "subtitles.allclear.custodian.slam", "sounds": [{"name": "minecraft:random/explode1", "pitch": 0.6, "volume": 0.9}, {"name": "minecraft:random/anvil_land", "pitch": 0.4}]},
+  "entity.crew.hurt": {"subtitle": "subtitles.allclear.crew.hurt", "sounds": [{"name": "minecraft:damage/hit1", "pitch": 1.05}, {"name": "minecraft:damage/hit2", "pitch": 1.1}, {"name": "minecraft:damage/hit3", "pitch": 0.95}]},
+  "entity.crew.death": {"subtitle": "subtitles.allclear.crew.death", "sounds": [{"name": "minecraft:damage/hit3", "pitch": 0.8}]},
+  "entity.restless.ambient": {
+    "subtitle": "subtitles.allclear.restless.ambient",
+    "sounds": [
+      {"name": "minecraft:mob/husk/idle1", "pitch": 0.7},
+      {"name": "minecraft:mob/husk/idle2", "pitch": 0.65},
+      {"name": "minecraft:mob/husk/idle3", "pitch": 0.75},
+      {"name": "minecraft:mob/zombie/say2", "pitch": 0.55, "volume": 0.8},
+      {"name": "minecraft:mob/zoglin/angry1", "pitch": 0.6, "volume": 0.5}
+    ]
+  },
+  "entity.restless.hurt": {
+    "subtitle": "subtitles.allclear.restless.hurt",
+    "sounds": [
+      {"name": "minecraft:mob/husk/hurt1", "pitch": 1.3},
+      {"name": "minecraft:mob/husk/hurt2", "pitch": 1.35}
+    ]
+  },
+  "entity.restless.death": {
+    "subtitle": "subtitles.allclear.restless.death",
+    "sounds": [
+      {"name": "minecraft:mob/husk/death1", "pitch": 0.8},
+      {"name": "minecraft:mob/husk/death2", "pitch": 0.75}
+    ]
+  },
+  "entity.restless.step": {
+    "sounds": [
+      {"name": "minecraft:mob/spider/step1", "pitch": 1.25, "volume": 0.45},
+      {"name": "minecraft:mob/spider/step2", "pitch": 1.25, "volume": 0.45},
+      {"name": "minecraft:mob/spider/step3", "pitch": 1.2, "volume": 0.45},
+      {"name": "minecraft:mob/silverfish/step1", "pitch": 0.7, "volume": 0.5}
+    ]
+  },
+  "entity.restless.sniff": {
+    "subtitle": "subtitles.allclear.restless.sniff",
+    "sounds": [
+      {"name": "minecraft:mob/fox/sniff1", "pitch": 0.65},
+      {"name": "minecraft:mob/fox/sniff2", "pitch": 0.6},
+      {"name": "minecraft:mob/fox/sniff3", "pitch": 0.7},
+      {"name": "minecraft:mob/fox/sniff4", "pitch": 0.6}
+    ]
+  },
+  "entity.restless.lunge": {
+    "subtitle": "subtitles.allclear.restless.lunge",
+    "sounds": [
+      {"name": "minecraft:mob/wolf/growl1", "pitch": 0.6},
+      {"name": "minecraft:mob/wolf/growl2", "pitch": 0.55},
+      {"name": "minecraft:mob/hoglin/angry1", "pitch": 1.3, "volume": 0.6}
+    ]
+  },
+  "entity.restless.call": {
+    "subtitle": "subtitles.allclear.restless.call",
+    "sounds": [
+      {"name": "minecraft:mob/husk/idle2", "pitch": 1.45},
+      {"name": "minecraft:mob/zoglin/angry1", "pitch": 1.6, "volume": 0.8},
+      {"name": "minecraft:mob/fox/screech1", "pitch": 0.6}
+    ]
+  },
+  "story.recall.tone": {"subtitle": "subtitles.allclear.recall_tone", "sounds": [{"name": "minecraft:note/bell", "volume": 0.9}]},
+  "story.recall.shimmer": {"subtitle": "subtitles.allclear.recall_tone", "sounds": [{"name": "minecraft:note/icechime", "volume": 0.6}]},
+  "story.recall.swell": {"subtitle": "subtitles.allclear.recall_tone", "sounds": [{"name": "minecraft:block/beacon/activate", "pitch": 1.5, "volume": 0.5}]},
+  "ambient.chapter.wind": {"subtitle": "subtitles.allclear.ambient.wind", "sounds": [
+    {"name": "minecraft:ambient/nether/soulsand_valley/wind1", "pitch": 0.8, "volume": 0.6},
+    {"name": "minecraft:ambient/nether/soulsand_valley/wind2", "pitch": 0.75, "volume": 0.6},
+    {"name": "minecraft:ambient/nether/soulsand_valley/wind3", "pitch": 0.8, "volume": 0.6},
+    {"name": "minecraft:ambient/nether/soulsand_valley/wind4", "pitch": 0.7, "volume": 0.6},
+    {"name": "minecraft:item/elytra/elytra_loop", "pitch": 0.55, "volume": 0.25}]},
+  "ambient.chapter.restless_far": {"subtitle": "subtitles.allclear.ambient.restless_far", "sounds": [
+    {"name": "minecraft:mob/husk/idle1", "pitch": 0.6, "volume": 0.7},
+    {"name": "minecraft:mob/husk/idle2", "pitch": 0.55, "volume": 0.7},
+    {"name": "minecraft:mob/zombie/say2", "pitch": 0.5, "volume": 0.6}]},
+  "ambient.chapter.hum": {"subtitle": "subtitles.allclear.ambient.hum", "sounds": [
+    {"name": "minecraft:block/beacon/ambient", "pitch": 0.55, "volume": 0.45},
+    {"name": "minecraft:block/respawn_anchor/ambient1", "pitch": 0.6, "volume": 0.4},
+    {"name": "minecraft:block/respawn_anchor/ambient2", "pitch": 0.6, "volume": 0.4}]},
+  "ambient.chapter.cyan": {"subtitle": "subtitles.allclear.ambient.cyan", "sounds": [
+    {"name": "minecraft:block/conduit/ambient", "pitch": 1.5, "volume": 0.4},
+    {"name": "minecraft:block/amethyst/resonate1", "pitch": 0.7, "volume": 0.5},
+    {"name": "minecraft:block/amethyst/resonate3", "pitch": 0.75, "volume": 0.5},
+    {"name": "minecraft:block/amethyst/shimmer", "pitch": 0.6, "volume": 0.4}]},
+  "cinematic.act0.ambient": {
+    "sounds": [
+      {"name": "allclear:cinematic/act0_ambient", "stream": true}
+    ]
+  },
+  "cinematic.act0.signal": {
+    "sounds": [
+      "allclear:cinematic/act0_signal"
+    ]
+  }
+}

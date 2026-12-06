@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/door_bottom_left", "render_type": "minecraft:cutout", "textures": { "bottom": "allclear:block/hull_hatch_bottom", "top": "allclear:block/hull_hatch_top" } }

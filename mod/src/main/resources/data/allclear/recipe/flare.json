@@ -1,0 +1,3 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["P", "C", "S"],
+  "key": { "P": { "item": "minecraft:paper" }, "C": { "tag": "minecraft:coals" }, "S": { "item": "minecraft:stick" } },
+  "result": { "id": "allclear:flare", "count": 1 } }

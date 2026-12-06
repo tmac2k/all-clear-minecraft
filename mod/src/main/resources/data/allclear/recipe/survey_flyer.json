@@ -1,0 +1,4 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["PHP", "HEH", "PGP"],
+  "key": { "P": { "item": "immersive_aircraft:propeller" }, "H": { "item": "allclear:hull_plate" },
+           "E": { "item": "immersive_aircraft:engine" }, "G": { "item": "immersive_aircraft:gyroscope" } },
+  "result": { "id": "allclear:survey_flyer", "count": 1 } }

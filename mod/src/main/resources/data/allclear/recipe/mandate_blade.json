@@ -1,0 +1,3 @@
+{ "type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["M", "M", "S"],
+  "key": { "M": { "item": "allclear:mandate_ingot" }, "S": { "item": "minecraft:stick" } },
+  "result": { "id": "allclear:mandate_blade", "count": 1 } }

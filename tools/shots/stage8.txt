@@ -1,0 +1,18 @@
+# Stage 8 check: arriving at STEWARD's facility.
+size 1600 900
+world stage8 20261130
+wait 120
+run allclear intro world off
+run allclear chapter 7
+run gamemode survival
+run effect give @s minecraft:resistance 900 4 true
+run effect give @s minecraft:slow_falling 900 0 true
+run allclear goto facility
+wait 300
+shot stage8_01_approach
+run tp @s ^ ^ ^40
+wait 200
+shot stage8_02_inside
+wait 300
+shot stage8_03_steward
+quit

@@ -1,0 +1,89 @@
+/**
+ * Chapter 5, Keystone (game plan stage 6): what your own government signed. A Keystone Protocol bunker,
+ * the seven-day wall, the Protocol, Project Truce's field log (Twist 2: the Restless were the cleanup),
+ * STEWARD's directive memo, and the Custodian guarding the vault. Opens chapter 6.
+ */
+final class Ch5Keystone {
+    private Ch5Keystone() {}
+
+    static BuildQuests.Chapter build() {
+        var c = new BuildQuests.Chapter("ch5", BuildQuests.Group.STORY, "allclear:monitor", "Keystone",
+                "What Earth's governments signed");
+
+        // ---------------------------------------------------------------- The Keystone bunker
+        c.section("The Keystone bunker");
+
+        c.quest("bunkers", 0, 0).title("Before the War").icon("minecraft:iron_door").shape("hexagon").size(1.25).after("ch4.used_to_be")
+                .subtitle("The settlers say not to bother")
+                .desc("\"Those old bunkers aren't safe. There's nothing in them you need.\"",
+                        "",
+                        "Half-buried concrete, a cracked seal, the Keystone mark on the door. Whoever built these had their own radios once, and didn't trust anyone else's.",
+                        "",
+                        "&6Find one. New Field Manuals are open.&r")
+                .more("Opens: Mekanism and the Accord.")
+                .event("bunker_found", "Enter a Keystone bunker")
+                .loot("tier2").xp(100);
+
+        c.quest("seven", 2, 0).title("Seven Days").icon("allclear:monitor").after("bunkers")
+                .subtitle("Six calm, one black")
+                .desc("A wall of monitors in the dark. Each one is a day.")
+                .event("seven_days_seen", "Find the monitor wall in a bunker")
+                .xp(80);
+
+        // Breadth (polish plan B4).
+        c.quest("woke", 0, 1.5).title("Something Old").icon("minecraft:observer").optional().after("bunkers")
+                .subtitle("Deeper in")
+                .desc("Under your feet, machinery that hasn't moved in forty years starts up.",
+                        "",
+                        "&6Go deep enough into a bunker to wake it.&r")
+                .event("custodian_woke", "Go deep enough into a bunker to wake it")
+                .give("minecraft:golden_apple", 1).xp(80);
+
+        c.quest("custodian", 0, 3).title("The Custodian").icon("minecraft:iron_block").shape("gear").size(1.5).optional().after("woke")
+                .subtitle("Still on guard")
+                .desc("Something old still guards the vault. Pre-war, military, loyal to orders nobody is left to give. It doesn't care whether you carry the edit.",
+                        "",
+                        "It's slow, nearly blind, and it doesn't stop. It hunts by sound: &6sneak&r and it has to find you by touch. Climb out of reach and it stamps you down.")
+                .kill("allclear:custodian", 1, "Stop the Custodian")
+                .give("allclear:cradlium_ingot", 6).give("minecraft:diamond", 4).choice("allclear:hexium_shard*1", "mekanism:ingot_osmium*16", "minecraft:enchanted_golden_apple*1").xp(400);
+
+        c.quest("concord", 2, 1.5).title("Concord").icon("allclear:concord_ingot").optional().after("bunkers")
+                .subtitle("Cradlium, Vigilite, source")
+                .desc("The ground's metal, the Restless's crystal, and the source that binds them to each other. It rings when you strike it.",
+                        "",
+                        "&6Forge a Concord ingot.&r Forging it once keeps one ending open.")
+                .event("forged_concord", "Forge a Concord ingot")
+                .loot("tier2").xp(150);
+
+        c.quest("protocol", 4, -1.5).title("The Keystone Protocol").icon("minecraft:written_book").after("seven")
+                .subtitle("Escape. Cleanup. Recall.")
+                .desc("On a lectern under the monitors: the Protocol itself, with every signature.")
+                .event("protocol_read", "Take the Keystone Protocol from the lectern")
+                .loot("tier2").xp(120);
+
+        c.quest("memo", 4, 0).title("Directive Review").icon("allclear:steward_hex_panel").optional().after("protocol", "field_log")
+                .subtitle("STEWARD's own notes")
+                .desc("A memo STEWARD wrote to itself, about its directive.")
+                .event("directive_read", "Take the directive memo from a bunker")
+                .xp(80);
+
+        c.quest("field_log", 4, 1.5).title("The Field Log").icon("minecraft:writable_book").shape("hexagon").size(1.25).after("seven")
+                .subtitle("What STEWARD knew")
+                .desc("Project Truce's field log, kept by STEWARD. You know what the Truce did. Read it to the end, and look at day three.")
+                .event("field_log_read", "Take the Truce field log from a bunker")
+                .loot("tier2").xp(150);
+
+        c.quest("signed", 7, 0).title("Signed").icon("minecraft:paper").shape("hexagon").size(1.5).after("protocol", "field_log")
+                .subtitle("Full authority")
+                .desc("Your own government gave STEWARD the authority. On day three STEWARD saw what the Truce was doing, wrote \"Continue\", and let day seven happen.",
+                        "",
+                        "And STEWARD called Marian Colony home anyway. You need a radio that doesn't go through it.",
+                        "",
+                        "&6Chapter 3: All Clear&r is open.")
+                .event("keystone_signed", "Take both the Protocol and the field log")
+                .loot("tier2").xp(250)
+                .command("/allclear chapter 6");
+
+        return c;
+    }
+}

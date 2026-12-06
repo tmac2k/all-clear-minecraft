@@ -1,0 +1,20 @@
+filename = 'aeroworks-1.5.0.jar'
+name = 'Create: Aeroworks'
+side = 'both'
+
+[download]
+hash = 'a14ff1c30f3c824b36ee6e2e711a47fd537a5c5f'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8743051
+project-id = 1522473
+
+[[x-prismlauncher-dependencies]]
+addonId = '1312371'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '328085'
+type = 'REQUIRED'

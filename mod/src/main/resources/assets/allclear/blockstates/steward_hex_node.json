@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "lit=false": {"model": "allclear:block/steward_hex_node_off"},
+    "lit=true": {"model": "allclear:block/steward_hex_node_on"}
+  }
+}

@@ -1,0 +1,3 @@
+{ "type": "minecraft:crafting_shaped", "category": "redstone", "pattern": ["CFC", "LML", "CFC"],
+  "key": { "C": { "item": "allclear:cradlium_ingot" }, "F": { "item": "ae2:fluix_crystal" }, "L": { "item": "minecraft:lightning_rod" }, "M": { "item": "mekanism:steel_casing" } },
+  "result": { "id": "allclear:long_range_relay", "count": 1 } }

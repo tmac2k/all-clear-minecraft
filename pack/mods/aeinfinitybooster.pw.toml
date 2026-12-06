@@ -1,0 +1,12 @@
+filename = 'aeinfinitybooster-neoforge-1.21.1-1.0.0.58.jar'
+name = 'AEInfinityBooster'
+side = 'both'
+
+[download]
+hash = '61756becbab62dd376378ceb74a3daa45b70562a'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8377914
+project-id = 559313

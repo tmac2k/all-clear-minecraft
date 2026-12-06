@@ -1,0 +1,1 @@
+{ "type": "minecraft:blasting", "category": "misc", "ingredient": { "item": "allclear:hexium_lattice" }, "result": { "id": "allclear:hexium_ingot" }, "experience": 2.0, "cookingtime": 200 }

@@ -1,0 +1,148 @@
+# Quest book tour: what a new player sees first, then every chapter with all quests revealed
+# (FTB Quests editing mode shows quests the story keeps hidden until their turn). Each chapter is
+# opened at its middle quest (which centres the view), then that quest's panel is clicked away.
+size 1600 900
+guiscale 2
+world quest_tour 20261202
+wait 500
+run allclear intro world off
+wait 40
+quests 4EA535A5E145B815
+wait 60
+shot book_00_ch0_new_player
+close
+wait 10
+quests 4EA534A5E145B662
+wait 60
+shot book_01_ch1_new_player
+close
+wait 10
+run ftbquests editing_mode true
+wait 20
+quests 2ADD30491FD24A28
+wait 30
+click 0.93 0.93
+wait 30
+shot book_02_ch0
+close
+wait 10
+quests 5B7BC6D215AC4041
+wait 30
+click 0.93 0.93
+wait 30
+shot book_03_ch1
+close
+wait 10
+quests 373ED72F30E5E37D
+wait 30
+click 0.93 0.93
+wait 30
+shot book_04_ch2
+close
+wait 10
+quests 7A66090A882B9B83
+wait 30
+click 0.93 0.93
+wait 30
+shot book_05_ch3
+close
+wait 10
+quests 3A38D3B62775D60D
+wait 30
+click 0.93 0.93
+wait 30
+shot book_06_ch4
+close
+wait 10
+quests 5C7091A583EC773E
+wait 30
+click 0.93 0.93
+wait 30
+shot book_07_ch5
+close
+wait 10
+quests 5FC581EE7D95D1A5
+wait 30
+click 0.93 0.93
+wait 30
+shot book_08_ch6
+close
+wait 10
+quests 4990EBF33613471B
+wait 30
+click 0.93 0.93
+wait 30
+shot book_09_ch7
+close
+wait 10
+quests 71B6D521E5D17F28
+wait 30
+click 0.93 0.93
+wait 30
+shot book_10_ch8
+close
+wait 10
+quests 1845EA21F11C904F
+wait 30
+click 0.93 0.93
+wait 30
+shot book_11_ch9
+close
+wait 10
+quests 3B3ECBC4912AAE41
+wait 30
+click 0.93 0.93
+wait 30
+shot book_12_accord
+close
+wait 10
+quests 71D8D55A4DC921E5
+wait 30
+click 0.93 0.93
+wait 30
+shot book_13_manual_create
+close
+wait 10
+quests 05BFB216C1DE0FEB
+wait 30
+click 0.93 0.93
+wait 30
+shot book_14_manual_oritech
+close
+wait 10
+quests 7AE1581B3E2BE947
+wait 30
+click 0.93 0.93
+wait 30
+shot book_15_manual_powah
+close
+wait 10
+quests 32CD63B3202A5A96
+wait 30
+click 0.93 0.93
+wait 30
+shot book_16_manual_mekanism
+close
+wait 10
+quests 2B12D5B1B6F424AA
+wait 30
+click 0.93 0.93
+wait 30
+shot book_17_manual_ae2
+close
+wait 10
+quests 5475C20DA23C8BBB
+wait 30
+click 0.93 0.93
+wait 30
+shot book_18_manual_ad_astra
+close
+wait 10
+quests 519A89C9EEE04FF6
+wait 30
+click 0.93 0.93
+wait 30
+shot book_19_atlas
+close
+wait 10
+quit

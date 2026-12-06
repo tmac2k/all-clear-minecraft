@@ -1,0 +1,16 @@
+filename = 'Loot Beams Refork-neoforge-1.21.1-3.4.7.jar'
+name = 'Loot Beams: Refork'
+side = 'client'
+
+[download]
+hash = '38012122e012278c22e40321f85aaa8ccdaffce4'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8358509
+project-id = 1150640
+
+[[x-prismlauncher-dependencies]]
+addonId = '1164411'
+type = 'REQUIRED'

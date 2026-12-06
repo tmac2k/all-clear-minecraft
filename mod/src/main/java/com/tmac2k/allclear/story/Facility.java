@@ -1,0 +1,146 @@
+package com.tmac2k.allclear.story;
+
+import com.tmac2k.allclear.AllClear;
+import com.tmac2k.allclear.entity.BlankEntity;
+import com.tmac2k.allclear.entity.CrewEntity;
+import com.tmac2k.allclear.entity.FacsimileEntity;
+import com.tmac2k.allclear.registry.ModBlocks;
+import com.tmac2k.allclear.registry.ModEntities;
+import com.tmac2k.allclear.registry.StoryItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.levelgen.structure.Structure;
+
+/**
+ * Chapter 7, The Facility (game plan stage 8): STEWARD's megastructure. Getting in, the growth
+ * chambers full of Blanks, the map room that marks the player's own bases as landing sites (Twist 3),
+ * freeing the crew one pod at a time (each has something to say), and the Likeness, a Facsimile
+ * wearing the player's face and gear, which STEWARD sends the moment the first pod breaks.
+ */
+public final class Facility {
+    private Facility() {}
+
+    static final ResourceKey<Structure> FACILITY = ResourceKey.create(Registries.STRUCTURE, AllClear.id("facility"));
+
+    /** Every second, from {@link StoryEvents}. */
+    static void tick(ServerPlayer player, ServerLevel level) {
+        if (player.tickCount % 60 != 0) return;
+        var facility = level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(FACILITY);
+        if (facility == null || !level.structureManager().getStructureWithPieceAt(player.blockPosition(), facility).isValid()) return;
+        boolean steward = !com.tmac2k.allclear.world.AllClearState.get(level).isStewardDestroyed();
+        // A teammate who was away when the fifth pod opened still gets the credit.
+        if (!Story.has(player, "crew_all") && Story.has(player, "facility_entered")) {
+            var st = com.tmac2k.allclear.world.AllClearState.get(level);
+            int out = 0;
+            for (int v = 1; v <= 5; v++) if (st.has("crew_freed:" + v)) out++;
+            if (out >= 5) Story.award(player, "crew_all");
+        }
+        // The lattice field: without a Vigil suit nothing here counts, and it burns (SuitGates).
+        Monolith.ensure(player);   // v3: the arena and the tower in the vault
+        FacilityHardware.ensure(player);   // and STEWARD's hardware in the other rooms
+        if (steward && !SuitGates.facility(player)) return;
+        if (Story.award(player, "facility_entered")) {
+            Thoughts.think(player, "facility");
+            if (steward) Thoughts.say(player, "steward_facility", Thoughts.STEWARD);
+        }
+        if (!Story.has(player, "blanks_seen") && !level.getEntitiesOfClass(BlankEntity.class, player.getBoundingBox().inflate(12)).isEmpty()) {
+            Story.award(player, "blanks_seen");
+            Thoughts.think(player, "blanks");
+            if (steward) Thoughts.say(player, "steward_blanks", Thoughts.STEWARD);
+        }
+        if (!Story.has(player, "map_room")) {
+            for (BlockPos p : BlockPos.betweenClosed(player.blockPosition().offset(-6, -3, -6), player.blockPosition().offset(6, 4, 6))) {
+                if (level.getBlockState(p).is(ModBlocks.HOLOGRAM_LAND.get())) {
+                    // The realisation first, then STEWARD; its confession about the seat is a beat of its own, later.
+                    Story.award(player, "map_room");
+                    Thoughts.think(player, "map_room");
+                    if (steward) Thoughts.say(player, "steward_map", Thoughts.STEWARD);
+                    if (steward) Scenes.afterThoughts(player, 200, () -> Thoughts.say(player, "steward_left_you", Thoughts.STEWARD));
+                    break;
+                }
+            }
+        }
+    }
+
+    /** Crew names by face (variant 1-5), for the line that introduces each one as they come out. */
+    static final String[] CREW = {"", "adeyemi", "voss", "castillo", "mori", "haddad"};
+
+    /**
+     * A crew member stumbles out of a broken pod (from {@link CrewEntity}). Who they are depends on the
+     * pod; what they say depends on how many are out, so the story reads in order whoever comes first.
+     * The count is the world's, so in a team every rescue counts for everyone.
+     */
+    public static void onCrewFreed(ServerPlayer player, CrewEntity crew) {
+        int n = Math.max(1, Math.min(5, crew.getVariant()));
+        var state = com.tmac2k.allclear.world.AllClearState.get(player.level());
+        if (!state.firstTime("crew_freed:" + n)) {   // that face is already out (a second pod of the same crew)
+            Story.award(player, "crew_freed");
+            if (!Story.has(player, "likeness_met")) likeness(player);
+            return;
+        }
+        FacilityHardware.podFreed(player, n);   // that pod's rack drops to standby
+        int count = 0;
+        for (int v = 1; v <= 5; v++) if (state.has("crew_freed:" + v)) count++;
+        for (ServerPlayer p : player.serverLevel().getEntitiesOfClass(ServerPlayer.class, crew.getBoundingBox().inflate(32))) {
+            Story.award(p, "crew_freed");
+        }
+        Story.award(player, "crew_freed");
+        Thoughts.speak(player, "crew_name_" + CREW[n], Thoughts.SELF);
+        Thoughts.speak(player, "crew_freed_" + count, Thoughts.CREW);
+        StoryEvents.data(player).putInt("CrewFreed", count);
+        if (count >= 5) {
+            for (ServerPlayer p : player.server.getPlayerList().getPlayers()) if (Story.has(p, "facility_entered")) Story.award(p, "crew_all");
+            Story.award(player, "crew_all");
+        }
+        if (!Story.has(player, "likeness_met")) likeness(player);   // retried on the next pod if there was no room
+    }
+
+    /** The Likeness: a Facsimile with your face, your name, your armour and your weapon. */
+    static void likeness(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        if (com.tmac2k.allclear.world.AllClearState.get(level).isStewardDestroyed()) return;
+        BlockPos spot = QuietEarth.openFloor(level, player.blockPosition(), 8, 14);
+        if (spot == null) return;
+        FacsimileEntity f = ModEntities.FACSIMILE.get().spawn(level, spot, MobSpawnType.EVENT);
+        if (f == null) return;
+        f.setRole(FacsimileEntity.Role.SQUAD);
+        f.setCustomName(player.getName().copy());
+        f.setCustomNameVisible(true);
+        f.getPersistentData().putBoolean("allclear_likeness", true);
+        // Your armour, so it looks like you; an iron sword, so a late-game weapon copied 1:1 can't one-shot you.
+        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            f.setItemSlot(slot, player.getItemBySlot(slot).copy());
+            f.setDropChance(slot, 0F);
+        }
+        f.setItemSlot(EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+        f.setDropChance(EquipmentSlot.MAINHAND, 0F);
+        var hp = f.getAttribute(Attributes.MAX_HEALTH);
+        if (hp != null) hp.setBaseValue(90);
+        f.setHealth(90);
+        f.setPersistenceRequired();
+        f.setTarget(player);
+        Story.award(player, "likeness_met");
+        Thoughts.say(player, "steward_likeness", Thoughts.STEWARD);
+        Thoughts.think(player, "likeness");
+        AllClear.LOGGER.info("[STORY] the Likeness for {} at {}", player.getGameProfile().getName(), spot);
+    }
+
+    /** The Likeness fell (from {@link StoryEvents}'s death hook): Hexium spills out. */
+    public static void onLikenessDown(ServerLevel level, FacsimileEntity f) {
+        f.spawnAtLocation(new net.minecraft.world.item.ItemStack(StoryItems.HEXIUM_SHARD.get(), 6));
+        for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, f.getBoundingBox().inflate(32))) {
+            if (Story.award(p, "likeness_down")) Thoughts.think(p, "likeness_down");
+        }
+    }
+
+    static Component name(ServerPlayer p) {
+        return p.getName();
+    }
+}

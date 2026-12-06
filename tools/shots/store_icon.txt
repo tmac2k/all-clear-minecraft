@@ -1,0 +1,54 @@
+# Store icon source (branding/make-store-art.ps1 -Icon): a close-up of the Cradlium helmet, in-game only.
+# The figure stands at the foot of the Pilgrim's breach ramp (ship frame: nose +x, breach at x 1, z -12),
+# facing out into the meadow; the camera sits just in front of the visor. See marketing_crash2.txt.
+# "facing entity" aims from the camera's feet, so every camera move resets the pitch after it.
+size 1920 1080
+world shots_store_icon 20261205
+wait 100
+run allclear intro world off
+run difficulty peaceful
+run gamerule doMobSpawning false
+run gamerule doDaylightCycle false
+run weather clear
+run gamemode spectator
+gui off
+find allclear:crash_site
+wait 240
+run kill @e[type=!player]
+look 1 30 -27 1 30 -26
+run execute at @s positioned over motion_blocking_no_leaves run summon marker ~ ~1 ~ {Tags:["o"]}
+look 1.5 30 -21 1.5 30 -20
+run execute at @s positioned over motion_blocking_no_leaves run summon armor_stand ~ ~ ~ {Tags:["mk"],ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,ArmorItems:[{id:"allclear:cradlium_boots",count:1},{id:"allclear:cradlium_leggings",count:1},{id:"allclear:cradlium_chestplate",count:1},{id:"allclear:cradlium_helmet",count:1}],Pose:{Head:[0f,0f,0f]}}
+wait 40
+run execute as @e[tag=mk] at @s run tp @s ~ ~ ~ facing entity @e[tag=o,limit=1] feet
+wait 10
+# A: straight on, close, night: the breach lights it from behind, a warm fill light in front.
+run execute at @e[tag=mk] run setblock ^0.6 ^1 ^1.6 minecraft:light[level=11]
+run execute at @e[tag=mk] run tp @p ^ ^0.16 ^1.15 facing entity @e[tag=mk,limit=1] eyes
+run execute as @p at @s run tp @s ~ ~ ~ ~ 2
+run time set 18000
+wait 300
+shot icon_01_front_night
+# B: three-quarter, a little lower, looking up.
+run execute at @e[tag=mk] run tp @p ^0.55 ^0.05 ^1.05 facing entity @e[tag=mk,limit=1] eyes
+run execute as @p at @s run tp @s ~ ~ ~ ~ -4
+wait 120
+shot icon_02_quarter_night
+# C: farther, head and shoulders, the lit breach behind.
+run execute at @e[tag=mk] run tp @p ^0.3 ^-0.1 ^2.0 facing entity @e[tag=mk,limit=1] eyes
+run execute as @p at @s run tp @s ~ ~ ~ ~ -3
+wait 120
+shot icon_03_shoulders_night
+# D: the same three at dusk.
+run time set 12600
+wait 200
+shot icon_04_shoulders_dusk
+run execute at @e[tag=mk] run tp @p ^0.55 ^0.05 ^1.05 facing entity @e[tag=mk,limit=1] eyes
+run execute as @p at @s run tp @s ~ ~ ~ ~ -4
+wait 120
+shot icon_05_quarter_dusk
+run execute at @e[tag=mk] run tp @p ^ ^0.16 ^1.15 facing entity @e[tag=mk,limit=1] eyes
+run execute as @p at @s run tp @s ~ ~ ~ ~ 2
+wait 120
+shot icon_06_front_dusk
+quit

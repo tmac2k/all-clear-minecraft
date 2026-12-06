@@ -1,0 +1,16 @@
+filename = 'craftingtweaks-neoforge-1.21.1-21.1.11.jar'
+name = 'Crafting Tweaks'
+side = 'both'
+
+[download]
+hash = 'b6252039445978a742f439fc398f2a198b86bd4e'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8697050
+project-id = 233071
+
+[[x-prismlauncher-dependencies]]
+addonId = '531761'
+type = 'REQUIRED'

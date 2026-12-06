@@ -1,0 +1,174 @@
+/**
+ * Chapter 3 as one page: the Keystone in the middle, its six parts around it, and the three story
+ * sections (Our Own Voice, the Facility, Skyward) running in from the left (docs/questline-review.md).
+ *
+ * Each part takes one hard item from one machine mod. Three parts are open from the start of the
+ * chapter and can be made in any order; the other three wait on the story. The Keystone Cell is the
+ * one either-or: Powah or Oritech.
+ */
+final class Ch3Hub {
+    private Ch3Hub() {}
+
+    static BuildQuests.Chapter build() {
+        var page = new BuildQuests.Chapter("story3", BuildQuests.Group.STORY, "allclear:keystone", "Chapter 3: All Clear",
+                "Your own voice, the Facility, and what Earth becomes");
+        page.place(Ch6OwnVoice.build(), -20, -8);
+        page.place(Ch7Facility.build(), -21, -0.75);
+        page.place(Ch8Skyward.build(), -19, 5.5);
+        page.place(parts(), 0, 0);
+        page.place(Ch9AllClear.build(), 0, 0);
+        // The page's art: a white-cyan plate behind each story section, the lattice ring through the six parts,
+        // and a halo behind the Keystone once it's made.
+        page.band("ch6", "Our Own Voice: build a relay", Chapters.BAND + "cyan.png", 0.6);
+        page.band("ch7", "The Facility: free your crew", Chapters.BAND + "cyan.png", 0.6);
+        page.band("ch8", "Skyward: bring down ARGUS", Chapters.BAND + "cyan.png", 0.6);
+        page.backdrop("ring", "allclear:textures/gui/quests/hub_ring.png", 0, 0, 13, 13, -3, null);
+        page.backdrop("glow", "allclear:textures/gui/quests/keystone_glow.png", 0, 0, 5.5, 5.5, -1, "ch9.keystone");
+        page.banner("Chapter 3: All Clear", 0xBFE3FF);
+        return page;
+    }
+
+    /**
+     * The last quest of a Field Manual: the one thing the Keystone needs from that mod, so each manual
+     * ends at its spoke on the chapter 3 page. Opens with chapter 3.
+     */
+    static void spoke(BuildQuests.Chapter c, double x, double y, String after, String item, int count, String part, String what) {
+        c.quest("keystone", x, y).title("For the Keystone").icon(item).shape("hexagon").size(1.25).after(after, "ch6.voice")
+                .subtitle(part)
+                .desc(what,
+                        "",
+                        "It goes into the &6" + part + "&r, one of the Keystone's six parts. See &6Chapter 3: All Clear&r.")
+                .item(item, count)
+                .xp(150);
+    }
+
+    private static BuildQuests.Chapter parts() {
+        var c = new BuildQuests.Chapter("hub", BuildQuests.Group.STORY, "allclear:keystone", "The Keystone", "Six parts");
+
+        // Concord Seal: Ars Nouveau. Open from the start of the chapter.
+        c.quest("source", 0, -7.5).title("A Block of Source").icon("ars_nouveau:source_gem_block").after("ch6.voice").hideLines()
+                .subtitle("Ars Nouveau")
+                .desc("Source gems, and one block of them. The Restless are bound to each other by something no machine measures; this is the nearest thing you can hold.",
+                        "",
+                        "Open now. Make it whenever you like.")
+                .item("ars_nouveau:source_gem_block", 1).item("ars_nouveau:source_gem", 4).loot("tier3")
+                .xp(100);
+        c.quest("concord", 0, -5).title("Concord Seal").icon("allclear:concord_seal").shape("hexagon").size(1.5).after("source")
+                .subtitle("The first mark")
+                .desc("Four Concord ingots and four source gems around a block of source.",
+                        "",
+                        "The bond between every Restless, set where STEWARD can read it.")
+                .item("allclear:concord_seal", 1)
+                .loot("tier3").xp(250);
+
+        // Keystone Cell: Powah or Oritech. Open from the start of the chapter.
+        c.quest("nitro", -1.5, 7.5).title("Nitro Crystals").icon("powah:crystal_nitro").after("ch6.voice").hideLines()
+                .subtitle("Powah")
+                .desc("Four nitro crystals from an energizing orb. One way to power the order.",
+                        "",
+                        "Either this or Oritech's overcharged crystals. You only need one.")
+                .item("powah:crystal_nitro", 4)
+                .loot("tier3").xp(100);
+        c.quest("overcharged", 1.5, 7.5).title("Overcharged Crystals").icon("oritech:overcharged_crystal").after("ch6.voice").hideLines()
+                .subtitle("Oritech")
+                .desc("Four overcharged crystals. The other way to power the order.",
+                        "",
+                        "Either this or Powah's nitro crystals. You only need one.")
+                .item("oritech:overcharged_crystal", 4)
+                .loot("tier3").xp(100);
+        c.quest("cell", 0, 5).title("Keystone Cell").icon("allclear:keystone_cell").shape("hexagon").size(1.5).after("nitro", "overcharged").anyOf()
+                .subtitle("Power to be heard")
+                .desc("Four crystals and four blocks of Cradlium around a Vigilite ingot. Nitro or overcharged: the recipe takes either.",
+                        "",
+                        "An order STEWARD can't hear changes nothing. This is enough to reach everywhere it listens.")
+                .item("allclear:keystone_cell", 1)
+                .loot("tier3").xp(250);
+
+        // Marian Colony Uplink: AE2. Needs your own relay first.
+        c.quest("singularity", -5.5, -5.8).title("Entangled Pair").icon("ae2:quantum_entangled_singularity").after("ch6.fluix").hideLines()
+                .subtitle("AE2")
+                .desc("Two quantum entangled singularities: one thing in two places. See the AE2 manual: a singularity from a condenser, then a controlled explosion.")
+                .item("ae2:quantum_entangled_singularity", 2)
+                .loot("tier3").xp(150);
+        // The Uplink also takes AE2's end game (playtest, Dec 5): a Quantum Computer and an Assembler Matrix, built,
+        // not just crafted. The mod spots each one formed near you; a new Uplink only tunes once both are.
+        c.quest("quantum_computer", -4.0, -7.6).title("Quantum Computer").icon("advanced_ae:quantum_core").after("ch6.fluix").hideLines()
+                .subtitle("Advanced AE")
+                .desc("Build a Quantum Computer and bring it online: STEWARD's own kind of machine, made yours.",
+                        "",
+                        "&6Stand by it once it's formed.&r",
+                        "{@pagebreak}",
+                        "An outer shell of Quantum Structure blocks; inside, exactly one Quantum Core, and the rest filled solid with Quantum Storage, Accelerators, Multi-Threaders and Data Entanglers. Connect it to your network and power it. When it forms, the core lights up.",
+                        "",
+                        "It crafts huge jobs in parallel, which is what the Uplink needs.")
+                .event("quantum_computer_formed", "Stand by a formed Quantum Computer")
+                .loot("tier3").xp(250);
+        c.quest("assembler_matrix", -2.2, -6.2).title("Assembler Matrix").icon("extendedae:assembler_matrix_crafter").after("ch6.fluix").hideLines()
+                .subtitle("Extended AE")
+                .desc("Build an Assembler Matrix: a hall of crafters working your patterns all at once.",
+                        "",
+                        "&6Stand by it once it's powered.&r",
+                        "{@pagebreak}",
+                        "A box 3 to 7 blocks a side. Assembler Matrix Frame along the edges, Matrix Wall or Matrix Glass on the faces, and the inside filled solid with Matrix cores: at least one Craft Core and one Pattern Core, Speed Cores if you like. Wire it into your network: the frame lights up when the matrix is whole and powered.")
+                .event("assembler_matrix_formed", "Stand by a working Assembler Matrix")
+                .loot("tier3").xp(250);
+        c.quest("uplink", -3.5, -3.5).title("Marian Colony Uplink").icon("allclear:marian_uplink").shape("hexagon").size(1.5).after("ch6.contact", "singularity", "quantum_computer", "assembler_matrix")
+                .subtitle("A voice STEWARD doesn't own")
+                .desc("The order has to be heard on Mars as it is given, with nothing in between to rewrite it.",
+                        "",
+                        "&6It comes off the bench untuned.&r Only a tuned Uplink fits the Keystone.",
+                        "{@pagebreak}",
+                        "The entangled pair, two quantum processors, two concurrent processors and two Matrix Craft Cores around a block of Cradlium.",
+                        "",
+                        "It locks on once the Quantum Computer and the Assembler Matrix are built, as soon as you craft it or carry it. One left in storage stays untuned until you pick it up.")
+                .item("allclear:marian_uplink", 1)
+                .loot("tier3").xp(250);
+
+        // Mandate Seal: Create. Needs the alloy from the Facility.
+        c.quest("mechanisms", -6.8, -2.6).title("Four Mechanisms").icon("create:precision_mechanism").after("ch6.voice").hideLines()
+                .subtitle("Create")
+                .desc("Four precision mechanisms. Build the sequenced assembly line once and let it run.",
+                        "",
+                        "Open now. The seal itself waits on Mandate.")
+                .item("create:precision_mechanism", 4)
+                .loot("tier3").xp(150);
+        c.quest("mandate_seal", -5, -1.2).title("Mandate Seal").icon("allclear:mandate_seal").shape("hexagon").size(1.5).after("ch7.mandate", "mechanisms")
+                .subtitle("The second mark")
+                .desc("Four Mandate ingots and four precision mechanisms around a Hexium ingot.",
+                        "",
+                        "Authority, cut by machines that never slip.")
+                .item("allclear:mandate_seal", 1)
+                .loot("tier3").xp(250);
+
+        // Vesper Seal: Mekanism. Needs the alloy from the Facility.
+        c.quest("polonium", -6.8, 2.6).title("A Pellet of Polonium").icon("mekanism:pellet_polonium").after("ch6.voice").hideLines()
+                .subtitle("Mekanism")
+                .desc("One polonium pellet, from the far end of Mekanism: a fission reactor's waste, refined. The hardest thing on this page.",
+                        "",
+                        "Open now. Start early.")
+                .item("mekanism:pellet_polonium", 1)
+                .loot("tier4").xp(300);
+        c.quest("vesper_seal", -5, 1.2).title("Vesper Seal").icon("allclear:vesper_seal").shape("hexagon").size(1.5).after("ch7.vesper", "polonium")
+                .subtitle("The third mark")
+                .desc("Four Vesper ingots and four atomic alloys around a polonium pellet.",
+                        "",
+                        "An ending, in a language both the Restless and STEWARD understand.")
+                .item("allclear:vesper_seal", 1)
+                .loot("tier3").xp(250);
+
+        // Sky Vane: Ad Astra. Needs the sky open.
+        c.quest("desh", -6.5, 7.5).title("Desh").icon("ad_astra:desh_plate").after("ch8.leave")
+                .subtitle("Ad Astra")
+                .desc("Six desh plates. Desh is only on the Moon: metal nobody could have while ARGUS was up.")
+                .item("ad_astra:desh_plate", 6)
+                .loot("tier4").xp(150);
+        c.quest("vane", -2.5, 4.3).title("Sky Vane").icon("allclear:sky_vane").shape("hexagon").size(1.5).after("desh")
+                .subtitle("Proof the sky is open")
+                .desc("Six desh plates and two Hexium ingots around an eye of ender.",
+                        "",
+                        "STEWARD's order to Marian Colony was to come home. Yours can say anything, now that something can leave.")
+                .item("allclear:sky_vane", 1)
+                .loot("tier3").xp(250);
+        return c;
+    }
+}

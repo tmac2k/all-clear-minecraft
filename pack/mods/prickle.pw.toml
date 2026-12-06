@@ -1,0 +1,12 @@
+filename = 'prickle-neoforge-1.21.1-21.1.11.jar'
+name = 'Prickle'
+side = 'both'
+
+[download]
+hash = '5174059ecf97340a0de5ef211b938de26c4eaa36'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 6961457
+project-id = 1023259

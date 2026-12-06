@@ -1,0 +1,28 @@
+# Menu screens: the ALL CLEAR artwork instead of the vanilla panorama (menu-screens/README.md).
+# Each "open title" moves to the next backdrop, so the four menus show all three.
+size 1600 900
+open worlds
+wait 60
+shot menu_worlds
+open title
+wait 10
+open options
+wait 30
+shot menu_options
+open title
+wait 10
+open multiplayer
+wait 40
+shot menu_multiplayer
+open title
+wait 10
+open create
+wait 40
+shot menu_create
+open title
+wait 20
+shot menu_title
+loadshot menu_loading
+world menu_test 20261202
+wait 60
+quit

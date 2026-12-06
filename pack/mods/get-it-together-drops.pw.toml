@@ -1,0 +1,20 @@
+filename = 'getittogetherdrops-neoforge-1.21.5-1.4.jar'
+name = 'Get It Together, Drops!'
+side = 'both'
+
+[download]
+hash = 'ead940a50f69313802960c497e252acd3956334f'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 6775278
+project-id = 411045
+
+[[x-prismlauncher-dependencies]]
+addonId = '306612'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '348521'
+type = 'REQUIRED'

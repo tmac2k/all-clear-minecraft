@@ -1,0 +1,16 @@
+filename = 'fzzy_config-0.7.6+1.21+neoforge.jar'
+name = 'Fzzy Config'
+side = 'both'
+
+[download]
+hash = 'c0910f9b975aaab8545ce950539748fb33d704d1'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7568897
+project-id = 1005914
+
+[[x-prismlauncher-dependencies]]
+addonId = '351264'
+type = 'REQUIRED'

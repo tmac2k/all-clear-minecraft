@@ -1,0 +1,554 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "archive"
+	group: "4B1498DAE5F6358A"
+	icon: { id: "minecraft:written_book" }
+	id: "73109C55E7387ECA"
+	images: []
+	order_index: 15
+	quest_links: [ ]
+	quests: [
+		{
+			icon: { id: "minecraft:bookshelf" }
+			id: "65C4DED435CE5A49"
+			optional: true
+			rewards: [
+				{ id: "3D5663EC8850F868", type: "xp", xp: 10 }
+			]
+			shape: "circle"
+			tasks: [
+				{ id: "0D191BCEBF19FC86", type: "checkmark" }
+			]
+			x: -2.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2ADD30491FD24A28"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:short_range_radio" }
+			id: "0942EC57CC3FF3A8"
+			optional: true
+			rewards: [
+				{ id: "034B309CC836C32F", type: "xp", xp: 10 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/wake", criterion: "", icon: { id: "allclear:short_range_radio" }, id: "54B276E362105815", type: "advancement" }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["4C796D0962D37FF1"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:flight_console" }
+			id: "5C64405CFBDD7EF9"
+			optional: true
+			rewards: [
+				{ id: "6376AB0B91DD9F88", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/read_log", criterion: "", icon: { id: "allclear:flight_console" }, id: "55731345C39ADD4A", type: "advancement" }
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["3A7832B458AD9763"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:paper" }
+			id: "376B6AD163841CF6"
+			optional: true
+			rewards: [
+				{ id: "16BE43D7E69F5A45", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_page_1", criterion: "", icon: { id: "minecraft:paper" }, id: "6D85EDBBA0147BFB", type: "advancement" }
+			]
+			x: 4.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["3A7832B458AD9763"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:paper" }
+			id: "376B69D163841B43"
+			optional: true
+			rewards: [
+				{ id: "2025EED7EC28D388", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_page_2", criterion: "", icon: { id: "minecraft:paper" }, id: "53BFFCBB918AE8EA", type: "advancement" }
+			]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["3A7832B458AD9763"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:paper" }
+			id: "376B68D163841990"
+			optional: true
+			rewards: [
+				{ id: "28C211D7F105B24F", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_page_3", criterion: "", icon: { id: "minecraft:paper" }, id: "5B821FBB95AE23F1", type: "advancement" }
+			]
+			x: 4.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["0942EC57CC3FF3A8", "5C64405CFBDD7EF9", "376B6AD163841CF6", "376B69D163841B43", "376B68D163841990"]
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
+			icon: { id: "allclear:hull_hatch" }
+			id: "36177CAEED245D8B"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "2E448C2FC34F09FA", permission_level: 2, silent: true, type: "command" }
+				{ id: "2E448D2FC34F0BAD", type: "xp", xp: 100 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ id: "2E648880DEC1AACC", type: "checkmark" }
+			]
+			x: 11.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["29EFF6B003097DD0"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:lectern" }
+			id: "477DE14D2830A057"
+			optional: true
+			rewards: [
+				{ id: "3F535A8AE4CE64DC", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/truce_book", criterion: "", icon: { id: "minecraft:lectern" }, id: "293BFADC647A8FF2", type: "advancement" }
+			]
+			x: 0.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["61E7C3AFD97644D5"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:book" }
+			id: "3F09AF3B4B0DA942"
+			optional: true
+			rewards: [
+				{ id: "2029CB0073064083", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_remembrance", criterion: "", icon: { id: "minecraft:book" }, id: "5C7629AC0EDC2EB1", type: "advancement" }
+			]
+			x: 2.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["61E7C3AFD97644D5"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:paper" }
+			id: "0EE41A724F6C0B59"
+			optional: true
+			rewards: [
+				{ id: "50DD48FEEE0C1B9E", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_notice", criterion: "", icon: { id: "minecraft:paper" }, id: "7505006A1BAD5CB0", type: "advancement" }
+			]
+			x: 4.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["61E7C3AFD97644D5"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:writable_book" }
+			id: "62D4C00F1B4E49AC"
+			optional: true
+			rewards: [
+				{ id: "3F7890107042F617", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_seven_days", criterion: "", icon: { id: "minecraft:writable_book" }, id: "7B76A4DCBDF69F51", type: "advancement" }
+			]
+			x: 6.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["61E7C3AFD97644D5"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:writable_book" }
+			id: "7F7AAF46FD409CDA"
+			optional: true
+			rewards: [
+				{ id: "4D2D4EECBC241487", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_questions", criterion: "", icon: { id: "minecraft:writable_book" }, id: "79ED806E632F3761", type: "advancement" }
+			]
+			x: 8.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["61E7C3AFD97644D5"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:paper" }
+			id: "12BA16AB179486A5"
+			optional: true
+			rewards: [
+				{ id: "2740557522411992", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_letter", criterion: "", icon: { id: "minecraft:paper" }, id: "5FD051BCCFB1E94C", type: "advancement" }
+			]
+			x: 0.0d
+			y: 4.5d
+		}
+		{
+			dependencies: ["61E7C3AFD97644D5"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:book" }
+			id: "64B158FE5C514790"
+			optional: true
+			rewards: [
+				{ id: "5E569141A9E0B8A9", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_why_share", criterion: "", icon: { id: "minecraft:book" }, id: "73E34466FD1EEF63", type: "advancement" }
+			]
+			x: 2.0d
+			y: 4.5d
+		}
+		{
+			dependencies: ["61E7C3AFD97644D5"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:book" }
+			id: "51D5DE14A44C6468"
+			optional: true
+			rewards: [
+				{ id: "0785E26488E403C1", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_rhyme", criterion: "", icon: { id: "minecraft:book" }, id: "6234D8422C473B07", type: "advancement" }
+			]
+			x: 4.0d
+			y: 4.5d
+		}
+		{
+			dependencies: ["61E7C3AFD97644D5"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:writable_book" }
+			id: "7E5E841DBB649B12"
+			optional: true
+			rewards: [
+				{ id: "6C2C2B17B8DAF243", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/household_notes", criterion: "", icon: { id: "minecraft:writable_book" }, id: "403FABECA3CAC999", type: "advancement" }
+			]
+			x: 6.0d
+			y: 4.5d
+		}
+		{
+			dependencies: ["61E7C3AFD97644D5"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:crew_patch_1" }
+			id: "086A81E1072C6021"
+			optional: true
+			rewards: [
+				{ id: "7EE7A472CE17F93C", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/patch_found", criterion: "", icon: { id: "allclear:crew_patch_1" }, id: "2CAC9C4A2EA0542A", type: "advancement" }
+			]
+			x: 8.0d
+			y: 4.5d
+		}
+		{
+			dependencies: ["477DE14D2830A057", "3F09AF3B4B0DA942", "0EE41A724F6C0B59", "62D4C00F1B4E49AC", "7F7AAF46FD409CDA", "12BA16AB179486A5", "64B158FE5C514790", "51D5DE14A44C6468", "7E5E841DBB649B12"]
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
+			icon: { id: "minecraft:chiseled_bookshelf" }
+			id: "40E7A7FE47B9D4EB"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "64516822928DCE86", permission_level: 2, silent: true, type: "command" }
+				{ id: "64516922928DD039", type: "xp", xp: 100 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ id: "7114B6E6628A1980", type: "checkmark" }
+			]
+			x: 11.0d
+			y: 3.75d
+		}
+		{
+			dependencies: ["7A66090A882B9B83"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:chest" }
+			id: "5D3BEE11A411A6D5"
+			optional: true
+			rewards: [
+				{ id: "4ED286C89881555E", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/steward_cache", criterion: "", icon: { id: "minecraft:chest" }, id: "195D3F027DFB3774", type: "advancement" }
+			]
+			x: 0.0d
+			y: 7.0d
+		}
+		{
+			dependencies: ["63AE360825325CB5"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:monitor" }
+			id: "5ADC10414F2E31E6"
+			optional: true
+			rewards: [
+				{ id: "3D8EF5D4A2C00D5D", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/seven_days_seen", criterion: "", icon: { id: "allclear:monitor" }, id: "0D824085E8A47BFF", type: "advancement" }
+			]
+			x: 2.0d
+			y: 7.0d
+		}
+		{
+			dependencies: ["63AE360825325CB5"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:written_book" }
+			id: "567525C6D6837DED"
+			optional: true
+			rewards: [
+				{ id: "7FB21670ED64ED5E", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/protocol_read", criterion: "", icon: { id: "minecraft:written_book" }, id: "5840C8704ADC6458", type: "advancement" }
+			]
+			x: 4.0d
+			y: 7.0d
+		}
+		{
+			dependencies: ["63AE360825325CB5"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:writable_book" }
+			id: "230CC86E2D11FF92"
+			optional: true
+			rewards: [
+				{ id: "51769D1998C0E107", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/field_log_read", criterion: "", icon: { id: "minecraft:writable_book" }, id: "352DA427578EAC99", type: "advancement" }
+			]
+			x: 6.0d
+			y: 7.0d
+		}
+		{
+			dependencies: ["63AE360825325CB5"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:steward_hex_panel" }
+			id: "6DCC59FA0365882B"
+			optional: true
+			rewards: [
+				{ id: "31BAD54725715E00", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/directive_read", criterion: "", icon: { id: "allclear:steward_hex_panel" }, id: "0D2CCA55A18525B2", type: "advancement" }
+			]
+			x: 8.0d
+			y: 7.0d
+		}
+		{
+			dependencies: ["5ADC10414F2E31E6", "567525C6D6837DED", "230CC86E2D11FF92", "6DCC59FA0365882B"]
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
+			icon: { id: "minecraft:paper" }
+			id: "4BC15B7236A5BE2A"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "17DA0EDF540B1A7D", permission_level: 2, silent: true, type: "command" }
+				{ id: "17DA0DDF540B18CA", type: "xp", xp: 150 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ id: "556E7629706F9057", type: "checkmark" }
+			]
+			x: 11.0d
+			y: 7.0d
+		}
+		{
+			dependencies: ["5FC581EE7D95D1A5"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:crew_patch_1" }
+			id: "2CF0C73D69598D79"
+			optional: true
+			rewards: [
+				{ id: "48EB5DFB4689E5CA", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/marian_contact", criterion: "", icon: { id: "allclear:crew_patch_1" }, id: "4EFE8F14D28C5D78", type: "advancement" }
+			]
+			x: 0.0d
+			y: 10.0d
+		}
+		{
+			dependencies: ["59EA564C5CC2AD16"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:writable_book" }
+			id: "4354447D4155F187"
+			optional: true
+			rewards: [
+				{ id: "364E8067D3FA243A", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/report_sent", criterion: "", icon: { id: "minecraft:writable_book" }, id: "1762A059F1940D9C", type: "advancement" }
+			]
+			x: 2.0d
+			y: 10.0d
+		}
+		{
+			dependencies: ["11487EA42322A6E7"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:crew_pod" }
+			id: "6C53FFDD3F568875"
+			optional: true
+			rewards: [
+				{ id: "25BBD4FC10501542", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/crew_freed", criterion: "", icon: { id: "allclear:crew_pod" }, id: "071570B76862B858", type: "advancement" }
+			]
+			x: 4.0d
+			y: 10.0d
+		}
+		{
+			dependencies: ["11487EA42322A6E7"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:crew_patch_5" }
+			id: "0957E8534CD52CDD"
+			optional: true
+			rewards: [
+				{ id: "5BB3699A0E0E7F12", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/crew_all", criterion: "", icon: { id: "allclear:crew_patch_5" }, id: "61BABC2C1F599040", type: "advancement" }
+			]
+			x: 6.0d
+			y: 10.0d
+		}
+		{
+			dependencies: ["11487EA42322A6E7"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:hologram_land" }
+			id: "5553265CF850F1E9"
+			optional: true
+			rewards: [
+				{ id: "56E11B0979B7B134", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/map_room", criterion: "", icon: { id: "allclear:hologram_land" }, id: "647B893D52240426", type: "advancement" }
+			]
+			x: 8.0d
+			y: 10.0d
+		}
+		{
+			dependencies: ["2CF0C73D69598D79", "4354447D4155F187", "6C53FFDD3F568875", "0957E8534CD52CDD", "5553265CF850F1E9"]
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
+			icon: { id: "allclear:long_range_relay" }
+			id: "14EF53D778994DFD"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "57745280B962E1E2", permission_level: 2, silent: true, type: "command" }
+				{ id: "57745380B962E395", type: "xp", xp: 150 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ id: "0BCADCE0B2D923DC", type: "checkmark" }
+			]
+			x: 11.0d
+			y: 10.0d
+		}
+		{
+			dependencies: ["2FF790B00BF760DA"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:port_intercom" }
+			id: "5D89E111A453B20F"
+			optional: true
+			rewards: [
+				{ id: "3643B769A6468EFC", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/noor_met", criterion: "", icon: { id: "allclear:port_intercom" }, id: "2E7ADC4AAACBA5A2", type: "advancement" }
+			]
+			x: 0.0d
+			y: 12.5d
+		}
+		{
+			dependencies: ["313C9F04CFD4F129"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:port_manifest" }
+			id: "581ED37B4202836C"
+			optional: true
+			rewards: [
+				{ id: "6C32ACB09934FAD7", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/manifest_read", criterion: "", icon: { id: "allclear:port_manifest" }, id: "36DD97226F92E381", type: "advancement" }
+			]
+			x: 2.0d
+			y: 12.5d
+		}
+		{
+			dependencies: ["5D89E111A453B20F", "581ED37B4202836C"]
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
+			icon: { id: "allclear:port_manifest" }
+			id: "0AC226F853D69F9D"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "0ED8987089171656", permission_level: 2, silent: true, type: "command" }
+				{ id: "0ED8997089171809", type: "xp", xp: 100 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ id: "0165285BCD9E4FF4", type: "checkmark" }
+			]
+			x: 11.0d
+			y: 12.5d
+		}
+	]
+}

@@ -1,0 +1,12 @@
+filename = 'justdirethings-1.5.7.jar'
+name = 'Just Dire Things'
+side = 'both'
+
+[download]
+hash = 'f0327d7d2f389020063849200a4128ac9dcb52da'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7463040
+project-id = 1002348

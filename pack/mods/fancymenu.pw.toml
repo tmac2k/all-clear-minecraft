@@ -1,0 +1,20 @@
+filename = 'fancymenu_neoforge_3.9.14_MC_1.21.1.jar'
+name = 'FancyMenu'
+side = 'client'
+
+[download]
+hash = 'cafbef98afb4f60adea426b950c5452655040c40'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 9002957
+project-id = 367706
+
+[[x-prismlauncher-dependencies]]
+addonId = '938643'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '410295'
+type = 'REQUIRED'

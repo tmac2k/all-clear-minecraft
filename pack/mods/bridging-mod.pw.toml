@@ -1,0 +1,16 @@
+filename = 'BridgingMod-2.6.2+1.21.1.neoforge-release.jar'
+name = 'Bridging Mod'
+side = 'both'
+
+[download]
+hash = '18c4fdadf7d1b4632ae0e0914e4075847306b52f'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 6269728
+project-id = 533942
+
+[[x-prismlauncher-dependencies]]
+addonId = '667299'
+type = 'REQUIRED'

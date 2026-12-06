@@ -1,0 +1,3 @@
+# packwiz hashes the exact bytes of pack files: keep them LF on every OS so index.toml
+# hashes match whether the pack is refreshed on Windows or Linux.
+pack/** text=auto eol=lf

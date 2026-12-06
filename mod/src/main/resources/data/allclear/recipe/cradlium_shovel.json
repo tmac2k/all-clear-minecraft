@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["I", "S", "S"], "key": { "I": { "item": "allclear:cradlium_ingot" }, "S": { "item": "minecraft:stick" } }, "result": { "id": "allclear:cradlium_shovel", "count": 1 } }

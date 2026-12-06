@@ -1,0 +1,3 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc", "pattern": [" S ", "CBC", " C "],
+  "key": { "C": { "item": "allclear:concord_ingot" }, "B": { "item": "minecraft:bell" }, "S": { "item": "minecraft:string" } },
+  "result": { "id": "allclear:concord_bell", "count": 1 } }

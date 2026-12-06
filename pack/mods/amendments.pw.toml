@@ -1,0 +1,13 @@
+name = "Amendments"
+filename = "amendments-1.21-2.3.5-neoforge.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "977395998184616a90789bbdf2e5b5ab8c2e0b51"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 10047749
+project-id = 896746

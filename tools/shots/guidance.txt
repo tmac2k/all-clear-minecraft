@@ -1,0 +1,37 @@
+# Visor guidance (game plan 13.9): the objective card and the distance marker in the real client.
+# Day one: the card under the sunset timer, then a counter. Chapter 2: the settlement marker.
+# Chapter 3: the base checklist with the beacon marked. Chapter 6: the relay's site checks with numbers.
+# Shots land within the card's 8 seconds (160 ticks) after each change.
+size 1600 900
+world shots_guidance 20261204
+wait 200
+run allclear intro world off
+run difficulty peaceful
+wait 60
+shot guidance_01_wake
+run advancement grant @s only allclear:story/seats_seen
+wait 40
+shot guidance_02_log
+run advancement grant @s only allclear:story/read_log
+run give @s allclear:hull_plate 5
+wait 40
+shot guidance_03_plate_counter
+run allclear chapter 2
+run advancement grant @s only allclear:story/bearing_compass
+wait 60
+shot guidance_04_settlement_marker
+run tp @s ~ ~ ~ ~90 0
+wait 40
+shot guidance_05_marker_turned
+run allclear chapter 3
+run advancement grant @s only allclear:story/beacon_placed
+run allclear scene beacon
+run tp @s ~-12 ~ ~ ~ 0
+wait 60
+shot guidance_06_base_checklist
+run allclear chapter 6
+run allclear scene relay
+run tp @s ~-12 ~ ~
+wait 60
+shot guidance_07_relay_checks
+quit

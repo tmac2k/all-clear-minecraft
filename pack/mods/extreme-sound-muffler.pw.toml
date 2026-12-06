@@ -1,0 +1,12 @@
+filename = 'ExtremeSoundMuffler-3.57_NeoForge-1.21.jar'
+name = 'Extreme sound muffler - (Neo)Forge'
+side = 'both'
+
+[download]
+hash = 'c9f51a7a057230ae06ca1e830cad2752dcbfd08b'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 9039351
+project-id = 363363

@@ -1,0 +1,19 @@
+_version = 6
+
+# All Clear's Distant Horizons settings (fixes plan 4.5). Only these differ from DH's defaults; DH fills in the rest.
+
+[client]
+
+		[client.advanced.autoUpdater]
+			# The pack pins DH's version: no update prompts.
+			enableAutoUpdater = false
+
+	[common.worldGenerator]
+		# Surface only. The default (surface, then chunks with features) places features on DH's own threads, and
+		# Lithostitched's in-structure check then asks the server for a chunk from there: leaving a world hung
+		# for good (seen Dec 6). Distant terrain shows its shape and colours, without trees or buildings.
+		generatorPlan = "SURFACE_ONLY"
+
+	[common.multiThreading]
+		# Half duty on DH's threads, so distant terrain doesn't slow the chunks round the player.
+		threadRunTimeRatio = "0.5"

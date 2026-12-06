@@ -1,0 +1,12 @@
+filename = 'yeetusexperimentus-neoforge-87.0.0.jar'
+name = 'Yeetus Experimentus'
+side = 'both'
+
+[download]
+hash = '7132c346103d75a7c84da64b35b92e3a6f1ce3da'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 5444189
+project-id = 635427

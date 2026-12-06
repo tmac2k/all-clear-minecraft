@@ -1,0 +1,169 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "manual_ae2"
+	group: "59BAC9B54BD366C1"
+	icon: { id: "ae2:controller" }
+	id: "4798A4958AECE8D5"
+	images: []
+	order_index: 9
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["59EA564C5CC2AD16"]
+			icon: { id: "ae2:certus_quartz_crystal" }
+			id: "43DF78513CC3E008"
+			rewards: [
+				{ count: 16, id: "3373EFF9F3F8A1A9", item: { count: 1, id: "minecraft:quartz" }, type: "item" }
+			]
+			tasks: [
+				{ count: 8L, id: "729AD1A89220562F", item: { count: 1, id: "ae2:certus_quartz_crystal" }, type: "item" }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["43DF78513CC3E008"]
+			icon: { id: "ae2:fluix_crystal" }
+			id: "68BA537F80B7396E"
+			rewards: [
+				{ id: "225E0F96E8C7FE1D", type: "xp", xp: 40 }
+			]
+			tasks: [
+				{ count: 8L, id: "78097CABF5E0B4EF", item: { count: 1, id: "ae2:fluix_crystal" }, type: "item" }
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["43DF78513CC3E008"]
+			icon: { id: "ae2:charger" }
+			id: "4FF4D5A942D61EF0"
+			rewards: [
+				{ id: "6208E128CF958AE3", type: "xp", xp: 30 }
+			]
+			tasks: [
+				{ id: "693DF66A8EE37F11", item: { count: 1, id: "ae2:charger" }, type: "item" }
+			]
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["68BA537F80B7396E"]
+			icon: { id: "ae2:inscriber" }
+			id: "34E3DD826EAD0EAB"
+			rewards: [
+				{ id: "4640E93F444FA088", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ id: "1EE4B4666142CE56", item: { count: 1, id: "ae2:inscriber" }, type: "item" }
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["34E3DD826EAD0EAB"]
+			icon: { id: "ae2:controller" }
+			id: "2B12D5B1B6F424AA"
+			rewards: [
+				{ id: "11A3E5A680A5E93B", type: "xp", xp: 80 }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ id: "047A6899C03FF725", item: { count: 1, id: "ae2:controller" }, type: "item" }
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2B12D5B1B6F424AA"]
+			icon: { id: "ae2:drive" }
+			id: "6EB9D3AD9EDC0C76"
+			rewards: [
+				{ id: "6E86C64870636D8D", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ id: "14CD6AF63AB4FF33", item: { count: 1, id: "ae2:drive" }, type: "item" }
+				{ count: 2L, id: "14CD69F63AB4FD80", item: { count: 1, id: "ae2:item_storage_cell_1k" }, type: "item" }
+			]
+			x: 8.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["2B12D5B1B6F424AA"]
+			icon: { id: "ae2:crafting_terminal" }
+			id: "0A55F7D024DFBBEA"
+			rewards: [
+				{ id: "3AF8CB26364F9D7B", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ id: "51BD62B780625BD5", item: { count: 1, id: "ae2:crafting_terminal" }, type: "item" }
+			]
+			x: 8.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["6EB9D3AD9EDC0C76", "0A55F7D024DFBBEA"]
+			icon: { id: "ae2:molecular_assembler" }
+			id: "581D4F3AC10E5CE9"
+			rewards: [
+				{ count: 4, id: "732A286E35576F02", item: { count: 1, id: "allclear:cradlium_ingot" }, type: "item" }
+				{ id: "732A296E355770B5", type: "xp", xp: 250 }
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{ id: "4C012AAEE1641D78", item: { count: 1, id: "ae2:pattern_provider" }, type: "item" }
+				{ id: "4C012BAEE1641F2B", item: { count: 1, id: "ae2:molecular_assembler" }, type: "item" }
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["581D4F3AC10E5CE9", "1845EA21F11C904F"]
+			icon: { id: "ae2:me_p2p_tunnel" }
+			id: "6959021BD71DF2A4"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "493DD41E51E239B7", permission_level: 2, silent: true, type: "command" }
+				{ id: "493DD31E51E23804", type: "xp", xp: 200 }
+			]
+			tasks: [
+				{ count: 2L, id: "64C0BDEA73685151", item: { count: 1, id: "ae2:me_p2p_tunnel" }, type: "item" }
+			]
+			x: 12.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["581D4F3AC10E5CE9", "261AA3E49C81618D"]
+			icon: { id: "ae2:quantum_ring" }
+			id: "76560B56D8E7FDF7"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "709BF2E9923083B8", permission_level: 2, silent: true, type: "command" }
+				{ id: "709BF3E99230856B", type: "xp", xp: 400 }
+			]
+			tasks: [
+				{ count: 8L, id: "53820E3179E6D4FA", item: { count: 1, id: "ae2:quantum_ring" }, type: "item" }
+			]
+			x: 12.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["581D4F3AC10E5CE9", "6D667C1BB19B36B8"]
+			icon: { id: "ae2:quantum_entangled_singularity" }
+			id: "43A098D1EA188AD6"
+			rewards: [
+				{ id: "1C4605DE2578A613", type: "xp", xp: 150 }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ count: 2L, id: "672CB671FE5E069D", item: { count: 1, id: "ae2:quantum_entangled_singularity" }, type: "item" }
+			]
+			x: 10.0d
+			y: 2.5d
+		}
+	]
+}

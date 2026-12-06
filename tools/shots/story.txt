@@ -1,0 +1,43 @@
+# Story delivery: the crew trail from the crash site to the settlement, and the settlement's books.
+size 1600 900
+world shots_story 20261129
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run time set 6000
+run gamerule doDaylightCycle false
+gui off
+run allclear trail 0
+wait 200
+shot story_trail_00
+run allclear trail 1
+wait 200
+shot story_trail_01
+run allclear trail 2
+wait 200
+shot story_trail_02
+run allclear trail 3
+wait 200
+shot story_trail_03
+run allclear trail 4
+wait 200
+shot story_trail_04
+run allclear trail 5
+wait 200
+shot story_trail_05
+run allclear trail 6
+wait 200
+shot story_trail_06
+run allclear trail 7
+wait 200
+shot story_trail_07
+run allclear trail 8
+wait 200
+shot story_trail_08
+find allclear:settlement
+wait 300
+goto minecraft:lectern 3 1
+wait 100
+shot story_lectern_nearest
+quit

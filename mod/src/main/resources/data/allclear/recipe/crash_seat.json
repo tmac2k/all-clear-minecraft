@@ -1,0 +1,3 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["PC", "PW", "DD"],
+  "key": { "P": { "item": "allclear:hull_plate" }, "C": { "item": "minecraft:chain" }, "W": { "item": "minecraft:orange_wool" }, "D": { "item": "allclear:hull_plate_dark" } },
+  "result": { "id": "allclear:crash_seat", "count": 1 } }

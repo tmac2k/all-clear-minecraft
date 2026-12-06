@@ -1,0 +1,13 @@
+name = "AE2 Blackout"
+filename = "23_AE2Blackout-V1.3.1.zip"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "3e73f26c969311b4e97ab093f59ac48b470bac51"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9736007
+project-id = 1060372

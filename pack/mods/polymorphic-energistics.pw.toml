@@ -1,0 +1,20 @@
+filename = 'polyeng-0.4.1.jar'
+name = 'Polymorphic Energistics'
+side = 'both'
+
+[download]
+hash = '4add4d9e854807ed2b10c0cabf972244f862b21f'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 5545923
+project-id = 941096
+
+[[x-prismlauncher-dependencies]]
+addonId = '223794'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '388800'
+type = 'REQUIRED'

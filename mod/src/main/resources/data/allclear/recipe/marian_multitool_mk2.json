@@ -1,0 +1,3 @@
+{ "type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["CCC", " M ", " C "],
+  "key": { "C": { "item": "allclear:cradlium_ingot" }, "M": { "item": "allclear:marian_multitool" } },
+  "result": { "id": "allclear:marian_multitool_mk2", "count": 1 } }

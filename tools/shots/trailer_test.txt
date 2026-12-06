@@ -1,0 +1,27 @@
+# Trailer harness test (docs/trailer.md): one orbit and one push-in at the crash site, recorded with ShotCamera.
+# Coordinates from crash_site.txt (seed 20261129): the Pilgrim lies along local x, nose +x.
+size 1920 1080
+world shots_trailer_test 20261129
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run time set 6000
+gui off
+find allclear:crash_site
+wait 300
+# A: a slow quarter orbit around the wreck, 4 s.
+look 0 14 34 0 0 0
+wait 120
+record test_orbit
+orbit 80 0 0 0 34 14 0 70
+wait 80
+stop
+# B: a push-in from the ravine mouth (the reveal), 4 s.
+look 26 4.5 -17 0 1 -1
+wait 120
+record test_push
+move 80 17 3.2 -15 0 1 -1 out
+wait 80
+stop
+quit

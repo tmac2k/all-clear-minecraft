@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {"item": "minecraft:mud"},
+    {"tag": "minecraft:leaves"}
+  ],
+  "result": {"id": "allclear:scent_mask", "count": 2}
+}

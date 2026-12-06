@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,reply=false": {"model": "allclear:block/short_range_radio"},
+    "facing=north,reply=true": {"model": "allclear:block/short_range_radio_reply"},
+    "facing=east,reply=false": {"model": "allclear:block/short_range_radio", "y": 90},
+    "facing=east,reply=true": {"model": "allclear:block/short_range_radio_reply", "y": 90},
+    "facing=south,reply=false": {"model": "allclear:block/short_range_radio", "y": 180},
+    "facing=south,reply=true": {"model": "allclear:block/short_range_radio_reply", "y": 180},
+    "facing=west,reply=false": {"model": "allclear:block/short_range_radio", "y": 270},
+    "facing=west,reply=true": {"model": "allclear:block/short_range_radio_reply", "y": 270}
+  }
+}

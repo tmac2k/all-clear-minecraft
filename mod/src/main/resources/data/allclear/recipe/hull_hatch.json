@@ -1,0 +1,2 @@
+{ "type": "minecraft:crafting_shaped", "category": "redstone", "pattern": ["HH", "HH", "HH"],
+  "key": { "H": { "item": "allclear:hull_plate" } }, "result": { "id": "allclear:hull_hatch", "count": 1 } }

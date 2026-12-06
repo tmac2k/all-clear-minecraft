@@ -1,0 +1,43 @@
+# STEWARD's AE2 hardware in the Facility's other rooms (build spec step 7): map room pylons, pod racks,
+# growth frames, entrance spines, and the hex hall's damaged relay with its locker. Facility-local frame:
+# floor at 0 in the ground tier. The rooms' hardware goes in by itself the first time you walk in.
+size 1600 900
+world shots_facility_hw6 20261205
+wait 100
+run gamemode spectator
+run weather clear
+find allclear:facility
+wait 300
+run time set 18000
+look 0 2 -33 0 3 -25
+wait 200
+run allclear steward monolith rooms
+wait 120
+gui off
+shot fhw_01_entrance
+look -6 2 15 -23 6 -3
+wait 60
+shot fhw_02_map_wide
+look -9 2 1 -14 5 6
+wait 40
+shot fhw_03_map_pylon
+look 22 3 -15 14 2 -24
+wait 60
+shot fhw_04_pod_rack_south
+look 22 3 -15 28 2 -6
+wait 40
+shot fhw_05_pod_rack_north
+look 10 4 20 34 2 20
+wait 60
+shot fhw_06_growth_aisle
+look 20 3 20 20 3 6
+wait 40
+shot fhw_07_growth_frame
+look -6 3 23 6 7 21
+wait 60
+shot fhw_08_hex_relay
+look 3 3 28 -6 1 20
+wait 40
+shot fhw_09_hex_locker
+wait 20
+quit

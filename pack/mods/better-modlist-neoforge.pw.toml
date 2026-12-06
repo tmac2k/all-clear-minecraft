@@ -1,0 +1,12 @@
+filename = 'better_modlist-21.1.1.jar'
+name = 'Better Modlist'
+side = 'both'
+
+[download]
+hash = '8dce8539dd11941ad48a0c8c8c9876b54a65f575'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8605756
+project-id = 1089803

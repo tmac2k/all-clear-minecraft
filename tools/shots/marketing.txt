@@ -1,0 +1,133 @@
+# Store-page gallery (docs/store-page.md): posed, HUD-free shots for Modrinth and CurseForge.
+# Never shows the facility, settlers' faces or anything past chapter 5.
+# Figures: a Cradlium-suited armour stand ("mk") stands in for the player; a marker ("lk") gives it something to face.
+# A spot on the ground: "lookg X 1.62 Z ..." puts the feet on the ground, then summon at ~ ~ ~.
+size 1920 1080
+world shots_marketing 20261129
+wait 100
+run allclear intro world off
+run difficulty normal
+run gamerule doMobSpawning false
+run weather clear
+find allclear:crash_site
+wait 200
+
+# ---- #4 the visor: first person on day one, HUD on, a thought and the objective card showing.
+run gamemode survival
+run time set 3000
+look 1.5 0.6 0.5 1.5 0.4 -6
+wait 200
+run advancement grant @s only allclear:story/seats_seen
+wait 50
+shot mk_04_visor_cabin
+run advancement grant @s only allclear:story/read_log
+wait 50
+shot mk_04b_visor_log
+gui off
+run gamemode spectator
+
+# ---- #1 hero: a lone suited figure in the clearing, facing the wreck.
+lookg 2 1.62 0 2 1.62 1
+run summon marker ~ ~ ~ {Tags:["lk"]}
+lookg 8 1.62 15 8 1.62 16
+run summon armor_stand ~ ~ ~ {Tags:["mk"],ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,ArmorItems:[{id:"allclear:cradlium_boots",count:1},{id:"allclear:cradlium_leggings",count:1},{id:"allclear:cradlium_chestplate",count:1},{id:"allclear:cradlium_helmet",count:1}],Pose:{Head:[6f,0f,0f],LeftArm:[-4f,0f,-8f],RightArm:[-4f,0f,8f]}}
+wait 20
+run execute as @e[tag=mk] at @s run tp @s ~ ~ ~ facing entity @e[tag=lk,limit=1] feet
+# Dawn, looking east into the low sun: rim light on the figure and the hull.
+run time set 23300
+lookg -14 2.2 30 22 3 2
+wait 300
+shot mk_01a_hero_dawn_east
+# Same moment, from behind the figure's shoulder.
+lookg 14 1.9 26 0 3 -1
+wait 160
+shot mk_01b_hero_dawn_shoulder
+# Morning, front-lit, wider.
+run time set 1200
+lookg 40 3 32 4 3 0
+wait 200
+shot mk_01c_hero_morning_wide
+lookg -14 2.2 30 22 3 2
+wait 160
+shot mk_01d_hero_morning_east
+run kill @e[tag=mk]
+
+# ---- #2 night: the Restless come out of the trees toward the lit wreck.
+run time set 18000
+lookg 16 1.62 12 16 1.62 13
+run summon allclear:restless ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:["rs"]}
+lookg 11 1.62 10 11 1.62 11
+run summon allclear:restless ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:["rs"]}
+lookg 20 1.62 8 20 1.62 9
+run summon allclear:restless ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:["rs"]}
+lookg 7 1.62 15 7 1.62 16
+run summon allclear:restless ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:["rs"]}
+lookg 14 1.62 6 14 1.62 7
+run summon allclear:restless ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:["rs"]}
+lookg 23 1.62 13 23 1.62 14
+run summon allclear:restless ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:["rs"]}
+wait 20
+# A: from the trees behind them, their backs dark against the wreck's orange light.
+run execute as @e[tag=rs] at @s run tp @s ~ ~ ~ facing entity @e[tag=lk,limit=1] feet
+lookg 30 2.4 22 2 2 -1
+wait 300
+shot mk_02a_night_backs
+# B: from the wreck, looking out: they're facing you, eyes lit.
+lookg 6 2.0 1 18 1.5 14
+wait 60
+run execute as @e[tag=rs] at @s run tp @s ~ ~ ~ facing entity @p eyes
+wait 100
+shot mk_02b_night_eyes
+# C: from the side, wreck and pack both in frame, pack facing the camera.
+lookg 34 2.2 2 10 2 6
+wait 60
+run execute as @e[tag=rs] at @s run tp @s ~ ~ ~ facing entity @p eyes
+wait 120
+shot mk_02c_night_side
+# D: the same in rain (wet ground and haze).
+run weather rain
+wait 200
+shot mk_02d_night_side_rain
+lookg 6 2.0 1 18 1.5 14
+wait 60
+run execute as @e[tag=rs] at @s run tp @s ~ ~ ~ facing entity @p eyes
+wait 120
+shot mk_02e_night_eyes_rain
+run weather clear
+run kill @e[tag=rs]
+
+# ---- #5 the empty seats at night, no HUD.
+look -4 0.7 1 8 0.6 -1
+wait 120
+shot mk_05_night_cabin
+
+# ---- #3 the ruins, with a figure on the avenue facing the landmark.
+leave
+world shots_marketing_ruins 20261129
+wait 100
+run allclear intro world off
+run gamemode spectator
+run gamerule doMobSpawning false
+run weather clear
+gui off
+run tp @s 500 140 300
+wait 60
+find allclear:ruins road
+wait 200
+lookg 40 1.62 0 40 1.62 1
+run summon marker ~ ~ ~ {Tags:["lk"]}
+lookg 9 1.62 0.5 9 1.62 1.5
+run summon armor_stand ~ ~ ~ {Tags:["mk"],ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,ArmorItems:[{id:"allclear:cradlium_boots",count:1},{id:"allclear:cradlium_leggings",count:1},{id:"allclear:cradlium_chestplate",count:1},{id:"allclear:cradlium_helmet",count:1}],Pose:{Head:[-8f,0f,0f],LeftArm:[-4f,0f,-8f],RightArm:[-4f,0f,8f]}}
+wait 20
+run execute as @e[tag=mk] at @s run tp @s ~ ~ ~ facing entity @e[tag=lk,limit=1] feet
+run time set 23400
+lookg -8 2.2 1.5 40 14 0
+wait 300
+shot mk_03a_ruins_dawn
+run time set 1500
+wait 100
+shot mk_03b_ruins_morning
+run time set 12300
+wait 100
+shot mk_03c_ruins_dusk
+quit

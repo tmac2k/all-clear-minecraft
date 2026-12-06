@@ -1,0 +1,69 @@
+# Lifeboat Field (the Mars port), raised in the overworld by /allclear_port build: the descent views in the
+# three world states, the walk in, the arrivals room, the garden. Port frame: x east, z south, pad 2 at 0,0.
+size 1600 900
+world shots_port 20261203
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+gui off
+run tp @s 1000 200 1000
+wait 200
+run allclear_port build
+wait 300
+run time set 18000
+run execute positioned 1020 0 1000 positioned over world_surface run tp @s ~-50 ~150 ~40 facing ~0 ~0 ~0
+wait 300
+shot port_01_descent_150_prep
+run execute positioned 1020 0 1000 positioned over world_surface run tp @s ~-70 ~60 ~60 facing ~0 ~0 ~0
+wait 200
+shot port_02_descent_60_prep
+run execute positioned 1020 0 1000 positioned over world_surface run tp @s ~-18 ~3.6 ~0 facing ~13 ~1.5 ~0
+wait 200
+shot port_03_touchdown_to_lock
+run execute positioned 1020 0 1000 positioned over world_surface run tp @s ~-30 ~6 ~45 facing ~40 ~8 ~-15
+wait 200
+shot port_04_art_angle_night
+run execute positioned 1020 0 1000 positioned over world_surface run tp @s ~0 ~8 ~25 facing ~26 ~2 ~0
+wait 200
+shot port_05_wing
+run execute positioned 1020 0 1000 positioned over world_surface run tp @s ~18 ~1.6 ~0 facing ~30 ~1.5 ~0
+wait 200
+shot port_06_room_to_glass
+run execute positioned 1020 0 1000 positioned over world_surface run tp @s ~27 ~1.6 ~0 facing ~19 ~1.2 ~-5
+wait 150
+shot port_07_room_fittings_north
+run execute positioned 1020 0 1000 positioned over world_surface run tp @s ~27 ~1.6 ~0 facing ~21 ~1.2 ~5
+wait 150
+shot port_08_room_fittings_south
+run execute positioned 1020 0 1000 positioned over world_surface run tp @s ~26 ~1.6 ~11 facing ~26 ~1 ~18
+wait 150
+shot port_09_garden
+run time set 6000
+run execute positioned 1020 0 1000 positioned over world_surface run tp @s ~-90 ~70 ~80 facing ~0 ~0 ~0
+wait 300
+shot port_10_day_overview
+run execute positioned 1020 0 1000 positioned over world_surface run tp @s ~-30 ~6 ~45 facing ~40 ~8 ~-15
+wait 200
+shot port_11_art_angle_day
+run execute positioned 1020 0 1000 positioned over world_surface run tp @s ~-75 ~12 ~-22 facing ~-58 ~14 ~0
+wait 200
+shot port_12_ship_and_gantry
+run time set 18000
+run allclear_port state holding
+wait 500
+run execute positioned 1020 0 1000 positioned over world_surface run tp @s ~-50 ~150 ~40 facing ~0 ~0 ~0
+wait 300
+shot port_13_descent_150_holding
+run allclear_port state launched
+wait 500
+run execute positioned 1020 0 1000 positioned over world_surface run tp @s ~-50 ~150 ~40 facing ~0 ~0 ~0
+wait 300
+shot port_14_descent_150_launched
+run execute positioned 1020 0 1000 positioned over world_surface run tp @s ~-18 ~3.6 ~0 facing ~13 ~1.5 ~0
+wait 200
+shot port_15_touchdown_launched
+run execute positioned 1020 0 1000 positioned over world_surface run tp @s ~18 ~1.6 ~0 facing ~30 ~1.5 ~0
+wait 200
+shot port_16_room_launched
+quit

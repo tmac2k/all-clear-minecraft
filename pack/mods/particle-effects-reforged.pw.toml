@@ -1,0 +1,12 @@
+filename = 'particle_effects-1.21.1-NeoForge-1.0.2.jar'
+name = 'Particle Effects Reforged'
+side = 'client'
+
+[download]
+hash = 'bea4366e3e92aed305958940b56976d56ce4f329'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7693740
+project-id = 1274497

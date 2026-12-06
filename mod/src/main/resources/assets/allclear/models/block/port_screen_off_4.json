@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "allclear:block/port_fixture_side", "side": "allclear:block/port_fixture_side", "screen": "allclear:block/port_screen_off"},
+  "elements": [
+    {"from": [0, 0, 0], "to": [16, 16, 16],
+     "faces": {
+       "north": {"uv": [5.333, 5.333, 10.67, 10.67], "texture": "#screen", "cullface": "north"},
+       "south": {"texture": "#side", "cullface": "south"},
+       "east": {"texture": "#side", "cullface": "east"},
+       "west": {"texture": "#side", "cullface": "west"},
+       "up": {"texture": "#side", "cullface": "up"},
+       "down": {"texture": "#side", "cullface": "down"}
+     }}
+  ]
+}

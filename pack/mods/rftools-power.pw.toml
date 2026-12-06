@@ -1,0 +1,24 @@
+filename = 'rftoolspower-1.21-7.0.6.jar'
+name = 'RFTools Power'
+side = 'both'
+
+[download]
+hash = 'd32e54b4ee0e3fe176dd720772a8a5e20036147e'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8256213
+project-id = 290209
+
+[[x-prismlauncher-dependencies]]
+addonId = '245211'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '326041'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '233105'
+type = 'REQUIRED'

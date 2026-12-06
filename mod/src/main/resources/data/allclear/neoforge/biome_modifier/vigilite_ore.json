@@ -1,0 +1,1 @@
+{ "type": "neoforge:add_features", "biomes": "#minecraft:is_nether", "features": "allclear:vigilite_ore", "step": "underground_decoration" }

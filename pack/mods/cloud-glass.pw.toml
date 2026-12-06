@@ -1,0 +1,12 @@
+filename = 'CloudGlass-1.21.1-1.1.0.jar'
+name = 'Cloud Glass'
+side = 'both'
+
+[download]
+hash = 'daff2e9a14200ba553fb10f4dce50401df34d401'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 9119364
+project-id = 1157074

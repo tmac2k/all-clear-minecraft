@@ -1,0 +1,16 @@
+filename = 'ldlib2-neoforge-1.21.1-2.2.44-all.jar'
+name = 'LDLib'
+side = 'both'
+
+[download]
+hash = '39d4b7c1fba4ed56d5680b7acd0e559690c4e763'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 9304898
+project-id = 626676
+
+[[x-prismlauncher-dependencies]]
+addonId = '238222'
+type = 'OPTIONAL'

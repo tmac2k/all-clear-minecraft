@@ -1,0 +1,5 @@
+{
+  "chapter": 8,
+  "mods": ["ad_astra", "createpropulsion", "createthrusters"],
+  "items": ["minecraft:the_end"]
+}

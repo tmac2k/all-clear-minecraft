@@ -1,0 +1,15 @@
+# 2026-12-06: does a new world load with YUNG's, Waystones, Refined Storage 2, Apothic Spawners,
+# Supplementaries and Amendments in the pack?
+size 1280 720
+world mods_1206 20261206
+wait 200
+run allclear intro world off
+run locate structure betterstrongholds:stronghold
+run locate structure betterdungeons:skeleton_dungeon
+run locate structure waystones:village_waystone
+run give @p waystones:waystone
+run give @p refinedstorage:controller
+run give @p supplementaries:sack
+wait 40
+shot mods_1206_01
+quit

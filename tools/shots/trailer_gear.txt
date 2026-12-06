@@ -1,0 +1,57 @@
+# Trailer clips (docs/trailer.md): the Kestrel on the skiff deck and the three suit tiers. Setups from kestrel.txt and
+# suit_armor.txt.
+size 1920 1080
+
+# ==== c16 KESTREL at dusk: a wide orbit; c17 a low slide along its flank by day
+# The airfield strip is gone (Dec 4): the Kestrel stands on the skiff deck at (19.5, 4, -11.5) of the scout_lander piece.
+world shots_trailer_kestrel 20261204
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+gui off
+find allclear:crash_site scout_lander
+wait 300
+run time set 13000
+look 23 6.2 -7 19.5 4.4 -11.5
+wait 200
+record c16_kestrel_dusk
+orbit 110 19.5 4.4 -11.5 5.6 1.6 37 100
+wait 120
+stop
+run time set 6000
+look 16 5.6 -15.5 19.5 4.4 -11.5
+wait 160
+record c17_kestrel_day
+orbit 110 19.5 4.4 -11.5 5.2 0.9 -140 -95 out
+wait 120
+stop
+leave
+
+# ==== c18 SUITS: the three tiers in daylight; a slow arc along the line
+world shots_trailer_suits 20261202
+wait 120
+run allclear intro world off
+run allclear chapter 8
+run gamemode creative
+run time set 6000
+run weather clear
+run gamerule doDaylightCycle false
+run tp @s ~ 120 ~ 0 10
+run fill ~-11 119 ~-1 ~11 119 ~17 minecraft:smooth_stone
+run fill ~-11 120 ~-1 ~11 125 ~17 minecraft:air
+run summon armor_stand ~-6 120 ~7 {Tags:["suit_cr"],Rotation:[0f,0f],ShowArms:1b,NoBasePlate:1b,NoGravity:1b,ArmorItems:[{id:"allclear:cradlium_boots",count:1},{id:"allclear:cradlium_leggings",count:1},{id:"allclear:cradlium_chestplate",count:1},{id:"allclear:cradlium_helmet",count:1}],HandItems:[{id:"allclear:cradlium_sword",count:1},{id:"allclear:cradlium_pickaxe",count:1}]}
+run summon armor_stand ~ 120 ~7 {Tags:["suit_vi"],Rotation:[0f,0f],ShowArms:1b,NoBasePlate:1b,NoGravity:1b,ArmorItems:[{id:"allclear:vigilite_boots",count:1},{id:"allclear:vigilite_leggings",count:1},{id:"allclear:vigilite_chestplate",count:1},{id:"allclear:vigilite_helmet",count:1}],HandItems:[{id:"allclear:vigilite_sword",count:1},{id:"allclear:vigilite_axe",count:1}]}
+run summon armor_stand ~6 120 ~7 {Tags:["suit_hx"],Rotation:[0f,0f],ShowArms:1b,NoBasePlate:1b,NoGravity:1b,ArmorItems:[{id:"allclear:hexium_boots",count:1},{id:"allclear:hexium_leggings",count:1},{id:"allclear:hexium_chestplate",count:1},{id:"allclear:hexium_helmet",count:1}],HandItems:[{id:"allclear:hexium_sword",count:1},{id:"allclear:hexium_shovel",count:1}]}
+run gamemode spectator
+run execute at @e[tag=suit_vi,limit=1] rotated as @e[tag=suit_vi,limit=1] run tp @s ^ ^0.4 ^7 facing entity @e[tag=suit_vi,limit=1] eyes
+gui off
+wait 160
+here 7
+record c18_suits
+circle 110 -24
+wait 120
+stop
+quit

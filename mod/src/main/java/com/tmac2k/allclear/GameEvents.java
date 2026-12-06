@@ -1,0 +1,26 @@
+package com.tmac2k.allclear;
+
+import com.tmac2k.allclear.command.AllClearCommand;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+
+/** Game-bus hooks: commands and world events. */
+public final class GameEvents {
+    private GameEvents() {}
+
+    public static void register(IEventBus bus) {
+        bus.addListener(GameEvents::onRegisterCommands);
+        com.tmac2k.allclear.world.WorldEvents.register(bus);
+        com.tmac2k.allclear.cinematic.Act0Server.register(bus);
+        com.tmac2k.allclear.story.StoryGates.register(bus);
+        com.tmac2k.allclear.story.StoryEvents.register(bus);
+        com.tmac2k.allclear.story.OreLadder.register(bus);
+        com.tmac2k.allclear.story.RestlessScaling.register(bus);
+    }
+
+    private static void onRegisterCommands(RegisterCommandsEvent event) {
+        AllClearCommand.register(event.getDispatcher());
+        com.tmac2k.allclear.story.OwnVoice.registerCommand(event.getDispatcher());
+        com.tmac2k.allclear.story.Endings.registerCommand(event.getDispatcher());
+    }
+}

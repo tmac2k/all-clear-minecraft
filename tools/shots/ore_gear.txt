@@ -1,0 +1,32 @@
+# Ore gear: the three sets on armour stands (Cradlium, Vigilite, Hexium), tools held, and the three
+# ores in their traditional look (no glow) beside their base stones, in daylight.
+size 1600 900
+world ore_gear 20261202
+wait 120
+run allclear intro world off
+run allclear chapter 8
+run gamemode creative
+run time set 6000
+run weather clear
+run tp @s ~ 120 ~ 0 15
+run fill ~-6 119 ~ ~6 119 ~8 minecraft:smooth_stone
+run fill ~-6 120 ~ ~6 124 ~8 minecraft:air
+run summon armor_stand ~-3 120 ~5 {Rotation:[180f,0f],ShowArms:1b,NoBasePlate:1b,ArmorItems:[{id:"allclear:cradlium_boots",count:1},{id:"allclear:cradlium_leggings",count:1},{id:"allclear:cradlium_chestplate",count:1},{id:"allclear:cradlium_helmet",count:1}],HandItems:[{id:"allclear:cradlium_sword",count:1},{id:"allclear:cradlium_pickaxe",count:1}]}
+run summon armor_stand ~ 120 ~5 {Rotation:[180f,0f],ShowArms:1b,NoBasePlate:1b,ArmorItems:[{id:"allclear:vigilite_boots",count:1},{id:"allclear:vigilite_leggings",count:1},{id:"allclear:vigilite_chestplate",count:1},{id:"allclear:vigilite_helmet",count:1}],HandItems:[{id:"allclear:vigilite_sword",count:1},{id:"allclear:vigilite_axe",count:1}]}
+run summon armor_stand ~3 120 ~5 {Rotation:[180f,0f],ShowArms:1b,NoBasePlate:1b,ArmorItems:[{id:"allclear:hexium_boots",count:1},{id:"allclear:hexium_leggings",count:1},{id:"allclear:hexium_chestplate",count:1},{id:"allclear:hexium_helmet",count:1}],HandItems:[{id:"allclear:hexium_sword",count:1},{id:"allclear:hexium_shovel",count:1}]}
+run setblock ~-3 120 ~7 allclear:cradlite_ore
+run setblock ~-4 120 ~7 minecraft:deepslate
+run setblock ~ 120 ~7 allclear:vigilite_ore
+run setblock ~-1 120 ~7 minecraft:netherrack
+run setblock ~3 120 ~7 allclear:hexium_ore
+run setblock ~2 120 ~7 minecraft:end_stone
+gui off
+wait 120
+shot gear_01_stands
+run tp @s ~ 120 ~2 0 10
+wait 60
+shot gear_02_close
+run tp @s ~ 120 ~10 180 15
+wait 60
+shot gear_03_backs
+quit

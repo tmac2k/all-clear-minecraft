@@ -1,0 +1,52 @@
+# The crew trail: the worn path from the crash site to the end of the settlement's approach road, a liner
+# flag every 16 blocks, the trailhead pair, the first page chest at marker 1. Seed 20261129: the settlement
+# is turned COUNTERCLOCKWISE_90 (gate east), the same seed as settlement.txt.
+size 1920 1080
+world trail_check 20261129
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run time set 3000
+gui off
+run allclear trail
+# The trailhead, from just behind it: the two tall flags either side of the path leaving the clearing.
+run allclear trail 0
+run tp @s ~ ~3 ~ ~ 15
+wait 240
+shot trail_01_trailhead
+# High over the trailhead, looking along the path: the next flags should be in sight.
+run tp @s ~ ~25 ~ ~ 40
+wait 200
+shot trail_02_trailhead_high
+# Marker 1: the first page chest and supply case beside the flag.
+run allclear trail 1
+run tp @s ~ ~2 ~ ~ 20
+wait 200
+shot trail_03_first_chest
+# Further out: a helmet marker and the path through whatever the land is.
+run allclear trail 3
+run tp @s ~ ~2 ~ ~ 15
+wait 200
+shot trail_04_helmet
+run allclear trail 8
+run tp @s ~ ~20 ~ ~ 35
+wait 200
+shot trail_05_mid_high
+# Night: the candle tops on each flag.
+run time set 18000
+run allclear trail 5
+run tp @s ~ ~6 ~ ~ 15
+wait 200
+shot trail_06_night
+run time set 3000
+# The last markers and the join with the road end.
+run allclear trail 20
+run tp @s ~ ~25 ~ ~ 35
+wait 200
+shot trail_07_late_high
+run allclear trail 24
+run tp @s ~ ~30 ~ ~ 35
+wait 240
+shot trail_08_road_join
+quit

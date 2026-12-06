@@ -1,0 +1,841 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "story3"
+	group: "03B157CB53775143"
+	icon: { id: "allclear:keystone" }
+	id: "06D1EE10A710DF16"
+	images: [
+		{ height: 5.2d, id: "271C817EC5EB3E38", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 14.325d, x: -14.0625d, y: -7.5d }
+		{ height: 0.5d, id: "43C589E0B88BD33F", image: "allclear:textures/gui/quests/labels/story3_ch6.png", order: 1, rotation: 0.0d, width: 5.428571428571429d, x: -18.060714285714287d, y: -10.1d }
+		{ height: 7.075d, id: "271C827EC5EB3FEB", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 14.575d, x: -14.9375d, y: 0.0625d }
+		{ height: 0.5d, id: "43C588E0B88BD18C", image: "allclear:textures/gui/quests/labels/story3_ch7.png", order: 1, rotation: 0.0d, width: 5.535714285714286d, x: -19.00714285714286d, y: -3.475d }
+		{ height: 6.575d, id: "271C7F7EC5EB3AD2", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 12.575d, x: -13.9375d, y: 7.4375d }
+		{ height: 0.5d, id: "43C58FE0B88BDD71", image: "allclear:textures/gui/quests/labels/story3_ch8.png", order: 1, rotation: 0.0d, width: 5.071428571428571d, x: -17.239285714285717d, y: 4.15d }
+		{ height: 13.0d, id: "17A76CAA9F431BA9", image: "allclear:textures/gui/quests/hub_ring.png", order: -3, rotation: 0.0d, width: 13.0d, x: 0.0d, y: 0.0d }
+		{ dependency: "666C5450ABEB1A21", height: 5.5d, id: "5779EAFD2D218752", image: "allclear:textures/gui/quests/keystone_glow.png", order: -1, rotation: 0.0d, width: 5.5d, x: 0.0d, y: 0.0d }
+		{ height: 1.1d, id: "784B9EF197C39E21", image: "allclear:textures/gui/quests/labels/banner_story3.png", order: -1, rotation: 0.0d, width: 9.476923076923077d, x: -4.0625d, y: -11.3d }
+	]
+	order_index: 2
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["29C6705D23310BD1"]
+			icon: { id: "minecraft:lightning_rod" }
+			id: "6D667C1BB19B36B8"
+			rewards: [
+				{ id: "2C063C2E2F119445", type: "xp", xp: 80 }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ id: "07A1B6CAD925AF8F", type: "checkmark" }
+			]
+			x: -20.0d
+			y: -8.0d
+		}
+		{
+			dependencies: ["6D667C1BB19B36B8"]
+			icon: { id: "ae2:fluix_crystal" }
+			id: "57E5FF97397C8882"
+			rewards: [
+				{ count: 8, id: "4798F9E190DEB80F", item: { count: 1, id: "ae2:certus_quartz_crystal" }, type: "item" }
+				{ id: "4798F8E190DEB65C", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ count: 2L, id: "35F96E49EE5FC9D1", item: { count: 1, id: "ae2:fluix_crystal" }, type: "item" }
+			]
+			x: -18.0d
+			y: -9.0d
+		}
+		{
+			dependencies: ["57E5FF97397C8882"]
+			icon: { id: "allclear:long_range_relay" }
+			id: "5DE111598FB31C8F"
+			rewards: [
+				{ count: 6, id: "542FDE0E539A08A2", item: { count: 1, id: "minecraft:lightning_rod" }, type: "item" }
+				{ id: "542FDF0E539A0A55", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ id: "570A7A09A43A6BCC", item: { count: 1, id: "allclear:long_range_relay" }, type: "item" }
+			]
+			x: -16.0d
+			y: -8.0d
+		}
+		{
+			dependencies: ["5DE111598FB31C8F"]
+			icon: { id: "minecraft:iron_bars" }
+			id: "5FC581EE7D95D1A5"
+			rewards: [
+				{ count: 4, id: "5ECBCE3CDCC6FA7A", item: { count: 1, id: "allclear:cradlium_ingot" }, type: "item" }
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "5ECBCF3CDCC6FC2D", permission_level: 2, silent: true, type: "command" }
+				{ id: "5ECBCC3CDCC6F714", type: "xp", xp: 250 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ advancement: "allclear:story/relay_online", criterion: "", icon: { id: "minecraft:iron_bars" }, id: "239D42E7DE702140", type: "advancement" }
+			]
+			x: -14.0d
+			y: -8.0d
+		}
+		{
+			dependencies: ["5FC581EE7D95D1A5"]
+			icon: { id: "allclear:crew_patch_1" }
+			id: "59EA564C5CC2AD16"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "0BC2039203106ECF", permission_level: 2, silent: true, type: "command" }
+				{ id: "0BC2029203106D1C", type: "xp", xp: 200 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ advancement: "allclear:story/marian_contact", criterion: "", icon: { id: "allclear:crew_patch_1" }, id: "11CD87705FD7E795", type: "advancement" }
+			]
+			x: -12.0d
+			y: -8.0d
+		}
+		{
+			dependencies: ["59EA564C5CC2AD16"]
+			icon: { id: "minecraft:writable_book" }
+			id: "317866D62E4AF7D4"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "5C7A0D603E7C5517", permission_level: 2, silent: true, type: "command" }
+				{ id: "5C7A0C603E7C5364", type: "xp", xp: 200 }
+				{ auto: "invisible", command: "/allclear chapter 7", elevate_perms: true, id: "5C7A0F603E7C587D", permission_level: 2, silent: true, type: "command" }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ advancement: "allclear:story/report_sent", criterion: "", icon: { id: "minecraft:writable_book" }, id: "34BC59A7455BDECD", type: "advancement" }
+			]
+			x: -10.0d
+			y: -8.0d
+		}
+		{
+			dependencies: ["317866D62E4AF7D4"]
+			icon: { id: "minecraft:redstone_torch" }
+			id: "3B20CD7EEE04F6DF"
+			optional: true
+			rewards: [
+				{ id: "4895F860CC1CEE06", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/report_warned", criterion: "", icon: { id: "minecraft:redstone_torch" }, id: "0D98352369500190", type: "advancement" }
+			]
+			x: -10.0d
+			y: -6.0d
+		}
+		{
+			dependencies: ["59EA564C5CC2AD16"]
+			icon: { id: "allclear:cradlium_block" }
+			id: "408810C820E1ECF9"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "4C160D4B8A24A304", permission_level: 2, silent: true, type: "command" }
+				{ id: "4C160E4B8A24A4B7", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/shipment_sent", criterion: "", icon: { id: "allclear:cradlium_block" }, id: "2E30E33242478B6E", type: "advancement" }
+			]
+			x: -12.0d
+			y: -6.0d
+		}
+		{
+			dependencies: ["317866D62E4AF7D4"]
+			icon: { id: "minecraft:wither_rose" }
+			id: "432D13F61915659D"
+			optional: true
+			rewards: [
+				{ id: "7BAEF0BD2C4E59E2", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/ending_too_late", criterion: "", icon: { id: "minecraft:wither_rose" }, id: "09A356229227AE08", type: "advancement" }
+			]
+			x: -8.0d
+			y: -8.0d
+		}
+		{
+			dependencies: ["6D667C1BB19B36B8"]
+			icon: { id: "minecraft:wither_skeleton_skull" }
+			id: "644CCC4E29F916A3"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "2235FA0CC986846E", permission_level: 2, silent: true, type: "command" }
+				{ id: "2235FB0CC9868621", type: "xp", xp: 500 }
+			]
+			tasks: [
+				{ entity: "minecraft:wither", id: "3C4F221C9340A368", type: "kill", value: 1L }
+			]
+			x: -18.0d
+			y: -6.0d
+		}
+		{
+			dependencies: ["317866D62E4AF7D4"]
+			hide_dependency_lines: true
+			icon: { id: "allclear:steward_hex_node" }
+			id: "3E6D28133067B28F"
+			rewards: [
+				{ count: 16, id: "7DB58AE4F40EAEBA", item: { count: 1, id: "allclear:flare" }, type: "item" }
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "7DB58BE4F40EB06D", permission_level: 2, silent: true, type: "command" }
+				{ id: "7DB588E4F40EAB54", type: "xp", xp: 80 }
+				{ auto: "invisible", command: "/allclear nearest facility", elevate_perms: true, id: "7DB589E4F40EAD07", permission_level: 2, silent: false, type: "command" }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ id: "2AF75D9BB8C79E9C", type: "checkmark" }
+			]
+			x: -21.0d
+			y: -0.75d
+		}
+		{
+			dependencies: ["3E6D28133067B28F"]
+			icon: { id: "allclear:black_glossy_panel" }
+			id: "11487EA42322A6E7"
+			rewards: [
+				{ count: 2, id: "501EC4B88EFCDA7A", item: { count: 1, id: "minecraft:golden_apple" }, type: "item" }
+				{ id: "501EC5B88EFCDC2D", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/facility_entered", criterion: "", icon: { id: "allclear:black_glossy_panel" }, id: "55286934D30C7540", type: "advancement" }
+			]
+			x: -19.0d
+			y: -0.75d
+		}
+		{
+			dependencies: ["11487EA42322A6E7"]
+			icon: { id: "allclear:blank_spawn_egg" }
+			id: "5BB64AD2E4871B64"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "6429F716AD0F94A7", permission_level: 2, silent: true, type: "command" }
+				{ id: "6429F616AD0F92F4", type: "xp", xp: 120 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/blanks_seen", criterion: "", icon: { id: "allclear:blank_spawn_egg" }, id: "1F75FACE28A82841", type: "advancement" }
+			]
+			x: -17.0d
+			y: -2.25d
+		}
+		{
+			dependencies: ["5BB64AD2E4871B64"]
+			icon: { id: "allclear:hologram_land" }
+			id: "224F4313B23CD083"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "67FD534BF5BB8402", permission_level: 2, silent: true, type: "command" }
+				{ id: "67FD544BF5BB85B5", type: "xp", xp: 200 }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ advancement: "allclear:story/map_room", criterion: "", icon: { id: "allclear:hologram_land" }, id: "21EF6BFC9C256B10", type: "advancement" }
+			]
+			x: -15.0d
+			y: -2.25d
+		}
+		{
+			dependencies: ["11487EA42322A6E7"]
+			icon: { id: "allclear:crew_pod" }
+			id: "5C07F395772F95B3"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "1F51F05AC48C5364", permission_level: 2, silent: true, type: "command" }
+				{ id: "1F51F15AC48C5517", type: "xp", xp: 200 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/crew_freed", criterion: "", icon: { id: "allclear:crew_pod" }, id: "53746A66274A48DE", type: "advancement" }
+			]
+			x: -17.0d
+			y: 0.75d
+		}
+		{
+			dependencies: ["5C07F395772F95B3"]
+			icon: { id: "minecraft:armor_stand" }
+			id: "4990EBF33613471B"
+			rewards: [
+				{ id: "441DE5AAEEA39AB0", table_data: { loot_size: 1, rewards: [{ count: 8, id: "363AFB427F898BBE", item: { count: 1, id: "allclear:vigilite_ingot" }, type: "item", weight: 1.0f }, { count: 16, id: "363AFC427F898D71", item: { count: 1, id: "ae2:fluix_crystal" }, type: "item", weight: 1.0f }, { count: 1, id: "363AF9427F898858", item: { count: 1, id: "minecraft:totem_of_undying" }, type: "item", weight: 1.0f }] }, type: "choice" }
+				{ id: "441DE6AAEEA39C63", type: "xp", xp: 400 }
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{ advancement: "allclear:story/likeness_down", criterion: "", icon: { id: "minecraft:armor_stand" }, id: "3816025847994752", type: "advancement" }
+			]
+			x: -15.0d
+			y: 2.25d
+		}
+		{
+			dependencies: ["5C07F395772F95B3"]
+			icon: { id: "allclear:crew_patch_5" }
+			id: "3F0177E58C302923"
+			optional: true
+			rewards: [
+				{ count: 1, id: "43700630CDA5DE24", item: { count: 1, id: "minecraft:totem_of_undying" }, type: "item" }
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "43700730CDA5DFD7", permission_level: 2, silent: true, type: "command" }
+				{ id: "43700830CDA5E18A", type: "xp", xp: 500 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/crew_all", criterion: "", icon: { id: "allclear:crew_patch_5" }, id: "7A21775101F68ADA", type: "advancement" }
+			]
+			x: -17.0d
+			y: 2.25d
+		}
+		{
+			dependencies: ["5C07F395772F95B3"]
+			icon: { id: "allclear:hexium_shard" }
+			id: "67DD7F5975A86D99"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "067871E5797638B2", permission_level: 2, silent: true, type: "command" }
+				{ id: "067872E579763A65", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ count: 6L, id: "51D9871C5AD905C4", item: { count: 1, id: "allclear:hexium_shard" }, type: "item" }
+			]
+			x: -13.0d
+			y: 0.75d
+		}
+		{
+			dependencies: ["67DD7F5975A86D99"]
+			icon: { id: "allclear:mandate_ingot" }
+			id: "2B6168739D409DD1"
+			rewards: [
+				{ count: 4, id: "72EA540804B6A824", item: { count: 1, id: "allclear:cradlium_ingot" }, type: "item" }
+				{ id: "72EA550804B6A9D7", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ id: "7144FBCE6C264986", item: { count: 1, id: "allclear:mandate_ingot" }, type: "item" }
+			]
+			x: -11.0d
+			y: 0.75d
+		}
+		{
+			dependencies: ["67DD7F5975A86D99"]
+			icon: { id: "allclear:vesper_ingot" }
+			id: "06E7E9F7E53ED906"
+			rewards: [
+				{ count: 2, id: "79614A9D4C3A14D9", item: { count: 1, id: "allclear:vigilite_ingot" }, type: "item" }
+				{ id: "7961499D4C3A1326", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ id: "0664D0569040BB5F", item: { count: 1, id: "allclear:vesper_ingot" }, type: "item" }
+			]
+			x: -11.0d
+			y: 2.25d
+		}
+		{
+			dependencies: ["224F4313B23CD083", "2B6168739D409DD1"]
+			icon: { id: "allclear:survey_beacon" }
+			id: "5155BB7B9DAEE17F"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "246B0749E26F34EC", permission_level: 2, silent: true, type: "command" }
+				{ id: "246B0849E26F369F", type: "xp", xp: 300 }
+				{ auto: "invisible", command: "/allclear chapter 8", elevate_perms: true, id: "246B0949E26F3852", permission_level: 2, silent: true, type: "command" }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ id: "7A1D5FEA32ED263E", type: "checkmark" }
+			]
+			x: -9.0d
+			y: -0.75d
+		}
+		{
+			dependencies: ["5155BB7B9DAEE17F"]
+			hide_dependency_lines: true
+			icon: { id: "minecraft:firework_rocket" }
+			id: "261AA3E49C81618D"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "658D5C849A63E7B4", permission_level: 2, silent: true, type: "command" }
+				{ id: "658D5D849A63E967", type: "xp", xp: 100 }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ id: "58DBD3A0D577269E", type: "checkmark" }
+			]
+			x: -19.0d
+			y: 5.5d
+		}
+		{
+			dependencies: ["261AA3E49C81618D"]
+			icon: { id: "minecraft:ender_eye" }
+			id: "2E4D0D75E529DAB1"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "5685F6A55FF1158A", permission_level: 2, silent: true, type: "command" }
+				{ id: "5685F7A55FF1173D", type: "xp", xp: 200 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/debris_ring", criterion: "", icon: { id: "minecraft:ender_eye" }, id: "4F7E6506F201FDC8", type: "advancement" }
+			]
+			x: -17.0d
+			y: 7.0d
+		}
+		{
+			dependencies: ["2E4D0D75E529DAB1"]
+			icon: { id: "minecraft:dragon_head" }
+			id: "71B6D521E5D17F28"
+			rewards: [
+				{ count: 8, id: "7510E3B9D8ED9035", item: { count: 1, id: "allclear:hexium_shard" }, type: "item" }
+				{ id: "7510E2B9D8ED8E82", table_data: { loot_size: 1, rewards: [{ count: 8, id: "510F84F980E6AF1C", item: { count: 1, id: "allclear:vigilite_ingot" }, type: "item", weight: 1.0f }, { count: 4, id: "510F85F980E6B0CF", item: { count: 1, id: "mekanism:alloy_atomic" }, type: "item", weight: 1.0f }, { count: 1, id: "510F86F980E6B282", item: { count: 1, id: "mekanism:jetpack" }, type: "item", weight: 1.0f }] }, type: "choice" }
+				{ id: "7510E1B9D8ED8CCF", type: "xp", xp: 1000 }
+			]
+			shape: "gear"
+			size: 1.75d
+			tasks: [
+				{ entity: "minecraft:ender_dragon", id: "6A925B37B8022EB3", type: "kill", value: 1L }
+			]
+			x: -15.0d
+			y: 7.0d
+		}
+		{
+			dependencies: ["71B6D521E5D17F28"]
+			icon: { id: "ad_astra:tier_1_rocket" }
+			id: "5E25853680E2BEC0"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "4CFDE3B8A6BDD15F", permission_level: 2, silent: true, type: "command" }
+				{ id: "4CFDE2B8A6BDCFAC", type: "xp", xp: 300 }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ id: "1C382A0B704D8325", item: { count: 1, id: "ad_astra:tier_1_rocket" }, type: "item" }
+			]
+			x: -13.0d
+			y: 5.5d
+		}
+		{
+			dependencies: ["5E25853680E2BEC0"]
+			icon: { id: "minecraft:elytra" }
+			id: "23CE3849A561D3FF"
+			rewards: [
+				{ count: 2, id: "06E45390C61DEDCA", item: { count: 1, id: "allclear:cradlium_block" }, type: "item" }
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "06E45490C61DEF7D", permission_level: 2, silent: true, type: "command" }
+				{ id: "06E45190C61DEA64", type: "xp", xp: 500 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ advancement: "allclear:story/left_earth", criterion: "", icon: { id: "minecraft:elytra" }, id: "35A8CAD36E4129C0", type: "advancement" }
+			]
+			x: -11.0d
+			y: 5.5d
+		}
+		{
+			dependencies: ["261AA3E49C81618D"]
+			icon: { id: "minecraft:beacon" }
+			id: "45E9D45CD37F08FB"
+			optional: true
+			rewards: [
+				{ id: "0390D8171F25F436", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/mission_landing", criterion: "", icon: { id: "minecraft:beacon" }, id: "6B787E27B4205884", type: "advancement" }
+			]
+			x: -19.0d
+			y: 7.5d
+		}
+		{
+			dependencies: ["23CE3849A561D3FF"]
+			icon: { id: "allclear:long_range_relay" }
+			id: "7F584035AECA2657"
+			rewards: [
+				{ id: "21092FDDC8C9D978", type: "xp", xp: 300 }
+				{ auto: "invisible", command: "/allclear chapter 9", elevate_perms: true, id: "210930DDC8C9DB2B", permission_level: 2, silent: true, type: "command" }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ advancement: "allclear:story/report_free", criterion: "", icon: { id: "allclear:long_range_relay" }, id: "3BEA0EB5F3D456F6", type: "advancement" }
+			]
+			x: -9.0d
+			y: 5.5d
+		}
+		{
+			dependencies: ["2E4D0D75E529DAB1"]
+			icon: { id: "allclear:hexium_chestplate" }
+			id: "6834C23290485F6C"
+			rewards: [
+				{ id: "6C7B08A35AC63171", table_data: { loot_size: 1, rewards: [{ count: 8, id: "156CBB33AA430A07", item: { count: 1, id: "allclear:vigilite_ingot" }, type: "item", weight: 1.0f }, { count: 2, id: "156CBA33AA430854", item: { count: 1, id: "minecraft:netherite_ingot" }, type: "item", weight: 1.0f }, { count: 1, id: "156CBD33AA430D6D", item: { count: 1, id: "minecraft:totem_of_undying" }, type: "item", weight: 1.0f }] }, type: "choice" }
+				{ id: "6C7B07A35AC62FBE", type: "xp", xp: 400 }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ id: "016243014B9BA6B3", item: { count: 1, id: "allclear:hexium_helmet" }, type: "item" }
+				{ id: "016242014B9BA500", item: { count: 1, id: "allclear:hexium_chestplate" }, type: "item" }
+				{ id: "016245014B9BAA19", item: { count: 1, id: "allclear:hexium_leggings" }, type: "item" }
+				{ id: "016244014B9BA866", item: { count: 1, id: "allclear:hexium_boots" }, type: "item" }
+			]
+			x: -15.0d
+			y: 9.5d
+		}
+		{
+			dependencies: ["6D667C1BB19B36B8"]
+			hide_dependency_lines: true
+			icon: { id: "ars_nouveau:source_gem_block" }
+			id: "19BE77018FC73F27"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "0165D062E9AF7E44", permission_level: 2, silent: true, type: "command" }
+				{ id: "0165D162E9AF7FF7", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ id: "005B8BDE4E541E3A", item: { count: 1, id: "ars_nouveau:source_gem_block" }, type: "item" }
+				{ count: 4L, id: "005B8CDE4E541FED", item: { count: 1, id: "ars_nouveau:source_gem" }, type: "item" }
+			]
+			x: 0.0d
+			y: -7.5d
+		}
+		{
+			dependencies: ["19BE77018FC73F27"]
+			icon: { id: "allclear:concord_seal" }
+			id: "6311DE8CE16D7BD6"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "6CECE84D5C36AC3F", permission_level: 2, silent: true, type: "command" }
+				{ id: "6CECE74D5C36AA8C", type: "xp", xp: 250 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ id: "513E7BD7A9C32D29", item: { count: 1, id: "allclear:concord_seal" }, type: "item" }
+			]
+			x: 0.0d
+			y: -5.0d
+		}
+		{
+			dependencies: ["6D667C1BB19B36B8"]
+			hide_dependency_lines: true
+			icon: { id: "powah:crystal_nitro" }
+			id: "2932C0666B2DFCF2"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "0971CA4CE0136107", permission_level: 2, silent: true, type: "command" }
+				{ id: "0971C94CE0135F54", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ count: 4L, id: "50414523A483E07D", item: { count: 1, id: "powah:crystal_nitro" }, type: "item" }
+			]
+			x: -1.5d
+			y: 7.5d
+		}
+		{
+			dependencies: ["6D667C1BB19B36B8"]
+			hide_dependency_lines: true
+			icon: { id: "oritech:overcharged_crystal" }
+			id: "0BDEC9C89C46E650"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "200F7BA61C603D79", permission_level: 2, silent: true, type: "command" }
+				{ id: "200F7AA61C603BC6", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ count: 4L, id: "20CD7BCB1C957C8B", item: { count: 1, id: "oritech:overcharged_crystal" }, type: "item" }
+			]
+			x: 1.5d
+			y: 7.5d
+		}
+		{
+			dependencies: ["2932C0666B2DFCF2", "0BDEC9C89C46E650"]
+			dependency_requirement: "one_completed"
+			icon: { id: "allclear:keystone_cell" }
+			id: "70875619A33E34EA"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "42B1058B13B2A6E5", permission_level: 2, silent: true, type: "command" }
+				{ id: "42B1048B13B2A532", type: "xp", xp: 250 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ id: "4AB5997785DDCD17", item: { count: 1, id: "allclear:keystone_cell" }, type: "item" }
+			]
+			x: 0.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["57E5FF97397C8882"]
+			hide_dependency_lines: true
+			icon: { id: "ae2:quantum_entangled_singularity" }
+			id: "2557D44D6241F121"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "501E97398AD0E16C", permission_level: 2, silent: true, type: "command" }
+				{ id: "501E98398AD0E31F", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ count: 2L, id: "01644AFD283633DE", item: { count: 1, id: "ae2:quantum_entangled_singularity" }, type: "item" }
+			]
+			x: -5.5d
+			y: -5.8d
+		}
+		{
+			dependencies: ["57E5FF97397C8882"]
+			hide_dependency_lines: true
+			icon: { id: "advanced_ae:quantum_core" }
+			id: "2DC068366DDE5591"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "45374588C590A4C2", permission_level: 2, silent: true, type: "command" }
+				{ id: "45374688C590A675", type: "xp", xp: 250 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/quantum_computer_formed", criterion: "", icon: { id: "advanced_ae:quantum_core" }, id: "23F05AC11463ED2C", type: "advancement" }
+			]
+			x: -4.0d
+			y: -7.6d
+		}
+		{
+			dependencies: ["57E5FF97397C8882"]
+			hide_dependency_lines: true
+			icon: { id: "extendedae:assembler_matrix_crafter" }
+			id: "540592118DDBDAF0"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "59B913E178AE0DEF", permission_level: 2, silent: true, type: "command" }
+				{ id: "59B912E178AE0C3C", type: "xp", xp: 250 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/assembler_matrix_formed", criterion: "", icon: { id: "extendedae:assembler_matrix_crafter" }, id: "4DD18857B51D8A7D", type: "advancement" }
+			]
+			x: -2.2d
+			y: -6.2d
+		}
+		{
+			dependencies: ["59EA564C5CC2AD16", "2557D44D6241F121", "2DC068366DDE5591", "540592118DDBDAF0"]
+			icon: { id: "allclear:marian_uplink" }
+			id: "3739D45EF0B41A2B"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "523D9EDEC117605C", permission_level: 2, silent: true, type: "command" }
+				{ id: "523D9FDEC117620F", type: "xp", xp: 250 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ id: "093E31036022F8B2", item: { count: 1, id: "allclear:marian_uplink" }, type: "item" }
+			]
+			x: -3.5d
+			y: -3.5d
+		}
+		{
+			dependencies: ["6D667C1BB19B36B8"]
+			hide_dependency_lines: true
+			icon: { id: "create:precision_mechanism" }
+			id: "1D215FCECF4530EC"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "4551277B7DCCC607", permission_level: 2, silent: true, type: "command" }
+				{ id: "4551267B7DCCC454", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ count: 4L, id: "7EDFA59B6D7E9575", item: { count: 1, id: "create:precision_mechanism" }, type: "item" }
+			]
+			x: -6.8d
+			y: -2.6d
+		}
+		{
+			dependencies: ["2B6168739D409DD1", "1D215FCECF4530EC"]
+			icon: { id: "allclear:mandate_seal" }
+			id: "62A53B46A6016786"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "6BD44EDF38EFF835", permission_level: 2, silent: true, type: "command" }
+				{ id: "6BD44DDF38EFF682", type: "xp", xp: 250 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ id: "776AA1EF0987713F", item: { count: 1, id: "allclear:mandate_seal" }, type: "item" }
+			]
+			x: -5.0d
+			y: -1.2d
+		}
+		{
+			dependencies: ["6D667C1BB19B36B8"]
+			hide_dependency_lines: true
+			icon: { id: "mekanism:pellet_polonium" }
+			id: "397FBCACB88A7F4D"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "2D6CAD9790B8700E", permission_level: 2, silent: true, type: "command" }
+				{ id: "2D6CAE9790B871C1", type: "xp", xp: 300 }
+			]
+			tasks: [
+				{ id: "58ED71925B79A208", item: { count: 1, id: "mekanism:pellet_polonium" }, type: "item" }
+			]
+			x: -6.8d
+			y: 2.6d
+		}
+		{
+			dependencies: ["06E7E9F7E53ED906", "397FBCACB88A7F4D"]
+			icon: { id: "allclear:vesper_seal" }
+			id: "0C66B1DA33214A41"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "1F3AFCC181EC3C60", permission_level: 2, silent: true, type: "command" }
+				{ id: "1F3AFDC181EC3E13", type: "xp", xp: 250 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ id: "62237A04DE56A7E6", item: { count: 1, id: "allclear:vesper_seal" }, type: "item" }
+			]
+			x: -5.0d
+			y: 1.2d
+		}
+		{
+			dependencies: ["23CE3849A561D3FF"]
+			icon: { id: "ad_astra:desh_plate" }
+			id: "205372435AE4F376"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "5D72335BF329BA29", permission_level: 2, silent: true, type: "command" }
+				{ id: "5D72325BF329B876", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ count: 6L, id: "10622858CB09CBA3", item: { count: 1, id: "ad_astra:desh_plate" }, type: "item" }
+			]
+			x: -6.5d
+			y: 7.5d
+		}
+		{
+			dependencies: ["205372435AE4F376"]
+			icon: { id: "allclear:sky_vane" }
+			id: "3F579EAD3896B552"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "252757A9B9A122F9", permission_level: 2, silent: true, type: "command" }
+				{ id: "252756A9B9A12146", type: "xp", xp: 250 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ id: "54A4CC354F0333B7", item: { count: 1, id: "allclear:sky_vane" }, type: "item" }
+			]
+			x: -2.5d
+			y: 4.3d
+		}
+		{
+			dependencies: ["7F584035AECA2657", "6311DE8CE16D7BD6", "62A53B46A6016786", "0C66B1DA33214A41", "3739D45EF0B41A2B", "70875619A33E34EA", "3F579EAD3896B552"]
+			icon: { id: "allclear:keystone" }
+			id: "666C5450ABEB1A21"
+			rewards: [
+				{ id: "7A879A5FB335C1AE", type: "xp", xp: 500 }
+			]
+			shape: "hexagon"
+			size: 3.0d
+			tasks: [
+				{ id: "2F13FF4B984FAD84", item: { count: 1, id: "allclear:keystone" }, type: "item" }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["666C5450ABEB1A21", "6834C23290485F6C"]
+			icon: { id: "allclear:steward_hex_panel" }
+			id: "1845EA21F11C904F"
+			rewards: [
+				{ id: "2E9A3441F3B9B3C2", type: "xp", xp: 300 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ advancement: "allclear:story/keystone_used", criterion: "", icon: { id: "allclear:steward_hex_panel" }, id: "26E2A50EE408A3A8", type: "advancement" }
+			]
+			x: 3.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["1845EA21F11C904F"]
+			icon: { id: "minecraft:red_bed" }
+			id: "298AB100EFC0B2F6"
+			optional: true
+			rewards: [
+				{ id: "7B2126B7C3FD75F1", type: "xp", xp: 1000 }
+			]
+			shape: "gear"
+			tasks: [
+				{ advancement: "allclear:story/ending_leave", criterion: "", icon: { id: "minecraft:red_bed" }, id: "20954C2B7DE55833", type: "advancement" }
+			]
+			x: 6.5d
+			y: -4.0d
+		}
+		{
+			dependencies: ["1845EA21F11C904F"]
+			icon: { id: "minecraft:redstone_block" }
+			id: "3C43D86170221F8B"
+			optional: true
+			rewards: [
+				{ id: "03AFEB7D4256557C", type: "xp", xp: 1000 }
+			]
+			shape: "gear"
+			tasks: [
+				{ advancement: "allclear:story/ending_destroy", criterion: "", icon: { id: "minecraft:redstone_block" }, id: "3F005843247B72B6", type: "advancement" }
+			]
+			x: 6.5d
+			y: -2.0d
+		}
+		{
+			dependencies: ["1845EA21F11C904F"]
+			icon: { id: "minecraft:iron_sword" }
+			id: "12ADCC35826AFF03"
+			optional: true
+			rewards: [
+				{ id: "094FAB5A5B7DBB08", type: "xp", xp: 1000 }
+			]
+			shape: "gear"
+			tasks: [
+				{ advancement: "allclear:story/ending_fight", criterion: "", icon: { id: "minecraft:iron_sword" }, id: "5D198B6324C872DE", type: "advancement" }
+			]
+			x: 6.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["1845EA21F11C904F"]
+			icon: { id: "allclear:concord_ingot" }
+			id: "58F1669D520F2356"
+			optional: true
+			rewards: [
+				{ id: "49EA8111574C46BB", type: "xp", xp: 1000 }
+			]
+			shape: "gear"
+			tasks: [
+				{ advancement: "allclear:story/ending_cure", criterion: "", icon: { id: "allclear:concord_ingot" }, id: "254FFEA6280F7CD5", type: "advancement" }
+			]
+			x: 6.5d
+			y: 2.0d
+		}
+		{
+			dependencies: ["1845EA21F11C904F"]
+			icon: { id: "minecraft:writable_book" }
+			id: "043C68E8DDA7A8C6"
+			optional: true
+			rewards: [
+				{ id: "382ACBB6BE4E6F59", type: "xp", xp: 1000 }
+			]
+			shape: "gear"
+			tasks: [
+				{ advancement: "allclear:story/ending_amend", criterion: "", icon: { id: "minecraft:writable_book" }, id: "3DFD518A103DEFDB", type: "advancement" }
+			]
+			x: 6.5d
+			y: 4.0d
+		}
+		{
+			dependencies: ["298AB100EFC0B2F6", "3C43D86170221F8B", "12ADCC35826AFF03", "58F1669D520F2356", "043C68E8DDA7A8C6"]
+			dependency_requirement: "one_completed"
+			icon: { id: "minecraft:clock" }
+			id: "279A6E6C922A11D9"
+			rewards: [
+				{ count: 2, id: "622758437A361A64", item: { count: 1, id: "ad_astra:fuel_bucket" }, type: "item" }
+				{ id: "622759437A361C17", type: "xp", xp: 500 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ advancement: "allclear:story/last_night_survived", criterion: "", icon: { id: "minecraft:clock" }, id: "4A8E20D34289FCEE", type: "advancement" }
+			]
+			x: 9.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["279A6E6C922A11D9"]
+			icon: { id: "ad_astra:mars_globe" }
+			id: "56A063ADFB01EA36"
+			rewards: [
+				{ id: "2D7DDA9BD366E435", type: "xp", xp: 2000 }
+			]
+			shape: "gear"
+			size: 2.0d
+			tasks: [
+				{ advancement: "allclear:story/homecoming", criterion: "", icon: { id: "ad_astra:mars_globe" }, id: "7067A888417A92E7", type: "advancement" }
+			]
+			x: 12.5d
+			y: 0.0d
+		}
+	]
+}

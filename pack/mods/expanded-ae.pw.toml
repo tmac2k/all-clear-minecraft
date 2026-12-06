@@ -1,0 +1,32 @@
+filename = 'expandedae-2.1.1.jar'
+name = 'Expanded AE'
+side = 'both'
+
+[download]
+hash = 'c4db013f83e569b016da329b3ddc9c14acc75d7d'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 6910849
+project-id = 1213351
+
+[[x-prismlauncher-dependencies]]
+addonId = '622112'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '223794'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '459929'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '892005'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '1084104'
+type = 'OPTIONAL'

@@ -1,0 +1,31 @@
+# Scouting for the store-page shots: where is the clearing around the crash site in this seed?
+size 1920 1080
+world shots_marketing_scout 20261129
+wait 100
+run allclear intro world off
+run gamerule doMobSpawning false
+run weather clear
+run time set 6000
+find allclear:crash_site
+run gamemode spectator
+gui off
+wait 200
+look 0 90 0 0.01 0 0
+wait 300
+shot scout_00_top
+look 0 45 0 0.01 0 0
+wait 120
+shot scout_01_top_low
+look 50 25 0 0 0 0
+wait 160
+shot scout_02_east
+look 0 25 50 0 0 0
+wait 160
+shot scout_03_south
+look -60 25 0 0 0 0
+wait 160
+shot scout_04_west
+look 0 25 -50 0 0 0
+wait 160
+shot scout_05_north
+quit

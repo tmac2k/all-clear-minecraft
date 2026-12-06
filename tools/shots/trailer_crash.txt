@@ -1,0 +1,169 @@
+# Trailer clips at the crash site (docs/trailer.md). The setups are marketing_crash2.txt's store shots (seed 20261205),
+# each turned into a 5 s camera move. Ship frame: nose +x, the breach at x 1, z -12, the meadow (o) south of it.
+size 1920 1080
+world shots_trailer_crash 20261205
+wait 100
+run allclear intro world off
+run difficulty normal
+run gamerule doMobSpawning false
+run gamerule doDaylightCycle false
+run weather clear
+run gamemode spectator
+gui off
+find allclear:crash_site
+wait 240
+run kill @e[type=!player]
+look 1 30 -12 1 30 -11
+run execute at @s positioned over motion_blocking_no_leaves run summon marker ~ ~1.5 ~ {Tags:["w"]}
+look 2 30 -27 2 30 -26
+run execute at @s positioned over motion_blocking_no_leaves run summon marker ~ ~1 ~ {Tags:["o"]}
+wait 10
+
+# ==== c01 KEY ART: dawn rain, the figure low in the foreground, Restless on the ramp; a slow push past its shoulder
+look 4 30 -25 4 30 -24
+run execute at @s positioned over motion_blocking_no_leaves run summon armor_stand ~ ~ ~ {Tags:["mk"],ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,ArmorItems:[{id:"allclear:cradlium_boots",count:1},{id:"allclear:cradlium_leggings",count:1},{id:"allclear:cradlium_chestplate",count:1},{id:"allclear:cradlium_helmet",count:1}],Pose:{Head:[-4f,0f,0f],LeftArm:[-10f,0f,-10f],RightArm:[-20f,0f,12f],LeftLeg:[-6f,0f,-3f],RightLeg:[8f,0f,3f]}}
+look -1 30 -17 -1 30 -16
+run execute at @s positioned over motion_blocking_no_leaves run summon allclear:restless ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:["rs"]}
+look 2.5 30 -14.5 2.5 30 -13.5
+run execute at @s positioned over motion_blocking_no_leaves run summon allclear:restless ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:["rs"]}
+look 6 30 -18.5 6 30 -17.5
+run execute at @s positioned over motion_blocking_no_leaves run summon allclear:restless ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:["rs"]}
+wait 30
+run execute as @e[tag=mk] at @s run tp @s ~ ~ ~ facing entity @e[tag=w,limit=1] feet
+run execute as @e[tag=rs] at @s run tp @s ~ ~ ~ facing entity @e[tag=mk,limit=1] eyes
+look 7.5 30 -32.5 7.5 30 -31.5
+run execute at @s positioned over motion_blocking_no_leaves run tp @s ~ ~-0.5 ~ facing entity @e[tag=w,limit=1] feet
+run execute as @s at @s run tp @s ~ ~ ~ ~ -7
+run time set 23100
+run weather rain
+wait 400
+here
+record c01_keyart
+aim 110 2.5 0.3 -0.8 out
+wait 120
+stop
+
+# ==== c03 the figure turned to face the lens, the pack behind it: a slow arc
+run execute as @e[tag=mk] at @s run tp @s ~ ~ ~ facing entity @p feet
+look 6.5 30 -30.5 6.5 30 -29.5
+run execute at @s positioned over motion_blocking_no_leaves run tp @s ~ ~-0.7 ~ facing entity @e[tag=w,limit=1] feet
+run execute as @s at @s run tp @s ~ ~ ~ ~ -7
+wait 100
+run execute as @e[tag=mk] at @s run tp @s ~ ~ ~ facing entity @p feet
+wait 10
+here
+record c03_facing
+circle 110 -10
+wait 120
+stop
+run weather clear
+run kill @e[tag=rs]
+
+# ==== c02 HERO: the figure alone in the meadow by the torn wreck, morning; a lateral dolly
+run tp @e[tag=mk] @e[tag=o,limit=1]
+wait 20
+run execute as @e[tag=mk] at @s positioned over motion_blocking_no_leaves run tp @s ~ ~ ~ facing entity @e[tag=w,limit=1] feet
+look 16 30 -36 16 30 -35
+run execute at @s positioned over motion_blocking_no_leaves run tp @s ~ ~0.2 ~ facing entity @e[tag=w,limit=1] feet
+run execute as @s at @s run tp @s ~ ~ ~ ~ -4
+run time set 1200
+wait 300
+here
+record c02_hero
+track 110 0 0.4 -5
+wait 120
+stop
+# The same at dusk, rising.
+run time set 12400
+wait 200
+here
+record c02b_hero_dusk
+aim 110 1 2.5 2 inout
+wait 120
+stop
+run kill @e[tag=mk]
+
+# ==== c04 NIGHT: the Restless cross the meadow toward the lit breach
+run time set 18000
+look -6 30 -24 -6 30 -23
+run execute at @s positioned over motion_blocking_no_leaves run summon allclear:restless ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:["rs"]}
+look -2 30 -28 -2 30 -27
+run execute at @s positioned over motion_blocking_no_leaves run summon allclear:restless ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:["rs"]}
+look 3 30 -30 3 30 -29
+run execute at @s positioned over motion_blocking_no_leaves run summon allclear:restless ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:["rs"]}
+look 7 30 -25 7 30 -24
+run execute at @s positioned over motion_blocking_no_leaves run summon allclear:restless ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:["rs"]}
+look 11 30 -29 11 30 -28
+run execute at @s positioned over motion_blocking_no_leaves run summon allclear:restless ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:["rs"]}
+look 1 30 -22 1 30 -21
+run execute at @s positioned over motion_blocking_no_leaves run summon allclear:restless ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:["rs"]}
+wait 30
+run execute as @e[tag=rs] at @s run tp @s ~ ~ ~ facing entity @e[tag=w,limit=1] feet
+# c04 from behind them, backs dark against the breach light: push in through the pack.
+look 2 30 -42 2 30 -41
+run execute at @s positioned over motion_blocking_no_leaves run tp @s ~ ~0.6 ~ facing entity @e[tag=w,limit=1] feet
+run execute as @s at @s run tp @s ~ ~ ~ ~ -3
+wait 300
+here
+record c04_backs
+aim 110 6 -0.2 0 out
+wait 120
+stop
+# c05 from the side, the pack turned to the lens, eyes lit: a slow arc.
+look 22 30 -30 22 30 -29
+run execute at @s positioned over motion_blocking_no_leaves run tp @s ~ ~0.4 ~ facing entity @e[tag=w,limit=1] feet
+run execute as @s at @s run tp @s ~ ~ ~ ~-12 -3
+wait 40
+run execute as @e[tag=rs] at @s run tp @s ~ ~ ~ facing entity @p eyes
+wait 200
+here
+record c05_night_side
+circle 110 12
+wait 120
+stop
+# c06 from the top of the ramp looking out: the pack faces you; pull back into the breach.
+look 1 30 -15 1 30 -16
+run execute at @s positioned over motion_blocking_no_leaves run tp @s ~ ~0.1 ~ facing entity @e[tag=o,limit=1] feet
+wait 40
+run execute as @e[tag=rs] at @s run tp @s ~ ~ ~ facing entity @p eyes
+wait 100
+here
+record c06_night_eyes
+track 110 -2.5 0.3 0 out
+wait 120
+stop
+run kill @e[tag=rs]
+
+# ==== c07 the empty seats at night, from the breach: creep in
+look 1 7 -10 1 6.5 3
+wait 200
+record c07_cabin
+aim 110 3 -0.3 0 out
+wait 120
+stop
+
+# ==== c08 THE CHARGE (drive section): Restless with their AI on run at the lens across the night meadow.
+# The camera is the real player, in survival so they hunt it, shielded by resistance; it backs away as they come.
+run time set 18000
+look 2 30 -40 2 30 -39
+run execute at @s positioned over motion_blocking_no_leaves run tp @s ~ ~0.3 ~ facing entity @e[tag=w,limit=1] feet
+wait 10
+run execute at @s positioned ^-3 ^ ^14 positioned over motion_blocking_no_leaves run summon allclear:restless ~ ~ ~ {PersistenceRequired:1b,Tags:["rc"]}
+run execute at @s positioned ^2 ^ ^16 positioned over motion_blocking_no_leaves run summon allclear:restless ~ ~ ~ {PersistenceRequired:1b,Tags:["rc"]}
+run execute at @s positioned ^0 ^ ^19 positioned over motion_blocking_no_leaves run summon allclear:restless ~ ~ ~ {PersistenceRequired:1b,Tags:["rc"]}
+run execute at @s positioned ^5 ^ ^20 positioned over motion_blocking_no_leaves run summon allclear:restless ~ ~ ~ {PersistenceRequired:1b,Tags:["rc"]}
+run execute at @s positioned ^-6 ^ ^21 positioned over motion_blocking_no_leaves run summon allclear:restless ~ ~ ~ {PersistenceRequired:1b,Tags:["rc"]}
+wait 2
+here
+hold
+run effect give @s minecraft:resistance 100000 4 true
+run effect give @s minecraft:regeneration 100000 4 true
+run gamemode survival
+record c08_charge
+track 110 -4 0 0 linear
+wait 120
+stop
+run gamemode spectator
+run kill @e[tag=rc]
+release
+quit

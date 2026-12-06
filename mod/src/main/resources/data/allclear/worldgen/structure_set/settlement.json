@@ -1,0 +1,4 @@
+{
+  "structures": [{"structure": "allclear:settlement", "weight": 1}],
+  "placement": {"type": "allclear:anchored", "salt": 7110003, "anchor": "settlement"}
+}

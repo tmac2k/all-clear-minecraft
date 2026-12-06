@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "allclear:block/hull_plate_grimy",
+    "bottom": "allclear:block/hull_plate_bottom",
+    "side": "allclear:block/hull_plate_grimy"
+  }
+}

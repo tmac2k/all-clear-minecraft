@@ -1,0 +1,96 @@
+# Trailer clips (docs/trailer.md): the survey skiff takes off, flies, and lands (in fast motion).
+# The skiff is a real Sable physics craft flown with the dev keys (allclear skiff key ...); the camera follows its
+# drawn position with craftcam / watch / chase. Frame: the scout_lander piece, nose +x (scout_flight.txt).
+# Flown on the pilot's keys (SkiffPilot): Space climbs (belly 11), W steps the engines up a notch every 8 ticks
+# to at most 7, S brakes, Ctrl sinks on the descent thruster, and the landing assist settles her. Raw full throttle
+# (lift 15) rolled her over in the first take.
+size 1920 1080
+world shots_trailer_skiff 20261202
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+gui off
+find allclear:crash_site scout_lander
+wait 240
+run time set 12600
+
+# ==== k01 TAKEOFF: low on the ground beside the deck, looking up; 4.5 s of engines idling, then full lift
+look 24 8 -20 0 6 0
+wait 240
+run allclear skiff assemble
+wait 40
+# Placed from the skiff itself (front left, above the deck clutter), aimed at her, craning up as she rises.
+craftcam 15 3 -11
+watch
+wait 2
+record k01_takeoff
+aim 240 0 5 0 inout
+wait 90
+run allclear skiff key space down
+wait 150
+stop
+
+# Climb on, well clear of the trees, before the engines open: under way low, her stern sat down and she pitched up.
+watch off
+run allclear skiff track
+wait 160
+run allclear skiff track
+run allclear skiff key space up
+wait 20
+run allclear skiff key w down
+wait 64
+run allclear skiff key w up
+wait 40
+run allclear skiff track
+run allclear skiff key space down
+
+# ==== k02 SIDE CHASE: off her left flank, swinging round behind her
+craftcam 3 1.5 -13
+wait 2
+record k02_chase_side
+chase 120 -9 1 5 inout
+wait 120
+stop
+unchase
+
+# ==== k03 FLYBY: far ahead on her line, a little below and to the side; she roars past
+craftcam 75 -4 10
+watch
+wait 2
+record k03_flyby
+wait 140
+stop
+watch off
+
+# ==== k04 REAR CHASE: low behind her, looking up the exhaust, belly opened wide
+craftcam -15 -4 2
+wait 2
+record k04_chase_rear
+chase 120 3 2.5 0 inout
+wait 120
+stop
+unchase
+run allclear skiff key space up
+run allclear skiff track
+
+# ==== k05 LANDING, fast motion: brake to a stop, then sink on the descent thruster until she settles.
+# Recorded at 15 fps of game time in real time, so it plays back 4x fast at 60 fps.
+run allclear skiff key s down
+wait 120
+run allclear skiff key s up
+run allclear skiff track
+craftcam 16 5 16
+wait 2
+record k05_landing 15 1
+chase 640 -5 1 -3 inout
+run allclear skiff key ctrl down
+wait 640
+stop
+run allclear skiff track
+unchase
+run allclear skiff key ctrl up
+release
+quit

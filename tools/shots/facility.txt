@@ -1,0 +1,63 @@
+# T1-T6 STEWARD's facility, against Act 4 (A4.1 extreme wide at night, rising out of the haze, the player
+# tiny below; A4.2 corridors of white light strips; A4.3 deep server vaults with glowing hex walls;
+# A4.4 crew pods; A4.7 growth chambers; A4.8 holographic Earth). Local frame: centered on (0, 0) at
+# plaza level, core +-36, plaza +-56, entrance in the -z face; tiers at 30, 55, 80.
+size 1920 1080
+world shots_facility 20261129
+wait 100
+run gamemode spectator
+run weather clear
+gui off
+find allclear:facility
+wait 300
+# A4.1 extreme wide at night from down the approach. lookg puts the camera dy above the MOTION_BLOCKING
+# heightmap at (x, z) of the server level (only the camera, the target y stays plaza-relative), and an unloaded
+# chunk reads as the world floor, which put z -160 in a cave: z -120 is loaded. 9 up, pitched gently up at
+# (0, 26, 0), so the building fills the upper two thirds and the white figure at (0, 0, -70) stands against the lit plaza.
+run time set 18000
+lookg 0 9 -120 0 26 0
+wait 400
+shot fac_01_night_wide
+lookg 70 20 -110 0 40 0
+wait 200
+shot fac_02_night_three_quarter
+look 0 3 -60 0 12 -36
+wait 160
+shot fac_03_entrance
+# Day: the black mass by daylight.
+run time set 6000
+lookg -60 10 -110 0 40 0
+wait 200
+shot fac_04_day
+# Inside: corridors, vaults, halls.
+run time set 18000
+# The main corridor (x -2..2, z -26..18) from its south mouth, at eye height on the centerline, down its full length.
+look 0 1.6 -25 0 1.6 18
+wait 160
+shot fac_05_corridor
+look 0 -20 -20 0 -35 10
+wait 160
+shot fac_06_vaults
+# Tightened on the five floating pods (x 19..27, z -23..-7) so they fill most of the frame.
+look 12 5 -15 34 5.5 -15
+wait 140
+shot fac_07_pods
+look 10 4 20 34 2 20
+wait 140
+shot fac_08_growth
+# The globe (center -23, 9, -3, r 8, floor ring r 9-10) from just over the floor in the map room's north-east corner, aimed at its center so it sits at half frame height.
+look -6 0.4 16 -23 9 -3
+wait 140
+shot fac_10_earth
+# The hex wall (z 34, x -34..5, y 0..27) square on from 14 back: the frame (x -32..3, y 4..24) sits inside the wall, so the lattice runs off every edge with no cropped border cells.
+look -14.5 14 20 -14.5 14 34
+wait 140
+shot fac_11_hex_hall
+# The white block figure (x 0, z 10) on its lone lit tile in the figure hall, from behind (camera in the open cross corridor), facing the hex wall 24 blocks on.
+look 0 1.6 -2 0 2 34
+wait 140
+shot fac_12_figure
+look -90 90 -90 0 20 0
+wait 200
+shot fac_09_aerial
+quit

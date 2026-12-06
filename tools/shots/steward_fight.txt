@@ -1,0 +1,31 @@
+# STEWARD's last fight in the real hex hall: pad at local (0, 0, 32), wall at z 34.
+# Story state by command: chapter 9, facility entered, Mandate forged, keystone used, Destroy chosen.
+size 1280 720
+world shots_boss 20261129
+wait 100
+run gamemode spectator
+run weather clear
+find allclear:facility
+wait 300
+run time set 6000
+goto minecraft:polished_blackstone_pressure_plate 4 1
+wait 120
+shot boss_00_wall
+run gamemode survival
+run effect give @s minecraft:resistance 1000 4 true
+run effect give @s minecraft:regeneration 1000 4 true
+run allclear chapter 9
+run allclear story facility_entered
+run allclear story forged_mandate
+run allclear scene keystone
+wait 200
+run allclear_ending destroy
+wait 60
+shot boss_01_chosen
+wait 120
+shot boss_02_nodes
+goto minecraft:polished_blackstone_pressure_plate 7 1
+wait 160
+shot boss_03_pulse
+wait 240
+shot boss_04_waves

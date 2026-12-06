@@ -1,0 +1,20 @@
+filename = 'attributefix-neoforge-1.21.1-21.1.3.jar'
+name = 'AttributeFix'
+side = 'both'
+
+[download]
+hash = '7aae849f6d2a6cb1368227407ea5deb552e100ba'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7115922
+project-id = 280510
+
+[[x-prismlauncher-dependencies]]
+addonId = '228525'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '1023259'
+type = 'REQUIRED'

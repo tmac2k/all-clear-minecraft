@@ -1,0 +1,8 @@
+{
+  "type": "allclear:set_piece",
+  "layout": "mars_port",
+  "biomes": "#allclear:has_structure/lifeboat_field",
+  "step": "top_layer_modification",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

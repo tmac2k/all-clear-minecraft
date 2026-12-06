@@ -1,0 +1,24 @@
+filename = 'ftb-jei-extras-21.1.7.jar'
+name = 'FTB JEI Extras'
+side = 'both'
+
+[download]
+hash = 'ef01126201a805991bbfe5351cff7d0a9e3a077b'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 6695679
+project-id = 1103259
+
+[[x-prismlauncher-dependencies]]
+addonId = '892005'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '1084104'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '404465'
+type = 'REQUIRED'

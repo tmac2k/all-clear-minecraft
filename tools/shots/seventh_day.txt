@@ -1,0 +1,50 @@
+# The seventh day: ruined homes left as they were (beds, calendar, open door), rough graves the
+# Restless dug and come back to at dawn, cars left in the outbound lane, and the settlement's memorial.
+# Ruined houses are built on the spot with /allclear build ruin 1 (ruin clusters vary too much to find one).
+size 1600 900
+world shots_seventh 20261129
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run time set 6000
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+gui off
+run tp @s ~140 ~ ~
+wait 100
+run allclear build ruin 1
+wait 60
+goto minecraft:spruce_door 6 2
+wait 60
+shot seventh_house_front
+goto minecraft:white_bed 3 2
+wait 40
+shot seventh_beds
+goto minecraft:birch_sign 2 1
+wait 40
+shot seventh_calendar
+run tp @s ~0 ~ ~40
+wait 60
+run allclear build ruin 1
+wait 40
+run tp @s ~0 ~ ~40
+wait 60
+run allclear build ruin 1
+wait 40
+goto minecraft:decorated_pot 6 3
+wait 60
+shot seventh_grave
+run summon allclear:restless ~3 ~-3 ~3
+run summon allclear:restless ~-3 ~-3 ~4
+run summon allclear:restless ~0 ~-3 ~6
+run time set 23000
+wait 300
+shot seventh_mourning
+run time set 6000
+find allclear:ruins
+wait 300
+goto minecraft:iron_trapdoor 6 2
+wait 100
+shot seventh_car
+quit

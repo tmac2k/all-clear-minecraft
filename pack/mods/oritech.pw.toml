@@ -1,0 +1,28 @@
+filename = 'oritech-neoforge-1.21.1-1.2.13.jar'
+name = 'Oritech'
+side = 'both'
+
+[download]
+hash = '12515c78b29976bd25077deb7427852f63879ddc'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 9070323
+project-id = 1030830
+
+[[x-prismlauncher-dependencies]]
+addonId = '1206582'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '419699'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '841890'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '388172'
+type = 'REQUIRED'

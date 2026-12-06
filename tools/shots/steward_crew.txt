@@ -1,0 +1,33 @@
+# Rescued crew fight beside you in STEWARD's phase 2. Same setup as steward_fight.txt, with two crew
+# summoned at the pad (settled there, so they should go back to settled when it ends), then phase 1 skipped.
+size 1280 720
+world shots_boss 20261129
+wait 100
+run gamemode spectator
+run weather clear
+find allclear:facility
+wait 300
+run time set 6000
+goto minecraft:polished_blackstone_pressure_plate 4 1
+wait 120
+run gamemode survival
+run effect give @s minecraft:resistance 1000 4 true
+run effect give @s minecraft:regeneration 1000 4 true
+run summon allclear:crew ~2 ~ ~-2 {Variant:2}
+run summon allclear:crew ~-2 ~ ~-2 {Variant:4}
+run allclear chapter 9
+run allclear story facility_entered
+run allclear story forged_mandate
+run allclear scene keystone
+wait 200
+run allclear_ending destroy
+wait 100
+run allclear steward phase2
+wait 40
+run tp @s ~ ~ ~ ~180 25
+wait 20
+shot crew_00_rise
+wait 160
+shot crew_01_fight
+wait 300
+shot crew_02_later

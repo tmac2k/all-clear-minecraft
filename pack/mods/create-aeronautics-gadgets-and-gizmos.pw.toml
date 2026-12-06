@@ -1,0 +1,16 @@
+filename = 'gadgets-and-gizmos-bundled-2.0-pre-release-4.jar'
+name = 'Create Aeronautics: Gadgets & Gizmos'
+side = 'both'
+
+[download]
+hash = '935ffdc6696ed9e00817d87859b9175a5d14fcc1'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 9260191
+project-id = 1537945
+
+[[x-prismlauncher-dependencies]]
+addonId = '676721'
+type = 'REQUIRED'

@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": { "body": "allclear:block/noisemaker", "particle": "allclear:block/noisemaker" },
+  "elements": [
+    { "from": [4, 0, 4], "to": [12, 8, 12], "faces": {
+        "north": { "uv": [3, 4, 13, 14], "texture": "#body" }, "south": { "uv": [3, 4, 13, 14], "texture": "#body" },
+        "east":  { "uv": [3, 4, 13, 14], "texture": "#body" }, "west":  { "uv": [3, 4, 13, 14], "texture": "#body" },
+        "up":    { "uv": [4, 5, 12, 9], "texture": "#body" },  "down":  { "uv": [2, 14, 14, 15], "texture": "#body", "cullface": "down" } } },
+    { "from": [7.5, 8, 7], "to": [8.5, 11, 9], "faces": {
+        "north": { "uv": [6, 0, 10, 3], "texture": "#body" }, "south": { "uv": [6, 0, 10, 3], "texture": "#body" },
+        "east":  { "uv": [6, 0, 10, 3], "texture": "#body" }, "west":  { "uv": [6, 0, 10, 3], "texture": "#body" },
+        "up":    { "uv": [6, 0, 10, 1], "texture": "#body" } } }
+  ]
+}

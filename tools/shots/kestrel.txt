@@ -1,0 +1,40 @@
+# The M-01 Kestrel on its apron bay (docs/kestrel-plan.md), at the turnaround's angles (docs/img/kestrel/).
+# Frame: the airfield piece's local frame; the Kestrel stands at (80.5, 1, -91.5) facing +z (nose to +z).
+size 1920 1080
+world shots_airfield 20261204
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+gui off
+find allclear:crash_site airfield
+wait 300
+run time set 6000
+look 86 4 -84 80.5 1.6 -91.5
+wait 200
+shot kestrel_01_front_q
+look 89 2.0 -91.5 80.5 1.6 -91.5
+wait 120
+shot kestrel_02_side
+look 74 4.5 -99 80.5 1.6 -91.5
+wait 120
+shot kestrel_03_rear_q
+look 80.5 12 -91.49 80.5 1 -91.5
+wait 120
+shot kestrel_04_top
+look 80.5 2.0 -83 80.5 1.6 -91.5
+wait 120
+shot kestrel_05_front
+look 80.5 2.4 -100 80.5 1.6 -91.5
+wait 120
+shot kestrel_06_rear
+look 83 3.4 -89.5 80.5 2.0 -91.5
+wait 120
+shot kestrel_07_canopy
+run time set 13000
+look 86 4 -84 80.5 1.6 -91.5
+wait 200
+shot kestrel_08_dusk
+quit

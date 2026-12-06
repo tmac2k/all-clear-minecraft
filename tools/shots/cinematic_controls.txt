@@ -1,0 +1,68 @@
+# Cinematic controls and toast blocking, from the title-screen replay.
+size 1600 900
+wait 200
+# Control: a toast on the title screen should be visible.
+toast title
+wait 20
+shot cc_00_title_toast
+wait 200
+# Queued just before the cinematic opens, then one while it plays: neither should show.
+toast before
+replay
+wait 160
+toast during
+wait 20
+state
+shot cc_01_playing
+# Pause freezes the clock.
+key p
+state
+wait 100
+state
+shot cc_02_paused
+# Esc opens settings; Esc closes them and the pause holds.
+key escape
+state
+shot cc_03_settings
+key escape
+wait 60
+state
+# P resumes.
+key p
+wait 60
+state
+# Gear button opens settings; Close resumes.
+press cinematic.allclear.act0.controls.settings
+wait 40
+state
+press cinematic.allclear.act0.controls.close
+wait 60
+state
+# Continue and Back buttons.
+press cinematic.allclear.act0.controls.next
+wait 80
+state
+press cinematic.allclear.act0.controls.back
+wait 20
+state
+# Keys: Right, Left, Backspace.
+key right
+wait 80
+state
+key left
+wait 20
+state
+key right
+wait 80
+key backspace
+wait 20
+state
+# Continue while paused lifts the pause.
+key p
+wait 20
+state
+press cinematic.allclear.act0.controls.next
+wait 80
+state
+shot cc_04_after_continue
+quit

@@ -1,0 +1,151 @@
+/**
+ * Chapter 4, The Quiet Earth (game plan stage 4): forty years of quiet, and what lives in it. The holds
+ * the Restless built, Vigilite and the lens that shows them, the Choir, and seeing them mourn. Opens
+ * chapter 5 (Keystone, and the Accord).
+ */
+final class Ch4QuietEarth {
+    private Ch4QuietEarth() {}
+
+    static BuildQuests.Chapter build() {
+        var c = new BuildQuests.Chapter("ch4", BuildQuests.Group.STORY, "allclear:vigilite_shard", "The Quiet Earth",
+                "Forty years of quiet, and what lives in it");
+
+        // ---------------------------------------------------------------- The Quiet Earth: holds and Vigilite
+        c.section("The Quiet Earth: holds and Vigilite");
+
+        c.quest("quiet", 0, 0).title("Forty Years").icon("minecraft:spyglass").shape("hexagon").size(1.25).after("ch3.landing")
+                .subtitle("Go and look")
+                .desc("STEWARD will answer anything you ask, and you can't believe a word of it. So go and see for yourself.",
+                        "",
+                        "Out past the settlement there are towers, forts and keeps that were never on any pre-war map.",
+                        "",
+                        "&6Go out and look.&r")
+                .more("And you still need a radio of your own. Whatever you learn out there about what happened, you'll want it before you talk to Marian Colony.")
+                .check()
+                .give("allclear:flare", 8).xp(40);
+
+        c.quest("hold", 2, 0).title("The Holds").icon("minecraft:cobblestone_wall").after("quiet")
+                .subtitle("What they built")
+                .desc("The Restless build. Huge, communal, no lights. &6By day they doze inside&r, in the dark: half deaf, and nearly blind unless you're right in front of them. A noise wakes them, and wakes the next. &6By night they're wide awake.&r",
+                        "",
+                        "Enter a hold.")
+                .event("hold_entered", "Enter a Restless hold")
+                .xp(80);
+
+        c.quest("mourn", 2, -1.5).title("They Mourn").icon("minecraft:decorated_pot").optional().after("hold")
+                .subtitle("At dawn")
+                .desc("Watch them at first light, near one of the old graves behind the houses. Hold still. Let them grieve.")
+                .event("saw_mourning", "Watch the Restless mourn at a grave at first light")
+                .xp(120);
+
+        // Breadth (polish plan B4): the Atlas's first milestone, met on the way.
+        c.quest("five_holds", 2, 1.5).title("Five Kinds").icon("minecraft:mossy_stone_bricks").optional().after("hold")
+                .subtitle("Who builds like this?")
+                .desc("Towers, camps, temples, a lighthouse: all built together, by people who can't remember being people.",
+                        "",
+                        "&6Enter five different kinds of hold.&r The Atlas keeps count.")
+                .event("holds_5", "Enter 5 different kinds of hold")
+                .loot("hold").xp(150);
+
+        // The second rung of the suit ladder: a Cradlium pick, Vigilite from the Scorch, the Vigil suit.
+        c.quest("pick", 4, -3).title("A Pick That Bites").icon("allclear:cradlium_pickaxe").after("hold")
+                .subtitle("Cradlium, three ingots")
+                .desc("Vigilite shrugs off diamond. A &6Cradlium pickaxe&r takes it.",
+                        "",
+                        "The holds keep a little in their stores. The rest is in the Scorch, past a transit gate (an obsidian frame, lit).")
+                .item("allclear:cradlium_pickaxe", 1)
+                .give("minecraft:obsidian", 10).xp(80);
+
+        c.quest("shards", 4, 0).title("Vigilite").icon("allclear:vigilite_shard").after("hold")
+                .subtitle("Pale green")
+                .desc("A crystal the Truce edit lays down wherever the Restless have gathered for decades. It's in the holds' stores, and sometimes on them. The Scorch has the most, in the netherrack. Diamond won't take it: bring a Cradlium pickaxe.")
+                .item("allclear:vigilite_shard", 4)
+                .xp(60);
+
+        // Game plan 30 (chapter 4 thin): a holds branch, all optional, on events and kills that already exist.
+        c.quest("elder", 4, 3).title("Who Keeps a Hold").icon("minecraft:bell").optional().after("hold")
+                .subtitle("The Elder")
+                .desc("Every hold has one or two Elders: as tough as a Packleader, without the noise about it.",
+                        "",
+                        "Kill one, by day if you're wise, before the hold wakes round it.")
+                .event("elder_killed", "Kill a hold's Elder")
+                .loot("hold").xp(120);
+
+        c.quest("vigil_ingot", 6, -3).title("Pale Green Metal").icon("allclear:vigilite_ingot").after("pick")
+                .subtitle("Four shards to an ingot")
+                .desc("Press four shards together and smelt the lump. It rings when you set it down.")
+                .item("allclear:vigilite_ingot", 4)
+                .xp(100);
+
+        c.quest("lens", 6, 0).title("The Lens").icon("allclear:vigilite_lens").shape("hexagon").size(1.25).after("shards")
+                .subtitle("See them through walls")
+                .desc("Set a shard in copper. Hold it and every Restless within 24 blocks glows, even through stone.",
+                        "",
+                        "It hums when they're near.")
+                .item("allclear:vigilite_lens", 1)
+                .xp(100);
+
+        c.quest("choir", 6, 1.5).title("The Choir").icon("allclear:vigilite_heart").shape("gear").size(1.5).after("hold")
+                .subtitle("A ring round a green light")
+                .desc("Deeper in the first hold you enter: a green light, and a ring of them round it, moving as one.",
+                        "",
+                        "While the &aheart&r stands they heal and shrug off blows. Break the heart.")
+                .event("choir_broken", "Break the green heart in your first hold")
+                .give("minecraft:golden_apple", 2).choice("allclear:vigilite_shard*4", "create:brass_ingot*16", "minecraft:golden_apple*3").xp(300);
+
+        c.quest("clear", 6, 3).title("Clear a Hold").icon("minecraft:iron_sword").optional().after("elder")
+                .subtitle("Room by room")
+                .desc("A hold's spawners stop at six close by. Thin them out, then go deeper: twelve Restless, and the stores are yours to empty.",
+                        "",
+                        "&7A noise in one room wakes the next. Close doors behind you.&r")
+                .kill("allclear:restless", 12, "Kill 12 Restless")
+                .loot("tier2").loot("hold").xp(200);
+
+        c.quest("pattern", 8, -3).title("A Pattern in the Holds").icon("allclear:vigil_upgrade_template").after("vigil_ingot")
+                .subtitle("They kept one for you")
+                .desc("The Restless keep the pattern for this in their stores: a &6Vigil suit upgrade&r, in the chests of any hold.",
+                        "",
+                        "&7No hold near you? Eight Vigilite ingots around a diamond block make one. Two more ingots copy it.")
+                .item("allclear:vigil_upgrade_template", 1).item("allclear:vigilite_plating", 1)
+                .xp(100);
+
+        c.quest("seen", 8, -1.5).title("Through the Walls").icon("minecraft:tinted_glass").optional().after("lens")
+                .subtitle("It hums")
+                .desc("Hold the lens near a hold and watch them light up through the stone: where they sleep, where they stand guard, which way is clear.")
+                .event("lens_used", "Hold the Vigilite lens near a Restless")
+                .give("allclear:scent_mask", 3).xp(60);
+
+        c.quest("suit", 10, -3).title("Vigil Suit").icon("allclear:vigilite_chestplate").shape("hexagon").size(1.25).after("pattern")
+                .subtitle("Earth's corruption strengthens you")
+                .desc("The crystal grows where the orange was. What made them, now keeps them off you.",
+                        "",
+                        "&6At the smithing table: an upgrade, a piece of the Cradle suit, a Vigilite plating. Four times.&r")
+                .more("&6Keep it for chapter 3&r: STEWARD's facility is full of a lattice field that only this suit, or better, holds out.")
+                .item("allclear:vigilite_helmet", 1).item("allclear:vigilite_chestplate", 1)
+                .item("allclear:vigilite_leggings", 1).item("allclear:vigilite_boots", 1)
+                .choice("mekanism:alloy_infused*8", "create:precision_mechanism*2", "minecraft:totem_of_undying*1").xp(300);
+
+        c.quest("all_ears", 10, -1.5).title("All Ears").icon("allclear:listener_spawn_egg").optional().after("seen")
+                .subtitle("The Listener")
+                .desc("The Listener never sleeps, and no wall hides you from it. The lens finds it before it hears you.",
+                        "",
+                        "Put three of them down. Sneak close, or lure them off with a noisemaker and come at them from behind.")
+                .kill("allclear:listener", 3, "Kill 3 Listeners")
+                .give("allclear:noisemaker", 2).loot("tier2").xp(200);
+
+        c.quest("used_to_be", 12, 0).title("They Used to Be People").icon("allclear:restless_spawn_egg").shape("hexagon").size(1.5)
+                .after("lens", "choir", "suit")
+                .subtitle("Everything you've seen")
+                .desc("They build together. They share. They bury their dead and stand over the graves. They hunt anyone who isn't one of them.",
+                        "",
+                        "The Truce took everything that made them strangers, and left everything that made them kin. They still grieve.",
+                        "",
+                        "Next: the Keystone bunker.")
+                .check()
+                .loot("tier2").xp(200)
+                .tell("/allclear nearest bunker")
+                .command("/allclear chapter 5");
+
+        return c;
+    }
+}

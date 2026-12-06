@@ -1,0 +1,16 @@
+filename = 'ae2wtlib-19.5.1.jar'
+name = 'Applied Energistics 2 Wireless Terminals'
+side = 'both'
+
+[download]
+hash = 'b1bee01393b15f1eb0f46d58862ef99234e1d337'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8450398
+project-id = 459929
+
+[[x-prismlauncher-dependencies]]
+addonId = '223794'
+type = 'REQUIRED'

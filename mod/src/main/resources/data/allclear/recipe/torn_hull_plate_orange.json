@@ -1,0 +1,2 @@
+{ "type": "minecraft:crafting_shaped", "category": "building", "pattern": ["H", "H"],
+  "key": { "H": { "item": "allclear:hull_plate_orange" } }, "result": { "id": "allclear:torn_hull_plate_orange", "count": 1 } }

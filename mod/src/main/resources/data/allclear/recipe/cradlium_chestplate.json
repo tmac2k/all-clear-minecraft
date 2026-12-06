@@ -1,0 +1,1 @@
+{"type":"minecraft:smithing_transform","template":{"item":"allclear:cradle_upgrade_template"},"base":{"tag":"allclear:suit_base/chestplate"},"addition":{"item":"allclear:cradlium_plating"},"result":{"id":"allclear:cradlium_chestplate"}}

@@ -1,0 +1,2 @@
+{ "type": "minecraft:stonecutting", "ingredient": { "item": "allclear:hull_plate_dark" },
+  "result": { "id": "allclear:hull_plate_dark_slab", "count": 2 } }

@@ -1,0 +1,184 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "manual_ad_astra"
+	group: "59BAC9B54BD366C1"
+	icon: { id: "ad_astra:tier_1_rocket" }
+	id: "18D5E5C233F521AC"
+	images: []
+	order_index: 12
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["261AA3E49C81618D"]
+			icon: { id: "ad_astra:steel_ingot" }
+			id: "06A9971112C30A2E"
+			rewards: [
+				{ count: 16, id: "6E5B45764978544B", item: { count: 1, id: "minecraft:coal" }, type: "item" }
+				{ id: "6E5B447649785298", type: "xp", xp: 40 }
+			]
+			tasks: [
+				{ count: 8L, id: "6ABA19556E5556B9", item: { count: 1, id: "ad_astra:steel_ingot" }, type: "item" }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["06A9971112C30A2E"]
+			icon: { id: "ad_astra:nasa_workbench" }
+			id: "38794E4F0AD64AF8"
+			rewards: [
+				{ id: "7429327CF3333161", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ id: "204113B06F953F67", item: { count: 1, id: "ad_astra:nasa_workbench" }, type: "item" }
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["38794E4F0AD64AF8"]
+			icon: { id: "ad_astra:rocket_nose_cone" }
+			id: "5475C20DA23C8BBB"
+			rewards: [
+				{ id: "5479EB6698E730B2", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ id: "3C5768A33099414C", item: { count: 1, id: "ad_astra:rocket_nose_cone" }, type: "item" }
+				{ id: "3C5769A3309942FF", item: { count: 1, id: "ad_astra:steel_tank" }, type: "item" }
+				{ id: "3C576AA3309944B2", item: { count: 1, id: "ad_astra:steel_engine" }, type: "item" }
+			]
+			x: 4.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["38794E4F0AD64AF8"]
+			icon: { id: "ad_astra:fuel_refinery" }
+			id: "3D59D88E0A7797CB"
+			rewards: [
+				{ id: "3D221851B09D7410", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ id: "6F8580D734C698EA", item: { count: 1, id: "ad_astra:fuel_refinery" }, type: "item" }
+			]
+			x: 4.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["3D59D88E0A7797CB"]
+			icon: { id: "ad_astra:space_helmet" }
+			id: "14AECE22C6DCEC66"
+			rewards: [
+				{ id: "42B8F588866EC5CD", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ id: "5EE832E5C5EA6A2F", item: { count: 1, id: "ad_astra:space_helmet" }, type: "item" }
+				{ id: "5EE831E5C5EA687C", item: { count: 1, id: "ad_astra:space_suit" }, type: "item" }
+				{ id: "5EE834E5C5EA6D95", item: { count: 1, id: "ad_astra:oxygen_loader" }, type: "item" }
+			]
+			x: 6.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["5475C20DA23C8BBB"]
+			icon: { id: "ad_astra:launch_pad" }
+			id: "58FEFF031397C178"
+			rewards: [
+				{ id: "4287A342F5C0B7E9", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ id: "6428430FF38B2373", item: { count: 1, id: "ad_astra:launch_pad" }, type: "item" }
+			]
+			x: 6.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["58FEFF031397C178", "14AECE22C6DCEC66"]
+			icon: { id: "ad_astra:tier_1_rocket" }
+			id: "758B800D03FB6AD7"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "7BF1534D7D8600B8", permission_level: 2, silent: true, type: "command" }
+				{ id: "7BF1544D7D86026B", type: "xp", xp: 300 }
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{ id: "43EADAE0CC05312E", item: { count: 1, id: "ad_astra:tier_1_rocket" }, type: "item" }
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["758B800D03FB6AD7"]
+			icon: { id: "ad_astra:desh_ingot" }
+			id: "1CC65EDAE9678F4E"
+			rewards: [
+				{ id: "6BFF7943172A664D", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ count: 16L, id: "59B85124059A4A87", item: { count: 1, id: "ad_astra:desh_ingot" }, type: "item" }
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["1CC65EDAE9678F4E"]
+			icon: { id: "ad_astra:tier_2_rocket" }
+			id: "2F55B7616592B3EF"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "712CE70EF4129DA2", permission_level: 2, silent: true, type: "command" }
+				{ id: "712CE80EF4129F55", type: "xp", xp: 300 }
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{ count: 2L, id: "5031E446158E7F3C", item: { count: 1, id: "ad_astra:desh_tank" }, type: "item" }
+				{ id: "5031E546158E80EF", item: { count: 1, id: "ad_astra:desh_engine" }, type: "item" }
+				{ id: "5031E646158E82A2", item: { count: 1, id: "ad_astra:tier_2_rocket" }, type: "item" }
+			]
+			x: 12.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2F55B7616592B3EF"]
+			icon: { id: "ad_astra:mars_globe" }
+			id: "176F99DB2F46180A"
+			rewards: [
+				{ id: "53BFE4E839D6C501", type: "xp", xp: 200 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/mars_reached", criterion: "", icon: { id: "ad_astra:mars_globe" }, id: "26F3FC37674C25DF", type: "advancement" }
+			]
+			x: 14.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["2F55B7616592B3EF"]
+			icon: { id: "allclear:port_transponder" }
+			id: "03FC443A676BF1B0"
+			rewards: [
+				{ id: "248736F169334DCF", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ id: "33E54E0C6520B7ED", item: { count: 1, id: "allclear:port_transponder" }, type: "item" }
+			]
+			x: 14.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["1CC65EDAE9678F4E", "6D667C1BB19B36B8"]
+			icon: { id: "ad_astra:desh_plate" }
+			id: "7352E224AF0BC7E3"
+			rewards: [
+				{ id: "04BA09EA80504B94", type: "xp", xp: 150 }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ count: 6L, id: "6C7207F0A07E577A", item: { count: 1, id: "ad_astra:desh_plate" }, type: "item" }
+			]
+			x: 10.0d
+			y: 2.0d
+		}
+	]
+}

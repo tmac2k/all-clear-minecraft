@@ -1,0 +1,4 @@
+{
+  "structures": [{"structure": "allclear:lifeboat_field", "weight": 1}],
+  "placement": {"type": "allclear:anchored", "salt": 7110051, "anchor": "mars_port"}
+}

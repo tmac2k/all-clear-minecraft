@@ -1,0 +1,16 @@
+filename = 'ImmersiveUI-NEOFORGE-0.3.3+1.21.1.jar'
+name = 'Immersive UI'
+side = 'client'
+
+[download]
+hash = '5e9dda03c6142400b95dc3114675e07c943d554d'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 6886575
+project-id = 1021685
+
+[[x-prismlauncher-dependencies]]
+addonId = '916747'
+type = 'REQUIRED'

@@ -1,0 +1,15 @@
+build/
+
+# FancyMenu runtime files (regenerated on launch)
+pack/config/fancymenu/ui_themes/
+pack/config/fancymenu/user_variables.db
+pack/config/fancymenu/legacy_checklist.txt
+pack/config/fancymenu/custom_gui_screens.txt
+
+# Internal notes, prompts and Claude config stay local; only the concept art in docs/img is shared
+docs/*
+!docs/img/
+docs/img/**/*.txt
+docs/img/**/*.md
+.claude/
+CLAUDE.md

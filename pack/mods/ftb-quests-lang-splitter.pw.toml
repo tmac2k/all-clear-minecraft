@@ -1,0 +1,16 @@
+filename = 'ftbquestslangsplitter-1.0.6.jar'
+name = 'Quests Lang Splitter'
+side = 'both'
+
+[download]
+hash = '5550a1a74716e91b2004702618d0bef963a34091'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8553627
+project-id = 1326856
+
+[[x-prismlauncher-dependencies]]
+addonId = '289412'
+type = 'REQUIRED'

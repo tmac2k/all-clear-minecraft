@@ -1,0 +1,12 @@
+filename = 'mcw-bridges-3.1.2-mc1.21.1neoforge.jar'
+name = "Macaw's Bridges"
+side = 'both'
+
+[download]
+hash = '71ece28129789a2123cf07e79938f488d8675bb2'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7627896
+project-id = 351725

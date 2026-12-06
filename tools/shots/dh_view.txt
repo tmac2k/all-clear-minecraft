@@ -1,0 +1,29 @@
+# Distant Horizons check: the wreck's clearing from high up, at noon and at dusk, with Complementary on.
+# Run with and without DH and compare the "[SHOTS] fps" lines and the shots (LODs out past render distance).
+size 1920 1080
+world shots_dh 20261206
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run time set 6000
+gui off
+find allclear:crash_site
+wait 200
+look 60 70 60 0 0 0
+wait 1200
+fps high noon
+shot dh_01_high_noon
+look 120 40 -80 0 10 0
+wait 400
+fps low wide
+shot dh_02_low_wide
+run time set 12500
+wait 200
+fps dusk
+shot dh_03_dusk
+look 30 6 30 0 3 0
+wait 200
+fps ground
+shot dh_04_ground
+quit

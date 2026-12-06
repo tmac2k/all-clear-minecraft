@@ -1,0 +1,24 @@
+filename = 'bits_n_bobs-2.3.5.jar'
+name = "Create: Bits 'n' Bobs"
+side = 'both'
+
+[download]
+hash = '50119ba6849f2b165ab692ab312dbe4867444ac0'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8886545
+project-id = 1398383
+
+[[x-prismlauncher-dependencies]]
+addonId = '1466331'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '1486746'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '328085'
+type = 'REQUIRED'

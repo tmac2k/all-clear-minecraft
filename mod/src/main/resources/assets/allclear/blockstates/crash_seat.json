@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "allclear:block/crash_seat"},
+    "facing=east": {"model": "allclear:block/crash_seat", "y": 90},
+    "facing=south": {"model": "allclear:block/crash_seat", "y": 180},
+    "facing=west": {"model": "allclear:block/crash_seat", "y": 270}
+  }
+}

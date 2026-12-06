@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "allclear:block/still_banner"},
+    "facing=east": {"model": "allclear:block/still_banner", "y": 90},
+    "facing=south": {"model": "allclear:block/still_banner", "y": 180},
+    "facing=west": {"model": "allclear:block/still_banner", "y": 270}
+  }
+}

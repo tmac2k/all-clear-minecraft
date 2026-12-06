@@ -1,0 +1,16 @@
+filename = 'memorysettings-1.21-6.0.jar'
+name = 'Memory Settings'
+side = 'client'
+
+[download]
+hash = 'cf94148dab1e03ee5c737657efe0371f1132a145'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7934534
+project-id = 526901
+
+[[x-prismlauncher-dependencies]]
+addonId = '326652'
+type = 'REQUIRED'

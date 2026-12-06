@@ -1,0 +1,6 @@
+{
+  "chapter": 6,
+  "mods": ["ae2", "ae2wtlib", "extendedae", "advanced_ae", "expandedae", "megacells", "aeinfinitybooster", "merequester",
+           "ae2importexportcard", "appmek", "polyeng", "rftoolsbase", "rftoolsbuilder", "rftoolspower", "rftoolsstorage",
+           "rftoolsutility", "modularrouters"]
+}

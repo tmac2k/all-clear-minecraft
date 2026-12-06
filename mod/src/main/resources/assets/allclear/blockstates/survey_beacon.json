@@ -1,0 +1,1 @@
+{ "variants": { "lit=false": { "model": "allclear:block/survey_beacon_off" }, "lit=true": { "model": "allclear:block/survey_beacon_on" } } }

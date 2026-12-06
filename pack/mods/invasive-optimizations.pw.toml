@@ -1,0 +1,48 @@
+filename = 'invasiveopts-1.0.26.jar'
+name = 'Invasive Optimizations'
+side = 'both'
+
+[download]
+hash = '5d86d01e60c499fdd53298450c3276a6e19fbe23'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 9320633
+project-id = 1528432
+
+[[x-prismlauncher-dependencies]]
+addonId = '443900'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '938917'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '223794'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '1030830'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '1264556'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '653791'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '353928'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '328085'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '268560'
+type = 'OPTIONAL'

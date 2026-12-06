@@ -1,0 +1,120 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "bounties"
+	group: "4B1498DAE5F6358A"
+	icon: { id: "minecraft:iron_sword" }
+	id: "7A7734924F6E693F"
+	images: []
+	order_index: 16
+	quest_links: [ ]
+	quests: [
+		{
+			icon: { id: "minecraft:oak_sign" }
+			id: "316BB317A4A15814"
+			optional: true
+			rewards: [
+				{ id: "00D929DBEE078AE7", type: "xp", xp: 10 }
+			]
+			shape: "circle"
+			tasks: [
+				{ id: "5B493DB5F83FB2CD", type: "checkmark" }
+			]
+			x: -2.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["221B7416764A56A4"]
+			hide_until_deps_complete: true
+			can_repeat: true
+			repeat_cooldown: 1200
+			icon: { id: "allclear:restless_spawn_egg" }
+			id: "67684B8D9FC6815F"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/bounty", elevate_perms: true, id: "2954B698CA3A655A", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "2954B798CA3A670D", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ entity: "allclear:restless", id: "5B3CB6CDCD69B25C", type: "kill", value: 10L }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["221B7416764A56A4"]
+			hide_until_deps_complete: true
+			can_repeat: true
+			repeat_cooldown: 1200
+			icon: { id: "allclear:packleader_spawn_egg" }
+			id: "3E4DB804060A2A90"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/bounty", elevate_perms: true, id: "33434D4ABCFA5339", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "33434C4ABCFA5186", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ entity: "allclear:packleader", id: "76E5FD27962BD26B", type: "kill", value: 1L }
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["515A9FE1403D8C83"]
+			hide_until_deps_complete: true
+			can_repeat: true
+			repeat_cooldown: 1200
+			icon: { id: "allclear:listener_spawn_egg" }
+			id: "1C9BAF19579349C4"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/bounty", elevate_perms: true, id: "65DAEA7A1D26D17F", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "65DAE97A1D26CFCC", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ entity: "allclear:listener", id: "0115D53013161F01", type: "kill", value: 3L }
+			]
+			x: 0.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			hide_until_deps_complete: true
+			can_repeat: true
+			repeat_cooldown: 2400
+			icon: { id: "minecraft:cobblestone_wall" }
+			id: "5EFD73E6DE86AE71"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "700716A078ACF304", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/hold", elevate_perms: true, id: "700717A078ACF4B7", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "700718A078ACF66A", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ entity: "allclear:packleader", id: "5E38A50EFFB4F806", type: "kill", value: 1L }
+				{ entity: "allclear:restless", id: "5E38A60EFFB4F9B9", type: "kill", value: 12L }
+			]
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			hide_until_deps_complete: true
+			can_repeat: true
+			repeat_cooldown: 2400
+			icon: { id: "minecraft:clock" }
+			id: "1F8D2977AB6F6DB2"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "35644475F6E346C5", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/bounty", elevate_perms: true, id: "35644375F6E34512", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "35644275F6E3435F", type: "xp", xp: 200 }
+			]
+			tasks: [
+				{ entity: "allclear:restless", id: "120C0681F4ABCFA7", type: "kill", value: 25L }
+			]
+			x: 4.0d
+			y: 1.0d
+		}
+	]
+}

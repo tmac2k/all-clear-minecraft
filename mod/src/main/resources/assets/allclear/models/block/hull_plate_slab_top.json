@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "allclear:block/hull_plate_bottom",
+    "top": "allclear:block/hull_plate_worn",
+    "side": "allclear:block/hull_plate"
+  }
+}

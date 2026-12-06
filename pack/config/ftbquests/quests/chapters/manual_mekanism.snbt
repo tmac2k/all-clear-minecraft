@@ -1,0 +1,172 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "manual_mekanism"
+	group: "59BAC9B54BD366C1"
+	icon: { id: "mekanism:steel_casing" }
+	id: "35512DC0951E086C"
+	images: []
+	order_index: 8
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["63AE360825325CB5"]
+			icon: { id: "mekanism:ingot_osmium" }
+			id: "1FAD110A2C47D3E9"
+			rewards: [
+				{ count: 16, id: "795A9A1EB6C95D5E", item: { count: 1, id: "minecraft:redstone" }, type: "item" }
+			]
+			tasks: [
+				{ count: 8L, id: "39C70AFA1E0286C4", item: { count: 1, id: "mekanism:ingot_osmium" }, type: "item" }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["1FAD110A2C47D3E9"]
+			icon: { id: "mekanism:metallurgic_infuser" }
+			id: "04F215A42AFD6C29"
+			rewards: [
+				{ id: "225F2C0E62C1F87C", type: "xp", xp: 40 }
+			]
+			tasks: [
+				{ id: "0638C65C27C94806", item: { count: 1, id: "mekanism:metallurgic_infuser" }, type: "item" }
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["04F215A42AFD6C29"]
+			icon: { id: "mekanism:steel_casing" }
+			id: "71919D184B2AFDA6"
+			rewards: [
+				{ id: "63337C72AD5C004B", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ id: "36CA7CF8723302A9", item: { count: 1, id: "mekanism:steel_casing" }, type: "item" }
+				{ count: 4L, id: "36CA7BF8723300F6", item: { count: 1, id: "mekanism:alloy_infused" }, type: "item" }
+			]
+			x: 4.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["04F215A42AFD6C29"]
+			icon: { id: "mekanismgenerators:heat_generator" }
+			id: "6CD75CCD5B14C0C0"
+			rewards: [
+				{ id: "65470A21CF35C429", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ id: "0B461831CFAAB54F", item: { count: 1, id: "mekanismgenerators:heat_generator" }, type: "item" }
+				{ count: 8L, id: "0B461731CFAAB39C", item: { count: 1, id: "mekanism:basic_universal_cable" }, type: "item" }
+				{ id: "0B461A31CFAAB8B5", item: { count: 1, id: "mekanism:basic_energy_cube" }, type: "item" }
+			]
+			x: 4.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["71919D184B2AFDA6"]
+			icon: { id: "mekanism:enrichment_chamber" }
+			id: "32CD63B3202A5A96"
+			rewards: [
+				{ id: "7CE5C5F655D18DD9", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ id: "7834A3915DE0CAEB", item: { count: 1, id: "mekanism:enrichment_chamber" }, type: "item" }
+				{ id: "7834A2915DE0C938", item: { count: 1, id: "mekanism:energized_smelter" }, type: "item" }
+			]
+			x: 6.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["32CD63B3202A5A96"]
+			icon: { id: "mekanism:purification_chamber" }
+			id: "25CE05EBEFD40D40"
+			rewards: [
+				{ id: "3A437814F34EF863", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ id: "5411CB802F8391E1", item: { count: 1, id: "mekanism:purification_chamber" }, type: "item" }
+			]
+			x: 8.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["32CD63B3202A5A96"]
+			icon: { id: "mekanism:logistical_sorter" }
+			id: "4BDB6B9E5F2E32F2"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "5FB1A8D04683179F", permission_level: 2, silent: true, type: "command" }
+				{ id: "5FB1A7D0468315EC", type: "xp", xp: 120 }
+			]
+			tasks: [
+				{ id: "127903382A52657D", item: { count: 1, id: "mekanism:logistical_sorter" }, type: "item" }
+				{ count: 16L, id: "127902382A5263CA", item: { count: 1, id: "mekanism:basic_logistical_transporter" }, type: "item" }
+			]
+			x: 8.0d
+			y: 1.4d
+		}
+		{
+			dependencies: ["25CE05EBEFD40D40", "6CD75CCD5B14C0C0"]
+			icon: { id: "mekanism:digital_miner" }
+			id: "1B5662D10F493182"
+			rewards: [
+				{ count: 4, id: "75650A0FE76C196B", item: { count: 1, id: "allclear:cradlium_ingot" }, type: "item" }
+				{ id: "7565090FE76C17B8", type: "xp", xp: 250 }
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{ id: "368CD658DBBA3B8D", item: { count: 1, id: "mekanism:digital_miner" }, type: "item" }
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["1B5662D10F493182", "261AA3E49C81618D"]
+			icon: { id: "mekanism:sps_casing" }
+			id: "3186D825FB8CABED"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "330843F6331E7B4C", permission_level: 2, silent: true, type: "command" }
+				{ id: "330844F6331E7CFF", type: "xp", xp: 300 }
+			]
+			tasks: [
+				{ id: "0718881A039670A6", item: { count: 1, id: "mekanism:sps_casing" }, type: "item" }
+			]
+			x: 12.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["1B5662D10F493182", "261AA3E49C81618D"]
+			icon: { id: "mekanism:fusion_reactor_controller" }
+			id: "24A87CC0FAB2695F"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "71FC6876862DDDE4", permission_level: 2, silent: true, type: "command" }
+				{ id: "71FC6976862DDF97", type: "xp", xp: 400 }
+			]
+			tasks: [
+				{ id: "3893F77206CA6BA2", item: { count: 1, id: "mekanism:fusion_reactor_controller" }, type: "item" }
+			]
+			x: 12.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["1B5662D10F493182", "6D667C1BB19B36B8"]
+			icon: { id: "mekanism:pellet_polonium" }
+			id: "1CC958281E8D5C5B"
+			rewards: [
+				{ id: "16A6E0BD520C2F94", type: "xp", xp: 150 }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ id: "0940BFF23FF4BF2A", item: { count: 1, id: "mekanism:pellet_polonium" }, type: "item" }
+			]
+			x: 12.0d
+			y: 2.5d
+		}
+	]
+}

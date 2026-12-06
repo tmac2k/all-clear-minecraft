@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [ { "item": "allclear:hexium_shard" }, { "item": "allclear:hexium_shard" }, { "item": "allclear:hexium_shard" }, { "item": "allclear:hexium_shard" } ], "result": { "id": "allclear:hexium_lattice", "count": 1 } }

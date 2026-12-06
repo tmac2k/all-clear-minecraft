@@ -1,0 +1,3 @@
+{ "type": "minecraft:crafting_shaped", "category": "redstone", "pattern": [" G ", "ICI", "IRI"],
+  "key": { "G": { "item": "minecraft:glass" }, "I": { "item": "minecraft:iron_ingot" }, "C": { "item": "allclear:cradlium_ingot" }, "R": { "item": "minecraft:redstone" } },
+  "result": { "id": "allclear:survey_beacon", "count": 1 } }

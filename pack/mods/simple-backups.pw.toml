@@ -1,0 +1,16 @@
+filename = 'SimpleBackups-1.21-4.0.30.jar'
+name = 'Simple Backups'
+side = 'both'
+
+[download]
+hash = 'fd9c1374463d2802b119fb5865e43f280573cb4c'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7965880
+project-id = 583228
+
+[[x-prismlauncher-dependencies]]
+addonId = '308240'
+type = 'OPTIONAL'

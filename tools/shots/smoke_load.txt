@@ -1,0 +1,9 @@
+# Smoke test: the pack loads, makes a world and quits. One frame for the record.
+size 1280 720
+world shots_smoke 20261205
+wait 200
+run allclear intro world off
+run gamemode spectator
+wait 100
+shot smoke_01
+quit

@@ -1,0 +1,12 @@
+filename = 'lmft-1.1.1+1.21.9-neoforge.jar'
+name = 'Load My F***ing Tags'
+side = 'both'
+
+[download]
+hash = '492d597ca216f9d099be112e77a9a5c7ed138770'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7084444
+project-id = 656346

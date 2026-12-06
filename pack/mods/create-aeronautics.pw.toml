@@ -1,0 +1,20 @@
+filename = 'create-aeronautics-bundled-1.21.1-1.3.2.jar'
+name = 'Create Aeronautics'
+side = 'both'
+
+[download]
+hash = 'ddbe9cbc25e8f663218aa1e9fdfc4b99f0e11e4b'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8763471
+project-id = 676721
+
+[[x-prismlauncher-dependencies]]
+addonId = '1312371'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '328085'
+type = 'REQUIRED'

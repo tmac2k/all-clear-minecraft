@@ -1,0 +1,77 @@
+/**
+ * Chapter 9, All Clear (game plan stage 10): the Keystone and the endings. The Keystone is the centre of
+ * the chapter 3 page (Ch3Hub): its six parts sit around it. Each ending is its own
+ * optional quest, so the book shows which ones a world has seen.
+ */
+final class Ch9AllClear {
+    private Ch9AllClear() {}
+
+    static BuildQuests.Chapter build() {
+        var c = new BuildQuests.Chapter("ch9", BuildQuests.Group.STORY, "allclear:keystone", "All Clear",
+                "The last report");
+
+        c.quest("keystone", 0, 0).title("The Keystone").icon("allclear:keystone").shape("hexagon").size(3).after("ch8.onward", "hub.concord", "hub.mandate_seal", "hub.vesper_seal", "hub.uplink", "hub.cell", "hub.vane")
+                .subtitle("A genuine order")
+                .desc("Clause 9 of the Keystone Protocol: STEWARD's directive may be amended only by a Keystone order, sealed with the three marks. Nobody thought anyone would be left to give one. STEWARD still obeys the Protocol.",
+                        "",
+                        "&6Make the six parts around this page, then the Keystone.&r")
+                .more("Six parts, one from everything you've learned to build. Three are the marks: the &6Concord&r, &6Mandate&r and &6Vesper&r seals. Three carry the order: the &6Marian Colony Uplink&r, a voice STEWARD doesn't own; the &6Keystone Cell&r, the power to send it; the &6Sky Vane&r, proof the sky is open.",
+                        "",
+                        "Set them around a &6block of Cradlium&r, with &6two Hexium ingots&r at the top corners. Using it takes the full &6Sovereign suit&r. Forging an alloy once is enough to keep its ending open.")
+                .item("allclear:keystone", 1)
+                .xp(500);
+
+        c.quest("order", 3.5, 0).title("Give the Order").icon("allclear:steward_hex_panel").shape("hexagon").size(1.5).after("keystone", "ch8.sovereign")
+                .subtitle("Inside the facility")
+                .desc("Wear the full &6Sovereign suit&r, take the Keystone into STEWARD's facility and use it. The endings you've earned will be there to choose from; the ones you haven't will say what they need.")
+                .event("keystone_used", "Use the Keystone in the facility, in the Sovereign suit")
+                .xp(300);
+
+        // Each ending: what it is, then its closing line (thought.allclear.ending_<key>_4 in the mod's lang).
+        String[][] endings = {
+                {"leave", "Warn Them, and Never Come Back", "minecraft:red_bed", "Marian Colony stays on Mars.",
+                        "&oEarth belongs to STEWARD and the Restless. Marian Colony is safe. That will have to be enough."},
+                {"destroy", "The Lights Go Out", "minecraft:redstone_block", "STEWARD, and every Facsimile with it.",
+                        "&oEarth belongs to the Restless now. Marian Colony can come home, and fight for it."},
+                {"fight", "Block by Block", "minecraft:iron_sword", "Earth, taken back.",
+                        "&oEarth is still a fight. At least now it's ours to have."},
+                {"cure", "On Your Terms", "allclear:concord_ingot", "A cure, not a new humanity.",
+                        "&oSomewhere out there tonight, a Restless will wake up and remember its name."},
+                {"amend", "One Line", "minecraft:writable_book", "A new directive.",
+                        "&bUnderstood. Earth will be safe for humanity, all of humanity, as it is. I'll start with the ones I hurt.&r"},
+        };
+        for (int i = 0; i < endings.length; i++) {
+            String[] e = endings[i];
+            c.quest("ending_" + e[0], 6.5, -4 + i * 2.0).title(e[1]).icon(e[2]).shape("gear").optional().after("order")
+                    .subtitle("Ending (one per world)")
+                    .desc(e[3], "", e[4])
+                    .event("ending_" + e[0], "Pick this ending after giving the Keystone order")
+                    .xp(1000);
+        }
+
+        // Stage 16: the story ends at Mars. The Keystone is the decision; the flight home is the consequence.
+        c.quest("night", 9.5, 0).title("The Last Night").icon("minecraft:clock").shape("hexagon").size(1.5).anyOf()
+                .after("ending_leave", "ending_destroy", "ending_fight", "ending_cure", "ending_amend")
+                .subtitle("Hold until first light")
+                .desc("Marian Colony has a launch window at first light. Until then no rocket of yours will leave Earth.",
+                        "",
+                        "What comes tonight depends on what you chose.")
+                .more("With every Facsimile dark, nothing holds the Restless back. Bound, STEWARD can only warn you. Amended, it keeps them off. Cured, they come to watch.",
+                        "",
+                        "&7If you are away for the night, it passes without you.&r")
+                .event("last_night_survived", "See first light after your ending")
+                .give("ad_astra:fuel_bucket", 2).xp(500);
+
+        c.quest("home", 12.5, 0).title("All Clear").icon("ad_astra:mars_globe").shape("gear").size(2).after("night")
+                .subtitle("Helmet off at Lifeboat Field")
+                .desc("At first light your rocket is cleared for one flight straight to Mars, whatever its tier. Board it and pick Mars.",
+                        "",
+                        "Land at the port, follow the lit line to the lock and go through.")
+                .more("Freed crew close to you when you take off come too.",
+                        "",
+                        "&7After this flight, Mars needs a tier 2 rocket again.&r")
+                .event("homecoming", "Come home through the lock at Lifeboat Field")
+                .xp(2000);
+        return c;
+    }
+}

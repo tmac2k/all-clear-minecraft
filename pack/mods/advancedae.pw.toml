@@ -1,0 +1,24 @@
+filename = 'AdvancedAE-1.6.12-1.21.1.jar'
+name = 'AdvancedAE'
+side = 'both'
+
+[download]
+hash = '9358ccfa5477c7ab1c5ffab6c831e105fe46ecc3'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8564177
+project-id = 1084104
+
+[[x-prismlauncher-dependencies]]
+addonId = '1366135'
+type = 'EMBEDDED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '388172'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '223794'
+type = 'REQUIRED'

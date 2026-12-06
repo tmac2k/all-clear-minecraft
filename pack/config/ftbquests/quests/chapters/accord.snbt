@@ -1,0 +1,130 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "accord"
+	group: "59BAC9B54BD366C1"
+	icon: { id: "ars_nouveau:novice_spell_book" }
+	id: "7C8641BDD5170400"
+	images: []
+	order_index: 4
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["40C7B85B3AFA53E9"]
+			icon: { id: "allclear:vigilite_shard" }
+			id: "7C18A186A217B618"
+			rewards: [
+				{ count: 3, id: "387A44C8B2F37A31", item: { count: 1, id: "allclear:vigilite_shard" }, type: "item" }
+				{ id: "387A43C8B2F3787E", type: "xp", xp: 50 }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ id: "0B23B6EC4EE91CCB", type: "checkmark" }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["7C18A186A217B618"]
+			icon: { id: "ars_nouveau:novice_spell_book" }
+			id: "592CAF960C6E55B8"
+			rewards: [
+				{ id: "1A2B02C4FFF705C3", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ id: "5DC78871A957C84D", item: { count: 1, id: "ars_nouveau:novice_spell_book" }, type: "item" }
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["592CAF960C6E55B8"]
+			icon: { id: "ars_nouveau:source_jar" }
+			id: "726B1E72EAC0643E"
+			rewards: [
+				{ id: "66C9A49AA817815D", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ id: "0809DC2233EDEB8F", item: { count: 1, id: "ars_nouveau:source_jar" }, type: "item" }
+			]
+			x: 4.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["726B1E72EAC0643E"]
+			icon: { id: "ars_nouveau:agronomic_sourcelink" }
+			id: "2847B651BC5C010D"
+			rewards: [
+				{ count: 16, id: "0873A880B69C9C64", item: { count: 1, id: "minecraft:bone_meal" }, type: "item" }
+				{ id: "0873A980B69C9E17", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ id: "147CCC33B71E124A", item: { count: 1, id: "ars_nouveau:agronomic_sourcelink" }, type: "item" }
+			]
+			x: 6.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["726B1E72EAC0643E"]
+			icon: { id: "ars_nouveau:imbuement_chamber" }
+			id: "3B3ECBC4912AAE41"
+			rewards: [
+				{ id: "36CBC7400286A81E", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ id: "0833D88D9BC8BA3C", item: { count: 1, id: "ars_nouveau:imbuement_chamber" }, type: "item" }
+				{ count: 4L, id: "0833D98D9BC8BBEF", item: { count: 1, id: "ars_nouveau:source_gem" }, type: "item" }
+			]
+			x: 6.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["592CAF960C6E55B8"]
+			icon: { id: "ars_nouveau:starbuncle_charm" }
+			id: "0304FABC452FC964"
+			optional: true
+			rewards: [
+				{ id: "00EC76332C84D6F9", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ id: "76EE766C4B1E61C7", item: { count: 1, id: "ars_nouveau:starbuncle_charm" }, type: "item" }
+			]
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["3B3ECBC4912AAE41", "2847B651BC5C010D"]
+			icon: { id: "allclear:concord_ingot" }
+			id: "410B19218449B70F"
+			rewards: [
+				{ count: 1, id: "08A9CD57267DA280", item: { count: 1, id: "allclear:concord_ingot" }, type: "item" }
+				{ id: "08A9CE57267DA433", type: "xp", xp: 200 }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ id: "14793F99B08EA7B2", item: { count: 1, id: "allclear:concord_ingot" }, type: "item" }
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["410B19218449B70F"]
+			icon: { id: "ars_nouveau:wilden_tribute" }
+			id: "6C74F75D7BCCA0CA"
+			optional: true
+			rewards: [
+				{ count: 2, id: "243383D9CF9DD2F7", item: { count: 1, id: "allclear:concord_ingot" }, type: "item" }
+				{ id: "243382D9CF9DD144", type: "xp", xp: 400 }
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{ entity: "ars_nouveau:wilden_boss", id: "7AEBD6DD59B0E6E5", type: "kill", value: 1L }
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+	]
+}

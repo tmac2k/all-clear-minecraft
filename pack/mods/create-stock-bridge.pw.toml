@@ -1,0 +1,20 @@
+filename = 'createstockbridge-1.21.1-0.2.0.jar'
+name = 'Create Stock Bridge'
+side = 'both'
+
+[download]
+hash = 'ff4d5af507ee2275d17dbc1d31b7615ce159c919'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8044769
+project-id = 1256341
+
+[[x-prismlauncher-dependencies]]
+addonId = '223794'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '328085'
+type = 'REQUIRED'

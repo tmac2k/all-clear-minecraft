@@ -1,0 +1,207 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "manual_create"
+	group: "59BAC9B54BD366C1"
+	icon: { id: "create:cogwheel" }
+	id: "6694A72A1ABCC01F"
+	images: []
+	order_index: 5
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0790E24B36ACCD0A"]
+			icon: { id: "create:andesite_alloy" }
+			id: "781A7A406B37E6C5"
+			rewards: [
+				{ count: 8, id: "5B3E7445ED9162B0", item: { count: 1, id: "create:andesite_alloy" }, type: "item" }
+			]
+			tasks: [
+				{ count: 16L, id: "6DB171B132B08A02", item: { count: 1, id: "create:andesite_alloy" }, type: "item" }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["781A7A406B37E6C5"]
+			icon: { id: "create:water_wheel" }
+			id: "0CD3E8926EA9A06C"
+			rewards: [
+				{ count: 16, id: "2F6D97F50EE547A3", item: { count: 1, id: "create:shaft" }, type: "item" }
+			]
+			tasks: [
+				{ id: "3B0FC567DBC4AC4D", item: { count: 1, id: "create:water_wheel" }, type: "item" }
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0CD3E8926EA9A06C"]
+			icon: { id: "create:cogwheel" }
+			id: "6312CBB570AF9512"
+			rewards: [
+				{ id: "65B8F4577FB251D9", type: "xp", xp: 20 }
+			]
+			tasks: [
+				{ count: 4L, id: "34159C1461ACB4BB", item: { count: 1, id: "create:cogwheel" }, type: "item" }
+				{ id: "34159B1461ACB308", item: { count: 1, id: "create:large_cogwheel" }, type: "item" }
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6312CBB570AF9512"]
+			icon: { id: "create:mechanical_press" }
+			id: "6DBACF12867F5885"
+			rewards: [
+				{ count: 8, id: "541A2ACDC9129ADC", item: { count: 1, id: "minecraft:iron_ingot" }, type: "item" }
+			]
+			tasks: [
+				{ id: "6668960053295426", item: { count: 1, id: "create:mechanical_press" }, type: "item" }
+			]
+			x: 6.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["6312CBB570AF9512"]
+			icon: { id: "create:millstone" }
+			id: "71D8D55A4DC921E5"
+			rewards: [
+				{ id: "3D8DAFE4CC3021E0", type: "xp", xp: 30 }
+			]
+			tasks: [
+				{ id: "6ACF68C52558E9EA", item: { count: 1, id: "create:millstone" }, type: "item" }
+			]
+			x: 6.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["71D8D55A4DC921E5"]
+			icon: { id: "create:encased_fan" }
+			id: "293B4F81CD3C4A27"
+			rewards: [
+				{ id: "2FF1863C6012F0DA", type: "xp", xp: 40 }
+			]
+			tasks: [
+				{ id: "4E601CEDFE2CC360", item: { count: 1, id: "create:encased_fan" }, type: "item" }
+			]
+			x: 8.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["6DBACF12867F5885"]
+			icon: { id: "create:mechanical_mixer" }
+			id: "44CBF8312CD56C67"
+			rewards: [
+				{ count: 4, id: "5B2C0E176CCBF8E6", item: { count: 1, id: "create:zinc_ingot" }, type: "item" }
+			]
+			tasks: [
+				{ id: "24F989DC747E3338", item: { count: 1, id: "create:mechanical_mixer" }, type: "item" }
+				{ id: "24F98ADC747E34EB", item: { count: 1, id: "create:basin" }, type: "item" }
+			]
+			x: 8.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["44CBF8312CD56C67", "157E703040BCB4E2"]
+			icon: { id: "create:brass_ingot" }
+			id: "3BE6304B5053587F"
+			rewards: [
+				{ id: "742303651FC5AFA2", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ count: 8L, id: "6FD78F2B9CF252D8", item: { count: 1, id: "create:brass_ingot" }, type: "item" }
+			]
+			x: 10.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["6312CBB570AF9512"]
+			icon: { id: "create:belt_connector" }
+			id: "1C2E8C9D600DF8F0"
+			rewards: [
+				{ id: "02E3509368E95CE5", type: "xp", xp: 30 }
+			]
+			tasks: [
+				{ count: 4L, id: "5340E86CFBF9AA3B", item: { count: 1, id: "create:belt_connector" }, type: "item" }
+				{ id: "5340E76CFBF9A888", item: { count: 1, id: "create:depot" }, type: "item" }
+			]
+			x: 6.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["293B4F81CD3C4A27"]
+			icon: { id: "create:mechanical_drill" }
+			id: "34BF5EBE0E945E8F"
+			rewards: [
+				{ count: 16, id: "00B5767A83556A2A", item: { count: 1, id: "create:andesite_alloy" }, type: "item" }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ id: "43247B82671943BC", item: { count: 1, id: "create:mechanical_drill" }, type: "item" }
+			]
+			x: 10.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["34BF5EBE0E945E8F", "1C2E8C9D600DF8F0"]
+			icon: { id: "create:mechanical_crafter" }
+			id: "5651EEF9BC728DE4"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "3939FD83B5244093", permission_level: 2, silent: true, type: "command" }
+				{ id: "3939FC83B5243EE0", type: "xp", xp: 120 }
+			]
+			tasks: [
+				{ count: 9L, id: "0D2896B9C6B14ED9", item: { count: 1, id: "create:mechanical_crafter" }, type: "item" }
+			]
+			x: 12.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["3BE6304B5053587F"]
+			icon: { id: "create:deployer" }
+			id: "7B770B479EFA1D36"
+			rewards: [
+				{ id: "69D1B0BAEE6505E1", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ id: "216FA650C34B5373", item: { count: 1, id: "create:deployer" }, type: "item" }
+			]
+			x: 12.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["7B770B479EFA1D36"]
+			icon: { id: "create:precision_mechanism" }
+			id: "2A6EBC9F9264D63A"
+			rewards: [
+				{ count: 16, id: "3599A030EBDFBA0B", item: { count: 1, id: "create:brass_ingot" }, type: "item" }
+				{ id: "35999F30EBDFB858", type: "xp", xp: 150 }
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{ id: "61F942DA71D9DB6D", item: { count: 1, id: "create:precision_mechanism" }, type: "item" }
+			]
+			x: 14.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2A6EBC9F9264D63A", "6D667C1BB19B36B8"]
+			icon: { id: "create:precision_mechanism" }
+			id: "2286708FB533EA02"
+			rewards: [
+				{ id: "1AAC6CBBFDC1BAA9", type: "xp", xp: 150 }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ count: 4L, id: "46E94966F7D3AC03", item: { count: 1, id: "create:precision_mechanism" }, type: "item" }
+			]
+			x: 16.0d
+			y: 0.0d
+		}
+	]
+}

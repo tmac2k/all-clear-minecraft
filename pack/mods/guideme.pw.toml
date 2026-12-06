@@ -1,0 +1,12 @@
+filename = 'guideme-21.1.19.jar'
+name = 'GuideME'
+side = 'both'
+
+[download]
+hash = 'e85cd4c266f974dd360c46e8dad7ecf4c7ee96c6'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8897145
+project-id = 1173950

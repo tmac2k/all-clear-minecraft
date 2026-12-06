@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [{"type": "minecraft:item", "name": "allclear:steward_hex_node"}],
+      "conditions": [{"condition": "minecraft:survives_explosion"}]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.35}],
+      "entries": [{"type": "minecraft:item", "name": "allclear:hexium_shard"}]
+    }
+  ],
+  "random_sequence": "allclear:blocks/steward_hex_node"
+}

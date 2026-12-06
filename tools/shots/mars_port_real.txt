@@ -1,0 +1,118 @@
+# Lifeboat Field on the real Mars (needs Ad Astra and its two libraries in mod/run/mods): the port the
+# world generator draws at the chosen site, a lander brought down on a stand, and the air in the wing.
+size 1600 900
+world shots_mars 20261203
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+gui off
+run allclear_port where
+run execute in ad_astra:mars run tp @s 0 600 0
+wait 200
+run summon ad_astra:lander ~ ~ ~
+wait 60
+run ride @s mount @e[type=ad_astra:lander,limit=1,sort=nearest]
+wait 20
+run say CHECK lander after redirect
+run data get entity @e[type=ad_astra:lander,limit=1,sort=nearest] Pos
+shot mars_01_lander_top
+wait 150
+run data get entity @e[type=ad_astra:lander,limit=1,sort=nearest] Pos
+shot mars_02_lander_mid
+wait 150
+run data get entity @e[type=ad_astra:lander,limit=1,sort=nearest] Pos
+shot mars_03_lander_low
+wait 200
+run data get entity @e[type=ad_astra:lander,limit=1,sort=nearest] Pos
+wait 200
+run data get entity @e[type=ad_astra:lander,limit=1,sort=nearest] Pos
+wait 200
+run say CHECK lander after touchdown
+run data get entity @e[type=ad_astra:lander,limit=1,sort=nearest] Pos
+run data get entity @e[type=ad_astra:lander,limit=1,sort=nearest] OnGround
+shot mars_04_lander_down
+run ride @s dismount
+run allclear_port where
+run allclear_port goto
+run gamemode survival
+wait 400
+run say CHECK health after 20 s in the room
+run data get entity @s Health
+shot mars_05_room
+run allclear_port goto
+run tp @s ~3 ~ ~16
+wait 400
+run say CHECK health after 20 s in the garden
+run data get entity @s Health
+shot mars_06_garden
+run gamemode spectator
+run allclear_port goto
+run tp @s ~-113 ~70 ~80 facing ~-23 ~ ~
+wait 300
+shot mars_07_overview
+run allclear_port goto
+run tp @s ~-73 ~6 ~45 facing ~-3 ~8 ~-15
+wait 200
+shot mars_08_art_angle
+run allclear_port goto
+run tp @s ~-73 ~150 ~40 facing ~-23 ~ ~
+wait 200
+shot mars_09_descent_150
+run allclear_port goto
+run tp @s ~-41 ~3.6 ~0 facing ~-10 ~1.5 ~0
+wait 200
+shot mars_10_touchdown
+run allclear_port goto
+run tp @s ~-118 ~12 ~-22 facing ~-101 ~14 ~0
+wait 200
+shot mars_11_ship
+run allclear_port goto
+run tp @s ~63 ~60 ~85 facing ~-22 ~5 ~0
+wait 200
+shot mars_18_hero_wide
+run allclear_port goto
+run tp @s ~-35 ~2 ~20 facing ~-83 ~24 ~0
+wait 150
+shot mars_19_ship_mesa
+run time set 10500
+run execute in ad_astra:mars run time set 10500
+run allclear_port goto
+run tp @s ~49 ~1.5 ~46 facing ~4 ~16 ~-8
+wait 200
+shot mars_20_concept_day
+run time set 12700
+run execute in ad_astra:mars run time set 12700
+wait 100
+shot mars_21_concept_dusk
+run time set 18000
+run execute in ad_astra:mars run time set 18000
+run allclear_port goto
+run tp @s ~-73 ~150 ~40 facing ~-23 ~ ~
+wait 300
+shot mars_12_night_prep
+run allclear_port goto
+run tp @s ~-73 ~6 ~45 facing ~-3 ~8 ~-15
+wait 200
+shot mars_13_night_art_angle
+run allclear_port goto
+run tp @s ~49 ~1.5 ~46 facing ~4 ~16 ~-8
+wait 150
+shot mars_22_concept_night
+run allclear_port state holding
+run allclear_port goto
+run tp @s ~-73 ~150 ~40 facing ~-23 ~ ~
+wait 500
+shot mars_14_night_holding
+run allclear_port state launched
+wait 500
+shot mars_15_night_launched
+run allclear_port goto
+run tp @s ~-41 ~3.6 ~0 facing ~-10 ~1.5 ~0
+wait 200
+shot mars_16_touchdown_launched
+run allclear_port goto
+run tp @s ~-6 ~1.6 ~0 facing ~7 ~1.5 ~0
+wait 200
+shot mars_17_room_launched
+quit

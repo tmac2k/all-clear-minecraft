@@ -1,0 +1,4 @@
+{ "type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["IFI", " C ", " I "],
+  "key": { "I": { "item": "minecraft:iron_ingot" }, "F": { "item": "minecraft:flint_and_steel" },
+           "C": { "tag": "minecraft:coals" } },
+  "result": { "id": "allclear:cutting_torch", "count": 1 } }

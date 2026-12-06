@@ -1,0 +1,13 @@
+name = "Facu's Resourcepack"
+filename = "11_Facu's Resourcepack 1.0.zip"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "196f84804c0b61b5fee75675c8dcc89f4b9adb60"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 7099214
+project-id = 478725

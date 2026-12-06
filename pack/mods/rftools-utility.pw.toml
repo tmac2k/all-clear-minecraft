@@ -1,0 +1,24 @@
+filename = 'rftoolsutility-1.21-7.0.12.jar'
+name = 'RFTools Utility'
+side = 'both'
+
+[download]
+hash = 'd82b4c55d7754176a59003098a0fe90667f0e52a'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8256212
+project-id = 342466
+
+[[x-prismlauncher-dependencies]]
+addonId = '245211'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '233105'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '326041'
+type = 'REQUIRED'

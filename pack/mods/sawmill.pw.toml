@@ -1,0 +1,16 @@
+filename = 'sawmill-1.21-1.8.1-neoforge.jar'
+name = 'Sawmill'
+side = 'both'
+
+[download]
+hash = 'dcafb858097da453460b31c80cad52fadcad5cbb'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8779294
+project-id = 964817
+
+[[x-prismlauncher-dependencies]]
+addonId = '499980'
+type = 'REQUIRED'

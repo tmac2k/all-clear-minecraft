@@ -1,0 +1,103 @@
+# The crew's 3D faces and outer layer (tools/textures/BuildCrew.java, client/renderer/CrewFace.java):
+# the five crew and Noor in a row, close-ups from the front and the side, a burst of frames for glances
+# and blinks, and a hit (brows up, mouth open).
+# Dev client (the path is read from mod/run, so give it in full):
+#   ./gradlew runClient -Pshots=C:/Users/troyc/Code/all-clear-minecraft/tools/shots/crew_face.txt
+size 1600 900
+world shots_crew_face 20261206
+wait 100
+run allclear intro world off
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+run difficulty normal
+run time set noon
+run weather clear
+gui off
+run gamemode spectator
+run tp @s 0.5 252 -6 0 10
+wait 80
+run fill -8 249 -4 8 249 6 minecraft:smooth_stone
+run fill -8 250 -4 8 256 6 minecraft:air
+run fill -8 250 3 8 254 3 minecraft:light_gray_concrete
+run summon allclear:crew -4.5 250 0.5 {Variant:1,CrewState:"settled",NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+run summon allclear:crew -2.5 250 0.5 {Variant:2,CrewState:"settled",NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+run summon allclear:crew -0.5 250 0.5 {Variant:3,CrewState:"settled",NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+run summon allclear:crew 1.5 250 0.5 {Variant:4,CrewState:"settled",NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+run summon allclear:crew 3.5 250 0.5 {Variant:5,CrewState:"settled",NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+run summon allclear:noor 5.5 250 0.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+wait 40
+run tp @s 0.5 251.6 -5 0 5
+wait 10
+shot face_01_lineup
+run tp @s -4.5 250.15 -1.1 0 0
+wait 5
+shot face_02_crew1
+run tp @s -2.5 250.15 -1.1 0 0
+wait 5
+shot face_03_crew2
+run tp @s -0.5 250.15 -1.1 0 0
+wait 5
+shot face_04_crew3
+run tp @s 1.5 250.15 -1.1 0 0
+wait 5
+shot face_05_crew4
+run tp @s 3.5 250.15 -1.1 0 0
+wait 5
+shot face_06_crew5
+run tp @s 5.5 250.15 -1.1 0 0
+wait 5
+shot face_07_noor
+# Three-quarter and side: the nose, brows and hair standing off the head; the suit's collar and cuffs.
+run tp @s -1.6 250.25 -0.7 -40 6
+wait 5
+shot face_08_three_quarter
+run tp @s -1.75 250.15 0.5 -90 2
+wait 5
+shot face_09_side
+run tp @s 0.0 250.3 1.8 160 12
+wait 5
+shot face_10_back
+# Glances and blinks on crew 3: a frame every 4 ticks for 6 seconds.
+run tp @s -0.5 250.15 -1.1 0 0
+wait 4
+shot face_11_burst_a
+wait 4
+shot face_11_burst_b
+wait 4
+shot face_11_burst_c
+wait 4
+shot face_11_burst_d
+wait 4
+shot face_11_burst_e
+wait 4
+shot face_11_burst_f
+wait 4
+shot face_11_burst_g
+wait 4
+shot face_11_burst_h
+wait 4
+shot face_11_burst_i
+wait 4
+shot face_11_burst_j
+wait 4
+shot face_11_burst_k
+wait 4
+shot face_11_burst_l
+# A hit.
+run damage @e[type=allclear:crew,limit=1,sort=nearest] 1 minecraft:generic
+wait 1
+shot face_12_hit_a
+wait 3
+shot face_12_hit_b
+wait 6
+shot face_12_hit_c
+
+# Asleep: lids shut. From low down, as the head hangs forward.
+run kill @e[type=allclear:crew]
+run kill @e[type=allclear:noor]
+run summon allclear:crew 0.5 250 0.5 {Variant:4,CrewState:"captive",PersistenceRequired:1b,Rotation:[180f,0f]}
+wait 30
+run tp @s 0.5 249.3 -1.2 0 -25
+wait 5
+shot face_13_asleep
+quit

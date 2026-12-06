@@ -1,0 +1,22 @@
+# Performance baseline (fixes plan 4.1): per seed, the time from creating the world to joining it ([SHOTS] creating
+# world -> [SHOTS] joined world), then All Clear's own worldgen timings after 30 s of loading round the spawn.
+size 1280 720
+world perf_20261206 20261206
+wait 600
+run allclear timings
+run allclear timings reset
+leave
+wait 100
+world perf_424242 424242
+wait 600
+run allclear timings
+run allclear timings reset
+leave
+wait 100
+world perf_31337 31337
+wait 600
+run allclear timings
+run allclear timings reset
+leave
+wait 100
+quit

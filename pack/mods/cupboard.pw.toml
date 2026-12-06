@@ -1,0 +1,12 @@
+filename = 'cupboard-1.21.1-4.2.jar'
+name = 'Cupboard'
+side = 'both'
+
+[download]
+hash = '6c2d786a161f49470dad92b2edaefdac38a1e79b'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8889050
+project-id = 326652

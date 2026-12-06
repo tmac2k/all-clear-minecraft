@@ -1,0 +1,89 @@
+# Trailer clips (docs/trailer.md): the overgrown city, the settlement and the bunker, each a 5 s camera move.
+# Setups from marketing.txt (ruins), settlement.txt and bunker.txt.
+size 1920 1080
+
+# ==== c10 RUINS: the figure on the avenue facing the landmark, golden hour; a dolly up the avenue past it
+world shots_trailer_ruins 20261129
+wait 100
+run allclear intro world off
+run gamemode spectator
+run gamerule doMobSpawning false
+run gamerule doDaylightCycle false
+run weather clear
+gui off
+run tp @s 500 140 300
+wait 60
+find allclear:ruins road
+wait 200
+lookg 40 1.62 0 40 1.62 1
+run summon marker ~ ~ ~ {Tags:["lk"]}
+lookg 9 1.62 0.5 9 1.62 1.5
+run summon armor_stand ~ ~ ~ {Tags:["mk"],ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,ArmorItems:[{id:"allclear:cradlium_boots",count:1},{id:"allclear:cradlium_leggings",count:1},{id:"allclear:cradlium_chestplate",count:1},{id:"allclear:cradlium_helmet",count:1}],Pose:{Head:[-8f,0f,0f],LeftArm:[-4f,0f,-8f],RightArm:[-4f,0f,8f]}}
+wait 20
+run execute as @e[tag=mk] at @s run tp @s ~ ~ ~ facing entity @e[tag=lk,limit=1] feet
+run time set 12300
+lookg -8 2.2 1.5 40 14 0
+wait 300
+record c10_ruins
+track 110 7 0.6 0 inout
+wait 120
+stop
+# c11 high and wide over the city: a slow crane down toward the avenue.
+lookg -20 26 -18 30 6 2
+wait 200
+record c11_ruins_high
+aim 110 4 -8 3 inout
+wait 120
+stop
+leave
+
+# ==== c12 SETTLEMENT: the approach up the road to the white walls, morning; push toward the gate
+world shots_trailer_settlement 20261129
+wait 100
+run allclear intro world off
+run gamemode spectator
+run gamerule doDaylightCycle false
+run weather clear
+gui off
+find allclear:settlement
+wait 240
+run time set 1500
+lookg 0 24 104 0 8 36
+wait 300
+record c12_settle_approach
+aim 110 14 -7 0 out
+wait 120
+stop
+# c13 the whole walled town in its landscape: a slow orbit.
+look 52 58 108 0 0 6
+wait 200
+record c13_settle_wide
+circle 110 14
+wait 120
+stop
+leave
+
+# ==== c14 BUNKER: the half-buried door; creep down toward the crack
+world shots_trailer_bunker 20261129
+wait 100
+run gamemode spectator
+run gamerule doDaylightCycle false
+run weather clear
+gui off
+find allclear:bunker
+wait 240
+run time set 3000
+look 0 3.2 -14 0 0.5 0
+wait 300
+record c14_bunker
+aim 110 7 -2.2 0 out
+wait 120
+stop
+# c15 down inside: the corridor toward the monitor room.
+look 0.5 -7.4 9 0.5 -7.6 26
+wait 160
+record c15_bunker_corridor
+track 110 4 0 0 inout
+wait 120
+stop
+quit

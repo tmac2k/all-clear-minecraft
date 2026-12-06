@@ -1,0 +1,23 @@
+# The crew trail's far end: where it meets the settlement's approach road (seed 20261129, as crew_trail.txt).
+size 1920 1080
+world trail_end 20261129
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run time set 3000
+gui off
+find allclear:settlement
+wait 240
+# Settlement frame: gate at +z. High over the road end (R + 68 = 104), looking back up the road to the gate.
+lookg 0 45 150 0 0 90
+wait 300
+shot trail_end_01_join
+lookg 30 70 -10 0 0 110
+wait 200
+shot trail_end_02_overview
+run allclear trail 66
+run tp @s ~ ~4 ~ ~ 15
+wait 200
+shot trail_end_03_last_marker
+quit

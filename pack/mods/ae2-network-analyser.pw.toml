@@ -1,0 +1,20 @@
+filename = 'AE2NetworkAnalyzer-1.21-2.1.5-neoforge.jar'
+name = 'AE2 Network Analyser'
+side = 'both'
+
+[download]
+hash = 'c6cb26a2031687d801bf1763dc0c75cd92f3715c'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7622554
+project-id = 961856
+
+[[x-prismlauncher-dependencies]]
+addonId = '957920'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '223794'
+type = 'REQUIRED'

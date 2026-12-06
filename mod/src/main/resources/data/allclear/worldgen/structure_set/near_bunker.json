@@ -1,0 +1,4 @@
+{
+  "structures": [{"structure": "allclear:bunker", "weight": 1}],
+  "placement": {"type": "allclear:anchored", "salt": 7110006, "anchor": "near_bunker"}
+}

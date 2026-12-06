@@ -1,0 +1,677 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "atlas"
+	group: "4B1498DAE5F6358A"
+	icon: { id: "minecraft:filled_map" }
+	id: "0E0B5392DACB7703"
+	images: []
+	order_index: 13
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:stone_bricks" }
+			id: "6ED62B6ED54831F6"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "35452E067626A491", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "35452D067626A2DE", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_keep_kayra", criterion: "", icon: { id: "minecraft:stone_bricks" }, id: "654476985B0ED987", type: "advancement" }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:mossy_stone_bricks" }
+			id: "7FA53A40DFA32353"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "317AB5D0A14F9C48", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "317AB6D0A14F9DFB", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_thornborn_towers", criterion: "", icon: { id: "minecraft:mossy_stone_bricks" }, id: "118872ADF804A846", type: "advancement" }
+			]
+			x: 1.75d
+			y: 0.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:spruce_planks" }
+			id: "4FFD349663B2CDE7"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "4FE261B2B93F690E", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "4FE262B2B93F6AC1", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_bandit_towers", criterion: "", icon: { id: "minecraft:spruce_planks" }, id: "6AA27B38CB319014", type: "advancement" }
+			]
+			x: 3.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:campfire" }
+			id: "407F39767B2CCBB7"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "2CC8B269B9F62514", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "2CC8B369B9F626C7", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_bandit_village", criterion: "", icon: { id: "minecraft:campfire" }, id: "41E5CA4E482D6C0E", type: "advancement" }
+			]
+			x: 5.25d
+			y: 0.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:dark_oak_log" }
+			id: "743FA19E718E3D9E"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "3C24EC54396F5C5D", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "3C24EB54396F5AAA", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_illager_fort", criterion: "", icon: { id: "minecraft:dark_oak_log" }, id: "33EF81CF87B367D3", type: "advancement" }
+			]
+			x: 7.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:white_wool" }
+			id: "38689DA558CC55F5"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "575FE7A1612D499A", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "575FE8A1612D4B4D", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_illager_campsite", criterion: "", icon: { id: "minecraft:white_wool" }, id: "1A68F982D852DC04", type: "advancement" }
+			]
+			x: 8.75d
+			y: 0.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:wheat" }
+			id: "5F8949F3EB86C54B"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "74A4247614602F50", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "74A4257614603103", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_illager_windmill", criterion: "", icon: { id: "minecraft:wheat" }, id: "203DB79F4B31D29A", type: "advancement" }
+			]
+			x: 10.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			hide_dependency_lines: true
+			icon: { id: "minecraft:grass_block" }
+			id: "5C48EE4FBED28F1F"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "152AE3B22CCE1B0E", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/hold", elevate_perms: true, id: "152AE4B22CCE1CC1", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "152AE1B22CCE17A8", type: "xp", xp: 500 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ advancement: "allclear:story/hold_keep_kayra", criterion: "", icon: { id: "minecraft:grass_block" }, id: "41FE460F2E1FCB94", type: "advancement" }
+				{ advancement: "allclear:story/hold_thornborn_towers", criterion: "", icon: { id: "minecraft:grass_block" }, id: "41FE470F2E1FCD47", type: "advancement" }
+				{ advancement: "allclear:story/hold_bandit_towers", criterion: "", icon: { id: "minecraft:grass_block" }, id: "41FE480F2E1FCEFA", type: "advancement" }
+				{ advancement: "allclear:story/hold_bandit_village", criterion: "", icon: { id: "minecraft:grass_block" }, id: "41FE490F2E1FD0AD", type: "advancement" }
+				{ advancement: "allclear:story/hold_illager_fort", criterion: "", icon: { id: "minecraft:grass_block" }, id: "41FE420F2E1FC4C8", type: "advancement" }
+				{ advancement: "allclear:story/hold_illager_campsite", criterion: "", icon: { id: "minecraft:grass_block" }, id: "41FE430F2E1FC67B", type: "advancement" }
+				{ advancement: "allclear:story/hold_illager_windmill", criterion: "", icon: { id: "minecraft:grass_block" }, id: "41FE440F2E1FC82E", type: "advancement" }
+			]
+			x: 14.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:blast_furnace" }
+			id: "7089D486BF9279B7"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "555F045AE3BCFF9E", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "555F055AE3BD0151", type: "xp", xp: 75 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_foundry", criterion: "", icon: { id: "minecraft:blast_furnace" }, id: "5BF0A775FC2F5DC8", type: "advancement" }
+			]
+			x: 0.0d
+			y: 2.5d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:rail" }
+			id: "1133B3CD0FB69055"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "395968A6EDBB651A", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "395969A6EDBB66CD", type: "xp", xp: 75 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_mining_complex", criterion: "", icon: { id: "minecraft:rail" }, id: "13EA92F390DCBF08", type: "advancement" }
+			]
+			x: 1.75d
+			y: 2.5d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:iron_pickaxe" }
+			id: "29FA8CF74D92697E"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "68F9256C2F518CAF", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "68F9246C2F518AFC", type: "xp", xp: 75 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_mining_system", criterion: "", icon: { id: "minecraft:iron_pickaxe" }, id: "1FE7C2C97F862071", type: "advancement" }
+			]
+			x: 3.5d
+			y: 2.5d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:magma_block" }
+			id: "3EB9138EA68B0F50"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "12DCDE5E1C10D177", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "12DCDD5E1C10CFC4", type: "xp", xp: 75 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_scorched_mines", criterion: "", icon: { id: "minecraft:magma_block" }, id: "4D302C443D3392A5", type: "advancement" }
+			]
+			x: 5.25d
+			y: 2.5d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:piston" }
+			id: "4695AD87D2614FA0"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "4A6C10E30FFC8E35", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "4A6C0FE30FFC8C82", type: "xp", xp: 75 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_mechanical_nest", criterion: "", icon: { id: "minecraft:piston" }, id: "5ED63AF01EC1DD37", type: "advancement" }
+			]
+			x: 7.0d
+			y: 2.5d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			hide_dependency_lines: true
+			icon: { id: "minecraft:deepslate" }
+			id: "6C67169EE2C2A4E7"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "07245EB75630CAC0", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/hold", elevate_perms: true, id: "07245FB75630CC73", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "072460B75630CE26", type: "xp", xp: 400 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ advancement: "allclear:story/hold_foundry", criterion: "", icon: { id: "minecraft:deepslate" }, id: "00F51987BC5454BA", type: "advancement" }
+				{ advancement: "allclear:story/hold_mining_complex", criterion: "", icon: { id: "minecraft:deepslate" }, id: "00F51A87BC54566D", type: "advancement" }
+				{ advancement: "allclear:story/hold_mining_system", criterion: "", icon: { id: "minecraft:deepslate" }, id: "00F51787BC545154", type: "advancement" }
+				{ advancement: "allclear:story/hold_scorched_mines", criterion: "", icon: { id: "minecraft:deepslate" }, id: "00F51887BC545307", type: "advancement" }
+				{ advancement: "allclear:story/hold_mechanical_nest", criterion: "", icon: { id: "minecraft:deepslate" }, id: "00F51587BC544DEE", type: "advancement" }
+			]
+			x: 14.5d
+			y: 2.5d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:bell" }
+			id: "5CBACE7485C573CE"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "290D80B8B1E6A683", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "290D7FB8B1E6A4D0", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_monastery", criterion: "", icon: { id: "minecraft:bell" }, id: "31CC37229FEA64CD", type: "advancement" }
+			]
+			x: 0.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:iron_bars" }
+			id: "06EB7A999E1B0E12"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "14A9E7A862B994BF", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "14A9E6A862B9930C", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_plague_asylum", criterion: "", icon: { id: "minecraft:iron_bars" }, id: "4AA198060589A0F5", type: "advancement" }
+			]
+			x: 1.75d
+			y: 5.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:chiseled_sandstone" }
+			id: "2CE15AB0817F9DB6"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "6E6C903A3EAD8291", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "6E6C8F3A3EAD80DE", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_abandoned_temple", criterion: "", icon: { id: "minecraft:chiseled_sandstone" }, id: "3A1F3ECF274D72E3", type: "advancement" }
+			]
+			x: 3.5d
+			y: 5.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:cobweb" }
+			id: "4CBE75C52CAF09FE"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "6162E8DB0863DE67", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "6162E7DB0863DCB4", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_infested_temple", criterion: "", icon: { id: "minecraft:cobweb" }, id: "692CCDF3C50753D9", type: "advancement" }
+			]
+			x: 5.25d
+			y: 5.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:smooth_quartz" }
+			id: "1BC6BA130AF722A9"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "5B9BCF297BDE390E", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "5B9BD0297BDE3AC1", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_coliseum", criterion: "", icon: { id: "minecraft:smooth_quartz" }, id: "21DB7805111B5338", type: "advancement" }
+			]
+			x: 7.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:water_bucket" }
+			id: "3A54A6616EA62A51"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "6842E409FA7ECB10", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "6842E509FA7ECCC3", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_bathhouse", criterion: "", icon: { id: "minecraft:water_bucket" }, id: "3AF54EFA172F0F56", type: "advancement" }
+			]
+			x: 8.75d
+			y: 5.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:cherry_log" }
+			id: "063B1EF8C8C53823"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "692534F225E1B8B0", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "692535F225E1BA63", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_kisegi_sanctuary", criterion: "", icon: { id: "minecraft:cherry_log" }, id: "25D8C57A57637EDE", type: "advancement" }
+			]
+			x: 10.5d
+			y: 5.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:jungle_log" }
+			id: "27158B6B6F5E3213"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "33F2B4627686A6B6", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "33F2B5627686A869", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_jungle_tree_house", criterion: "", icon: { id: "minecraft:jungle_log" }, id: "7A2C2078483D24B0", type: "advancement" }
+			]
+			x: 12.25d
+			y: 5.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			hide_dependency_lines: true
+			icon: { id: "minecraft:chiseled_stone_bricks" }
+			id: "42888B15F57B99A4"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "4B1F5CA4F758F8CB", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "4B1F5BA4F758F718", type: "xp", xp: 550 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ advancement: "allclear:story/hold_monastery", criterion: "", icon: { id: "minecraft:chiseled_stone_bricks" }, id: "3160AECE5F05F069", type: "advancement" }
+				{ advancement: "allclear:story/hold_plague_asylum", criterion: "", icon: { id: "minecraft:chiseled_stone_bricks" }, id: "3160ADCE5F05EEB6", type: "advancement" }
+				{ advancement: "allclear:story/hold_abandoned_temple", criterion: "", icon: { id: "minecraft:chiseled_stone_bricks" }, id: "3160ACCE5F05ED03", type: "advancement" }
+				{ advancement: "allclear:story/hold_infested_temple", criterion: "", icon: { id: "minecraft:chiseled_stone_bricks" }, id: "3160ABCE5F05EB50", type: "advancement" }
+				{ advancement: "allclear:story/hold_coliseum", criterion: "", icon: { id: "minecraft:chiseled_stone_bricks" }, id: "3160B2CE5F05F735", type: "advancement" }
+				{ advancement: "allclear:story/hold_bathhouse", criterion: "", icon: { id: "minecraft:chiseled_stone_bricks" }, id: "3160B1CE5F05F582", type: "advancement" }
+				{ advancement: "allclear:story/hold_kisegi_sanctuary", criterion: "", icon: { id: "minecraft:chiseled_stone_bricks" }, id: "3160B0CE5F05F3CF", type: "advancement" }
+				{ advancement: "allclear:story/hold_jungle_tree_house", criterion: "", icon: { id: "minecraft:chiseled_stone_bricks" }, id: "3160AFCE5F05F21C", type: "advancement" }
+			]
+			x: 14.5d
+			y: 5.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:lantern" }
+			id: "519A89C9EEE04FF6"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "7D4FEF098BA7AAB9", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "7D4FEE098BA7A906", type: "xp", xp: 125 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_lighthouse", criterion: "", icon: { id: "minecraft:lantern" }, id: "614F895443F9F473", type: "advancement" }
+			]
+			x: 0.0d
+			y: 7.5d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:fishing_rod" }
+			id: "7E72EC8377B3149A"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "5E6DFB43EF5D1ACB", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "5E6DFA43EF5D1918", type: "xp", xp: 125 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_fishing_hut", criterion: "", icon: { id: "minecraft:fishing_rod" }, id: "63C9D16504CFDBD1", type: "advancement" }
+			]
+			x: 1.75d
+			y: 7.5d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:oak_boat" }
+			id: "201A2A525D45ECF6"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "7E146399A36D0427", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "7E146299A36D0274", type: "xp", xp: 125 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_illager_corsair", criterion: "", icon: { id: "minecraft:oak_boat" }, id: "4ED21E7638020A79", type: "advancement" }
+			]
+			x: 3.5d
+			y: 7.5d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:dark_oak_boat" }
+			id: "7C0D7609D79D2845"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "65B76EB98ACBDECE", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "65B76FB98ACBE081", type: "xp", xp: 125 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_illager_galley", criterion: "", icon: { id: "minecraft:dark_oak_boat" }, id: "4D5BB10BD53220A4", type: "advancement" }
+			]
+			x: 5.25d
+			y: 7.5d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:trident" }
+			id: "4ABAE0F033692EFC"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "16CA272F57255C5F", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "16CA262F57255AAC", type: "xp", xp: 125 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_typhon", criterion: "", icon: { id: "minecraft:trident" }, id: "320309C186B82CE5", type: "advancement" }
+			]
+			x: 7.0d
+			y: 7.5d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			hide_dependency_lines: true
+			icon: { id: "minecraft:prismarine" }
+			id: "7BC775704C81F013"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "7BE8D3635EB459E8", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "7BE8D4635EB45B9B", type: "xp", xp: 400 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ advancement: "allclear:story/hold_lighthouse", criterion: "", icon: { id: "minecraft:prismarine" }, id: "42FB8F5A85A7876E", type: "advancement" }
+				{ advancement: "allclear:story/hold_fishing_hut", criterion: "", icon: { id: "minecraft:prismarine" }, id: "42FB905A85A78921", type: "advancement" }
+				{ advancement: "allclear:story/hold_illager_corsair", criterion: "", icon: { id: "minecraft:prismarine" }, id: "42FB8D5A85A78408", type: "advancement" }
+				{ advancement: "allclear:story/hold_illager_galley", criterion: "", icon: { id: "minecraft:prismarine" }, id: "42FB8E5A85A785BB", type: "advancement" }
+				{ advancement: "allclear:story/hold_typhon", criterion: "", icon: { id: "minecraft:prismarine" }, id: "42FB935A85A78E3A", type: "advancement" }
+			]
+			x: 14.5d
+			y: 7.5d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:white_wool" }
+			id: "243120BD6B21BC82"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "7E18CBA0FF5C87DF", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "7E18CAA0FF5C862C", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_small_blimp", criterion: "", icon: { id: "minecraft:white_wool" }, id: "2778703EC6300E85", type: "advancement" }
+			]
+			x: 0.0d
+			y: 10.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:feather" }
+			id: "68E2DC4B9EE23B6D"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "3A0A212B1A91B1CE", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "3A0A222B1A91B381", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_heavenly_rider", criterion: "", icon: { id: "minecraft:feather" }, id: "3AD090ACC94BDFC8", type: "advancement" }
+			]
+			x: 1.75d
+			y: 10.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:phantom_membrane" }
+			id: "055FF49B3471C346"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "270FAA3AFC1AB58F", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "270FA93AFC1AB3DC", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_heavenly_challenger", criterion: "", icon: { id: "minecraft:phantom_membrane" }, id: "532A1A82CCAD705D", type: "advancement" }
+			]
+			x: 3.5d
+			y: 10.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:elytra" }
+			id: "5F64C5205AA316DD"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier1", elevate_perms: true, id: "231BEDCABABC2846", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "231BEECABABC29F9", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hold_heavenly_conqueror", criterion: "", icon: { id: "minecraft:elytra" }, id: "1CD549F9A0BE5EA0", type: "advancement" }
+			]
+			x: 5.25d
+			y: 10.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			hide_dependency_lines: true
+			icon: { id: "minecraft:feather" }
+			id: "501714156C304BB8"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "0090F7B7A3F55583", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "0090F6B7A3F553D0", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "0090F9B7A3F558E9", type: "xp", xp: 350 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ advancement: "allclear:story/hold_small_blimp", criterion: "", icon: { id: "minecraft:feather" }, id: "1E87383F7DF8ECD5", type: "advancement" }
+				{ advancement: "allclear:story/hold_heavenly_rider", criterion: "", icon: { id: "minecraft:feather" }, id: "1E87373F7DF8EB22", type: "advancement" }
+				{ advancement: "allclear:story/hold_heavenly_challenger", criterion: "", icon: { id: "minecraft:feather" }, id: "1E87363F7DF8E96F", type: "advancement" }
+				{ advancement: "allclear:story/hold_heavenly_conqueror", criterion: "", icon: { id: "minecraft:feather" }, id: "1E87353F7DF8E7BC", type: "advancement" }
+			]
+			x: 14.5d
+			y: 10.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			hide_dependency_lines: true
+			icon: { id: "minecraft:map" }
+			id: "0FEA3589409D454A"
+			optional: true
+			rewards: [
+				{ team_reward: true, id: "34882D2709AAF1A9", type: "xp", xp: 200 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ advancement: "allclear:story/holds_5", criterion: "", icon: { id: "minecraft:map" }, id: "2CC08DD1D6EEFFBF", type: "advancement" }
+			]
+			x: 17.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0FEA3589409D454A"]
+			icon: { id: "minecraft:compass" }
+			id: "0ED93F360F22289B"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/hold", elevate_perms: true, id: "55792F02FF1C1DE2", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "55793002FF1C1F95", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "55792D02FF1C1A7C", type: "xp", xp: 500 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ advancement: "allclear:story/holds_15", criterion: "", icon: { id: "minecraft:compass" }, id: "0F4DE4B184DC56F0", type: "advancement" }
+			]
+			x: 17.5d
+			y: 4.0d
+		}
+		{
+			dependencies: ["0ED93F360F22289B"]
+			icon: { id: "minecraft:filled_map" }
+			id: "71E3A231B9AF8439"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/hold", elevate_perms: true, id: "0E831E47E5792974", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "0E831F47E5792B27", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, count: 1, id: "0E832047E5792CDA", item: { count: 1, id: "minecraft:totem_of_undying" }, type: "item" }
+				{ team_reward: true, id: "0E832147E5792E8D", type: "xp", xp: 1000 }
+			]
+			shape: "gear"
+			size: 1.75d
+			tasks: [
+				{ advancement: "allclear:story/holds_all", criterion: "", icon: { id: "minecraft:filled_map" }, id: "1AAB58408154B9A6", type: "advancement" }
+			]
+			x: 17.5d
+			y: 8.0d
+		}
+	]
+}

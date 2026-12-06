@@ -1,0 +1,16 @@
+filename = 'jeistuff-1.21.1-1.3.0.jar'
+name = 'JEI Stuff'
+side = 'both'
+
+[download]
+hash = '3f16d72c044b9e372731eca421273004a2342d95'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 9260762
+project-id = 978621
+
+[[x-prismlauncher-dependencies]]
+addonId = '238222'
+type = 'REQUIRED'

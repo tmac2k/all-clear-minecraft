@@ -1,0 +1,4 @@
+{ "type": "minecraft:crafting_shapeless", "category": "misc",
+  "ingredients": [ { "item": "allclear:cradlium_ingot" }, { "item": "allclear:vigilite_shard" }, { "item": "allclear:vigilite_shard" },
+                   { "item": "allclear:vigilite_shard" }, { "item": "allclear:vigilite_shard" }, { "item": "ars_nouveau:source_gem" } ],
+  "result": { "id": "allclear:concord_ingot", "count": 1 } }

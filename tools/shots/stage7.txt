@@ -1,0 +1,29 @@
+# Stage 7 check: the relay, Marian Control's first words, and a report choice.
+size 1600 900
+world stage7 20261130
+wait 120
+run allclear intro world off
+run allclear chapter 6
+run gamemode creative
+run tp @s ~ 130 ~ 0 15
+run fill ~-3 129 ~-3 ~3 129 ~3 minecraft:smooth_stone
+wait 40
+run allclear scene relay
+wait 120
+shot stage7_01_relay_online
+wait 120
+shot stage7_02_marian_1
+wait 140
+shot stage7_03_marian_2
+wait 140
+shot stage7_04_human
+wait 280
+shot stage7_05_marian_4
+wait 360
+shot stage7_06_choices
+run allclear_report warn
+wait 80
+shot stage7_07_warned
+wait 160
+shot stage7_08_replies
+quit

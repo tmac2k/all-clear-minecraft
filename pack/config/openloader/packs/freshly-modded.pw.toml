@@ -1,0 +1,13 @@
+name = "F.M.R.P"
+filename = "19_Freshly Modded 3.0.5.zip"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "4d6f6db903c4a70dae83476f2c98cb5c93435bd4"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8977325
+project-id = 961754

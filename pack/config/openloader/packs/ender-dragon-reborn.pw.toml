@@ -1,0 +1,13 @@
+name = "Ender Dragon Reborn"
+filename = "18_Ender_Dragon_Reborn-1.0.zip"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "40ba70a78e42157c76900d6b47acd33ed6f70307"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 7110897
+project-id = 1365932

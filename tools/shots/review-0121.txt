@@ -1,0 +1,132 @@
+# Visual review of the structures: the Seventh's way down and room, a waypoint pylon and its cache,
+# the facility's door frames, terminals, growth chambers with Adam and the hex hall with its fight cover and
+# lit node, and the near bunker. The Seventh and the pylon are built on the spot with /allclear dev, which
+# leaves the player on the grave / stump; a marker there anchors every camera with execute at.
+# Seventh frame (from the grave G, steps going +z): steps x 0 and -1, door at z 16, room floor centre (0, -14, 24),
+# inside x -7..7, z 17..31, y -14..-8. Pylon frame (stump W): mast falls toward +x to x 11, cache at (0, 0, 2).
+size 1600 900
+world shots_review0121 20261129
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run time set 6000
+run difficulty normal
+gui off
+run tp @s ~70 ~ ~
+wait 160
+run allclear dev seventh
+run summon minecraft:marker ~ ~ ~ {Tags:["g7"]}
+wait 100
+run execute at @e[tag=g7,limit=1] run tp @s ~5 ~2.5 ~-6 facing ~0 ~-2 ~6
+wait 80
+shot r7_01_grave
+run execute at @e[tag=g7,limit=1] run tp @s ~-0.5 ~-1.5 ~1 facing ~-0.5 ~-13 ~16
+wait 60
+shot r7_02_steps_down
+run execute at @e[tag=g7,limit=1] run tp @s ~-0.5 ~-12 ~13 facing ~-0.5 ~-14 ~26
+wait 60
+shot r7_03_door
+run execute at @e[tag=g7,limit=1] run tp @s ~-0.5 ~-14 ~17.5 facing ~0 ~-13 ~28
+wait 60
+shot r7_04_room_from_door
+run execute at @e[tag=g7,limit=1] run tp @s ~6 ~-10.5 ~30.5 facing ~-2 ~-14 ~20
+wait 60
+shot r7_05_room_corner
+run time set 18000
+run execute at @e[tag=g7,limit=1] run tp @s ~5 ~2.5 ~-6 facing ~0 ~-2 ~6
+wait 80
+shot r7_06_grave_night
+run time set 6000
+run difficulty peaceful
+# The pylon, 60 blocks on.
+run execute at @e[tag=g7,limit=1] run tp @s ~0 ~ ~60
+wait 160
+run allclear dev waypoint
+run summon minecraft:marker ~ ~ ~ {Tags:["wp"]}
+wait 80
+run execute at @e[tag=wp,limit=1] run tp @s ~-6 ~4 ~9 facing ~5 ~0 ~0
+wait 60
+shot rw_01_pylon
+run execute at @e[tag=wp,limit=1] run tp @s ~-3 ~1.5 ~4.5 facing ~0 ~0.5 ~1
+wait 60
+shot rw_02_stump_cache
+run time set 18000
+run execute at @e[tag=wp,limit=1] run tp @s ~-6 ~4 ~9 facing ~5 ~0 ~0
+wait 80
+shot rw_03_pylon_night
+# The facility (local frame as tools/shots/facility.txt).
+find allclear:facility
+wait 300
+run time set 18000
+# The red hex-hall door frame and threshold from the figure hall.
+look 0 1.6 12 0 2.2 22
+wait 160
+shot rf_01_red_frame
+# The green growth door frame off the figure hall.
+look 0.5 1.6 15 8 2 15
+wait 100
+shot rf_02_green_frame
+# The pods (warm white) and vault stair (cyan) frames off the south branch.
+look 0 1.6 -20 9 2 -20
+wait 100
+shot rf_03_pods_frame
+look 0 1.6 -20 -9 2 -20
+wait 80
+shot rf_04_vault_frame
+look 0 1.6 -1 -8 2 0
+wait 80
+shot rf_05_map_frame
+# A corridor terminal on the wall (-3, 2, -11), from across the corridor.
+look 2 1.8 -9 -3 2 -11
+wait 80
+shot rf_06_terminal
+# The growth chambers, with Adam woken by a survival player who has been inside.
+run gamemode survival
+run effect give @s minecraft:resistance 1000 4 true
+run effect give @s minecraft:regeneration 1000 4 true
+run allclear story facility_entered
+look 12 1.6 20 31 1.4 20
+wait 200
+shot rf_07_growth_adam
+look 26 1.6 18 31 1.6 20
+wait 80
+shot rf_08_adam_close
+# The hex hall: the fight (Destroy) seals it, raises cover and lights a node.
+run allclear chapter 9
+run allclear story forged_mandate
+run allclear scene keystone
+wait 200
+run allclear_ending destroy
+goto minecraft:polished_blackstone_pressure_plate 4 1
+wait 200
+look 4.5 1.6 19.5 -18 3 30
+wait 120
+shot rf_09_hall_cover
+look -33 1.6 19.5 -10 2 31
+wait 80
+shot rf_10_hall_cover_west
+look -14 1.6 22 -14 6 34
+wait 80
+shot rf_11_hex_wall
+goto minecraft:ochre_froglight 5 1
+wait 80
+shot rf_12_lit_node
+look -33 1.8 24 -35 2 24
+wait 60
+shot rf_13_hall_terminal
+run gamemode spectator
+# The near bunker.
+find allclear:bunker
+wait 240
+run time set 3000
+look 0 3.2 -14 0 0.5 0
+wait 300
+shot rb_01_entrance
+look 0 -1.4 -4.5 0 -1.7 0.5
+wait 100
+shot rb_02_door
+look 0 -7.4 28 0 -7.1 39
+wait 100
+shot rb_03_monitor_room
+quit

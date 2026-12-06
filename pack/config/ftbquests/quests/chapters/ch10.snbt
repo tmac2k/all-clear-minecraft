@@ -1,0 +1,193 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "ch10"
+	group: "4B1498DAE5F6358A"
+	icon: { id: "allclear:port_transponder" }
+	id: "686EC7DDC974CD56"
+	images: []
+	order_index: 3
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["23CE3849A561D3FF"]
+			icon: { id: "ad_astra:mars_globe" }
+			id: "78A280344C8B2FC4"
+			rewards: [
+				{ count: 8, id: "54550751CB5B6F71", item: { count: 1, id: "ad_astra:ice_shard" }, type: "item" }
+				{ id: "54550651CB5B6DBE", type: "xp", xp: 300 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ advancement: "allclear:story/mars_reached", criterion: "", icon: { id: "ad_astra:mars_globe" }, id: "293D3F2616E21477", type: "advancement" }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["78A280344C8B2FC4"]
+			icon: { id: "allclear:light_strip_orange" }
+			id: "2FF790B00BF760DA"
+			rewards: [
+				{ id: "1BC48C5301A78063", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/port_inside", criterion: "", icon: { id: "allclear:light_strip_orange" }, id: "7BE5984A3DA11625", type: "advancement" }
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2FF790B00BF760DA"]
+			icon: { id: "allclear:port_intercom" }
+			id: "313C9F04CFD4F129"
+			rewards: [
+				{ count: 8, id: "13A882EEC85DB6D8", item: { count: 1, id: "allclear:light_strip_warm_white" }, type: "item" }
+				{ id: "13A883EEC85DB88B", type: "xp", xp: 200 }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ advancement: "allclear:story/noor_met", criterion: "", icon: { id: "allclear:port_intercom" }, id: "6FD76FC79182B542", type: "advancement" }
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["313C9F04CFD4F129"]
+			icon: { id: "allclear:port_manifest" }
+			id: "0CFE88777F59B3DA"
+			rewards: [
+				{ id: "15C7E88B3F02C133", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/manifest_read", criterion: "", icon: { id: "allclear:port_manifest" }, id: "3D49F1FF574A0EA1", type: "advancement" }
+			]
+			x: 6.0d
+			y: -1.5d
+		}
+		{
+			dependencies: ["313C9F04CFD4F129"]
+			icon: { id: "minecraft:oak_sapling" }
+			id: "767F6FAEA6D1D866"
+			rewards: [
+				{ count: 16, id: "6539F829E32BBED5", item: { count: 1, id: "minecraft:bone_meal" }, type: "item" }
+				{ id: "6539F729E32BBD22", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/garden_planted", criterion: "", icon: { id: "minecraft:oak_sapling" }, id: "255D5FCDDABFCD1F", type: "advancement" }
+			]
+			x: 6.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["0CFE88777F59B3DA", "767F6FAEA6D1D866"]
+			icon: { id: "allclear:port_hatch" }
+			id: "39E189ADB6CF7F7B"
+			rewards: [
+				{ count: 8, id: "4D0282654EC20168", item: { count: 1, id: "ad_astra:ice_shard" }, type: "item" }
+				{ id: "4D0283654EC2031B", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/hatch_first", criterion: "", icon: { id: "allclear:port_hatch" }, id: "1897F4A443D47262", type: "advancement" }
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["39E189ADB6CF7F7B"]
+			icon: { id: "allclear:port_board" }
+			id: "7F61BB165DB5CE17"
+			rewards: [
+				{ count: 16, id: "3FCB964306847686", item: { count: 1, id: "allclear:hull_plate" }, type: "item" }
+				{ id: "3FCB974306847839", type: "xp", xp: 300 }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ advancement: "allclear:story/ledger_1", criterion: "", icon: { id: "allclear:port_board" }, id: "4FB5FBC66E76B204", type: "advancement" }
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["7F61BB165DB5CE17"]
+			icon: { id: "minecraft:lantern" }
+			id: "431837939688221B"
+			optional: true
+			rewards: [
+				{ count: 16, id: "3FD065494C54D518", item: { count: 1, id: "allclear:light_strip_warm_white" }, type: "item" }
+				{ id: "3FD066494C54D6CB", type: "xp", xp: 500 }
+			]
+			shape: "gear"
+			tasks: [
+				{ advancement: "allclear:story/noor_home", criterion: "", icon: { id: "minecraft:lantern" }, id: "025C2FDE37CAA976", type: "advancement" }
+			]
+			x: 12.0d
+			y: -1.5d
+		}
+		{
+			dependencies: ["7F61BB165DB5CE17"]
+			icon: { id: "minecraft:writable_book" }
+			id: "3C919A77A75480C6"
+			rewards: [
+				{ count: 4, id: "4E1EDED674299877", item: { count: 1, id: "ad_astra:ostrum_ingot" }, type: "item" }
+				{ count: 2, id: "4E1EDDD6742996C4", item: { count: 1, id: "ad_astra:fuel_bucket" }, type: "item" }
+				{ id: "4E1EE0D674299BDD", type: "xp", xp: 1000 }
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{ advancement: "allclear:story/ledger_5", criterion: "", icon: { id: "minecraft:writable_book" }, id: "17771C6302F4E0B1", type: "advancement" }
+			]
+			x: 12.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["313C9F04CFD4F129"]
+			icon: { id: "allclear:port_intercom" }
+			id: "3E7593DB30CBBC02"
+			optional: true
+			rewards: [
+				{ count: 8, id: "428A3F308472E3F7", item: { count: 1, id: "allclear:light_strip_warm_white" }, type: "item" }
+				{ id: "428A3E308472E244", type: "xp", xp: 200 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/noor_heard_ending", criterion: "", icon: { id: "allclear:port_intercom" }, id: "1FC6A2844484F45D", type: "advancement" }
+			]
+			x: 6.0d
+			y: -3.5d
+		}
+		{
+			dependencies: ["313C9F04CFD4F129"]
+			icon: { id: "allclear:pilgrim_patch" }
+			id: "298B8ECC9DC4F680"
+			optional: true
+			rewards: [
+				{ count: 8, id: "3ED0373A4C836663", item: { count: 1, id: "ad_astra:ice_shard" }, type: "item" }
+				{ id: "3ED0363A4C8364B0", type: "xp", xp: 300 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/berth_claimed", criterion: "", icon: { id: "allclear:pilgrim_patch" }, id: "451C2B538FBB4911", type: "advancement" }
+			]
+			x: 4.0d
+			y: -3.5d
+		}
+		{
+			dependencies: ["3E7593DB30CBBC02"]
+			icon: { id: "minecraft:poppy" }
+			id: "211FD812F164857A"
+			optional: true
+			rewards: [
+				{ count: 1, id: "1826FCC98A244EBB", item: { count: 1, id: "ad_astra:fuel_bucket" }, type: "item" }
+				{ id: "1826FBC98A244D08", type: "xp", xp: 300 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/keepsake_delivered", criterion: "", icon: { id: "minecraft:poppy" }, id: "1DA98753A34A6F91", type: "advancement" }
+			]
+			x: 8.0d
+			y: -3.5d
+		}
+	]
+}

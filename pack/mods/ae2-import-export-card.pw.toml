@@ -1,0 +1,36 @@
+filename = 'ae2importexportcard-1.21.1-1.9.1.jar'
+name = 'AE2 Import Export Card'
+side = 'both'
+
+[download]
+hash = '1b4fdfe01206524912fea28b7dea9e9449673018'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8961599
+project-id = 982512
+
+[[x-prismlauncher-dependencies]]
+addonId = '268560'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '459929'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '223794'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '309927'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '574300'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '965012'
+type = 'OPTIONAL'

@@ -1,0 +1,13 @@
+name = "Ars Nouveau"
+filename = "ars_nouveau-1.21.1-5.14.0.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "34172009aa3bdef9449e863c4223fdbe947a891d"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9924713
+project-id = 401955

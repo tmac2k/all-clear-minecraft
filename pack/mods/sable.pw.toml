@@ -1,0 +1,24 @@
+filename = 'sable-neoforge-1.21.1-2.0.6.jar'
+name = 'Sable'
+side = 'both'
+
+[download]
+hash = 'cf46f7e8c1511f170abcdbee739944f0540549bf'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 9043865
+project-id = 1312371
+
+[[x-prismlauncher-dependencies]]
+addonId = '328085'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '1517006'
+type = 'EMBEDDED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '1524200'
+type = 'OPTIONAL'

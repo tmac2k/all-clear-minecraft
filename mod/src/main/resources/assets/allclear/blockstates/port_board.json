@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "allclear:block/port_board"},
+    "facing=east": {"model": "allclear:block/port_board", "y": 90},
+    "facing=south": {"model": "allclear:block/port_board", "y": 180},
+    "facing=west": {"model": "allclear:block/port_board", "y": 270}
+  }
+}

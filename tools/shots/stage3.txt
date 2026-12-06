@@ -1,0 +1,33 @@
+# Stage 3 check: Cradlite generates (and glows), and the survey beacon brings STEWARD's help.
+size 1600 900
+world stage3 20261130
+wait 120
+run allclear intro world off
+run difficulty normal
+run allclear chapter 3
+run gamemode spectator
+run effect give @s minecraft:night_vision 600 0 true
+run tp @s ~ -40 ~
+wait 200
+run allclear count allclear:cradlite_ore
+run tp @s ~200 -40 ~
+wait 200
+run allclear count allclear:cradlite_ore
+# Look at the nearest vein: ShotDirector "goto" flies to a block and looks at it.
+goto allclear:cradlite_ore 3 1
+wait 80
+shot stage3_01_cradlite
+run effect clear @s
+run gamemode survival
+run allclear goto settlement
+run tp @s ~ ~ ~-60
+wait 80
+run time add 1000
+run allclear scene beacon
+wait 60
+shot stage3_02_beacon
+wait 200
+shot stage3_03_cache
+wait 420
+shot stage3_04_helpers
+quit

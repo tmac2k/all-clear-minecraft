@@ -1,0 +1,12 @@
+filename = 'NoChatRestrictions-NeoForge-MC1.21.11-v1.0.3.jar'
+name = 'No Chat Restrictions'
+side = 'both'
+
+[download]
+hash = '553654f8f037c6ad419176f38f02ad4775a733e5'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 9017051
+project-id = 1442925

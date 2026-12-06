@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shaped", "category": "building", "pattern": ["CCC", "CCC", "CCC"], "key": { "C": { "item": "allclear:cradlium_ingot" } }, "result": { "id": "allclear:cradlium_block", "count": 1 } }

@@ -1,0 +1,4 @@
+{ "type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["ICI", " R ", " S "],
+  "key": { "I": { "item": "minecraft:iron_ingot" }, "C": { "item": "minecraft:copper_ingot" },
+           "R": { "item": "minecraft:redstone" }, "S": { "item": "minecraft:stick" } },
+  "result": { "id": "allclear:marian_multitool", "count": 1 } }

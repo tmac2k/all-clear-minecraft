@@ -1,0 +1,12 @@
+filename = 'Glodium-1.21-2.2-neoforge.jar'
+name = 'Glodium'
+side = 'both'
+
+[download]
+hash = '9f61a3162665ad0b37f6f268339ac98097af1a87'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 5821676
+project-id = 957920

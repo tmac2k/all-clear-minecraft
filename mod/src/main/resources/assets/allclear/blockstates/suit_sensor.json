@@ -1,0 +1,1 @@
+{ "variants": { "tripped=false": { "model": "allclear:block/suit_sensor_idle" }, "tripped=true": { "model": "allclear:block/suit_sensor_tripped" } } }

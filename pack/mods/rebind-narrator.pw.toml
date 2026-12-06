@@ -1,0 +1,16 @@
+filename = 'rebind_narrator-1.21.1-neoforge-2026.08.31.jar'
+name = 'Rebind Narrator'
+side = 'both'
+
+[download]
+hash = 'bcc4f0b32cd9c3619b82c65fb7eb47e1d95b2bfa'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8781643
+project-id = 296996
+
+[[x-prismlauncher-dependencies]]
+addonId = '1332219'
+type = 'EMBEDDED'

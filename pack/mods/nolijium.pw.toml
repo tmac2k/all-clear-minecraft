@@ -1,0 +1,20 @@
+filename = 'nolijium-0.5.6.jar'
+name = 'Nolijium'
+side = 'client'
+
+[download]
+hash = '7074fda15f70440eb1e30f74a7dc70feadd49592'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 6264798
+project-id = 969602
+
+[[x-prismlauncher-dependencies]]
+addonId = '908741'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '927564'
+type = 'OPTIONAL'

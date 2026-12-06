@@ -1,0 +1,32 @@
+{
+  "variants": {
+    "day=1,facing=north": {"model": "allclear:block/monitor"},
+    "day=1,facing=east": {"model": "allclear:block/monitor", "y": 90},
+    "day=1,facing=south": {"model": "allclear:block/monitor", "y": 180},
+    "day=1,facing=west": {"model": "allclear:block/monitor", "y": 270},
+    "day=2,facing=north": {"model": "allclear:block/monitor"},
+    "day=2,facing=east": {"model": "allclear:block/monitor", "y": 90},
+    "day=2,facing=south": {"model": "allclear:block/monitor", "y": 180},
+    "day=2,facing=west": {"model": "allclear:block/monitor", "y": 270},
+    "day=3,facing=north": {"model": "allclear:block/monitor"},
+    "day=3,facing=east": {"model": "allclear:block/monitor", "y": 90},
+    "day=3,facing=south": {"model": "allclear:block/monitor", "y": 180},
+    "day=3,facing=west": {"model": "allclear:block/monitor", "y": 270},
+    "day=4,facing=north": {"model": "allclear:block/monitor"},
+    "day=4,facing=east": {"model": "allclear:block/monitor", "y": 90},
+    "day=4,facing=south": {"model": "allclear:block/monitor", "y": 180},
+    "day=4,facing=west": {"model": "allclear:block/monitor", "y": 270},
+    "day=5,facing=north": {"model": "allclear:block/monitor"},
+    "day=5,facing=east": {"model": "allclear:block/monitor", "y": 90},
+    "day=5,facing=south": {"model": "allclear:block/monitor", "y": 180},
+    "day=5,facing=west": {"model": "allclear:block/monitor", "y": 270},
+    "day=6,facing=north": {"model": "allclear:block/monitor"},
+    "day=6,facing=east": {"model": "allclear:block/monitor", "y": 90},
+    "day=6,facing=south": {"model": "allclear:block/monitor", "y": 180},
+    "day=6,facing=west": {"model": "allclear:block/monitor", "y": 270},
+    "day=7,facing=north": {"model": "allclear:block/monitor_off"},
+    "day=7,facing=east": {"model": "allclear:block/monitor_off", "y": 90},
+    "day=7,facing=south": {"model": "allclear:block/monitor_off", "y": 180},
+    "day=7,facing=west": {"model": "allclear:block/monitor_off", "y": 270}
+  }
+}

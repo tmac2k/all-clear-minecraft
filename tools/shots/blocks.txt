@@ -1,0 +1,38 @@
+# Every new story block in a row, in daylight, to check the art (and catch missing textures).
+size 1600 900
+world blocks 20261130
+wait 120
+run allclear intro world off
+run gamemode creative
+run time add 4000
+run tp @s ~ 120 ~ 0 25
+run fill ~-6 119 ~ ~6 119 ~6 minecraft:smooth_stone
+run setblock ~-5 120 ~4 allclear:cradlite_ore
+run setblock ~-4 120 ~4 allclear:cradlium_block
+run setblock ~-3 120 ~4 allclear:survey_beacon
+run setblock ~-2 120 ~4 allclear:survey_beacon[lit=true]
+run setblock ~-1 120 ~4 allclear:vigilite_heart
+run setblock ~0 120 ~4 allclear:long_range_relay
+run setblock ~1 120 ~4 allclear:hull_hatch[half=lower]
+run setblock ~1 121 ~4 allclear:hull_hatch[half=upper]
+run setblock ~2 120 ~4 allclear:noisemaker
+run setblock ~3 120 ~4 allclear:suit_sensor
+run setblock ~4 120 ~4 allclear:suit_sensor[tripped=true]
+run setblock ~5 120 ~4 allclear:flare
+wait 100
+shot blocks_01_row
+run tp @s ~ 120 ~2 0 30
+wait 60
+shot blocks_02_close
+run give @s allclear:marian_multitool
+run give @s allclear:cutting_torch
+run give @s allclear:flare
+run give @s allclear:raw_cradlium
+run give @s allclear:cradlium_ingot
+run give @s allclear:vigilite_shard
+run give @s allclear:vigilite_lens
+run give @s allclear:concord_ingot
+run give @s allclear:keystone
+wait 40
+shot blocks_03_items
+quit

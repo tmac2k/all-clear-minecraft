@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.tmac2k.allclear.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "FlowingFluidMixin",
+    "LevelMixin",
+    "BucketItemMixin",
+    "DispenserBlockMixin",
+    "ImmersiveAircraftNetworkMixin",
+    "AdAstraPlanetsMenuMixin",
+    "AdAstraTeleportMixin",
+    "AdAstraRocketMixin"
+  ],
+  "client": [
+    "client.PanoramaRendererMixin",
+    "client.ScreenMixin",
+    "client.LevelLoadingScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

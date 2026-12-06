@@ -1,0 +1,12 @@
+filename = 'Ixeris-4.6.5+1.21.1-neoforge.jar'
+name = 'Ixeris'
+side = 'client'
+
+[download]
+hash = '390d3b9f0486d6637109683913f22a958d870af2'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8651191
+project-id = 1285307

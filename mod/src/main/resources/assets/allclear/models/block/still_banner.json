@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {"particle": "allclear:block/still_banner_top", "top": "allclear:block/still_banner_top",
+               "bottom": "allclear:block/still_banner_bottom",
+               "top_back": "allclear:block/still_banner_top_back", "bottom_back": "allclear:block/still_banner_bottom_back", "rod": "minecraft:block/calcite"},
+  "elements": [
+    {"from": [0, 15, 13.5], "to": [16, 16, 15], "faces": {
+      "north": {"uv": [0, 0, 16, 1], "texture": "#rod"}, "up": {"uv": [0, 0, 16, 1.5], "texture": "#rod"},
+      "down": {"uv": [0, 0, 16, 1.5], "texture": "#rod"}, "east": {"uv": [0, 0, 1.5, 1], "texture": "#rod"},
+      "west": {"uv": [0, 0, 1.5, 1], "texture": "#rod"}}},
+    {"from": [1, 0, 15], "to": [15, 15, 15.5], "faces": {
+      "north": {"uv": [1, 1, 15, 16], "texture": "#top"}, "south": {"uv": [15, 1, 1, 16], "texture": "#top_back"},
+      "east": {"uv": [14, 1, 14.5, 16], "texture": "#top_back"}, "west": {"uv": [1, 1, 1.5, 16], "texture": "#top_back"}}},
+    {"from": [1, -16, 15], "to": [15, 0, 15.5], "faces": {
+      "north": {"uv": [1, 0, 15, 16], "texture": "#bottom"}, "south": {"uv": [15, 0, 1, 16], "texture": "#bottom_back"}}}
+  ]
+}

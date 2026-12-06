@@ -1,0 +1,55 @@
+# The trailer edit (docs/trailer.md), cut to the music's sync points (docs/trailer-music.md; 120 bpm, a bar = 2 s).
+# Built by tools/build-trailer.ps1 from the clips in build/shots/trailer_*/ and mod/build/trailer/trailer.wav.
+#
+#   cut  <length s>  <clip | black>  <in s>  [fi=<fade in s>] [fo=<fade out s>] [speed=<x>]   back to back from 0:00
+#        (speed: clip seconds per second; k05_landing is already 4x fast, recorded at 15 fps of game time, and
+#         speed=1.6 squeezes the whole descent into 4 s so she touches down on 1:00)
+#   text <from s> <to s> caption|logo|button <text>  ("|" splits the logo and button lines)
+
+# ---- Signal (0:00-0:16): the wreck, alone
+cut 4    c01_keyart           0.5  fi=1.2
+cut 4    c02_hero             0.5
+cut 4    c07_cabin            0.5
+cut 4    c04_backs            0.5
+# ---- Survey (0:16-0:40): the world, faster
+cut 4    c10_ruins            0.5
+cut 4    c11_ruins_high       0.5
+cut 4    c14_bunker           0.5
+cut 4    c17_kestrel_day      0.5
+cut 2    c18_suits            1.0
+cut 2    c13_settle_wide      1.5
+cut 2    c05_night_side       1.0
+cut 1    c06_night_eyes       1.0
+cut 1    c03_facing           2.0
+# ---- 0:40 ignition, 0:44 LIFTOFF: the skiff (k01 lifts 4.5 s into the clip, so in 0.5 lands it on 0:44)
+cut 8    k01_takeoff          0.5
+cut 4    k02_chase_side       0.5
+cut 4    k03_flyby            2.5
+# ---- 0:56 the landing in fast motion, 1:00 TOUCHDOWN = the drop into the fight
+cut 4    k05_landing          0.5  speed=1.6
+cut 4    c20_steward_reveal   0.5
+cut 4    c21_laser            1.5
+cut 4    c08_charge           0.5
+cut 4    c22_purge            0.5
+cut 4    c23_core_open        0.5
+cut 4    c24_unrestricted_laser 1.5
+cut 4    c25_seismic          0.5
+# ---- 1:28 the roll: faster and faster, then half a beat of black
+cut 1    k04_chase_rear       3.5
+cut 1    c15_bunker_corridor  2.0
+cut 0.75 c02b_hero_dusk       2.0
+cut 0.5  c22_purge            1.8
+cut 0.5  c24_unrestricted_laser 3.5
+cut 0.25 black                0
+# ---- 1:32 CLIMAX, the logo, 1:40 the button
+cut 2.5  c26_climax           1.5  fo=0.3
+cut 5.5  black                0
+cut 8    black                0
+
+text 4.6   7.6   caption EARTH IS SAFE.
+text 8.6   11.6  caption THAT'S WHAT IT SAID.
+text 17    20    caption FORTY YEARS WITHOUT US.
+text 21    24    caption SOMEONE ANSWERED.
+text 52.2  55.6  caption SEE HOW FAR YOU CAN GET.
+text 94.8  100   logo    ALL CLEAR|Earth is safe. Time to come home.
+text 100.4 107.4 button  10 CHAPTERS  ·  6 ENDINGS  ·  CO-OP|A MINECRAFT MODPACK  ·  ON CURSEFORGE

@@ -1,0 +1,32 @@
+filename = 'ftb-xmod-compat-neoforge-21.1.10.jar'
+name = 'FTB XMod Compat'
+side = 'both'
+
+[download]
+hash = 'ff362fe86acd5ec471eeac97651e2b8f2e9fdd8e'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8520191
+project-id = 889915
+
+[[x-prismlauncher-dependencies]]
+addonId = '289412'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '404465'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '245755'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '238086'
+type = 'OPTIONAL'
+
+[[x-prismlauncher-dependencies]]
+addonId = '314905'
+type = 'OPTIONAL'

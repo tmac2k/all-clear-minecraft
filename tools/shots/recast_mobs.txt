@@ -1,0 +1,50 @@
+# Re-cast vanilla mobs (game plan 4.5): Bloom (charged and not), Observer, Shell, Frost Shell next to a Restless and a Facsimile.
+# Dev client: ./gradlew runClient -Pshots=../tools/shots/recast_mobs.txt. While Recast turns skeletons and strays into
+# Restless, the two Shells only appear if SKELETON and STRAY are taken out of Recast.TO_RESTLESS for the run.
+size 1600 900
+world shots_recast 20261204
+wait 100
+run allclear intro world off
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+run difficulty easy
+run time set noon
+run weather clear
+gui off
+run gamemode spectator
+run tp @s 6.5 251.4 -3.5 0 8
+wait 80
+run fill -2 249 -6 14 249 8 minecraft:smooth_stone
+run fill -2 258 -6 14 258 8 minecraft:smooth_stone
+run fill -2 253 -6 14 253 8 minecraft:light[level=15]
+run fill -2 250 8 14 256 8 minecraft:light_gray_concrete
+run summon allclear:restless 0.5 250 4.5 {NoAI:1b,Rotation:[180f,0f],PersistenceRequired:1b}
+run summon minecraft:skeleton 2.5 250 4.5 {NoAI:1b,Rotation:[180f,0f],PersistenceRequired:1b}
+run summon minecraft:stray 4.5 250 4.5 {NoAI:1b,Rotation:[180f,0f],PersistenceRequired:1b}
+run summon minecraft:creeper 6.5 250 4.5 {NoAI:1b,Rotation:[180f,0f],PersistenceRequired:1b}
+run summon minecraft:enderman 8.5 250 4.5 {NoAI:1b,Rotation:[180f,0f],PersistenceRequired:1b}
+run summon allclear:facsimile 10.5 250 4.5 {NoAI:1b,Rotation:[180f,0f],PersistenceRequired:1b}
+run summon minecraft:creeper 12.5 250 4.5 {NoAI:1b,Rotation:[180f,0f],PersistenceRequired:1b,powered:1b}
+
+wait 40
+run tp @s 6.5 251.4 -3.5 0 8
+wait 40
+shot recast_01_lineup
+run tp @s 3.5 251.0 1.5 0 10
+wait 20
+shot recast_02_shells_close
+run tp @s 7.5 251.4 1.0 0 5
+wait 20
+shot recast_03_bloom_observer_close
+run tp @s 5.0 251.0 7.3 180 8
+wait 20
+shot recast_04_backs
+run tp @s 11.5 251.0 2.0 300 20
+wait 20
+shot recast_05_side
+run time set midnight
+run fill -2 253 -6 14 253 8 minecraft:air replace minecraft:light
+run tp @s 6.5 251.4 -3.5 0 8
+wait 40
+shot recast_06_night
+quit

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "enhancedcelestials2defaultlunarevents:blood_moon", "required": false},
+    {"id": "enhancedcelestials2defaultlunarevents:super_blood_moon", "required": false}
+  ]
+}

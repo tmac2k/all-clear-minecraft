@@ -1,0 +1,24 @@
+filename = 'factory_blocks-neoforge-1.4.0+mc1.21.1.jar'
+name = 'Factory Blocks [Forge/Fabric/NeoForge]'
+side = 'both'
+
+[download]
+hash = '51fa93c3b0978f4f7e3b801bea6822ec72522e50'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 6266334
+project-id = 640001
+
+[[x-prismlauncher-dependencies]]
+addonId = '551763'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '419699'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '841890'
+type = 'REQUIRED'

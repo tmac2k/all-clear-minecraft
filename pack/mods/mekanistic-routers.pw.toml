@@ -1,0 +1,20 @@
+filename = 'mekanisticrouters-1.2.0.jar'
+name = 'Mekanistic Routers'
+side = 'both'
+
+[download]
+hash = 'a3506c0c37f92a390f021affa752cf55cc0a0b12'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 7511369
+project-id = 1148201
+
+[[x-prismlauncher-dependencies]]
+addonId = '250294'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '268560'
+type = 'REQUIRED'

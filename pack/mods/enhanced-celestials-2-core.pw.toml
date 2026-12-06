@@ -1,0 +1,20 @@
+filename = 'Enhanced-Celestials-2-Core-NeoForge-1.21.1-2.0.3.3.jar'
+name = 'Enhanced Celestials 2: Core'
+side = 'both'
+
+[download]
+hash = 'e98332a46972dd89bbb472395687af72ef988c9a'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8827906
+project-id = 1621796
+
+[[x-prismlauncher-dependencies]]
+addonId = '693313'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '1203668'
+type = 'REQUIRED'

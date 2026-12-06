@@ -1,0 +1,16 @@
+filename = 'mcjtylib-1.21-9.0.22.jar'
+name = 'McJtyLib'
+side = 'both'
+
+[download]
+hash = 'd4c3e722916c573eed03dcc9d9dc31c3e23b3037'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 9318254
+project-id = 233105
+
+[[x-prismlauncher-dependencies]]
+addonId = '245211'
+type = 'OPTIONAL'

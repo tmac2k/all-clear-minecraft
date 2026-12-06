@@ -1,0 +1,16 @@
+filename = 'modonomicon-1.21.1-neoforge-1.121.0.jar'
+name = 'Modonomicon'
+side = 'both'
+
+[download]
+hash = 'b64377fa0889d92fb8deefad013e32333e5ac791'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 9351619
+project-id = 538392
+
+[[x-prismlauncher-dependencies]]
+addonId = '238222'
+type = 'OPTIONAL'

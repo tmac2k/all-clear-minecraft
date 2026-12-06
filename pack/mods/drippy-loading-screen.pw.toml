@@ -1,0 +1,24 @@
+filename = 'drippyloadingscreen_neoforge_3.1.5_MC_1.21.1.jar'
+name = 'Drippy Loading Screen'
+side = 'client'
+
+[download]
+hash = '9d27991a7f5a551265692abf8ed40ece10ea1958'
+hash-format = 'sha1'
+mode = 'metadata:curseforge'
+
+[update.curseforge]
+file-id = 8552907
+project-id = 511770
+
+[[x-prismlauncher-dependencies]]
+addonId = '938643'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '367706'
+type = 'REQUIRED'
+
+[[x-prismlauncher-dependencies]]
+addonId = '410295'
+type = 'REQUIRED'

@@ -1,0 +1,29 @@
+# Site-search timing check on a seed whose crash site and settlement searches both ran to the 400-candidate
+# cap (61 s + 63 s at 0%). Expect crash site (128, 192) score 57 and settlement (428, 61) score 30,
+# now with "in N ms". Also a look at the lander it settled for, on a plateau at y ~117.
+size 1920 1080
+world slow_seed 8982827867254907832
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run time set 6000
+gui off
+find allclear:crash_site
+wait 300
+look 32 13 22 0 0 -2
+wait 200
+shot slow_01_wide
+look -32 46 -42 0 -4 -6
+wait 200
+shot slow_02_aerial
+look 2 0.5 -13 1 0 -2
+wait 120
+shot slow_03_breach
+look 21 3.6 -17 0 1 -1
+wait 150
+shot slow_04_ravine_exit
+look 60 30 40 0 0 0
+wait 150
+shot slow_05_far
+quit

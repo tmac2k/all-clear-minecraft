@@ -1,0 +1,506 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "bestiary"
+	group: "4B1498DAE5F6358A"
+	icon: { id: "allclear:restless_spawn_egg" }
+	id: "13C8661551A0D4ED"
+	images: []
+	order_index: 14
+	quest_links: [ ]
+	quests: [
+		{
+			icon: { id: "minecraft:writable_book" }
+			id: "0150BA724A131AEB"
+			optional: true
+			rewards: [
+				{ id: "22FA81379CFD0480", type: "xp", xp: 10 }
+			]
+			shape: "circle"
+			tasks: [
+				{ id: "3F8D9EF447FD086A", type: "checkmark" }
+			]
+			x: -2.5d
+			y: 3.0d
+		}
+		{
+			dependencies: ["3A7B7AB156A4AC88"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:restless_spawn_egg" }
+			id: "4F1ECE06ABB0B705"
+			optional: true
+			rewards: [
+				{ id: "2B2FA54B140A3D98", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ entity: "allclear:restless", id: "140BBD23B81838CA", type: "kill", value: 1L }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["221B7416764A56A4"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:packleader_spawn_egg" }
+			id: "2B97C3304A6EE8D2"
+			optional: true
+			rewards: [
+				{ id: "6AC4E37D46BC261B", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ entity: "allclear:packleader", id: "43E41E6BF1227C69", type: "kill", value: 1L }
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:bell" }
+			id: "754430563C3A6602"
+			optional: true
+			rewards: [
+				{ id: "1CA501C1DEC5CCAD", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/elder_killed", criterion: "", icon: { id: "minecraft:bell" }, id: "1CE5B292C782FCD7", type: "advancement" }
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["515A9FE1403D8C83"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:listener_spawn_egg" }
+			id: "318361E462A434A2"
+			optional: true
+			rewards: [
+				{ id: "1C47AC7BEC065C63", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ entity: "allclear:listener", id: "0F87C36756F258A9", type: "kill", value: 1L }
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["515A9FE1403D8C83"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:thrower_spawn_egg" }
+			id: "268E3A572E07C4B9"
+			optional: true
+			rewards: [
+				{ id: "4DCDCDA80FE7DD56", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ entity: "allclear:thrower", id: "76627A13C343F014", type: "kill", value: 1L }
+			]
+			x: 0.0d
+			y: -2.5d
+		}
+		{
+			dependencies: ["515A9FE1403D8C83"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:caller_spawn_egg" }
+			id: "26092B6BE0ACD9D5"
+			optional: true
+			rewards: [
+				{ id: "200478EDF29E1EC8", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ entity: "allclear:caller", id: "379712F1DE33569A", type: "kill", value: 1L }
+			]
+			x: 2.0d
+			y: -2.5d
+		}
+		{
+			dependencies: ["515A9FE1403D8C83"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:burrower_spawn_egg" }
+			id: "4E6CA57529AB2D12"
+			optional: true
+			rewards: [
+				{ id: "27320B7F607135DF", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ entity: "allclear:burrower", id: "2974E8CEFF79FCB9", type: "kill", value: 1L }
+			]
+			x: 4.0d
+			y: -2.5d
+		}
+		{
+			dependencies: ["68C38F8DA40BDED9"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:vigilite_heart" }
+			id: "016A47469F6E090D"
+			optional: true
+			rewards: [
+				{ id: "78986FDA03509A1E", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/choir_started", criterion: "", icon: { id: "allclear:vigilite_heart" }, id: "59F2FB68161B7250", type: "advancement" }
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["157E703040BCB4E2"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:facsimile_spawn_egg" }
+			id: "33DB34D348950919"
+			optional: true
+			rewards: [
+				{ id: "0539F5D78522E1DA", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/the_reveal", criterion: "", icon: { id: "allclear:facsimile_spawn_egg" }, id: "503E89AAD97169C0", type: "advancement" }
+			]
+			x: 0.0d
+			y: 2.5d
+		}
+		{
+			dependencies: ["11487EA42322A6E7"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:observer" }
+			id: "11ACD3693D4FF851"
+			optional: true
+			rewards: [
+				{ id: "77223B7296C24590", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/facility_entered", criterion: "", icon: { id: "minecraft:observer" }, id: "06539115CD4AC7F6", type: "advancement" }
+			]
+			x: 2.0d
+			y: 2.5d
+		}
+		{
+			dependencies: ["1845EA21F11C904F"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:steward_hex_panel" }
+			id: "11A8B9F977CEDD78"
+			optional: true
+			rewards: [
+				{ id: "7878D057DEC7CCD3", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/last_defence", criterion: "", icon: { id: "allclear:steward_hex_panel" }, id: "55967B59F6B134DD", type: "advancement" }
+			]
+			x: 4.0d
+			y: 2.5d
+		}
+		{
+			dependencies: ["11487EA42322A6E7"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:armor_stand" }
+			id: "43447237A41FE3FA"
+			optional: true
+			rewards: [
+				{ id: "2610E5F69DA4EBFF", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/likeness_met", criterion: "", icon: { id: "minecraft:armor_stand" }, id: "36A5163C293A4D51", type: "advancement" }
+			]
+			x: 6.0d
+			y: 2.5d
+		}
+		{
+			dependencies: ["11487EA42322A6E7"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:blank_spawn_egg" }
+			id: "1739F50366AD3AFD"
+			optional: true
+			rewards: [
+				{ id: "3F27D336B749B21C", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/blanks_seen", criterion: "", icon: { id: "allclear:blank_spawn_egg" }, id: "41BC581CF64245AE", type: "advancement" }
+			]
+			x: 8.0d
+			y: 2.5d
+		}
+		{
+			dependencies: ["63AE360825325CB5"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:iron_block" }
+			id: "558631665A8F11C2"
+			optional: true
+			rewards: [
+				{ id: "7CA4C5A8B54551D5", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/custodian_woke", criterion: "", icon: { id: "minecraft:iron_block" }, id: "4133F90578A8230B", type: "advancement" }
+			]
+			x: 0.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["7C18A186A217B618"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "ars_nouveau:starbuncle_charm" }
+			id: "09A80A209E657453"
+			optional: true
+			rewards: [
+				{ id: "1079D539268D5132", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ id: "6BB7E0544CF0F31C", item: { count: 1, id: "ars_nouveau:starbuncle_charm" }, type: "item" }
+			]
+			x: 2.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["7C18A186A217B618"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "ars_nouveau:wilden_horn" }
+			id: "32CDA5AD1EAA8E2D"
+			optional: true
+			rewards: [
+				{ id: "7E3DB09BAA2390F0", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ entity: "ars_nouveau:wilden_hunter", id: "5C74A1B122F60D02", type: "kill", value: 1L }
+			]
+			x: 4.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["6D667C1BB19B36B8"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:wither_skeleton_skull" }
+			id: "36AF01878A0D78AB"
+			optional: true
+			rewards: [
+				{ id: "3D8F06DFAA398FDC", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ entity: "minecraft:wither", id: "12DCD33342E484FE", type: "kill", value: 1L }
+			]
+			x: 6.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["2E4D0D75E529DAB1"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:dragon_head" }
+			id: "1D4697085A8344C6"
+			optional: true
+			rewards: [
+				{ id: "588E4994ADBD0CC5", type: "xp", xp: 200 }
+			]
+			tasks: [
+				{ entity: "minecraft:ender_dragon", id: "67924250B6BC80C7", type: "kill", value: 1L }
+			]
+			x: 8.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["23396BB192324F67"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:creeper_head" }
+			id: "62B0EF80F09C4E80"
+			optional: true
+			rewards: [
+				{ id: "7560B985AB8E400F", type: "xp", xp: 30 }
+			]
+			tasks: [
+				{ entity: "minecraft:creeper", id: "7022540A352268E1", type: "kill", value: 1L }
+			]
+			x: 0.0d
+			y: 7.5d
+		}
+		{
+			dependencies: ["23396BB192324F67"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:ender_pearl" }
+			id: "147F074ACDC0552C"
+			optional: true
+			rewards: [
+				{ id: "7376C5D92D4B0F55", type: "xp", xp: 30 }
+			]
+			tasks: [
+				{ entity: "minecraft:enderman", id: "50DE2879CA13B953", type: "kill", value: 1L }
+			]
+			x: 2.0d
+			y: 7.5d
+		}
+		{
+			dependencies: ["23396BB192324F67"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:skeleton_skull" }
+			id: "679F2ECA02A0C0D0"
+			optional: true
+			rewards: [
+				{ id: "77FA798289FA35CB", type: "xp", xp: 30 }
+			]
+			tasks: [
+				{ entity: "minecraft:skeleton", id: "261014920CF25765", type: "kill", value: 1L }
+			]
+			x: 6.0d
+			y: 7.5d
+		}
+		{
+			dependencies: ["4F1ECE06ABB0B705"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:rotten_flesh" }
+			id: "5B830E410CA51394"
+			optional: true
+			rewards: [
+				{ id: "1696F5A9277B053B", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ entity: "allclear:restless", id: "7FC3E1CE320B597D", type: "kill", value: 5L }
+			]
+			x: 4.0d
+			y: 7.5d
+		}
+		{
+			dependencies: ["11487EA42322A6E7"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:player_head" }
+			id: "2773E522E7BA0389"
+			optional: true
+			rewards: [
+				{ id: "05DD199B6DCA2BB0", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/adam_met", criterion: "", icon: { id: "minecraft:player_head" }, id: "0F934C187351F3FA", type: "advancement" }
+			]
+			x: 0.0d
+			y: 10.0d
+		}
+		{
+			dependencies: ["221B7416764A56A4"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:wither_rose" }
+			id: "1EA9122E0B913FE7"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "1411DEB779182B20", permission_level: 2, silent: true, type: "command" }
+				{ id: "1411DFB779182CD3", type: "xp", xp: 300 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/seventh_down", criterion: "", icon: { id: "minecraft:wither_rose" }, id: "11D61A86F253F262", type: "advancement" }
+			]
+			x: 2.0d
+			y: 10.0d
+		}
+		{
+			dependencies: ["221B7416764A56A4"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:concord_ingot" }
+			id: "2CCC89DA0D45FA5B"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "5726C2F57E6C7DBE", permission_level: 2, silent: true, type: "command" }
+				{ id: "5726C3F57E6C7F71", type: "xp", xp: 300 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/seventh_cured", criterion: "", icon: { id: "allclear:concord_ingot" }, id: "6AC38C777A09CCA4", type: "advancement" }
+			]
+			x: 4.0d
+			y: 10.0d
+		}
+		{
+			dependencies: ["33DB34D348950919", "11ACD3693D4FF851", "11A8B9F977CEDD78", "43447237A41FE3FA", "1739F50366AD3AFD"]
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
+			icon: { id: "allclear:facsimile_spawn_egg" }
+			id: "46CD3E413B0288F9"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "2CD38FE773DB5A24", permission_level: 2, silent: true, type: "command" }
+				{ id: "2CD390E773DB5BD7", type: "xp", xp: 200 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ id: "1DB0C4409F125C26", type: "checkmark" }
+			]
+			x: 11.0d
+			y: 2.5d
+		}
+		{
+			dependencies: ["558631665A8F11C2", "09A80A209E657453", "32CDA5AD1EAA8E2D", "36AF01878A0D78AB", "1D4697085A8344C6"]
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
+			icon: { id: "minecraft:iron_block" }
+			id: "351B1200C59464D6"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "255807E580597365", permission_level: 2, silent: true, type: "command" }
+				{ id: "255806E5805971B2", type: "xp", xp: 200 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ id: "02F5CE6DDAEE11DB", type: "checkmark" }
+			]
+			x: 11.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["62B0EF80F09C4E80", "147F074ACDC0552C", "679F2ECA02A0C0D0", "5B830E410CA51394"]
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
+			icon: { id: "minecraft:grass_block" }
+			id: "667F6DCF0A16B399"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "72EE33CD9C0D4F94", permission_level: 2, silent: true, type: "command" }
+				{ id: "72EE34CD9C0D5147", type: "xp", xp: 100 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ id: "1983B3BE94ADBA56", type: "checkmark" }
+			]
+			x: 11.0d
+			y: 7.5d
+		}
+		{
+			dependencies: ["4F1ECE06ABB0B705", "2B97C3304A6EE8D2", "754430563C3A6602", "318361E462A434A2", "016A47469F6E090D"]
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
+			icon: { id: "minecraft:spyglass" }
+			id: "544CFE681B804A32"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "54CA8D743DDF2E49", permission_level: 2, silent: true, type: "command" }
+				{ id: "54CA8C743DDF2C96", type: "xp", xp: 200 }
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{ id: "4F3A74E5191F9FCB", type: "checkmark" }
+			]
+			x: 11.0d
+			y: 0.0d
+		}
+	]
+}
