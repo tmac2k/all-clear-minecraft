@@ -645,15 +645,20 @@ public final class StoryEvents {
         int spawned = 0;
         // From chapter 3 a Thrower, Caller or Burrower may come along (fun review P1-11).
         var kinds = RestlessKinds.packKinds(level, count, rnd, player.position());
+        BlockPos feet = player.blockPosition();
+        boolean tunnels = !level.canSeeSky(feet.above()) && !com.tmac2k.allclear.world.WorldEvents.inWreck(level, feet)
+                && !QuietEarth.sealedIn(level, feet);
         for (int i = 0; i < kinds.size() + (withLeader ? 1 : 0); i++) {
             double a = angle + (rnd.nextDouble() - 0.5) * 0.6, r = 36 + rnd.nextInt(9);
             int x = player.getBlockX() + (int) Math.round(Math.cos(a) * r), z = player.getBlockZ() + (int) Math.round(Math.sin(a) * r);
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             BlockPos at = new BlockPos(x, y, z);
-            // Underground (a mine, a bunker): they come through the tunnels, at the player's level, not on the grass above.
-            if (!level.canSeeSky(player.blockPosition().above())) {
+            // Underground (a mine, a cave): they come through the tunnels, at the player's level, not on the grass above.
+            // Never inside a shut-in shelter (the Pilgrim's cockpit with its hatch closed, a sealed bunker), and never
+            // inside the Pilgrim's hull: there they come from outside and have to get in.
+            if (tunnels) {
                 BlockPos under = QuietEarth.openFloor(level, player.blockPosition(), 14, 30);
-                if (under != null) at = under;
+                if (under != null && !com.tmac2k.allclear.world.WorldEvents.inWreck(level, under)) at = under;
             }
             boolean leader = withLeader && i == 0;
             RestlessEntity mob = leader ? StoryItems.PACKLEADER.get().spawn(level, at, MobSpawnType.EVENT)

@@ -429,6 +429,34 @@ public final class StoryGameTests {
     }
 
     /**
+     * A hunt pack never spawns inside the shelter the player shut themself into: a long sealed room (like the
+     * Pilgrim's cockpit with its hatch closed) has open floor 14+ blocks from the player, which the tunnel
+     * placement used to take. They spawn outside and have to get in.
+     */
+    @GameTest(template = PLATFORM, batch = "pack_sealed")
+    public static void packNeverSpawnsInsideSealedRoom(GameTestHelper h) {
+        var stone = net.minecraft.world.level.block.Blocks.STONE;
+        for (int x = 0; x <= 19; x++)
+            for (int y = 0; y <= 3; y++)
+                for (int z = 3; z <= 7; z++) {
+                    boolean shell = x == 0 || x == 19 || y == 0 || y == 3 || z == 3 || z == 7;
+                    h.setBlock(x, y, z, shell ? stone : net.minecraft.world.level.block.Blocks.AIR);
+                }
+        ServerPlayer p = survivor(h);
+        var feet = h.absolutePos(new net.minecraft.core.BlockPos(1, 1, 5));
+        p.moveTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
+        int spawned = com.tmac2k.allclear.story.StoryEvents.spawnPack(h.getLevel(), p, 3, true);
+        var room = new net.minecraft.world.phys.AABB(h.absolutePos(new net.minecraft.core.BlockPos(1, 1, 4)).getCenter(),
+                h.absolutePos(new net.minecraft.core.BlockPos(18, 2, 6)).getCenter()).inflate(0.6);
+        int inside = h.getLevel().getEntitiesOfClass(com.tmac2k.allclear.entity.RestlessEntity.class, room).size();
+        for (var r : h.getLevel().getEntitiesOfClass(com.tmac2k.allclear.entity.RestlessEntity.class, p.getBoundingBox().inflate(64))) r.discard();
+        remove(h, p);
+        h.assertTrue(spawned > 0, "the pack should still spawn (outside)");
+        h.assertTrue(inside == 0, inside + " of " + spawned + " Restless spawned inside the sealed room");
+        h.succeed();
+    }
+
+    /**
      * Someone the Restless hunt, shut in the box. A freed crew member stands in for the player: the
      * test helper's mock player always counts as creative, and the melee goal drops creative targets.
      */

@@ -175,6 +175,31 @@ public final class QuietEarth {
         }
     }
 
+    /** Open cells walked before a space counts as tunnels (a cave system) rather than a shut room. */
+    static final int SEALED_CAP = 4000;
+
+    /**
+     * True if the open space around {@code from} is shut in: walking through open cells (an open door counts, a shut
+     * one doesn't) never reaches open sky, and the whole space is smaller than {@link #SEALED_CAP} cells. A closed
+     * cockpit, a sealed bunker, a walled-up room. A mine with a way out, or a big cave system, isn't.
+     */
+    static boolean sealedIn(ServerLevel level, BlockPos from) {
+        ArrayDeque<BlockPos> q = new ArrayDeque<>();
+        Set<BlockPos> seen = new HashSet<>();
+        q.add(from);
+        seen.add(from);
+        while (!q.isEmpty()) {
+            if (seen.size() >= SEALED_CAP) return false;
+            BlockPos p = q.poll();
+            if (level.canSeeSky(p)) return false;
+            for (Direction dir : Direction.values()) {
+                BlockPos n = p.relative(dir);
+                if (level.isLoaded(n) && !seen.contains(n) && Shelter.open(level, n) && seen.add(n)) q.add(n);
+            }
+        }
+        return true;
+    }
+
     /** An open, solid-floored spot between {@code min} and {@code max} blocks away by walking, or null. */
     static BlockPos openFloor(ServerLevel level, BlockPos from, int min, int max) {
         ArrayDeque<BlockPos> q = new ArrayDeque<>();
