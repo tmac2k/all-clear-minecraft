@@ -29,6 +29,7 @@ $CfOnlyForCurseForgeApp = @{
 $AllClearCoreProject = 1856529
 $AllClearCoreFiles = @{
     '0.0.149' = 10092522
+    '0.0.151' = 10110421
 }
 
 function Get-Toml([string] $path, [string] $key) {
