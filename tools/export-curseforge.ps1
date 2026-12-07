@@ -23,6 +23,13 @@ $CfOnlyForCurseForgeApp = @{
     'Structory_Towers_26.1_v1.0.16.jar' = @{ projectID = 783522; fileID = 7842394 }
 }
 
+# CurseForge pulled these projects (rejected, files not downloadable since Nov 2026), so a pack manifest can't
+# reference them. They stay in the dev pack; the CurseForge zip leaves them out.
+$DroppedFromCurseForge = @{
+    634062  = 'No Chat Reports'
+    1442925 = 'No Chat Restrictions'
+}
+
 # Our own mod, All Clear Core (CurseForge project 1856529). The dev pack keeps the built jar in pack/mods (the
 # project isn't approved yet, so packwiz-installer can't fetch it); the CurseForge zip points at the uploaded
 # file instead. Upload each new allclear-<ver>.jar to the project first, then add its file ID here.
@@ -75,6 +82,13 @@ try {
         }
     }
     Write-Host "Bundled $bundled OpenLoader packs in overrides (the rest packwiz had already added)."
+
+    # Drop mods whose CurseForge projects were pulled.
+    foreach ($projId in @($DroppedFromCurseForge.Keys)) {
+        $hit = @($files | Where-Object { $_.projectID -eq $projId })
+        foreach ($f in $hit) { $files.Remove($f) }
+        if ($hit) { Write-Host "Left out $($DroppedFromCurseForge[$projId]) (project $projId): pulled from CurseForge." }
+    }
 
     # 2. Launcher-blocked CurseForge mods: manifest entry instead of a bundled jar.
     foreach ($jar in $CfOnlyForCurseForgeApp.Keys) {
