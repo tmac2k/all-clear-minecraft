@@ -12,6 +12,18 @@ When we cut a version:
 
 ---
 
+## 0.0.150 (2026-12-06)
+
+**All Clear 0.0.150: every quest finishes where it is**
+
+- **Mission objectives in their own chapters.** The Mission Brief's row of five objectives finished in
+  chapters 2 and 3. Each objective is now a quest in the section where it's done: Verify the All-Clear in
+  The Welcome, mining and power in Dig In, communications in Our Own Voice, landing sites in Skyward.
+- **The Keystone teaser is a read.** It no longer asks for the Keystone itself on the first page.
+- **Field Manuals finish in the manual.** Each manual still opens with its chapter, but no quest inside it
+  waits on a later story beat any more, the For the Keystone quests included. Chapter locks on items stay.
+- **No "finished later" text.** No quest says it completes in another chapter.
+
 ## 0.0.149 (2026-12-06)
 
 **All Clear 0.0.149: ready for CurseForge**

@@ -214,39 +214,39 @@ hash = "75294702a91308033c64e0a7f479c5d416f403a15d84183a7a0a53dc374e334b"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_ad_astra.snbt"
-hash = "21540fa241d4f9a9a2106b80062394039f80698509e13c3f5f4479a7281bad6f"
+hash = "ad9b563b067c3739d1689e540fdd4cf7827606cd7bf05783c5fc7f2e676b719b"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_ae2.snbt"
-hash = "e98824a0e3690d362b36792f7297b2b4804ae1e535687e66423a4fd331d4f051"
+hash = "c3f18e2314b16fa134fad6d012388c132fa440f7bc4b78cc67863146c4fe1b70"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_aeronautics.snbt"
-hash = "685ccd6ba2101531dd6141c76908f91782a4837630b3f764ef30196ea20b1cda"
+hash = "7661735104743d0cf1812bd0c469f27d2cef0acd7b1d8f8f897730f1c6778398"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_create.snbt"
-hash = "6c3dede8f3f197b665c65d451b8e682248bf8ae1e77cd0308a384c552d268dc0"
+hash = "756bafb4c1d717697add5594f752eb0ac8ed32997b33833299a3a2507643d2df"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_mekanism.snbt"
-hash = "6547e9f59fed82bb49c370937c03d064b5f2216b6b0894760b88fb3b60737f38"
+hash = "a97bb8a761b60b0be621ab93c2ad502479c3243fb17561dd3112fcc79bbb377b"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_oritech.snbt"
-hash = "3d5233b412dbb9e1b6f52e0a307096f1428fcd712220c0ab7ebeef98b4756ee1"
+hash = "882c37b2270ea36ad6be191e74ed29bed40cdc2863170e813bd46ac67f1e46a9"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_powah.snbt"
-hash = "892ca87e06b08f46e904e6fd92a46b7a3b9515ba775ff97264884121b82b68b9"
+hash = "d7d1d436c8d5bf90dc03a35e1b96de442dfcf2d497bfd8297ce5566ee0b8f5e0"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_rftools.snbt"
-hash = "42df013598be1998dc864cb3e402b0bdb1427591e62273fbbb80a23bfdec035f"
+hash = "0320f371b28c6ec115e533b0f3b352a63125e0e32943c7e5485b1d1c685db47f"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/story1.snbt"
-hash = "d81377c9668f1f3a432e010b9a84ac29d784372577528b91aa857c9f03ebbe23"
+hash = "23da34c3d0d4fa842a965a34bdf01900eb0572713d432486b614f08865d7925f"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/story2.snbt"
@@ -262,7 +262,7 @@ hash = "40a6a439a6fb48a70ad1784f64881c2eccc24048af52a07f8dfa6f3d15e7d290"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "eeda5dc0dac4939fc8ea160745ddb6c3a4e1fa66b4514b9d99b484a0160fb40d"
+hash = "b123ed610feac2eef799c4da46c97a9fd73a66086458fa9b4898b829af34ac91"
 
 [[files]]
 file = "config/openloader/packs/ae2-blackout.pw.toml"
@@ -514,8 +514,8 @@ hash = "95cd0b1f7c1130320e0eb1069a17de194e785cfdbc903abd1237e287c459f031"
 metafile = true
 
 [[files]]
-file = "mods/allclear-0.0.149.jar"
-hash = "c1dd72ccbea743391c96f7e3f6683e14cfa473cb3976c7352955d36d54ca003e"
+file = "mods/allclear-0.0.150.jar"
+hash = "0d10940fe29e3680f2f266cae96433458ee552ec74d0bf59204b5924a8cfb5e8"
 
 [[files]]
 file = "mods/allthecompressed.pw.toml"

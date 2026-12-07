@@ -1,12 +1,12 @@
 name = "All Clear"
 author = "tmac2k"
-version = "0.0.149"
+version = "0.0.150"
 pack-format = "packwiz:1.1.0"
 
 [index]
 file = "index.toml"
 hash-format = "sha256"
-hash = "7f0bc262a862bdcece2634111175fc45ec0a03634b5a362884fc2123d8adee39"
+hash = "13dddc04b273d5fbab35a52ee730afaf3ab4df465f6242d3707d9addc807da97"
 
 [versions]
 minecraft = "1.21.1"
