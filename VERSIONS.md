@@ -12,6 +12,16 @@ When we cut a version:
 
 ---
 
+## 0.0.151 (2026-12-07)
+
+**All Clear 0.0.151: a shut hatch keeps the hunt out**
+
+- **No packs inside a shut-in shelter.** Under a roof, the hunt pack (Packleader included) was placed on
+  open floor 14-30 blocks away as if you were in a mine, so the Pilgrim's cockpit with its hatch shut got
+  the whole pack spawned inside it. Now the pack only comes through the tunnels when your space really is
+  tunnels (it reaches the sky, or it's cave-sized) and you're not in the Pilgrim's hull. Otherwise it
+  spawns outside and has to get in, and the shut cockpit is the shelter it was meant to be.
+
 ## 0.0.150 (2026-12-06)
 
 **All Clear 0.0.150: every quest finishes where it is**
