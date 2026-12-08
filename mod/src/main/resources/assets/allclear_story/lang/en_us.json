@@ -98,6 +98,7 @@
   "key.allclear.objective": "Pin or hide the objective card",
   "hud.allclear.objective.pinned": "Objective card pinned. Press %s to hide it.",
   "hud.allclear.objective.unpinned": "Objective card hidden. Press %s to pin it.",
+  "hud.allclear.objective.hide_note": "Press %s to hide",
   "guidance.allclear.seats": "Empty Seats",
   "guidance.allclear.seats.hint": "Look round the Pilgrim's cabin",
   "guidance.allclear.log": "The Captain's Log",

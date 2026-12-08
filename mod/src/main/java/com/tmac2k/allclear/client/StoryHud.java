@@ -109,7 +109,7 @@ public final class StoryHud {
             "key.allclear.objective", org.lwjgl.glfw.GLFW.GLFW_KEY_O, "key.categories.allclear");
     /** How long the card stays up after it changes or is recalled, and its fade, in ticks. */
     private static final int CARD_TICKS = 160, CARD_FADE = 10;
-    private static final int HINT = 0xA9B4BC, MET = 0x9CFF7A;
+    private static final int HINT = 0xA9B4BC, MET = 0x9CFF7A, NOTE = 0x6F7A82;
     /** Within this many blocks of a target you're there: the marker steps aside. */
     private static final int MARKER_HIDE = 8;
 
@@ -192,7 +192,12 @@ public final class StoryHud {
             inner = Math.max(inner, cx);
         }
         int checkRows = checks.length == 0 ? 0 : row + 1;
-        int w = inner + pad * 2 + 2, h = pad * 2 + 10 + hintLines.size() * 10 + (checkRows > 0 ? 2 + checkRows * 10 : 0);
+        // A pinned card says how to put it away, small and dim under everything else.
+        String note = StorySettings.cardPinned()
+                ? Component.translatable("hud.allclear.objective.hide_note", RECALL.getTranslatedKeyMessage()).getString() : "";
+        if (!note.isEmpty()) inner = Math.max(inner, font.width(note));
+        int w = inner + pad * 2 + 2, h = pad * 2 + 10 + hintLines.size() * 10 + (checkRows > 0 ? 2 + checkRows * 10 : 0)
+                + (note.isEmpty() ? 0 : 13);
         int a = (int) (alpha * 255) << 24;
         g.fill(x, y, x + w, y + h, ((int) (alpha * 0x88)) << 24);
         g.fill(x, y, x + 2, y + h, ORANGE | a);   // the suit's orange down the left edge
@@ -209,6 +214,7 @@ public final class StoryHud {
             boolean met = (o.ticked() & (1 << i)) != 0;
             g.drawString(font, checks[i], tx + cxs[i], ty + rows[i] * 10, (met ? MET : HINT) | a, false);
         }
+        if (!note.isEmpty()) g.drawString(font, note, tx, y + h - pad - 9, NOTE | a, false);
         return y + h;
     }
 

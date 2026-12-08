@@ -25,7 +25,7 @@ public final class StorySettings {
         GUIDANCE = b.comment("Visor guidance: ALL (the objective card and the distance marker), MARKERS (the marker only), OFF.")
                 .defineEnum("guidance", Guidance.ALL);
         CARD_PINNED = b.comment("Keep the objective card on screen instead of fading it after a few seconds. The objective key (O) toggles this.")
-                .define("objectiveCardPinned", false);
+                .define("objectiveCardPinned", true);
         SPEC = b.build();
     }
 
@@ -37,7 +37,7 @@ public final class StorySettings {
     }
 
     static boolean cardPinned() {
-        return SPEC.isLoaded() && CARD_PINNED.get();
+        return !SPEC.isLoaded() || CARD_PINNED.get();
     }
 
     static void setCardPinned(boolean pinned) {
