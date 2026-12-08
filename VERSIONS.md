@@ -12,6 +12,17 @@ When we cut a version:
 
 ---
 
+## 0.0.155 (2026-12-08)
+
+**All Clear 0.0.155: the cockpit holds**
+
+- **The shut cockpit counts as solid.** Right-clicking the crash seat in the Pilgrim's cockpit said
+  "Sealed, but 3 walls are soft": the orange light strips on the ceiling counted as weak walls. The
+  shelter check now looks past light strips to the wall they're mounted on.
+- **Says how to check.** The "Make a Shelter" objective, the crash seat's hint and every shelter result
+  now say to right-click the crash seat (again, after you fix a gap). Soft walls are marked with smoke,
+  wood walls with sparks, and the messages say so.
+
 ## 0.0.154 (2026-12-08)
 
 **All Clear 0.0.154: the objective card stays put**
