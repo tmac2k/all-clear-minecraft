@@ -83,6 +83,13 @@ public final class CockpitShelterTest {
         ((net.minecraft.world.level.block.DoorBlock) hs.getBlock()).setOpen(null, level, hs, hatch, false);
         h.assertTrue(Shelter.check(level, cockpit).sealed(), "shutting the cockpit hatch should seal the cockpit; drafts "
                 + Shelter.check(level, cockpit).drafts().subList(0, Math.min(8, Shelter.check(level, cockpit).drafts().size())));
+        // And nothing in it is soft: the nose lamps (froglights) were read as dirt walls (owner, Dec 8).
+        var shut = Shelter.check(level, cockpit);
+        StringBuilder softAt = new StringBuilder();
+        int back = (4 - rot.ordinal()) % 4;
+        for (BlockPos p : shut.softWalls().subList(0, Math.min(8, shut.softWalls().size())))
+            softAt.append(level.getBlockState(p).getBlock()).append(" at local ").append(p.subtract(origin).rotate(Rotation.values()[back]).toShortString()).append("; ");
+        h.assertTrue(shut.solid(), "the shut cockpit should have no soft walls; found " + shut.softWalls().size() + ": " + softAt);
         // Older worlds have no hatch: plating the doorway, as below, still works.
         // Plate over the bulkhead doorway into the cockpit: 3 wide (lz -1..1), up to sy 6.
         int plated = 0;

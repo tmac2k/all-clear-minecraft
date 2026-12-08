@@ -78,6 +78,14 @@ public final class Shelter {
         return s.is(BlockTags.BEDS) || s.is(BlockTags.WOOL_CARPETS) || s.is(BlockTags.CLIMBABLE) || s.is(BlockTags.BANNERS);
     }
 
+    /**
+     * Light strips: a sliver of glass on a wall, not the wall. The check looks through them to what they're
+     * mounted on (the Pilgrim's cockpit ceiling strips read as three soft walls, owner Dec 8).
+     */
+    static boolean lamp(BlockState s) {
+        return s.getBlock() instanceof com.tmac2k.allclear.block.LightStripBlock;
+    }
+
     /** Wood: planks, logs, wooden stairs, slabs and fences. They hold for a while, not for good. */
     public static boolean wooden(BlockState s) {
         return !s.is(CLAW_PROOF) && (s.is(BlockTags.PLANKS) || s.is(BlockTags.LOGS) || s.is(BlockTags.WOODEN_STAIRS)
@@ -124,7 +132,7 @@ public final class Shelter {
             for (Direction d : Direction.values()) {
                 BlockPos n = p.relative(d);
                 if (seen.contains(n)) continue;
-                if (open(level, n)) {
+                if (open(level, n) || lamp(level.getBlockState(n))) {
                     if (seen.size() >= MAX_CELLS) { overflow = true; if (edge == null) edge = n.immutable(); continue; }
                     seen.add(n);
                     queue.add(n);
