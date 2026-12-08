@@ -181,6 +181,10 @@ file = "config/fancymenu/options.txt"
 hash = "d1e00eafccbf31f9f6f7503985a4e7621b21ae4ab627f0cc589a97f74f5f80d1"
 
 [[files]]
+file = "config/fml.toml"
+hash = "dc3fb1e7b6d77d58a4f1a0bf7852887ed5ce6bddd737d494d0d6f731513f3f41"
+
+[[files]]
 file = "config/ftbessentials.snbt"
 hash = "fdc5db1900458ba3476633b8f1ce6b0f7eaa67eab22e62664a15d732b7e60a2b"
 
@@ -514,8 +518,8 @@ hash = "95cd0b1f7c1130320e0eb1069a17de194e785cfdbc903abd1237e287c459f031"
 metafile = true
 
 [[files]]
-file = "mods/allclear-0.0.151.jar"
-hash = "9a5516a48e27fd384e8272a0245415f4f0db73bf71a8e5695687aa6b12e6ee95"
+file = "mods/allclear-0.0.152.jar"
+hash = "c2bc5118afc64bd380ece3b579ec8acefa106af004b19b449da6696ea3f737f5"
 
 [[files]]
 file = "mods/allthecompressed.pw.toml"

@@ -12,6 +12,16 @@ When we cut a version:
 
 ---
 
+## 0.0.152 (2026-12-08)
+
+**All Clear 0.0.152: no more random startup crash**
+
+- **Mods load one at a time.** Now and then the game crashed while starting, with "Duplicate client
+  extensions registration for create:cardboard_helmet". Azimuth API 1.4.10 (the newest version) patches
+  Registrate in a way that isn't safe when NeoForge sets up several mods at once, so once in a while an
+  item got registered twice. The pack now ships `config/fml.toml` with `maxThreads = 1`, so mods set up
+  one after another. Startup is a little slower, but this crash can't happen.
+
 ## 0.0.151 (2026-12-07)
 
 **All Clear 0.0.151: a shut hatch keeps the hunt out**
