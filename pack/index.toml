@@ -518,8 +518,8 @@ hash = "95cd0b1f7c1130320e0eb1069a17de194e785cfdbc903abd1237e287c459f031"
 metafile = true
 
 [[files]]
-file = "mods/allclear-0.0.153.jar"
-hash = "ef4970bf7ec0f0aedbf3375a2d366cc381e7943b61c548f6a7316ed8ad42f077"
+file = "mods/allclear-0.0.154.jar"
+hash = "22278d7c335345c07331da3db4693bb90b7fe78009defcbbbf5e91268cea659d"
 
 [[files]]
 file = "mods/allthecompressed.pw.toml"

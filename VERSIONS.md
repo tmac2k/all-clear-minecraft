@@ -12,6 +12,15 @@ When we cut a version:
 
 ---
 
+## 0.0.154 (2026-12-08)
+
+**All Clear 0.0.154: the objective card stays put**
+
+- **The objective card stays on screen.** The card in the top left (the task, its hint, a counter like
+  0/12) used to fade after 8 seconds, often before you'd read it. Now it stays up and updates in place, with
+  a dim "Press O to hide" line at the bottom. O hides it, O again brings it back, and the choice is saved
+  (`objectiveCardPinned` in `config/allclear-story-client.toml`). O can be rebound under All Clear in Controls.
+
 ## 0.0.153 (2026-12-08)
 
 **All Clear 0.0.153: new worlds draw every block again**
