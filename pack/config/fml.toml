@@ -3,9 +3,10 @@ disableConfigWatcher = false
 #Should we control the window. Disabling this disables new GL features and can be bad for mods that rely on them.
 earlyWindowControl = true
 #Max threads for early initialization parallelism, -1 is based on processor count.
-#All Clear: 1, so mods construct one at a time. Azimuth API 1.4.10 patches Registrate with an unsynchronized
-#HashSet; parallel construction could register an item twice and crash startup (0.0.151).
-maxThreads = 1
+#All Clear: keep -1. 0.0.152 set 1 to dodge a rare Azimuth API startup crash (duplicate client extensions
+#for create:cardboard_helmet), but with mods loading one at a time chunks in new worlds stayed invisible.
+#This file stays in the pack so instances that got 0.0.152 are reset.
+maxThreads = -1
 #Enable NeoForge global version checking
 versionCheck = true
 #Default config path for servers

@@ -12,6 +12,15 @@ When we cut a version:
 
 ---
 
+## 0.0.153 (2026-12-08)
+
+**All Clear 0.0.153: new worlds draw every block again**
+
+- **Mods load in parallel again.** With 0.0.152's `maxThreads = 1`, blocks in a new world were solid but
+  invisible. `config/fml.toml` is back to `maxThreads = -1` (it stays in the pack so 0.0.152 instances are
+  reset). The rare "Duplicate client extensions registration for create:cardboard_helmet" startup crash
+  from Azimuth API can come back; relaunching gets past it.
+
 ## 0.0.152 (2026-12-08)
 
 **All Clear 0.0.152: no more random startup crash**
