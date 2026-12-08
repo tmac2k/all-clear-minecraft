@@ -340,6 +340,13 @@ public final class ShotDirector {
                         msg -> AllClear.LOGGER.info("[SHOTS] shot {}: {}", arg, msg.getString()));
                 waiting = 5;
             }
+            case "tap" -> {
+                // A game key pressed in the world (no screen open): "tap o" clicks whatever is bound to O.
+                if (mc.screen != null) return;
+                com.mojang.blaze3d.platform.InputConstants.Key k = com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard." + arg.trim());
+                net.minecraft.client.KeyMapping.click(k);
+                AllClear.LOGGER.info("[SHOTS] tap {}", arg);
+            }
             case "key" -> {
                 if (mc.screen == null) return;
                 int code = switch (arg) {

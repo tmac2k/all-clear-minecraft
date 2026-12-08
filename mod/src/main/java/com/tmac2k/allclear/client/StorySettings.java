@@ -8,7 +8,7 @@ public final class StorySettings {
     private StorySettings() {}
 
     public static final ModConfigSpec SPEC;
-    private static final ModConfigSpec.BooleanValue THOUGHTS, CHAT_ECHO, SUIT_GLOW, ENDING_HEARD;
+    private static final ModConfigSpec.BooleanValue THOUGHTS, CHAT_ECHO, SUIT_GLOW, ENDING_HEARD, CARD_PINNED;
     private static final ModConfigSpec.EnumValue<MusicContext.Mode> MUSIC;
     private static final ModConfigSpec.EnumValue<Guidance> GUIDANCE;
 
@@ -24,6 +24,8 @@ public final class StorySettings {
                 .define("endingHeard", false);
         GUIDANCE = b.comment("Visor guidance: ALL (the objective card and the distance marker), MARKERS (the marker only), OFF.")
                 .defineEnum("guidance", Guidance.ALL);
+        CARD_PINNED = b.comment("Keep the objective card on screen instead of fading it after a few seconds. The objective key (O) toggles this.")
+                .define("objectiveCardPinned", false);
         SPEC = b.build();
     }
 
@@ -32,6 +34,16 @@ public final class StorySettings {
 
     static Guidance guidance() {
         return SPEC.isLoaded() ? GUIDANCE.get() : Guidance.ALL;
+    }
+
+    static boolean cardPinned() {
+        return SPEC.isLoaded() && CARD_PINNED.get();
+    }
+
+    static void setCardPinned(boolean pinned) {
+        if (!SPEC.isLoaded()) return;
+        CARD_PINNED.set(pinned);
+        CARD_PINNED.save();
     }
 
     static boolean thoughts() {

@@ -52,8 +52,9 @@ public final class StoryHud {
         StoryNetwork.setClientObjectiveHandler(StoryHud::onObjective);
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent e) -> e.register(RECALL));
         gameBus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
-            while (RECALL.consumeClick()) if (objective != null) cardAge = 0;
-            if (cardAge >= 0 && ++cardAge > CARD_TICKS) cardAge = -1;
+            while (RECALL.consumeClick()) toggleCard();
+            // A pinned card holds once it has faded in; otherwise it shows for CARD_TICKS and fades.
+            if (cardAge >= 0 && !(StorySettings.cardPinned() && cardAge >= CARD_FADE) && ++cardAge > CARD_TICKS) cardAge = -1;
         });
         gameBus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
             objective = null;
@@ -86,7 +87,24 @@ public final class StoryHud {
 
     // ---- Visor guidance (game plan stage 13): the objective card and the distance marker ----
 
-    /** Brings the card back. Rebindable under All Clear in Controls. */
+    /**
+     * The objective key: pins the card on screen, or hides a pinned card. The choice is saved, so a pinned
+     * card stays pinned across objectives and sessions.
+     */
+    private static void toggleCard() {
+        Minecraft mc = Minecraft.getInstance();
+        boolean pin = !StorySettings.cardPinned();
+        StorySettings.setCardPinned(pin);
+        if (pin) {
+            if (cardAge < 0 || cardAge > CARD_FADE) cardAge = 0;   // fade in (or stay, if it was fading in)
+        } else if (cardAge >= 0) {
+            cardAge = CARD_TICKS - CARD_FADE;   // fade out now
+        }
+        if (mc.gui != null) mc.gui.setOverlayMessage(Component.translatable(
+                pin ? "hud.allclear.objective.pinned" : "hud.allclear.objective.unpinned", RECALL.getTranslatedKeyMessage()), false);
+    }
+
+    /** Pins or hides the card. Rebindable under All Clear in Controls. */
     static final net.minecraft.client.KeyMapping RECALL = new net.minecraft.client.KeyMapping(
             "key.allclear.objective", org.lwjgl.glfw.GLFW.GLFW_KEY_O, "key.categories.allclear");
     /** How long the card stays up after it changes or is recalled, and its fade, in ticks. */
@@ -107,7 +125,8 @@ public final class StoryHud {
         // A new objective, or progress on it (a counter or a check), brings the card up.
         boolean changed = objective == null || !objective.id().equals(o.id()) || objective.have() != o.have() || objective.ticked() != o.ticked();
         objective = o;
-        if (changed) cardAge = 0;
+        // A pinned card already on screen just updates in place, without fading in again.
+        if (changed && !(StorySettings.cardPinned() && cardAge >= 0)) cardAge = 0;
         AllClear.LOGGER.info("[STORY] objective {} {}/{} marker={}", o.id(), o.have(), o.need(), o.hasTarget() ? net.minecraft.core.BlockPos.of(o.target()).toShortString() : "none");
     }
 
@@ -127,7 +146,8 @@ public final class StoryHud {
         int below = y;   // where the marker goes: under the card, or in its place
         if (mode == StorySettings.Guidance.ALL && cardAge >= 0) {
             float t = cardAge + delta.getGameTimeDeltaPartialTick(false);
-            float alpha = Mth.clamp(Math.min(t / CARD_FADE, (CARD_TICKS - t) / CARD_FADE), 0F, 1F);
+            float fadeOut = StorySettings.cardPinned() ? 1F : (CARD_TICKS - t) / CARD_FADE;
+            float alpha = Mth.clamp(Math.min(t / CARD_FADE, fadeOut), 0F, 1F);
             if (alpha > 0.02F) below = drawCard(g, font, o, x, y, alpha, cardWidth(g)) + 3;
         }
         if (o.hasTarget()) drawMarker(g, font, mc, o, x, below);

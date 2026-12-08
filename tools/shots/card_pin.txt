@@ -1,0 +1,22 @@
+# The objective card's pin (O): it fades after 8 s; O pins it so it stays; O again hides it.
+size 1600 900
+world shots_cardpin 20261204
+wait 200
+run allclear intro world off
+run difficulty peaceful
+wait 60
+shot cardpin_01_shown
+wait 220
+shot cardpin_02_faded
+tap o
+wait 40
+shot cardpin_03_pinned
+wait 300
+shot cardpin_04_still_pinned
+run advancement grant @s only allclear:story/seats_seen
+wait 40
+shot cardpin_05_pinned_next_objective
+tap o
+wait 30
+shot cardpin_06_hidden
+quit
