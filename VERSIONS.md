@@ -12,6 +12,33 @@ When we cut a version:
 
 ---
 
+## 0.0.166 (2026-12-09)
+
+**All Clear 0.0.166: Wave 4**
+
+- **The Amend hearing.** Choosing Amend now opens a hearing. STEWARD defends its directive point by point, and
+  you answer each point with evidence you carry: the field log, the diary, the candle, the forged sheets, the
+  flight log, or a witness at your side. Each point you can't answer stays in the new directive, and the
+  ending (and Noor, on Mars) says what it kept.
+- **STEWARD fights back.** The first Marian Uplink you tune raises a jamming mast near your relay. Reports and
+  shipments fail until you find the mast and break its core, and STEWARD speaks for you each day it stands.
+  Crafting the Mandate Seal brings a raid: the next dusk, your own likeness and three figures walk up to your base.
+- **Lattice surges.** In the Facility's hex hall and pod rooms, the floor charges every 40-60 seconds. There's
+  a short warning, then anyone left standing on the floor burns. Get up on anything raised.
+- **The engineer's cut.** Each perimeter relay has a service port. Arm it in a Vigil suit and run power into
+  it (12 million FE) until the relay burns out. A long-range relay of your own nearby jams it and doubles the
+  rate. STEWARD sends technicians to undo the work, and escorts at each quarter. Wall the port in. New optional
+  quest.
+- **Co-op.** STEWARD sometimes speaks to one player about another: polite, true, and quietly divisive (can be
+  turned off in allclear-mission.toml). Two relays cut at the same time leave STEWARD unable to reroute. Two
+  players tripping the Monolith's breakers together open a longer window and skip its next purge.
+- **The flight log writes itself.** The captain's log adds a terse line for each beat of the story, naming who
+  did it in co-op. At the homecoming a mission card sums up your run, and the log's last page reopens it.
+- **Landing points.** A new world can start From Dig In (chapter 3) from the All Clear options on the Create
+  World screen: no opening, day 9, the first chapters done.
+- **Graphics picker.** On the first launch, choose Cinematic (shaders, far terrain) or Performance. A Graphics
+  button on the title screen brings the choice back.
+
 ## 0.0.165 (2026-12-09)
 
 **All Clear 0.0.165: Wave 3, depth**
