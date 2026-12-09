@@ -780,7 +780,24 @@
 			y: 1.5d
 		}
 		{
-			dependencies: ["58518755FC738A69", "5C7091A583EC773E"]
+			dependencies: ["5C7091A583EC773E"]
+			icon: { id: "minecraft:sculk_shrieker" }
+			id: "0C0CFF9BD1A49035"
+			rewards: [
+				{ count: 2, id: "020461E62770E086", item: { count: 1, id: "minecraft:golden_apple" }, type: "item" }
+				{ id: "020462E62770E239", table_data: { loot_size: 1, rewards: [{ count: 4, id: "1C8C74B72DBCB5DF", item: { count: 1, id: "allclear:vigilite_ingot" }, type: "item", weight: 1.0f }, { count: 4, id: "1C8C73B72DBCB42C", item: { count: 1, id: "minecraft:echo_shard" }, type: "item", weight: 1.0f }, { count: 1, id: "1C8C76B72DBCB945", item: { count: 1, id: "minecraft:enchanted_golden_apple" }, type: "item", weight: 1.0f }] }, type: "choice" }
+				{ id: "02045FE62770DD20", type: "xp", xp: 500 }
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{ advancement: "allclear:story/listener_down", criterion: "", icon: { id: "minecraft:sculk_shrieker" }, id: "20B8D63931D6F158", type: "advancement" }
+			]
+			x: 44.625d
+			y: 3.0d
+		}
+		{
+			dependencies: ["58518755FC738A69", "5C7091A583EC773E", "0C0CFF9BD1A49035"]
 			icon: { id: "minecraft:paper" }
 			id: "29C6705D23310BD1"
 			rewards: [

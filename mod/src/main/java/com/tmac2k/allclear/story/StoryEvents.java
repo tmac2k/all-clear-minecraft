@@ -936,6 +936,18 @@ public final class StoryEvents {
             Thoughts.think(killer, "custodian_down");
             StoryRecord.emit(killer, "boss", "who", "custodian", "result", "down");   // E S1
         }
+        // The First Listener (the Warden, chapter 5) and the Armistice (the Wither, chapter 6): however it dies,
+        // everyone close enough to have fought it gets the credit (co-op).
+        if (event.getEntity() instanceof net.minecraft.world.entity.monster.warden.Warden w && w.level() instanceof ServerLevel sl) {
+            for (ServerPlayer p : sl.getEntitiesOfClass(ServerPlayer.class, w.getBoundingBox().inflate(48)))
+                if (Story.award(p, "listener_down")) Thoughts.think(p, "listener_down");
+            StoryRecord.emit(sl.getServer(), "boss", null, "who", "first_listener", "result", "down");   // E S1
+        }
+        if (event.getEntity() instanceof net.minecraft.world.entity.boss.wither.WitherBoss wb && wb.level() instanceof ServerLevel sl) {
+            for (ServerPlayer p : sl.getEntitiesOfClass(ServerPlayer.class, wb.getBoundingBox().inflate(64)))
+                if (Story.award(p, "armistice_down")) Thoughts.think(p, "armistice_down");
+            StoryRecord.emit(sl.getServer(), "boss", null, "who", "armistice", "result", "down");   // E S1
+        }
         // The Likeness, however it dies (a sentry, lava, a Create saw): Hexium drops and everyone near gets credit.
         if (event.getEntity() instanceof com.tmac2k.allclear.entity.FacsimileEntity f && f.getPersistentData().getBoolean("allclear_likeness")
                 && f.level() instanceof ServerLevel sl) {

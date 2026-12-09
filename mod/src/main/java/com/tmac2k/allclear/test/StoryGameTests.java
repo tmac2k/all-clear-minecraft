@@ -270,7 +270,9 @@ public final class StoryGameTests {
             Story.award(p, "field_log_read");
             h.assertTrue(Guidance.current(p).id().equals("protocol"), "the Protocol still to take, got " + Guidance.current(p).id());
             Story.award(p, "protocol_read");
-            h.assertTrue(Guidance.current(p).id().equals("signed"), "both documents: claim Signed, got " + Guidance.current(p).id());
+            h.assertTrue(Guidance.current(p).id().equals("first_listener"), "both documents: the First Listener next, got " + Guidance.current(p).id());
+            Story.award(p, "listener_down");
+            h.assertTrue(Guidance.current(p).id().equals("signed"), "the Listener down: claim Signed, got " + Guidance.current(p).id());
             h.succeed();
         } finally {
             state.setChapter(before);

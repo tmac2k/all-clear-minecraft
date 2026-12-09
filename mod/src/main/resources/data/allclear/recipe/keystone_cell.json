@@ -1,1 +1,1 @@
-{"type":"allclear:provenance_shaped","category":"misc","pattern":["NCN","CVC","NCN"],"key":{"N":{"item":"powah:crystal_nitro"},"C":{"item":"allclear:cradlium_block"},"V":{"item":"allclear:vigilite_ingot"}},"result":{"id":"allclear:keystone_cell","count":1}}
+{"type":"allclear:provenance_shaped","category":"misc","pattern":["NSN","CVC","NCN"],"key":{"N":{"item":"powah:crystal_nitro"},"S":{"item":"minecraft:nether_star"},"C":{"item":"allclear:cradlium_block"},"V":{"item":"allclear:vigilite_ingot"}},"result":{"id":"allclear:keystone_cell","count":1}}

@@ -1,0 +1,1 @@
+{"neoforge:conditions":[{"type":"neoforge:mod_loaded","modid":"cataclysm"}],"type":"allclear:provenance_shaped","category":"misc","pattern":["NSN","CVC","NCN"],"key":{"N":{"item":"cataclysm:lava_power_cell"},"S":{"item":"minecraft:nether_star"},"C":{"item":"allclear:cradlium_block"},"V":{"item":"allclear:vigilite_ingot"}},"result":{"id":"allclear:keystone_cell","count":1}}

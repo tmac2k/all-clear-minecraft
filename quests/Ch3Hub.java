@@ -78,11 +78,12 @@ final class Ch3Hub {
                         "Either this or Powah's nitro crystals. You only need one.")
                 .item("oritech:overcharged_crystal", 4)
                 .loot("tier3").xp(100);
-        c.quest("cell", 0, 5).title("Keystone Cell").icon("allclear:keystone_cell").shape("hexagon").size(1.5).after("nitro", "overcharged").anyOf()
+        c.quest("cell", 0, 5).title("Keystone Cell").icon("allclear:keystone_cell").shape("hexagon").size(1.5).after("nitro", "overcharged", "relics.monstrosity").anyOf()
                 .subtitle("Power to be heard")
-                .desc("Four crystals and four blocks of Cradlium around a Vigilite ingot. Nitro or overcharged: the recipe takes either.",
+                .desc("Four crystals, three blocks of Cradlium and a Vigilite ingot, under the &6Armistice Star&r (put down the Armistice in Our Own Voice). Nitro or overcharged: the recipe takes either.",
                         "",
                         "An order STEWARD can't hear changes nothing. This is enough to reach everywhere it listens.")
+                .more("&7A War Relic works too: the Netherite Monstrosity's lava power cells in place of the crystals.")
                 .item("allclear:keystone_cell", 1)
                 .loot("tier3").xp(250);
 
@@ -148,11 +149,12 @@ final class Ch3Hub {
                 .desc("", "&7STEWARD may offer some. It will cost you.")
                 .item("create:precision_mechanism", 4)
                 .loot("tier3").xp(150);
-        c.quest("mandate_seal", -5, -1.2).title("Mandate Seal").icon("allclear:mandate_seal").shape("hexagon").size(1.5).after("ch7.mandate", "mechanisms")
+        c.quest("mandate_seal", -5, -1.2).title("Mandate Seal").icon("allclear:mandate_seal").shape("hexagon").size(1.5).after("ch7.mandate", "mechanisms", "relics.harbinger").anyOf()
                 .subtitle("The second mark")
                 .desc("Four Mandate ingots and four precision mechanisms around a Hexium ingot.",
                         "",
                         "Authority, cut by machines that never slip.")
+                .more("&7A War Relic works too: the Harbinger's witherite block in place of the four mechanisms.")
                 .item("allclear:mandate_seal", 1)
                 .loot("tier3").xp(250);
 
@@ -166,11 +168,12 @@ final class Ch3Hub {
                 .desc("", "&7STEWARD may offer one. It will cost you.")
                 .item("mekanism:pellet_polonium", 1)
                 .loot("tier4").xp(300);
-        c.quest("vesper_seal", -5, 1.2).title("Vesper Seal").icon("allclear:vesper_seal").shape("hexagon").size(1.5).after("ch7.vesper", "polonium")
+        c.quest("vesper_seal", -5, 1.2).title("Vesper Seal").icon("allclear:vesper_seal").shape("hexagon").size(1.5).after("ch7.vesper", "polonium", "relics.ignis").anyOf()
                 .subtitle("The third mark")
                 .desc("Four Vesper ingots and four atomic alloys around a polonium pellet.",
                         "",
                         "An ending, in a language both the Restless and STEWARD understand.")
+                .more("&7A War Relic works too: an ignitium ingot from Ignis in place of the polonium.")
                 .item("allclear:vesper_seal", 1)
                 .loot("tier3").xp(250);
 

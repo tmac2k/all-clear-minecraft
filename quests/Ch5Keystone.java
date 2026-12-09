@@ -80,7 +80,21 @@ final class Ch5Keystone {
                 .event("field_log_read", "Take the Truce field log from a bunker")
                 .loot("tier2").xp(150);
 
-        c.quest("signed", 7, 0).title("Signed").icon("minecraft:paper").shape("hexagon").size(1.5).after("protocol", "field_log")
+        // The boss pass (Dec 9): the Warden, recast as the war's first listening weapon, on the main line.
+        c.quest("listener", 5.5, 3).title("The First Listener").icon("minecraft:sculk_shrieker").shape("gear").size(1.5).after("field_log")
+                .subtitle("Where they learned it")
+                .desc("A footnote in the field log: before the Truce, the war built something to hunt in the dark by sound alone. The Restless hear the way they do because of it.",
+                        "",
+                        "&6Find a deep city of sculk and put the First Listener down.&r")
+                .more("Deep under mountains, below the deepslate line. Shriekers call it up; every step you take, it hears.",
+                        "",
+                        "&6Sneak&r. Throw things to pull it off. Wool on the floor muffles you. When it charges its voice, get behind stone.",
+                        "",
+                        "&7In co-op, everyone close enough to fight it gets the credit.&r")
+                .event("listener_down", "Put down the First Listener")
+                .give("minecraft:golden_apple", 2).choice("allclear:vigilite_ingot*4", "minecraft:echo_shard*4", "minecraft:enchanted_golden_apple*1").xp(500);
+
+        c.quest("signed", 7, 0).title("Signed").icon("minecraft:paper").shape("hexagon").size(1.5).after("protocol", "field_log", "listener")
                 .subtitle("Full authority")
                 .desc("Your own government gave STEWARD the authority. On day three STEWARD saw what the Truce was doing, wrote \"Continue\", and let day seven happen.",
                         "",

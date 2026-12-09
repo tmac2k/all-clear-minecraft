@@ -12,6 +12,23 @@ When we cut a version:
 
 ---
 
+## 0.0.168 (2026-12-09)
+
+**All Clear 0.0.168: the boss pass**
+
+- **The First Listener.** The Warden is the war's first listening weapon, the reason the Restless hunt by
+  sound. Chapter 5's Signed now waits on putting it down in an ancient city, and the visor card asks for it.
+  Everyone within 48 blocks gets the credit. Worlds already past Signed aren't affected; a Warden killed
+  before this version doesn't count.
+- **The Armistice is required.** The Wither quest in chapter 6 is on the main line, and every Keystone Cell
+  recipe now takes its star (renamed the Armistice Star) in place of one Cradlium block.
+- **War Relics.** A new optional page beside the Bestiary: seven of L_Ender's Cataclysm's bosses as pre-war
+  weapons nobody switched off. Three of their drops stand in for a Keystone input: the Harbinger's witherite
+  block (Mandate Seal), the Netherite Monstrosity's lava power cells (Keystone Cell) and Ignis's ignitium
+  (Vesper Seal).
+- **ARGUS's Keeper.** The Ender Guardian is an optional quest on Skyward's page.
+- **Baubley Heart Canisters** added (extra hearts, worn in Curios slots).
+
 ## 0.0.167 (2026-12-09)
 
 **All Clear 0.0.167: Wave 4, finished**

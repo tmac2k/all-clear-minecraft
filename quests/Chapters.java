@@ -41,6 +41,7 @@ final class Chapters {
                 // Stage 11 polish: reference chapters beside the Atlas (game plan 11.3-11.5).
                 Bestiary.build(),
                 Archive.build(),
-                Bounties.build());
+                Bounties.build(),
+                Relics.build());
     }
 }

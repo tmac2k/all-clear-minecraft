@@ -1,0 +1,166 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "relics"
+	group: "4B1498DAE5F6358A"
+	icon: { id: "cataclysm:witherite_block" }
+	id: "18ED8B6237DCBD14"
+	images: []
+	order_index: 17
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["63AE360825325CB5"]
+			icon: { id: "minecraft:written_book" }
+			id: "3862945D616C3FD9"
+			optional: true
+			rewards: [
+				{ id: "648EA65AF45A1F1E", type: "xp", xp: 20 }
+			]
+			shape: "circle"
+			tasks: [
+				{ id: "7941EFB18772A598", type: "checkmark" }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["3862945D616C3FD9"]
+			icon: { id: "cataclysm:witherite_block" }
+			id: "2291F3851C171815"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "0B37E5EF3E0C282A", permission_level: 2, silent: true, type: "command" }
+				{ id: "0B37E6EF3E0C29DD", type: "xp", xp: 500 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ entity: "cataclysm:the_harbinger", id: "40D162808092914C", type: "kill", value: 1L }
+			]
+			x: 2.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["3862945D616C3FD9"]
+			icon: { id: "cataclysm:lava_power_cell" }
+			id: "1794F8A9C4DA66C6"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "22B1BA01409496A5", permission_level: 2, silent: true, type: "command" }
+				{ id: "22B1B901409494F2", type: "xp", xp: 500 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ entity: "cataclysm:netherite_monstrosity", id: "3A5E146A80522413", type: "kill", value: 1L }
+			]
+			x: 4.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["3862945D616C3FD9"]
+			icon: { id: "cataclysm:ignitium_ingot" }
+			id: "15C088A5FFF3EBCD"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "3AC0A0EAD2560416", permission_level: 2, silent: true, type: "command" }
+				{ id: "3AC0A1EAD25605C9", type: "xp", xp: 500 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ entity: "cataclysm:ignis", id: "59B64D182E701EE0", type: "kill", value: 1L }
+			]
+			x: 6.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["3862945D616C3FD9"]
+			icon: { id: "cataclysm:abyssal_egg" }
+			id: "2B941193786C0561"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "0590F8535659600E", permission_level: 2, silent: true, type: "command" }
+				{ id: "0590F953565961C1", type: "xp", xp: 500 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ entity: "cataclysm:the_leviathan", id: "29276EA69F4693AC", type: "kill", value: 1L }
+			]
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["3862945D616C3FD9"]
+			icon: { id: "cataclysm:remnant_skull" }
+			id: "4731490F74D19054"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "0071861A9964F873", permission_level: 2, silent: true, type: "command" }
+				{ id: "0071851A9964F6C0", type: "xp", xp: 500 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ entity: "cataclysm:ancient_remnant", id: "028C5C1E17240105", type: "kill", value: 1L }
+			]
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["3862945D616C3FD9"]
+			icon: { id: "cataclysm:cursium_ingot" }
+			id: "20C029663BB4ACBC"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "43A432218A002F55", permission_level: 2, silent: true, type: "command" }
+				{ id: "43A431218A002DA2", type: "xp", xp: 500 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ entity: "cataclysm:maledictus", id: "2D82B55E7E27E857", type: "kill", value: 1L }
+			]
+			x: 6.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["3862945D616C3FD9"]
+			icon: { id: "cataclysm:essence_of_the_storm" }
+			id: "093BF46E31692C95"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "1B9CE5BA6D98343C", permission_level: 2, silent: true, type: "command" }
+				{ id: "1B9CE6BA6D9835EF", type: "xp", xp: 500 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ entity: "cataclysm:scylla", id: "4425751EAD4226FE", type: "kill", value: 1L }
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["2291F3851C171815", "1794F8A9C4DA66C6", "15C088A5FFF3EBCD", "2B941193786C0561", "4731490F74D19054", "20C029663BB4ACBC", "093BF46E31692C95"]
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
+			icon: { id: "minecraft:iron_block" }
+			id: "16197D52881571FC"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "3DCE4BE322B5E783", permission_level: 2, silent: true, type: "command" }
+				{ id: "3DCE4AE322B5E5D0", type: "xp", xp: 1000 }
+			]
+			shape: "gear"
+			size: 1.5d
+			tasks: [
+				{ id: "364C79B412EF7F19", type: "checkmark" }
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+	]
+}

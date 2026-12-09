@@ -35,6 +35,15 @@ final class Ch8Skyward {
                 .kill("minecraft:ender_dragon", 1, "Bring down ARGUS")
                 .give("allclear:hexium_shard", 8).choice("allclear:vigilite_ingot*8", "mekanism:alloy_atomic*4", "mekanism:jetpack*1").xp(1000);
 
+        // The boss pass (Dec 9): Cataclysm's Ender Guardian as ARGUS's ground station, optional.
+        c.quest("guardian", 2, 3.5).title("ARGUS's Keeper").icon("cataclysm:gauntlet_of_guard").shape("gear").optional().after("silo")
+                .subtitle("The ground station")
+                .desc("Out on the debris ring, a ruined citadel: where ARGUS was serviced, and the thing that guarded it still stands.",
+                        "",
+                        "&6Not needed.&r Its gauntlet is worth having.")
+                .kill("cataclysm:ender_guardian", 1, "Stop ARGUS's keeper")
+                .loot("tier4").xp(600);
+
         c.quest("rocket", 6, 0).title("A Way Off the World").icon("ad_astra:tier_1_rocket").shape("hexagon").size(1.25).after("argus")
                 .subtitle("Steel, fuel, a suit")
                 .desc("ARGUS is gone, and the sky is open for the first time in forty years.",

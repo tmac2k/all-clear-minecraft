@@ -1,0 +1,1 @@
+{"neoforge:conditions":[{"type":"neoforge:mod_loaded","modid":"cataclysm"}],"type":"allclear:provenance_shaped","category":"misc","pattern":["MWM","MHM"],"key":{"W":{"item":"cataclysm:witherite_block"},"M":{"item":"allclear:mandate_ingot"},"H":{"item":"allclear:hexium_ingot"}},"result":{"id":"allclear:mandate_seal","count":1}}

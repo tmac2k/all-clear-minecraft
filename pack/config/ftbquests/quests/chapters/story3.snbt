@@ -159,11 +159,11 @@
 			dependencies: ["6D667C1BB19B36B8"]
 			icon: { id: "minecraft:wither_skeleton_skull" }
 			id: "644CCC4E29F916A3"
-			optional: true
 			rewards: [
 				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "2235FA0CC986846E", permission_level: 2, silent: true, type: "command" }
 				{ id: "2235FB0CC9868621", type: "xp", xp: 500 }
 			]
+			shape: "gear"
 			tasks: [
 				{ entity: "minecraft:wither", id: "3C4F221C9340A368", type: "kill", value: 1L }
 			]
@@ -417,6 +417,22 @@
 			y: 7.0d
 		}
 		{
+			dependencies: ["2E4D0D75E529DAB1"]
+			icon: { id: "cataclysm:gauntlet_of_guard" }
+			id: "708CA36465FA8CA3"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "5B5729754A27FCCC", permission_level: 2, silent: true, type: "command" }
+				{ id: "5B572A754A27FE7F", type: "xp", xp: 600 }
+			]
+			shape: "gear"
+			tasks: [
+				{ entity: "cataclysm:ender_guardian", id: "7779F03C2A426116", type: "kill", value: 1L }
+			]
+			x: -17.0d
+			y: 9.0d
+		}
+		{
 			dependencies: ["71B6D521E5D17F28"]
 			icon: { id: "ad_astra:tier_1_rocket" }
 			id: "5E25853680E2BEC0"
@@ -561,7 +577,7 @@
 			y: 7.5d
 		}
 		{
-			dependencies: ["2932C0666B2DFCF2", "0BDEC9C89C46E650"]
+			dependencies: ["2932C0666B2DFCF2", "0BDEC9C89C46E650", "1794F8A9C4DA66C6"]
 			dependency_requirement: "one_completed"
 			icon: { id: "allclear:keystone_cell" }
 			id: "70875619A33E34EA"
@@ -685,7 +701,8 @@
 			y: -2.6d
 		}
 		{
-			dependencies: ["2B6168739D409DD1", "1D215FCECF4530EC"]
+			dependencies: ["2B6168739D409DD1", "1D215FCECF4530EC", "2291F3851C171815"]
+			dependency_requirement: "one_completed"
 			icon: { id: "allclear:mandate_seal" }
 			id: "62A53B46A6016786"
 			rewards: [
@@ -716,7 +733,8 @@
 			y: 2.6d
 		}
 		{
-			dependencies: ["06E7E9F7E53ED906", "397FBCACB88A7F4D"]
+			dependencies: ["06E7E9F7E53ED906", "397FBCACB88A7F4D", "15C088A5FFF3EBCD"]
+			dependency_requirement: "one_completed"
 			icon: { id: "allclear:vesper_seal" }
 			id: "0C66B1DA33214A41"
 			rewards: [

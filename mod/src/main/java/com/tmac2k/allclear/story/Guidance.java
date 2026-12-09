@@ -187,6 +187,8 @@ public final class Guidance {
             Step.events("seven", "seven_days_seen", "protocol_read", "field_log_read", "keystone_signed"),
             Step.events("protocol", "protocol_read", "keystone_signed"),
             Step.events("field_log", "field_log_read", "keystone_signed"),
+            // The Warden, recast: Signed waits on it (boss pass, Dec 9). No marker: ancient cities are found, not told.
+            Step.event("first_listener", "listener_down"),
             Step.when("signed", p -> false));
 
     /**

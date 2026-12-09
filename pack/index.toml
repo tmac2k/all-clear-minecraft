@@ -249,16 +249,20 @@ file = "config/ftbquests/quests/chapters/manual_rftools.snbt"
 hash = "0320f371b28c6ec115e533b0f3b352a63125e0e32943c7e5485b1d1c685db47f"
 
 [[files]]
+file = "config/ftbquests/quests/chapters/relics.snbt"
+hash = "f62bd4d62febc81ab2562e6e37e0d323fcb4fc432229eeb298381a6ec980b8f4"
+
+[[files]]
 file = "config/ftbquests/quests/chapters/story1.snbt"
 hash = "23da34c3d0d4fa842a965a34bdf01900eb0572713d432486b614f08865d7925f"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/story2.snbt"
-hash = "e0ae8ecc6284d09be74363d7fec3a0a1dc3e5a047246f97f3b9408cd964cdae5"
+hash = "2be1c69767c2901bfbf7710a5bdbcd42f829da1228d7f852ceeda9a1b09c33de"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/story3.snbt"
-hash = "555edc06fdaefd47829dd7ebdebfddefc4fa7ec4116dd80dd23ce67d4c28715a"
+hash = "1256ccfa7f4b1a117ee89c6fec076b1ebd7f8f6f88e16f1fc9502fa89ae5d699"
 
 [[files]]
 file = "config/ftbquests/quests/data.snbt"
@@ -266,7 +270,7 @@ hash = "40a6a439a6fb48a70ad1784f64881c2eccc24048af52a07f8dfa6f3d15e7d290"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "54e9d1d292f91a61e24885f01885c474db3ec9031fcf9ff63d0ef228e471c606"
+hash = "28f49bb221dcc7614514a751e0ad6a48407a368143fc34cb04e34979bde75a63"
 
 [[files]]
 file = "config/mysticalagriculture-common.toml"
@@ -522,8 +526,8 @@ hash = "95cd0b1f7c1130320e0eb1069a17de194e785cfdbc903abd1237e287c459f031"
 metafile = true
 
 [[files]]
-file = "mods/allclear-0.0.167.jar"
-hash = "e60a5531cf29e39fcba3eb3de75cd785ab999fd252e9f98a55db93e047541e1d"
+file = "mods/allclear-0.0.168.jar"
+hash = "daa90f609ef44e643a8c9107b1c9ab98b7d53d2a46662976f73bded0dbf9d4d9"
 
 [[files]]
 file = "mods/allthecompressed.pw.toml"
@@ -613,6 +617,11 @@ metafile = true
 [[files]]
 file = "mods/balm.pw.toml"
 hash = "a08668f08c95c4c28f37aeb856d2201512154d4e0cc32f538962ddcc7c017edc"
+metafile = true
+
+[[files]]
+file = "mods/baubley-heart-canisters.pw.toml"
+hash = "2da00e4849404ef41ab679071c98db49640e5fe573ce55c66245204c9add7765"
 metafile = true
 
 [[files]]
