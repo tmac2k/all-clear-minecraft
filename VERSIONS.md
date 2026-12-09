@@ -12,6 +12,42 @@ When we cut a version:
 
 ---
 
+## 0.0.157 (2026-12-08)
+
+**All Clear 0.0.157: the Forgotten, reviewed**
+
+Five play reviews of 0.0.156 (a veteran, a systems designer, a first-time player, a fun-first streamer and
+QA), and the changes they led to.
+
+- **You can tell when you've been robbed.** A thief only creeps in while someone is within about 48 blocks,
+  and you're told "Something is rummaging through a chest to the north-east". The lid is left open, a scrap
+  of Torn Cloth sits where the stack was, and opening the chest says what went ("Someone's been in here: 8
+  Bread gone").
+- **They only take everyday things.** Never anything enchanted or rare, nothing that holds items, fluid or
+  energy (storage cells, toolboxes, tanks, batteries), and a chest of only junk doesn't tempt them.
+- **Catch them at it.** A thief being chased drops a piece of its haul every few seconds. A stolen aircraft
+  spools up loudly for 3 seconds first: get to the door and you pull the thief out. Hit a thief in mid-air
+  and it drifts down under slow falling while the aircraft glides down unharmed. Each thief takes one
+  vehicle, once.
+- **Getting it back.** A stolen vehicle is left at street level in the nearest ruins (boats in the water,
+  horses tied to a post), with a smoking signal fire and a barrel holding what the thief stole. The owner
+  hears about it wherever they are: "A masked stranger took your Kestrel, heading north-east. Look for
+  signal smoke over the ruins that way."
+- **Kinder, clearer.** Dogs chase thieves off and make them drop it, without hurting them; a dog sitting on
+  guard counts as a lookout. A thief you spare sometimes leaves a small gift. The cries are muffled
+  voices, shown as "Masked stranger: “Please, no!”". The first time you see them, a thought tells you who
+  they are and what to do.
+- **Keys make sense.** A plain right-click boards; sneak and right-click to cut a key or lock and unlock.
+  The first time you board the Kestrel or the survey flyer, its blank key is handed to you. Friends can
+  ride with whoever holds the key. Lose the key and the aircraft's last pilot can cut a new one (the old
+  one stops fitting). Keys now show which aircraft they fit (#1A2B).
+- **Fewer, later.** They don't turn up until after the radio call (or day 4), never right by a home, and
+  about half as often.
+- **Kestrel.** Touchdown is softer still, and its engines carry about 40 blocks instead of 16.
+- **Fixes.** Theft no longer stalls the server searching for a town or loading a far chunk; spawns no
+  longer stop after switching worlds; thunderstorms don't send them home in daytime; lids no longer stay
+  open when a thief is interrupted; a reloaded thief still gets away; tied boats aren't stolen.
+
 ## 0.0.156 (2026-12-08)
 
 **All Clear 0.0.156: the Forgotten**
