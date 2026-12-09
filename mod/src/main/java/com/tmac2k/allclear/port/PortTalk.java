@@ -93,6 +93,7 @@ public final class PortTalk {
             {"noor_visit_likeness", "likeness_met"},
             {"noor_visit_likeness_down", "likeness_down"},
             {"noor_visit_facility", "facility_entered"},
+            {"noor_visit_forgotten", "forgotten_seen"},
             {"noor_visit_map", "map_room"},
             {"noor_visit_blanks", "blanks_seen"},
             {"noor_visit_choir", "choir_broken"},
@@ -110,7 +111,7 @@ public final class PortTalk {
     };
     /** Lines in which Noor speaks of what the settlements really are: only said to a player who has told her. */
     static final java.util.Set<String> TRUTH_LINES = java.util.Set.of("noor_visit_reveal", "noor_visit_likeness", "noor_visit_likeness_down",
-            "noor_visit_blanks", "noor_visit_protocol", "noor_visit_directive", "noor_visit_facility", "noor_visit_map", "noor_visit_custodian", "noor_visit_mourning",
+            "noor_visit_blanks", "noor_visit_protocol", "noor_visit_directive", "noor_visit_facility", "noor_visit_map", "noor_visit_custodian", "noor_visit_mourning", "noor_visit_forgotten",
             // What the silence means: nobody on Mars knows until the player tells them.
             "noor_visit_ending_destroy_3", "noor_visit_ending_destroy_4");
     /** What she left on the intercom besides the first recording: one more each visit, for whoever comes home. */
@@ -379,7 +380,7 @@ public final class PortTalk {
         Story.award(p, "report_sent");
         Story.award(p, "report_warned");
         AllClearState.get(p.server).firstTime(PortState.WARNED);
-        Port.tell(p, "truth_sent");
+        Port.tell(p, Story.has(p, "forgotten_seen") ? "truth_sent_forgotten" : "truth_sent");
         Thoughts.speak(p, "noor_truth_1", Thoughts.MARIAN);
         Thoughts.speak(p, "noor_truth_2", Thoughts.MARIAN);
         if (cleared(p)) Scenes.afterThoughts(p, 40, () -> {

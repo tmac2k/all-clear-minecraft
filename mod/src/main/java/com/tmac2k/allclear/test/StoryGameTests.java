@@ -134,6 +134,8 @@ public final class StoryGameTests {
             state.setChapter(9);
             h.assertTrue(Guidance.current(p).id().equals("keystone"), "chapter 9: forge the Keystone, got " + Guidance.current(p).id());
             p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse("allclear:keystone"))));
+            for (var piece : new String[] {"helmet", "chestplate", "leggings", "boots"})   // the order needs the Sovereign suit
+                p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse("allclear:hexium_" + piece))));
             Guidance.Objective o = Guidance.current(p);
             var facility = com.tmac2k.allclear.worldgen.Anchors.block(h.getLevel().getSeed(), com.tmac2k.allclear.worldgen.Anchors.FACILITY);
             h.assertTrue(o.id().equals("order") && (facility.isEmpty() || o.target().pos().equals(facility.get())), "then the order, the facility marked, got " + o);

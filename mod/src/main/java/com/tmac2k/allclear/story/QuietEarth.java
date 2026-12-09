@@ -39,10 +39,60 @@ public final class QuietEarth {
     static void tick(ServerPlayer player, ServerLevel level) {
         if (player.tickCount % 100 == 0) holds(player, level);
         if (player.tickCount % 100 == 0) heartGone(player, level);
+        if (player.tickCount % 100 == 40) choirLead(player, level);
         lens(player, level);
         mourning(player, level);
     }
 
+
+    /** Proposal D4: the hold structures the Choir lead listens toward (a tag: holds in the open, not the sky or sea). */
+    public static final net.minecraft.tags.TagKey<Structure> HOLDS = net.minecraft.tags.TagKey.create(Registries.STRUCTURE, AllClear.id("holds"));
+    /** Story data: dusks the lead has played (at most {@link #LEAD_NIGHTS}), the last day it played, and the hold found. */
+    static final String LEAD_NIGHTS_KEY = "ChoirLeadNights", LEAD_DAY_KEY = "ChoirLeadDay", LEAD_AT_KEY = "ChoirLeadAt";
+    static final int LEAD_NIGHTS = 3, LEAD_SEARCH_CHUNKS = 24, LEAD_WINDOW = 600, LEAD_GAP = 120;
+
+    /**
+     * Follow the singing (proposal D4): for the first three dusks of chapter 4, until the player's Choir has started,
+     * a far-off choral line from the direction of the nearest hold, three times. No marker (holds never get one).
+     * The structure search runs at most once per player (the result is kept), and only above ground. Public for tests.
+     */
+    public static boolean choirLead(ServerPlayer player, ServerLevel level) {
+        if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return false;
+        if (AllClearState.get(level).getChapter() != 4 || Story.has(player, "choir_started")) return false;
+        var data = StoryEvents.data(player);
+        int nights = data.getInt(LEAD_NIGHTS_KEY);
+        long day = level.getDayTime() / 24000L;
+        long t = level.getDayTime() % 24000L;
+        if (nights >= LEAD_NIGHTS || t < StoryEvents.SUNSET || t >= StoryEvents.SUNSET + LEAD_WINDOW) return false;
+        if (data.contains(LEAD_DAY_KEY) && data.getLong(LEAD_DAY_KEY) == day) return false;
+        if (!level.canSeeSky(player.blockPosition().above())) return false;   // underground: the next dusk outside
+        data.putLong(LEAD_DAY_KEY, day);
+        data.putInt(LEAD_NIGHTS_KEY, nights + 1);
+        BlockPos hold;
+        if (data.contains(LEAD_AT_KEY)) hold = BlockPos.of(data.getLong(LEAD_AT_KEY));
+        else {
+            var holds = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getTag(HOLDS);
+            var found = holds.isEmpty() ? null : level.getChunkSource().getGenerator().findNearestMapStructure(level,
+                    holds.get(), player.blockPosition(), LEAD_SEARCH_CHUNKS, false);
+            if (found == null) return true;   // none near: the night still counts
+            hold = found.getFirst();
+            data.putLong(LEAD_AT_KEY, hold.asLong());
+        }
+        if (nights == 0) Thoughts.think(player, "choir_lead_1");
+        else if (nights == 1) Thoughts.think(player, "choir_lead_2");
+        for (int i = 0; i < 3; i++) Scenes.after(player, i * LEAD_GAP, () -> singFrom(player, hold));
+        return true;
+    }
+
+    /** One far-off line, to this player only, from twelve blocks along the bearing to the hold. */
+    static void singFrom(ServerPlayer player, BlockPos hold) {
+        var dir = net.minecraft.world.phys.Vec3.atCenterOf(hold).subtract(player.position()).multiply(1, 0, 1);
+        if (dir.lengthSqr() < 1) return;
+        var at = player.position().add(dir.normalize().scale(12));
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                com.tmac2k.allclear.registry.ModSounds.CHOIR_FAR, net.minecraft.sounds.SoundSource.AMBIENT,
+                at.x, player.getEyeY(), at.z, 0.4F, 1F, player.getRandom().nextLong()));
+    }
     /** Which hold (if any) the player is standing in. */
     static void holds(ServerPlayer player, ServerLevel level) {
         var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);

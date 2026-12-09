@@ -170,6 +170,7 @@ public final class ForgottenSpawner {
             if (player.hasLineOfSight(f)) {
                 com.tmac2k.allclear.story.Thoughts.think(player, "forgotten");
                 com.tmac2k.allclear.story.Story.award(player, "forgotten_seen");   // the bestiary entry in the quest book
+                com.tmac2k.allclear.story.Story.stewardForgotten(player);
                 com.tmac2k.allclear.story.Thoughts.think(player, "forgotten_doors");
                 return;
             }

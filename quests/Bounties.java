@@ -1,7 +1,7 @@
 /**
  * Bounties (game plan 11.3, World group): standing work for after the hunt night. Repeatable optional
  * quests (FTB can_repeat) for thinning the packs, killing their leaders and clearing holds, each paying a
- * modest roll on the bounty table (flares, masks, food, emeralds), with a tier roll on top for the long
+ * modest roll on the bounty table (flares, masks, noisemakers, food), with a tier roll on top for the long
  * jobs. Every one starts over once its rewards are claimed, after an FTB repeat_cooldown (real seconds:
  * a game day for the short jobs, two for the long ones). Rewards are team rewards: a team is paid once per job,
  * not once per member.

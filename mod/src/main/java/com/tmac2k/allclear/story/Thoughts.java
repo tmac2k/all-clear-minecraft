@@ -145,6 +145,7 @@ public final class Thoughts {
 
     /** Lines still waiting are saved with the player, so a logout never loses one. */
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        event.getEntity().getPersistentData().putLong(LOGOUT_TAG, System.currentTimeMillis());
         Deque<Pending> q = QUEUES.remove(event.getEntity().getUUID());
         NEXT.remove(event.getEntity().getUUID());
         var list = new net.minecraft.nbt.ListTag();
@@ -153,7 +154,30 @@ public final class Thoughts {
         else event.getEntity().getPersistentData().put(QUEUE_TAG, list);
     }
 
+    /** Persistent data: when the player last logged out (real time, ms), for the "where I am" thought. */
+    public static final String LOGOUT_TAG = "allclear_logout_ms";
+    /** How long away before the "where I am" thought plays: half an hour, real time. */
+    public static final long RESUME_AFTER_MS = 30L * 60 * 1000;
+
+    /**
+     * Back after a while (proposal D5): ten seconds after login, one thought on where the story stands, from the current
+     * objective's id ({@code resume_<id>}). The card says what; this says why. Public for the tests.
+     */
+    public static boolean resume(ServerPlayer player, long nowMs) {
+        var data = player.getPersistentData();
+        if (!data.contains(LOGOUT_TAG)) return false;
+        long away = nowMs - data.getLong(LOGOUT_TAG);
+        if (away < RESUME_AFTER_MS || Endings.ended(player)) return false;
+        String id = Guidance.current(player).id();
+        if (id.isEmpty()) return false;
+        Scenes.after(player, 200, () -> {
+            if (!Act0Server.isWatching(player)) speak(player, "resume_" + id, SELF);
+        });
+        return true;
+    }
+
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer sp) resume(sp, System.currentTimeMillis());
         var data = event.getEntity().getPersistentData();
         if (!data.contains(QUEUE_TAG)) return;
         Deque<Pending> q = QUEUES.computeIfAbsent(event.getEntity().getUUID(), k -> new ArrayDeque<>());

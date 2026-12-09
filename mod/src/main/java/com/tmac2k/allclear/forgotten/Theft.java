@@ -221,6 +221,8 @@ public final class Theft {
                 com.tmac2k.allclear.story.Thoughts.think(p, "forgotten");
                 com.tmac2k.allclear.story.Thoughts.think(p, "forgotten_doors");
                 com.tmac2k.allclear.story.Thoughts.think(p, "forgotten_vehicle");
+                com.tmac2k.allclear.story.Story.award(p, "forgotten_seen");
+                com.tmac2k.allclear.story.Story.stewardForgotten(p);
             }
         }
     }

@@ -168,6 +168,7 @@ public final class OwnVoice {
         Scenes.after(player, 110, () -> Thoughts.say(player, "marian_3", Thoughts.MARIAN));
         Scenes.after(player, 120, () -> {
             Story.award(player, "marian_contact");
+            com.tmac2k.allclear.network.StoryNetwork.sendReadiness(player, 0);   // Marian's colour now
             CONTACTING.remove(player.getUUID());
             // After the Motif's warm bells: the same motif on a human instrument, the first time.
             Scenes.after(player, 100, () -> MusicCues.stinger(player, MusicContext.FIRST_CONTACT));
@@ -275,7 +276,9 @@ public final class OwnVoice {
         Story.award(player, "report_sent");
         // With ARGUS down nothing forges it: the first report that reaches Marian as you said it.
         if (!steward) Story.award(player, "report_free");
-        player.sendSystemMessage(Component.translatable((atPort ? "report.allclear.sent_port." : "report.allclear.sent.") + choice).withStyle(ChatFormatting.GOLD));
+        // Once they've seen the masked ones, the truth stops saying nobody is left.
+        String sent = choice + (choice.equals("warn") && Story.has(player, "forgotten_seen") ? "_forgotten" : "");
+        player.sendSystemMessage(Component.translatable((atPort ? "report.allclear.sent_port." : "report.allclear.sent.") + sent).withStyle(ChatFormatting.GOLD));
         // Marian's side of it changes with what you've told her before.
         String reply = (atPort ? "noor_" : "marian_") + (choice.equals("well") && warnedBefore ? "well_mixed" : choice + "_" + Math.min(n, 3));
         Scenes.after(player, 60, () -> Thoughts.speak(player, reply, Thoughts.MARIAN));
@@ -341,12 +344,14 @@ public final class OwnVoice {
     static void move(MinecraftServer server, int delta) {
         AllClearState state = AllClearState.get(server);
         if (state.has("launched")) return;   // they've gone: nothing moves it now
-        int target = state.getReadiness() + delta;
+        int before = state.getReadiness();
+        int target = before + delta;
         // Nobody is launched on without warning: until Marian has said "final checks" to someone who can hear
         // it, readiness stops at 99, however big the jump.
         if (!state.has("warned_90")) target = Math.min(target, 99);
         state.setReadiness(target);
         int now = state.getReadiness();
+        if (now != before) for (ServerPlayer p : server.getPlayerList().getPlayers()) com.tmac2k.allclear.network.StoryNetwork.sendReadiness(p, now - before);
         if (now >= ALMOST && !state.has("warned_90")) {
             boolean told = false;
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {

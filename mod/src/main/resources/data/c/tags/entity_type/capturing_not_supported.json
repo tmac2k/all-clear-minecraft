@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "allclear:restless", "required": false },
+    { "id": "allclear:facsimile", "required": false },
+    { "id": "allclear:crew", "required": false },
+    { "id": "allclear:blank", "required": false },
+    { "id": "allclear:adam", "required": false },
+    { "id": "allclear:steward_core", "required": false },
+    { "id": "allclear:noor", "required": false },
+    { "id": "allclear:forgotten", "required": false }
+  ]
+}

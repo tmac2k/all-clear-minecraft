@@ -45,12 +45,14 @@ public final class Facility {
         // The lattice field: without a Vigil suit nothing here counts, and it burns (SuitGates).
         Monolith.ensure(player);   // v3: the arena and the tower in the vault
         FacilityHardware.ensure(player);   // and STEWARD's hardware in the other rooms
-        if (steward && !SuitGates.facility(player)) return;
-        // STEWARD's perimeter still live: however they got past the spires, nothing in here counts yet.
+        // STEWARD's perimeter still live: however they got past the spires, nothing in here counts yet. Checked before the
+        // field, so an early player hears STEWARD's "You're early", not only the suit line (the field still burns them).
         if (steward && FacilityDefenses.blocksEntry(player, level)) {
             Thoughts.say(player, "steward_perimeter_inside", Thoughts.STEWARD);   // once: why nothing in here answers
+            SuitGates.facility(player);
             return;
         }
+        if (steward && !SuitGates.facility(player)) return;
         boolean exempt = player.isCreative() || player.isSpectator();
         if (!exempt) FacilityDefenses.clearSkipped(player);   // in for real: survival, past a down line or none at all
         if (Story.award(player, "facility_entered")) {
@@ -82,6 +84,24 @@ public final class Facility {
     static final String[] CREW = {"", "adeyemi", "voss", "castillo", "mori", "haddad"};
 
     /**
+     * Haddad, freed: the captain's log you found ends "Don't trust the dark". He wrote "the lights": STEWARD corrected one
+     * word, the one that would have kept you away from the settlement. Only if you read the log; otherwise he just says
+     * what he wrote. Public for the tests.
+     */
+    public static void haddad(ServerPlayer player) {
+        if (!Story.has(player, "read_log")) {
+            Thoughts.speak(player, "crew_haddad_freed_alt", Thoughts.CREW);
+            return;
+        }
+        Thoughts.speak(player, "crew_haddad_freed", Thoughts.CREW);
+        Thoughts.speak(player, "crew_haddad_freed_2", Thoughts.CREW);
+        Thoughts.speak(player, "haddad_log", Thoughts.SELF);
+        if (!com.tmac2k.allclear.world.AllClearState.get(player.server).isStewardDestroyed())
+            Thoughts.speak(player, "steward_haddad_log", Thoughts.STEWARD);
+        Story.award(player, "haddad_log");
+    }
+
+    /**
      * A crew member stumbles out of a broken pod (from {@link CrewEntity}). Who they are depends on the
      * pod; what they say depends on how many are out, so the story reads in order whoever comes first.
      * The count is the world's, so in a team every rescue counts for everyone.
@@ -103,6 +123,7 @@ public final class Facility {
         Story.award(player, "crew_freed");
         Thoughts.speak(player, "crew_name_" + CREW[n], Thoughts.SELF);
         Thoughts.speak(player, "crew_freed_" + count, Thoughts.CREW);
+        if (n == 5) haddad(player);
         StoryEvents.data(player).putInt("CrewFreed", count);
         if (count >= 5) {
             for (ServerPlayer p : player.server.getPlayerList().getPlayers()) if (Story.has(p, "facility_entered")) Story.award(p, "crew_all");

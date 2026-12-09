@@ -618,12 +618,16 @@ public final class Endings {
         stopMusic(player);   // the fight is over: its score doesn't run under the ending
         Story.award(player, "ending_" + ending);
         Story.award(player, "the_end");
+        com.tmac2k.allclear.network.StoryNetwork.sendReadiness(player, 0);   // the readiness line hides after your own ending
         facilityLights(player, ending);
         int[] voices = VOICES.getOrDefault(ending, new int[] {0, 0, 0, 0});
         for (int i = 0; i < voices.length; i++) Thoughts.speak(player, lineKey(player, ending, i + 1), voices[i]);
         Adam.endingLine(player, ending);   // 8.3: Amend and the cure if he's beside you; Destroy if you killed or left him
         // After a launch, every ending also answers for the three thousand who came down.
         if (launched(level)) Thoughts.speak(player, "ending_" + ending + "_launched", 0);
+        // The masked ones were never on its census; every ending answers for them too (thoughts, but STEWARD's on Amend).
+        if (!ending.equals("too_late") && Story.has(player, "forgotten_seen"))
+            Thoughts.speak(player, "ending_" + ending + "_forgotten", ending.equals("amend") ? Thoughts.STEWARD : Thoughts.SELF);
         Seventh.afterEnding(player, ending);   // the Seventh calmed: one more line on the cure
         // Stage 16: the story ends at Mars. The Keystone is the decision; Marian's launch window and the last night
         // come next, and the ALL CLEAR title plays at the homecoming (FlightHome.title).
@@ -810,6 +814,7 @@ public final class Endings {
     /** Marian's launch readiness hit the top before the truth got out: they launch (from {@link OwnVoice}). */
     static void tooLate(MinecraftServer server) {
         if (AllClearState.get(server).getChapter() >= 6) AllClearState.get(server).firstTime("launched");
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) com.tmac2k.allclear.network.StoryNetwork.sendReadiness(p, 0);
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             // Only those who reached Marian live this ending; nobody else's story is hijacked by it.
             if (ended(p) || defending(p) || !Story.has(p, "marian_contact") || AllClearState.get(server).getChapter() < 6) continue;

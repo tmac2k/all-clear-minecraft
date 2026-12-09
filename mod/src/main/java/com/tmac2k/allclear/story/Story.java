@@ -85,6 +85,17 @@ public final class Story {
         return STORY_AUTHORS.contains(book.author());
     }
 
+    /**
+     * STEWARD on the Forgotten, once: they aren't on its census. Only once the player knows what STEWARD is (the reveal)
+     * and while it's alive; a sighting before the reveal gets the line at the reveal's end. Lines only: the Forgotten get
+     * no quests or trade.
+     */
+    public static void stewardForgotten(ServerPlayer player) {
+        if (!has(player, "forgotten_seen") || !has(player, "the_reveal")) return;
+        if (com.tmac2k.allclear.world.AllClearState.get(player.server).isStewardDestroyed()) return;
+        Thoughts.say(player, "steward_forgotten", Thoughts.STEWARD);
+    }
+
     public static boolean has(ServerPlayer player, String event) {
         AdvancementHolder holder = player.server.getAdvancements().get(eventId(event));
         return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();

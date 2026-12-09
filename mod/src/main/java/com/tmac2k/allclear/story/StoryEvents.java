@@ -229,6 +229,7 @@ public final class StoryEvents {
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         StoryGates.sync(player);
+        com.tmac2k.allclear.network.StoryNetwork.sendReadiness(player, 0);   // the readiness line (proposal D3)
         VISOR_ON.remove(player.getUUID());
         // Settlers left frozen by a reveal that a save-and-quit interrupted: back to their day.
         for (var f : player.serverLevel().getEntitiesOfClass(com.tmac2k.allclear.entity.FacsimileEntity.class, player.getBoundingBox().inflate(96),

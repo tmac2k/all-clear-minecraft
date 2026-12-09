@@ -226,6 +226,8 @@ public final class Welcome {
             REVEALING.remove(player.getUUID());
             Story.award(player, "the_reveal");
             Story.award(player, "mission_confirm");
+            com.tmac2k.allclear.network.StoryNetwork.sendReadiness(player, 0);   // readiness on the visor from here (proposal D3)
+            Story.stewardForgotten(player);   // seen the masked ones before it knew what STEWARD was: it says so now
             Story.setChapter(player.server, Math.max(3, com.tmac2k.allclear.world.AllClearState.get(level).getChapter()));
         });
     }

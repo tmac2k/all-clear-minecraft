@@ -159,6 +159,44 @@ public final class StoryNetwork {
         send(player, new Clearance(cleared));
     }
 
+    /**
+     * Proposal D3: Marian Colony's launch readiness on the visor. {@code mode} 0 STEWARD's (cyan), 1 Marian's (you
+     * speak to them yourself), 2 launched, 3 hidden. {@code delta} the last move (0 on login or the reveal).
+     */
+    public record Readiness(int value, int delta, int mode) implements CustomPacketPayload {
+        public static final Type<Readiness> TYPE = new Type<>(AllClear.id("story_readiness"));
+        public static final StreamCodec<ByteBuf, Readiness> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Readiness::value,
+                ByteBufCodecs.VAR_INT, Readiness::delta, ByteBufCodecs.VAR_INT, Readiness::mode, Readiness::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    private static java.util.function.Consumer<Readiness> clientReadinessHandler = r -> {};
+
+    public static void setClientReadinessHandler(java.util.function.Consumer<Readiness> handler) {
+        clientReadinessHandler = handler;
+    }
+
+    /** The readiness this player should see, or null before the reveal (they don't know what STEWARD is yet). */
+    public static Readiness readinessFor(ServerPlayer player, int delta) {
+        if (!com.tmac2k.allclear.story.Story.has(player, "the_reveal")) return null;
+        var state = com.tmac2k.allclear.world.AllClearState.get(player.server);
+        int mode;
+        if (com.tmac2k.allclear.story.Endings.ended(player)) mode = 3;
+        else if (state.has("launched")) mode = 2;
+        else if (com.tmac2k.allclear.story.Story.has(player, "marian_contact") || state.has("argus_down") || state.isStewardDestroyed()) mode = 1;
+        else mode = 0;
+        return new Readiness(state.getReadiness(), delta, mode);
+    }
+
+    public static void sendReadiness(ServerPlayer player, int delta) {
+        Readiness r = readinessFor(player, delta);
+        if (r != null) send(player, r);
+    }
+
     private static Consumer<Objective> clientObjectiveHandler = o -> {};
 
     public static void setClientObjectiveHandler(Consumer<Objective> handler) {
@@ -224,6 +262,7 @@ public final class StoryNetwork {
         registrar.playToClient(Objective.TYPE, Objective.CODEC, (p, ctx) -> clientObjectiveHandler.accept(p));
         registrar.playToClient(Beam.TYPE, Beam.CODEC, (p, ctx) -> clientBeamHandler.accept(p));
         registrar.playToClient(Clearance.TYPE, Clearance.CODEC, (p, ctx) -> com.tmac2k.allclear.story.FlightHome.clientCleared = p.cleared());
+        registrar.playToClient(Readiness.TYPE, Readiness.CODEC, (p, ctx) -> clientReadinessHandler.accept(p));
     }
 
     /** True when this player's client takes music cues (a real client with the channel). */

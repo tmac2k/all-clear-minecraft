@@ -321,23 +321,96 @@ public final class Guidance {
             case 0, 1 -> WAKE;
             case 2 -> WELCOME;
             case 3 -> DIG_IN;
+            case 4 -> QUIET_EARTH;
             case 5 -> KEYSTONE;
             case 6 -> OWN_VOICE;
             case 7 -> FACILITY;
+            case 8 -> SKYWARD;
             case 9 -> ALL_CLEAR;
-            default -> null;   // chapter 4's holds are for exploring; chapter 8's sky has no card yet
+            default -> null;
         };
         if (steps == null) return Objective.NONE;
         Objective o = first(p, steps);
         return o == null ? Objective.NONE : o;
     }
 
+
+    /** The four Vigil and four Sovereign pieces, by id (registered by OreGear). */
+    static final List<Supplier<ItemLike>> VIGIL_SUIT = List.of(
+            item("allclear:vigilite_helmet"), item("allclear:vigilite_chestplate"), item("allclear:vigilite_leggings"), item("allclear:vigilite_boots"));
+    static final List<Supplier<ItemLike>> SOVEREIGN_SUIT = List.of(
+            item("allclear:hexium_helmet"), item("allclear:hexium_chestplate"), item("allclear:hexium_leggings"), item("allclear:hexium_boots"));
+
+    static int pieces(ServerPlayer p, List<Supplier<ItemLike>> suit) {
+        int n = 0;
+        for (var piece : suit) if (count(p, piece) > 0) n++;
+        return n;
+    }
+
+    static int vigilPieces(ServerPlayer p) {
+        return pieces(p, VIGIL_SUIT);
+    }
+
+    static int sovereignPieces(ServerPlayer p) {
+        return pieces(p, SOVEREIGN_SUIT);
+    }
+
+    static boolean holds(ServerPlayer p, String id) {
+        return count(p, item(id)) > 0;
+    }
+
+    static final List<String> PATTERN_CHECKS = List.of("template", "plating");
+
+    static Checklist patternChecks(ServerPlayer p) {
+        return new Checklist(PATTERN_CHECKS, (holds(p, "allclear:vigil_upgrade_template") ? 1 : 0) | (holds(p, "allclear:vigilite_plating") ? 2 : 0));
+    }
+
+    /**
+     * Chapter 4, Quiet Earth (proposal D4): the holds have no marker (by rule); the card names the steps, and each is
+     * also done once anything made from its item exists, so using items up never stalls it. The singing at dusk
+     * ({@link QuietEarth#choirLead}) is the lead. They Used to Be People's reward opens chapter 5.
+     */
+    static final List<Step> QUIET_EARTH = List.of(
+            Step.events("holds", "hold_entered", "choir_started"),
+            Step.event("choir", "choir_broken"),
+            Step.when("pick", p -> holds(p, "allclear:cradlium_pickaxe") || holds(p, "allclear:vigilite_ingot") || vigilPieces(p) > 0
+                    || Story.has(p, "lens_used")),
+            Step.when("shards", p -> count(p, item("allclear:vigilite_shard")) >= 4 || holds(p, "allclear:vigilite_lens")
+                    || holds(p, "allclear:vigilite_ingot") || vigilPieces(p) > 0 || Story.has(p, "lens_used"))
+                    .counting(4, p -> Math.min(4, count(p, item("allclear:vigilite_shard")))),
+            Step.when("lens", p -> holds(p, "allclear:vigilite_lens") || Story.has(p, "lens_used")),
+            Step.when("vigil_ingots", p -> count(p, item("allclear:vigilite_ingot")) >= 4 || holds(p, "allclear:vigil_upgrade_template")
+                    || holds(p, "allclear:vigilite_plating") || vigilPieces(p) > 0)
+                    .counting(4, p -> Math.min(4, count(p, item("allclear:vigilite_ingot")))),
+            Step.when("pattern", p -> patternChecks(p).count() == 2 || vigilPieces(p) > 0).ticking(Guidance::patternChecks, 2),
+            Step.when("vigil_suit", p -> vigilPieces(p) == 4).counting(4, Guidance::vigilPieces),
+            Step.when("used_to_be", p -> false));
+
+    static final Step SOVEREIGN = Step.when("sovereign", p -> sovereignPieces(p) == 4 || Story.has(p, "keystone_used")).counting(4, Guidance::sovereignPieces);
+
+    /** Chapter 8, Skyward (proposal D4): through the silo, ARGUS down, the Sovereign suit, a rocket, and the last report. */
+    static final List<Step> SKYWARD = List.of(
+            Step.events("silo", "debris_ring", "left_earth"),
+            Step.when("argus", p -> AllClearState.get(p.server).has("argus_down")),
+            SOVEREIGN,
+            Step.when("rocket", p -> holds(p, "ad_astra:tier_1_rocket") || Story.has(p, "left_earth")),
+            Step.event("lift_off", "left_earth"),
+            Step.event("last_report", "report_free").at(p -> recall(p, RELAY_KEY)));
+
+    /** Every step list, for the lang check (every id has a card line, a hint and a resume thought). */
+    public static List<String> allStepIds() {
+        List<String> ids = new java.util.ArrayList<>();
+        for (List<Step> l : List.of(WAKE, WELCOME, DIG_IN, QUIET_EARTH, KEYSTONE, OWN_VOICE, FACILITY, SKYWARD, ALL_CLEAR, FLIGHT_HOME))
+            for (Step s : l) if (!ids.contains(s.id())) ids.add(s.id());
+        return ids;
+    }
     /**
      * Chapter 9, All Clear (13.8): forge the Keystone, then take it back to the facility, which is marked
      * (it may be thousands of blocks behind you by now). The endings are chosen in chat; then {@link #FLIGHT_HOME} takes over.
      */
     static final List<Step> ALL_CLEAR = List.of(
             Step.items("keystone", item("allclear:keystone"), 1, "keystone_used"),
+            SOVEREIGN,
             Step.event("order", "keystone_used").at(p -> Anchors.block(p.server.overworld().getSeed(), Anchors.FACILITY)
                     .map(b -> GlobalPos.of(Level.OVERWORLD, b)).orElse(null)));
 

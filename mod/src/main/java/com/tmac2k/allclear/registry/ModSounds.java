@@ -54,6 +54,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_HUM = event("ambient.chapter.hum");
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_CYAN = event("ambient.chapter.cyan");
 
+    // STEWARD's perimeter: vanilla sounds under our own names, so the subtitles say what it is ("Spire fires", not "Warden booms").
+    public static final DeferredHolder<SoundEvent, SoundEvent> PERIMETER_TELL = event("perimeter.tell");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PERIMETER_SHOT = event("perimeter.shot");
+    /** Proposal D4: the Choir, far off at dusk (interim: vanilla samples pitched low). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHOIR_FAR = event("story.choir_far");
+
     private static DeferredHolder<SoundEvent, SoundEvent> event(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(AllClear.id(name)));
     }

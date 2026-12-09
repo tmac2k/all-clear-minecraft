@@ -51,13 +51,16 @@ import java.util.UUID;
  *
  * <p>A square ring of eight lattice spires stands just outside the Facility's grounds. Inside {@link #ZONE} blocks of
  * its centre (any height: airships and tunnels count), and within {@link #COVER} of a lit spire, a live perimeter locks
- * on to a player: a tell (three seconds the first time ever, one after), then a beam from the nearest lit spire for
- * half their max health, then a quarter every ten seconds while they stay, with a countdown between. Leaving drops the
- * lock. The beam ignores armour, enchantments and Resistance, and nobody heals while locked. While the perimeter is
- * live, nobody gets into the Facility ({@code facility_entered}) however they got past it.
+ * on to a player: a three-second tell for every fresh lock (one second when a parked lock resumes), then a beam from
+ * the nearest lit spire for {@link #FIRST} of max health, which never kills (it stops at half a heart), then
+ * {@link #REPEAT} every {@link #GAP} ticks, which can. Leaving parks the lock for {@link #PARK}. The beam ignores
+ * armour, enchantments and Resistance (not absorption), and nobody heals while locked. While the perimeter is live,
+ * nobody gets into the Facility ({@code facility_entered}) however they got past it. It's a gate on the questline, not a
+ * challenge: there's no login grace and no spawn point inside the line.
  *
  * <p>Three relay substations feed the ring, {@link #RELAY_DIST} blocks out; the first on the pylon line. Each holds a
- * relay breaker. Striking it in a full Vigil suit starts a twenty-second override while STEWARD's Facsimiles come to
+ * relay breaker. Striking it once the story has sent the player here ({@link #authorised}: the chapter 6 report sent)
+ * and in a full Vigil suit starts a twenty-second override while STEWARD's Facsimiles come to
  * stop it; holding within reach to the end cuts that relay and darkens the spires on its side, opening that sector.
  * All three cut, the perimeter is down for the world. It's down too once STEWARD is destroyed, and it leaves alone
  * anyone who already got inside before it existed, so old worlds keep playing.
@@ -78,7 +81,10 @@ public final class FacilityDefenses {
     /** Spires, local (x, z) in units of {@link #RING}. */
     static final int[][] SPIRES = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}};
     public static final int RELAYS = 3, RELAY_DIST = 240;
-    /** The beam: the first shot's share of max health, every shot after, the tells and the gap between shots. */
+    /**
+     * The beam: the first shot's share of max health (clamped so it leaves at least half a heart), every shot after (which
+     * can kill), the tells (three seconds for a fresh lock, one when a parked lock resumes) and the gap between shots.
+     */
     public static final float FIRST = 0.9F, REPEAT = 0.9F;
     public static final int TELL = 20, FIRST_TELL = 60, GAP = 60;
     /** Quiet time after logging in, respawning or arriving from another dimension. */
@@ -91,8 +97,15 @@ public final class FacilityDefenses {
 
     static final String SPIRES_KEY = "facility_spires", RELAY_KEY = "facility_relay:", CUT_KEY = "facility_relay_cut:",
             DARK_KEY = "facility_spire_dark:", SPIRE_KEY = "facility_spire:";
-    /** Player tags: has been locked on to before (the long tell is once); has seen the line. */
-    static final String LOCKED_TAG = "allclear_perimeter_locked", WARNED_TAG = "allclear_perimeter_warned";
+    /**
+     * Player tags: has seen the line (the full introduction, once the story sends them; the early one, before); the shot
+     * count of a lock they logged out in; the once-only lines at a relay before the story opens it.
+     */
+    static final String WARNED_TAG = "allclear_perimeter_warned", WARNED_EARLY_TAG = "allclear_perimeter_warned_early",
+            SHOTS_TAG = "allclear_perimeter_shots", RELAY_EARLY_TAG = "allclear_perimeter_relay_early",
+            HANDSHAKE_TAG = "allclear_perimeter_handshake";
+    /** Players taking a first shot right now: their damage is capped at half a heart short of death. */
+    static final java.util.Set<UUID> NONLETHAL = new java.util.HashSet<>();
     /** Player tag: got into the Facility in creative or spectator while the perimeter was live, so it doesn't count. */
     static final String SKIPPED_TAG = "allclear_perimeter_skipped";
 
@@ -136,6 +149,8 @@ public final class FacilityDefenses {
 
     public static void register(IEventBus bus) {
         bus.addListener(FacilityDefenses::onHeal);
+        bus.addListener(FacilityDefenses::onDamagePre);
+        bus.addListener(FacilityDefenses::onSetSpawn);
         bus.addListener(FacilityDefenses::onDrops);
         bus.addListener(FacilityDefenses::onLogin);
         bus.addListener(FacilityDefenses::onLogout);
@@ -353,22 +368,20 @@ public final class FacilityDefenses {
         }
         // A lock from another world or a long-gone visit is stale: start again.
         if (l == null || l.next() - now > GAP + FIRST_TELL || now - l.next() > GAP) {
-            boolean first = !StoryEvents.data(p).getBoolean(LOCKED_TAG);
-            StoryEvents.data(p).putBoolean(LOCKED_TAG, true);
-            int tell = first ? FIRST_TELL : TELL;
-            LOCKS.put(id, new Lock(now + tell, 0));
+            // Every fresh lock gets the full tell: arriving by air at speed, one second is no warning at all.
+            LOCKS.put(id, new Lock(now + FIRST_TELL, 0));
             tell(p, level);
-            laser(level, c, p, tell, 0);
-            lockBar(p, tell, tell);
-            if (first) introduce(p, level, c);
+            laser(level, c, p, FIRST_TELL, 0);
+            lockBar(p, FIRST_TELL, FIRST_TELL);
+            introduce(p, level, c);
             return 0;
         }
         if (now >= l.next()) {
-            float dmg = fire(p, level, c, l.shots());
-            // Spawn protection swallowed it: not counted, try again in a second.
-            LOCKS.put(id, dmg > 0 ? new Lock(now + GAP, l.shots() + 1) : new Lock(now + 20, l.shots()));
-            lockBar(p, dmg > 0 ? GAP : 20, GAP);
-            return dmg;
+            Shot s = fire(p, level, c, l.shots());
+            // Spawn protection swallowed it: not counted, try again in a second. A clamped zero-damage shot did land.
+            LOCKS.put(id, s.landed() ? new Lock(now + GAP, l.shots() + 1) : new Lock(now + 20, l.shots()));
+            lockBar(p, s.landed() ? GAP : 20, GAP);
+            return s.dmg();
         }
         long left = l.next() - now;
         lockBar(p, left, GAP);
@@ -380,22 +393,46 @@ public final class FacilityDefenses {
         return 0;
     }
 
-    /** The first sight of the line: what it is, STEWARD's warning, and where the relays are. Once per player. */
+    /**
+     * Whether the story has sent this player to the Facility, so a relay's lattice lock opens for them: the chapter 6
+     * report went out over the colony's handshake, which STEWARD's relays still accept (or the world is in chapter 7).
+     * Creative players are let through (dev).
+     */
+    public static boolean authorised(ServerPlayer p) {
+        return p.gameMode.isCreative() || Waypoints.opened(p);
+    }
+
+    /**
+     * The first sight of the line: what it is, STEWARD's warning, and where the relays are. Once per player. Before the
+     * story sends them here, a shorter version (once too): the gate, no crew, no relays, no award, so the full one still
+     * comes when the story opens the way.
+     */
     static void introduce(ServerPlayer p, ServerLevel level, BlockPos c) {
+        if (!authorised(p)) {
+            if (StoryEvents.data(p).getBoolean(WARNED_EARLY_TAG)) return;
+            StoryEvents.data(p).putBoolean(WARNED_EARLY_TAG, true);
+            titleCard(p, "title.allclear.perimeter.sub_early");
+            Thoughts.think(p, "perimeter_seen_early");
+            Thoughts.say(p, "steward_perimeter_early", Thoughts.STEWARD);
+            return;
+        }
         if (StoryEvents.data(p).getBoolean(WARNED_TAG)) return;
         StoryEvents.data(p).putBoolean(WARNED_TAG, true);
         Story.award(p, "perimeter_seen");
-        // A title card too: an airship crosses the warning band in a couple of seconds.
-        if (p.connection != null) {
-        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(5, 70, 20));
-        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
-                Component.translatable("title.allclear.perimeter.sub").withStyle(ChatFormatting.GOLD)));
-        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
-                Component.translatable("title.allclear.perimeter").withStyle(ChatFormatting.AQUA)));
-        }
+        titleCard(p, "title.allclear.perimeter.sub");
         Thoughts.think(p, "perimeter_seen");
         Thoughts.say(p, "steward_perimeter", Thoughts.STEWARD);
         relays(p, level, c);
+    }
+
+    /** The title card at the line: an airship crosses the warning band in a couple of seconds. */
+    static void titleCard(ServerPlayer p, String sub) {
+        if (p.connection == null) return;
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(5, 70, 20));
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
+                Component.translatable(sub).withStyle(ChatFormatting.GOLD)));
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
+                Component.translatable("title.allclear.perimeter").withStyle(ChatFormatting.AQUA)));
     }
 
     /** In the warning band: the line drawn where the player can see it, and how far it is. */
@@ -428,7 +465,7 @@ public final class FacilityDefenses {
     /** The lock's tell: a rising tone and a ring of cyan round the player's feet. */
     static void tell(ServerPlayer p, ServerLevel level) {
         p.displayClientMessage(Component.translatable("message.allclear.perimeter.lock").withStyle(ChatFormatting.RED), true);
-        level.playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 1.5F, 1.8F);
+        level.playSound(null, p.blockPosition(), com.tmac2k.allclear.registry.ModSounds.PERIMETER_TELL.get(), SoundSource.HOSTILE, 1.5F, 1.8F);
         for (int a = 0; a < 360; a += 20) {
             double r = Math.toRadians(a);
             particle(level, CYAN, p.getX() + Math.cos(r) * 1.2, p.getY() + 0.1, p.getZ() + Math.sin(r) * 1.2, 1);
@@ -438,21 +475,51 @@ public final class FacilityDefenses {
     static final DustParticleOptions CYAN = new DustParticleOptions(new Vector3f(0.35F, 0.95F, 1F), 1.6F);
     static final DustParticleOptions CYAN_DIM = new DustParticleOptions(new Vector3f(0.3F, 0.9F, 1F), 2.2F);
 
-    /** A shot: the beam from the nearest lit spire to the player, and the damage. Returns the damage dealt (0: none). */
-    static float fire(ServerPlayer p, ServerLevel level, BlockPos c, int shots) {
+    /** What a shot did: whether it landed (counts toward the lock) and the damage it was meant to deal. */
+    record Shot(boolean landed, float dmg) {}
+
+    /**
+     * A shot: the beam from the nearest lit spire to the player, and the damage. The first shot of a lock never kills: it
+     * stops half a heart short (absorption counted, as vanilla takes it first). Already on half a heart, it still lands,
+     * with no damage, and the next one kills.
+     */
+    static Shot fire(ServerPlayer p, ServerLevel level, BlockPos c, int shots) {
         float dmg = p.getMaxHealth() * (shots == 0 ? FIRST : REPEAT);
+        boolean clamped = false;
+        if (shots == 0) {
+            float most = p.getHealth() + p.getAbsorptionAmount() - 1F;
+            if (dmg > most) { dmg = Math.max(0F, most); clamped = true; }
+        }
         Vec3 from = emitter(level, c, p.position());
         Vec3 to = p.getEyePosition().subtract(0, 0.4, 0);
         laser(level, c, p, SHOT_TICKS, 1);
         particle(level, ParticleTypes.ELECTRIC_SPARK, to.x, to.y, to.z, 30);
         particle(level, ParticleTypes.FLASH, to.x, to.y, to.z, 1);
         particle(level, ParticleTypes.END_ROD, from.x, from.y, from.z, 12);
-        level.playSound(null, BlockPos.containing(from), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 3F, 1.6F);
-        level.playSound(null, p.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 1.2F, 1.9F);
+        level.playSound(null, BlockPos.containing(from), com.tmac2k.allclear.registry.ModSounds.PERIMETER_SHOT.get(), SoundSource.HOSTILE, 3F, 1.6F);
+        level.playSound(null, p.blockPosition(), com.tmac2k.allclear.registry.ModSounds.PERIMETER_SHOT.get(), SoundSource.HOSTILE, 1.2F, 1.9F);
+        if (dmg <= 0F) {
+            AllClear.LOGGER.info("[STORY] perimeter shot {} at {}: 0 damage (clamped)", shots + 1, p.getGameProfile().getName());
+            return new Shot(true, 0F);
+        }
         p.invulnerableTime = 0;
-        boolean hit = p.hurt(source(level), dmg);
-        AllClear.LOGGER.info("[STORY] perimeter shot {} at {}: {} damage{}", shots + 1, p.getGameProfile().getName(), dmg, hit ? "" : " (blocked)");
-        return hit ? dmg : 0;
+        if (shots == 0) NONLETHAL.add(p.getUUID());
+        boolean hit;
+        try {
+            hit = p.hurt(source(level), dmg);
+        } finally {
+            NONLETHAL.remove(p.getUUID());
+        }
+        AllClear.LOGGER.info("[STORY] perimeter shot {} at {}: {} damage{}{}", shots + 1, p.getGameProfile().getName(), dmg,
+                clamped ? " (clamped)" : "", hit ? "" : " (blocked)");
+        return new Shot(hit, hit ? dmg : 0F);
+    }
+
+    /** The first shot's safety net: whatever another mod adds on the way, it stops half a heart short. */
+    private static void onDamagePre(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || !NONLETHAL.contains(p.getUUID())) return;
+        float most = Math.max(0F, p.getHealth() - 1F);
+        if (event.getNewDamage() > most) event.setNewDamage(most);
     }
 
     /** How long a shot's beam stays up, in ticks. */
@@ -544,7 +611,8 @@ public final class FacilityDefenses {
         if (down(level)) return;
         Optional<BlockPos> c = center(level);
         if (c.isEmpty()) return;
-        for (int i = 0; i < RELAYS; i++) {
+        // The relays' beams only once the story has sent them here: before that they'd be a marker for a place it hasn't told them about.
+        for (int i = 0; i < RELAYS && authorised(p); i++) {
             if (cut(level, i)) continue;
             BlockPos at = relay(level, i).orElse(null);
             if (at == null) {
@@ -573,8 +641,10 @@ public final class FacilityDefenses {
             Optional<BlockPos> b = relay(level, i);
             if (b.isPresent() && b.get().distSqr(p.blockPosition()) <= 64) {
                 boolean suited = SuitGates.suitTier(p) >= SuitGates.VIGIL || p.gameMode.isCreative();
-                p.displayClientMessage(Component.translatable(suited ? "message.allclear.perimeter.near_relay" : "message.allclear.perimeter.relay_locked")
-                        .withStyle(suited ? ChatFormatting.AQUA : ChatFormatting.GRAY), true);
+                String key = !authorised(p) ? "message.allclear.perimeter.relay_early"
+                        : suited ? "message.allclear.perimeter.near_relay" : "message.allclear.perimeter.relay_locked";
+                p.displayClientMessage(Component.translatable(key)
+                        .withStyle(authorised(p) && suited ? ChatFormatting.AQUA : ChatFormatting.GRAY), true);
                 return;
             }
         }
@@ -842,6 +912,17 @@ public final class FacilityDefenses {
         int i = relayAt(level, pos);
         if (i < 0) return false;
         if (cut(level, i)) return true;
+        // The story first: a chapter 4 player in a Vigil suit hears "not yet", not "get a better suit".
+        if (!authorised(player)) {
+            player.displayClientMessage(Component.translatable("message.allclear.perimeter.relay_early").withStyle(ChatFormatting.GRAY), true);
+            level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1F, 0.6F);
+            if (!StoryEvents.data(player).getBoolean(RELAY_EARLY_TAG)) {
+                StoryEvents.data(player).putBoolean(RELAY_EARLY_TAG, true);
+                Thoughts.think(player, "relay_early");
+                Thoughts.say(player, "steward_relay_early", Thoughts.STEWARD);
+            }
+            return true;
+        }
         if (!player.gameMode.isCreative() && SuitGates.suitTier(player) < SuitGates.VIGIL) {
             player.displayClientMessage(Component.translatable("message.allclear.perimeter.relay_locked").withStyle(ChatFormatting.GRAY), true);
             level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1F, 0.6F);
@@ -874,6 +955,10 @@ public final class FacilityDefenses {
             defenders(level, pos, player, 2 + cutCount(level));
         }
         Thoughts.say(player, "steward_perimeter_override", Thoughts.STEWARD);
+        if (!StoryEvents.data(player).getBoolean(HANDSHAKE_TAG)) {
+            StoryEvents.data(player).putBoolean(HANDSHAKE_TAG, true);
+            Thoughts.think(player, "relay_handshake");
+        }
         return true;
     }
 
@@ -1047,15 +1132,70 @@ public final class FacilityDefenses {
     }
 
     private static void onLogin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
-        // No grace for a player who left mid-lock: relogging doesn't dodge a shot.
-        if (event.getEntity() instanceof ServerPlayer p && !LOCKS.containsKey(p.getUUID())) grace(p);
+        if (event.getEntity() instanceof ServerPlayer p) loggedIn(p);
+    }
+
+    /**
+     * Logging in. Outside the line: the usual grace. Inside it, none: save-and-quit isn't a way in. A lock waits; if the
+     * server forgot it (single player stops with the save), a fresh one starts with the shots already taken, so logging
+     * out after the first shot means the next one can kill. Public for the tests.
+     */
+    public static void loggedIn(ServerPlayer p) {
+        loggedIn(p, center(p.serverLevel()).orElse(null));
+    }
+
+    /** {@link #loggedIn(ServerPlayer)} round a given centre (null: no Facility). Public for the tests. */
+    public static void loggedIn(ServerPlayer p, BlockPos c) {
+        net.minecraft.nbt.CompoundTag data = StoryEvents.data(p);
+        int saved = data.getInt(SHOTS_TAG);
+        data.remove(SHOTS_TAG);
+        if (LOCKS.containsKey(p.getUUID())) return;   // relogging doesn't dodge a shot
+        ServerLevel level = p.serverLevel();
+        if (c != null && targets(p) && covered(level, c, p.blockPosition())) {
+            GRACE_UNTIL.remove(p.getUUID());
+            LOCKS.put(p.getUUID(), new Lock(level.getGameTime() + FIRST_TELL, saved));
+            return;
+        }
+        grace(p);
     }
 
     private static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
-        UUID id = event.getEntity().getUUID();
+        if (event.getEntity() instanceof ServerPlayer p) loggedOut(p);
+    }
+
+    /** Logging out: the lock's shot count goes with the player, in case the server forgets the lock. Public for the tests. */
+    public static void loggedOut(ServerPlayer p) {
+        UUID id = p.getUUID();
+        Lock l = LOCKS.get(id);
+        if (l != null && l.shots() > 0) StoryEvents.data(p).putInt(SHOTS_TAG, l.shots());
         hideLockBar(id);   // the lock itself waits for them
         GRACE_UNTIL.remove(id);
         for (Override o : new ArrayList<>(OVERRIDES.values())) if (o.player().equals(id)) end(o);
+    }
+
+    /** No spawn point inside a live line: a bed there would be thirty seconds of respawn grace, again and again. */
+    private static void onSetSpawn(net.neoforged.neoforge.event.entity.player.PlayerSetSpawnEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || event.getNewSpawn() == null) return;
+        if (event.getSpawnLevel() != Level.OVERWORLD) return;
+        if (blocksSpawn(p, event.getNewSpawn())) {
+            event.setCanceled(true);
+            p.displayClientMessage(Component.translatable("message.allclear.perimeter.no_spawn").withStyle(ChatFormatting.RED), true);
+            if (!StoryEvents.data(p).getBoolean("allclear_perimeter_no_spawn")) {
+                StoryEvents.data(p).putBoolean("allclear_perimeter_no_spawn", true);
+                Thoughts.say(p, "steward_perimeter_spawn", Thoughts.STEWARD);
+            }
+        }
+    }
+
+    /** Whether a spawn point at {@code at} is refused: inside the zone of a live perimeter, for anyone it still targets. Public for the tests. */
+    public static boolean blocksSpawn(ServerPlayer p, BlockPos at) {
+        return blocksSpawn(p, at, center(p.server.overworld()).orElse(null));
+    }
+
+    /** {@link #blocksSpawn(ServerPlayer, BlockPos)} round a given centre (null: no Facility). Public for the tests. */
+    public static boolean blocksSpawn(ServerPlayer p, BlockPos at, BlockPos c) {
+        if (c == null || down(p.server.overworld()) || p.gameMode.isCreative() || pastLine(p)) return false;
+        return inZone(at, c, ZONE);
     }
 
     private static void onRespawn(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent event) {

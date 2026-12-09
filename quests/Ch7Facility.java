@@ -24,7 +24,7 @@ final class Ch7Facility {
 
         c.quest("feed", 1.25, -1.5).title("Cut the Feed").icon("minecraft:lightning_rod").after("why")
                 .subtitle("STEWARD's perimeter")
-                .desc("Spires ring the facility. Cross the line: half your health, then a quarter every ten seconds.",
+                .desc("Spires ring the facility. Cross the line: the first shot leaves you barely standing, the second kills.",
                         "",
                         "Three relays out in the wilds feed them: look for columns of light. In a Vigil suit, strike a breaker and hold the relay for twenty seconds.",
                         "",

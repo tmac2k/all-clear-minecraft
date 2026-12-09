@@ -94,7 +94,8 @@ public final class FacilityDefensesGameTests {
             h.assertTrue(FacilityDefenses.beam(p, level, far, s3 + 20) == 0, "out again");
             long back = s3 + 20 + FacilityDefenses.PARK + 20;
             h.assertTrue(FacilityDefenses.beam(p, level, c, back) == 0, "back long after: a new lock");
-            h.assertTrue(FacilityDefenses.beam(p, level, c, back + FacilityDefenses.TELL) == max * FacilityDefenses.FIRST, "a short tell, then a new first shot");
+            h.assertTrue(FacilityDefenses.beam(p, level, c, back + FacilityDefenses.TELL) == 0, "every fresh lock gets the full tell");
+            h.assertTrue(FacilityDefenses.beam(p, level, c, back + FacilityDefenses.FIRST_TELL) == max * FacilityDefenses.FIRST, "then a new first shot");
             p.setGameMode(GameType.CREATIVE);
             h.assertTrue(FacilityDefenses.beam(p, level, c, s1 + 1000) == 0, "creative players are left alone");
         } finally {
@@ -127,6 +128,83 @@ public final class FacilityDefensesGameTests {
             FacilityDefenses.clearSkipped(p);
             h.assertTrue(FacilityDefenses.pastLine(p), "a real entry is past the line");
             h.assertTrue(FacilityDefenses.beam(p, level, c, t + 200) == 0, "and left alone");
+        } finally {
+            FacilityDefenses.reset(level);
+            level.getServer().getPlayerList().remove(p);
+        }
+        h.succeed();
+    }
+
+    /**
+     * The first shot never kills: it stops half a heart short (absorption taken first), and on half a heart it still lands
+     * and counts, so the next one kills.
+     */
+    @GameTest(template = PLATFORM, batch = "perimeter_nonlethal", timeoutTicks = 60)
+    public static void firstShotNeverKills(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = survivor(h);
+        FacilityDefenses.reset(level);
+        try {
+            BlockPos c = p.blockPosition().offset(30, 0, -20);
+            float max = p.getMaxHealth();
+            long t = 11000;
+            p.setHealth(10F);
+            FacilityDefenses.beam(p, level, c, t);
+            FacilityDefenses.beam(p, level, c, t + FacilityDefenses.FIRST_TELL);
+            h.assertTrue(Math.abs(p.getHealth() - 1F) < 0.01F, "hurt already: the first shot leaves half a heart: " + p.getHealth());
+            FacilityDefenses.reset(level);
+            p.setHealth(max);
+            p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_ABSORPTION).setBaseValue(20);   // absorption is capped by it
+            p.setAbsorptionAmount(4F);
+            t += 1000;
+            FacilityDefenses.beam(p, level, c, t);
+            h.assertTrue(FacilityDefenses.beam(p, level, c, t + FacilityDefenses.FIRST_TELL) == max * FacilityDefenses.FIRST, "full health: the full first shot");
+            h.assertTrue(Math.abs(p.getHealth() - 6F) < 0.01F, "absorption goes first: " + p.getHealth());
+            FacilityDefenses.reset(level);
+            p.setAbsorptionAmount(0F);
+            p.setHealth(1F);
+            t += 1000;
+            FacilityDefenses.beam(p, level, c, t);
+            h.assertTrue(FacilityDefenses.beam(p, level, c, t + FacilityDefenses.FIRST_TELL) == 0, "on half a heart: no damage");
+            h.assertTrue(p.isAlive() && p.getHealth() == 1F, "still standing");
+            FacilityDefenses.beam(p, level, c, t + FacilityDefenses.FIRST_TELL + FacilityDefenses.GAP);
+            h.assertTrue(p.isDeadOrDying(), "but it counted: the second shot kills");
+        } finally {
+            FacilityDefenses.reset(level);
+            level.getServer().getPlayerList().remove(p);
+        }
+        h.succeed();
+    }
+
+    /** Save-and-quit inside the line buys no grace, and the shots taken carry over; nobody sets a spawn point inside it. */
+    @GameTest(template = PLATFORM, batch = "perimeter_relog", timeoutTicks = 60)
+    public static void noGraceInsideTheLine(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = survivor(h);
+        FacilityDefenses.reset(level);
+        try {
+            BlockPos c = p.blockPosition().offset(30, 0, -20);
+            float max = p.getMaxHealth();
+            p.setHealth(max);
+            long t = 14000;
+            FacilityDefenses.beam(p, level, c, t);
+            FacilityDefenses.beam(p, level, c, t + FacilityDefenses.FIRST_TELL);
+            FacilityDefenses.loggedOut(p);
+            FacilityDefenses.reset(level);   // single player: the server stops with the save and forgets the lock
+            p.setHealth(max);
+            FacilityDefenses.loggedIn(p, c);
+            long now = level.getGameTime();
+            h.assertTrue(FacilityDefenses.beam(p, level, c, now + 1) == 0, "logged back in: a lock, not grace (the tell first)");
+            FacilityDefenses.beam(p, level, c, now + FacilityDefenses.FIRST_TELL);
+            h.assertTrue(p.isDeadOrDying() || p.getHealth() <= max * (1 - FacilityDefenses.REPEAT) + 0.01F, "and the next shot is a repeat, which can kill");
+            FacilityDefenses.reset(level);
+            ServerPlayer q = survivor(h);
+            try {
+                h.assertTrue(FacilityDefenses.blocksSpawn(q, c.offset(10, 0, 10), c), "no spawn point inside the live line");
+                h.assertFalse(FacilityDefenses.blocksSpawn(q, c.offset(FacilityDefenses.ZONE + 20, 0, 0), c), "outside it, fine");
+            } finally {
+                level.getServer().getPlayerList().remove(q);
+            }
         } finally {
             FacilityDefenses.reset(level);
             level.getServer().getPlayerList().remove(p);
@@ -191,6 +269,13 @@ public final class FacilityDefensesGameTests {
             h.assertFalse(FacilityDefenses.cut(level, 0), "without a Vigil suit the relay holds");
             h.assertFalse(FacilityDefenses.strike(p, breakers[0].above(3)), "a cell that isn't a breaker isn't a relay");
             vigil(p);
+            // A Vigil suit isn't enough on its own: the lock wants the story first (the chapter 6 report).
+            h.assertFalse(FacilityDefenses.authorised(p), "a fresh player hasn't been sent here yet");
+            p.teleportTo(level, breakers[0].getX() + 0.5, breakers[0].getY(), breakers[0].getZ() + 3.5, 0, 0);
+            h.assertTrue(FacilityDefenses.strike(p, breakers[0]), "the breaker answers");
+            h.assertFalse(FacilityDefenses.overriding(level, 0), "but before the story sends them, no override starts");
+            com.tmac2k.allclear.story.Story.award(p, "report_sent");
+            h.assertTrue(FacilityDefenses.authorised(p), "the chapter 6 report opens the relays");
             for (int i = 0; i < FacilityDefenses.RELAYS; i++) {
                 p.teleportTo(level, breakers[i].getX() + 0.5, breakers[i].getY(), breakers[i].getZ() + 3.5, 0, 0);
                 h.assertTrue(FacilityDefenses.strike(p, breakers[i]), "relay " + i + " struck");

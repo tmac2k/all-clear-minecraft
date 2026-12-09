@@ -1,4 +1,7 @@
 {
+  "story.choir_far": {"subtitle": "subtitles.allclear.choir_far", "sounds": [{"name": "minecraft:mob/allay/idle_without_item1", "pitch": 0.5, "volume": 0.7}, {"name": "minecraft:mob/allay/idle_without_item2", "pitch": 0.5, "volume": 0.7}, {"name": "minecraft:ambient/cave/cave13", "pitch": 0.6, "volume": 0.5}]},
+  "perimeter.tell": {"subtitle": "subtitles.allclear.perimeter.tell", "sounds": [{"name": "minecraft:block/beacon/power_select"}]},
+  "perimeter.shot": {"subtitle": "subtitles.allclear.perimeter.shot", "sounds": [{"name": "minecraft:mob/warden/sonic_boom1"}, {"name": "minecraft:mob/warden/sonic_boom2"}, {"name": "minecraft:mob/warden/sonic_boom3"}, {"name": "minecraft:mob/warden/sonic_boom4"}]},
   "entity.facsimile.android_hurt": {"subtitle": "subtitles.allclear.android.hurt", "sounds": [{"name": "minecraft:mob/irongolem/hit1", "pitch": 1.6}, {"name": "minecraft:mob/irongolem/hit2", "pitch": 1.7}, {"name": "minecraft:block/beacon/deactivate", "pitch": 2.0, "volume": 0.4}]},
   "entity.facsimile.android_death": {"subtitle": "subtitles.allclear.android.death", "sounds": [{"name": "minecraft:block/beacon/deactivate", "pitch": 1.4}, {"name": "minecraft:mob/irongolem/death", "pitch": 1.5, "volume": 0.7}]},
   "entity.custodian.hurt": {"subtitle": "subtitles.allclear.custodian.hurt", "sounds": [{"name": "minecraft:mob/irongolem/hit3", "pitch": 0.55}, {"name": "minecraft:mob/irongolem/hit4", "pitch": 0.5}, {"name": "minecraft:random/anvil_land", "pitch": 0.5, "volume": 0.3}]},

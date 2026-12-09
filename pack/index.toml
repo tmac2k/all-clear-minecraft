@@ -266,7 +266,11 @@ hash = "40a6a439a6fb48a70ad1784f64881c2eccc24048af52a07f8dfa6f3d15e7d290"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "548de6cf28b78a91713ef62f1a3a66adb55e2c387e6e2bb66876be2d2376b833"
+hash = "ab8b9e138000e7d6b77403fde58779a9e297c61fc0396929d395cc3126a4774b"
+
+[[files]]
+file = "config/mysticalagriculture-common.toml"
+hash = "dade43a588ec209bbc8d8bdfacec6263860323f0295bd09654ef19a013ca2423"
 
 [[files]]
 file = "config/openloader/packs/ae2-blackout.pw.toml"
@@ -461,7 +465,7 @@ hash = "4ffceb47334138fb6f285a32fcddb70dd42fa107eda018bb2009c05b2b5df65b"
 
 [[files]]
 file = "kubejs/server_scripts/all_clear.js"
-hash = "1c37a0594981612b54ffddbd1d740483bbfe2979f80237052285b8177010d04b"
+hash = "d92ec6b55142891715d032199e829bf55569bf93f51af6e1a52ebc6aa93c219c"
 
 [[files]]
 file = "kubejs/startup_scripts/all_clear.js"
@@ -1594,11 +1598,6 @@ metafile = true
 [[files]]
 file = "mods/ponder.pw.toml"
 hash = "6865b2ad10e2d2f76b2dc2182ff577437b766eb665f73ac1eb4c186c65430d4d"
-metafile = true
-
-[[files]]
-file = "mods/potionsmaster.pw.toml"
-hash = "a5cd72e2985163b0b98ca833d6cf07e6dd15e054b3b2d2aaa2ab524765d7a8fb"
 metafile = true
 
 [[files]]

@@ -63,7 +63,7 @@ public final class FacilityLife {
 
     /** How many lines each zone's screens carry (message.allclear.terminal.ZONE.N, from 1). */
     public static final Map<String, Integer> LINES = Map.of(
-            "entry", 3, "corridor", 4, "vault_stair", 3, "pods", 5, "growth", 4, "map", 4, "hex_hall", 4);
+            "entry", 4, "corridor", 4, "vault_stair", 3, "pods", 5, "growth", 4, "map", 4, "hex_hall", 4);
 
     public static final String FITTED = "facility_terminals:";
 

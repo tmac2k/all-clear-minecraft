@@ -50,6 +50,7 @@ public final class StoryHud {
         });
         StoryNetwork.setClientHandlers(StoryHud::onThought, v -> sunsetTick = v.sunsetTick());
         StoryNetwork.setClientObjectiveHandler(StoryHud::onObjective);
+        StoryNetwork.setClientReadinessHandler(StoryHud::onReadiness);
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent e) -> e.register(RECALL));
         gameBus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
             while (RECALL.consumeClick()) toggleCard();
@@ -58,6 +59,7 @@ public final class StoryHud {
         });
         gameBus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
             objective = null;
+            readiness = null;
             cardAge = -1;
         });
     }
@@ -116,6 +118,39 @@ public final class StoryHud {
     private static StoryNetwork.Objective objective;
     private static int cardAge = -1;
 
+    /** Proposal D3: the last readiness the server sent, and when its last move landed (ms) for the +/- tag. */
+    private static StoryNetwork.Readiness readiness;
+    private static long readinessMovedAt;
+    private static final long DELTA_MS = 3000;
+    private static final int LAUNCHED = 0xC05050;
+
+    private static void onReadiness(StoryNetwork.Readiness r) {
+        readiness = r;
+        if (r.delta() == 0) return;
+        readinessMovedAt = System.currentTimeMillis();
+        Minecraft mc = Minecraft.getInstance();
+        if (r.delta() > 0) mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, 0.8F, 0.6F));
+    }
+
+    /** One dim line under the card and marker: never on a clock, only redrawn when it moves. */
+    private static void drawReadiness(GuiGraphics g, Font font, int x, int y) {
+        StoryNetwork.Readiness r = readiness;
+        if (r == null || r.mode() == 3) return;
+        int alpha = 0x99 << 24;
+        if (r.mode() == 2) {
+            g.drawString(font, Component.translatable("hud.allclear.readiness.launched"), x, y, alpha | LAUNCHED, true);
+            return;
+        }
+        int color = r.mode() == 1 ? MARIAN : CYAN;
+        Component line = Component.translatable("hud.allclear.readiness", r.value());
+        g.drawString(font, line, x, y, alpha | color, true);
+        if (r.delta() != 0 && System.currentTimeMillis() - readinessMovedAt < DELTA_MS) {
+            String tag = (r.delta() > 0 ? "+" : "") + r.delta();
+            g.drawString(font, tag, x + font.width(line) + 4, y, 0xFF000000 | (r.delta() > 0 ? color : MARIAN), true);
+        }
+    }
+
     private static void onObjective(StoryNetwork.Objective o) {
         if (o.id().isEmpty()) {
             objective = null;
@@ -138,19 +173,23 @@ public final class StoryHud {
     private static void renderObjective(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         StoryNetwork.Objective o = objective;
-        if (o == null || mc.player == null || mc.level == null || mc.options.hideGui) return;
+        if (mc.player == null || mc.level == null || mc.options.hideGui) return;
         StorySettings.Guidance mode = StorySettings.guidance();
         if (mode == StorySettings.Guidance.OFF) return;
         Font font = mc.font;
         int x = 8, y = visorShowing(mc) ? 26 : 8;
         int below = y;   // where the marker goes: under the card, or in its place
-        if (mode == StorySettings.Guidance.ALL && cardAge >= 0) {
+        if (o != null && mode == StorySettings.Guidance.ALL && cardAge >= 0) {
             float t = cardAge + delta.getGameTimeDeltaPartialTick(false);
             float fadeOut = StorySettings.cardPinned() ? 1F : (CARD_TICKS - t) / CARD_FADE;
             float alpha = Mth.clamp(Math.min(t / CARD_FADE, fadeOut), 0F, 1F);
             if (alpha > 0.02F) below = drawCard(g, font, o, x, y, alpha, cardWidth(g)) + 3;
         }
-        if (o.hasTarget()) drawMarker(g, font, mc, o, x, below);
+        if (o != null && o.hasTarget()) {
+            drawMarker(g, font, mc, o, x, below);
+            below += 18;
+        }
+        drawReadiness(g, font, x, below);
     }
 
     /**

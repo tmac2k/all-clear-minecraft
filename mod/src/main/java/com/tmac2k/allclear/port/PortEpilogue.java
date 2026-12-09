@@ -321,7 +321,9 @@ public final class PortEpilogue {
     public static ItemStack logCopy(ServerPlayer p, String ending) {
         List<String> pages = new ArrayList<>();
         pages.add(Component.translatable(noteKey(p.server), p.getGameProfile().getName()).getString());
-        for (int i = 1; i <= 3; i++) pages.add(Component.translatable("book.allclear.captains_log." + i).getString());
+        // Haddad, once freed, re-sent his own last page over your relay: Marian's copy keeps his word, not STEWARD's.
+        for (int i = 1; i <= 3; i++) pages.add(Component.translatable("book.allclear.captains_log." + i
+                + (i == 3 && com.tmac2k.allclear.story.Story.has(p, "haddad_log") ? "_true" : "")).getString());
         pages.add(Component.translatable(addedKey(p.server, ending)).getString());
         ItemStack book = Builder.book(Component.translatable("book.allclear.marian_log.title").getString(),
                 Component.translatable("book.allclear.marian_log.author").getString(), pages.toArray(String[]::new));
