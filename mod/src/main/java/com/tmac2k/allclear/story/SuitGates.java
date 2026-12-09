@@ -32,6 +32,9 @@ public final class SuitGates {
         return tier;
     }
 
+    /** D7: the set a single armour piece belongs to (for its tooltip). */
+    public static int pieceTier(Item item) { return tierOf(item); }
+
     static int tierOf(Item item) {
         if (in(OreGear.HEXIUM, item)) return SOVEREIGN;
         if (in(OreGear.VIGILITE, item)) return VIGIL;

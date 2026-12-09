@@ -58,6 +58,7 @@ public final class PortTalk {
     /** Noor's visit lines: {id, the story event that unlocks it, or "" for always}. One new one each visit, in this order. */
     static final String[][] VISIT_LINES = {
             {"noor_visit_first", ""},
+            {"noor_letter_2", "ana_letter"},   // C8: she found Ana
             // After an ending she has five things to say about it (10.5), before anything else from Earth.
             {"noor_visit_ending_leave", "ending_leave"},
             {"noor_visit_ending_leave_2", "ending_leave"},
@@ -79,11 +80,13 @@ public final class PortTalk {
             {"noor_visit_ending_cure_3", "ending_cure"},
             {"noor_visit_ending_cure_4", "ending_cure"},
             {"noor_visit_ending_cure_5", "ending_cure"},
+            {"noor_visit_ending_cure_ana", "ending_cure+ana_letter"},
             {"noor_visit_ending_amend", "ending_amend"},
             {"noor_visit_ending_amend_2", "ending_amend"},
             {"noor_visit_ending_amend_3", "ending_amend"},
             {"noor_visit_ending_amend_4", "ending_amend"},
             {"noor_visit_ending_amend_5", "ending_amend"},
+            {"noor_visit_ending_amend_ana", "ending_amend+ana_letter"},
             {"noor_visit_night", "survived_night_one"},
             {"noor_visit_settlement", "settlement_reached"},
             {"noor_visit_reveal", "the_reveal"},
@@ -233,6 +236,7 @@ public final class PortTalk {
             pd.putInt("LineCount", pd.getInt("LineCount") + 1);
             pd.putBoolean("Said_" + line, true);
             Thoughts.speak(p, line, Thoughts.MARIAN);
+            if (line.equals("noor_letter_2")) Thoughts.speak(p, "noor_letter_ana", Thoughts.MARIAN);   // C8: the recording
             if (line.startsWith("noor_visit_ending_")) Story.award(p, "noor_heard_ending");
         } else {
             Thoughts.speak(p, "noor_idle_" + (1 + p.getRandom().nextInt(IDLE_LINES)), Thoughts.MARIAN);
@@ -243,8 +247,15 @@ public final class PortTalk {
     /** The next visit line this player hasn't heard and has earned, or null. */
     public static String nextLine(ServerPlayer p, CompoundTag pd) {
         for (String[] l : VISIT_LINES)
-            if (!pd.getBoolean("Said_" + l[0]) && (l[1].isEmpty() || Story.has(p, l[1])) && (!TRUTH_LINES.contains(l[0]) || Story.has(p, "report_warned"))) return l[0];
+            if (!pd.getBoolean("Said_" + l[0]) && needs(p, l[1]) && (!l[0].equals("noor_letter_2") || pd.getInt("Visits") > pd.getInt("LetterVisit")) && (!TRUTH_LINES.contains(l[0]) || Story.has(p, "report_warned"))) return l[0];
         return null;
+    }
+
+    /** A visit line's condition: empty, one story event, or several joined with "+". */
+    static boolean needs(ServerPlayer p, String cond) {
+        if (cond.isEmpty()) return true;
+        for (String e : cond.split("[+]")) if (!Story.has(p, e)) return false;
+        return true;
     }
 
     private static void meeting(ServerPlayer p) {

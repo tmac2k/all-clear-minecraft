@@ -61,6 +61,7 @@ public class AllClear {
                         com.tmac2k.allclear.registry.OreGear.tabItems().forEach(i -> out.accept(i.get()));
                         com.tmac2k.allclear.registry.KeystoneParts.all().forEach(i -> out.accept(i.get()));
                         com.tmac2k.allclear.registry.RelayParts.all().forEach(i -> out.accept(i.get()));
+                        out.accept(com.tmac2k.allclear.registry.StoryItems.CREW_KEEPSAKE.get());   // D9
                         out.accept(com.tmac2k.allclear.registry.StoryItems.PACKLEADER_SPAWN_EGG.get());
                         out.accept(com.tmac2k.allclear.registry.StoryItems.LISTENER_SPAWN_EGG.get());
                         out.accept(com.tmac2k.allclear.registry.StoryItems.THROWER_SPAWN_EGG.get());
@@ -72,6 +73,7 @@ public class AllClear {
     public AllClear(IEventBus modBus, net.neoforged.fml.ModContainer container) {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, com.tmac2k.allclear.forgotten.ForgottenConfig.SPEC);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, com.tmac2k.allclear.story.BlackBoxConfig.SPEC, "allclear-blackbox.toml");   // E S1
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, com.tmac2k.allclear.story.MissionConfig.SPEC, "allclear-mission.toml");   // E S2
         com.tmac2k.allclear.registry.StoryItems.init();   // chapter 1's kit, into the shared registers below
         com.tmac2k.allclear.registry.OreGear.register(modBus);   // the three ore gear sets, into the shared item register
         com.tmac2k.allclear.registry.KeystoneParts.init();   // the six parts of the Keystone

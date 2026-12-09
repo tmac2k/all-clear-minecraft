@@ -84,7 +84,8 @@ final class Atlas {
             // The region milestone: every hold in the row, counted task by task.
             var m = c.quest("region_" + g.key, 14.5, y).title(g.title).icon(g.icon).shape("gear").size(1.25).optional().after("ch4.hold").hideLines()
                     .subtitle(g.subtitle)
-                    .desc(g.desc);
+                    .desc(g.desc)
+                    .more("&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it.");
             for (String[] h : g.holds) m.event("hold_" + h[0], h[1]);
             for (String t : g.milestoneLoot) m.loot(t);
             m.xp(150 + 50 * g.holds.length);

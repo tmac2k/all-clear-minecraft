@@ -127,6 +127,8 @@ public class CrewPodBlock extends HorizontalDirectionalBlock {
                 level.levelEvent(player, 2001, below, Block.getId(lower));
             }
         }
+        if (level instanceof net.minecraft.server.level.ServerLevel sl && !player.isCrouching() && state.getValue(HALF) == DoubleBlockHalf.LOWER)
+            com.tmac2k.allclear.story.FacilityAlert.raise(sl, pos, "pod");   // B3: smashed standing up
         level.playSound(null, pos, net.minecraft.sounds.SoundEvents.GLASS_BREAK,
                 net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.8F);
         return super.playerWillDestroy(level, pos, state, player);

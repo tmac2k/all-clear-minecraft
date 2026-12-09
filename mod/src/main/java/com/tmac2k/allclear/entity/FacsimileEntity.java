@@ -462,6 +462,8 @@ public class FacsimileEntity extends PathfinderMob implements GeoEntity {
         // B1: a Bulwark's front panel turns blows and shots from ahead; an axe knocks it down for a while (as with a shield).
         if (!level().isClientSide && blockedByPanel(source)) return false;
         boolean hurt = super.hurt(source, amount);
+        if (hurt && isWatcher() && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp)
+            com.tmac2k.allclear.story.FacilityAlert.raise(sp.serverLevel(), sp.blockPosition(), "hit");   // B3
         if (hurt && !isAlive() && getKind() == SquadKind.BULWARK && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer p)
             com.tmac2k.allclear.story.Thoughts.think(p, "bulwark_flank");
         if (hurt && isAlive() && !level().isClientSide) {

@@ -96,6 +96,7 @@ public final class FacilityGuide {
         Arena here = Arena.find(player);
         if (here != null) {
             FacilityLife.tick(player, level, here);   // C7: screens, moving light, watching sentries
+            FacilityAlert.tick(level, here);   // B3
             BlockPos l = here.local(player.blockPosition());
             Room in = roomAt(l);
             if (in == com.tmac2k.allclear.worldgen.design.Facility.PODS) StoryEvents.data(player).putBoolean(PODS_VISITED, true);

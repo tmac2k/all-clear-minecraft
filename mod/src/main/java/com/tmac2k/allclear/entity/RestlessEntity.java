@@ -344,7 +344,7 @@ public class RestlessEntity extends Monster implements GeoEntity, VibrationSyste
         if (fresh) {
             playAmbientSound(); // an audible "it heard you" cue
         }
-        if (callPack) {
+        if (callPack && !com.tmac2k.allclear.story.SuitAbilities.hushed(this)) {
             AABB area = getBoundingBox().inflate(PACK_CALL_RANGE, 8.0, PACK_CALL_RANGE);
             for (RestlessEntity other : level().getEntitiesOfClass(RestlessEntity.class, area)) {
                 if (other != this) {
@@ -473,8 +473,9 @@ public class RestlessEntity extends Monster implements GeoEntity, VibrationSyste
     public static int packCap(Level level) {
         if (level.isClientSide) return PACK_CAP_BY_ACT[1];
         int act = AllClearState.get(level).getAct();
-        int cap = PACK_CAP_BY_ACT[Math.max(0, Math.min(PACK_CAP_BY_ACT.length - 1, act))];
-        return HuntNight.isActive(level) ? cap + HUNT_PACK_BONUS : cap;
+        var profile = com.tmac2k.allclear.story.MissionProfile.of(level);   // E S2
+        int cap = profile.packCap(PACK_CAP_BY_ACT[Math.max(0, Math.min(PACK_CAP_BY_ACT.length - 1, act))]);
+        return HuntNight.isActive(level) ? cap + profile.huntBonus() : cap;
     }
 
     @Override
@@ -591,7 +592,7 @@ public class RestlessEntity extends Monster implements GeoEntity, VibrationSyste
         if (target != null) {
             noisePos = null;
         }
-        if (target instanceof Player && previous == null && !level().isClientSide) {
+        if (target instanceof Player && previous == null && !level().isClientSide && !com.tmac2k.allclear.story.SuitAbilities.hushed(this)) {
             AABB area = getBoundingBox().inflate(PACK_CALL_RANGE, 8.0, PACK_CALL_RANGE);
             for (RestlessEntity other : level().getEntitiesOfClass(RestlessEntity.class, area)) {
                 if (other != this && other.getTarget() == null) {

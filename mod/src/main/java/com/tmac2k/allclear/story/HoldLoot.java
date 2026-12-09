@@ -43,16 +43,19 @@ public final class HoldLoot {
                 BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(m -> m.item),
                 Codec.INT.fieldOf("min").forGetter(m -> m.min),
                 Codec.INT.fieldOf("max").forGetter(m -> m.max),
-                Codec.FLOAT.fieldOf("chance").forGetter(m -> m.chance)
+                Codec.FLOAT.fieldOf("chance").forGetter(m -> m.chance),
+                Codec.STRING.optionalFieldOf("story_event", "").forGetter(m -> m.storyEvent)
         )).apply(inst, AddInNamespace::new));
 
         private final String namespace, pathPrefix;
         private final Item item;
         private final int min, max;
         private final float chance;
+        private final String storyEvent;   // D9: only when whoever opens it has this story event
 
-        public AddInNamespace(LootItemCondition[] conditions, String namespace, String pathPrefix, Item item, int min, int max, float chance) {
+        public AddInNamespace(LootItemCondition[] conditions, String namespace, String pathPrefix, Item item, int min, int max, float chance, String storyEvent) {
             super(conditions);
+            this.storyEvent = storyEvent;
             this.namespace = namespace;
             this.pathPrefix = pathPrefix;
             this.item = item;
@@ -65,6 +68,8 @@ public final class HoldLoot {
         protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
             var id = context.getQueriedLootTableId();
             if (id == null || !id.getNamespace().equals(namespace) || !id.getPath().startsWith(pathPrefix)) return loot;
+            if (!storyEvent.isEmpty() && !(context.getParamOrNull(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY)
+                    instanceof net.minecraft.server.level.ServerPlayer sp && Story.has(sp, storyEvent))) return loot;
             if (context.getRandom().nextFloat() >= chance) return loot;
             loot.add(new ItemStack(item, min + context.getRandom().nextInt(Math.max(1, max - min + 1))));
             return loot;

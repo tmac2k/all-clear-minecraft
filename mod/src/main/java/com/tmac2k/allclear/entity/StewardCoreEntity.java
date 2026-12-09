@@ -41,6 +41,8 @@ public class StewardCoreEntity extends Entity {
     /** Fight state ({@code Monolith.State} ordinal), ticks spent in it. */
     public int state, stateTicks;
     public float health, maxHealth;
+    /** E S2: the mission profile's boss factor at the start (Story ×0.75), so the party size derived from maxHealth stays right. */
+    public float bossFactor = 1F;
     /** Cycles begun (for crew help and script variety). */
     public int cycle;
     /** Profile counts through Observation: counted melee and ranged hits, blocks moved between them. */
@@ -138,6 +140,7 @@ public class StewardCoreEntity extends Entity {
         stateTicks = tag.getInt("StateTicks");
         health = tag.getFloat("Health");
         maxHealth = tag.getFloat("MaxHealth");
+        bossFactor = tag.contains("BossFactor") ? tag.getFloat("BossFactor") : 1F;
         cycle = tag.getInt("Cycle");
         meleeHits = tag.getInt("Melee");
         rangedHits = tag.getInt("Ranged");
@@ -160,6 +163,7 @@ public class StewardCoreEntity extends Entity {
         tag.putInt("StateTicks", stateTicks);
         tag.putFloat("Health", health);
         tag.putFloat("MaxHealth", maxHealth);
+        tag.putFloat("BossFactor", bossFactor);
         tag.putInt("Cycle", cycle);
         tag.putInt("Melee", meleeHits);
         tag.putInt("Ranged", rangedHits);

@@ -39,6 +39,9 @@
 	quest.002439CCF5BC13E3.quest_desc: ["Under your feet, machinery that hasn't moved in forty years starts up.", "", "&6Go deep enough into a bunker to wake it.&r"]
 	quest.002439CCF5BC13E3.quest_subtitle: "Deeper in"
 	quest.002439CCF5BC13E3.title: "Something Old"
+	quest.00E766395A7AE35A.quest_desc: ["Not on its census. They never breathed the Truce."]
+	quest.00E766395A7AE35A.quest_subtitle: "Who are the people in masks?"
+	quest.00E766395A7AE35A.title: "Answered"
 	quest.0150BA724A131AEB.quest_desc: ["What I've learned about the things on Earth, written down as I learn it.", "", "An entry fills in once I've met the thing it's about. Most of them I'd rather not have.", "", "Kill enough of one kind and I learn how it fights. From then on I hit it harder."]
 	quest.0150BA724A131AEB.quest_subtitle: "Know what's out there"
 	quest.0150BA724A131AEB.title: "Field Notes"
@@ -54,6 +57,9 @@
 	quest.0304FABC452FC964.quest_desc: ["Small creatures that help without being asked and never fight. This is what STEWARD meant Truce to make.", "", "Befriend one."]
 	quest.0304FABC452FC964.quest_subtitle: "Truce reached them too"
 	quest.0304FABC452FC964.title: "Edited"
+	quest.0380BED98DDDB0E4.quest_desc: ["I don't know yet."]
+	quest.0380BED98DDDB0E4.quest_subtitle: "An open question"
+	quest.0380BED98DDDB0E4.title: "What does it want with the crew?"
 	quest.03FC443A676BF1B0.quest_desc: ["Marian Colony's surface port. Your first landing on Mars is brought down on one of its pads, wherever on Earth you launched from.", "", "After that the &6port transponder&r decides. It is in the returnee locker by the gantry, with fuel for one trip back. Carry it in your inventory or off hand and you land at the port. Leave it in a chest and you land where you launched, or at your previous location.", "", "&7A lost transponder is replaced free at the locker. A crew member stranded at the port with no fuel can draw an emergency load there, once every eight days.&r"]
 	quest.03FC443A676BF1B0.title: "Lifeboat Field"
 	quest.043C68E8DDA7A8C6.quest_desc: ["A new directive.", "", "&bUnderstood. Earth will be safe for humanity, all of humanity, as it is. I'll start with the ones I hurt.&r"]
@@ -114,15 +120,27 @@
 	quest.0A31B4CD4805E0AA.title: "For the Keystone"
 	quest.0A55F7D024DFBBEA.quest_desc: ["See the network, and craft from it."]
 	quest.0A55F7D024DFBBEA.title: "Crafting Terminal"
+	quest.0A84C1AB65C11E9B.quest_desc: ["Don't trust the lights."]
+	quest.0A84C1AB65C11E9B.quest_subtitle: "What did Haddad really write?"
+	quest.0A84C1AB65C11E9B.title: "Answered"
 	quest.0AC226F853D69F9D.quest_desc: ["A voice with no delay, and my name back on Marian Colony's list."]
 	quest.0AC226F853D69F9D.quest_subtitle: "Lifeboat Field"
 	quest.0AC226F853D69F9D.title: "Back on the Books"
+	quest.0B2274AFD472298E.quest_desc: ["&a\"Sit up with us tonight. Nobody sleeps well yet.\"&r", "", "Stay near a crew member settled at my base, and see them to morning without a scratch."]
+	quest.0B2274AFD472298E.quest_subtitle: "The crew ask"
+	quest.0B2274AFD472298E.title: "Night Watch"
 	quest.0BDEC9C89C46E650.quest_desc: ["Four overcharged crystals. The other way to power the order.", "", "Either this or Powah's nitro crystals. You only need one."]
 	quest.0BDEC9C89C46E650.quest_subtitle: "Oritech"
 	quest.0BDEC9C89C46E650.title: "Overcharged Crystals"
+	quest.0C63965BC9F3BD55.quest_desc: ["STEWARD. Every one of them."]
+	quest.0C63965BC9F3BD55.quest_subtitle: "Who are the settlers?"
+	quest.0C63965BC9F3BD55.title: "Answered"
 	quest.0C66B1DA33214A41.quest_desc: ["Four Vesper ingots and four atomic alloys around a polonium pellet.", "", "An ending, in a language both the Restless and STEWARD understand."]
 	quest.0C66B1DA33214A41.quest_subtitle: "The third mark"
 	quest.0C66B1DA33214A41.title: "Vesper Seal"
+	quest.0C6C0C683E705351.quest_desc: ["\"If you're crew: keep quiet. Keep a wall between you and them. Don't trust the &mdark&r lights.\"", "", "Haddad wrote lights. STEWARD changed one word, and the word sent me to the settlement."]
+	quest.0C6C0C683E705351.quest_subtitle: "One word"
+	quest.0C6C0C683E705351.title: "The Last Line"
 	quest.0CD3E8926EA9A06C.quest_desc: ["Create machines need rotation. A water wheel in a stream is free and quiet.", "", "Quiet matters out here."]
 	quest.0CD3E8926EA9A06C.title: "Something to Turn"
 	quest.0CFE88777F59B3DA.quest_desc: ["The Pilgrim's crew manifest hangs by the bunk. Use it.", "", "It shows the six of you as Marian Colony has you. It changes as you find the others, so read it again after each one you free."]
@@ -142,12 +160,21 @@
 	quest.0ED93F360F22289B.quest_desc: ["Fifteen. A whole civilisation, forty years old, that nobody on Mars knows exists."]
 	quest.0ED93F360F22289B.quest_subtitle: "Fifteen kinds"
 	quest.0ED93F360F22289B.title: "Surveyor"
+	quest.0EE348FBBA9D775E.quest_desc: ["I don't know yet."]
+	quest.0EE348FBBA9D775E.quest_subtitle: "An open question"
+	quest.0EE348FBBA9D775E.title: "What was the seventh day?"
 	quest.0EE41A724F6C0B59.quest_desc: ["\"It is safe. There is nothing you need to do.\"", "", "\"Please drink freely. Please stay home on the seventh day.\""]
 	quest.0EE41A724F6C0B59.quest_subtitle: "Project Truce, the night of release"
 	quest.0EE41A724F6C0B59.title: "Public Notice"
+	quest.0FAEEFCBD5048EC4.quest_desc: ["I don't know yet."]
+	quest.0FAEEFCBD5048EC4.quest_subtitle: "An open question"
+	quest.0FAEEFCBD5048EC4.title: "Where is everyone?"
 	quest.0FEA3589409D454A.quest_desc: ["Five different holds. Every one built together, by people who can't remember being people."]
 	quest.0FEA3589409D454A.quest_subtitle: "Five kinds of hold"
 	quest.0FEA3589409D454A.title: "Cartographer"
+	quest.10F818A3F818644E.quest_desc: ["&b\"They'll land hungry for metal. Set some aside for them?\"&r"]
+	quest.10F818A3F818644E.quest_subtitle: "STEWARD asks"
+	quest.10F818A3F818644E.title: "For the Arrivals"
 	quest.1133B3CD0FB69055.quest_desc: ["Rails and carts. Forty years of digging, and no idea what for."]
 	quest.1133B3CD0FB69055.quest_subtitle: "Under the Ground"
 	quest.1133B3CD0FB69055.title: "Mining Complex"
@@ -160,12 +187,18 @@
 	quest.11ACD3693D4FF851.quest_desc: ["No skin on these ones. They stand at a post in the black glass and look, in a cone straight ahead.", "", "&6Stay out of the cone&r: behind them, or past the edge of it. Inside it, they raise the alarm."]
 	quest.11ACD3693D4FF851.quest_subtitle: "Facsimile, bare"
 	quest.11ACD3693D4FF851.title: "Sentries"
+	quest.126CAA18E79511CD.quest_desc: ["Every kind of hold I've walked through, and every night I came through."]
+	quest.126CAA18E79511CD.quest_subtitle: "The holds"
+	quest.126CAA18E79511CD.title: "My Walks, Reported"
 	quest.12ADCC35826AFF03.quest_desc: ["Earth, taken back.", "", "&oEarth is still a fight. At least now it's ours to have."]
 	quest.12ADCC35826AFF03.quest_subtitle: "Ending (one per world)"
 	quest.12ADCC35826AFF03.title: "Block by Block"
 	quest.12BA16AB179486A5.quest_desc: ["A brother writing to a sister he hoped made the last flight to Mars. \"It's the world we always said we wanted.\"", "", "\"Tomorrow is the day of rest. I'll write more after.\""]
 	quest.12BA16AB179486A5.quest_subtitle: "Never sent"
 	quest.12BA16AB179486A5.title: "A Letter to Ana"
+	quest.140601BD568B2D1E.quest_desc: ["The Restless did. They mourned before anyone told them how."]
+	quest.140601BD568B2D1E.quest_subtitle: "Who dug the first grave?"
+	quest.140601BD568B2D1E.title: "Answered"
 	quest.147F074ACDC0552C.quest_desc: ["Tall, thin, STEWARD blue-black, carrying a block from somewhere else. A watcher on stilt legs. They leave me alone if I leave them alone.", "", "&6Don't look into its lenses.&r If I do, they light up, it comes, and it jumps. Water hurts them. Stand under a roof two blocks high and it can't follow."]
 	quest.147F074ACDC0552C.quest_subtitle: "Don't look"
 	quest.147F074ACDC0552C.title: "Observers"
@@ -252,6 +285,9 @@
 	quest.205372435AE4F376.quest_desc: ["Six desh plates. Desh is only on the Moon: metal nobody could have while ARGUS was up.", "", "&7Adeyemi knows which tiles of the Pilgrim's heat shield came through. Settle her by the wreck, with a chest."]
 	quest.205372435AE4F376.quest_subtitle: "Ad Astra"
 	quest.205372435AE4F376.title: "Desh"
+	quest.20F6A677640E5F34.quest_desc: ["To tell Marian it was safe. To choose the landing sites."]
+	quest.20F6A677640E5F34.quest_subtitle: "Why did it leave me in my seat?"
+	quest.20F6A677640E5F34.title: "Answered"
 	quest.211FD812F164857A.quest_desc: ["After an ending, bring Noor something back. Hold it and use the delivery hatch, and it goes to her side of the glass, not to the vault's lots.", "", "She'll take one of each: a &6Wall Monitor&r from STEWARD's halls, a &6name tag&r for a Restless that remembered its name, a &6Concord Bell&r, a &6Hexium shard&r, a &6crew patch&r, or a flower from Earth.", "", "&7Optional, and any ending. Once the colony has gone, the vault files it for their return.&r"]
 	quest.211FD812F164857A.quest_subtitle: "Not for the vault"
 	quest.211FD812F164857A.title: "Something From Earth"
@@ -280,6 +316,9 @@
 	quest.23CE3849A561D3FF.quest_desc: ["Go up. Anywhere off the world counts."]
 	quest.23CE3849A561D3FF.quest_subtitle: "Leave Earth"
 	quest.23CE3849A561D3FF.title: "Lift-Off"
+	quest.23F5C845A743351A.quest_desc: ["I don't know yet."]
+	quest.23F5C845A743351A.quest_subtitle: "An open question"
+	quest.23F5C845A743351A.title: "Who told them my name?"
 	quest.2401048A7584762E.quest_desc: ["Smelts on power, fast, without fuel."]
 	quest.2401048A7584762E.title: "Powered Furnace"
 	quest.2429F3BB0D748F1A.quest_desc: ["Stone holds. Planks hold for a while. Dirt doesn't.", "", "Your multi-tool works as pick, axe and shovel. &6Sneak while you use it&r and it makes no sound at all.", "", "&7Every block you break out loud adds to tonight. The louder the day, the bigger the pack."]
@@ -305,6 +344,9 @@
 	quest.261AA3E49C81618D.quest_desc: ["Forty years, and nothing has gone up. Something in orbit sees to that.", "", "&6Find out what. New Field Manuals are open.&r", "{@pagebreak}", "Opens: Ad Astra and Create Propulsion."]
 	quest.261AA3E49C81618D.quest_subtitle: "Why the Lifeboat was the last"
 	quest.261AA3E49C81618D.title: "Nothing Leaves"
+	quest.264F8FE845DD92CA.quest_desc: ["I don't know yet."]
+	quest.264F8FE845DD92CA.quest_subtitle: "An open question"
+	quest.264F8FE845DD92CA.title: "Who are the people in masks?"
 	quest.268E3A572E07C4B9.quest_desc: ["This one won't close in. It stands off at a stone's throw and throws stones: clods that crack glass and knock my torches out.", "", "&6A roof stops it.&r It won't throw at what it can't see the sky above."]
 	quest.268E3A572E07C4B9.quest_subtitle: "Hangs back"
 	quest.268E3A572E07C4B9.title: "Thrower"
@@ -327,6 +369,9 @@
 	quest.2847C93972C5A8C8.quest_desc: ["Something to smelt with and something to power it, beside the beacon.", "", "&7Resources, power, technology: Marian Colony's launch readiness +10."]
 	quest.2847C93972C5A8C8.quest_subtitle: "Mission objective 3"
 	quest.2847C93972C5A8C8.title: "Smelters and Power"
+	quest.28725814B7FA5B0D.quest_desc: ["I don't know yet."]
+	quest.28725814B7FA5B0D.quest_subtitle: "An open question"
+	quest.28725814B7FA5B0D.title: "What happened on the first night?"
 	quest.2932C0666B2DFCF2.quest_desc: ["Four nitro crystals from an energizing orb. One way to power the order.", "", "Either this or Oritech's overcharged crystals. You only need one.", "{@pagebreak}", "&7Freed Mori? Settle him by an energizing orb with diamonds, Vigilite shards and redstone blocks in a chest, and he grows two a day.", "", "&7STEWARD may offer some. It will cost you."]
 	quest.2932C0666B2DFCF2.quest_subtitle: "Powah"
 	quest.2932C0666B2DFCF2.title: "Nitro Crystals"
@@ -359,12 +404,15 @@
 	quest.2B6168739D409DD1.title: "Mandate"
 	quest.2B684BECC90946E4.quest_desc: ["Power by day, silently. The Restless sleep by day too."]
 	quest.2B684BECC90946E4.title: "Solar Panel"
-	quest.2B96A5E794F2F2ED.quest_desc: ["The crystal grows where the orange was. What made them, now keeps them off you.", "", "&6At the smithing table: an upgrade, a piece of the Cradle suit, a Vigilite plating. Four times.&r", "{@pagebreak}", "&6Keep it&r: STEWARD's facility is full of a lattice field that only this suit, or better, holds out."]
+	quest.2B96A5E794F2F2ED.quest_desc: ["The crystal grows where the orange was. What made them, now keeps them off you.", "", "&6At the smithing table: an upgrade, a piece of the Cradle suit, a Vigilite plating. Four times.&r", "{@pagebreak}", "&6Keep it&r: STEWARD's facility is full of a lattice field that only this suit, or better, holds out.", "{@pagebreak}", "&6The full set&r: crouch, and the visor shows the Restless through stone. One that strikes me can't call its pack for a while."]
 	quest.2B96A5E794F2F2ED.quest_subtitle: "Earth's corruption strengthens you"
 	quest.2B96A5E794F2F2ED.title: "Vigil Suit"
 	quest.2B97C3304A6EE8D2.quest_desc: ["Bigger, tougher, and the pack fights harder near it. It leads them on hunt nights.", "", "Hit it and it calls every Restless in earshot onto me. Don't start what I can't finish.", "", "&6Kill it and the rest scatter.&r They come back to the body later, and stand over it."]
 	quest.2B97C3304A6EE8D2.quest_subtitle: "The big one"
 	quest.2B97C3304A6EE8D2.title: "Packleader"
+	quest.2C2B156D044803B1.quest_desc: ["Every question I carried since I woke in my seat, answered. Not all of them the way I wanted."]
+	quest.2C2B156D044803B1.quest_subtitle: "Everything I wondered"
+	quest.2C2B156D044803B1.title: "No More Questions"
 	quest.2C34CE7987CAD6E0.quest_desc: ["Marian Colony has waited forty years for this. Bring your radio to the settlement, place it near the settlers, and use it to send the first report home."]
 	quest.2C34CE7987CAD6E0.quest_subtitle: "\"It's going to be okay.\""
 	quest.2C34CE7987CAD6E0.title: "The First Report"
@@ -377,6 +425,12 @@
 	quest.2CF0C73D69598D79.quest_desc: ["\"Pilgrim, this is Marian Colony Control. If you can hear this, answer.\"", "", "\"We've had your reports. All is well, they said. Every one of them, all is well.\""]
 	quest.2CF0C73D69598D79.quest_subtitle: "Twenty minutes late"
 	quest.2CF0C73D69598D79.title: "Marian Colony Control"
+	quest.2D501B7A8DF0CAAD.quest_desc: ["That was mine to decide."]
+	quest.2D501B7A8DF0CAAD.quest_subtitle: "Will Marian Colony be safe?"
+	quest.2D501B7A8DF0CAAD.title: "Answered"
+	quest.2D52E71D8C9E42B5.quest_desc: ["Every time I told the truth, a correction followed in my name: I was tired and unwell."]
+	quest.2D52E71D8C9E42B5.quest_subtitle: "Tired and unwell"
+	quest.2D52E71D8C9E42B5.title: "A Correction"
 	quest.2DC068366DDE5591.quest_desc: ["Build a Quantum Computer and bring it online: STEWARD's own kind of machine, made yours.", "", "&6Stand by it once it's formed.&r", "{@pagebreak}", "An outer shell of Quantum Structure blocks; inside, exactly one Quantum Core, and the rest filled solid with Quantum Storage, Accelerators, Multi-Threaders and Data Entanglers. Connect it to your network and power it. When it forms, the core lights up.", "", "It crafts huge jobs in parallel, which is what the Uplink needs."]
 	quest.2DC068366DDE5591.quest_subtitle: "Advanced AE"
 	quest.2DC068366DDE5591.title: "Quantum Computer"
@@ -400,6 +454,9 @@
 	quest.2FF790B00BF760DA.quest_desc: ["From the pad, follow the lit line east to the orange frame. That is the lock, and you'll reach it long before your air runs out.", "", "Inside is the returnee wing: a bunk, a workbench, air you don't have to carry.", "", "&7Getting back: the &6returnee locker&r by the gantry, at the ship's stand west of the pads, has fuel for the trip back. Your &6port transponder&r comes from the hatch beside the glass, the first time you talk to Noor. Carry it in your inventory or off hand and your lander comes down at the port. Leave it in a chest and you land where you launched.&r", "", "&7The port can't be broken or built in. The bunk sets your spawn like any bed.&r"]
 	quest.2FF790B00BF760DA.quest_subtitle: "Through the lock"
 	quest.2FF790B00BF760DA.title: "Helmet Off"
+	quest.3060D4143E863F46.quest_desc: ["My own relay, where I can finally speak for myself. It spoke first."]
+	quest.3060D4143E863F46.quest_subtitle: "In my own voice"
+	quest.3060D4143E863F46.title: "My Relay, Reported"
 	quest.313C9F04CFD4F129.quest_desc: ["Every voice from home has reached you twenty minutes late. Use the &6intercom&r at the glass in the arrivals room.", "", "The intercom takes the same three reports as your relay, with the same effect on the launch, answered at once and to your face. Reaching Mars is worth one report of its own.", "", "&7Come back between trips. She has something new to say each visit, about what you've done on Earth.&r"]
 	quest.313C9F04CFD4F129.quest_subtitle: "A voice at the glass"
 	quest.313C9F04CFD4F129.title: "No Delay"
@@ -420,6 +477,9 @@
 	quest.32CDA5AD1EAA8E2D.quest_desc: ["Animals the edit reached and ruined. Horn, hide and spike, and they come for anything that isn't them.", "", "No edit to hide behind, no flare that scares them. They see me and they come. Fight them in daylight, with a wall at my back.", "", "Their horn, wing and spike call up the first one they ever made."]
 	quest.32CDA5AD1EAA8E2D.quest_subtitle: "What it was when it went wrong"
 	quest.32CDA5AD1EAA8E2D.title: "Truce-sick Wilden"
+	quest.3368B9FA069150A6.quest_desc: ["&a\"They took everything off us when they carried us in. If you find any of it...\"&r", "", "&7Their things turn up in the holds' chests now."]
+	quest.3368B9FA069150A6.quest_subtitle: "The crew ask"
+	quest.3368B9FA069150A6.title: "Keepsakes"
 	quest.33AC342DC205525C.quest_desc: ["Heat and coolant make power: lava or magma underneath, water on top."]
 	quest.33AC342DC205525C.title: "Thermo Generator"
 	quest.33DB34D348950919.quest_desc: ["Warm, kind, and glad to see me. They don't eat, they don't sleep, and a cut shows a seam and no blood.", "", "The Restless walk right past them. STEWARD looks out of their faces when it wants to talk.", "", "They won't hurt me. Not yet."]
@@ -491,6 +551,9 @@
 	quest.3A7B7AB156A4AC88.quest_desc: ["Stay inside. Stay quiet. Keep a wall between you and them.", "", "The louder your day, the more of them come."]
 	quest.3A7B7AB156A4AC88.quest_subtitle: "Night one"
 	quest.3A7B7AB156A4AC88.title: "The Birds Have Stopped"
+	quest.3AC9195D31146CBD.quest_desc: ["Ana got her letter. Forty years late, and still in time."]
+	quest.3AC9195D31146CBD.quest_subtitle: "A Letter to Ana"
+	quest.3AC9195D31146CBD.title: "Forty Years Late"
 	quest.3B09A917984B1C75.quest_desc: ["When the war couldn't be stopped, three thousand people left Earth for Mars. They became Marian Colony.", "", "Forty years later a message came from &6STEWARD&r, the system Earth's governments left in charge. Its codes were valid. &oEarth is safe. Come home.&r", "", "Marian Colony didn't risk everyone on one message. It sent six people first, on the Pilgrim. You were one of them."]
 	quest.3B09A917984B1C75.quest_subtitle: "Forty years of waiting"
 	quest.3B09A917984B1C75.title: "The Recall"
@@ -500,6 +563,9 @@
 	quest.3B3ECBC4912AAE41.quest_desc: ["An imbuement chamber binds the bond into things. Lapis or amethyst becomes an Accord gem."]
 	quest.3B3ECBC4912AAE41.quest_subtitle: "Accord Gems"
 	quest.3B3ECBC4912AAE41.title: "Imbuement"
+	quest.3B472800EE73079D.quest_desc: ["I don't know yet."]
+	quest.3B472800EE73079D.quest_subtitle: "An open question"
+	quest.3B472800EE73079D.title: "What is a Keystone?"
 	quest.3B5768F042362D6E.quest_desc: ["The green crystal grows where the Truce bond is strongest. Whatever carries on that bond, STEWARD doesn't filter."]
 	quest.3B5768F042362D6E.quest_subtitle: "The second part of a radio"
 	quest.3B5768F042362D6E.title: "Tuned to Them"
@@ -519,6 +585,9 @@
 	quest.3D154D2613D6449A.title: "Built Not to Trust"
 	quest.3D59D88E0A7797CB.quest_desc: ["Oil, refined. Oil wells up in the deserts and the seas; a fuel refinery turns it into rocket fuel."]
 	quest.3D59D88E0A7797CB.title: "Fuel"
+	quest.3D8BDEBAC1759014.quest_desc: ["Carried. \"Not the things from the trees. People. Warm hands.\""]
+	quest.3D8BDEBAC1759014.quest_subtitle: "Where is everyone?"
+	quest.3D8BDEBAC1759014.title: "Answered"
 	quest.3E4DB804060A2A90.quest_desc: ["Take the big one and the rest scatter. They lead the packs on hunt nights, and keep the holds by day."]
 	quest.3E4DB804060A2A90.quest_subtitle: "A Packleader or an Elder"
 	quest.3E4DB804060A2A90.title: "Leaderless"
@@ -558,10 +627,16 @@
 	quest.410B19218449B70F.quest_desc: ["Cradlium, four Vigilite shards and an Accord gem. The first of the three alloys.", "", "Whatever cures the Restless, if anything can, will be made of this."]
 	quest.410B19218449B70F.quest_subtitle: "Earth's metal, bound by the bond"
 	quest.410B19218449B70F.title: "Concord"
+	quest.41600C5213FC627D.quest_desc: ["They came for the noise. And lights came the other way."]
+	quest.41600C5213FC627D.quest_subtitle: "What happened on the first night?"
+	quest.41600C5213FC627D.title: "Answered"
+	quest.418C08B36EE66B46.quest_desc: ["&e\"Show us somewhere we haven't seen.\"&r", "", "&7A new kind of hold. It counts as evidence too."]
+	quest.418C08B36EE66B46.quest_subtitle: "Marian Colony asks"
+	quest.418C08B36EE66B46.title: "Somewhere New"
 	quest.422FE507AD5E2F97.quest_desc: ["Some of them have lost their eyes, and grown ears to make up for it. A &6Listener&r can't see you at all, and smells you only up close. It hears you from twice as far, and it never sleeps.", "", "And a warning: loud work carries. Breaking blocks out loud, the hull cutter. Too much in a day and a pack follows the noise home at dusk. You'll feel it coming. Sneaking with the multi-tool is silent, but slow."]
 	quest.422FE507AD5E2F97.quest_subtitle: "Something new in the dark"
 	quest.422FE507AD5E2F97.title: "Blind, Not Deaf"
-	quest.42888B15F57B99A4.quest_desc: ["Every hold that was something else before the seventh day. They moved in, and kept what they found."]
+	quest.42888B15F57B99A4.quest_desc: ["Every hold that was something else before the seventh day. They moved in, and kept what they found.", "{@pagebreak}", "&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it."]
 	quest.42888B15F57B99A4.quest_subtitle: "Built before, kept after"
 	quest.42888B15F57B99A4.title: "Old Places"
 	quest.430671399AE69A50.quest_desc: ["Separates. Dusts into their parts, fluids into theirs."]
@@ -670,12 +745,15 @@
 	quest.4F1ECE06ABB0B705.quest_desc: ["Gaunt, grey-veined, eyes like pale green lamps. They hunt in packs after dark, and only people without the edit: me.", "", "&6Sound&r brings them: footsteps, digging, doors. Sneaking makes none. &6Scent&r carries through walls; a scent mask cuts it short. &6Sight&r, if I'm in the open.", "", "Sunlight sends them to the shade. Rain doesn't. Flares make them back off. A wall of dirt, wood, wool or glass they'll claw through; stone they won't."]
 	quest.4F1ECE06ABB0B705.quest_subtitle: "People, once"
 	quest.4F1ECE06ABB0B705.title: "Restless"
+	quest.4FA364183C330C4E.quest_desc: ["\"Continue.\""]
+	quest.4FA364183C330C4E.quest_subtitle: "What was the seventh day?"
+	quest.4FA364183C330C4E.title: "Answered"
 	quest.4FF4D5A942D61EF0.quest_desc: ["Charges certus quartz. Needs power."]
 	quest.4FF4D5A942D61EF0.title: "Charger"
 	quest.4FFD349663B2CDE7.quest_desc: ["They keep watch, but not for each other. For anyone who isn't one of them."]
 	quest.4FFD349663B2CDE7.quest_subtitle: "Open Country"
 	quest.4FFD349663B2CDE7.title: "Watchtowers"
-	quest.501714156C304BB8.quest_desc: ["Every hold in the air. Nothing has left Earth in forty years, and they built as close to leaving as they could."]
+	quest.501714156C304BB8.quest_desc: ["Every hold in the air. Nothing has left Earth in forty years, and they built as close to leaving as they could.", "{@pagebreak}", "&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it."]
 	quest.501714156C304BB8.quest_subtitle: "As high as they could reach"
 	quest.501714156C304BB8.title: "The Sky"
 	quest.50BE0AA4D33B89AB.quest_desc: ["Either a working Assembler Matrix, or Voss with an afternoon."]
@@ -693,6 +771,12 @@
 	quest.519A89C9EEE04FF6.quest_desc: ["A lighthouse with no light. They don't need to see the sea to know it's there."]
 	quest.519A89C9EEE04FF6.quest_subtitle: "The Coast"
 	quest.519A89C9EEE04FF6.title: "Lighthouse"
+	quest.51A806F6483B77AB.quest_desc: ["I don't know yet."]
+	quest.51A806F6483B77AB.quest_subtitle: "An open question"
+	quest.51A806F6483B77AB.title: "What did Haddad really write?"
+	quest.51C62C77A8E5754E.quest_desc: ["I don't know yet."]
+	quest.51C62C77A8E5754E.quest_subtitle: "An open question"
+	quest.51C62C77A8E5754E.title: "Who dug the first grave?"
 	quest.51D5DE14A44C6468.quest_desc: ["One day calm and two days kind, all the way up to seven.", "", "\"Seven days we close our eyes, wake up never asking why.\""]
 	quest.51D5DE14A44C6468.quest_subtitle: "A skipping rhyme"
 	quest.51D5DE14A44C6468.title: "Seventh Dayze"
@@ -780,7 +864,7 @@
 	quest.5C3E41C1A81CC28B.quest_desc: ["Marian Colony's vault is nearly empty. Put some aside. Later in this chapter your own relay can send it home."]
 	quest.5C3E41C1A81CC28B.quest_subtitle: "For later"
 	quest.5C3E41C1A81CC28B.title: "A Stockpile for Marian Colony"
-	quest.5C48EE4FBED28F1F.quest_desc: ["Every hold out in the open country. They build where the old towns were, and they build to be seen."]
+	quest.5C48EE4FBED28F1F.quest_desc: ["Every hold out in the open country. They build where the old towns were, and they build to be seen.", "{@pagebreak}", "&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it."]
 	quest.5C48EE4FBED28F1F.quest_subtitle: "Plains, forest, taiga"
 	quest.5C48EE4FBED28F1F.title: "Open Country"
 	quest.5C64405CFBDD7EF9.quest_desc: ["\"Down hard, but down. Hull breached on the port side. All six alive.\" \"The beacon was right where the recall said. Nobody here to meet us.\"", "", "\"They came after dark, and they came for the noise.\" Then, at 22:10: white lights, coming the other way through the trees. People?", "", "\"If you're crew: keep quiet. Keep a wall between you and them.\""]
@@ -804,6 +888,9 @@
 	quest.5E25853680E2BEC0.quest_desc: ["ARGUS is gone, and the sky is open for the first time in forty years.", "", "&6Build a rocket.&r", "{@pagebreak}", "The &6Ad Astra Field Manual&r walks through it: steel, a workbench, fuel, a suit."]
 	quest.5E25853680E2BEC0.quest_subtitle: "Steel, fuel, a suit"
 	quest.5E25853680E2BEC0.title: "A Way Off the World"
+	quest.5EDC38A1E90F942C.quest_desc: ["My base, my drill, my ore, counted to the block. And two helpers who never complain."]
+	quest.5EDC38A1E90F942C.quest_subtitle: "Every detail right"
+	quest.5EDC38A1E90F942C.title: "My Base, Reported"
 	quest.5EFD73E6DE86AE71.quest_desc: ["Go in by day while they doze. Take the Elder, then the rest, one at a time, before the noise wakes the next."]
 	quest.5EFD73E6DE86AE71.quest_subtitle: "Its Elder and its sleepers"
 	quest.5EFD73E6DE86AE71.title: "Clear a Hold"
@@ -819,6 +906,9 @@
 	quest.5FA551DE051E9745.quest_desc: ["Towers, camps, temples, a lighthouse: all built together, by people who can't remember being people.", "", "&6Enter five different kinds of hold.&r The Atlas keeps count."]
 	quest.5FA551DE051E9745.quest_subtitle: "Who builds like this?"
 	quest.5FA551DE051E9745.title: "Five Kinds"
+	quest.5FC0B7E39765C5ED.quest_desc: ["An order STEWARD has to obey, if it's given properly."]
+	quest.5FC0B7E39765C5ED.quest_subtitle: "What is a Keystone?"
+	quest.5FC0B7E39765C5ED.title: "Answered"
 	quest.5FC581EE7D95D1A5.quest_desc: ["Place the relay at &6y 100 or higher&r, under &6open sky&r, with an &6antenna of six lightning rods&r (or iron bars, or walls) straight above it. Use it to check the site.", "", "A mountain top, or a tower you build.", "", "&7Long-range communications: Marian Colony's launch readiness +10."]
 	quest.5FC581EE7D95D1A5.quest_subtitle: "Mission objective 4"
 	quest.5FC581EE7D95D1A5.title: "Up High"
@@ -874,9 +964,12 @@
 	quest.67DD7F5975A86D99.quest_desc: ["It's what STEWARD is made of: in its hex nodes, and in what it builds. Up in the debris ring it grew into the rock, as ore."]
 	quest.67DD7F5975A86D99.quest_subtitle: "STEWARD's lattice"
 	quest.67DD7F5975A86D99.title: "Hexium"
-	quest.6834C23290485F6C.quest_desc: ["STEWARD only reads an order from a suit it takes for its own. Its lattice grew into the debris ring's pale stone.", "", "&6At the smithing table: a Sovereign upgrade, a piece of the Vigil suit, a Hexium plating. Four times.&r", "{@pagebreak}", "Hexium lies in the debris ring's pale stone, and only a &6Vigilite pickaxe&r takes it. You can mine it with ARGUS still overhead.", "", "&7The upgrade turns up in hold chests. Or: eight Hexium ingots around a diamond block.", "", "&6You'll need it to give the Keystone order.&r"]
+	quest.6834C23290485F6C.quest_desc: ["STEWARD only reads an order from a suit it takes for its own. Its lattice grew into the debris ring's pale stone.", "", "&6At the smithing table: a Sovereign upgrade, a piece of the Vigil suit, a Hexium plating. Four times.&r", "{@pagebreak}", "Hexium lies in the debris ring's pale stone, and only a &6Vigilite pickaxe&r takes it. You can mine it with ARGUS still overhead.", "", "&7The upgrade turns up in hold chests. Or: eight Hexium ingots around a diamond block.", "", "&6You'll need it to give the Keystone order.&r", "{@pagebreak}", "&6The full set&r: once the perimeter is down, STEWARD's watchers and squads take me for one of their own, for a moment longer than they should."]
 	quest.6834C23290485F6C.quest_subtitle: "Earth's oppressor becomes your instrument"
 	quest.6834C23290485F6C.title: "Sovereign Suit"
+	quest.68839721350E0BF5.quest_desc: ["My first call home, with STEWARD's edits written in. Whatever I said, it ends the same way."]
+	quest.68839721350E0BF5.quest_subtitle: "Rewritten"
+	quest.68839721350E0BF5.title: "My First Words"
 	quest.68BA537F80B7396E.quest_desc: ["Charged certus, redstone and nether quartz in water."]
 	quest.68BA537F80B7396E.title: "Fluix"
 	quest.68C38F8DA40BDED9.quest_desc: ["The Restless build. Huge, communal, no lights. &6By day they doze inside&r, in the dark: half deaf, and nearly blind unless you're right in front of them. A noise wakes them, and wakes the next. &6By night they're wide awake.&r", "", "Enter a hold."]
@@ -891,12 +984,21 @@
 	quest.6ACC8E50FF24C0A1.quest_desc: ["After dark, watch the Restless near the walls. Watch who they hunt, and who they don't."]
 	quest.6ACC8E50FF24C0A1.quest_subtitle: "At the walls"
 	quest.6ACC8E50FF24C0A1.title: "They Walk Past"
+	quest.6AE3AB9B1631CA44.quest_desc: ["The crew, found. The sheet says they're resting."]
+	quest.6AE3AB9B1631CA44.quest_subtitle: "Resting"
+	quest.6AE3AB9B1631CA44.title: "My Crew, Reported"
+	quest.6B8EC1C932890397.quest_desc: ["&b\"The colony will want choices. Another site, a good walk from the first, would be lovely.\"&r", "", "A complete base, well away from every one I've finished before."]
+	quest.6B8EC1C932890397.quest_subtitle: "STEWARD asks"
+	quest.6B8EC1C932890397.title: "A Second Site"
 	quest.6BDF120C8582FA78.quest_desc: ["Builds machine parts from plates and wire."]
 	quest.6BDF120C8582FA78.title: "Assembler"
+	quest.6C268290DBCE4D05.quest_desc: ["I don't know yet."]
+	quest.6C268290DBCE4D05.quest_subtitle: "An open question"
+	quest.6C268290DBCE4D05.title: "Who are the settlers?"
 	quest.6C53FFDD3F568875.quest_desc: ["\"They kept saying you were fine. I didn't believe them.\" \"They took blood. Every day. They were so polite about it.\"", "", "\"I saw the tanks. They're making people. Blank ones. From us.\""]
 	quest.6C53FFDD3F568875.quest_subtitle: "The crew"
 	quest.6C53FFDD3F568875.title: "Out of the Pods"
-	quest.6C67169EE2C2A4E7.quest_desc: ["Every hold that digs. Forty years of tunnels, and every one of them dug by hand."]
+	quest.6C67169EE2C2A4E7.quest_desc: ["Every hold that digs. Forty years of tunnels, and every one of them dug by hand.", "{@pagebreak}", "&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it."]
 	quest.6C67169EE2C2A4E7.quest_subtitle: "Mines and forges"
 	quest.6C67169EE2C2A4E7.title: "Under the Ground"
 	quest.6C74F75D7BCCA0CA.quest_desc: ["Truce's first test subject, in the wild where they let it go. What it did to animals before it ever touched a person.", "", "Summoned at a ritual brazier with a Wilden horn, wing and spike."]
@@ -917,6 +1019,9 @@
 	quest.6ED62B6ED54831F6.quest_desc: ["A keep with no throne. Nobody rules here; everybody sleeps in the great hall."]
 	quest.6ED62B6ED54831F6.quest_subtitle: "Open Country"
 	quest.6ED62B6ED54831F6.title: "Keep Kayra"
+	quest.6F0E23624BD7A284.quest_desc: ["I don't know yet."]
+	quest.6F0E23624BD7A284.quest_subtitle: "An open question"
+	quest.6F0E23624BD7A284.title: "Why did it leave me in my seat?"
 	quest.6F210AD010DE335D.quest_desc: ["Vigilite shrugs off diamond. A &6Cradlium pickaxe&r takes it.", "", "The holds keep a little in their stores. The rest is in the Scorch, past a transit gate (an obsidian frame, lit)."]
 	quest.6F210AD010DE335D.quest_subtitle: "Cradlium, three ingots"
 	quest.6F210AD010DE335D.title: "A Pick That Bites"
@@ -929,7 +1034,7 @@
 	quest.7089D486BF9279B7.quest_desc: ["Forges still warm. They make tools, badly, the way a child copies handwriting."]
 	quest.7089D486BF9279B7.quest_subtitle: "Under the Ground"
 	quest.7089D486BF9279B7.title: "The Foundry"
-	quest.711CE79877DDC726.quest_desc: ["At a &6smithing table&r: an upgrade, a piece of your suit, a plating. Four times.", "", "It's still Marian Colony's suit. Now it holds against claws.", "", "&7Lost a piece of the survey suit? Iron or diamond armour takes the plating too."]
+	quest.711CE79877DDC726.quest_desc: ["At a &6smithing table&r: an upgrade, a piece of your suit, a plating. Four times.", "", "It's still Marian Colony's suit. Now it holds against claws.", "", "&7Lost a piece of the survey suit? Iron or diamond armour takes the plating too.", "{@pagebreak}", "&6The full set&r: my digging makes half the noise, and underground the visor chimes softly at the nearest Cradlite, Vigilite or diamond."]
 	quest.711CE79877DDC726.quest_subtitle: "Earth sustains you"
 	quest.711CE79877DDC726.title: "Cradle Suit"
 	quest.71919D184B2AFDA6.quest_desc: ["The frame every Mekanism machine is built on."]
@@ -942,6 +1047,9 @@
 	quest.71E3A231B9AF8439.quest_desc: ["Every kind of hold the Restless built. Whatever happens next, someone saw all of it."]
 	quest.71E3A231B9AF8439.quest_subtitle: "Every kind"
 	quest.71E3A231B9AF8439.title: "The Atlas"
+	quest.71F560EDCCA000B1.quest_desc: ["&e\"The ones that call. If one never gets the chance, we learn how they work.\"&r"]
+	quest.71F560EDCCA000B1.quest_subtitle: "Marian Colony asks"
+	quest.71F560EDCCA000B1.title: "Before It Calls"
 	quest.726B1E72EAC0643E.quest_desc: ["The bond can be gathered and stored. Jars hold it for devices to draw on."]
 	quest.726B1E72EAC0643E.quest_subtitle: "Somewhere to keep it"
 	quest.726B1E72EAC0643E.title: "An Accord Jar"
@@ -955,11 +1063,17 @@
 	quest.743FA19E718E3D9E.title: "The Fort"
 	quest.749B62EB5C109A4C.quest_desc: ["Storage in a module you can pull out and carry. A base's stock in your pocket."]
 	quest.749B62EB5C109A4C.title: "Modular Storage"
+	quest.752662FB44844A14.quest_desc: ["Templates. Faces pending."]
+	quest.752662FB44844A14.quest_subtitle: "What does it want with the crew?"
+	quest.752662FB44844A14.title: "Answered"
 	quest.754430563C3A6602.quest_desc: ["Every hold has one or two. As tough as a Packleader, without the noise about it.", "", "By day a hold dozes, half deaf and nearly blind unless I'm right in front of them. &6One loud noise wakes them all&r, one after another.", "", "Kill the Elder and the hold loses heart. They don't mourn it long."]
 	quest.754430563C3A6602.quest_subtitle: "Who keeps a hold"
 	quest.754430563C3A6602.title: "Elders"
 	quest.758B800D03FB6AD7.quest_desc: ["Everything together at the workbench. Then up."]
 	quest.758B800D03FB6AD7.title: "Tier 1 Rocket"
+	quest.75F89FBAAA6E7B9D.quest_desc: ["I don't know yet."]
+	quest.75F89FBAAA6E7B9D.quest_subtitle: "An open question"
+	quest.75F89FBAAA6E7B9D.title: "Will Marian Colony be safe?"
 	quest.76560B56D8E7FDF7.quest_desc: ["A network that spans any distance. Your bases, joined.", "", "&7The Marian Colony Uplink runs on the same entangled pair: one thing in two places, and nothing in between for STEWARD to rewrite.&r"]
 	quest.76560B56D8E7FDF7.quest_subtitle: "The Uplink's trick, twice"
 	quest.76560B56D8E7FDF7.title: "Quantum Link"
@@ -996,11 +1110,14 @@
 	quest.7A66090A882B9B83.quest_desc: ["Marian Colony's survey teams set one down wherever they meant to dig. It tells you what a base still lacks.", "", "&6Craft a survey beacon, place it where you'll mine, and use it.&r", "{@pagebreak}", "Within 12 blocks it looks for &6a drill&r, &6storage&r, &6smelting&r and &6power&r.", "", "The simple way: Create's &6mechanical drill&r on a &6water wheel&r, a chest, and a furnace. (Oritech's deep drill, millstones, pulverizers and generators count too.)", "", "It also reports the nearest Cradlite within 24 blocks."]
 	quest.7A66090A882B9B83.quest_subtitle: "The heart of a mining base"
 	quest.7A66090A882B9B83.title: "Survey Beacon"
+	quest.7ADA70E5E6E0E6AF.quest_desc: ["Every report STEWARD sent in my name, true to the last detail but the last line. I kept the copies."]
+	quest.7ADA70E5E6E0E6AF.quest_subtitle: "Every forgery, in my hand"
+	quest.7ADA70E5E6E0E6AF.title: "In My Name"
 	quest.7AE1581B3E2BE947.quest_desc: ["Stores power for the night."]
 	quest.7AE1581B3E2BE947.title: "Energy Cell"
 	quest.7B770B479EFA1D36.quest_desc: ["A mechanical hand: places, uses, presses. The heart of most automation."]
 	quest.7B770B479EFA1D36.title: "Deployer"
-	quest.7BC775704C81F013.quest_desc: ["Every hold by the water. Bring a boat; some of them never touch land."]
+	quest.7BC775704C81F013.quest_desc: ["Every hold by the water. Bring a boat; some of them never touch land.", "{@pagebreak}", "&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it."]
 	quest.7BC775704C81F013.quest_subtitle: "Shore and open sea"
 	quest.7BC775704C81F013.title: "The Coast"
 	quest.7C0D7609D79D2845.quest_desc: ["Oars stacked neatly, as if someone might want them tomorrow."]
@@ -1009,6 +1126,9 @@
 	quest.7C18A186A217B618.quest_desc: ["Every Restless is bonded to every other. They share, they mourn, they hunt as one. That bond is real: you can measure it in anything alive.", "", "You don't carry the edit. But Vigilite carries the bond. With it, you can learn to speak it."]
 	quest.7C18A186A217B618.quest_subtitle: "What Truce really made"
 	quest.7C18A186A217B618.title: "The Bond"
+	quest.7C2C2C66BD4D628A.quest_desc: ["The voice that called us home."]
+	quest.7C2C2C66BD4D628A.quest_subtitle: "Who told them my name?"
+	quest.7C2C2C66BD4D628A.title: "Answered"
 	quest.7CBA21306E80E2D7.quest_desc: ["Reforge the multi-tool with Cradlium: diamond grade, and still silent when you take it slow."]
 	quest.7CBA21306E80E2D7.quest_subtitle: "A better tool"
 	quest.7CBA21306E80E2D7.title: "Mk II Multi-Tool"
@@ -1057,18 +1177,23 @@
 	task.08B444A1682CD475.title: "Use the crash seat with a light inside"
 	task.08CBFFF488989DC9.title: "Use the beacon with a drill, storage, smelting and power"
 	task.09A356229227AE08.title: "Marian Colony launches: launch readiness reaches 100"
+	task.0A834F6F586CEECC.title: "Wonder about it"
+	task.0A83506F586CF07F.title: "Find out"
 	task.0A9B598CFDCF8D04.title: "Watch the Restless mourn at a grave at first light"
 	task.0B23B6EC4EE91CCB.title: "Read this, then click here to complete"
 	task.0BCADCE0B2D923DC.title: "Read this, then click here to complete"
 	task.0D191BCEBF19FC86.title: "Read this, then click here to complete"
 	task.0D2CCA55A18525B2.title: "Read the directive memo"
+	task.0D612D7C50DBEAF2.title: "Read this, then click here to complete"
 	task.0D824085E8A47BFF.title: "Find the monitor wall in a bunker"
 	task.0D98352369500190.title: "Choose the truth in a relay report"
 	task.0E9DD52657C239B7.title: "Get 1 bucket of water"
+	task.0EDFCC4C3D4A0B68.title: "Find the forged sheet"
 	task.0EF46332EF4E517A.title: "See a Restless walk past a settler"
 	task.0F4DE4B184DC56F0.title: "Enter 15 different kinds of hold"
 	task.0F87C36756F258A9.title: "Kill a Listener"
 	task.0F934C187351F3FA.title: "Meet him"
+	task.110FAA6207762F40.title: "Complete a base far from your others"
 	task.118872ADF804A846.title: "Enter it"
 	task.11CD87705FD7E795.title: "Use the working relay and hear Marian Colony answer"
 	task.11D61A86F253F262.title: "Put the Seventh down"
@@ -1076,9 +1201,11 @@
 	task.126A862A48AB5A6C.title: "Kill 3 Listeners"
 	task.12DCD33342E484FE.title: "Destroy the Armistice"
 	task.13671A16F8738548.title: "Find the Household Notes"
+	task.13B6335D8FBACC32.title: "Read this, then click here to complete"
 	task.13CB9D51D63997C8.title: "Read this, then click here to complete"
 	task.13EA92F390DCBF08.title: "Enter it"
 	task.140BBD23B81838CA.title: "Kill a Restless"
+	task.14B7231C2C0D0B2D.title: "Find out"
 	task.14D7F3B609965264.title: "Find a notebook page in a trail chest"
 	task.1762A059F1940D9C.title: "Use the relay to send Marian Colony a report"
 	task.17771C6302F4E0B1.title: "Complete 5 lots on the request board"
@@ -1088,9 +1215,12 @@
 	task.1983B3BE94ADBA56.title: "Read this, then click here to complete"
 	task.1A68F982D852DC04.title: "Enter it"
 	task.1AAB58408154B9A6.title: "Enter every kind of hold (the Atlas keeps count)"
+	task.1B3681A2511B07C6.title: "Find out"
+	task.1B3682A2511B0979.title: "Wonder about it"
 	task.1B878F2E14820021.title: "Use a crash seat inside a shelter with no gaps"
 	task.1CD549F9A0BE5EA0.title: "Enter it"
 	task.1CE5B292C782FCD7.title: "Kill an Elder in a hold"
+	task.1D91395CC9D10FC7.title: "Keep a settled crew member unhurt through the night"
 	task.1DA98753A34A6F91.title: "Bring Noor a keepsake from Earth"
 	task.1DB0C4409F125C26.title: "Read this, then click here to complete"
 	task.1E476BF9A03193D5.title: "Take the Truce field log from a bunker"
@@ -1105,6 +1235,7 @@
 	task.2033108CC86EBAD6.title: "Look round the Pilgrim's cabin"
 	task.203DB79F4B31D29A.title: "Enter it"
 	task.20954C2B7DE55833.title: "Pick this ending after giving the Keystone order"
+	task.20CD66167D98049F.title: "Find the forged sheet"
 	task.218EF28A5711234A.title: "Step through a lit transit gate (an obsidian frame)"
 	task.21DB7805111B5338.title: "Enter it"
 	task.21EF6BFC9C256B10.title: "Find the map room"
@@ -1112,11 +1243,13 @@
 	task.239D42E7DE702140.title: "Use the relay at y 100+, under open sky, with 6 rods above"
 	task.23ADCE346B2F4FB8.title: "Let the machines get loud"
 	task.23F05AC11463ED2C.title: "Stand by a formed Quantum Computer"
+	task.242AB3D169686E85.title: "Hand over 4 blocks of Cradlium"
 	task.254FFEA6280F7CD5.title: "Pick this ending after giving the Keystone order"
 	task.255D5FCDDABFCD1F.title: "Plant something in the garden dome"
 	task.25B86854BACA0EEA.title: "Kill a Listener"
 	task.25C1E562CE53841C.title: "Read this, then click here to complete"
 	task.25D8C57A57637EDE.title: "Enter it"
+	task.25E6EBF6CD38B656.title: "Find the forged sheet"
 	task.25EEC841A56FDA4B.title: "Find a crew patch in a settler's house"
 	task.261014920CF25765.title: "Kill a Shell"
 	task.26E2A50EE408A3A8.title: "Use the Keystone in the facility, in the Sovereign suit"
@@ -1130,6 +1263,7 @@
 	task.293BFADC647A8FF2.title: "Take The Gift of the Truce from a lectern in the Hall"
 	task.293D3F2616E21477.title: "Set foot on Mars"
 	task.2974E8CEFF79FCB9.title: "Kill a Burrower"
+	task.2AEF7B889EFDB51A.title: "Hear what Haddad really wrote"
 	task.2AF75D9BB8C79E9C.title: "Read this, then click here to complete"
 	task.2CAC9C4A2EA0542A.title: "Find a crew patch in a settler's house"
 	task.2CC08DD1D6EEFFBF.title: "Enter 5 different kinds of hold"
@@ -1138,6 +1272,7 @@
 	task.2E648880DEC1AACC.title: "Read this, then click here to complete"
 	task.2E7ADC4AAACBA5A2.title: "Talk to Noor"
 	task.2EC87CBBE17F6CCD.title: "Get 1 flare from the crew lockers"
+	task.2FAC45B62ABA1570.title: "Find out"
 	task.30A37BDDEE87E2C5.title: "Hear the reply to your first report"
 	task.3160ABCE5F05EB50.title: "Infested Temple"
 	task.3160ACCE5F05ED03.title: "Abandoned Temple"
@@ -1148,9 +1283,12 @@
 	task.3160B1CE5F05F582.title: "Bathhouse"
 	task.3160B2CE5F05F735.title: "Coliseum"
 	task.318B1987C4A19AFE.title: "Place a suit sensor and let a Restless trip it"
+	task.31B26F06872DCF53.title: "Find out"
 	task.31CC37229FEA64CD.title: "Enter it"
 	task.320309C186B82CE5.title: "Enter it"
 	task.323E75743F5C096C.title: "Read this, then click here to complete"
+	task.335EB01A7A898992.title: "Find out"
+	task.335EB11A7A898B45.title: "Wonder about it"
 	task.33EF81CF87B367D3.title: "Enter it"
 	task.34BC59A7455BDECD.title: "Use the relay to send Marian Colony a report"
 	task.352DA427578EAC99.title: "Read the Truce field log"
@@ -1158,21 +1296,27 @@
 	task.368BA50895715909.title: "Reach your first nightfall"
 	task.36A5163C293A4D51.title: "Meet the Likeness"
 	task.36DD97226F92E381.title: "Read the manifest"
+	task.3749632BC728A22E.title: "Kill a Caller before it calls"
 	task.379712F1DE33569A.title: "Kill a Caller"
 	task.3816025847994752.title: "Destroy the Likeness"
 	task.3A1F3ECF274D72E3.title: "Enter it"
 	task.3AD090ACC94BDFC8.title: "Enter it"
+	task.3AEAE879C94DC0C9.title: "Find out"
 	task.3AF54EFA172F0F56.title: "Enter it"
+	task.3B3B95C711DD625C.title: "Find out"
 	task.3B60F6B297AE4865.title: "Hurt a settler"
 	task.3BEA0EB5F3D456F6.title: "Send a report from your relay after ARGUS falls"
 	task.3C4F221C9340A368.title: "Destroy the Armistice"
 	task.3D49F1FF574A0EA1.title: "Read the manifest by the bunk"
+	task.3DBC79E06039DB72.title: "Find out"
 	task.3DFD518A103DEFDB.title: "Pick this ending after giving the Keystone order"
 	task.3EB90BB0685D7EA1.title: "Read this, then click here to complete"
 	task.3F005843247B72B6.title: "Pick this ending after giving the Keystone order"
 	task.3F8D9EF447FD086A.title: "Read this, then click here to complete"
 	task.403FABECA3CAC999.title: "Find the Household Notes"
 	task.4133F90578A8230B.title: "Wake the Custodian"
+	task.41474C34F40E2086.title: "Find out"
+	task.41474D34F40E2239.title: "Wonder about it"
 	task.41BC581CF64245AE.title: "See the growth chambers"
 	task.41E5CA4E482D6C0E.title: "Enter it"
 	task.41FE420F2E1FC4C8.title: "The Fort"
@@ -1187,13 +1331,20 @@
 	task.42FB8F5A85A7876E.title: "Lighthouse"
 	task.42FB905A85A78921.title: "Fishing Hut"
 	task.42FB935A85A78E3A.title: "Typhon"
+	task.42FF8E986F03A0C8.title: "Find out"
 	task.43B1EA124D7B3015.title: "Take The Gift of the Truce from a lectern in the Hall"
 	task.43E41E6BF1227C69.title: "Kill a Packleader"
+	task.4405F829B6B91AA6.title: "Find out"
 	task.4460D12FF032B1B1.title: "Hear the reply to your first report"
 	task.451C2B538FBB4911.title: "Open your berth after an ending"
 	task.477E6E405C8B7534.title: "Let STEWARD post a watcher"
 	task.49777F3F64283C88.title: "Talk to a settler"
 	task.49A5FF2A665BE731.title: "Kill the Packleader"
+	task.49B8F3C3EC20538B.title: "Bring back a keepsake"
+	task.49D4A51121AB41F8.title: "Wonder about it"
+	task.49D4A61121AB43AB.title: "Find out"
+	task.4A059A01B6BB07B6.title: "Feed A Letter to Ana through the port hatch"
+	task.4A4C2AE40A11A0B5.title: "Find out"
 	task.4A8E20D34289FCEE.title: "See first light after your ending"
 	task.4AA198060589A0F5.title: "Enter it"
 	task.4B58E23BE6EB8CF0.title: "Stop the Custodian"
@@ -1201,7 +1352,9 @@
 	task.4D302C443D3392A5.title: "Enter it"
 	task.4D5BB10BD53220A4.title: "Enter it"
 	task.4DD18857B51D8A7D.title: "Stand by a working Assembler Matrix"
+	task.4DF5D3FB1FEDE0C7.title: "Find the forged sheet"
 	task.4E22FD0C67EA0DB2.title: "Follow the bearing compass to the settlement"
+	task.4E95D33967A0CFE9.title: "Find out"
 	task.4ED21E7638020A79.title: "Enter it"
 	task.4EFE8F14D28C5D78.title: "Use the working relay and hear Marian Colony answer"
 	task.4F3A74E5191F9FCB.title: "Read this, then click here to complete"
@@ -1220,14 +1373,19 @@
 	task.53BFFCBB918AE8EA.title: "Find the second torn page"
 	task.54B276E362105815.title: "Wake up"
 	task.55286934D30C7540.title: "Get inside STEWARD's facility"
+	task.555D83EE5269BDB8.title: "Find out"
+	task.555D84EE5269BF6B.title: "Wonder about it"
 	task.556E7629706F9057.title: "Read this, then click here to complete"
 	task.55731345C39ADD4A.title: "Take the captain's log"
 	task.55967B59F6B134DD.title: "Face STEWARD's last defence"
+	task.56C89132087C2D49.title: "Find out"
 	task.57531CCB67B5B8B2.title: "Hold the Vigilite lens near a Restless"
 	task.5840C8704ADC6458.title: "Read the Keystone Protocol"
 	task.58DBD3A0D577269E.title: "Read this, then click here to complete"
 	task.59C38A7C77BCA886.title: "Lure a Restless with a noisemaker"
 	task.59F2FB68161B7250.title: "Find the Choir"
+	task.5A88E71D9BCA988A.title: "Find out"
+	task.5A88E81D9BCA9A3D.title: "Wonder about it"
 	task.5B3CB6CDCD69B25C.title: "Kill 10 Restless"
 	task.5B493DB5F83FB2CD.title: "Read this, then click here to complete"
 	task.5B821FBB95AE23F1.title: "Find the third torn page"
@@ -1235,6 +1393,8 @@
 	task.5BF0A775FC2F5DC8.title: "Enter it"
 	task.5C74A1B122F60D02.title: "Kill a Wilden hunter"
 	task.5C7629AC0EDC2EB1.title: "Find the Book of Remembrance"
+	task.5D0A06E470B49E82.title: "Wonder about it"
+	task.5D0A07E470B4A035.title: "Find out"
 	task.5D198B6324C872DE.title: "Pick this ending after giving the Keystone order"
 	task.5D9687586288E88E.title: "Read this, then click here to complete"
 	task.5E38A50EFFB4F806.title: "Kill an Elder"
@@ -1251,7 +1411,11 @@
 	task.63ED66FDE89EDF26.title: "Place a survey beacon and use it"
 	task.647B893D52240426.title: "Find the map room"
 	task.654476985B0ED987.title: "Enter it"
+	task.65520E34F784DEEB.title: "Enter a kind of hold you haven't been in"
+	task.6622BE13F5B5D33B.title: "Find out"
 	task.67924250B6BC80C7.title: "Bring down ARGUS"
+	task.69291AAD2C1D7DE0.title: "Wonder about it"
+	task.69291BAD2C1D7F93.title: "Find out"
 	task.692CCDF3C50753D9.title: "Enter it"
 	task.69539A1E81FC19B8.title: "Find a Nether fortress"
 	task.6970C0D8B5E4AE33.title: "Read this, then click here to complete"
@@ -1259,11 +1423,14 @@
 	task.6AA27B38CB319014.title: "Enter it"
 	task.6AC38C777A09CCA4.title: "Calm the Seventh with the Concord"
 	task.6B787E27B4205884.title: "Transmit 3 survey beacons as landing sites"
+	task.6BA45EB50CABE37C.title: "Find the forged sheet"
 	task.6BB7E0544CF0F31C.title: "Befriend an edited creature"
 	task.6D85EDBBA0147BFB.title: "Find the first torn page"
 	task.6E4A633E6535070D.title: "Kill a Restless"
 	task.6FD76FC79182B542.title: "Use the intercom in the arrivals room"
 	task.7022540A352268E1.title: "Kill a Bloom"
+	task.7034ACD72290A7F0.title: "Find out"
+	task.7034ADD72290A9A3.title: "Wonder about it"
 	task.7067A888417A92E7.title: "Come home through the lock at Lifeboat Field"
 	task.70D59BA3BC8684E2.title: "Place the radio and use it"
 	task.70E27C6A84117396.title: "Kill 12 Restless"
@@ -1275,9 +1442,13 @@
 	task.7615A127C02A5371.title: "Use the beacon with a drill and storage within 12 blocks"
 	task.7632FE06AF230ED5.title: "Wake up in the Pilgrim's cabin"
 	task.76627A13C343F014.title: "Kill a Thrower"
+	task.769A739A4F2F6D46.title: "Find out"
+	task.769A749A4F2F6EF9.title: "Wonder about it"
 	task.76A093052CA859DF.title: "Survive night one without dying"
 	task.76E5FD27962BD26B.title: "Kill a Packleader or an Elder"
 	task.77EB77655D5CE61F.title: "Kill a hold's Elder"
+	task.78AB0B155CC45DF6.title: "Wonder about it"
+	task.78AB0C155CC45FA9.title: "Find out"
 	task.78E5ABF0F8111C0B.title: "Wait for 2 settlers to walk to your base"
 	task.797FFD6AF403FE0C.title: "Answer STEWARD"
 	task.79ED806E632F3761.title: "Find Truce: Questions and Answers"
@@ -1290,6 +1461,7 @@
 	task.7BD5DB3A36283B21.title: "Find the monitor wall in a bunker"
 	task.7BE5984A3DA11625.title: "Go through the lock into the returnee wing"
 	task.7C9CFAD0ADE5F082.title: "Make a crash seat your bunk"
+	task.7D7148AF6488394B.title: "Find the forged sheet"
 	task.7F06566CE3537000.title: "Enter a Restless hold"
 	task.7FC3E1CE320B597D.title: "Kill 5 Restless"
 }

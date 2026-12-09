@@ -116,5 +116,117 @@
 			x: 4.0d
 			y: 1.0d
 		}
+		{
+			dependencies: ["157E703040BCB4E2"]
+			hide_until_deps_complete: true
+			can_repeat: true
+			repeat_cooldown: 2400
+			icon: { id: "minecraft:beacon" }
+			id: "6B8EC1C932890397"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/allclear_bounty steward {p}", elevate_perms: true, id: "213256463CC7C47E", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, auto: "invisible", command: "/advancement revoke @a only allclear:story/bounty_site", elevate_perms: true, id: "213257463CC7C631", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "213254463CC7C118", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/bounty_site", criterion: "", icon: { id: "minecraft:beacon" }, id: "110FAA6207762F40", type: "advancement" }
+			]
+			x: 0.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["18BFABAF621E689A"]
+			hide_until_deps_complete: true
+			can_repeat: true
+			repeat_cooldown: 2400
+			icon: { id: "allclear:cradlium_block" }
+			id: "10F818A3F818644E"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/allclear_bounty steward {p}", elevate_perms: true, id: "6401C67C25F5F9BF", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "6401C57C25F5F80C", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ consume_items: true, count: 4L, id: "242AB3D169686E85", item: { count: 1, id: "allclear:cradlium_block" }, type: "item" }
+			]
+			x: 2.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["59EA564C5CC2AD16"]
+			hide_until_deps_complete: true
+			can_repeat: true
+			repeat_cooldown: 1200
+			icon: { id: "allclear:caller_spawn_egg" }
+			id: "71F560EDCCA000B1"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/allclear_bounty marian_cache {p}", elevate_perms: true, id: "3950E57923B3333C", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, auto: "invisible", command: "/advancement revoke @a only allclear:story/bounty_caller", elevate_perms: true, id: "3950E67923B334EF", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "3950E77923B336A2", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/bounty_caller", criterion: "", icon: { id: "allclear:caller_spawn_egg" }, id: "3749632BC728A22E", type: "advancement" }
+			]
+			x: 0.0d
+			y: 6.0d
+		}
+		{
+			dependencies: ["59EA564C5CC2AD16"]
+			hide_until_deps_complete: true
+			can_repeat: true
+			repeat_cooldown: 2400
+			icon: { id: "minecraft:filled_map" }
+			id: "418C08B36EE66B46"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/allclear_bounty marian_slot {p}", elevate_perms: true, id: "6CFB96F08BE50465", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, auto: "invisible", command: "/advancement revoke @a only allclear:story/bounty_hold", elevate_perms: true, id: "6CFB95F08BE502B2", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "6CFB94F08BE500FF", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/bounty_hold", criterion: "", icon: { id: "minecraft:filled_map" }, id: "65520E34F784DEEB", type: "advancement" }
+			]
+			x: 2.0d
+			y: 6.0d
+		}
+		{
+			dependencies: ["5C07F395772F95B3"]
+			hide_until_deps_complete: true
+			can_repeat: true
+			repeat_cooldown: 2400
+			icon: { id: "allclear:crew_keepsake" }
+			id: "3368B9FA069150A6"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/allclear_bounty crew_keepsake {p}", elevate_perms: true, id: "342A68530199D501", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "342A67530199D34E", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ consume_items: true, id: "49B8F3C3EC20538B", item: { count: 1, id: "allclear:crew_keepsake" }, type: "item" }
+			]
+			x: 0.0d
+			y: 8.0d
+		}
+		{
+			dependencies: ["5C07F395772F95B3"]
+			hide_until_deps_complete: true
+			can_repeat: true
+			repeat_cooldown: 2400
+			icon: { id: "minecraft:campfire" }
+			id: "0B2274AFD472298E"
+			optional: true
+			rewards: [
+				{ team_reward: true, auto: "invisible", command: "/allclear_bounty crew_watch {p}", elevate_perms: true, id: "10B3D8AA823CA921", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, auto: "invisible", command: "/advancement revoke @a only allclear:story/bounty_watch", elevate_perms: true, id: "10B3D7AA823CA76E", permission_level: 2, silent: true, type: "command" }
+				{ team_reward: true, id: "10B3D6AA823CA5BB", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/bounty_watch", criterion: "", icon: { id: "minecraft:campfire" }, id: "1D91395CC9D10FC7", type: "advancement" }
+			]
+			x: 2.0d
+			y: 8.0d
+		}
 	]
 }

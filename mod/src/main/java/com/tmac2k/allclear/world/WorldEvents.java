@@ -50,6 +50,7 @@ public final class WorldEvents {
         // V2: no living humans are left, so no wandering traders and no illager patrols.
         rules.getRule(GameRules.RULE_DO_TRADER_SPAWNING).set(false, level.getServer());
         rules.getRule(GameRules.RULE_DO_PATROL_SPAWNING).set(false, level.getServer());
+        com.tmac2k.allclear.story.MissionProfile.onNewWorld(level.getServer());   // E S2: the profile chosen for it
         // Act 0: a world made with this version plays the opening cinematic for each new player.
         // Existing saves never get here, so they keep playing without it.
         AllClearState.get(level).editIntro(intro -> intro.setWorldEligible(true));

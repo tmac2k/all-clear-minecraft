@@ -99,8 +99,12 @@ public class SentryWatchGoal extends Goal {
             if ((mob.tickCount + mob.getId()) % 5 == 0) watching = watched();
             if (watching != null && watching.isAlive() && mob.distanceToSqr(watching) < WATCH_RANGE * WATCH_RANGE) {
                 mob.getLookControl().setLookAt(watching, 20F, 20F);
-                if (mob.distanceToSqr(watching) < STARE_RANGE * STARE_RANGE && canSee(watching, mob.getYHeadRot())) {
-                    if (++seenTicks >= STARE_TICKS && cooldown == 0) {
+                // B3: once the Facility is alert, anywhere in the cone, and a second is enough.
+                boolean alert = com.tmac2k.allclear.story.FacilityAlert.level() >= 1;
+                boolean sees = (alert || mob.distanceToSqr(watching) < STARE_RANGE * STARE_RANGE) && canSee(watching, mob.getYHeadRot());
+                if (sees && mob.level() instanceof net.minecraft.server.level.ServerLevel sl) com.tmac2k.allclear.story.FacilityAlert.seen(sl);
+                if (sees) {
+                    if (++seenTicks >= (alert ? 20 : STARE_TICKS) + (com.tmac2k.allclear.story.SuitAbilities.misread(watching) ? com.tmac2k.allclear.story.SuitAbilities.MISREAD_TICKS : 0) && cooldown == 0) {
                         seenTicks = 0;
                         raiseAlarm(watching);
                         callFigures(watching, 2);
@@ -249,6 +253,8 @@ public class SentryWatchGoal extends Goal {
     }
 
     private void raiseAlarm(Player player) {
+        if (mob.isWatcher() && mob.level() instanceof net.minecraft.server.level.ServerLevel sl)
+            com.tmac2k.allclear.story.FacilityAlert.raise(sl, player.blockPosition(), "watcher");   // B3
         cooldown = ALARM_COOLDOWN;
         stareTicks = 60;
         staringAt = player;

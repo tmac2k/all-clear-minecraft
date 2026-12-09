@@ -85,7 +85,12 @@ public final class StoryEvents {
         Bestiary.register(bus);
         MachineNoise.register(bus);
         StewardOffer.register(bus);   // D1: STEWARD's Offer
+        FacilityAlert.register(bus);   // B3: the Facility alert level
         BlackBox.register(bus);   // E S1: the black box
+        SuitAbilities.register(bus);   // D7: suit abilities
+        VoicedBounties.register(bus);   // D9: voiced bounties
+        Ledger.register(bus);   // C6: STEWARD's ledger
+        ForgedReports.register(bus);   // C7: forged report sheets
     }
 
     /**
@@ -116,7 +121,8 @@ public final class StoryEvents {
         long now = player.level().getDayTime(), day = now / 24000L;
         CompoundTag d = data(player);
         boolean nightOne = isNightOne(player, now);
-        boolean hunt = isHuntNight(d, day);
+        boolean hunt = isHuntNight(d, day)
+                || MissionProfile.of(player.level()).noSleepAllHunts() && com.tmac2k.allclear.world.HuntNight.isActive(player.level());   // E S2: Hunted
         // D1: nor through the siege of the first mine.
         if (StewardOffer.siegeTonight(player)) {
             event.setProblem(net.minecraft.world.entity.player.Player.BedSleepingProblem.OTHER_PROBLEM);
@@ -154,7 +160,7 @@ public final class StoryEvents {
             return;
         }
         // A loud day: they followed the noise home. Not tonight.
-        if (Noise.heat(player) >= Noise.HEAT_PACK) {
+        if (Noise.heat(player) >= Noise.heatPack(player.level())) {
             event.setProblem(net.minecraft.world.entity.player.Player.BedSleepingProblem.OTHER_PROBLEM);
             player.displayClientMessage(Component.translatable("message.allclear.cant_sleep_heat").withStyle(ChatFormatting.GOLD), true);
             return;
@@ -435,13 +441,13 @@ public final class StoryEvents {
         }
         // Heat: every night after the first hunt night, a loud day brings a pack to wherever you are.
         // At dusk, before anyone can get to bed.
-        if (day > duskDay + 2 && t >= SUNSET && d.getLong("HeatNight") != day && Noise.heat(player) >= Noise.HEAT_PACK) {
+        if (day > duskDay + 2 && t >= SUNSET && d.getLong("HeatNight") != day && Noise.heat(player) >= Noise.heatPack(player.level())) {
             d.putLong("HeatNight", day);
-            int n = Math.min(6, 2 + Noise.heat(player) / Noise.HEAT_PACK);
+            int n = Math.min(6, 2 + Noise.heat(player) / Noise.heatPack(player.level()));
             // B4: when the machines made at least half the heat, the pack goes for the loudest one, led by a Burrower.
             BlockPos machine = MachineNoise.packTarget(player, level);
             // D1: nothing comes for a base STEWARD watches. The heat still goes.
-            if (StewardOffer.watched(level, player.blockPosition(), StewardOffer.PARTY)) n = 0;
+            if (StewardOffer.watched(level, player.blockPosition(), StewardOffer.PARTY)) { n = 0; Ledger.add(player, Ledger.CALLED_OFF); }
             else if (machine != null) {
                 spawnPack(level, player, n, false, null, machine);
                 Thoughts.think(player, "machine_pack");
@@ -456,6 +462,7 @@ public final class StoryEvents {
         // Each morning the noise of yesterday fades a little.
         if (t < 100 && d.getLong("HeatFaded") != day) {
             d.putLong("HeatFaded", day);
+            Ledger.dawn(player, d, day, duskDay + 2);   // C6
             Noise.setHeat(player, Noise.heat(player) * 6 / 10);
             MachineNoise.fade(player);
             // And last night's pack melts back into the shade instead of camping outside for good.
@@ -470,6 +477,7 @@ public final class StoryEvents {
                 && com.tmac2k.allclear.world.HuntNight.isActive(level)
                 && !StewardOffer.watched(level, player.blockPosition(), StewardOffer.PARTY)) {   // D1: not at a watched base
             d.putLong("ProbeNight", day);
+            Ledger.add(player, Ledger.HUNTS);   // C6
             farCall(player, 1.0F);
             Thoughts.think(player, "probe_pack");
             // One base, one probe: a teammate close by already drew tonight's.
@@ -486,7 +494,8 @@ public final class StoryEvents {
         if (day == huntDay && t >= SUNSET - 2400 && t < HUNT_STARTS) Thoughts.think(player, "hunt_coming");
         if (day == huntDay && t >= HUNT_STARTS && !d.getBoolean("HuntSent")) {
             d.putBoolean("HuntSent", true);
-            spawnPack(level, player, 4, true, leader -> d.putUUID("HuntLeader", leader.getUUID()));
+            Ledger.add(player, Ledger.HUNTS);   // C6
+            spawnPack(level, player, MissionProfile.of(level).firstHunt(), true, leader -> d.putUUID("HuntLeader", leader.getUUID()));
             farCall(player, 1.0F);
             Thoughts.think(player, "hunt_night");
         }
@@ -558,7 +567,7 @@ public final class StoryEvents {
             d.putLong("HuntRerunPackDay", day);
             if (leaderDead) {
                 // The old leader is confirmed dead (not by a player): a new one leads this pack.
-                spawnPack(level, player, 4, true, l -> d.putUUID("HuntLeader", l.getUUID()));
+                spawnPack(level, player, MissionProfile.of(level).firstHunt(), true, l -> d.putUUID("HuntLeader", l.getUUID()));
             } else {
                 // Still out there (loaded or not): it sends a new pack in, and comes itself if it can hear.
                 spawnPack(level, player, 4, false);
@@ -654,9 +663,27 @@ public final class StoryEvents {
         return false;
     }
 
-    /** A Restless call somewhere out in the dark, louder each time. */
+    /**
+     * A Restless call somewhere out in the dark, louder each time. E S5: heard from a real bearing, 40 blocks out,
+     * the way tonight's pack will come from ({@link #packBearing}), so you can hear which way they're coming.
+     */
     static void farCall(ServerPlayer player, float volume) {
-        player.playNotifySound(ModSounds.RESTLESS_AMBIENT.get(), SoundSource.HOSTILE, volume, 0.6F);
+        double a = packBearing(player);
+        double x = player.getX() + Math.cos(a) * 40, z = player.getZ() + Math.sin(a) * 40;
+        // Volume over 1 widens the range (16 blocks per unit) at full gain; 4 + 6v gives 64-80% gain at 40 blocks, louder each time.
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(ModSounds.RESTLESS_AMBIENT,
+                SoundSource.HOSTILE, x, player.getEyeY(), z, 4F + volume * 6F, 0.6F, player.getRandom().nextLong()));
+    }
+
+    /** Tonight's bearing for this player's pack (radians), picked once a night so the call and the pack agree. */
+    public static double packBearing(ServerPlayer player) {
+        CompoundTag d = data(player);
+        long night = (player.level().getDayTime() + 12000L) / 24000L;
+        if (d.getLong("PackBearingNight") != night || !d.contains("PackBearing")) {
+            d.putLong("PackBearingNight", night);
+            d.putDouble("PackBearing", player.getRandom().nextDouble() * Math.PI * 2);
+        }
+        return d.getDouble("PackBearing");
     }
 
     /**
@@ -671,7 +698,7 @@ public final class StoryEvents {
     static int spawnPack(ServerLevel level, ServerPlayer player, int count, boolean withLeader,
             java.util.function.Consumer<RestlessEntity> onLeader) {
         var rnd = level.getRandom();
-        double angle = rnd.nextDouble() * Math.PI * 2;
+        double angle = packBearing(player);   // E S5: from where the far call came
         int spawned = 0;
         // From chapter 3 a Thrower, Caller or Burrower may come along (fun review P1-11).
         var kinds = RestlessKinds.packKinds(level, count, rnd, player.position());
@@ -702,6 +729,7 @@ public final class StoryEvents {
             mob.hearNoise(player.blockPosition(), false);
             spawned++;
         }
+        if (spawned > 0) Ledger.pack(player);   // C6
         return spawned;
     }
 
@@ -713,7 +741,7 @@ public final class StoryEvents {
             java.util.function.Consumer<RestlessEntity> onLeader, @org.jetbrains.annotations.Nullable BlockPos centre) {
         if (centre == null) return spawnPack(level, player, count, withLeader, onLeader);
         var rnd = level.getRandom();
-        double angle = rnd.nextDouble() * Math.PI * 2;
+        double angle = packBearing(player);   // E S5: from where the far call came
         var kinds = new java.util.ArrayList<>(RestlessKinds.packKinds(level, count, rnd, net.minecraft.world.phys.Vec3.atCenterOf(centre)));
         if (!kinds.isEmpty() && !kinds.contains(StoryItems.BURROWER.get())) kinds.set(0, StoryItems.BURROWER.get());
         int spawned = 0;
@@ -733,6 +761,7 @@ public final class StoryEvents {
             mob.hearNoise(centre, false);
             spawned++;
         }
+        if (spawned > 0) Ledger.pack(player);   // C6
         return spawned;
     }
 
@@ -843,7 +872,7 @@ public final class StoryEvents {
     private static void onBreak(BlockEvent.BreakEvent event) {
         if (!(event.getPlayer() instanceof ServerPlayer player) || player.getAbilities().instabuild) return;
         boolean quiet = player.isShiftKeyDown() && player.getMainHandItem().is(StoryItems.MULTITOOL.get());
-        if (!quiet) {
+        if (!quiet && SuitAbilities.quietHands(player)) {   // D7: Cradle halves it
             Noise.add(player, Noise.BLOCK);
             if (Noise.dayOne(player) >= 12 && !Story.has(player, "first_dusk")) Thoughts.think(player, "noise");
             // Each time the day's noise is enough to bring one more of them tonight, the player feels it.

@@ -36,6 +36,11 @@ public final class StoryClient {
         // D6: STEWARD's work in it, carried from the bribe to whatever was crafted from it.
         if (event.getItemStack().getOrDefault(com.tmac2k.allclear.registry.ModComponents.STEWARD_MADE.get(), 0) > 0)
             event.getToolTip().add(1, Component.translatable("tooltip.allclear.steward_made").withStyle(ChatFormatting.AQUA));
+        // D7: what the full set does.
+        if (event.getItemStack().getItem() instanceof net.minecraft.world.item.ArmorItem) {
+            int set = com.tmac2k.allclear.story.SuitGates.pieceTier(event.getItemStack().getItem());
+            if (set > 0) event.getToolTip().add(1, Component.translatable("tooltip.allclear.set." + new String[] {"", "cradle", "vigil", "sovereign"}[set]).withStyle(ChatFormatting.DARK_AQUA));
+        }
         int required = StoryGates.chapterFor(event.getItemStack());
         if (required <= 0 || event.getEntity() == null || !StoryGates.locked(event.getEntity(), required)) return;
         event.getToolTip().add(1, Component.translatable("tooltip.allclear.gate.locked", StoryGates.gateLabel(required))

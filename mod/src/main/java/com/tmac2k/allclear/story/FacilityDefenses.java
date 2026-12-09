@@ -129,6 +129,10 @@ public final class FacilityDefenses {
         final int cuts;
         long end;
         int away, waves = 1;
+        int melee, ranged;   // B2: how the hold is being won
+        double moved;
+        Vec3 lastPos;
+        final Map<UUID, Integer> kills = new HashMap<>();
         Override(int relay, UUID player, long end, ServerBossEvent bar, int cuts) {
             this.relay = relay; this.player = player; this.end = end; this.bar = bar; this.cuts = cuts;
         }
@@ -954,8 +958,9 @@ public final class FacilityDefenses {
         Long last = DEFENDED.get(i);
         if (last == null || now - last >= DEFEND_COOLDOWN || now < last) {
             DEFENDED.put(i, now);
-            defenders(level, pos, player, 2 + cutCount(level));
+            defenders(level, pos, player, 2 + cutCount(level), 1, i);
         }
+        adaptLine(level, pos, player);   // B2
         Thoughts.say(player, "steward_perimeter_override", Thoughts.STEWARD);
         if (!StoryEvents.data(player).getBoolean(HANDSHAKE_TAG)) {
             StoryEvents.data(player).putBoolean(HANDSHAKE_TAG, true);
@@ -973,33 +978,76 @@ public final class FacilityDefenses {
     }
 
     /**
-     * B1: what each call brings. The first: brawlers, and a Gunner once there are three. The second: one Lineman for the
-     * breaker, walking in from 14-16 blocks on the far side from the striker so you see it come. The third: a Bulwark.
+     * B1 + B2: what each call brings, from {@link HoldPlan}: the first hold teaches the Lineman (wave 2) and the
+     * Bulwark (wave 3); later holds answer how the earlier ones were won. A Lineman walks in from 14-16 blocks on the
+     * far side from the striker so you see it come; roof Gunners stand on the substation.
      */
     static void defenders(ServerLevel level, BlockPos br, ServerPlayer target, int base, int wave) {
+        defenders(level, br, target, base, wave, relayAt(level, br));
+    }
+
+    static void defenders(ServerLevel level, BlockPos br, ServerPlayer target, int base, int wave, int relay) {
         int extra = (int) level.players().stream().filter(o -> o != target && o.distanceToSqr(Vec3.atCenterOf(br)) < 32 * 32).count();
-        int n = Math.min(5, base + extra);
-        for (int k = 0; k < n; k++) {
-            FacsimileEntity.SquadKind kind = k == 0 && wave == 2 ? FacsimileEntity.SquadKind.LINEMAN
-                    : k == 0 && wave >= 3 ? FacsimileEntity.SquadKind.BULWARK
-                    : k == 2 ? FacsimileEntity.SquadKind.GUNNER : FacsimileEntity.SquadKind.BRAWLER;
+        int n = MissionProfile.of(level).squad(base + extra);   // E S2: Story brings one fewer, at most four
+        int hold = cutCount(level) + 1;
+        HoldPlan.Plan plan = HoldPlan.compose(hold, wave, n, HoldPlan.profiles(level), AllClearState.get(level).has(HoldPlan.MET_BULWARK));
+        int roofLeft = plan.roof();
+        double side = Math.atan2(br.getZ() - target.getZ(), br.getX() - target.getX());
+        int k = 0;
+        for (FacsimileEntity.SquadKind kind : plan.kinds()) {
             double a, r;
             if (kind == FacsimileEntity.SquadKind.LINEMAN) {
-                a = Math.atan2(br.getZ() - target.getZ(), br.getX() - target.getX()) + (level.random.nextDouble() - 0.5) * 0.8;
+                a = side + (level.random.nextDouble() - 0.5) * 0.8;
                 r = 14 + level.random.nextInt(3);
+            } else if (plan.split()) {
+                a = side + (k % 2 == 0 ? Math.PI / 2 : -Math.PI / 2) + (level.random.nextDouble() - 0.5) * 0.6;   // two opposite sides
+                r = 8 + level.random.nextInt(3);
             } else {
                 a = level.random.nextDouble() * Math.PI * 2;
                 r = 8 + level.random.nextInt(3);
             }
+            k++;
             BlockPos at = ground(level, br.getX() + (int) Math.round(Math.cos(a) * r), br.getZ() + (int) Math.round(Math.sin(a) * r));
+            if (kind == FacsimileEntity.SquadKind.GUNNER && roofLeft > 0) {
+                BlockPos roof = br.above(3).offset(level.random.nextInt(3) - 1, 0, level.random.nextInt(3) - 1);
+                if (level.getBlockState(roof).isAir() && level.getBlockState(roof.above()).isAir() && level.getBlockState(roof.below()).isSolid()) {
+                    at = roof;
+                    roofLeft--;
+                }
+            }
             FacsimileEntity f = ModEntities.FACSIMILE.get().spawn(level, at, MobSpawnType.EVENT);
             if (f == null) continue;
             f.setRole(FacsimileEntity.Role.SQUAD);
             f.setKind(kind);
+            if (relay >= 0) f.getPersistentData().putInt(HOLD_TAG, relay + 1);
+            if (kind == FacsimileEntity.SquadKind.BULWARK) AllClearState.get(level).firstTime(HoldPlan.MET_BULWARK);
             if (kind == FacsimileEntity.SquadKind.LINEMAN) f.getPersistentData().putLong(com.tmac2k.allclear.entity.ai.facsimile.LinemanGoal.BREAKER_TAG, br.asLong());
             else f.setTarget(target);
             level.sendParticles(ParticleTypes.POOF, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, 12, 0.3, 0.6, 0.3, 0.02);
         }
+    }
+
+    /** B2: the hold a defender belongs to (relay index + 1). */
+    public static final String HOLD_TAG = "allclear_hold";
+
+    /** B2: a defender's death counts toward its hold's profile: ranged if a projectile did it, else melee. */
+    static void onHoldDeath(FacsimileEntity f, net.minecraft.world.damagesource.DamageSource source) {
+        int relay = f.getPersistentData().getInt(HOLD_TAG) - 1;
+        Override o = relay < 0 ? null : OVERRIDES.get(relay);
+        if (o == null) return;
+        if (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile) o.ranged++;
+        else o.melee++;
+        if (source.getEntity() instanceof ServerPlayer killer) o.kills.merge(killer.getUUID(), 1, Integer::sum);
+    }
+
+    /** B2: STEWARD names its answer as a later hold starts. */
+    static void adaptLine(ServerLevel level, BlockPos br, ServerPlayer striker) {
+        List<String> prior = HoldPlan.profiles(level);
+        if (prior.isEmpty() || cutCount(level) == 0) return;
+        String last = prior.get(Math.min(prior.size(), cutCount(level)) - 1);
+        for (ServerPlayer p : level.players())
+            if (p == striker || p.distanceToSqr(Vec3.atCenterOf(br)) < 96 * 96) Thoughts.speak(p, "steward_adapt_" + last, Thoughts.STEWARD);
+        if (cutCount(level) >= 2) Scenes.afterThoughts(striker, 60, () -> Thoughts.think(striker, "adapt_noticed"));
     }
 
     /**
@@ -1030,6 +1078,8 @@ public final class FacilityDefenses {
                 continue;
             }
             o.away = 0;
+            if (o.lastPos != null) o.moved += p.position().distanceTo(o.lastPos);
+            o.lastPos = p.position();
             if (stalled) {
                 // B1: a Lineman working the cradle runs the bar backwards (a second a second), never past the start.
                 boolean lineman = level.getEntitiesOfClass(FacsimileEntity.class, new net.minecraft.world.phys.AABB(b.get()).inflate(3),
@@ -1045,12 +1095,13 @@ public final class FacilityDefenses {
             o.bar().setProgress(Math.max(0F, Math.min(1F, done)));
             if (o.waves < 3 && done >= o.waves / 3F) {
                 o.waves++;
-                defenders(level, b.get(), p, 1 + o.cuts, o.waves);
+                defenders(level, b.get(), p, 1 + o.cuts, o.waves, o.relay());
                 level.playSound(null, b.get(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.HOSTILE, 1.5F, 1.2F);
             }
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 6, 0.4, 0.4, 0.4, 0.1);
             if (now >= o.end() && !stalled) {
                 end(o);
+                HoldPlan.store(level, cutCount(level) + 1, HoldPlan.profile(o.melee, o.ranged, o.moved, o.kills));   // B2
                 finishCut(p, level, o.relay(), b.get());
             }
         }
@@ -1236,6 +1287,7 @@ public final class FacilityDefenses {
 
     private static void onDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) endOverrides(p.getUUID());
+        else if (event.getEntity() instanceof FacsimileEntity f) { onHoldDeath(f, event.getSource()); FacilityAlert.onFacsimileDeath(f); }
     }
 
     /** A striker who dies or leaves the world loses the override at once, bar and all. */
@@ -1330,6 +1382,7 @@ public final class FacilityDefenses {
     /** Tests and the dev command: brings every relay back (it doesn't relight blocks already dark). */
     public static void reset(ServerLevel level) {
         AllClearState st = AllClearState.get(level);
+        HoldPlan.clear(level);
         for (int i = 0; i < RELAYS; i++) st.forgetOnce(CUT_KEY + i);
         LOCKS.clear();
         DEFENDED.clear();

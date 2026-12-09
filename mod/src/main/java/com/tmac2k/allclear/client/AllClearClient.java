@@ -33,6 +33,9 @@ public class AllClearClient {
         StoryClient.register(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         container.registerConfig(ModConfig.Type.CLIENT, StorySettings.SPEC, "allclear-story-client.toml");
         StoryHud.register(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
+        MissionScreen.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // E S2: All Clear options on Create World
+        SoundRing.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // E S5: the visor sound ring
+        container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class, net.neoforged.neoforge.client.gui.ConfigurationScreen::new);   // E S9
         PerimeterBeamRenderer.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // the perimeter lasers
         MusicDirector.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // the score (docs/music-design.md)
         FirstRunDefaults.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // shaders and subtitles on, once

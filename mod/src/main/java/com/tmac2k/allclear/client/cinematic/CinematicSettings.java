@@ -56,7 +56,7 @@ public final class CinematicSettings {
     }
 
     public static boolean reducedMotion() {
-        return get(REDUCED_MOTION, false);
+        return get(REDUCED_MOTION, false) || com.tmac2k.allclear.client.StorySettings.reduceMotion();   // E S9: either switch
     }
 
     public static TextSize textSize() {

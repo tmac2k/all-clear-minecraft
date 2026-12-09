@@ -160,7 +160,7 @@ public final class MachineNoise {
         Noise.add(to, heat);
         data.putInt(MACHINE_HEAT_KEY, data.getInt(MACHINE_HEAT_KEY) + heat);
         data.putLong(LOUDEST_KEY, s.loudest().asLong());
-        if (before < Noise.HEAT_PACK / 2 && Noise.heat(to) >= Noise.HEAT_PACK / 2) {
+        if (before < Noise.heatPack(to.level()) / 2 && Noise.heat(to) >= Noise.heatPack(to.level()) / 2) {
             Thoughts.think(to, "heat_machines");
             Story.award(to, "machine_heat_half");
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE, s.loudest().getX() + 0.5, s.loudest().getY() + 1.2,

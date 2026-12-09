@@ -23,6 +23,9 @@ public final class GameEvents {
         com.tmac2k.allclear.story.OwnVoice.registerCommand(event.getDispatcher());
         com.tmac2k.allclear.story.StewardOffer.registerCommand(event.getDispatcher());
         com.tmac2k.allclear.story.Bribes.registerCommand(event.getDispatcher());
+        com.tmac2k.allclear.story.Welcome.registerCommand(event.getDispatcher());   // C9: the first report
+        com.tmac2k.allclear.story.VoicedBounties.registerCommand(event.getDispatcher());   // D9
+        com.tmac2k.allclear.story.MissionProfile.registerCommand(event.getDispatcher());   // E S2
         com.tmac2k.allclear.story.BlackBox.registerCommand(event.getDispatcher());
         com.tmac2k.allclear.story.Endings.registerCommand(event.getDispatcher());
     }

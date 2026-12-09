@@ -34,14 +34,17 @@ public final class Noise {
             int before = data.getInt(HEAT), now = before + amount;
             data.putInt(HEAT, now);
             // Felt before it arrives: once at half, once at the line.
-            if (before < HEAT_PACK / 2 && now >= HEAT_PACK / 2) Thoughts.speak(player, "heat_half", Thoughts.SELF);
-            if (before < HEAT_PACK && now >= HEAT_PACK) Thoughts.speak(player, "heat_full", Thoughts.SELF);
+            if (before < heatPack(player.level()) / 2 && now >= heatPack(player.level()) / 2) Thoughts.speak(player, "heat_half", Thoughts.SELF);
+            if (before < heatPack(player.level()) && now >= heatPack(player.level())) Thoughts.speak(player, "heat_full", Thoughts.SELF);
         }
     }
 
     private static final String HEAT = "allclear_heat";
     /** Heat that sends a pack after you at night (about 200 loud block breaks, or 35 cutter cuts). */
     public static final int HEAT_PACK = 200;
+
+    /** E S2: the heat that sends a pack, by mission profile (Survivor: {@link #HEAT_PACK}). */
+    public static int heatPack(net.minecraft.world.level.Level level) { return MissionProfile.of(level).heatPack(); }
 
     public static int heat(ServerPlayer player) {
         return player.getPersistentData().getInt(HEAT);
@@ -57,12 +60,13 @@ public final class Noise {
 
     /** Night one's pack size for this player: 3, plus one per {@link #PER_EXTRA} noise, at most 6. */
     public static int nightOnePack(ServerPlayer player) {
-        return 3 + Math.min(3, dayOne(player) / PER_EXTRA);
+        return MissionProfile.of(player.level()).nightOne(3 + Math.min(3, dayOne(player) / PER_EXTRA));   // E S2
     }
 
     /** A loud sound at {@code pos}: counts as noise and sends every Restless in range to look. */
     public static int loud(ServerLevel level, BlockPos pos, @Nullable ServerPlayer player, int amount) {
         if (player != null) add(player, amount);
+        if (player != null && Arena.find(player) != null) FacilityAlert.loud(level, pos);   // B3
         int heard = 0;
         for (RestlessEntity r : level.getEntitiesOfClass(RestlessEntity.class, new AABB(pos).inflate(LOUD_RANGE))) {
             if (r.getTarget() == null && !r.isNoAi()) {

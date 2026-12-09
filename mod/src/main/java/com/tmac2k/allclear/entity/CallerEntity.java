@@ -153,6 +153,7 @@ public class CallerEntity extends RestlessEntity {
     /** The call: every Restless within {@link #CALL_RANGE} wakes and heads here. Hoarse, it has none left. */
     public void callOut() {
         if (hoarse()) return;
+        if (com.tmac2k.allclear.story.SuitAbilities.hushed(this)) return;   // D7: it hit a Vigil suit, and it's hushed
         windup = 0;
         cooldown = CALL_EVERY;
         calls++;

@@ -159,7 +159,7 @@ public final class FlightHome {
         AllClear.LOGGER.info("[STORY] {}'s last night: {} to {} ({})", p.getGameProfile().getName(), w[0], w[1], ending);
         Thoughts.speak(p, "flight_window_1", Thoughts.MARIAN);
         Thoughts.speak(p, "flight_window_2", Thoughts.MARIAN);
-        Thoughts.speak(p, "flight_window_self_" + ending, Thoughts.SELF);
+        Thoughts.speak(p, "flight_window_self_" + ending + ("destroy".equals(ending) && Story.has(p, "steward_ledger_read") ? "_ledger" : ""), Thoughts.SELF);   // C6
         Scenes.afterThoughts(p, 20, () -> p.sendSystemMessage(Component.translatable("message.allclear.flight.window").withStyle(ChatFormatting.GOLD)));
     }
 

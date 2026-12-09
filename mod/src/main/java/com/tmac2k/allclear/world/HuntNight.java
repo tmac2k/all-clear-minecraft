@@ -36,7 +36,7 @@ public final class HuntNight {
         if (mode == AllClearState.HuntMode.OFF) return false;
         // The story's first hunt night (game plan 1.9), the second night after a player's night one.
         if (level instanceof net.minecraft.server.level.ServerLevel sl && com.tmac2k.allclear.story.StoryEvents.storyHuntNight(sl)) return true;
-        return isHuntMoon(level);
+        return isHuntMoon(level) && com.tmac2k.allclear.story.MissionProfile.of(level).countsHuntMoon(level);   // E S2: Story counts every other blood moon
     }
 
     /** The id of the current Enhanced Celestials lunar event, if there is one. */

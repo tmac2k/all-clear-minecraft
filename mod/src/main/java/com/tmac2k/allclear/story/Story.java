@@ -95,6 +95,7 @@ public final class Story {
         if (!has(player, "forgotten_seen") || !has(player, "the_reveal")) return;
         if (com.tmac2k.allclear.world.AllClearState.get(player.server).isStewardDestroyed()) return;
         Thoughts.say(player, "steward_forgotten", Thoughts.STEWARD);
+        award(player, "steward_census");   // C11: the question of the masked ones, answered
     }
 
     public static boolean has(ServerPlayer player, String event) {

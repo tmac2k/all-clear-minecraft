@@ -550,5 +550,586 @@
 			x: 11.0d
 			y: 12.5d
 		}
+		{
+			dependencies: ["313C9F04CFD4F129"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:written_book" }
+			id: "3AC9195D31146CBD"
+			optional: true
+			rewards: [
+				{ id: "5D6A54DCA5FF7438", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/ana_letter", criterion: "", icon: { id: "minecraft:written_book" }, id: "4A059A01B6BB07B6", type: "advancement" }
+			]
+			x: 4.0d
+			y: 12.5d
+		}
+		{
+			dependencies: ["5C64405CFBDD7EF9"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:flight_console" }
+			id: "0C6C0C683E705351"
+			optional: true
+			rewards: [
+				{ id: "763583DC4CA76178", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/haddad_log", criterion: "", icon: { id: "allclear:flight_console" }, id: "2AEF7B889EFDB51A", type: "advancement" }
+			]
+			x: 0.0d
+			y: 15.0d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:paper" }
+			id: "68839721350E0BF5"
+			optional: true
+			rewards: [
+				{ id: "11F9D142E31D1542", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_forged_first", criterion: "", icon: { id: "minecraft:paper" }, id: "0EDFCC4C3D4A0B68", type: "advancement" }
+			]
+			x: 1.5d
+			y: 15.0d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:paper" }
+			id: "5EDC38A1E90F942C"
+			optional: true
+			rewards: [
+				{ id: "343669FDEB941455", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_forged_base", criterion: "", icon: { id: "minecraft:paper" }, id: "7D7148AF6488394B", type: "advancement" }
+			]
+			x: 3.0d
+			y: 15.0d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:paper" }
+			id: "126CAA18E79511CD"
+			optional: true
+			rewards: [
+				{ id: "75D4CBEB64FD269A", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_forged_holds", criterion: "", icon: { id: "minecraft:paper" }, id: "6BA45EB50CABE37C", type: "advancement" }
+			]
+			x: 4.5d
+			y: 15.0d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:paper" }
+			id: "3060D4143E863F46"
+			optional: true
+			rewards: [
+				{ id: "6AAEE9149FD25F31", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_forged_relay", criterion: "", icon: { id: "minecraft:paper" }, id: "4DF5D3FB1FEDE0C7", type: "advancement" }
+			]
+			x: 6.0d
+			y: 15.0d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:paper" }
+			id: "6AE3AB9B1631CA44"
+			optional: true
+			rewards: [
+				{ id: "2E3C27C5F811786D", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_forged_crew", criterion: "", icon: { id: "minecraft:paper" }, id: "20CD66167D98049F", type: "advancement" }
+			]
+			x: 7.5d
+			y: 15.0d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:paper" }
+			id: "2D52E71D8C9E42B5"
+			optional: true
+			rewards: [
+				{ id: "7BB1D294DB279FD4", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_forged_correction", criterion: "", icon: { id: "minecraft:paper" }, id: "25E6EBF6CD38B656", type: "advancement" }
+			]
+			x: 9.0d
+			y: 15.0d
+		}
+		{
+			dependencies: ["68839721350E0BF5", "5EDC38A1E90F942C", "126CAA18E79511CD", "3060D4143E863F46", "6AE3AB9B1631CA44"]
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
+			icon: { id: "minecraft:writable_book" }
+			id: "7ADA70E5E6E0E6AF"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "2713AF19FA746F80", permission_level: 2, silent: true, type: "command" }
+				{ id: "2713B019FA747133", type: "xp", xp: 150 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ id: "13B6335D8FBACC32", type: "checkmark" }
+			]
+			x: 11.0d
+			y: 15.0d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:feather" }
+			id: "0FAEEFCBD5048EC4"
+			optional: true
+			rewards: [
+				{ id: "1CA4C327D58D4CDD", type: "xp", xp: 10 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/wake", criterion: "", icon: { id: "minecraft:feather" }, id: "555D84EE5269BF6B", type: "advancement" }
+				{ advancement: "allclear:story/doc_page_1", criterion: "", icon: { id: "minecraft:feather" }, id: "555D83EE5269BDB8", type: "advancement" }
+			]
+			x: 0.0d
+			y: 17.5d
+		}
+		{
+			dependencies: ["0FAEEFCBD5048EC4"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:writable_book" }
+			id: "3D8BDEBAC1759014"
+			optional: true
+			rewards: [
+				{ id: "2CA08A9E92697CED", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_page_1", criterion: "", icon: { id: "minecraft:writable_book" }, id: "6622BE13F5B5D33B", type: "advancement" }
+			]
+			x: 0.0d
+			y: 18.5d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:feather" }
+			id: "28725814B7FA5B0D"
+			optional: true
+			rewards: [
+				{ id: "009B6FD82048C9E8", type: "xp", xp: 10 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/wake", criterion: "", icon: { id: "minecraft:feather" }, id: "78AB0B155CC45DF6", type: "advancement" }
+				{ advancement: "allclear:story/read_log", criterion: "", icon: { id: "minecraft:feather" }, id: "78AB0C155CC45FA9", type: "advancement" }
+			]
+			x: 1.75d
+			y: 17.5d
+		}
+		{
+			dependencies: ["28725814B7FA5B0D"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:writable_book" }
+			id: "41600C5213FC627D"
+			optional: true
+			rewards: [
+				{ id: "30D1F6439FCC10D8", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/read_log", criterion: "", icon: { id: "minecraft:writable_book" }, id: "4405F829B6B91AA6", type: "advancement" }
+			]
+			x: 1.75d
+			y: 18.5d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:feather" }
+			id: "6C268290DBCE4D05"
+			optional: true
+			rewards: [
+				{ id: "4E5F605C5364D8F2", type: "xp", xp: 10 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/settlement_reached", criterion: "", icon: { id: "minecraft:feather" }, id: "49D4A51121AB41F8", type: "advancement" }
+				{ advancement: "allclear:story/the_reveal", criterion: "", icon: { id: "minecraft:feather" }, id: "49D4A61121AB43AB", type: "advancement" }
+			]
+			x: 3.5d
+			y: 17.5d
+		}
+		{
+			dependencies: ["6C268290DBCE4D05"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:writable_book" }
+			id: "0C63965BC9F3BD55"
+			optional: true
+			rewards: [
+				{ id: "503FF78CBBF53482", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/the_reveal", criterion: "", icon: { id: "minecraft:writable_book" }, id: "42FF8E986F03A0C8", type: "advancement" }
+			]
+			x: 3.5d
+			y: 18.5d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:feather" }
+			id: "23F5C845A743351A"
+			optional: true
+			rewards: [
+				{ id: "2CAB35DF8385CF95", type: "xp", xp: 10 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/settler_talked", criterion: "", icon: { id: "minecraft:feather" }, id: "7034ADD72290A9A3", type: "advancement" }
+				{ advancement: "allclear:story/the_reveal", criterion: "", icon: { id: "minecraft:feather" }, id: "7034ACD72290A7F0", type: "advancement" }
+			]
+			x: 5.25d
+			y: 17.5d
+		}
+		{
+			dependencies: ["23F5C845A743351A"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:writable_book" }
+			id: "7C2C2C66BD4D628A"
+			optional: true
+			rewards: [
+				{ id: "6AB3E64C87E135C5", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/the_reveal", criterion: "", icon: { id: "minecraft:writable_book" }, id: "31B26F06872DCF53", type: "advancement" }
+			]
+			x: 5.25d
+			y: 18.5d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:feather" }
+			id: "6F0E23624BD7A284"
+			optional: true
+			rewards: [
+				{ id: "15FAD90E1832BD77", type: "xp", xp: 10 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/the_reveal", criterion: "", icon: { id: "minecraft:feather" }, id: "5A88E81D9BCA9A3D", type: "advancement" }
+				{ advancement: "allclear:story/map_room", criterion: "", icon: { id: "minecraft:feather" }, id: "5A88E71D9BCA988A", type: "advancement" }
+			]
+			x: 7.0d
+			y: 17.5d
+		}
+		{
+			dependencies: ["6F0E23624BD7A284"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:writable_book" }
+			id: "20F6A677640E5F34"
+			optional: true
+			rewards: [
+				{ id: "59283220229E3CA7", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/map_room", criterion: "", icon: { id: "minecraft:writable_book" }, id: "14B7231C2C0D0B2D", type: "advancement" }
+			]
+			x: 7.0d
+			y: 18.5d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:feather" }
+			id: "0EE348FBBA9D775E"
+			optional: true
+			rewards: [
+				{ id: "47D04C858CC91EB7", type: "xp", xp: 10 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/truce_book", criterion: "", icon: { id: "minecraft:feather" }, id: "769A749A4F2F6EF9", type: "advancement" }
+				{ advancement: "allclear:story/field_log_read", criterion: "", icon: { id: "minecraft:feather" }, id: "769A739A4F2F6D46", type: "advancement" }
+			]
+			x: 8.75d
+			y: 17.5d
+		}
+		{
+			dependencies: ["0EE348FBBA9D775E"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:writable_book" }
+			id: "4FA364183C330C4E"
+			optional: true
+			rewards: [
+				{ id: "35927DB96A9D73A7", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/field_log_read", criterion: "", icon: { id: "minecraft:writable_book" }, id: "4E95D33967A0CFE9", type: "advancement" }
+			]
+			x: 8.75d
+			y: 18.5d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:feather" }
+			id: "0380BED98DDDB0E4"
+			optional: true
+			rewards: [
+				{ id: "251647F6985F34B7", type: "xp", xp: 10 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/the_reveal", criterion: "", icon: { id: "minecraft:feather" }, id: "335EB11A7A898B45", type: "advancement" }
+				{ advancement: "allclear:story/blanks_seen", criterion: "", icon: { id: "minecraft:feather" }, id: "335EB01A7A898992", type: "advancement" }
+			]
+			x: 0.0d
+			y: 20.0d
+		}
+		{
+			dependencies: ["0380BED98DDDB0E4"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:writable_book" }
+			id: "752662FB44844A14"
+			optional: true
+			rewards: [
+				{ id: "6988376E54146F27", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/blanks_seen", criterion: "", icon: { id: "minecraft:writable_book" }, id: "4A4C2AE40A11A0B5", type: "advancement" }
+			]
+			x: 0.0d
+			y: 21.0d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:feather" }
+			id: "51C62C77A8E5754E"
+			optional: true
+			rewards: [
+				{ id: "0B62343E52E1CC67", type: "xp", xp: 10 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/seventh_grave_seen", criterion: "", icon: { id: "minecraft:feather" }, id: "1B3682A2511B0979", type: "advancement" }
+				{ advancement: "allclear:story/seventh_room_seen", criterion: "", icon: { id: "minecraft:feather" }, id: "1B3681A2511B07C6", type: "advancement" }
+			]
+			x: 1.75d
+			y: 20.0d
+		}
+		{
+			dependencies: ["51C62C77A8E5754E"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:writable_book" }
+			id: "140601BD568B2D1E"
+			optional: true
+			rewards: [
+				{ id: "3758DF85CC9E7137", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/seventh_room_seen", criterion: "", icon: { id: "minecraft:writable_book" }, id: "56C89132087C2D49", type: "advancement" }
+			]
+			x: 1.75d
+			y: 21.0d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:feather" }
+			id: "264F8FE845DD92CA"
+			optional: true
+			rewards: [
+				{ id: "7CA37EAC68877437", type: "xp", xp: 10 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/forgotten_seen", criterion: "", icon: { id: "minecraft:feather" }, id: "41474D34F40E2239", type: "advancement" }
+				{ advancement: "allclear:story/steward_census", criterion: "", icon: { id: "minecraft:feather" }, id: "41474C34F40E2086", type: "advancement" }
+			]
+			x: 3.5d
+			y: 20.0d
+		}
+		{
+			dependencies: ["264F8FE845DD92CA"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:writable_book" }
+			id: "00E766395A7AE35A"
+			optional: true
+			rewards: [
+				{ id: "1185F494ABFA5007", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/steward_census", criterion: "", icon: { id: "minecraft:writable_book" }, id: "3AEAE879C94DC0C9", type: "advancement" }
+			]
+			x: 3.5d
+			y: 21.0d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:feather" }
+			id: "51A806F6483B77AB"
+			optional: true
+			rewards: [
+				{ id: "3DDFBBB5A2E308A0", type: "xp", xp: 10 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/log_corrected_seen", criterion: "", icon: { id: "minecraft:feather" }, id: "5D0A06E470B49E82", type: "advancement" }
+				{ advancement: "allclear:story/haddad_log", criterion: "", icon: { id: "minecraft:feather" }, id: "5D0A07E470B4A035", type: "advancement" }
+			]
+			x: 5.25d
+			y: 20.0d
+		}
+		{
+			dependencies: ["51A806F6483B77AB"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:writable_book" }
+			id: "0A84C1AB65C11E9B"
+			optional: true
+			rewards: [
+				{ id: "7A6E39FF4A4C07D0", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/haddad_log", criterion: "", icon: { id: "minecraft:writable_book" }, id: "3DBC79E06039DB72", type: "advancement" }
+			]
+			x: 5.25d
+			y: 21.0d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:feather" }
+			id: "3B472800EE73079D"
+			optional: true
+			rewards: [
+				{ id: "6EEB852B7801F56A", type: "xp", xp: 10 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/bunker_found", criterion: "", icon: { id: "minecraft:feather" }, id: "0A834F6F586CEECC", type: "advancement" }
+				{ advancement: "allclear:story/keystone_signed", criterion: "", icon: { id: "minecraft:feather" }, id: "0A83506F586CF07F", type: "advancement" }
+			]
+			x: 7.0d
+			y: 20.0d
+		}
+		{
+			dependencies: ["3B472800EE73079D"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:writable_book" }
+			id: "5FC0B7E39765C5ED"
+			optional: true
+			rewards: [
+				{ id: "37E35DB3DA49953A", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/keystone_signed", criterion: "", icon: { id: "minecraft:writable_book" }, id: "3B3B95C711DD625C", type: "advancement" }
+			]
+			x: 7.0d
+			y: 21.0d
+		}
+		{
+			dependencies: ["65C4DED435CE5A49"]
+			hide_dependency_lines: true
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:feather" }
+			id: "75F89FBAAA6E7B9D"
+			optional: true
+			rewards: [
+				{ id: "0FD14221970F203E", type: "xp", xp: 10 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/marian_contact", criterion: "", icon: { id: "minecraft:feather" }, id: "69291AAD2C1D7DE0", type: "advancement" }
+				{ advancement: "allclear:story/the_end", criterion: "", icon: { id: "minecraft:feather" }, id: "69291BAD2C1D7F93", type: "advancement" }
+			]
+			x: 8.75d
+			y: 20.0d
+		}
+		{
+			dependencies: ["75F89FBAAA6E7B9D"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:writable_book" }
+			id: "2D501B7A8DF0CAAD"
+			optional: true
+			rewards: [
+				{ id: "22E4B129019C664E", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/the_end", criterion: "", icon: { id: "minecraft:writable_book" }, id: "2FAC45B62ABA1570", type: "advancement" }
+			]
+			x: 8.75d
+			y: 21.0d
+		}
+		{
+			dependencies: ["3D8BDEBAC1759014", "41600C5213FC627D", "0C63965BC9F3BD55", "7C2C2C66BD4D628A", "20F6A677640E5F34", "4FA364183C330C4E", "752662FB44844A14", "140601BD568B2D1E", "00E766395A7AE35A", "0A84C1AB65C11E9B", "5FC0B7E39765C5ED", "2D501B7A8DF0CAAD"]
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
+			icon: { id: "minecraft:lectern" }
+			id: "2C2B156D044803B1"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "10F09D5650B3D5A4", permission_level: 2, silent: true, type: "command" }
+				{ id: "10F09E5650B3D757", type: "xp", xp: 250 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ id: "0D612D7C50DBEAF2", type: "checkmark" }
+			]
+			x: 11.0d
+			y: 18.75d
+		}
 	]
 }

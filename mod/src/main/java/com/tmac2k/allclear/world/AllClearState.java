@@ -38,6 +38,11 @@ public class AllClearState extends SavedData {
     private int readiness = 0;
     private boolean stewardDestroyed;
     private HuntMode huntMode = HuntMode.AUTO;
+    /** E S2: the mission profile (Story, Survivor, Hunted); a world without one is Survivor. And the open toolbox. */
+    private String profile = "SURVIVOR";
+    private boolean toolbox;
+    private int huntMoons;
+    private long lastHuntMoonDay = -1;
     private int nextCrewVariant = 1;
     private final IntroLedger intro = new IntroLedger();
     @Nullable private BlockPos landerSpawn;
@@ -176,6 +181,16 @@ public class AllClearState extends SavedData {
 
     // ---------------------------------------------------------------- hunt night
 
+    public String getProfile() { return profile; }
+    public void setProfile(String p) { profile = p; setDirty(); }
+    public boolean isToolbox() { return toolbox; }
+    public void setToolbox(boolean on) { toolbox = on; setDirty(); }
+    /** E S2: blood moons seen, counted once a night (Story counts every other one). */
+    public int huntMoonSeen(long day) {
+        if (day != lastHuntMoonDay) { lastHuntMoonDay = day; huntMoons++; setDirty(); }
+        return huntMoons;
+    }
+
     public HuntMode getHuntMode() {
         return huntMode;
     }
@@ -262,6 +277,10 @@ public class AllClearState extends SavedData {
         } catch (IllegalArgumentException e) {
             state.huntMode = HuntMode.AUTO;
         }
+        if (tag.contains("Profile")) state.profile = tag.getString("Profile");
+        state.toolbox = tag.getBoolean("Toolbox");
+        state.huntMoons = tag.getInt("HuntMoons");
+        state.lastHuntMoonDay = tag.contains("LastHuntMoonDay") ? tag.getLong("LastHuntMoonDay") : -1;
         if (tag.contains("NextCrewVariant")) state.nextCrewVariant = tag.getInt("NextCrewVariant");
         NbtUtils.readBlockPos(tag, "LanderSpawn").ifPresent(p -> state.landerSpawn = p);
         state.landerSpawnYaw = tag.getFloat("LanderSpawnYaw");
@@ -313,6 +332,10 @@ public class AllClearState extends SavedData {
         tag.putBoolean("StewardDestroyed", stewardDestroyed);
         tag.putLongArray("WatchedBases", watchedBases.stream().mapToLong(Long::longValue).toArray());
         tag.putString("HuntMode", huntMode.name());
+        tag.putString("Profile", profile);
+        tag.putBoolean("Toolbox", toolbox);
+        tag.putInt("HuntMoons", huntMoons);
+        tag.putLong("LastHuntMoonDay", lastHuntMoonDay);
         tag.putInt("NextCrewVariant", nextCrewVariant);
         if (landerSpawn != null) {
             tag.put("LanderSpawn", NbtUtils.writeBlockPos(landerSpawn));

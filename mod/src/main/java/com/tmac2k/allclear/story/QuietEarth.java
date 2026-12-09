@@ -41,6 +41,7 @@ public final class QuietEarth {
         if (player.tickCount % 100 == 0) heartGone(player, level);
         if (player.tickCount % 100 == 40) choirLead(player, level);
         lens(player, level);
+        SuitAbilities.oreSense(player, level);   // D7: Cradle
         mourning(player, level);
     }
 
@@ -108,6 +109,7 @@ public final class QuietEarth {
                 if (kinds >= 5) Story.award(player, "holds_5");
                 if (kinds >= 15) Story.award(player, "holds_15");
                 if (kinds >= ATLAS_HOLDS) Story.award(player, "holds_all");
+                VoicedBounties.newHold(player);   // D9: Somewhere New
             }
             if (first) {
                 Thoughts.think(player, "hold");
@@ -132,7 +134,7 @@ public final class QuietEarth {
     /** Holding the Vigilite lens: every Restless within range glows, through walls, for a moment. */
     public static void lens(ServerPlayer player, ServerLevel level) {
         boolean held = player.getMainHandItem().is(StoryItems.VIGILITE_LENS.get()) || player.getOffhandItem().is(StoryItems.VIGILITE_LENS.get());
-        if (!held) return;
+        if (!held && !SuitAbilities.visorLens(player)) return;   // D7: Vigil, sneaking
         var near = level.getEntitiesOfClass(RestlessEntity.class, player.getBoundingBox().inflate(LENS_RANGE));
         for (RestlessEntity r : near) r.addEffect(new MobEffectInstance(MobEffects.GLOWING, 30, 0, false, false));
         if (!near.isEmpty() && Story.award(player, "lens_used")) Thoughts.think(player, "lens");

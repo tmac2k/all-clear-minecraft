@@ -19,6 +19,7 @@ public final class RestlessScaling {
 
     /** Per milestone, added to the base: +25% health and +30% damage, so milestone 9 is 3.25x health, 3.7x damage. */
     static final double HEALTH_STEP = 0.25, DAMAGE_STEP = 0.30;
+    static final net.minecraft.resources.ResourceLocation STORY_BOSS = com.tmac2k.allclear.AllClear.id("story_profile_boss");
     static final net.minecraft.resources.ResourceLocation ID = AllClear.id("chapter_scaling");
 
     public static void register(IEventBus bus) {
@@ -26,6 +27,15 @@ public final class RestlessScaling {
     }
 
     private static void onSpawn(FinalizeSpawnEvent event) {
+        // E S2: the Story profile softens the bosses that hunt you (Packleader, Custodian) to three quarters.
+        if ((event.getEntity() instanceof com.tmac2k.allclear.entity.PackleaderEntity || event.getEntity() instanceof com.tmac2k.allclear.entity.CustodianEntity)
+                && MissionProfile.of(event.getLevel().getLevel()) == MissionProfile.STORY) {
+            var hp = event.getEntity().getAttribute(Attributes.MAX_HEALTH);
+            if (hp != null) {
+                hp.addOrReplacePermanentModifier(new AttributeModifier(STORY_BOSS, -0.25, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                event.getEntity().setHealth(event.getEntity().getMaxHealth());
+            }
+        }
         if (!(event.getEntity() instanceof RestlessEntity r)) return;
         var level = event.getLevel().getLevel();
         // After the launch STEWARD burns the old Keystone beacon bright to bring the ships down, and every Restless hears it.
@@ -49,8 +59,8 @@ public final class RestlessScaling {
         var health = r.getAttribute(Attributes.MAX_HEALTH);
         var damage = r.getAttribute(Attributes.ATTACK_DAMAGE);
         if (health == null || damage == null) return;
-        health.addOrReplacePermanentModifier(new AttributeModifier(ID, HEALTH_STEP * milestone, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-        damage.addOrReplacePermanentModifier(new AttributeModifier(ID, DAMAGE_STEP * milestone, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        health.addOrReplacePermanentModifier(new AttributeModifier(ID, MissionProfile.of(r.level()).healthStep() * milestone, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        damage.addOrReplacePermanentModifier(new AttributeModifier(ID, MissionProfile.of(r.level()).damageStep() * milestone, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         r.setHealth(r.getMaxHealth());
     }
 }

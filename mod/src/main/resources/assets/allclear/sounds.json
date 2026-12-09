@@ -1,4 +1,9 @@
 {
+  "story.steward_voice_2": {"subtitle": "subtitles.allclear.steward_voice", "sounds": [{"name": "allclear:story/steward_voice_2"}]},
+  "story.steward_voice_3": {"subtitle": "subtitles.allclear.steward_voice", "sounds": [{"name": "allclear:story/steward_voice_3"}]},
+  "story.steward_voice_4": {"subtitle": "subtitles.allclear.steward_voice", "sounds": [{"name": "allclear:story/steward_voice_4"}]},
+  "story.marian_radio": {"subtitle": "subtitles.allclear.marian_radio", "sounds": [{"name": "allclear:story/marian_radio_1"}, {"name": "allclear:story/marian_radio_2"}]},
+  "story.crew_radio": {"subtitle": "subtitles.allclear.crew_radio", "sounds": [{"name": "allclear:story/crew_radio_1"}, {"name": "allclear:story/crew_radio_2"}]},
   "story.choir_far": {"subtitle": "subtitles.allclear.choir_far", "sounds": [{"name": "minecraft:mob/allay/idle_without_item1", "pitch": 0.5, "volume": 0.7}, {"name": "minecraft:mob/allay/idle_without_item2", "pitch": 0.5, "volume": 0.7}, {"name": "minecraft:ambient/cave/cave13", "pitch": 0.6, "volume": 0.5}]},
   "perimeter.tell": {"subtitle": "subtitles.allclear.perimeter.tell", "sounds": [{"name": "minecraft:block/beacon/power_select"}]},
   "perimeter.shot": {"subtitle": "subtitles.allclear.perimeter.shot", "sounds": [{"name": "minecraft:mob/warden/sonic_boom1"}, {"name": "minecraft:mob/warden/sonic_boom2"}, {"name": "minecraft:mob/warden/sonic_boom3"}, {"name": "minecraft:mob/warden/sonic_boom4"}]},

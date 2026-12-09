@@ -247,6 +247,10 @@ public final class StoryItems {
     public static final DeferredItem<Item> HEXIUM_SHARD = ModItems.ITEMS.register("hexium_shard",
             () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
 
+    /** D9: something of the crew's, taken off them when they were carried in; turns up in hold chests once one is freed. */
+    public static final DeferredItem<Item> CREW_KEEPSAKE = ModItems.ITEMS.register("crew_keepsake",
+            () -> new Item(new Item.Properties().stacksTo(16)));
+
     /**
      * Hexium ore: the debris ring (the End) is STEWARD's wreckage. Its lattice kept assembling after
      * the satellites broke up, and grew into the rock. Drops shards; needs a diamond pick.

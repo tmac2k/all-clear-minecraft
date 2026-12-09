@@ -244,7 +244,7 @@ public final class Seventh {
         int chapter = AllClearState.get(level).getChapter();
         if (data.state.isEmpty() && chapter >= 2 && hintDue(p)) Thoughts.think(p, "seventh_hint");
         double d2 = p.distanceToSqr(data.grave.getCenter());
-        if (d2 < NOTICE_REACH * NOTICE_REACH && chapter >= 2) Thoughts.think(p, "seventh_grave");
+        if (d2 < NOTICE_REACH * NOTICE_REACH && chapter >= 2) { Thoughts.think(p, "seventh_grave"); Story.award(p, "seventh_grave_seen"); }
         if (!data.opened && d2 < OPEN_REACH * OPEN_REACH && ready(p) && level.getGameTime() >= data.nextTry) {
             data.nextTry = level.getGameTime() + 100;
             if (open(level, data.grave)) {
@@ -259,7 +259,7 @@ public final class Seventh {
         }
         if (data.opened && data.room != null && p.distanceToSqr(data.room.getCenter()) < 48 * 48) {
             ensureSeventh(level, data);
-            if (inRoom(data.room, p.blockPosition())) Thoughts.think(p, "seventh_room");
+            if (inRoom(data.room, p.blockPosition())) { Thoughts.think(p, "seventh_room"); Story.award(p, "seventh_room_seen"); }
         }
     }
 

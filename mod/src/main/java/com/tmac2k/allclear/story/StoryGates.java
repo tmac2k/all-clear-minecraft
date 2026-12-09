@@ -109,6 +109,8 @@ public final class StoryGates {
     /** True when this player can't use something that opens in {@code required}. */
     public static boolean locked(Player player, int required) {
         if (required <= 0 || player.getAbilities().instabuild || player.isSpectator()) return false;
+        // E S2: the open toolbox takes the mod locks off; places (space, the Aether) and the MekaSuit still wait.
+        if (!player.level().isClientSide && required < TOOLBOX_KEEPS && AllClearState.get(player.level()).isToolbox()) return false;
         int chapter = player.level().isClientSide ? clientChapter : AllClearState.get(player.level()).getChapter();
         return chapter < required;
     }
@@ -176,7 +178,18 @@ public final class StoryGates {
 
     /** Sends the gate table and the chapter to one player. */
     public static void sync(ServerPlayer player) {
-        StoryNetwork.sendGates(player, AllClearState.get(player.level()).getChapter(), byNamespace, byId);
+        AllClearState st = AllClearState.get(player.level());
+        StoryNetwork.sendGates(player, st.getChapter(), st.isToolbox() ? open(byNamespace) : byNamespace, st.isToolbox() ? open(byId) : byId);
+    }
+
+    /** E S2: chapters the open toolbox never opens (8: space and the Aether; 9: the MekaSuit). */
+    public static final int TOOLBOX_KEEPS = 8;
+
+    /** The gate table as an open-toolbox client sees it: everything before {@link #TOOLBOX_KEEPS} unlocked. */
+    static java.util.Map<String, Integer> open(java.util.Map<String, Integer> gates) {
+        java.util.Map<String, Integer> out = new java.util.HashMap<>();
+        gates.forEach((k, v) -> { if (v >= TOOLBOX_KEEPS) out.put(k, v); });
+        return out;
     }
 
     public static void syncAll(MinecraftServer server) {

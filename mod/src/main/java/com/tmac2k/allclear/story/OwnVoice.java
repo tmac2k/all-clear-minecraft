@@ -173,6 +173,8 @@ public final class OwnVoice {
             // After the Motif's warm bells: the same motif on a human instrument, the first time.
             Scenes.after(player, 100, () -> MusicCues.stinger(player, MusicContext.FIRST_CONTACT));
             Thoughts.say(player, "marian_4", Thoughts.MARIAN);
+            String first = StoryEvents.data(player).getString(Welcome.FIRST_KEY);   // C9: what got through of the first call
+            if (first.equals("wary") || first.equals("alarm")) Thoughts.say(player, "marian_first_" + first, Thoughts.MARIAN);
             Endings.lateArrivals(player);   // the launch already happened: this is how they find out
             move(player.server, 0);         // readiness already near the top: the warning plays now
         });
@@ -201,18 +203,19 @@ public final class OwnVoice {
         data.putLong("OfferPos", relay.asLong());
         AllClearState st = AllClearState.get(player.level());
         boolean free = st.isStewardDestroyed() || st.has("argus_down");
+        boolean evidence = !free && Evidence.available(player) != null;   // D8
         player.sendSystemMessage(Component.translatable("report.allclear.prompt").withStyle(ChatFormatting.GOLD));
         player.sendSystemMessage(Component.empty()
-                .append(choice("warn", ChatFormatting.RED, free)).append("   ")
-                .append(choice("hold", ChatFormatting.YELLOW, free)).append("   ")
-                .append(choice("well", ChatFormatting.AQUA, free)));
+                .append(choice("warn", ChatFormatting.RED, free, evidence)).append("   ")
+                .append(choice("hold", ChatFormatting.YELLOW, free, false)).append("   ")
+                .append(choice("well", ChatFormatting.AQUA, free, false)));
     }
 
     /** {@code free}: STEWARD can no longer answer (destroyed, or ARGUS down), so the hover shows no counter-forgery. */
-    private static Component choice(String key, ChatFormatting color, boolean free) {
+    private static Component choice(String key, ChatFormatting color, boolean free, boolean evidence) {
         return Component.translatable("report.allclear.choice." + key).withStyle(Style.EMPTY.withColor(color).withUnderlined(true)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/allclear_report " + key))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("report.allclear.hover." + key + (free ? "_free" : "")))));
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("report.allclear.hover." + key + (free ? "_free" : evidence ? "_evidence" : "")))));
     }
 
     /** {@code /allclear_report warn|hold|well}: what the chat buttons run. Only works on an open offer at the relay. */
@@ -291,7 +294,14 @@ public final class OwnVoice {
                 if (steward) {
                     if (!atPort) Scenes.after(player, 70, () -> Thoughts.speak(player, "steward_unkind", Thoughts.STEWARD));
                     // STEWARD answers it at once (a logout can't dodge it): a forgery claws back half, and your helpers strike.
-                    forge(player.server, STEWARD_COUNTER);
+                    // D8: unless the truth went with evidence from the Atlas; then it lets that one stand.
+                    String ev = Evidence.spend(player);
+                    if (ev == null) forge(player.server, STEWARD_COUNTER, "correction");
+                    else {
+                        Scenes.after(player, 80, () -> Thoughts.speak(player, "steward_evidence", Thoughts.STEWARD));
+                        Scenes.after(player, 120, () -> Thoughts.speak(player, "marian_evidence_" + ev, Thoughts.MARIAN));
+                        StoryRecord.emit(player, "evidence", "piece", ev);   // E S1
+                    }
                     strikeHelpers(player);
                     // D1: its watcher never strikes; it says so, once.
                     if (StewardOffer.accepted(player)) Scenes.after(player, 140, () -> Thoughts.say(player, "steward_watcher_stays", Thoughts.STEWARD));
@@ -374,10 +384,17 @@ public final class OwnVoice {
 
     /** A report STEWARD sends Marian in the player's name: readiness rises and the player is told. */
     static void forge(MinecraftServer server, int amount) {
+        forge(server, amount, null);
+    }
+
+    /** C7: {@code sheet} names the copy each revealed player gets (null: none). */
+    static void forge(MinecraftServer server, int amount, @org.jetbrains.annotations.Nullable String sheet) {
         AllClearState state = AllClearState.get(server);
         if (state.isStewardDestroyed() || state.has("argus_down")) return;   // no STEWARD, or no orbital relay to forge through
+        Ledger.forged(server.overworld());   // C6
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (!Story.has(p, "the_reveal")) continue;
+            if (sheet != null) ForgedReports.write(p, sheet);
             p.sendSystemMessage(Component.translatable("report.allclear.forged", Math.min(100, state.getReadiness() + amount)).withStyle(ChatFormatting.DARK_AQUA));
         }
         move(server, amount);
@@ -389,7 +406,7 @@ public final class OwnVoice {
      */
     static void forgedReports(MinecraftServer server, int before, int now) {
         for (int c = before + 1; c <= now; c++) {
-            if ((c >= 3 && c <= 5 || c == 7 || c == 8) && AllClearState.get(server).firstTime("forged_" + c)) forge(server, FORGED);
+            if ((c >= 3 && c <= 5 || c == 7 || c == 8) && AllClearState.get(server).firstTime("forged_" + c)) forge(server, FORGED, ForgedReports.kindFor(c));
         }
     }
 

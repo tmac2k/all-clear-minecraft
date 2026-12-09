@@ -18,7 +18,8 @@
   "client": [
     "client.PanoramaRendererMixin",
     "client.ScreenMixin",
-    "client.LevelLoadingScreenMixin"
+    "client.LevelLoadingScreenMixin",
+    "client.ParticleEngineMixin"
   ],
   "injectors": {
     "defaultRequire": 1

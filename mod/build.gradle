@@ -243,6 +243,15 @@ tasks.register('renderMusic', JavaExec) {
     args([outDir, jarPath] + only)
 }
 
+// E S6: the story's voice sounds (STEWARD, Marian, the crew) into the mod's own assets.
+tasks.register('renderSfx', JavaExec) {
+    group = 'allclear'
+    description = 'Renders the signature voice sounds to assets/allclear/sounds/story.'
+    classpath = sourceSets.music.runtimeClasspath
+    mainClass = 'com.tmac2k.allclear.music.RenderSfx'
+    args([file('src/main/resources/assets/allclear/sounds/story').path])
+}
+
 // The trailer cue (docs/trailer-music.md): build/trailer/trailer.wav, its cue sheet and a loudness graph. Never in the jar.
 tasks.register('renderTrailer', JavaExec) {
     group = 'allclear'

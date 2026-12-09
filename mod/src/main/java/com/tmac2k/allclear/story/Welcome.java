@@ -61,6 +61,8 @@ public final class Welcome {
             for (ItemStack s : player.getInventory().items) {
                 if (s.getItem() instanceof CrewPatchItem && Story.award(player, "patch_found")) Thoughts.think(player, "patch");
                 var book = s.get(DataComponents.WRITTEN_BOOK_CONTENT);
+                String forged = ForgedReports.kindOf(s);   // C7: a forged sheet in the pack
+                if (!forged.isEmpty() && Story.award(player, "doc_forged_" + forged)) Story.award(player, "doc_forged");
                 if (book == null || !Story.isStoryBook(s, book)) continue;
                 String title = book.title().raw();
                 if (title.equals("The Gift of the Truce") && Story.award(player, "truce_book")) Thoughts.think(player, "truce_book");
@@ -128,7 +130,7 @@ public final class Welcome {
             walkOver(player, radio, walker, 0);
             return true;
         }
-        firstReport(player, radio);
+        offerFirst(player, radio);   // C9
         return true;
     }
 
@@ -140,7 +142,7 @@ public final class Welcome {
         walker.getNavigation().moveTo(player, 1.0);
         Scenes.after(player, 20, () -> {
             if (walker.isAlive() && walker.distanceToSqr(player) > 9 && tries < 15) walkOver(player, radio, walker, tries + 1);
-            else firstReport(player, radio);
+            else offerFirst(player, radio);
         });
     }
 
@@ -151,11 +153,13 @@ public final class Welcome {
     private static final java.util.Map<java.util.UUID, List<FacsimileEntity>> FROZEN = new java.util.HashMap<>();
 
     static void forget(java.util.UUID id) {
+        CHOOSING.remove(id);
         REVEALING.remove(id);
         thaw(FROZEN.remove(id));
     }
 
     static void clearAll() {
+        CHOOSING.clear();
         REVEALING.clear();
         FROZEN.values().forEach(Welcome::thaw);
         FROZEN.clear();
@@ -171,12 +175,86 @@ public final class Welcome {
         }
     }
 
+    // ---------------------------------------------------------------- C9: the first report is a choice
+
+    /** Where the player chose their first words (story data): hopeful, wary or alarm. Absent means hopeful. */
+    public static final String FIRST_KEY = "FirstReport";
+    public static final String[] KINDS = {"hopeful", "wary", "alarm"};
+    static final int CHOICE_RANGE = 8, CHOICE_TICKS = 1200;
+    /** Readiness at the reveal for each choice: your words carried STEWARD's case, or two words got through. */
+    static int readinessFor(String kind) { return kind.equals("hopeful") ? 5 : kind.equals("alarm") ? -5 : 0; }
+
+    private static final java.util.Map<java.util.UUID, BlockPos> CHOOSING = new java.util.HashMap<>();
+
+    /** Before anything is sent: "What do I tell them?" and three answers in chat. Walking off or a minute cancels. */
+    static void offerFirst(ServerPlayer player, BlockPos radio) {
+        REVEALING.add(player.getUUID());
+        CHOOSING.put(player.getUUID(), radio.immutable());
+        Thoughts.think(player, "first_report_choice");
+        net.minecraft.network.chat.MutableComponent line = net.minecraft.network.chat.Component.translatable("report.allclear.first.prompt").withStyle(ChatFormatting.GRAY);
+        for (String k : KINDS) {
+            var style = net.minecraft.network.chat.Style.EMPTY.withColor(ChatFormatting.GOLD).withUnderlined(true)
+                    .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, "/allclear_first " + k))
+                    .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,
+                            net.minecraft.network.chat.Component.translatable("report.allclear.first.hover_" + k)));
+            line.append(" ").append(net.minecraft.network.chat.Component.translatable("report.allclear.first.choice_" + k).withStyle(style));
+        }
+        player.sendSystemMessage(line);
+        long until = player.level().getGameTime() + CHOICE_TICKS;
+        watchChoice(player, radio, until);
+    }
+
+    private static void watchChoice(ServerPlayer player, BlockPos radio, long until) {
+        Scenes.after(player, 20, () -> {
+            if (!radio.equals(CHOOSING.get(player.getUUID()))) return;   // chosen, or gone
+            boolean away = !player.isAlive() || player.distanceToSqr(radio.getX() + 0.5, radio.getY() + 0.5, radio.getZ() + 0.5) > CHOICE_RANGE * CHOICE_RANGE;
+            if (away || player.level().getGameTime() >= until) {
+                cancelChoice(player.getUUID());
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("report.allclear.first.cancelled").withStyle(ChatFormatting.GRAY), true);
+            } else watchChoice(player, radio, until);
+        });
+    }
+
+    static void cancelChoice(java.util.UUID id) {
+        if (CHOOSING.remove(id) != null) REVEALING.remove(id);
+    }
+
+    /** Tests: whether this player is choosing their first words. */
+    public static boolean choosing(ServerPlayer player) { return CHOOSING.containsKey(player.getUUID()); }
+
+    /** The click: sends the chosen words. */
+    public static boolean choose(ServerPlayer player, String kind) {
+        BlockPos radio = CHOOSING.remove(player.getUUID());
+        if (radio == null || !java.util.Arrays.asList(KINDS).contains(kind)) {
+            if (radio != null) CHOOSING.put(player.getUUID(), radio);
+            return false;
+        }
+        firstReport(player, radio, kind);
+        return true;
+    }
+
+    public static void registerCommand(com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> d) {
+        d.register(net.minecraft.commands.Commands.literal("allclear_first")
+                .then(net.minecraft.commands.Commands.argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word())
+                        .executes(ctx -> {
+                            ServerPlayer p = ctx.getSource().getPlayerOrException();
+                            return choose(p, com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "kind")) ? 1 : 0;
+                        })));
+    }
+
     public static void firstReport(ServerPlayer player, BlockPos radio) {
+        firstReport(player, radio, "hopeful");
+    }
+
+    public static void firstReport(ServerPlayer player, BlockPos radio, String kind) {
+        CHOOSING.remove(player.getUUID());
+        StoryEvents.data(player).putString(FIRST_KEY, kind);
         REVEALING.add(player.getUUID());
         ServerLevel level = player.serverLevel();
         Story.award(player, "first_report");
         AllClear.LOGGER.info("[STORY] first report from {} at {}", player.getGameProfile().getName(), radio);
-        say(player, "report.allclear.first.out", ChatFormatting.GOLD);
+        say(player, kind.equals("hopeful") ? "report.allclear.first.out" : "report.allclear.first.out_" + kind, ChatFormatting.GOLD);
+        StoryRecord.emit(player, "first_report", "kind", kind);   // E S1
         level.playSound(null, radio, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 0.8F, 1.2F);
 
         List<FacsimileEntity> near = level.getEntitiesOfClass(FacsimileEntity.class, player.getBoundingBox().inflate(32),
@@ -204,7 +282,7 @@ public final class Welcome {
             }
             // The radio answers in the recall's own voice: the tone that called the Pilgrim home (11.1).
             Motif.play(player, Motif.Variant.RECALL);
-            Thoughts.say(player, "steward_relayed", Thoughts.STEWARD);
+            Thoughts.say(player, kind.equals("hopeful") ? "steward_relayed" : "steward_relayed_" + kind, Thoughts.STEWARD);
         });
         Scenes.after(player, 130, () -> Thoughts.say(player, "steward_hello", Thoughts.STEWARD));
         Scenes.after(player, 135, () -> Thoughts.think(player, "reveal_recognise"));
@@ -224,6 +302,7 @@ public final class Welcome {
             }
             FROZEN.remove(player.getUUID());
             REVEALING.remove(player.getUUID());
+            OwnVoice.move(player.server, readinessFor(kind));   // C9: before the chapter 3 forgery
             Story.award(player, "the_reveal");
             Story.award(player, "mission_confirm");
             com.tmac2k.allclear.network.StoryNetwork.sendReadiness(player, 0);   // readiness on the visor from here (proposal D3)

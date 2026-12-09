@@ -123,6 +123,7 @@ public final class Facility {
         }
         Story.award(player, "crew_freed");
         CrewTalk.freed(player, n, count);   // C1: who they are, and what they say
+        FacilityAlert.onCrewFreed(player, n);   // B3: freed unseen, unlogged
         StoryEvents.data(player).putInt("CrewFreed", count);
         if (count >= 5) {
             for (ServerPlayer p : player.server.getPlayerList().getPlayers()) if (Story.has(p, "facility_entered")) Story.award(p, "crew_all");

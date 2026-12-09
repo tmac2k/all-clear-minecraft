@@ -155,7 +155,8 @@ public final class FacilityLife {
         int clicks = last != null && last[0] == pos.asLong() ? (int) last[1] + 1 : 0;
         READ.put(player.getUUID(), new long[] {pos.asLong(), clicks});
         String zone = zone(frame.local(pos));
-        player.sendSystemMessage(text(level, zone, base(pos) + clicks));
+        if (line(zone, base(pos) + clicks).equals("message.allclear.terminal.pods.5")) Story.award(player, "log_corrected_seen");   // C4 / C11
+        player.sendSystemMessage(Ledger.isLedger(frame.local(pos)) ? Ledger.line(player, clicks) : text(level, zone, base(pos) + clicks));   // C6
         level.playSound(null, pos, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.3F, 1.8F);
         return true;
     }
@@ -169,7 +170,8 @@ public final class FacilityLife {
         if (!level.getBlockState(pos).is(ModBlocks.MONITOR.get()) || !isTerminal(frame.local(pos))) return;
         long[] last = READ.get(player.getUUID());
         int clicks = last != null && last[0] == pos.asLong() ? (int) last[1] : 0;
-        player.displayClientMessage(text(level, zone(frame.local(pos)), base(pos) + clicks), true);
+        if (line(zone(frame.local(pos)), base(pos) + clicks).equals("message.allclear.terminal.pods.5")) Story.award(player, "log_corrected_seen");   // C4 / C11
+        player.displayClientMessage(Ledger.isLedger(frame.local(pos)) ? Ledger.line(player, clicks) : text(level, zone(frame.local(pos)), base(pos) + clicks), true);   // C6
     }
 
     // ---------------------------------------------------------------- moving light
@@ -231,7 +233,11 @@ public final class FacilityLife {
             Direction f = level.getBlockState(p).getValue(LightStripBlock.FACING);
             double x = p.getX() + 0.5 - f.getStepX() * 0.4, y = p.getY() + 0.5 - f.getStepY() * 0.4, z = p.getZ() + 0.5 - f.getStepZ() * 0.4;
             // count 0: the offsets are the mote's velocity, so it glides along the line and fades.
-            level.sendParticles(player, ParticleTypes.END_ROD, false, x, y, z, 0, run.getStepX(), run.getStepY(), run.getStepZ(), 0.3);
+            // B3: amber once the Facility is alert, red from level 2.
+            int alert = FacilityAlert.level();
+            net.minecraft.core.particles.ParticleOptions mote = alert <= 0 ? ParticleTypes.END_ROD
+                    : new net.minecraft.core.particles.DustParticleOptions(alert == 1 ? new org.joml.Vector3f(1F, 0.6F, 0.1F) : new org.joml.Vector3f(0.95F, 0.12F, 0.1F), 1.2F);
+            level.sendParticles(player, mote, false, x, y, z, 0, run.getStepX(), run.getStepY(), run.getStepZ(), 0.3);
             sent++;
         }
     }

@@ -81,6 +81,7 @@ final class Ch3DigIn {
                         "It's still Marian Colony's suit. Now it holds against claws.",
                         "",
                         "&7Lost a piece of the survey suit? Iron or diamond armour takes the plating too.")
+                .more("&6The full set&r: my digging makes half the noise, and underground the visor chimes softly at the nearest Cradlite, Vigilite or diamond.")
                 .item("allclear:cradlium_helmet", 1).item("allclear:cradlium_chestplate", 1)
                 .item("allclear:cradlium_leggings", 1).item("allclear:cradlium_boots", 1)
                 .choice("create:andesite_alloy*32", "minecraft:diamond*4", "minecraft:ender_pearl*8").xp(200);

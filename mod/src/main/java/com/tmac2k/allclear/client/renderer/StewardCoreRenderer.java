@@ -68,7 +68,8 @@ public class StewardCoreRenderer extends EntityRenderer<StewardCoreEntity> {
         float time = (e.tickCount + partial) * 0.05F;
         float pulse = dead ? 0F : 0.75F + 0.25F * Mth.sin(time * (unrestricted ? 3F : open ? 3.6F : 1.2F));
         // The state's colour, for the spine and the crown band: cyan shielded, white open, a white strobe unrestricted.
-        float strobe = unrestricted ? (Mth.sin(time * 9F) > 0 ? 1F : 0.45F) : 1F;
+        float strobe = !unrestricted ? 1F : com.tmac2k.allclear.client.StorySettings.reduceFlashes()
+                ? 0.8F + 0.2F * Mth.sin(time * 0.157F) : (Mth.sin(time * 9F) > 0 ? 1F : 0.45F);   // E S9: a slow breathe instead of the strobe
         float[] tone = open || unrestricted ? new float[] {strobe, strobe, strobe} : new float[] {0.3F, 0.85F, 1F};
 
         pose.pushPose();

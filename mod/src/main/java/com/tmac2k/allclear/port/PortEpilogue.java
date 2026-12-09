@@ -378,6 +378,30 @@ public final class PortEpilogue {
      * do with it (or, once they've gone, the vault files it). Returns false when the hatch should treat the
      * stack as an ordinary delivery.
      */
+    /**
+     * C8: A Letter to Ana, fed through the hatch once Noor has met you, any time (no ending needed). Noor finds Ana
+     * by the next visit. After a launch the vault files it: nobody is there to read it.
+     */
+    public static boolean letter(ServerPlayer p, ItemStack held) {
+        var book = held.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+        if (book == null || !"A Letter to Ana".equals(book.title().raw())) return false;
+        if (!Story.has(p, "noor_met")) return false;
+        CompoundTag pd = Port.data(p);
+        if (pd.getBoolean("LetterToAna")) return false;
+        pd.putBoolean("LetterToAna", true);
+        pd.putInt("LetterVisit", pd.getInt("Visits"));
+        held.shrink(1);
+        p.level().playSound(null, p.blockPosition(), SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.8F, 1.0F);
+        if (launched(p.server)) {
+            Port.tell(p, "letter.filed");
+        } else {
+            Port.tell(p, "letter.took");
+            Thoughts.speak(p, "noor_letter_1", Thoughts.MARIAN);
+        }
+        Story.award(p, "ana_letter");
+        return true;
+    }
+
     public static boolean keepsake(ServerPlayer p, ItemStack held) {
         if (ending(p) == null) return false;
         String kind = keepsakeKind(held);

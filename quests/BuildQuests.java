@@ -240,6 +240,8 @@ public class BuildQuests {
         Quest event(String event, String title) { return task(new Task("advancement", "allclear:story/" + event, 1, title)); }
         Quest item(String id, int count) { return task(new Task("item", id, count, null)); }
         Quest item(String id, int count, String title) { return task(new Task("item", id, count, title)); }
+        /** An item task that takes what it asks for (FTB consume_items), for hand-ins. */
+        Quest consume(String id, int count, String title) { return task(new Task("item_consume", id, count, title)); }
         Quest kill(String entity, int count) { return task(new Task("kill", entity, count, null)); }
         Quest kill(String entity, int count, String title) { return task(new Task("kill", entity, count, title)); }
         Quest task(Task t) { tasks.add(t); return this; }
@@ -454,6 +456,8 @@ public class BuildQuests {
                                 .append(qu.icon != null ? "icon: { id: " + q(qu.icon) + " }, " : "").append("id: ")
                                 .append(q(tid)).append(", type: \"advancement\"");
                         case "item" -> sb.append(t.count() > 1 ? "count: " + t.count() + "L, " : "").append("id: ").append(q(tid))
+                                .append(", item: { count: 1, id: ").append(q(t.target())).append(" }, type: \"item\"");
+                        case "item_consume" -> sb.append("consume_items: true, ").append(t.count() > 1 ? "count: " + t.count() + "L, " : "").append("id: ").append(q(tid))
                                 .append(", item: { count: 1, id: ").append(q(t.target())).append(" }, type: \"item\"");
                         case "kill" -> sb.append("entity: ").append(q(t.target())).append(", id: ").append(q(tid))
                                 .append(", type: \"kill\", value: ").append(t.count()).append("L");

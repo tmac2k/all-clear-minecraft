@@ -27,6 +27,8 @@ public class SquadCombatGoal extends Goal {
     private int meleeCooldown;
     private int shotCooldown;
     private int aimTicks;
+    private LivingEntity lastTarget;
+    private int holdFire;
     private int repathTicks;
 
     public SquadCombatGoal(FacsimileEntity mob) {
@@ -64,6 +66,12 @@ public class SquadCombatGoal extends Goal {
         LivingEntity target = mob.getTarget();
         if (target == null) return;
         mob.getLookControl().setLookAt(target, 30F, 30F);
+        // D7: a Sovereign suit is misread: on first sight, two seconds before anything is done about it.
+        if (target != lastTarget) {
+            lastTarget = target;
+            holdFire = target instanceof net.minecraft.world.entity.player.Player pl && com.tmac2k.allclear.story.SuitAbilities.misread(pl) ? com.tmac2k.allclear.story.SuitAbilities.HOLD_FIRE : 0;
+        }
+        if (holdFire > 0) { holdFire--; return; }
         if (meleeCooldown > 0) meleeCooldown--;
         if (shotCooldown > 0) shotCooldown--;
 

@@ -83,6 +83,7 @@ final class Ch8Skyward {
                         "&7The upgrade turns up in hold chests. Or: eight Hexium ingots around a diamond block.",
                         "",
                         "&6You'll need it to give the Keystone order.&r")
+                .more("&6The full set&r: once the perimeter is down, STEWARD's watchers and squads take me for one of their own, for a moment longer than they should.")
                 .item("allclear:hexium_helmet", 1).item("allclear:hexium_chestplate", 1)
                 .item("allclear:hexium_leggings", 1).item("allclear:hexium_boots", 1)
                 .choice("allclear:vigilite_ingot*8", "minecraft:netherite_ingot*2", "minecraft:totem_of_undying*1").xp(400);

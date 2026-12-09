@@ -182,6 +182,7 @@ public final class PortLedger {
         CompoundTag hd = Port.data(p);
         boolean again = hd.contains("HatchAt") && now - hd.getLong("HatchAt") <= SEND_ALL_TICKS;
         // After an ending, a keepsake from Earth held in the hand goes to Noor, not to the vault's lots.
+        if (PortEpilogue.letter(p, p.getMainHandItem())) return;   // C8: the Letter to Ana, before or after an ending
         if (PortEpilogue.keepsake(p, p.getMainHandItem())) return;
         if (p.getMainHandItem().isEmpty() && !again) {
             // A bare-handed look: the list, and how to send. Nothing is taken unasked; a second press sends it all.

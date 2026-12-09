@@ -436,7 +436,8 @@ public final class Monolith {
     public static void start(StewardCoreEntity c, ServerPlayer owner, String ending, int players) {
         c.owner = owner.getUUID();
         c.ending = ending;
-        c.maxHealth = (float) (HEALTH * Math.pow(Math.max(1, players), 0.7));
+        c.bossFactor = MissionProfile.of(owner.level()).bossHealth();   // E S2
+        c.maxHealth = (float) (HEALTH * Math.pow(Math.max(1, players), 0.7)) * c.bossFactor;
         c.health = c.maxHealth;
         c.cycle = 0;
         c.meleeHits = c.rangedHits = 0;
@@ -453,7 +454,7 @@ public final class Monolith {
 
     /** Players the window's hit count scales with, from the health set at the start. */
     static int party(StewardCoreEntity c) {
-        return Math.max(1, (int) Math.round(Math.pow(c.maxHealth / HEALTH, 1 / 0.7)));
+        return Math.max(1, (int) Math.round(Math.pow(c.maxHealth / c.bossFactor / HEALTH, 1 / 0.7)));
     }
 
     public static int hitsNeeded(StewardCoreEntity c) {
@@ -706,7 +707,7 @@ public final class Monolith {
                 sound(c, SoundEvents.BEACON_DEACTIVATE, 3F, 1.2F);
                 for (ServerPlayer p : r.players)
                     p.displayClientMessage(Component.translatable("message.allclear.monolith.open").withStyle(ChatFormatting.AQUA), true);
-                if (c.cycle == 0 && !r.reportPlayed) { r.reportPlayed = true; sayAs(c, "monolith_report_1", Thoughts.SELF); say(c, "monolith_window"); }
+                if (c.cycle == 0 && !r.reportPlayed) { r.reportPlayed = true; sayAs(c, report1(r), Thoughts.SELF); say(c, "monolith_window"); }
             }
             case CLOSE -> { c.setLook(StewardCoreEntity.SHIELDED); sound(c, SoundEvents.IRON_TRAPDOOR_CLOSE, 3F, 0.5F); }
             case UNRESTRICTED -> {
@@ -802,12 +803,23 @@ public final class Monolith {
         if (k == Kind.LASER && phase(c) == 3) { Attack inner = launch(c, r, Kind.PURGE, target); inner.primary = false; inner.t = -45; }
     }
 
+    /** B3: crew cancels allowed: 2 with all five out, 1 with four, and one more with three or more freed unseen. */
+    public static int allowedCancels(int crew, int unlogged) {
+        return (crew >= 5 ? 2 : crew >= 4 ? 1 : 0) + (unlogged >= 3 ? 1 : 0);
+    }
+
+    /** C9: the first report as the fight's players sent it (the first of them). */
+    static String report1(Run r) {
+        String k = r.players.isEmpty() ? "" : StoryEvents.data(r.players.get(0)).getString(Welcome.FIRST_KEY);
+        return k.equals("wary") || k.equals("alarm") ? "monolith_report_1_" + k : "monolith_report_1";
+    }
+
     static boolean crewCancels(StewardCoreEntity c, Run r) {
         int crew = crew(c);
-        int allowed = crew >= 5 ? 2 : crew >= 4 ? 1 : 0;
+        int allowed = allowedCancels(crew, c.level() instanceof net.minecraft.server.level.ServerLevel sl ? FacilityAlert.unlogged(sl) : 0);
         String key = "monolith_cancel:" + c.getStringUUID();
         AllClearState st = AllClearState.get(c.level());
-        int used = st.has(key + ":2") ? 2 : st.has(key + ":1") ? 1 : 0;
+        int used = st.has(key + ":3") ? 3 : st.has(key + ":2") ? 2 : st.has(key + ":1") ? 1 : 0;
         if (used >= allowed) return false;
         st.firstTime(key + ":" + (used + 1));
         sayAs(c, "monolith_crew_cancel_" + (used + 1), Thoughts.CREW);
@@ -927,7 +939,7 @@ public final class Monolith {
                 p.displayClientMessage(Component.translatable("message.allclear.monolith.tripped", RELAY_NAMES[i], n).withStyle(ChatFormatting.GOLD), true);
             // The first cut relay carries your own first report back to you, from the relay itself.
             Run rr = run(c);
-            if (c.cycle == 0 && !rr.reportPlayed) { rr.reportPlayed = true; sayAs(c, "monolith_report_1", Thoughts.SELF); say(c, "monolith_window"); }
+            if (c.cycle == 0 && !rr.reportPlayed) { rr.reportPlayed = true; sayAs(c, report1(rr), Thoughts.SELF); say(c, "monolith_window"); }
             if (n >= 4) to(c, State.WINDOW);
         } else containTrip(c, run(c), i);
         bar(c, run(c).players);
@@ -1011,6 +1023,8 @@ public final class Monolith {
                 c.profile = perHit > StewardFight.MOBILE_PER_STRIKE ? "mobile"
                         : all > 0 && c.meleeHits >= 0.6 * all ? "melee" : all > 0 && c.rangedHits >= 0.6 * all ? "ranged" : "mixed";
                 say(c, "monolith_learned_" + c.profile);
+                if (c.level() instanceof net.minecraft.server.level.ServerLevel sl && c.profile.equals(HoldPlan.last(sl)))
+                    say(c, "monolith_learned_again");   // B2: as at the relays
                 AllClear.LOGGER.info("[STORY] STEWARD's profile: {} (melee {}, ranged {}, moved {})", c.profile, c.meleeHits, c.rangedHits, (int) c.moved);
             }
             case 3 -> say(c, "monolith_45");
@@ -1020,6 +1034,8 @@ public final class Monolith {
                 String last = o == null ? "" : StoryEvents.data(o).getString("LastReport");
                 boolean known = last.equals("warn") || last.equals("hold") || last.equals("well");
                 sayAs(c, known ? "monolith_report_2_" + last : "monolith_report_2", Thoughts.SELF);
+                String sheet = o == null ? "" : StoryEvents.data(o).getString(ForgedReports.LAST_LINE);   // C7: its own copy
+                if (!sheet.isEmpty()) for (ServerPlayer p : run(c).players) Thoughts.say(p, "monolith_report_2_sheet", Thoughts.STEWARD, sheet);
                 say(c, last.equals("warn") ? "monolith_20_warn" : "monolith_20");
             }
             default -> {}
@@ -1189,7 +1205,10 @@ public final class Monolith {
             case 2 -> { relay(c, order.get(0), RelayBreakerBlock.State.OPEN); r.containMask = 1 << order.get(0); likeness(c, r); }
             default -> { relay(c, order.get(0), RelayBreakerBlock.State.OPEN); r.containMask = 1 << order.get(0); r.sequenceLeft = 2; }
         }
-        for (ServerPlayer p : r.players) Thoughts.speak(p, "monolith_eject_" + c.attempt, Thoughts.STEWARD);   // replays on a retry
+        for (ServerPlayer p : r.players) {   // replays on a retry
+            if (c.attempt == 2) Thoughts.speak(p, "monolith_eject_2", Thoughts.STEWARD, String.valueOf(Ledger.days(p)));   // C6: the true count
+            else Thoughts.speak(p, "monolith_eject_" + c.attempt, Thoughts.STEWARD);
+        }   // replays on a retry
         int crew = crew(c);
         if ((c.attempt == 1 && crew >= 4) || (c.attempt == 2 && crew >= 5)) sayAs(c, "monolith_crew_time_" + c.attempt, Thoughts.CREW);
         sound(c, SoundEvents.WARDEN_SONIC_CHARGE, 3F, 0.5F);

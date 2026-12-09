@@ -589,8 +589,8 @@ public final class StewardFight {
             f.setPersistenceRequired();
             f.getPersistentData().putString(TAG, player.getStringUUID());   // a fight figure: no bestiary credit
             f.setCustomName(Component.literal("Likeness of " + player.getGameProfile().getName()).withStyle(ChatFormatting.AQUA));
-            f.getAttribute(Attributes.MAX_HEALTH).setBaseValue(LIKENESS_HP * scale(player));
-            f.setHealth(LIKENESS_HP * scale(player));
+            f.getAttribute(Attributes.MAX_HEALTH).setBaseValue(LIKENESS_HP * scale(player) * MissionProfile.of(player.level()).bossHealth());
+            f.setHealth(f.getMaxHealth());
             switch (style) {
                 case "ranged" -> f.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
                 case "mobile" -> {
@@ -728,7 +728,7 @@ public final class StewardFight {
         if (phase == 2) {
             double hp = 0;
             for (FacsimileEntity f : likenesses(player)) hp += f.getHealth();
-            return (int) Math.round(part + part * (1 - hp / (LIKENESSES * LIKENESS_HP * scale(player))));
+            return (int) Math.round(part + part * (1 - hp / (LIKENESSES * LIKENESS_HP * scale(player) * MissionProfile.of(player.level()).bossHealth())));
         }
         double third = destroying(player) ? 1 - data(player).getFloat("core") / (CORE_HP * coreScale(player)) : data(player).getInt("cycle") / (double) CYCLES;
         return (int) Math.round(Math.min(of, 2 * part + part * third));

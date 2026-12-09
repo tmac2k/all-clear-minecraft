@@ -56,6 +56,12 @@ public final class ModSounds {
 
     // STEWARD's perimeter: vanilla sounds under our own names, so the subtitles say what it is ("Spire fires", not "Warden booms").
     public static final DeferredHolder<SoundEvent, SoundEvent> PERIMETER_TELL = event("perimeter.tell");
+    // E S6: the story's voices (rendered by ./gradlew renderSfx)
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEWARD_VOICE_2 = event("story.steward_voice_2");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEWARD_VOICE_3 = event("story.steward_voice_3");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEWARD_VOICE_4 = event("story.steward_voice_4");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MARIAN_RADIO = event("story.marian_radio");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CREW_RADIO = event("story.crew_radio");
     public static final DeferredHolder<SoundEvent, SoundEvent> PERIMETER_SHOT = event("perimeter.shot");
     /** Proposal D4: the Choir, far off at dusk (interim: vanilla samples pitched low). */
     public static final DeferredHolder<SoundEvent, SoundEvent> CHOIR_FAR = event("story.choir_far");

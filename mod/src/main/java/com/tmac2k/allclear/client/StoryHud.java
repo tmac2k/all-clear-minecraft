@@ -44,11 +44,13 @@ public final class StoryHud {
     public static void register(IEventBus modBus, IEventBus gameBus) {
         modBus.addListener(StoryHud::onRegisterLayers);
         gameBus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
-            if (thoughtAge >= 0 && ++thoughtAge > THOUGHT_TICKS) {
+            if (thoughtAge >= 0 && ++thoughtAge > thoughtTicks) {
                 thoughtAge = -1;
                 // Into chat once the caption has faded, so it can be scrolled back without showing twice at once.
                 Minecraft mc = Minecraft.getInstance();
                 if (thought != null && StorySettings.chatEcho() && mc.gui != null) mc.gui.getChat().addMessage(thought);
+                StoryNetwork.Thought next = WAITING.poll();   // E S9: a longer caption isn't cut off by the next line
+                if (next != null) show(next);
             }
         });
         StoryNetwork.setClientHandlers(StoryHud::onThought, v -> sunsetTick = v.sunsetTick());
@@ -67,19 +69,56 @@ public final class StoryHud {
         });
     }
 
+    /** E S9: lines waiting for the caption (at most 3; a fourth sends the oldest straight to chat). */
+    private static final java.util.ArrayDeque<StoryNetwork.Thought> WAITING = new java.util.ArrayDeque<>();
+    private static int thoughtTicks = THOUGHT_TICKS;
+
     private static void onThought(StoryNetwork.Thought t) {
         if (!StorySettings.thoughts()) return;
-        // A line cut short by the next one still goes to chat, so nothing the story says is lost.
         Minecraft mc = Minecraft.getInstance();
+        // E S9: a caption still showing (and past its first beat) holds the next line back, unless STEWARD's
+        // fight lines must land now, or the reader asked for long captions and the queue is full.
+        if (thoughtAge >= 0 && thought != null && !t.key().contains("monolith_") && thoughtAge < thoughtTicks && thoughtTicks > THOUGHT_TICKS) {
+            WAITING.add(t);
+            if (WAITING.size() > 3) {
+                var old = WAITING.poll();
+                if (StorySettings.chatEcho() && mc.gui != null) mc.gui.getChat().addMessage(text(old));
+            }
+            return;
+        }
+        // A line cut short by the next one still goes to chat, so nothing the story says is lost.
         if (thoughtAge >= 0 && thought != null && StorySettings.chatEcho() && mc.gui != null) mc.gui.getChat().addMessage(thought);
-        // Someone speaking (STEWARD, Marian, the crew) chimes, so the line isn't missed while looking away.
-        // Your own thoughts stay quiet.
-        if (t.voice() != 0) mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                t.voice() == 1 ? net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME : net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BIT.value(),
-                t.voice() == 1 ? 1.5F : t.voice() == 2 ? 0.7F : t.voice() > 10 ? CREW_PITCH[Math.min(5, t.voice() - 11)] : 1.1F, 0.5F));
-        thoughtColor = t.voice() == 1 ? CYAN : t.voice() == 2 ? MARIAN : t.voice() == 3 ? CREW : t.voice() == 4 ? 0xE6E2F2   // 4: Adam, pale
-                : t.voice() > 10 ? CREW_COLOR[Math.min(4, t.voice() - 11)] : ORANGE;
-        thought = Component.translatable(t.key(), t.args().toArray()).withStyle(Style.EMPTY.withItalic(true).withColor(TextColor.fromRgb(thoughtColor)));
+        show(t);
+    }
+
+    private static int colorOf(int voice) {
+        return voice == 1 ? CYAN : voice == 2 ? MARIAN : voice == 3 ? CREW : voice == 4 ? 0xE6E2F2   // 4: Adam, pale
+                : voice > 10 ? CREW_COLOR[Math.min(4, voice - 11)] : ORANGE;
+    }
+
+    private static Component text(StoryNetwork.Thought t) {
+        return Component.literal(StorySettings.cue(StorySettings.speakerCue(), t.voice()))
+                .append(Component.translatable(t.key(), t.args().toArray()))
+                .withStyle(Style.EMPTY.withItalic(true).withColor(TextColor.fromRgb(colorOf(t.voice()))));
+    }
+
+    private static void show(StoryNetwork.Thought t) {
+        Minecraft mc = Minecraft.getInstance();
+        thoughtColor = colorOf(t.voice());
+        thought = text(t);
+        thoughtTicks = StorySettings.captionTicks(thought.getString().length());
+        // E S6: someone speaking is heard before it's read. STEWARD in the Recall motif (2-4 tones by length), Marian's
+        // radio, the crew's helmet radios; Adam keeps his note. Your own thoughts stay quiet.
+        if (t.voice() != 0) {
+            int len = thought.getString().length();
+            net.minecraft.sounds.SoundEvent ev = t.voice() == 1
+                    ? (len <= 40 ? com.tmac2k.allclear.registry.ModSounds.STEWARD_VOICE_2 : len <= 90 ? com.tmac2k.allclear.registry.ModSounds.STEWARD_VOICE_3 : com.tmac2k.allclear.registry.ModSounds.STEWARD_VOICE_4).get()
+                    : t.voice() == 2 ? com.tmac2k.allclear.registry.ModSounds.MARIAN_RADIO.get()
+                    : t.voice() == 3 || t.voice() > 10 ? com.tmac2k.allclear.registry.ModSounds.CREW_RADIO.get()
+                    : net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BIT.value();
+            float pitch = t.voice() > 10 ? CREW_PITCH[Math.min(5, t.voice() - 11)] : t.voice() == 4 ? 1.1F : 1F;
+            mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(ev, pitch, 0.7F));
+        }
         thoughtAge = 0;
         AllClear.LOGGER.info("[STORY] thought {}", t.key());
     }
@@ -88,6 +127,7 @@ public final class StoryHud {
         event.registerAbove(VanillaGuiLayers.OVERLAY_MESSAGE, AllClear.id("thought"), StoryHud::renderThought);
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, AllClear.id("visor"), StoryHud::renderVisor);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, AllClear.id("lens"), StoryHud::renderLens);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, AllClear.id("ring"), SoundRing::render);   // E S5: the visor sound ring
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, AllClear.id("objective"), StoryHud::renderObjective);
     }
 
@@ -194,7 +234,7 @@ public final class StoryHud {
             drawMarker(g, font, mc, o, x, below);
             below += 18;
         }
-        drawReadiness(g, font, x, below);
+        if (StorySettings.readinessLine()) drawReadiness(g, font, x, below);   // E S9: the readiness line setting
     }
 
     /**
@@ -302,7 +342,7 @@ public final class StoryHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.options.hideGui) return;
         var lens = com.tmac2k.allclear.registry.StoryItems.VIGILITE_LENS.get();
-        if (!mc.player.getMainHandItem().is(lens) && !mc.player.getOffhandItem().is(lens)) return;
+        if (!mc.player.getMainHandItem().is(lens) && !mc.player.getOffhandItem().is(lens) && !com.tmac2k.allclear.story.SuitAbilities.visorLens(mc.player)) return;
         int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
         float yaw = mc.player.getYRot();
         for (var e : mc.level.entitiesForRendering()) {
@@ -324,20 +364,25 @@ public final class StoryHud {
         Minecraft mc = Minecraft.getInstance();
         if (thoughtAge < 0 || thought == null || mc.options.hideGui) return;
         float t = thoughtAge + delta.getGameTimeDeltaPartialTick(false);
-        float alpha = Mth.clamp(Math.min(t / FADE, (THOUGHT_TICKS - t) / FADE), 0F, 1F);
+        float alpha = Mth.clamp(Math.min(t / FADE, (thoughtTicks - t) / FADE), 0F, 1F);
         if (alpha <= 0.02F) return;
         Font font = mc.font;
-        int width = g.guiWidth(), maxLine = Math.min(320, width - 40);
+        // E S9: the caption size scales about the caption's own baseline; the layout works in scaled units.
+        float s = StorySettings.captionScale();
+        int width = (int) (g.guiWidth() / s), maxLine = Math.min(320, width - 40);
         var lines = font.split(thought, maxLine);
         // Above the chat area, so a two-line caption never runs into chat.
-        int y = (int) (g.guiHeight() * 0.62) - (lines.size() - 1) * 10;
+        int y = (int) (g.guiHeight() * 0.62 / s) - (lines.size() - 1) * 10;
         int a = (int) (alpha * 255) << 24;
+        g.pose().pushPose();
+        g.pose().scale(s, s, 1F);
         for (FormattedCharSequence line : lines) {
             int w = font.width(line);
             g.fill(width / 2 - w / 2 - 4, y - 2, width / 2 + w / 2 + 4, y + 10, ((int) (alpha * 0x70)) << 24);
             g.drawString(font, line, width / 2 - w / 2, y, thoughtColor | a, true);
             y += 10;
         }
+        g.pose().popPose();
     }
 
     private static void renderVisor(GuiGraphics g, DeltaTracker delta) {

@@ -277,6 +277,85 @@ final class Archive {
                 .desc("A voice with no delay, and my name back on Marian Colony's list.")
                 .check()
                 .loot("tier2").xp(100);
+
+        c.quest("ana", 4, 12.5).title("Forty Years Late").icon("minecraft:written_book").optional().after("ch10.noor").secret()
+                .subtitle("A Letter to Ana")
+                .desc("Ana got her letter. Forty years late, and still in time.")
+                .event("ana_letter", "Feed A Letter to Ana through the port hatch")
+                .xp(50);
+
+        // ---------------------------------------------------------------- C7: in my name
+        c.quest("log_corrected", 0, 15).title("The Last Line").icon("allclear:flight_console").optional().after("log").hideLines().secret()
+                .subtitle("One word")
+                .desc("\"If you're crew: keep quiet. Keep a wall between you and them. Don't trust the &mdark&r lights.\"",
+                        "",
+                        "Haddad wrote lights. STEWARD changed one word, and the word sent me to the settlement.")
+                .event("haddad_log", "Hear what Haddad really wrote")
+                .xp(25);
+
+        String[][] sheets = {
+                {"first", "My First Words", "Rewritten", "My first call home, with STEWARD's edits written in. Whatever I said, it ends the same way."},
+                {"base", "My Base, Reported", "Every detail right", "My base, my drill, my ore, counted to the block. And two helpers who never complain."},
+                {"holds", "My Walks, Reported", "The holds", "Every kind of hold I've walked through, and every night I came through."},
+                {"relay", "My Relay, Reported", "In my own voice", "My own relay, where I can finally speak for myself. It spoke first."},
+                {"crew", "My Crew, Reported", "Resting", "The crew, found. The sheet says they're resting."},
+                {"correction", "A Correction", "Tired and unwell", "Every time I told the truth, a correction followed in my name: I was tired and unwell."},
+        };
+        String[] sheetIds = new String[5];
+        for (int i = 0; i < sheets.length; i++) {
+            String[] s = sheets[i];
+            c.quest("forged_" + s[0], 1.5 + i * 1.5, 15).title(s[1]).icon("minecraft:paper").optional().after("intro").hideLines().secret()
+                    .subtitle(s[2])
+                    .desc(s[3])
+                    .event("doc_forged_" + s[0], "Find the forged sheet")
+                    .xp(25);
+            if (i < 5) sheetIds[i] = "forged_" + s[0];
+        }
+        c.quest("forged_shelf", 11, 15).title("In My Name").icon("minecraft:writable_book").shape("gear").size(1.25).optional().hidden().hideLines()
+                .after(sheetIds)
+                .subtitle("Every forgery, in my hand")
+                .desc("Every report STEWARD sent in my name, true to the last detail but the last line. I kept the copies.")
+                .check()
+                .loot("tier2").xp(150);
+
+        // ---------------------------------------------------------------- C11: the open questions
+        String[][] questions = {
+                {"where", "Where is everyone?", "wake", "doc_page_1", "Carried. \"Not the things from the trees. People. Warm hands.\""},
+                {"night", "What happened on the first night?", "wake", "read_log", "They came for the noise. And lights came the other way."},
+                {"settlers", "Who are the settlers?", "settlement_reached", "the_reveal", "STEWARD. Every one of them."},
+                {"name", "Who told them my name?", "settler_talked", "the_reveal", "The voice that called us home."},
+                {"seat", "Why did it leave me in my seat?", "the_reveal", "map_room", "To tell Marian it was safe. To choose the landing sites."},
+                {"seventh", "What was the seventh day?", "truce_book", "field_log_read", "\"Continue.\""},
+                {"crew", "What does it want with the crew?", "the_reveal", "blanks_seen", "Templates. Faces pending."},
+                {"grave", "Who dug the first grave?", "seventh_grave_seen", "seventh_room_seen", "The Restless did. They mourned before anyone told them how."},
+                {"masks", "Who are the people in masks?", "forgotten_seen", "steward_census", "Not on its census. They never breathed the Truce."},
+                {"haddad", "What did Haddad really write?", "log_corrected_seen", "haddad_log", "Don't trust the lights."},
+                {"keystone", "What is a Keystone?", "bunker_found", "keystone_signed", "An order STEWARD has to obey, if it's given properly."},
+                {"marian", "Will Marian Colony be safe?", "marian_contact", "the_end", "That was mine to decide."},
+        };
+        String[] answered = new String[questions.length];
+        for (int i = 0; i < questions.length; i++) {
+            String[] q = questions[i];
+            double x = (i % 6) * 1.75, y = 17.5 + (i / 6) * 2.5;
+            c.quest("q_" + q[0], x, y).title(q[1]).icon("minecraft:feather").optional().after("intro").hideLines().secret()
+                    .subtitle("An open question")
+                    .desc("I don't know yet.")
+                    .event(q[2], "Wonder about it")
+                    .event(q[3], "Find out")
+                    .xp(10);
+            c.quest("a_" + q[0], x, y + 1).title("Answered").icon("minecraft:writable_book").optional().after("q_" + q[0]).secret()
+                    .subtitle(q[1])
+                    .desc(q[4])
+                    .event(q[3], "Find out")
+                    .xp(25);
+            answered[i] = "a_" + q[0];
+        }
+        c.quest("questions_shelf", 11, 18.75).title("No More Questions").icon("minecraft:lectern").shape("gear").size(1.25).optional().hidden().hideLines()
+                .after(answered)
+                .subtitle("Everything I wondered")
+                .desc("Every question I carried since I woke in my seat, answered. Not all of them the way I wanted.")
+                .check()
+                .loot("tier3").xp(250);
         return c;
     }
 }

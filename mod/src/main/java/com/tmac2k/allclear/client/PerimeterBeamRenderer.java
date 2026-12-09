@@ -103,8 +103,8 @@ public final class PerimeterBeamRenderer {
                 case 1 -> {
                     // Swell in over the first 15%, hold, then thin out; a fast flicker on top.
                     float swell = f < 0.15F ? f / 0.15F : 1F - (float) Math.pow((f - 0.15F) / 0.85F, 2);
-                    float w = swell * (0.85F + 0.15F * (float) Math.sin(time * 2.7F));
-                    prism(vc, m, from, to, 0.13F * w, 1F, 1F, 1F, 1F);
+                    float w = swell * (StorySettings.reduceFlashes() ? 0.92F : 0.85F + 0.15F * (float) Math.sin(time * 2.7F));   // E S9: steady when flashes are reduced
+                    prism(vc, m, from, to, 0.13F * w, 1F, 1F, 1F, StorySettings.reduceFlashes() ? 0.5F : 1F);
                     prism(vc, m, from, to, 0.32F * w, 0.35F, 0.95F, 1F, 0.75F);
                     prism(vc, m, from, to, 0.65F * w, 0.2F, 0.75F, 1F, 0.35F);
                     prism(vc, m, from, to, 1.1F * w, 0.15F, 0.55F, 1F, 0.15F);
