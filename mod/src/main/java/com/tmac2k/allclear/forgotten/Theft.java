@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Vehicle theft (docs/forgotten-spec.md section 6, review 0156). A Forgotten getting away with something leaves
- * in an empty, unlocked vehicle nearby: any Immersive Aircraft (the Kestrel included), a boat in the water, or a
+ * in an empty vehicle nearby: any Immersive Aircraft with fuel in its boiler (the Kestrel included), a boat in the water, or a
  * tamed, saddled horse that isn't tied up. Never the skiff or any other contraption. An aircraft spools up for
  * {@link #SPOOL_TICKS} first, loudly, and a hit or a player at the door pulls the thief out. The vehicle goes to
  * the nearest ruined town ({@code allclear:ruins}) within reach, is left there with a signal fire and a barrel
@@ -60,7 +60,7 @@ public final class Theft {
     public static boolean canTake(Entity v) {
         if (!v.isAlive() || v.isVehicle() || v.isPassenger()) return false;
         if (v instanceof immersive_aircraft.entity.VehicleEntity) {
-            return ForgottenConfig.stealAircraft() && !AircraftKeys.isLocked(v);
+            return ForgottenConfig.stealAircraft() && AircraftFuel.hasFuel(v);
         }
         if (!ForgottenConfig.stealVehicles()) return false;
         if (v instanceof Boat b) {

@@ -1,7 +1,7 @@
 package com.tmac2k.allclear.compat;
 
 import com.tmac2k.allclear.AllClear;
-import com.tmac2k.allclear.forgotten.AircraftKeys;
+import com.tmac2k.allclear.forgotten.AircraftFuel;
 import immersive_aircraft.entity.VehicleEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -18,11 +18,11 @@ import snownee.jade.api.WailaPlugin;
 import snownee.jade.api.config.IPluginConfig;
 
 /**
- * Jade (review 0156): looking at an aircraft says whether it's locked with a key ({@link AircraftKeys}). The lock
- * lives in the aircraft's server-side data, so the server sends it along. Only loaded when Jade is installed.
+ * Jade: looking at an aircraft says whether there's fuel in its boiler, which is what a Forgotten needs to fly it
+ * off ({@link AircraftFuel}). The boiler is server-side, so the server sends the answer. Only loaded with Jade.
  */
 @WailaPlugin
-public class JadeAircraftLock implements IWailaPlugin {
+public class JadeAircraftFuel implements IWailaPlugin {
     @Override
     public void register(IWailaCommonRegistration registration) {
         registration.registerEntityDataProvider(Provider.INSTANCE, VehicleEntity.class);
@@ -36,21 +36,21 @@ public class JadeAircraftLock implements IWailaPlugin {
     enum Provider implements IEntityComponentProvider, IServerDataProvider<EntityAccessor> {
         INSTANCE;
 
-        private static final ResourceLocation UID = AllClear.id("aircraft_lock");
-        private static final String KEY = "AllClearLocked";
+        private static final ResourceLocation UID = AllClear.id("aircraft_fuel");
+        private static final String KEY = "AllClearFuelled";
 
         @Override
         public void appendServerData(CompoundTag data, EntityAccessor accessor) {
-            data.putBoolean(KEY, AircraftKeys.isLocked(accessor.getEntity()));
+            data.putBoolean(KEY, AircraftFuel.hasFuel(accessor.getEntity()));
         }
 
         @Override
         public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
             CompoundTag data = accessor.getServerData();
             if (!data.contains(KEY)) return;
-            boolean locked = data.getBoolean(KEY);
-            tooltip.add(Component.translatable(locked ? "jade.allclear.aircraft_locked" : "jade.allclear.aircraft_unlocked")
-                    .withStyle(locked ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+            boolean fuelled = data.getBoolean(KEY);
+            tooltip.add(Component.translatable(fuelled ? "jade.allclear.aircraft_fuelled" : "jade.allclear.aircraft_empty")
+                    .withStyle(fuelled ? ChatFormatting.GOLD : ChatFormatting.GREEN));
         }
 
         @Override

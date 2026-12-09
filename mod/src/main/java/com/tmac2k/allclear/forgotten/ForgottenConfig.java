@@ -19,7 +19,7 @@ public final class ForgottenConfig {
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.comment("The Forgotten: masked scavengers who scatter when seen, creep through open doors to take",
-                "something from a chest, and leave in any unlocked vehicle they find.").push("forgotten");
+                "something from a chest, and leave in any vehicle they can take: a fuelled aircraft, a loose boat or horse.").push("forgotten");
         ENABLED = b.comment("Spawn the Forgotten at all.").define("enabled", true);
         MAX_PER_PLAYER = b.comment("Most Forgotten within 96 blocks of any one player.").defineInRange("maxPerPlayer", 4, 0, 16);
         SPAWN_CHANCE = b.comment("Chance per player, every 10 seconds of daytime, that a group shows up.")
@@ -31,8 +31,8 @@ public final class ForgottenConfig {
         SPOT_RANGE = b.comment("How far they notice a player who is looking their way.").defineInRange("spotRange", 24, 4, 64);
         CREEP_RANGE = b.comment("How far they look for a container to rummage in.").defineInRange("creepRange", 32, 4, 64);
         MAX_STACK_TAKEN = b.comment("Most of one stackable item taken per visit.").defineInRange("maxStackTaken", 8, 1, 64);
-        STEAL_VEHICLES = b.comment("Leave in unlocked boats and on tamed, saddled horses that aren't tied up.").define("stealVehicles", true);
-        STEAL_AIRCRAFT = b.comment("Fly away in Immersive Aircraft (the Kestrel included) that aren't locked with a key.").define("stealAircraft", true);
+        STEAL_VEHICLES = b.comment("Leave in boats that aren't tied up and on tamed, saddled horses that aren't tied up.").define("stealVehicles", true);
+        STEAL_AIRCRAFT = b.comment("Fly away in Immersive Aircraft (the Kestrel included) left with fuel in the boiler.").define("stealAircraft", true);
         b.pop();
         SPEC = b.build();
     }

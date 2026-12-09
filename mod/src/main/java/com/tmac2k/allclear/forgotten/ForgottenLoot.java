@@ -29,7 +29,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
  * What a Forgotten takes from a container (docs/forgotten-spec.md section 5): one stack or part of one per
  * visit, up to {@link ForgottenConfig#maxStackTaken()} of a stackable item or one unstackable item, weighted
  * toward food and raw materials. Only the everyday and replaceable: never All Clear's own items (story and
- * quest items, keys, the Kestrel), anything enchanted or above common rarity, anything that holds items,
+ * quest items, the Kestrel), anything enchanted or above common rarity, anything that holds items,
  * fluid or energy (storage cells, toolboxes, tanks, batteries), shulker boxes, backpacks, named things, or
  * anything tagged {@code allclear:forgotten_wont_take}. Where it took the last of a stack it leaves a scrap of
  * torn cloth: the calling card that tells the player someone was here (review 0156).

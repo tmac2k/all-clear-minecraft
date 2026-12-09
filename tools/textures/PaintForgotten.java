@@ -60,7 +60,6 @@ public class PaintForgotten {
             made[i] = img;
             System.out.println("wrote " + out);
         }
-        paintKey(new File(assets, "textures/item/aircraft_key.png"));
         paintCloth(new File(assets, "textures/item/torn_cloth.png"));
         if (args.length > 1) preview(made, new File(args[1]));
     }
@@ -101,43 +100,6 @@ public class PaintForgotten {
         System.out.println("wrote " + out);
     }
 
-    /** The aircraft key: a worn steel key with a powder-grey tag on a ring. 16x16. */
-    static void paintKey(File out) throws IOException {
-        String[] rows = {
-                "................",
-                "..........##....",
-                ".........#tt#...",
-                "........#tTTt#..",
-                "........#tTTt#..",
-                ".........#tt#...",
-                "......oo..##....",
-                ".....o..o.......",
-                ".....o..o.......",
-                "......oo........",
-                ".....#s.........",
-                "....#sS.........",
-                "...#sS..........",
-                "..#sSs#.........",
-                ".#sS#s#.........",
-                "..#.............",
-        };
-        BufferedImage k = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
-        for (int y = 0; y < 16; y++)
-            for (int x = 0; x < 16; x++) {
-                int c = switch (rows[y].charAt(x)) {
-                    case '#' -> 0xFF2A2A2E;
-                    case 's' -> 0xFF9EA3A8;
-                    case 'S' -> 0xFFD6DADD;
-                    case 'o' -> 0xFF7C7F84;
-                    case 't' -> 0xFF6F8296;
-                    case 'T' -> 0xFF9FB2C4;
-                    default -> 0;
-                };
-                k.setRGB(x, y, c);
-            }
-        ImageIO.write(k, "png", out);
-        System.out.println("wrote " + out);
-    }
 
     // ---- painting -------------------------------------------------------------------------------------
 

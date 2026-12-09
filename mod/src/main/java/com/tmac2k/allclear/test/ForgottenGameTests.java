@@ -3,7 +3,7 @@ package com.tmac2k.allclear.test;
 import com.tmac2k.allclear.AllClear;
 import com.tmac2k.allclear.entity.ForgottenEntity;
 import com.tmac2k.allclear.flyer.KestrelEntity;
-import com.tmac2k.allclear.forgotten.AircraftKeys;
+import com.tmac2k.allclear.forgotten.AircraftFuel;
 import com.tmac2k.allclear.forgotten.ForgottenSpawner;
 import com.tmac2k.allclear.registry.ModEntities;
 import com.tmac2k.allclear.registry.ModItems;
@@ -70,6 +70,12 @@ public final class ForgottenGameTests {
 
     private static void release(ServerLevel level, List<ChunkPos> forced) {
         forced.forEach(c -> level.setChunkForced(c.x, c.z, false));
+    }
+
+    /** A full boiler, like the starter aircraft: what makes it worth stealing. */
+    private static KestrelEntity fuelled(KestrelEntity k) {
+        com.tmac2k.allclear.worldgen.design.StarterAircraft.fillFuel(k);
+        return k;
     }
 
     private static ForgottenEntity forgotten(ServerLevel level, BlockPos at) {
@@ -157,8 +163,7 @@ public final class ForgottenGameTests {
         ServerLevel level = h.getLevel();
         BlockPos base = new BlockPos(21400, 120, 21000);
         var forced = pad(level, base, 20);
-        BlockPos chest = hut(level, base, true, new ItemStack(ModItems.AIRCRAFT_KEY.get()), new ItemStack(ModItems.KESTREL.get()),
-                new ItemStack(Items.BREAD).copyWithCount(1).copy());
+        BlockPos chest = hut(level, base, true, new ItemStack(ModItems.KESTREL.get()));
         ChestBlockEntity be = (ChestBlockEntity) level.getBlockEntity(chest);
         ItemStack named = new ItemStack(Items.BREAD, 3);
         named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Mom's"));
@@ -179,7 +184,7 @@ public final class ForgottenGameTests {
             ItemStack held = f.getMainHandItem();
             release(level, forced);
             f.discard();
-            h.assertTrue(!carrying, "took " + held + " (keys, the Kestrel and named things are off limits)");
+            h.assertTrue(!carrying, "took " + held + " (the Kestrel and named things are off limits)");
             h.succeed();
         });
     }
@@ -250,13 +255,13 @@ public final class ForgottenGameTests {
     }
 
     @GameTest(template = PLATFORM, batch = "forgotten", timeoutTicks = 300)
-    public static void aThiefLeavesInAnUnlockedKestrelAndItEndsUpInATown(GameTestHelper h) {
+    public static void aThiefLeavesInAFuelledKestrelAndItEndsUpInATown(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos base = new BlockPos(22000, 120, 21000);
         var forced = pad(level, base, 16);
         KestrelEntity k = new KestrelEntity(ModEntities.KESTREL.get(), level);
         k.moveTo(base.getX() + 6.5, base.getY() + 1, base.getZ() + 0.5, 0F, 0F);
-        level.addFreshEntity(k);
+        level.addFreshEntity(fuelled(k));
         Vec3 start = k.position();
         ForgottenEntity f = forgotten(level, base.above());
         f.giveStolen(new ItemStack(Items.BREAD, 4));
@@ -283,33 +288,28 @@ public final class ForgottenGameTests {
     }
 
     @GameTest(template = PLATFORM, batch = "forgotten", timeoutTicks = 260)
-    public static void aLockedKestrelIsLeftAloneAndOnlyItsKeyLetsYouIn(GameTestHelper h) {
+    public static void aKestrelWithAnEmptyBoilerIsLeftAlone(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos base = new BlockPos(22200, 120, 21000);
         var forced = pad(level, base, 12);
         KestrelEntity k = new KestrelEntity(ModEntities.KESTREL.get(), level);
         k.moveTo(base.getX() + 4.5, base.getY() + 1, base.getZ() + 0.5, 0F, 0F);
         level.addFreshEntity(k);
-        ItemStack key = new ItemStack(ModItems.AIRCRAFT_KEY.get());
-        AircraftKeys.cut(key, k);
-        AircraftKeys.setLocked(k, true);
         ForgottenEntity f = forgotten(level, base.above());
         f.giveStolen(new ItemStack(Items.BREAD, 4));
         h.runAfterDelay(200, () -> {
             boolean thiefIn = k.hasPassenger(f);
+            boolean moved = k.position().distanceTo(new Vec3(base.getX() + 4.5, base.getY() + 1, base.getZ() + 0.5)) > 2;
             ServerPlayer p = h.makeMockServerPlayerInLevel();
             p.moveTo(k.getX() + 1, k.getY(), k.getZ());
-            boolean withoutKey = p.startRiding(k);
-            p.getInventory().add(key.copy());
-            boolean withKey = p.startRiding(k);
+            boolean playerIn = p.startRiding(k);
             p.stopRiding();
             p.discard();
             f.discard();
             k.discard();
             release(level, forced);
-            h.assertTrue(!thiefIn, "the thief took a locked Kestrel");
-            h.assertTrue(!withoutKey, "a player without the key got in");
-            h.assertTrue(withKey, "the key holder couldn't get in");
+            h.assertTrue(!thiefIn && !moved, "the thief took a Kestrel with no fuel");
+            h.assertTrue(playerIn, "a player couldn't board an empty Kestrel");
             h.succeed();
         });
     }
@@ -324,7 +324,7 @@ public final class ForgottenGameTests {
         p.moveTo(base.getX() - 18.5, base.getY() + 1, base.getZ() + 0.5, 90F, 0F);   // 22 blocks off, facing away (-x)
         KestrelEntity k = new KestrelEntity(ModEntities.KESTREL.get(), level);
         k.moveTo(base.getX() + 3.5, base.getY() + 1, base.getZ() + 0.5, 0F, 0F);
-        level.addFreshEntity(k);
+        level.addFreshEntity(fuelled(k));
         double y0 = k.getY();
         ForgottenEntity f = forgotten(level, base.above());
         f.giveStolen(new ItemStack(Items.BREAD, 4));
@@ -467,26 +467,24 @@ public final class ForgottenGameTests {
         h.succeed();
     }
 
-    /** A key opens only its aircraft's current lock; a friend rides along with the key holder. */
+    /** Stepping out of a fuelled aircraft reminds a player to take the fuel out: three times, then never again. */
     @GameTest(template = PLATFORM, batch = "forgotten", timeoutTicks = 40)
-    public static void aRecutKeyRetiresTheOldOneAndFriendsRideWithTheKeyHolder(GameTestHelper h) {
+    public static void leavingFuelAboardIsRemindedThreeTimes(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         KestrelEntity k = new KestrelEntity(ModEntities.KESTREL.get(), level);
         k.moveTo(23400.5, 121, 21000.5, 0F, 0F);
-        ItemStack first = new ItemStack(ModItems.AIRCRAFT_KEY.get());
-        AircraftKeys.cut(first, k);
-        AircraftKeys.setLocked(k, true);
-        h.assertTrue(AircraftKeys.opens(first, k), "the key doesn't open its own aircraft");
-        k.getPersistentData().putInt("allclear_lock_id", 1);   // what a re-cut does
-        ItemStack second = new ItemStack(ModItems.AIRCRAFT_KEY.get());
-        AircraftKeys.cut(second, k);
-        h.assertTrue(!AircraftKeys.opens(first, k), "the old key still opens it after a re-cut");
-        h.assertTrue(AircraftKeys.opens(second, k), "the new key doesn't open it");
-        ServerPlayer friend = h.makeMockServerPlayerInLevel();
-        h.assertTrue(!AircraftKeys.mayBoard(k, friend), "anyone can board a locked aircraft");
-        ForgottenEntity f = ModEntities.FORGOTTEN.get().create(level);
-        h.assertTrue(!AircraftKeys.mayBoard(k, f), "a Forgotten can board a locked aircraft");
-        friend.discard();
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        boolean beforeRadio = AircraftFuel.remind(p, fuelled(k));
+        com.tmac2k.allclear.story.Story.award(p, "radio_called");
+        KestrelEntity empty = new KestrelEntity(ModEntities.KESTREL.get(), level);
+        boolean emptyTank = AircraftFuel.remind(p, empty);
+        int given = 0;
+        for (int i = 0; i < 5; i++) if (AircraftFuel.remind(p, k)) given++;
+        p.discard();
+        h.assertTrue(!beforeRadio || level.getDayTime() / 24000L >= 4, "reminded before the Forgotten can be around");
+        h.assertTrue(!emptyTank, "reminded about an empty boiler");
+        h.assertTrue(given == AircraftFuel.REMINDERS - (beforeRadio ? 1 : 0), "reminded " + given + " times");
+        h.assertTrue(AircraftFuel.hasFuel(k) && !AircraftFuel.hasFuel(empty), "fuel check is wrong");
         h.succeed();
     }
 
@@ -498,7 +496,7 @@ public final class ForgottenGameTests {
         var forced = pad(level, base, 14);
         KestrelEntity k = new KestrelEntity(ModEntities.KESTREL.get(), level);
         k.moveTo(base.getX() + 6.5, base.getY() + 1, base.getZ() + 0.5, 0F, 0F);
-        level.addFreshEntity(k);
+        level.addFreshEntity(fuelled(k));
         Vec3 start = k.position();
         ServerPlayer p = h.makeMockServerPlayerInLevel();
         p.moveTo(base.getX() + 9.5, base.getY() + 1, base.getZ() + 0.5, 90F, 0F);

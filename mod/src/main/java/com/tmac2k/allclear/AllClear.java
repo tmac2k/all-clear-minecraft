@@ -54,7 +54,6 @@ public class AllClear {
                         out.accept(ModItems.NOOR_SPAWN_EGG.get());
                         out.accept(ModItems.SURVEY_FLYER.get());
                         out.accept(ModItems.KESTREL.get());
-                        out.accept(ModItems.AIRCRAFT_KEY.get());
                         out.accept(ModItems.TORN_CLOTH.get());
                         out.accept(ModItems.FORGOTTEN_SPAWN_EGG.get());
                         com.tmac2k.allclear.registry.StoryItems.tabItems().forEach(i -> out.accept(i.get()));
@@ -99,7 +98,7 @@ public class AllClear {
         com.tmac2k.allclear.story.Guidance.register(NeoForge.EVENT_BUS);   // visor guidance: the objective card and marker
         com.tmac2k.allclear.story.UplinkTuning.register(NeoForge.EVENT_BUS);   // the Uplink tunes once the Quantum Computer and Assembler Matrix are built
         com.tmac2k.allclear.forgotten.ForgottenSpawner.register(NeoForge.EVENT_BUS);   // the Forgotten: when and where they show up; dogs bark at them
-        com.tmac2k.allclear.forgotten.AircraftKeys.register(NeoForge.EVENT_BUS);   // aircraft keys lock and unlock IA craft
+        com.tmac2k.allclear.forgotten.AircraftFuel.register(NeoForge.EVENT_BUS);   // aircraft owners, and the take-the-fuel-out reminder
     }
 
     public static ResourceLocation id(String path) {

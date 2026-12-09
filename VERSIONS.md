@@ -12,6 +12,23 @@ When we cut a version:
 
 ---
 
+## 0.0.159 (2026-12-09)
+
+**All Clear 0.0.159: empty the tank instead of keys**
+
+Aircraft keys are gone. Keeping an aircraft safe from the Forgotten is now about fuel.
+
+- **No fuel, no theft.** A Forgotten only flies off in an aircraft with fuel in its boiler. Take the fuel
+  out when you leave it, and nobody can take it. Boats and horses are unchanged.
+- **Reminders.** Once the Forgotten can turn up (after the radio call, or from day 4), the first three
+  times you step out of an aircraft with fuel still in it, you're told to take it out.
+- **Jade** now shows "Fuel aboard" or "Boiler empty" when you look at an aircraft.
+- **Removed:** the Aircraft Key item, its recipe, and the blank key in the starter aircraft's cargo. Keys
+  in existing worlds disappear.
+- The first-sighting thought and the bestiary entry now say to take the fuel out.
+- **Tests:** an aircraft with an empty boiler is left alone; the reminder comes three times and never
+  for an empty boiler; the theft tests fuel their Kestrels.
+
 ## 0.0.158 (2026-12-08)
 
 **All Clear 0.0.158: the Forgotten, finished**

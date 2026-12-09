@@ -1,5 +1,5 @@
-# The Forgotten (docs/forgotten-spec.md): the six skins in a row front and back, close-ups of the masks,
-# a thief holding what it took, and the aircraft key.
+# The Forgotten (docs/forgotten-spec.md): the six skins in a row front and back, close-ups of the masks and
+# a thief holding what it took.
 # Dev client (the path is read from mod/run, so give it in full):
 #   ./gradlew runClient -Pshots=C:/Users/troyc/Code/all-clear-minecraft/tools/shots/forgotten.txt
 size 1600 900
@@ -24,7 +24,6 @@ run summon allclear:forgotten -1.5 250 0.5 {Variant:2,NoAI:1b,PersistenceRequire
 run summon allclear:forgotten 0.5 250 0.5 {Variant:3,NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
 run summon allclear:forgotten 2.5 250 0.5 {Variant:4,NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],HandItems:[{id:"minecraft:iron_ingot",count:5},{}]}
 run summon allclear:forgotten 4.5 250 0.5 {Variant:5,NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
-run summon minecraft:item_frame -0.5 251 3 {Facing:2,Invisible:0b,Fixed:1b,Item:{id:"allclear:aircraft_key",count:1}}
 wait 40
 run tp @s -0.5 251.6 -6 0 5
 wait 10
@@ -53,7 +52,4 @@ shot forgotten_08_face6
 run tp @s -4 251 -3 -30 10
 wait 5
 shot forgotten_09_angle
-run tp @s -0.5 251 1.6 0 10
-wait 5
-shot forgotten_10_key
 quit

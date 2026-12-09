@@ -78,7 +78,7 @@ import net.minecraft.world.phys.Vec3;
  *       nearby sees it: it bolts, each one of a group on its own bearing, until it's been out of sight a while.</li>
  *   <li><b>Creeping / Rummaging:</b> crouched, to the container; the lid opens, a rummage sound and a line for
  *       anyone close by, it takes its pick ({@link ForgottenLoot}), leaves the lid open and a scrap of cloth.</li>
- *   <li><b>Getaway:</b> carrying something: leaves in an unlocked vehicle nearby ({@link Theft}), once, or runs,
+ *   <li><b>Getaway:</b> carrying something: leaves in a vehicle nearby it can take ({@link Theft}), once, or runs,
  *       dropping a piece of its haul now and then while chased. Corner it or hit it and it screams through the mask
  *       and drops what it took; spared, it sometimes leaves a little something too.</li>
  * </ul>

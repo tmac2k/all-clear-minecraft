@@ -1,6 +1,5 @@
 package com.tmac2k.allclear.mixin;
 
-import com.tmac2k.allclear.forgotten.AircraftKeys;
 import com.tmac2k.allclear.forgotten.Theft;
 import immersive_aircraft.entity.VehicleEntity;
 import net.minecraft.world.entity.Entity;
@@ -13,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Every Immersive Aircraft craft: a stolen one flies the Forgotten's scripted route ({@link Theft#flight}) in
- * place of IA's own velocity, and a locked one ({@link AircraftKeys}) takes no passenger without its key.
+ * place of IA's own velocity. A thief boards only an empty aircraft it means to take.
  */
 @Mixin(value = VehicleEntity.class, remap = false)
 public abstract class ImmersiveVehicleTheftMixin {
@@ -30,10 +29,9 @@ public abstract class ImmersiveVehicleTheftMixin {
     }
 
     @Inject(method = "canAddPassenger", at = @At("HEAD"), cancellable = true, require = 0)
-    private void allclear$keyLock(Entity passenger, CallbackInfoReturnable<Boolean> cir) {
+    private void allclear$thiefBoards(Entity passenger, CallbackInfoReturnable<Boolean> cir) {
         Entity self = (Entity) (Object) this;
-        if (!AircraftKeys.mayBoard(self, passenger)) cir.setReturnValue(false);
-        else if (passenger instanceof com.tmac2k.allclear.entity.ForgottenEntity f) {
+        if (passenger instanceof com.tmac2k.allclear.entity.ForgottenEntity f) {
             // IA keeps the pilot seat for players; a thief takes it only when it means to, and the aircraft is empty.
             cir.setReturnValue(f.boarding() && self.getPassengers().isEmpty());
         }
