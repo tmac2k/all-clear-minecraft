@@ -51,6 +51,7 @@ public final class ForgottenLoot {
         if (!(be instanceof BaseContainerBlockEntity c)) return null;
         ResourceLocation id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType());
         if (id == null || id.getNamespace().equals("lootr")) return null;   // per-player loot: not theirs to take
+        if (be instanceof net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity || id.getPath().contains("shulker")) return null;   // never a shulker box
         if (be instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null) return null;
         String path = id.getPath();
         boolean storage = be instanceof net.minecraft.world.level.block.entity.ChestBlockEntity

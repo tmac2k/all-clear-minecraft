@@ -12,6 +12,20 @@ When we cut a version:
 
 ---
 
+## 0.0.160 (2026-12-09)
+
+**All Clear 0.0.160: fuel in a box**
+
+- **Starter aircraft start empty.** The Kestrel and the survey flyer stand with empty boilers, so a Forgotten
+  can't fly off in them before you've flown them yourself. Each has an orange shulker box beside it
+  ("Kestrel Fuel", "Survey Flyer Fuel") holding a full box of coal: 27 stacks.
+- **The Forgotten never touch a shulker box.** They won't rummage in one, placed or carried, so a shulker
+  box is a safe place for the fuel you take out.
+- **Empty-boiler hint.** The first time you board an aircraft with an empty boiler, you're told how to fuel
+  it and where the starter aircraft keep theirs.
+- **Tests:** the deck test checks both boilers are empty and both coal boxes are there, full, and off
+  limits to the Forgotten.
+
 ## 0.0.159 (2026-12-09)
 
 **All Clear 0.0.159: empty the tank instead of keys**

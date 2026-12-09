@@ -10,21 +10,23 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * The two starter aircraft parked on the skiff's deck ({@link ScoutLander}): the survey flyer on its pad and the
- * M-01 Kestrel on the port side (docs/kestrel-plan.md). Both stand engine off with a full boiler of the best fuel
- * they take. The Kestrel's own 30-block strip east of the deck was taken out on the owner's word (Dec 4).
+ * M-01 Kestrel on the port side (docs/kestrel-plan.md). Both stand engine off with an empty boiler (0.0.160): their fuel
+ * is in a shulker box of coal beside each, since the Forgotten fly off in any aircraft with fuel aboard. The Kestrel's own 30-block strip east of the deck was taken out on the owner's word (Dec 4).
  */
 public final class StarterAircraft {
     private StarterAircraft() {}
 
-    /** Faces the aircraft along {@code yaw} and fills its boiler with a full stack of the best fuel. */
+    /** Stacks of coal in each starter aircraft's fuel box (a full shulker box). */
+    public static final int FUEL_BOX_STACKS = 27;
+
+    /** Faces the aircraft along {@code yaw}. Boiler empty, engine off. */
     public static void park(net.minecraft.world.entity.Entity e, float yaw) {
         e.setYRot(yaw);
         e.yRotO = yaw;
         e.setXRot(0);
-        if (e instanceof InventoryVehicleEntity v) fillFuel(v);
     }
 
-    /** Fills every boiler slot to its limit with {@link #bestFuel()}. Engine off, cargo empty. */
+    /** Fills every boiler slot to its limit with {@link #bestFuel()}. For tests and aircraft that should be ready to fly. */
     public static void fillFuel(InventoryVehicleEntity v) {
         Item fuel = bestFuel();
         if (fuel == null) return;

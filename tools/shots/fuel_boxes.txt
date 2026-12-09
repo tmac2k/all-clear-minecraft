@@ -1,0 +1,23 @@
+# 0.0.160: the starter aircraft stand with empty boilers, their coal in an orange shulker box beside each.
+# Scout frame: deck slab at y = 3; Kestrel box at (24, 4, -12) behind its tail, flyer box at (-20, 4, -5) by its pad.
+# Dev client: ./gradlew runClient -Pshots=C:/Users/troyc/Code/all-clear-minecraft/tools/shots/fuel_boxes.txt
+size 1920 1080
+world shots_fuel 20261209
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+gui off
+find allclear:crash_site scout_lander
+wait 240
+run time set 6000
+look 2 38 -34 0 3 -6
+wait 300
+shot fuel_01_deck
+look 29 7 -5 22 4 -12
+wait 120
+shot fuel_02_kestrel_box
+look -13 8 -11 -20 4 -3
+wait 120
+shot fuel_03_flyer_box
+quit

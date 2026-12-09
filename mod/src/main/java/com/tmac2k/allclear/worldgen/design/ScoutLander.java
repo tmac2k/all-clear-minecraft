@@ -209,6 +209,7 @@ public class ScoutLander implements Design {
         b.entity(FLYER_X + 0.5, CRAFT_Y, FLYER_Z + 0.5, level -> new com.tmac2k.allclear.flyer.SurveyFlyerEntity(
                         com.tmac2k.allclear.registry.ModEntities.SURVEY_FLYER.get(), level),
                 e -> StarterAircraft.park(e, b.rotation().rotate(Direction.EAST).toYRot()));
+        fuelBox(b, FLYER_FUEL_X, FLYER_FUEL_Z, "Survey Flyer Fuel");
     }
 
     // ---------------------------------------------------------------- the Kestrel
@@ -227,7 +228,7 @@ public class ScoutLander implements Design {
         return Math.abs(z - (int) Math.floor(KESTREL_Z)) <= KESTREL_LANE && x <= (int) KESTREL_X + 4;
     }
 
-    /** A dashed white centre line down the lane, an orange stop bar behind the tail, and the Kestrel, boiler full, engine off. */
+    /** A dashed white centre line down the lane, an orange stop bar behind the tail, and the Kestrel, boiler empty, engine off, its fuel in a shulker box behind its tail. */
     private void kestrel(Builder b) {
         int cz = (int) Math.floor(KESTREL_Z), cx = (int) Math.floor(KESTREL_X);
         for (int x = -HX; x <= cx + 4; x++) {
@@ -239,6 +240,34 @@ public class ScoutLander implements Design {
         b.entity(KESTREL_X, CRAFT_Y, KESTREL_Z, level -> new com.tmac2k.allclear.flyer.KestrelEntity(
                         com.tmac2k.allclear.registry.ModEntities.KESTREL.get(), level),
                 e -> StarterAircraft.park(e, b.rotation().rotate(Direction.WEST).toYRot()));
+        fuelBox(b, KESTREL_FUEL_X, KESTREL_FUEL_Z, "Kestrel Fuel");
+    }
+
+    // ---------------------------------------------------------------- fuel
+
+    /** Where each starter aircraft's shulker box of coal stands (local, on the deck): beside the flyer's pad, behind the Kestrel's tail. */
+    public static final int FLYER_FUEL_X = FLYER_X, FLYER_FUEL_Z = FLYER_Z - FLYER_H - 1;
+    public static final int KESTREL_FUEL_X = 24, KESTREL_FUEL_Z = -12;
+
+    /**
+     * A named orange shulker box full of coal on the deck. The starter aircraft stand with empty boilers (0.0.160):
+     * an aircraft with fuel aboard is one the Forgotten can fly off in, and they never rummage in a shulker box.
+     */
+    private void fuelBox(Builder b, int x, int z, String name) {
+        if (!b.columnInChunk(x, z)) return;
+        b.set(x, CRAFT_Y, z, s(Blocks.ORANGE_SHULKER_BOX));
+        b.data(x, CRAFT_Y, z, tag -> {
+            var items = new net.minecraft.nbt.ListTag();
+            for (int slot = 0; slot < StarterAircraft.FUEL_BOX_STACKS; slot++) {
+                CompoundTag s = new CompoundTag();
+                s.putByte("Slot", (byte) slot);
+                s.putString("id", "minecraft:coal");
+                s.putInt("count", 64);
+                items.add(s);
+            }
+            tag.put("Items", items);
+            tag.putString("CustomName", "\"" + name + "\"");
+        });
     }
 
     // ---------------------------------------------------------------- the skiff

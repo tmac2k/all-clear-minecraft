@@ -45,11 +45,13 @@ public final class AirfieldGameTests {
         h.assertTrue(rot.getRotated(net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90) == deck.rot(),
                 "crashRotation gives " + rot + " but the deck turned " + deck.rot());
 
-        // The Kestrel on the port side and the survey flyer on its pad, once each. Boilers full, engines off.
+        // The Kestrel on the port side and the survey flyer on its pad, once each. Boilers empty, engines off, a box of coal by each.
         KestrelEntity kestrel = one(h, level, KestrelEntity.class, deck, ScoutLander.KESTREL_X, ScoutLander.KESTREL_Z);
         SurveyFlyerEntity flyer = one(h, level, SurveyFlyerEntity.class, deck, ScoutLander.FLYER_X + 0.5, ScoutLander.FLYER_Z + 0.5);
-        full(h, kestrel, "Kestrel");
-        full(h, flyer, "survey flyer");
+        empty(h, kestrel, "Kestrel");
+        empty(h, flyer, "survey flyer");
+        fuelBox(h, level, deck, ScoutLander.KESTREL_FUEL_X, ScoutLander.KESTREL_FUEL_Z, "Kestrel");
+        fuelBox(h, level, deck, ScoutLander.FLYER_FUEL_X, ScoutLander.FLYER_FUEL_Z, "survey flyer");
         h.assertTrue(kestrel.getEnginePower() == 0, "the Kestrel's engine is running");
         h.assertTrue(Math.abs(kestrel.getY() - (deck.origin().getY() + ScoutLander.CRAFT_Y)) < 0.6, "the Kestrel isn't standing on the deck: y " + kestrel.getY());
         // Its takeoff lane down the deck is clear: nothing standing in the first 6 blocks over it, nose to the stern rim.
@@ -365,6 +367,21 @@ public final class AirfieldGameTests {
         h.assertTrue(found.size() == 1, found.size() + " " + type.getSimpleName() + " on its bay (expected 1); " + all.size() + " nearby");
         h.assertTrue(all.size() == 1, all.size() + " " + type.getSimpleName() + " at the crash site, expected 1");
         return found.get(0);
+    }
+
+    private static void empty(GameTestHelper h, InventoryVehicleEntity v, String name) {
+        for (var s : v.getInventoryDescription().getSlots(VehicleInventoryDescription.BOILER))
+            h.assertTrue(v.getInventory().getItem(s.index()).isEmpty(), name + "'s boiler holds " + v.getInventory().getItem(s.index()) + ", expected empty");
+    }
+
+    /** A shulker box full of coal at its spot on the deck, and the Forgotten won't rummage in it. */
+    private static void fuelBox(GameTestHelper h, ServerLevel level, BuildPiece deck, int lx, int lz, String name) {
+        BlockPos p = deck.origin().offset(new BlockPos(lx, ScoutLander.CRAFT_Y, lz).rotate(deck.rot()));
+        var be = level.getBlockEntity(p);
+        h.assertTrue(be instanceof net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity, "no fuel box for the " + name + " at " + p + ": " + level.getBlockState(p));
+        var box = (net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity) be;
+        h.assertTrue(box.countItem(net.minecraft.world.item.Items.COAL) == 64 * StarterAircraft.FUEL_BOX_STACKS, "the " + name + "'s fuel box holds " + box.countItem(net.minecraft.world.item.Items.COAL) + " coal");
+        h.assertTrue(com.tmac2k.allclear.forgotten.ForgottenLoot.container(level, p) == null, "the Forgotten would rummage in the " + name + "'s fuel box");
     }
 
     private static void full(GameTestHelper h, InventoryVehicleEntity v, String name) {

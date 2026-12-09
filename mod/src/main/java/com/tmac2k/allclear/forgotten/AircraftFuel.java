@@ -17,12 +17,14 @@ import net.neoforged.neoforge.event.entity.EntityMountEvent;
  * Keeping an aircraft from being flown off (replaces the 0.0.156 keys): the Forgotten only steal an aircraft with
  * fuel in its boiler, so a player who takes the fuel out when they leave keeps it. The first few times a player
  * steps out of a fuelled aircraft once the Forgotten can be around, they're reminded. Also remembers who rode a
- * vehicle last, so a theft tells its owner.
+ * vehicle last, so a theft tells its owner, and the first time a player boards an aircraft with an empty boiler, says
+ * where the fuel goes (the starter aircraft stand empty, their coal in a shulker box beside each).
  */
 public final class AircraftFuel {
     /** How many times a player is reminded to take the fuel out. */
     public static final int REMINDERS = 3;
     private static final String REMINDED = "allclear_fuel_reminders";
+    private static final String TOLD_EMPTY = "allclear_fuel_told_empty";
 
     private AircraftFuel() {}
 
@@ -73,11 +75,20 @@ public final class AircraftFuel {
         if (vehicle == null) return;
         if (event.isMounting()) {
             vehicle.getPersistentData().putUUID(Theft.OWNER, player.getUUID());
+            if (vehicle instanceof InventoryVehicleEntity) tellEmpty(player, vehicle);
             return;
         }
         if (!(vehicle instanceof VehicleEntity) || player.isSpectator()) return;
         if (vehicle.getPassengers().stream().anyMatch(e -> e != player && e instanceof Player)) return;
         remind(player, vehicle);
+    }
+
+    /** The first time a player boards an aircraft with an empty boiler: where the fuel is and where it goes. */
+    public static boolean tellEmpty(ServerPlayer player, Entity vehicle) {
+        if (kept(player).getBoolean(TOLD_EMPTY) || hasFuel(vehicle)) return false;
+        kept(player).putBoolean(TOLD_EMPTY, true);
+        player.sendSystemMessage(Component.translatable("message.allclear.aircraft_fuel.empty", vehicle.getDisplayName()));
+        return true;
     }
 
     /** The reminder itself; public for the game test. Returns whether it was given. */
