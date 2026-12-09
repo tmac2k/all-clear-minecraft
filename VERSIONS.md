@@ -12,6 +12,31 @@ When we cut a version:
 
 ---
 
+## 0.0.156 (2026-12-08)
+
+**All Clear 0.0.156: the Forgotten**
+
+- **The Forgotten.** Masked scavengers, real people left behind on Earth, now turn up by day after the
+  first night: 1 to 3 at a time, never near the settlement, in six looks (bandannas, scarves, a respirator,
+  a wrapped shemagh), with only their eyes showing. Look their way and they scatter, each in a different
+  direction. Leave a door open and one may creep in crouched, rummage in a chest or barrel ("Something
+  rummages in a chest") and take up to 8 of one thing, shown in its hand. They never open doors. Hit or
+  corner a thief and it cries out ("Please, no!") and drops what it took. They never take All Clear items,
+  named things, shulker boxes or backpacks. Tamed dogs go after them.
+- **They steal vehicles.** A thief leaves in any unlocked aircraft (the Kestrel included), a boat in the
+  water, or a tamed, saddled horse that isn't tied up, and you're told which way it went. The vehicle is
+  left at the nearest ruined town, never deleted. The skiff is never taken.
+- **Aircraft keys.** Right-click an aircraft with an uncut Aircraft Key (crafted from an iron ingot and an
+  iron nugget) to cut it and lock the aircraft; right-click again to unlock it. Locked, nobody can board
+  without the key. The starter Kestrel carries an uncut key in its cargo.
+- **Kestrel landings.** Throttling down to land used to drop the Kestrel like a stone and blow it up on
+  touchdown. Within 8 blocks of the ground it now eases down to a soft landing, and a stalled Kestrel
+  settles instead of plunging.
+- **Kestrel sound.** The Kestrel's engines now roar with the same thruster loop as the scout lander's
+  rockets, louder and higher with throttle.
+- **/back is on**, and /back, /home, /spawn, /tpa and /warp have no cooldowns.
+- Settings: `config/allclear-common.toml`, section `forgotten` (spawn chance, cap, ranges, vehicle theft).
+
 ## 0.0.155 (2026-12-08)
 
 **All Clear 0.0.155: the cockpit holds**
