@@ -12,6 +12,27 @@ When we cut a version:
 
 ---
 
+## 0.0.163 (2026-12-09)
+
+**All Clear 0.0.163: Wave 1, the gate holds**
+
+- **The perimeter is a gate.** The first shot never kills: it leaves you on half a heart, and the second one
+  kills. The relays won't take an override until you've sent your first report from your own relay, so a Vigil
+  suit alone no longer gets you in. Logging out inside the line doesn't reset the lock, and you can't set your
+  spawn point inside it. Turn up too early and the title and STEWARD tell you to turn back.
+- **The mods added on Dec 4 open with the story.** Wireless chargers at chapter 3; Cataclysm, Mystical
+  Agriculture, Productive Bees, Hostile Neural Networks, Industrial Foregoing and Mob Grinding Utils at chapter 5;
+  MFFS, Pylons and the AE2 add-ons at chapter 6; the Aether at chapter 8. The Interdiction Pylon is gone (it
+  switched off the night), Mystical Agriculture's ores are off, and Potions Master is removed (its potions showed
+  ores through walls). Story mobs can't be picked up in mob-capture items. No more emeralds in the reward crates.
+- **Shaders and subtitles on from the first launch**, once only, so turning them off sticks. The spires' sounds
+  now have their own subtitles.
+- **Story.** Haddad, once freed, tells you what his log really said. The masked Forgotten are now part of the
+  story: STEWARD's census, the truth you send home, Noor, and every ending.
+- **Guidance.** Chapters 4 and 8 now have objective cards. At dusk in chapter 4, you'll hear singing from the
+  direction of the nearest hold. Come back after half an hour away and you'll recall where you were. From the
+  reveal on, Marian Colony's launch readiness shows on the visor and changes as it moves.
+
 ## 0.0.162 (2026-12-09)
 
 **All Clear 0.0.162: the perimeter bites**
