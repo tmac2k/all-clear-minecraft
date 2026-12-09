@@ -43,9 +43,9 @@ public class ScoutLander implements Design {
     /** Local y of the skiff's y = 0. */
     public static final int CRAFT_Y = DECK + 1;
     /** Half-size of the deck: about five times the area of the first 23 x 17 deck (owner, Dec 4), room for the survey flyer aft of the skiff. */
-    static final int HX = 25, HZ = 18;
+    public static final int HX = 25, HZ = 18;
     /** How far beyond the deck trees are cut back. */
-    static final int CLEAR = 6;
+    public static final int CLEAR = 6;
     /**
      * Turpentine in each thruster's own tank: a full one. The pack raises the tank from Create Propulsion's
      * 1000 mB to this (fuelTankCapacityMb in pack/config/createpropulsion-common.toml; keep the two equal,
@@ -381,6 +381,46 @@ public class ScoutLander implements Design {
             new ScoutLander().skiff(Builder.live(level, glueBox(origin, rot), origin, rot));
         }
         return before;
+    }
+
+    /** How far past the deck's edge {@link #clearAirspace} sweeps. */
+    static final int AIRSPACE_MARGIN = 2;
+
+    /** The columns over the deck (and {@link #AIRSPACE_MARGIN} past it) in the world, from the deck up, for a deck at {@code origin} turned {@code rot}. */
+    public static net.minecraft.world.level.levelgen.structure.BoundingBox airspace(BlockPos origin, net.minecraft.world.level.block.Rotation rot) {
+        int m = AIRSPACE_MARGIN;
+        BlockPos a = origin.offset(new BlockPos(-HX - m, DECK + 1, -HZ - m).rotate(rot));
+        BlockPos c = origin.offset(new BlockPos(HX + m, DECK + 32, HZ + m).rotate(rot));
+        return net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(a, c);
+    }
+
+    /**
+     * Clears what worldgen left over the deck after it was built, so nothing hangs over the skiff, the survey flyer or the
+     * Kestrel (owner, Dec 9): leaves, logs, vines and giant mushrooms from neighbouring chunks, and any crew-trail flag
+     * (spruce stake, orange liner, candles). The skiff's own glue box is left to {@link #repair}. Returns the blocks cleared.
+     */
+    public static int clearAirspace(net.minecraft.server.level.ServerLevel level, BlockPos origin, net.minecraft.world.level.block.Rotation rot) {
+        var box = airspace(origin, rot);
+        var glue = glueBox(origin, rot);
+        int cleared = 0;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = box.minX(); x <= box.maxX(); x++)
+            for (int z = box.minZ(); z <= box.maxZ(); z++)
+                for (int y = box.minY(); y <= box.maxY(); y++) {
+                    p.set(x, y, z);
+                    if (glue.isInside(p)) continue;
+                    BlockState here = level.getBlockState(p);
+                    if (here.isAir() || !inTheWay(here)) continue;
+                    level.setBlock(p, s(Blocks.AIR), Block.UPDATE_CLIENTS);
+                    cleared++;
+                }
+        return cleared;
+    }
+
+    private static boolean inTheWay(BlockState s) {
+        return s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || s.is(Blocks.VINE)
+                || s.is(Blocks.BROWN_MUSHROOM_BLOCK) || s.is(Blocks.RED_MUSHROOM_BLOCK) || s.is(Blocks.MUSHROOM_STEM)
+                || s.is(Blocks.SPRUCE_FENCE) || s.is(Blocks.ORANGE_WOOL) || s.is(Blocks.ORANGE_CANDLE);
     }
 
     private static boolean hasGlue() {

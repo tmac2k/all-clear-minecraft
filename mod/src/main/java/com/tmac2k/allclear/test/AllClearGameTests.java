@@ -505,6 +505,20 @@ public final class AllClearGameTests {
         h.assertTrue(walkable(level, deckSpot, seatSpot, skiff.getBoundingBox()).equals(seatSpot), "no walkable way from the deck into the skiff");
         var check = com.tmac2k.allclear.worldgen.design.ScoutLander.check(level, skiff.origin(), skiff.rot());
         h.assertTrue(check.clean(), "the skiff isn't as built: " + check.summary());
+        // Nothing hangs over the deck (owner, Dec 9): no tree crowns, no crew-trail flags.
+        int clutter = com.tmac2k.allclear.worldgen.design.ScoutLander.clearAirspace(level, skiff.origin(), skiff.rot());
+        h.assertTrue(clutter == 0, clutter + " blocks of trees or markers stood over the deck");
+        // The seed-only footprint that keeps trees and trail flags off agrees with the deck as built.
+        var anchor = com.tmac2k.allclear.worldgen.Anchors.get(level.getSeed(), com.tmac2k.allclear.worldgen.Anchors.CRASH_SITE);
+        if (anchor.isPresent() && anchor.get().equals(start.getChunkPos())) {
+            int hx = com.tmac2k.allclear.worldgen.design.ScoutLander.HX, hz = com.tmac2k.allclear.worldgen.design.ScoutLander.HZ;
+            for (int[] c : new int[][]{{0, 0}, {hx, hz}, {-hx, hz}, {hx, -hz}, {-hx, -hz}}) {
+                BlockPos deckAt = onDeck.apply(new BlockPos(c[0], 0, c[1]));
+                h.assertTrue(com.tmac2k.allclear.worldgen.Layouts.overDeck(level.getSeed(), deckAt.getX(), deckAt.getZ(), 0), "deck point " + c[0] + "," + c[1] + " not over the deck");
+            }
+            BlockPos off = onDeck.apply(new BlockPos(hx + 3, 0, 0));
+            h.assertFalse(com.tmac2k.allclear.worldgen.Layouts.overDeck(level.getSeed(), off.getX(), off.getZ(), 2), "a point off the deck's bow reads as over it");
+        }
         h.succeed();
     }
 

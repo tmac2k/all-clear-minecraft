@@ -27,7 +27,8 @@ import org.jetbrains.annotations.Nullable;
  * Anything left inside the glue box is glued to the craft. A full-weight block on a hull of 0.25-mass plates
  * moves the centre of mass and eats the lift. So once the box's chunks and every chunk next to them are fully
  * generated (nothing can reach in after that), the skiff is checked against its model and rebuilt if anything
- * is off.
+ * is off. The same pass clears the air over the whole deck ({@link ScoutLander#clearAirspace}), so no stray crown or
+ * trail flag stands over the survey flyer or the Kestrel either (owner, Dec 9).
  *
  * <p>Only for worlds made with this version (flagged at spawn creation): on an older save the player may have
  * changed their skiff on purpose. {@code /allclear skiff repair} does it by hand.
@@ -52,13 +53,15 @@ public final class SkiffIntegrity {
             if (Anchors.get(level.getSeed(), Anchors.CRASH_SITE).isEmpty()) state.firstTime(DONE);   // no crash site on this world
             return;
         }
-        var box = ScoutLander.glueBox(piece.origin(), piece.rot());
+        var box = ScoutLander.airspace(piece.origin(), piece.rot());   // holds the glue box too
         int cx0 = SectionPos.blockToSectionCoord(box.minX()) - 1, cx1 = SectionPos.blockToSectionCoord(box.maxX()) + 1;
         int cz0 = SectionPos.blockToSectionCoord(box.minZ()) - 1, cz1 = SectionPos.blockToSectionCoord(box.maxZ()) + 1;
         for (int cx = cx0; cx <= cx1; cx++)
             for (int cz = cz0; cz <= cz1; cz++)
                 if (level.getChunkSource().getChunkNow(cx, cz) == null) return;   // not all generated yet
         state.firstTime(DONE);
+        int cleared = ScoutLander.clearAirspace(level, piece.origin(), piece.rot());
+        if (cleared > 0) AllClear.LOGGER.info("[SKIFF] cleared {} blocks of trees and markers over the deck", cleared);
         if (!ScoutLander.parked(level, piece.origin(), piece.rot())) {
             AllClear.LOGGER.info("[SKIFF] integrity pass skipped: the skiff has already flown");
             return;

@@ -72,6 +72,7 @@ public class CrewTrailFeature extends Feature<NoneFeatureConfiguration> {
             placed |= pathCell(level, c[0], c[1], c[2] == 0, seed);
         for (Marker m : trail.markers) {
             if (m.x >> 4 != cx || m.z >> 4 != cz) continue;
+            if (onDeck(seed, m.x, m.z)) continue;
             BlockPos ground = ground(level, m.x, m.z);
             if (ground == null) continue;
             Random r = new Random(seed * 31 + m.index * 0x9E3779B97F4A7C15L);
@@ -82,7 +83,8 @@ public class CrewTrailFeature extends Feature<NoneFeatureConfiguration> {
                 case HELMET -> helmet(level, ground, m, r);
                 case TRAILHEAD -> {
                     // The second flag, across the path.
-                    BlockPos other = ground(level, (int) Math.round(2 * m.px - m.x), (int) Math.round(2 * m.pz - m.z));
+                    int ox = (int) Math.round(2 * m.px - m.x), oz = (int) Math.round(2 * m.pz - m.z);
+                    BlockPos other = onDeck(seed, ox, oz) ? null : ground(level, ox, oz);
                     if (other != null) flag(level, other, r, 4);
                 }
                 default -> {}
@@ -90,6 +92,11 @@ public class CrewTrailFeature extends Feature<NoneFeatureConfiguration> {
             placed = true;
         }
         return placed;
+    }
+
+    /** Whether a marker here would stand on or beside the skiff's deck, in the aircraft's way (owner, Dec 9): it's left out. */
+    static boolean onDeck(long seed, int x, int z) {
+        return Layouts.overDeck(seed, x, z, 3);
     }
 
     public enum Kind { FLAG, DRAG, HELMET, PAGE, TRAILHEAD }

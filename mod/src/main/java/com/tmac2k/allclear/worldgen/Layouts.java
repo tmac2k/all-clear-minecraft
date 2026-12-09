@@ -553,6 +553,22 @@ public final class Layouts {
         return Math.hypot(local.getX() - SCOUT_X, local.getZ() - SCOUT_Z) < reach;
     }
 
+    /**
+     * Whether world (x, z) lies over the skiff's deck rectangle grown by {@code margin} blocks each way: the skiff, the
+     * survey flyer's pad and the Kestrel all stand on it. Worked out from the seed alone, like {@link #nearDeck}, so
+     * features that generate before or after the deck (trees, the crew trail) can keep off it.
+     */
+    public static boolean overDeck(long seed, int x, int z, int margin) {
+        var chunk = com.tmac2k.allclear.worldgen.Anchors.get(seed, com.tmac2k.allclear.worldgen.Anchors.CRASH_SITE);
+        if (chunk.isEmpty()) return false;
+        Rotation rot = crashRotation(seed, chunk.get());
+        BlockPos pad = new BlockPos(chunk.get().getMiddleBlockX(), 0, chunk.get().getMiddleBlockZ()).offset(new BlockPos(SCOUT_X, 0, SCOUT_Z).rotate(rot));
+        Rotation deckRot = rot.getRotated(Rotation.COUNTERCLOCKWISE_90);
+        BlockPos local = new BlockPos(x - pad.getX(), 0, z - pad.getZ()).rotate(Rotation.values()[(4 - deckRot.ordinal()) % 4]);
+        return Math.abs(local.getX()) <= com.tmac2k.allclear.worldgen.design.ScoutLander.HX + margin
+                && Math.abs(local.getZ()) <= com.tmac2k.allclear.worldgen.design.ScoutLander.HZ + margin;
+    }
+
     /** The crash site's rotation for this world: the same draw {@link #crashSite} makes. */
     public static Rotation crashRotation(long seed, net.minecraft.world.level.ChunkPos chunk) {
         var random = new net.minecraft.world.level.levelgen.WorldgenRandom(new net.minecraft.world.level.levelgen.LegacyRandomSource(0L));

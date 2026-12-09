@@ -6,6 +6,7 @@
   "mixins": [
     "FlowingFluidMixin",
     "LevelMixin",
+    "TreeFeatureMixin",
     "BucketItemMixin",
     "DispenserBlockMixin",
     "ImmersiveAircraftNetworkMixin",
