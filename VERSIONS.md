@@ -12,6 +12,16 @@ When we cut a version:
 
 ---
 
+## 0.0.162 (2026-12-09)
+
+**All Clear 0.0.162: the perimeter bites**
+
+- **Harder lasers.** Each shot from STEWARD's spires now takes 90% of your max health, and the next one comes
+  3 s later. At full health, the second shot kills. The first lock-on still gives a 3 s warning.
+- **No Creative shortcut.** Getting into the Facility in Creative or Spectator while the perimeter is live no
+  longer counts as getting past it. Back in Survival the spires still fire and the way in stays shut until all
+  three relays are cut. Players who got in before the perimeter existed are still let alone.
+
 ## 0.0.161 (2026-12-09)
 
 **All Clear 0.0.161: STEWARD's perimeter**
