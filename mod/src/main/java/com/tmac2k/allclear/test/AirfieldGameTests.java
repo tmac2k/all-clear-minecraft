@@ -137,6 +137,46 @@ public final class AirfieldGameTests {
     }
 
     /**
+     * Landing thrusters: a Kestrel and a stock biplane, engines off, dropped from 40 blocks onto a stone pad. IA turns
+     * any touchdown faster than about 0.05 blocks a tick (plus gravity) into collision damage, so the Kestrel must
+     * touch down under 0.09; the biplane's touchdown speed is logged for comparison.
+     */
+    @GameTest(template = PLATFORM, batch = "airfield_landing", timeoutTicks = 600)
+    public static void stalledKestrelTouchesDownSoftly(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos base = new BlockPos(15496, 150, 15496);   // middle of a chunk: both crafts tick in the forced one
+        level.getChunk(base);
+        level.setChunkForced(base.getX() >> 4, base.getZ() >> 4, true);
+        for (int x = -8; x <= 8; x++)
+            for (int z = -8; z <= 8; z++) level.setBlock(base.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 2);
+        var kestrel = craftAt(level, base.offset(-4, 41, 0), 0);
+        var biplane = craftAt(level, base.offset(4, 41, 0), 1);
+        double[] last = new double[2], touchdown = {-1, -1}, fastest = new double[2];
+        int[] tick = {0};
+        h.onEachTick(() -> {
+            tick[0]++;
+            var crafts = java.util.List.of(kestrel, biplane);
+            for (int i = 0; i < 2; i++) {
+                var c = crafts.get(i);
+                if (touchdown[i] < 0 && c.onGround()) touchdown[i] = last[i];
+                last[i] = -c.getDeltaMovement().y;
+                fastest[i] = Math.max(fastest[i], last[i]);
+            }
+            if ((touchdown[0] >= 0 && touchdown[1] >= 0) || tick[0] > 500) {
+                String report = String.format("Landing check: Kestrel touched down at %.3f b/t (fastest fall %.3f), biplane at %.3f b/t (fastest %.3f), %d ticks",
+                        touchdown[0], fastest[0], touchdown[1], fastest[1], tick[0]);
+                AllClear.LOGGER.info(report);
+                level.setChunkForced(base.getX() >> 4, base.getZ() >> 4, false);
+                kestrel.discard();
+                biplane.discard();
+                h.assertTrue(touchdown[0] >= 0, "the Kestrel never landed: " + report);
+                h.assertTrue(touchdown[0] < 0.09, "the Kestrel lands hard enough to take collision damage: " + report);
+                h.succeed();
+            }
+        });
+    }
+
+    /**
      * A craft the test can fly. IA zeroes a non-player pilot's inputs every tick (its tickPilot) before the
      * controller reads them, so the test's inputs are applied inside the controller instead, like a held key.
      */

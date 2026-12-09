@@ -1,16 +1,35 @@
-# All Clear: death keeps its cost (game plan, persona critique D4). No /back to your death spot, no
-# random teleport out of trouble; /home stays, with a ten-minute cooldown.
+# All Clear: /back is on (teleport history and death spot), and every teleport command runs with no
+# cooldown. Random teleport stays off.
 {
 	teleportation: {
 		back: {
-			enabled: false
+			enabled: true
+			cooldown: 0
+			warmup: 0
 		}
 		rtp: {
 			enabled: false
 		}
 		home: {
 			enabled: true
-			cooldown: 600
+			cooldown: 0
+			warmup: 0
+		}
+		spawn: {
+			cooldown: 0
+			warmup: 0
+		}
+		playerspawn: {
+			cooldown: 0
+			warmup: 0
+		}
+		tpa: {
+			cooldown: 0
+			warmup: 0
+		}
+		warp: {
+			cooldown: 0
+			warmup: 0
 		}
 	}
 }
