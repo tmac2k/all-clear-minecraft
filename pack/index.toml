@@ -258,7 +258,7 @@ hash = "a9908e15b0f50a608e9ddb0f92850a17bf30ae5aee9ec7df1c998efc93b6e9c6"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/story3.snbt"
-hash = "fa2a20179fa7cf67381cbd8bb4057273349d7b81da50042c722fdac3e0d3b82f"
+hash = "42a20f272ad113d3d7e5f4ebfcbc44c08e7e7ffdced561d942d3a7c8c00383af"
 
 [[files]]
 file = "config/ftbquests/quests/data.snbt"
@@ -266,7 +266,7 @@ hash = "40a6a439a6fb48a70ad1784f64881c2eccc24048af52a07f8dfa6f3d15e7d290"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "cdca150ee58299b122a1de5066169b5d5f1285343f2db3a31ae9714fa1a7213b"
+hash = "85b986e78a9fa952666c2c074146725fa0fd2b5ae0f2ede9e1836866338626f9"
 
 [[files]]
 file = "config/openloader/packs/ae2-blackout.pw.toml"
@@ -518,8 +518,8 @@ hash = "95cd0b1f7c1130320e0eb1069a17de194e785cfdbc903abd1237e287c459f031"
 metafile = true
 
 [[files]]
-file = "mods/allclear-0.0.158.jar"
-hash = "5e5b5a2692635b82b0b683727178859e33aaed5bde201122a540d352bae1257f"
+file = "mods/allclear-0.0.161.jar"
+hash = "e384e3aa4ba75976121592070ecfd9ac19aa4abe55bf2595e86d8e39db83c489"
 
 [[files]]
 file = "mods/allthecompressed.pw.toml"

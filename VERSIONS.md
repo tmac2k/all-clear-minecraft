@@ -12,6 +12,27 @@ When we cut a version:
 
 ---
 
+## 0.0.161 (2026-12-09)
+
+**All Clear 0.0.161: STEWARD's perimeter**
+
+- **The Facility is defended.** Eight lattice spires ring it. Come within the line and they lock on, then a
+  solid laser takes half your health. Stay, and another takes a quarter every 10 s. A red bar counts down to
+  each shot, and a dashed red thread shows the aim. You can't heal while locked, and stepping out and back in
+  keeps the count.
+- **Cut the Feed.** Three relay substations out in the wilds power the spires, each under a beam of light in
+  the sky. In a full Vigil suit, hit a relay's breaker and hold it for 20 s while waves of Facsimiles try to
+  stop you. Each cut darkens the spires on that side and drops a relay log and two Hexium shards. All three
+  bring the perimeter down. Nobody gets inside while it's live.
+- **Story:** new STEWARD lines ("Not yet, please. Your crew are being made comfortable"), a title card at the
+  line, your own thoughts after each cut, and a voice from the pods when the last relay falls. A new quest,
+  "Cut the Feed", is in chapter 7, and the visor marks the nearest relay.
+- **Fair:** 30 s of grace after a respawn. Gear from a perimeter death is moved to just outside the line.
+  Explosions can't wreck spires or relays, and relays aren't built out at sea.
+- **Skiff deck:** no trees grow over the deck, and the crew trail's flags stay off it.
+- **Tests:** game tests for the beam's schedule, a parked lock, spawn protection, the relay overrides,
+  sectors, the spires and death drops.
+
 ## 0.0.160 (2026-12-09)
 
 **All Clear 0.0.160: fuel in a box**
