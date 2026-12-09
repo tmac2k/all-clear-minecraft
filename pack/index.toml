@@ -198,7 +198,7 @@ hash = "d575c6cbd4bd1f814ae356d30f0e9a0f3fee0c77db7efc78c3eb3b3df4a643ff"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/archive.snbt"
-hash = "2b396820bf6a4c07f63a42c10e5eb3a2a7271a0b4baa6fbdd2a4c13d11506b11"
+hash = "7a8c1d924da03c6bab19c478aeef71cb20b152ccacc34bcaeb9068e6dc838d04"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/atlas.snbt"
@@ -210,7 +210,7 @@ hash = "ffb4a17d3516bbed2c3e1a66576a2918505fa7b4a02dffc06d6f6565ff4a9c29"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/bounties.snbt"
-hash = "be58fd8288ae33ebc437f7d5294b43567a499f5960ccd582f50b2c835a5bee89"
+hash = "90960f5df61ae94b0959cf8b4fa4ba06d2bbf1d230ab55d4d7cd0db4ec017219"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/ch10.snbt"
@@ -266,7 +266,7 @@ hash = "40a6a439a6fb48a70ad1784f64881c2eccc24048af52a07f8dfa6f3d15e7d290"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "edf661f6b212f0422ff8d483ba499a2c073c297ce18bc1c430c84af97631a6f0"
+hash = "00e71c459d984359e5428ab27b98c7f198362b0f9bf8036923b855de40c296a8"
 
 [[files]]
 file = "config/mysticalagriculture-common.toml"
@@ -522,8 +522,8 @@ hash = "95cd0b1f7c1130320e0eb1069a17de194e785cfdbc903abd1237e287c459f031"
 metafile = true
 
 [[files]]
-file = "mods/allclear-0.0.164.jar"
-hash = "5354ea2b25d9c31f8d539d9dadc87f2cf6b5de4081b5bb24a274bd86a421e32f"
+file = "mods/allclear-0.0.165.jar"
+hash = "dbbde879f48083702421495f1e53b924d05c76b458d32ece753ae74b072c437a"
 
 [[files]]
 file = "mods/allthecompressed.pw.toml"

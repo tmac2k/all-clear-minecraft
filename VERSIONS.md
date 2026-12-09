@@ -12,6 +12,46 @@ When we cut a version:
 
 ---
 
+## 0.0.165 (2026-12-09)
+
+**All Clear 0.0.165: Wave 3, depth**
+
+- **STEWARD learns.** Each relay hold answers how you won the last one: fight up close and Gunners take the
+  substation roof; fight from range and Bulwarks lead; hold a team together and the squads split and flank.
+  STEWARD tells you it noticed.
+- **The Facility's alert level.** Being seen, loud work, a watcher shot and a pod broken open raise it, from
+  calm to amber to red. At amber a squad comes to where you were last seen; at red the pod rooms seal behind
+  shutters for half a minute. It falls again if you stay out of sight. Crew freed unseen aren't logged, and
+  they help in the last fight.
+- **STEWARD's ledger.** A screen in the Facility keeps count of your days, the nights the packs came, the
+  nights they were called off, and what STEWARD sent Marian Colony about you.
+- **Forged reports.** STEWARD's reports to the colony turn up as sheets in your base's cache: your own work,
+  written up as a success. The Archive shelves them.
+- **The first report is a choice.** Hopeful, wary or alarmed, and it moves Marian's readiness (+5, 0, −5).
+  The colony answers in kind, and STEWARD remembers it in the last fight.
+- **A Letter to Ana**, at the port, once you've met Noor. The Archive also gains its open questions, one per
+  thing you've seen but don't yet understand.
+- **Suit abilities.** A full Cradle set quiets every other block you break; Vigil feels for ore seams below
+  and dims a Restless's notice; Sovereign makes STEWARD's figures misread you for a moment once the
+  perimeter is down. The armour's tooltip names it.
+- **Evidence.** Two holds of a kind on the Atlas (open country, underground, old places, the coast, the sky),
+  the choir and the Elder are evidence. A warning to the colony that carries it can't be countered by STEWARD,
+  spent once each.
+- **Voiced bounties.** Six repeating bounties on the Bounties page, two each from STEWARD, Marian Colony and
+  the crew: a second site, metal for the arrivals, a Caller killed before it calls, a new kind of hold, the
+  crew's keepsakes (they turn up in the holds' chests), and a night's watch over a crew member.
+- **Mission profiles.** "All Clear options..." on the Create World screen: Story (the nights with fewer
+  teeth), Survivor (as made, the default) or Hunted (bigger packs, every blood moon a hunt, no sleeping
+  through it). The perimeter is the same on all three. An opt-in Open toolbox takes the mod locks off; space
+  and the MekaSuit still wait for the story. Ops can change a running world with /allclear_mission.
+- **Comfort options.** Mods → All Clear → Config now opens: caption size and time, a speaker mark before each
+  line, reduce flashes, reduce motion, and the readiness line.
+- **STEWARD has a voice.** Two to four glass tones in the Recall motif; Marian's lines open with a radio
+  click, the crew's with a helmet-radio double click.
+- **The visor sound ring** (off by default): pips round the crosshair toward a Restless call, a sniff, a
+  lunge, the Forgotten, a Custodian's windup or the perimeter's lock. The far call now comes from the way
+  tonight's pack will.
+
 ## 0.0.164 (2026-12-09)
 
 **All Clear 0.0.164: Wave 2, the middle of the game**
