@@ -206,7 +206,7 @@ hash = "ea836ad242671350a86e2e1c24ef18314b84b65ba8d829f26a066584e17795c2"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/bestiary.snbt"
-hash = "9dfcace07cff80601279109d6340619faf70b7d5263bdbc909577279d78466ba"
+hash = "ffb4a17d3516bbed2c3e1a66576a2918505fa7b4a02dffc06d6f6565ff4a9c29"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/bounties.snbt"
@@ -254,11 +254,11 @@ hash = "23da34c3d0d4fa842a965a34bdf01900eb0572713d432486b614f08865d7925f"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/story2.snbt"
-hash = "a9908e15b0f50a608e9ddb0f92850a17bf30ae5aee9ec7df1c998efc93b6e9c6"
+hash = "e0ae8ecc6284d09be74363d7fec3a0a1dc3e5a047246f97f3b9408cd964cdae5"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/story3.snbt"
-hash = "42a20f272ad113d3d7e5f4ebfcbc44c08e7e7ffdced561d942d3a7c8c00383af"
+hash = "3188fd0bd57e7d13558ab9e3cc71fee32069c4cef2b4e735480565a00b6ee04b"
 
 [[files]]
 file = "config/ftbquests/quests/data.snbt"
@@ -266,7 +266,7 @@ hash = "40a6a439a6fb48a70ad1784f64881c2eccc24048af52a07f8dfa6f3d15e7d290"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "ab8b9e138000e7d6b77403fde58779a9e297c61fc0396929d395cc3126a4774b"
+hash = "edf661f6b212f0422ff8d483ba499a2c073c297ce18bc1c430c84af97631a6f0"
 
 [[files]]
 file = "config/mysticalagriculture-common.toml"
@@ -522,8 +522,8 @@ hash = "95cd0b1f7c1130320e0eb1069a17de194e785cfdbc903abd1237e287c459f031"
 metafile = true
 
 [[files]]
-file = "mods/allclear-0.0.163.jar"
-hash = "92876464bcce7eacbf93faf492a0b75d7ed4b83b145a79fc5abc1b319812a4e0"
+file = "mods/allclear-0.0.164.jar"
+hash = "5354ea2b25d9c31f8d539d9dadc87f2cf6b5de4081b5bb24a274bd86a421e32f"
 
 [[files]]
 file = "mods/allthecompressed.pw.toml"

@@ -12,6 +12,37 @@ When we cut a version:
 
 ---
 
+## 0.0.164 (2026-12-09)
+
+**All Clear 0.0.164: Wave 2, the middle of the game**
+
+- **STEWARD's forces scale.** Facsimiles get tougher as the story goes on. Two new kinds guard the Facility:
+  the Lineman, who walks to a relay's breaker and holds your override back while it works, and the Bulwark,
+  bigger, slow to turn, behind a panel that turns blows from the front. Get round it, or bring an axe.
+- **Machines make noise.** A loud factory brings the night's pack, and it goes for the loudest machine, led by a
+  Burrower that cuts the shafts and pipes beside it. Cradlium baffles walled round a machine muffle it. Flood
+  strips, fed with power, light the dark all night and keep the Restless back. Jade shows how loud a machine is.
+- **A radio of my own, in three parts.** A Cradlium mast in chapter 3, a Vigilite tuning crystal in chapter 4,
+  and a Keystone-band core from a rack of old military radios in the bunker archive in chapter 5. The
+  long-range relay is made from all three plus fluix, and the objective card ticks them off as you go.
+- **STEWARD's Offer.** The night after the survey beacon marks your base as the landing site, the Restless come
+  for it in two waves, the second led by an Elder. STEWARD offers to send them away if it can put one of its
+  people on your roof. Accept and nothing comes for that base again, but STEWARD reports to Marian Colony in your
+  name. Refuse and hold out until dawn.
+- **The crew are people.** Adeyemi, Voss, Castillo, Mori and Haddad each have their own voice, colour and name.
+  Each says something when freed and talks when you use them; sneak and use to make them follow or stay. They
+  react to your reports, recognise their patches, and argue at the Keystone for an ending. From chapter 3 a
+  full Cradle suit picks up their looped beacons on the crew band at night, high up under open sky, and the
+  fourth bearing marks the Facility. Settled at your base in the late game, each one does a daily job that
+  speeds up one Keystone part.
+- **STEWARD's bribes.** From chapter 6, an all-is-well report can come with one hard Keystone input you're still
+  missing. Taking it raises launch readiness at once, and STEWARD's mark carries into everything crafted from it,
+  up to the Keystone. A Keystone with STEWARD's work in it can't amend the directive.
+- **The black box.** While All Clear is in testing it keeps a local play log in `allclear-blackbox` in your game
+  folder: story steps, chapters, deaths, where you got stuck, and notes you add with `/allclear_note`. It holds
+  player names and positions, but no chat. Nothing leaves your computer. `/allclear_blackbox` shows a summary;
+  turn it off in `config/allclear-blackbox.toml`.
+
 ## 0.0.163 (2026-12-09)
 
 **All Clear 0.0.163: Wave 1, the gate holds**
