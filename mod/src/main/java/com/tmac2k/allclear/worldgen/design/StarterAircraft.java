@@ -22,6 +22,13 @@ public final class StarterAircraft {
         e.yRotO = yaw;
         e.setXRot(0);
         if (e instanceof InventoryVehicleEntity v) fillFuel(v);
+        if (e instanceof com.tmac2k.allclear.flyer.KestrelEntity k) giveKey(k);
+    }
+
+    /** An uncut aircraft key in the Kestrel's first cargo slot, so the player can lock it against the Forgotten. */
+    public static void giveKey(InventoryVehicleEntity v) {
+        var slots = v.getInventoryDescription().getSlots(VehicleInventoryDescription.INVENTORY);
+        if (!slots.isEmpty()) v.getInventory().setItem(slots.get(0).index(), new ItemStack(com.tmac2k.allclear.registry.ModItems.AIRCRAFT_KEY.get()));
     }
 
     /** Fills every boiler slot to its limit with {@link #bestFuel()}. Engine off, cargo empty. */

@@ -33,6 +33,14 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CREW_HURT = event("entity.crew.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> CREW_DEATH = event("entity.crew.death");
 
+    // The Forgotten: wordless, muffled cries; the subtitles carry the words.
+    public static final DeferredHolder<SoundEvent, SoundEvent> FORGOTTEN_CRY_PLEASE = event("entity.forgotten.cry_please");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FORGOTTEN_CRY_DONT = event("entity.forgotten.cry_dont");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FORGOTTEN_CRY_GIVE_BACK = event("entity.forgotten.cry_give_back");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FORGOTTEN_DEATH = event("entity.forgotten.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FORGOTTEN_STARTLED = event("entity.forgotten.startled");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FORGOTTEN_RUMMAGE = event("entity.forgotten.rummage");
+
     // Act 0 opening cinematic: the placeholder ambient bed and the signal cue (synthesized, not final).
     public static final DeferredHolder<SoundEvent, SoundEvent> CINEMATIC_ACT0_AMBIENT = event("cinematic.act0.ambient");
     public static final DeferredHolder<SoundEvent, SoundEvent> CINEMATIC_ACT0_SIGNAL = event("cinematic.act0.signal");

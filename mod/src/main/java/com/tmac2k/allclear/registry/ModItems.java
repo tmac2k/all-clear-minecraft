@@ -89,6 +89,14 @@ public final class ModItems {
                     level -> new com.tmac2k.allclear.flyer.SurveyFlyerEntity(ModEntities.SURVEY_FLYER.get(), level)));
 
     /** Places an M-01 Kestrel (docs/kestrel-plan.md). The starter one waits on the skiff's deck; a wrecked one can be built again (recipe/kestrel.json). */
+    public static final DeferredItem<DeferredSpawnEggItem> FORGOTTEN_SPAWN_EGG = ITEMS.register(
+            "forgotten_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.FORGOTTEN, 0x8F7A5A, 0x5D7590, new Item.Properties()));
+
+    /** An aircraft key: cut to one aircraft, then it locks and unlocks it (docs/forgotten-spec.md, decision 7). */
+    public static final DeferredItem<com.tmac2k.allclear.forgotten.AircraftKeyItem> AIRCRAFT_KEY = ITEMS.register("aircraft_key",
+            () -> new com.tmac2k.allclear.forgotten.AircraftKeyItem(new Item.Properties()));
+
     public static final DeferredItem<immersive_aircraft.item.AircraftItem> KESTREL = ITEMS.register("kestrel",
             () -> new immersive_aircraft.item.AircraftItem(new Item.Properties().stacksTo(1),
                     level -> new com.tmac2k.allclear.flyer.KestrelEntity(ModEntities.KESTREL.get(), level)));

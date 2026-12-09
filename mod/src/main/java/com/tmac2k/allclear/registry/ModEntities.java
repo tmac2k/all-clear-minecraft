@@ -100,5 +100,14 @@ public final class ModEntities {
                     .clientTrackingRange(12)
                     .build(AllClear.id("kestrel").toString()));
 
+    /** The Forgotten: masked scavengers (docs/forgotten-spec.md). Player-sized, on the vanilla player model. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.tmac2k.allclear.entity.ForgottenEntity>> FORGOTTEN =
+            ENTITY_TYPES.register("forgotten", () -> EntityType.Builder
+                    .<com.tmac2k.allclear.entity.ForgottenEntity>of(com.tmac2k.allclear.entity.ForgottenEntity::new, MobCategory.CREATURE)
+                    .sized(0.6F, 1.8F)
+                    .eyeHeight(1.62F)
+                    .clientTrackingRange(10)
+                    .build(AllClear.id("forgotten").toString()));
+
     private ModEntities() {}
 }

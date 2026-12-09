@@ -1,0 +1,59 @@
+# The Forgotten (docs/forgotten-spec.md): the six skins in a row front and back, close-ups of the masks,
+# a thief holding what it took, and the aircraft key.
+# Dev client (the path is read from mod/run, so give it in full):
+#   ./gradlew runClient -Pshots=C:/Users/troyc/Code/all-clear-minecraft/tools/shots/forgotten.txt
+size 1600 900
+world shots_forgotten 20261208
+wait 100
+run allclear intro world off
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+run difficulty normal
+run time set noon
+run weather clear
+gui off
+run gamemode spectator
+run tp @s 0.5 252 -6 0 10
+wait 80
+run fill -10 249 -4 10 249 8 minecraft:smooth_stone
+run fill -10 250 -4 10 256 8 minecraft:air
+run fill -10 250 4 10 254 4 minecraft:light_gray_concrete
+run summon allclear:forgotten -5.5 250 0.5 {Variant:0,NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+run summon allclear:forgotten -3.5 250 0.5 {Variant:1,NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+run summon allclear:forgotten -1.5 250 0.5 {Variant:2,NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],HandItems:[{id:"minecraft:bread",count:6},{}]}
+run summon allclear:forgotten 0.5 250 0.5 {Variant:3,NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+run summon allclear:forgotten 2.5 250 0.5 {Variant:4,NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],HandItems:[{id:"minecraft:iron_ingot",count:5},{}]}
+run summon allclear:forgotten 4.5 250 0.5 {Variant:5,NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+run summon minecraft:item_frame -0.5 251 3 {Facing:2,Invisible:0b,Fixed:1b,Item:{id:"allclear:aircraft_key",count:1}}
+wait 40
+run tp @s -0.5 251.6 -6 0 5
+wait 10
+shot forgotten_01_lineup
+run tp @s -0.5 251.6 7 180 5
+wait 10
+shot forgotten_02_backs
+run tp @s -5.5 251.55 -1.3 0 0
+wait 5
+shot forgotten_03_face1
+run tp @s -3.5 251.55 -1.3 0 0
+wait 5
+shot forgotten_04_face2
+run tp @s -1.5 251.55 -1.3 0 0
+wait 5
+shot forgotten_05_face3
+run tp @s 0.5 251.55 -1.3 0 0
+wait 5
+shot forgotten_06_face4
+run tp @s 2.5 251.55 -1.3 0 0
+wait 5
+shot forgotten_07_face5
+run tp @s 4.5 251.55 -1.3 0 0
+wait 5
+shot forgotten_08_face6
+run tp @s -4 251 -3 -30 10
+wait 5
+shot forgotten_09_angle
+run tp @s -0.5 251 1.6 0 10
+wait 5
+shot forgotten_10_key
+quit

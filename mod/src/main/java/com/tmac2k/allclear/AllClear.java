@@ -54,6 +54,8 @@ public class AllClear {
                         out.accept(ModItems.NOOR_SPAWN_EGG.get());
                         out.accept(ModItems.SURVEY_FLYER.get());
                         out.accept(ModItems.KESTREL.get());
+                        out.accept(ModItems.AIRCRAFT_KEY.get());
+                        out.accept(ModItems.FORGOTTEN_SPAWN_EGG.get());
                         com.tmac2k.allclear.registry.StoryItems.tabItems().forEach(i -> out.accept(i.get()));
                         com.tmac2k.allclear.registry.SurveySuit.pieces().forEach(i -> out.accept(i.get()));
                         com.tmac2k.allclear.registry.OreGear.tabItems().forEach(i -> out.accept(i.get()));
@@ -66,7 +68,8 @@ public class AllClear {
                     })
                     .build());
 
-    public AllClear(IEventBus modBus) {
+    public AllClear(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, com.tmac2k.allclear.forgotten.ForgottenConfig.SPEC);
         com.tmac2k.allclear.registry.StoryItems.init();   // chapter 1's kit, into the shared registers below
         com.tmac2k.allclear.registry.OreGear.register(modBus);   // the three ore gear sets, into the shared item register
         com.tmac2k.allclear.registry.KeystoneParts.init();   // the six parts of the Keystone
@@ -94,6 +97,8 @@ public class AllClear {
         com.tmac2k.allclear.story.Seventh.register(NeoForge.EVENT_BUS);   // the first grave, and the Seventh under it
         com.tmac2k.allclear.story.Guidance.register(NeoForge.EVENT_BUS);   // visor guidance: the objective card and marker
         com.tmac2k.allclear.story.UplinkTuning.register(NeoForge.EVENT_BUS);   // the Uplink tunes once the Quantum Computer and Assembler Matrix are built
+        com.tmac2k.allclear.forgotten.ForgottenSpawner.register(NeoForge.EVENT_BUS);   // the Forgotten: when and where they show up; dogs bark at them
+        com.tmac2k.allclear.forgotten.AircraftKeys.register(NeoForge.EVENT_BUS);   // aircraft keys lock and unlock IA craft
     }
 
     public static ResourceLocation id(String path) {
@@ -104,6 +109,7 @@ public class AllClear {
         event.put(ModEntities.RESTLESS.get(), RestlessEntity.createAttributes().build());
         event.put(ModEntities.FACSIMILE.get(), FacsimileEntity.createAttributes().build());
         event.put(ModEntities.CREW.get(), CrewEntity.createAttributes().build());
+        event.put(ModEntities.FORGOTTEN.get(), com.tmac2k.allclear.entity.ForgottenEntity.createAttributes().build());
         event.put(ModEntities.BLANK.get(), BlankEntity.createAttributes().build());
         event.put(ModEntities.NOOR.get(), com.tmac2k.allclear.entity.NoorEntity.createAttributes().build());
         event.put(ModEntities.ADAM.get(), com.tmac2k.allclear.entity.AdamEntity.createAttributes().build());
@@ -131,6 +137,7 @@ public class AllClear {
             event.accept(ModItems.FACSIMILE_SPAWN_EGG);
             event.accept(ModItems.CREW_SPAWN_EGG);
             event.accept(ModItems.BLANK_SPAWN_EGG);
+            event.accept(ModItems.FORGOTTEN_SPAWN_EGG);
         }
     }
 }
