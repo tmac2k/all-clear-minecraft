@@ -115,6 +115,13 @@ public final class Thoughts {
         q.addAll(rest);
     }
 
+    /** E S8: marks a thought as already heard (a landing point skipped its chapter). */
+    public static void mark(ServerPlayer player, String id) {
+        CompoundTag seen = player.getPersistentData().getCompound(TAG);
+        seen.putBoolean(id, true);
+        player.getPersistentData().put(TAG, seen);
+    }
+
     public static boolean had(ServerPlayer player, String id) {
         return player.getPersistentData().getCompound(TAG).getBoolean(id);
     }

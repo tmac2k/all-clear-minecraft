@@ -25,7 +25,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class StoryNetwork {
     private StoryNetwork() {}
 
-    public static final String VERSION = "3";   // 2: the relay parts line (D2); 3: thought arguments (C0)
+    public static final String VERSION = "4";   // 2: the relay parts line (D2); 3: thought arguments (C0); 4: the mission card (E S4)
 
     private static Consumer<Thought> clientThoughtHandler = t -> {};
     private static Consumer<Visor> clientVisorHandler = v -> {};
@@ -260,6 +260,7 @@ public final class StoryNetwork {
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(VERSION);
+        registrar.playToClient(MissionCard.TYPE, MissionCard.CODEC, (p, ctx) -> clientCardHandler.accept(p));   // E S4
         registrar.playToClient(Gates.TYPE, Gates.CODEC, (p, ctx) -> StoryGates.acceptSync(p.chapter(), p.namespaces(), p.ids()));
         registrar.playToClient(Thought.TYPE, Thought.CODEC, (p, ctx) -> clientThoughtHandler.accept(p));
         registrar.playToClient(Visor.TYPE, Visor.CODEC, (p, ctx) -> clientVisorHandler.accept(p));
@@ -269,6 +270,28 @@ public final class StoryNetwork {
         registrar.playToClient(Beam.TYPE, Beam.CODEC, (p, ctx) -> clientBeamHandler.accept(p));
         registrar.playToClient(Clearance.TYPE, Clearance.CODEC, (p, ctx) -> com.tmac2k.allclear.story.FlightHome.clientCleared = p.cleared());
         registrar.playToClient(Readiness.TYPE, Readiness.CODEC, (p, ctx) -> clientReadinessHandler.accept(p));
+    }
+
+    /** E S4: the mission card, as lines already in words. */
+    public record MissionCard(java.util.List<String> lines) implements CustomPacketPayload {
+        public static final Type<MissionCard> TYPE = new Type<>(AllClear.id("mission_card"));
+        public static final StreamCodec<ByteBuf, MissionCard> CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), MissionCard::lines, MissionCard::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    private static java.util.function.Consumer<MissionCard> clientCardHandler = c -> {};
+
+    public static void setClientCardHandler(java.util.function.Consumer<MissionCard> h) {
+        clientCardHandler = h;
+    }
+
+    public static void sendCard(ServerPlayer player, java.util.List<String> lines) {
+        send(player, new MissionCard(new java.util.ArrayList<>(lines)));
     }
 
     /** True when this player's client takes music cues (a real client with the channel). */

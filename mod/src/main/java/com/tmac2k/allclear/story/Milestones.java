@@ -29,7 +29,10 @@ public final class Milestones {
     static void crafted(ServerPlayer player, ItemStack stack) {
         if (stack.isEmpty()) return;
         if (stack.is(KeystoneParts.CONCORD_SEAL.get())) Thoughts.say(player, "craft_concord", Thoughts.STEWARD);
-        else if (stack.is(KeystoneParts.MANDATE_SEAL.get())) Thoughts.say(player, "craft_mandate", Thoughts.STEWARD);
+        else if (stack.is(KeystoneParts.MANDATE_SEAL.get())) {
+            Thoughts.say(player, "craft_mandate", Thoughts.STEWARD);
+            CounterMoves.raidAfter(player);   // C12: the raid comes the next dusk
+        }
         else if (stack.is(KeystoneParts.VESPER_SEAL.get())) Thoughts.say(player, "craft_vesper", Thoughts.MARIAN);
         else if (stack.is(StoryItems.KEYSTONE.get())) Thoughts.say(player, "craft_keystone", Thoughts.STEWARD);
         CrewJobs.onPart(player, stack);   // C3: the crew member whose job went into it

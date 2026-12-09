@@ -503,6 +503,23 @@ public class BuildQuests {
         }
         if (added > 0) System.out.println("Added " + added + " story advancements in " + adv);
 
+        // E S8: each story chapter's required events and quest ids, for landing points. The lists can never drift from the book.
+        Path landing = out.resolve("../../../../mod/src/main/resources/data/allclear/landing").normalize();
+        Files.createDirectories(landing);
+        // Row pages keep each part's prefix on its quest keys (ch1.wake...), so group by that.
+        Map<String, StringBuilder[]> byPart = new java.util.TreeMap<>();
+        for (Chapter c : chapters) for (Quest qu : c.quests) {
+            String part = qu.key.substring(0, Math.max(0, qu.key.indexOf('.')));
+            if (!part.matches("ch[0-9]") || qu.optional) continue;   // the story's parts, ch0-ch9
+            StringBuilder[] b = byPart.computeIfAbsent(part, k -> new StringBuilder[] {new StringBuilder(), new StringBuilder()});
+            b[1].append(b[1].length() == 0 ? "" : ", ").append('"').append(id(qu.key)).append('"');
+            for (Task t : qu.tasks)
+                if (t.type().equals("advancement") && t.target().startsWith("allclear:story/"))
+                    b[0].append(b[0].length() == 0 ? "" : ", ").append('"').append(t.target().substring("allclear:story/".length())).append('"');
+        }
+        for (var e : byPart.entrySet())
+            Files.writeString(landing.resolve("events_" + e.getKey() + ".json"), "{\n  \"events\": [" + e.getValue()[0] + "],\n  \"quests\": [" + e.getValue()[1] + "]\n}\n");
+
         int quests = chapters.stream().mapToInt(c -> c.quests.size()).sum();
         System.out.println("Wrote " + chapters.size() + " chapters, " + quests + " quests to " + out);
     }

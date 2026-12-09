@@ -629,6 +629,10 @@ public class ForgottenEntity extends PathfinderMob {
         if (held.isEmpty()) return;
         spawnAtLocation(held.copy(), 0.5F);
         setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        if (spared && getLastHurtByMob() instanceof net.minecraft.server.level.ServerPlayer sp) {   // E S3 / S4: who spared it
+            var d = com.tmac2k.allclear.story.StoryEvents.data(sp);
+            d.putInt("ForgottenSpared", d.getInt("ForgottenSpared") + 1);
+        }
         if (spared && !gifted && random.nextFloat() < 0.35F) {
             gifted = true;
             ItemStack[] gifts = {new ItemStack(Items.WHEAT_SEEDS, 4), new ItemStack(Items.CARROT, 2), new ItemStack(Items.POTATO, 2),

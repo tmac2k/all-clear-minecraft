@@ -89,6 +89,10 @@ public final class StoryEvents {
         BlackBox.register(bus);   // E S1: the black box
         SuitAbilities.register(bus);   // D7: suit abilities
         VoicedBounties.register(bus);   // D9: voiced bounties
+        CounterMoves.register(bus);   // C12
+        Whispers.register(bus);   // E S3
+        FlightLog.register(bus);   // E S4
+
         Ledger.register(bus);   // C6: STEWARD's ledger
         ForgedReports.register(bus);   // C7: forged report sheets
     }
@@ -272,6 +276,7 @@ public final class StoryEvents {
             Scenes.after(player, 400, () -> player.displayClientMessage(
                     Component.translatable("message.allclear.book_prompt").withStyle(ChatFormatting.GOLD), true));
         }
+        LandingPoint.onLogin(player);   // E S8: a world that starts mid-story
     }
 
     /** Silence costs time: the multi-tool digs at half speed while you sneak. */
@@ -300,6 +305,9 @@ public final class StoryEvents {
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0) return;
+        Hearing.tick(player);   // C10
+        CounterMoves.tick(player);   // C12
+        Whispers.tick(player);   // E S3
         if (!player.isSpectator() && player.level().dimension() != Level.OVERWORLD) {
             // Off Earth's surface: the Scorch (the Nether), the debris ring (the End), or space itself (Ad Astra).
             var dim = player.level().dimension().location();
@@ -802,6 +810,13 @@ public final class StoryEvents {
         BlockPos pos = event.getPos();
         BlockState s = level.getBlockState(pos);
         if (s.is(ModBlocks.FLIGHT_CONSOLE.get())) {
+            boolean holds = false;   // E S4: the console hands a fresh, filled-in copy to anyone without one
+            for (var st : player.getInventory().items) if (FlightLog.isFlightLog(st)) holds = true;
+            if (!holds && Story.has(player, "read_log")) {
+                ItemStack fresh = captainsLog();
+                FlightLog.refresh(player, fresh);
+                player.getInventory().add(fresh);
+            }
             if (Story.award(player, "read_log")) {
                 player.getInventory().add(captainsLog());
                 player.displayClientMessage(Component.translatable("message.allclear.log.taken").withStyle(ChatFormatting.GOLD), true);
@@ -913,6 +928,9 @@ public final class StoryEvents {
     }
 
     private static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer dead) Hearing.abort(dead);   // C10: death ends the hearing
+        if (event.getEntity() instanceof com.tmac2k.allclear.entity.ForgottenEntity && event.getSource().getEntity() instanceof ServerPlayer fk)
+            data(fk).putInt("ForgottenKilled", data(fk).getInt("ForgottenKilled") + 1);   // E S4
         if (event.getEntity() instanceof com.tmac2k.allclear.entity.CustodianEntity
                 && event.getSource().getEntity() instanceof ServerPlayer killer) {
             Thoughts.think(killer, "custodian_down");

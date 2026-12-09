@@ -160,7 +160,7 @@ public final class Endings {
         Scenes.afterThoughts(player, 40, () -> offer(player));
     }
 
-    static boolean inFacility(ServerPlayer player) {
+    public static boolean inFacility(ServerPlayer player) {
         var level = player.serverLevel();
         var facility = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).get(Facility.FACILITY);
         return facility != null && level.structureManager().getStructureWithPieceAt(player.blockPosition(), facility).isValid();
@@ -254,7 +254,7 @@ public final class Endings {
 
     /** Everything the command checks: one ending, chosen in chapter 9, inside the facility, after using the Keystone. */
     static boolean canChoose(ServerPlayer p, String e) {
-        return !ended(p) && !defending(p) && Story.has(p, "keystone_used") && available(p, e)
+        return !ended(p) && !defending(p) && !Hearing.running(p) && Story.has(p, "keystone_used") && available(p, e)
                 && AllClearState.get(p.level()).getChapter() >= 9 && inFacility(p) && answering(p) == null;
     }
 
@@ -264,6 +264,7 @@ public final class Endings {
         StoryRecord.emit(player, "ending", "ending", ending);   // E S1
         // The two endings that fight go through STEWARD's last defence first (polish plan D, docs/steward-boss.md).
         if (ending.equals("destroy") || ending.equals("fight")) { lastDefence(player, ending); return; }   // "fight" is Stay and fight
+        if (ending.equals("amend") && !Hearing.running(player)) { Hearing.begin(player); return; }   // C10: STEWARD contests three points first
         play(player, ending);
     }
 
@@ -600,9 +601,11 @@ public final class Endings {
     @net.neoforged.bus.api.SubscribeEvent
     public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && defending(player) && !monolith(player)) withdrawSquad(player);
+        if (event.getEntity() instanceof ServerPlayer player) Hearing.abort(player);   // C10
     }
 
     static void clearAll() {
+        Hearing.clearAll();   // C10
         BARS.values().forEach(b -> b.removeAllPlayers());
         BARS.clear();
         SEALS.clear();
@@ -622,7 +625,7 @@ public final class Endings {
     }
 
     /** Lines, then the title, then the ending is recorded. */
-    static void play(ServerPlayer player, String ending) {
+    public static void play(ServerPlayer player, String ending) {
         ServerLevel level = player.serverLevel();
         stopMusic(player);   // the fight is over: its score doesn't run under the ending
         Story.award(player, "ending_" + ending);
@@ -631,6 +634,7 @@ public final class Endings {
         facilityLights(player, ending);
         int[] voices = VOICES.getOrDefault(ending, new int[] {0, 0, 0, 0});
         for (int i = 0; i < voices.length; i++) Thoughts.speak(player, lineKey(player, ending, i + 1), voices[i]);
+        if (ending.equals("amend")) for (String l : Hearing.endingLines(player)) Thoughts.speak(player, l, Thoughts.STEWARD);   // C10: what it kept
         CrewTalk.endingLine(player, ending);   // C1: the one who argued for it
         Adam.endingLine(player, ending);   // 8.3: Amend and the cure if he's beside you; Destroy if you killed or left him
         // After a launch, every ending also answers for the three thousand who came down.

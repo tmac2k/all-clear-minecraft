@@ -1010,6 +1010,9 @@ public final class StoryGameTests {
             Story.award(p, "directive_read");
             h.assertTrue(com.tmac2k.allclear.story.Endings.available(p, "amend"), "with the crew home, the truth told and the memo read, it opens");
             com.tmac2k.allclear.story.Endings.choose(p, "amend");
+            h.assertTrue(com.tmac2k.allclear.story.Hearing.running(p), "Amend opens with the hearing (C10)");
+            com.tmac2k.allclear.story.Hearing.abort(p);
+            com.tmac2k.allclear.story.Endings.play(p, "amend");   // what the hearing ends in
             h.assertTrue(Story.has(p, "ending_amend") && com.tmac2k.allclear.story.Endings.ended(p), "the ending is recorded");
             h.succeed();
         } finally {

@@ -85,6 +85,7 @@ public final class OwnVoice {
             if (!CONTACTING.contains(player.getUUID())) contact(player, relay);
             return;
         }
+        if (CounterMoves.refuse(player)) return;   // C12: jammed
         offerReport(player, relay);
     }
 
@@ -106,6 +107,7 @@ public final class OwnVoice {
      */
     static boolean ship(ServerPlayer player, BlockPos relay) {
         if (!Story.has(player, "marian_contact")) return false;
+        if (CounterMoves.refuse(player)) return false;   // C12: jammed
         var held = player.getMainHandItem();
         if (!shippable(held)) return false;
         int chapter = AllClearState.get(player.level()).getChapter();
@@ -266,6 +268,7 @@ public final class OwnVoice {
         int n = data.getInt(countKey) + 1;
         data.putInt(countKey, n);
         data.putString("LastReport", choice);   // the Monolith plays your last report back to you
+        FlightLog.onReport(player, choice);   // E S4
         boolean warnedBefore = data.getInt("Reports_warn") > (choice.equals("warn") ? 1 : 0);
         // STEWARD answers only while it stands and still has its orbital relay (ARGUS).
         boolean steward = !state.isStewardDestroyed() && !state.has("argus_down");

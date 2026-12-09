@@ -57,6 +57,10 @@ public final class MissionScreen extends Screen {
         addRenderableWidget(CycleButton.onOffBuilder(Boolean.TRUE.equals(MissionProfile.pendingToolbox))
                 .withTooltip(v -> Tooltip.create(Component.translatable("screen.allclear.mission.toolbox.tip")))
                 .create(cx - 110, y + 64, 220, 20, Component.translatable("screen.allclear.mission.toolbox"), (btn, v) -> MissionProfile.pendingToolbox = v));
+        addRenderableWidget(CycleButton.<String>builder(l -> Component.translatable("screen.allclear.mission.landing." + l.toLowerCase()))   // E S8
+                .withValues("WAKE", "DIG_IN").withInitialValue(MissionProfile.pendingLanding == null ? "WAKE" : MissionProfile.pendingLanding)
+                .withTooltip(l -> Tooltip.create(Component.translatable("screen.allclear.mission.landing." + l.toLowerCase() + ".desc")))
+                .create(cx - 110, y + 92, 220, 20, Component.translatable("screen.allclear.mission.landing"), (btn, l) -> MissionProfile.pendingLanding = l));
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), btn -> onClose()).bounds(cx - 75, height - 40, 150, 20).build());
         if (MissionProfile.pendingNew == null) MissionProfile.pendingNew = MissionProfile.SURVIVOR;
     }

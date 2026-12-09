@@ -466,7 +466,7 @@
 	quest.317866D62E4AF7D4.quest_desc: ["The truth, a request to wait, or all is well. Every report moves &6Marian Colony's launch readiness&r. If it reaches the top, they launch.", "", "&6Use the relay to report. One report each chapter.&r Next: the Facility.", "{@pagebreak}", "Stand at the relay. Hover over a choice to see what it does.", "", "Mission progress pushes readiness up; honesty pulls it down, and STEWARD answers every honest word with a forgery."]
 	quest.317866D62E4AF7D4.quest_subtitle: "Your choice"
 	quest.317866D62E4AF7D4.title: "What They Hear"
-	quest.318361E462A434A2.quest_desc: ["Its eyes are gone. It turns its head toward every sound, and it hears me from twice as far as the others. It never sleeps.", "", "Light and walls mean nothing to it. It smells me only up close.", "", "&6Silence is all that works.&r Sneak. Use the multi-tool slowly. Throw a noisemaker the other way."]
+	quest.318361E462A434A2.quest_desc: ["Its eyes are gone. It turns its head toward every sound, and it hears me from twice as far as the others. It never sleeps.", "", "Light and walls mean nothing to it. It smells me only up close.", "", "&6Silence is all that works.&r Sneak. Use the multi-tool slowly. A noisemaker pulls any that haven't found someone yet: wind it and walk away. With a friend, one winds, one works."]
 	quest.318361E462A434A2.quest_subtitle: "No eyes"
 	quest.318361E462A434A2.title: "Listener"
 	quest.3186D825FB8CABED.quest_desc: ["The polonium that seals the Vesper mark, pushed further: a supercritical phase shifter turns it into antimatter.", "", "&7STEWARD, on the relay: \"I kept the plans for forty years. Nobody was left to ask for them.\"&r"]
@@ -1050,6 +1050,9 @@
 	quest.71F560EDCCA000B1.quest_desc: ["&e\"The ones that call. If one never gets the chance, we learn how they work.\"&r"]
 	quest.71F560EDCCA000B1.quest_subtitle: "Marian Colony asks"
 	quest.71F560EDCCA000B1.title: "Before It Calls"
+	quest.725504BC04EB8168.quest_desc: ["Arm a relay's service port in a Vigil suit and run power into it: twelve million FE burns the relay out, faster with your own long-range relay nearby to jam it.", "", "STEWARD sends technicians to undo it. Wall the port in."]
+	quest.725504BC04EB8168.quest_subtitle: "Drown STEWARD's line"
+	quest.725504BC04EB8168.title: "The Engineer's Cut"
 	quest.726B1E72EAC0643E.quest_desc: ["The bond can be gathered and stored. Jars hold it for devices to draw on."]
 	quest.726B1E72EAC0643E.quest_subtitle: "Somewhere to keep it"
 	quest.726B1E72EAC0643E.title: "An Accord Jar"
@@ -1419,6 +1422,7 @@
 	task.692CCDF3C50753D9.title: "Enter it"
 	task.69539A1E81FC19B8.title: "Find a Nether fortress"
 	task.6970C0D8B5E4AE33.title: "Read this, then click here to complete"
+	task.6A74C19FACF0BAB9.title: "Burn out a relay with your own power"
 	task.6A925B37B8022EB3.title: "Bring down ARGUS"
 	task.6AA27B38CB319014.title: "Enter it"
 	task.6AC38C777A09CCA4.title: "Calm the Seventh with the Concord"

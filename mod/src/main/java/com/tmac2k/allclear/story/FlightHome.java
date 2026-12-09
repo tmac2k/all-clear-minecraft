@@ -356,6 +356,7 @@ public final class FlightHome {
         Motif.play(p, dark ? Motif.Variant.END_DARK : Motif.Variant.END);
         Scenes.after(p, 60, () -> MusicCues.ending(p, dark));
         Scenes.after(p, 200, () -> p.sendSystemMessage(Component.translatable("ending.allclear.after_home").withStyle(ChatFormatting.GRAY)));
+        Scenes.after(p, 220, () -> FlightLog.sendCard(p));   // E S4: the mission card
     }
 
     /** The crew this player flew home, standing in the arrivals room (each once per world). Returns how many stand there now. */

@@ -1,0 +1,4 @@
+{
+  "events": ["perimeter_down", "facility_entered", "blanks_seen", "map_room", "crew_freed", "likeness_down"],
+  "quests": ["57CB65ACB8F03A7B", "1FDF98016A3D48BB", "4231E2EE69C48EFB", "061E1001AB07A8E0", "187FE0AC4C617AAF", "1065E3B9C8115E6F", "7A4176F8081EC177", "7936584143761F2D", "482B960D67F40B0D", "37101B951C5698BA", "2B2429B92B9B7CF3"]
+}

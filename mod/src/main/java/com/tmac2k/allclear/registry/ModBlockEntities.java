@@ -20,6 +20,10 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FloodStripBlockEntity>> FLOOD_STRIP = TYPES.register("flood_strip",
             () -> BlockEntityType.Builder.of(FloodStripBlockEntity::new, ModBlocks.FLOOD_STRIP.get()).build(null));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.tmac2k.allclear.block.RelayServicePortBlockEntity>> RELAY_SERVICE_PORT = TYPES.register("relay_service_port",
+            () -> BlockEntityType.Builder.of(com.tmac2k.allclear.block.RelayServicePortBlockEntity::new, ModBlocks.RELAY_SERVICE_PORT.get()).build(null));
+
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
         modBus.addListener(ModBlockEntities::onCapabilities);
@@ -27,5 +31,6 @@ public final class ModBlockEntities {
 
     private static void onCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FLOOD_STRIP.get(), (be, side) -> be.energy());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, RELAY_SERVICE_PORT.get(), (be, side) -> be.energy());   // B8
     }
 }

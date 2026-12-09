@@ -35,6 +35,8 @@ public class AllClearClient {
         StoryHud.register(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         MissionScreen.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // E S2: All Clear options on Create World
         SoundRing.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // E S5: the visor sound ring
+        MissionCardScreen.register();   // E S4: the mission card
+        GraphicsPicker.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // E S7 part 2
         container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class, net.neoforged.neoforge.client.gui.ConfigurationScreen::new);   // E S9
         PerimeterBeamRenderer.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // the perimeter lasers
         MusicDirector.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // the score (docs/music-design.md)

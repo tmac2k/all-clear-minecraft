@@ -8,8 +8,8 @@
 	images: [
 		{ height: 5.2d, id: "271C817EC5EB3E38", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 14.325d, x: -14.0625d, y: -7.5d }
 		{ height: 0.5d, id: "43C589E0B88BD33F", image: "allclear:textures/gui/quests/labels/story3_ch6.png", order: 1, rotation: 0.0d, width: 5.428571428571429d, x: -18.060714285714287d, y: -10.1d }
-		{ height: 7.075d, id: "271C827EC5EB3FEB", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 14.575d, x: -14.9375d, y: 0.0625d }
-		{ height: 0.5d, id: "43C588E0B88BD18C", image: "allclear:textures/gui/quests/labels/story3_ch7.png", order: 1, rotation: 0.0d, width: 5.535714285714286d, x: -19.00714285714286d, y: -3.475d }
+		{ height: 8.45d, id: "271C827EC5EB3FEB", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 14.575d, x: -14.9375d, y: -0.625d }
+		{ height: 0.5d, id: "43C588E0B88BD18C", image: "allclear:textures/gui/quests/labels/story3_ch7.png", order: 1, rotation: 0.0d, width: 5.535714285714286d, x: -19.00714285714286d, y: -4.85d }
 		{ height: 6.575d, id: "271C7F7EC5EB3AD2", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 12.575d, x: -13.9375d, y: 7.4375d }
 		{ height: 0.5d, id: "43C58FE0B88BDD71", image: "allclear:textures/gui/quests/labels/story3_ch8.png", order: 1, rotation: 0.0d, width: 5.071428571428571d, x: -17.239285714285717d, y: 4.15d }
 		{ height: 13.0d, id: "17A76CAA9F431BA9", image: "allclear:textures/gui/quests/hub_ring.png", order: -3, rotation: 0.0d, width: 13.0d, x: 0.0d, y: 0.0d }
@@ -203,6 +203,21 @@
 			]
 			x: -19.75d
 			y: -2.25d
+		}
+		{
+			dependencies: ["5F05612A425ABFDF"]
+			icon: { id: "minecraft:redstone_block" }
+			id: "725504BC04EB8168"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "10A798CCA49BF877", permission_level: 2, silent: true, type: "command" }
+				{ id: "10A797CCA49BF6C4", type: "xp", xp: 200 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/relay_backfed", criterion: "", icon: { id: "minecraft:redstone_block" }, id: "6A74C19FACF0BAB9", type: "advancement" }
+			]
+			x: -19.75d
+			y: -3.75d
 		}
 		{
 			dependencies: ["5F05612A425ABFDF"]

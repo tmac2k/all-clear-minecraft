@@ -32,6 +32,14 @@ final class Ch7Facility {
                 .event("perimeter_down", "Cut all three relays")
                 .give("minecraft:golden_apple", 2).loot("tier3").xp(200);
 
+        c.quest("backfeed", 1.25, -3).title("The Engineer's Cut").icon("minecraft:redstone_block").after("feed").optional()
+                .subtitle("Drown STEWARD's line")
+                .desc("Arm a relay's service port in a Vigil suit and run power into it: twelve million FE burns the relay out, faster with your own long-range relay nearby to jam it.",
+                        "",
+                        "STEWARD sends technicians to undo it. Wall the port in.")
+                .event("relay_backfed", "Burn out a relay with your own power")
+                .loot("tier3").xp(200);
+
         c.quest("enter", 2.5, 0).title("Black Glass").icon("allclear:black_glossy_panel").after("feed")
                 .subtitle("STEWARD's facility")
                 .desc("Get inside. Its sentries see in a cone in front of them: stay out of it, or be ready.")

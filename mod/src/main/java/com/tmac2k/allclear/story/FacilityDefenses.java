@@ -129,6 +129,7 @@ public final class FacilityDefenses {
         final int cuts;
         long end;
         int away, waves = 1;
+        int togetherWith = -1;   // E S3: the relay whose override finished while this one ran
         int melee, ranged;   // B2: how the hold is being won
         double moved;
         Vec3 lastPos;
@@ -691,6 +692,7 @@ public final class FacilityDefenses {
                 // The breaker can't be mined or blown up, but if anything ever took it the gate would never open.
                 if (!cut(level, i) && level.hasChunkAt(b.get()) && !level.getBlockState(b.get()).is(ModBlocks.RELAY_BREAKER.get()))
                     level.setBlock(b.get(), breaker(RelayBreakerBlock.State.OPEN), 3);
+                EngineerCut.ensurePort(level, i, b.get(), c);   // B8: the service port, old worlds too
                 continue;
             }
             BlockPos site = relaySite(level, c, i);
@@ -1093,7 +1095,7 @@ public final class FacilityDefenses {
             }
             float done = 1F - Math.max(0, o.end() - now) / (float) OVERRIDE;
             o.bar().setProgress(Math.max(0F, Math.min(1F, done)));
-            if (o.waves < 3 && done >= o.waves / 3F) {
+            if (o.waves < 3 && done >= o.waves / 3F && !(o.waves >= 1 && togetherCuts(level) >= 2)) {   // E S3: after two cut together, only the opening squad
                 o.waves++;
                 defenders(level, b.get(), p, 1 + o.cuts, o.waves, o.relay());
                 level.playSound(null, b.get(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.HOSTILE, 1.5F, 1.2F);
@@ -1101,10 +1103,39 @@ public final class FacilityDefenses {
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 6, 0.4, 0.4, 0.4, 0.1);
             if (now >= o.end() && !stalled) {
                 end(o);
+                together(level, o);   // E S3: two lines at once
                 HoldPlan.store(level, cutCount(level) + 1, HoldPlan.profile(o.melee, o.ranged, o.moved, o.kills));   // B2
                 finishCut(p, level, o.relay(), b.get());
             }
         }
+    }
+
+    /**
+     * E S3: when an override finishes while another player's is still running, both count as cut together. After two
+     * relays cut together STEWARD can't reroute: the next override brings only its opening squad.
+     */
+    static void together(ServerLevel level, Override done) {
+        Override other = null;
+        for (Override o : OVERRIDES.values()) if (o.relay() != done.relay() && !o.player().equals(done.player())) other = o;
+        if (other != null) other.togetherWith = done.relay();   // counts once this one finishes too
+        if (done.togetherWith < 0) return;
+        AllClearState st = AllClearState.get(level);
+        st.firstTime("facility_together:" + done.relay());
+        st.firstTime("facility_together:" + done.togetherWith);
+        if (togetherCuts(level) >= 2 && st.firstTime("facility_rerouted"))
+            for (ServerPlayer p : level.players()) if (p.blockPosition().distSqr(relayCenter(level, done)) < 128 * 128) Thoughts.speak(p, "steward_perimeter_reroute", Thoughts.STEWARD);
+    }
+
+    static BlockPos relayCenter(ServerLevel level, Override o) {
+        return relay(level, o.relay()).orElse(BlockPos.ZERO);
+    }
+
+    /** E S3: relays cut together (both overrides running at the same time). */
+    public static int togetherCuts(ServerLevel level) {
+        AllClearState st = AllClearState.get(level);
+        int n = 0;
+        for (int i = 0; i < RELAYS; i++) if (st.has("facility_together:" + i)) n++;
+        return n;
     }
 
     /** Tests: whether relay {@code i} has an override running. */
@@ -1118,6 +1149,7 @@ public final class FacilityDefenses {
     /** The override held: the relay is cut, the spires on its side go dark, and everyone near hears about it. */
     static void finishCut(ServerPlayer player, ServerLevel level, int i, BlockPos br) {
         StoryRecord.emit(player, "perimeter", "what", "cut", "relay", i);   // E S1
+        StoryEvents.data(player).putInt("RelaysCut", StoryEvents.data(player).getInt("RelaysCut") + 1);   // E S3
         cutRelay(level, i, br);
         int n = cutCount(level);
         String line = n >= RELAYS ? "steward_perimeter_down" : "steward_perimeter_cut_" + n;

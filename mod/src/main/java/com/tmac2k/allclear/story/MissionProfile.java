@@ -27,6 +27,8 @@ public enum MissionProfile {
     /** A new world's profile from the Create World screen (integrated server; same JVM), or the server config. */
     public static volatile MissionProfile pendingNew = null;
     public static volatile Boolean pendingToolbox = null;
+    /** E S8: the landing point picked on the Create World screen, until the world exists. */
+    public static volatile String pendingLanding = null;
 
     public static MissionProfile of(Level level) {
         if (level.isClientSide) return SURVIVOR;
@@ -131,6 +133,10 @@ public enum MissionProfile {
         st.setProfile(p.name());
         Boolean tb = pendingToolbox;
         st.setToolbox(tb != null ? tb : MissionConfig.TOOLBOX.get());
+        String landing = pendingLanding;   // E S8
+        if (landing == null) try { landing = MissionConfig.LANDING.get(); } catch (Exception e) { landing = "WAKE"; }
+        LandingPoint.choose(st, landing);
+        pendingLanding = null;
         pendingNew = null;
         pendingToolbox = null;
     }

@@ -1,0 +1,4 @@
+{
+  "events": ["bunker_found", "seven_days_seen", "protocol_read", "field_log_read", "keystone_signed"],
+  "quests": ["795BA73C28B30D71", "319698739064DB76", "39CB851DDAE40ECD", "779BEB5DB525F9B2", "4DC32A0BBBB1ADED"]
+}

@@ -1,0 +1,4 @@
+{
+  "events": ["settlement_reached", "settler_talked", "settler_talked", "truce_book", "first_report", "mission_confirm", "the_reveal"],
+  "quests": ["64C2D11D0DBB863B", "467CC67F16CF1961", "18D3060805091AE6", "0161597EEFB8FD9C", "6381CB3EBB51147C", "14E15CEA87A76FFE", "7D46944C66A5120E"]
+}

@@ -113,7 +113,10 @@ public final class UplinkTuning {
 
     private static void onCrafted(PlayerEvent.ItemCraftedEvent event) {
         ItemStack stack = event.getCrafting();
-        if (stack.is(KeystoneParts.MARIAN_UPLINK.get()) && !isTuned(stack) && ready(event.getEntity())) tune(stack);
+        if (stack.is(KeystoneParts.MARIAN_UPLINK.get()) && !isTuned(stack) && ready(event.getEntity())) {
+            tune(stack);
+            if (event.getEntity() instanceof ServerPlayer sp) CounterMoves.jam(sp);   // C12
+        }
     }
 
     private static void onPickup(ItemEntityPickupEvent.Post event) {
@@ -137,6 +140,7 @@ public final class UplinkTuning {
                     any = true;
                 }
         if (any) player.displayClientMessage(Component.translatable("message.allclear.uplink_tuned").withStyle(ChatFormatting.AQUA), false);
+        if (any) CounterMoves.jam(player);   // C12: STEWARD answers the Uplink
     }
 
     public static void tune(ItemStack stack) {

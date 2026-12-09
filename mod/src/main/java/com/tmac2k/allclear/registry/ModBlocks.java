@@ -155,6 +155,14 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(25F, 1200F).requiresCorrectToolForDrops()
                     .sound(SoundType.METAL).lightLevel(s -> s.getValue(HexNodeBlock.LIT) ? 13 : 0)));
 
+    /** C12: the core of STEWARD's jamming mast. Breaks like obsidian, with a diamond pick; drops nothing. */
+    public static final DeferredBlock<Block> JAMMER_CORE = BLOCKS.register("jammer_core",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(50F, 1200F)
+                    .requiresCorrectToolForDrops().sound(SoundType.METAL).lightLevel(s -> 13)));
+    /** B8: a relay substation's service port: no item, unbreakable while its relay is live (the perimeter guards it). */
+    public static final DeferredBlock<com.tmac2k.allclear.block.RelayServicePortBlock> RELAY_SERVICE_PORT = BLOCKS.register("relay_service_port",
+            () -> new com.tmac2k.allclear.block.RelayServicePortBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1F, 3600000F).noLootTable().sound(SoundType.METAL).lightLevel(s -> 9)));
+
     /** STEWARD v3 (the Directive Monolith): a shield relay breaker and the Vesper socket. Unbreakable; no items. */
     public static final DeferredBlock<com.tmac2k.allclear.block.RelayBreakerBlock> RELAY_BREAKER = BLOCKS.register("relay_breaker",
             () -> new com.tmac2k.allclear.block.RelayBreakerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)

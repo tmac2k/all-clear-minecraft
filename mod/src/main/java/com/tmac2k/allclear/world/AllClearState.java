@@ -41,6 +41,7 @@ public class AllClearState extends SavedData {
     /** E S2: the mission profile (Story, Survivor, Hunted); a world without one is Survivor. And the open toolbox. */
     private String profile = "SURVIVOR";
     private boolean toolbox;
+    private String landing = "WAKE";   // E S8: where this world picked up the story
     private int huntMoons;
     private long lastHuntMoonDay = -1;
     private int nextCrewVariant = 1;
@@ -184,6 +185,8 @@ public class AllClearState extends SavedData {
     public String getProfile() { return profile; }
     public void setProfile(String p) { profile = p; setDirty(); }
     public boolean isToolbox() { return toolbox; }
+    public String getLanding() { return landing; }
+    public void setLanding(String l) { landing = l; setDirty(); }
     public void setToolbox(boolean on) { toolbox = on; setDirty(); }
     /** E S2: blood moons seen, counted once a night (Story counts every other one). */
     public int huntMoonSeen(long day) {
@@ -279,6 +282,7 @@ public class AllClearState extends SavedData {
         }
         if (tag.contains("Profile")) state.profile = tag.getString("Profile");
         state.toolbox = tag.getBoolean("Toolbox");
+        if (tag.contains("Landing")) state.landing = tag.getString("Landing");
         state.huntMoons = tag.getInt("HuntMoons");
         state.lastHuntMoonDay = tag.contains("LastHuntMoonDay") ? tag.getLong("LastHuntMoonDay") : -1;
         if (tag.contains("NextCrewVariant")) state.nextCrewVariant = tag.getInt("NextCrewVariant");
@@ -334,6 +338,7 @@ public class AllClearState extends SavedData {
         tag.putString("HuntMode", huntMode.name());
         tag.putString("Profile", profile);
         tag.putBoolean("Toolbox", toolbox);
+        tag.putString("Landing", landing);
         tag.putInt("HuntMoons", huntMoons);
         tag.putLong("LastHuntMoonDay", lastHuntMoonDay);
         tag.putInt("NextCrewVariant", nextCrewVariant);

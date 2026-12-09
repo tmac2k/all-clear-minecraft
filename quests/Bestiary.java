@@ -58,7 +58,7 @@ final class Bestiary {
                         "",
                         "Light and walls mean nothing to it. It smells me only up close.",
                         "",
-                        "&6Silence is all that works.&r Sneak. Use the multi-tool slowly. Throw a noisemaker the other way.")
+                        "&6Silence is all that works.&r Sneak. Use the multi-tool slowly. A noisemaker pulls any that haven't found someone yet: wind it and walk away. With a friend, one winds, one works.")
                 .kill("allclear:listener", 1, "Kill a Listener")
                 .xp(80);
 

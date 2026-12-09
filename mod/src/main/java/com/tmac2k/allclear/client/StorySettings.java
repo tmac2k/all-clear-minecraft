@@ -17,6 +17,7 @@ public final class StorySettings {
     private static final ModConfigSpec.EnumValue<SpeakerCue> SPEAKER_CUE;
     private static final ModConfigSpec.BooleanValue REDUCE_FLASHES, REDUCE_MOTION, READINESS_LINE;
     private static final ModConfigSpec.EnumValue<RingMode> SOUND_RING;
+    private static final ModConfigSpec.BooleanValue GRAPHICS_CHOSEN;   // E S7 part 2
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -40,6 +41,7 @@ public final class StorySettings {
         REDUCE_MOTION = b.comment("Reduce motion: the cinematic's reduced motion, and no camera shake anywhere.").define("reduceMotion", false);
         READINESS_LINE = b.comment("The dim launch-readiness line under the objective card.").define("readinessLine", true);
         SOUND_RING = b.comment("The visor sound ring: pips round the crosshair toward story sounds. OFF, STORY (the Restless, the Forgotten, the Custodian, the perimeter) or ALL (every hostile sound).").defineEnum("soundRing", RingMode.OFF);
+        GRAPHICS_CHOSEN = b.comment("Whether the first-launch graphics picker has been answered.").define("graphicsChosen", false);
         b.pop();
         SPEC = b.build();
     }
@@ -85,6 +87,14 @@ public final class StorySettings {
 
     static boolean readinessLine() {
         return !SPEC.isLoaded() || READINESS_LINE.get();
+    }
+
+    static boolean graphicsChosen() {
+        return !SPEC.isLoaded() || GRAPHICS_CHOSEN.get();
+    }
+
+    static void setGraphicsChosen() {
+        if (SPEC.isLoaded()) GRAPHICS_CHOSEN.set(true);
     }
 
     static RingMode soundRing() {

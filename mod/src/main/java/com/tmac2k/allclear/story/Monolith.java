@@ -504,6 +504,29 @@ public final class Monolith {
         List<ServerPlayer> players = List.of();
         int crewAssists;
         boolean ventDone, reportPlayed, said12, said5, retry;
+        long lastTripAt = -100;   // E S3: the paired cut
+        UUID lastTripBy;
+        boolean paired, skipPurge;
+    }
+
+    /** E S3: the window's length: 300 ticks after a paired cut, else {@link #WINDOW_TICKS}. */
+    public static int windowTicks(StewardCoreEntity c) {
+        return c.run instanceof Run r && r.paired ? PAIRED_WINDOW_TICKS : WINDOW_TICKS;
+    }
+
+    public static final int PAIRED_WINDOW_TICKS = 300, PAIR_GAP = 40;
+
+    /** Two different players tripping breakers within {@link #PAIR_GAP} ticks of each other in a disconnect. */
+    static boolean paired(StewardCoreEntity c, Run r, ServerPlayer by, long now) {
+        boolean pair = r.lastTripBy != null && !r.lastTripBy.equals(by.getUUID()) && now - r.lastTripAt <= PAIR_GAP;
+        r.lastTripAt = now;
+        r.lastTripBy = by.getUUID();
+        if (pair && !r.paired) {
+            r.paired = true;
+            r.skipPurge = true;
+            say(c, "monolith_paired");
+        }
+        return pair;
     }
 
     static Run run(StewardCoreEntity c) {
@@ -583,9 +606,9 @@ public final class Monolith {
                 if (nearest(c, players) != null) face(c, nearest(c, players).position(), 1.5F);
                 if ("melee".equals(c.profile) || ("mixed".equals(c.profile) && c.cycle % 3 == 0))
                     if (phase(c) >= 2 && c.stateTicks == 100 && !r.ventDone) { r.ventDone = true; launch(c, r, Kind.VENT, focus); }
-                if (WINDOW_TICKS - c.stateTicks <= 60 && WINDOW_TICKS - c.stateTicks > 0 && (WINDOW_TICKS - c.stateTicks) % 20 == 0)
+                if (windowTicks(c) - c.stateTicks <= 60 && windowTicks(c) - c.stateTicks > 0 && (windowTicks(c) - c.stateTicks) % 20 == 0)
                     sound(c, SoundEvents.NOTE_BLOCK_HAT.value(), 3F, 1.2F);
-                if (c.stateTicks >= WINDOW_TICKS) to(c, State.CLOSE);
+                if (c.stateTicks >= windowTicks(c)) { to(c, State.CLOSE); r.paired = false; }
             }
             case CLOSE -> {
                 c.setArmour(Math.max(0F, c.armour() - 0.025F));
@@ -931,6 +954,7 @@ public final class Monolith {
         relay(c, i, RelayBreakerBlock.State.TRIPPED);
         int n = tripped(c);
         ServerLevel level = player.serverLevel();
+        if (s == State.DISCONNECT) paired(c, run(c), player, level.getGameTime());   // E S3
         level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.5F, 0.5F + 0.15F * n);
         level.playSound(null, c.blockPosition(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.HOSTILE, 3F, 0.6F + 0.2F * n);
         fx(c, ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 30, 0.6, 0.6, 0.6, 0.2);
@@ -1362,6 +1386,7 @@ public final class Monolith {
             case VENT -> sound(c, SoundEvents.BLAZE_SHOOT, 3F, 0.5F);
             default -> {}
         }
+        if (k == Kind.PURGE && r.skipPurge) { r.skipPurge = false; a.cells.clear(); return a; }   // E S3: the paired cut skips the next purge
         r.attacks.add(a);
         return a;
     }
@@ -1651,7 +1676,7 @@ public final class Monolith {
             case WINDOW -> {
                 // "3/7 hits": the pips were too small to read beside the bar's big text (review r3).
                 Component pips = Component.literal(r.windowHits + "/" + hitsNeeded(c) + " hits").withStyle(ChatFormatting.WHITE);
-                yield Component.translatable("boss.allclear.monolith.open", pips, Math.max(0, (WINDOW_TICKS - c.stateTicks + 19) / 20));
+                yield Component.translatable("boss.allclear.monolith.open", pips, Math.max(0, (windowTicks(c) - c.stateTicks + 19) / 20));
             }
             case UNRESTRICTED -> Component.translatable("fight".equals(c.ending) ? "boss.allclear.monolith.unrestricted_fight" : "boss.allclear.monolith.unrestricted");
             case CONTAIN -> Component.translatable(likenessUp(c, r) ? "boss.allclear.monolith.contain_likeness" : "boss.allclear.monolith.contain_live",

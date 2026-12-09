@@ -33,6 +33,9 @@ public final class Story {
         return AllClear.id("story/" + event);
     }
 
+    /** E S8: while a landing hands out the skipped chapters, no stings (thirty bells in one tick). */
+    static boolean quiet;
+
     /** Awards a story event. Returns true when it was new for this player. */
     public static boolean award(ServerPlayer player, String event) {
         AdvancementHolder holder = player.server.getAdvancements().get(eventId(event));
@@ -44,8 +47,9 @@ public final class Story {
         boolean got = player.getAdvancements().award(holder, "done");
         if (got) AllClear.LOGGER.info("[STORY] {} -> {}", player.getGameProfile().getName(), event);
         if (got && event.startsWith("mission_")) OwnVoice.onMission(player.server, event);
-        if (got) sting(player, event);
+        if (got && !quiet) sting(player, event);
         if (got) StoryRecord.emit(player, "story", "event", event);   // E S1
+        if (got) FlightLog.onEvent(player, event);   // E S4
         return got;
     }
 

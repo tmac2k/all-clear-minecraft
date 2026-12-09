@@ -235,7 +235,8 @@ public final class FacilityLife {
             // count 0: the offsets are the mote's velocity, so it glides along the line and fades.
             // B3: amber once the Facility is alert, red from level 2.
             int alert = FacilityAlert.level();
-            net.minecraft.core.particles.ParticleOptions mote = alert <= 0 ? ParticleTypes.END_ROD
+            boolean surge = LatticeSurge.surging(level, Arena.find(player) == null ? new Arena(BlockPos.ZERO, net.minecraft.world.level.block.Rotation.NONE) : Arena.find(player));   // B7: cyan in a surge
+            net.minecraft.core.particles.ParticleOptions mote = surge ? new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.3F, 0.9F, 1F), 1.2F) : alert <= 0 ? ParticleTypes.END_ROD
                     : new net.minecraft.core.particles.DustParticleOptions(alert == 1 ? new org.joml.Vector3f(1F, 0.6F, 0.1F) : new org.joml.Vector3f(0.95F, 0.12F, 0.1F), 1.2F);
             level.sendParticles(player, mote, false, x, y, z, 0, run.getStepX(), run.getStepY(), run.getStepZ(), 0.3);
             sent++;
@@ -267,17 +268,20 @@ public final class FacilityLife {
         glance(player, level, frame);
         if (com.tmac2k.allclear.world.AllClearState.get(level).isStewardDestroyed()) return;
         pulse(player, level);
+        LatticeSurge.tick(player, level, frame);   // B7: the floor surges
         if (player.tickCount % 60 == 0) sentries(player, level);
     }
 
     static void forget(UUID id) {
         READ.remove(id);
+        LatticeSurge.forget(id);
         STRIPS.remove(id);
     }
 
     /** Server stopped (or another world opened): game times and strip cells from the last one mean nothing here. */
     static void clearAll() {
         READ.clear();
+        LatticeSurge.clearAll();
         STRIPS.clear();
     }
 }

@@ -346,6 +346,7 @@ public final class PortEpilogue {
     /** The page added for this ending: Marian's entry, or, to an empty port, what the printer logged off the relay. */
     public static String addedKey(MinecraftServer server, String ending) {
         // Too late is the launch itself: its page was always written for an empty field.
+        if ("amend".equals(ending) && !launched(server) && com.tmac2k.allclear.world.AllClearState.get(server.overworld()).has("amend_flawed")) return "book.allclear.marian_log.added_amend_flawed";   // C10
         return "book.allclear.marian_log.added_" + ending + (launched(server) && !"too_late".equals(ending) ? "_launched" : "");
     }
 

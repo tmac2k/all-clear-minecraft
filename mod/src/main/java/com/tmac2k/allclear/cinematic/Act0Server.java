@@ -74,6 +74,7 @@ public final class Act0Server {
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         AllClearState state = AllClearState.get(player.server);
+        if (com.tmac2k.allclear.story.LandingPoint.of(state) != com.tmac2k.allclear.story.LandingPoint.Point.WAKE) return;   // E S8: no opening
         if (!state.intro().shouldAutoPlay(player.getUUID())) return;
         if (!player.connection.hasChannel(Act0Network.Start.TYPE)) {
             // A client that can't play it (or a GameTest mock player): no session, no protection, no record.
