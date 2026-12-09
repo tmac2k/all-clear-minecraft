@@ -186,7 +186,7 @@ hash = "a7a2947cdb7119711bdec7d965b0e179251373dbda4f94642489ed7fdc920332"
 
 [[files]]
 file = "config/ftbessentials.snbt"
-hash = "fdc5db1900458ba3476633b8f1ce6b0f7eaa67eab22e62664a15d732b7e60a2b"
+hash = "8982e73b2d7283953b7c1525e01a50a4ad9d9d9c2699c4026ae908048c1e7d12"
 
 [[files]]
 file = "config/ftbquests/quests/chapter_groups.snbt"
@@ -518,8 +518,8 @@ hash = "95cd0b1f7c1130320e0eb1069a17de194e785cfdbc903abd1237e287c459f031"
 metafile = true
 
 [[files]]
-file = "mods/allclear-0.0.155.jar"
-hash = "fc9a58779437962ff00df02672f4d341666f8005a48d98b0d0c4e9f360386305"
+file = "mods/allclear-0.0.156.jar"
+hash = "20925866d9b2c4b5a1bec31e975874c5a950bf6a6516f7053edc9876b58c0d7d"
 
 [[files]]
 file = "mods/allthecompressed.pw.toml"
