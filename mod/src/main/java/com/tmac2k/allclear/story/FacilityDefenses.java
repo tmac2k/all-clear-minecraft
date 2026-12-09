@@ -79,8 +79,8 @@ public final class FacilityDefenses {
     static final int[][] SPIRES = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}};
     public static final int RELAYS = 3, RELAY_DIST = 240;
     /** The beam: the first shot's share of max health, every shot after, the tells and the gap between shots. */
-    public static final float FIRST = 0.5F, REPEAT = 0.25F;
-    public static final int TELL = 20, FIRST_TELL = 60, GAP = 200;
+    public static final float FIRST = 0.9F, REPEAT = 0.9F;
+    public static final int TELL = 20, FIRST_TELL = 60, GAP = 60;
     /** Quiet time after logging in, respawning or arriving from another dimension. */
     public static final int GRACE = 600;
     /** A relay override: how long, and how far from the breaker the striker may go. */
@@ -93,6 +93,8 @@ public final class FacilityDefenses {
             DARK_KEY = "facility_spire_dark:", SPIRE_KEY = "facility_spire:";
     /** Player tags: has been locked on to before (the long tell is once); has seen the line. */
     static final String LOCKED_TAG = "allclear_perimeter_locked", WARNED_TAG = "allclear_perimeter_warned";
+    /** Player tag: got into the Facility in creative or spectator while the perimeter was live, so it doesn't count. */
+    static final String SKIPPED_TAG = "allclear_perimeter_skipped";
 
     /**
      * A player the perimeter has locked on to: when the next shot lands, how many have, and when they stepped out of
@@ -251,22 +253,36 @@ public final class FacilityDefenses {
         nearRelay(player, level);
         // The quest and the visor: everyone hears when the last relay goes, and anyone who got in before the perimeter
         // existed counts as past it.
-        if (!Story.has(player, "perimeter_down") && (down(level) || Story.has(player, "facility_entered")))
+        if (!Story.has(player, "perimeter_down") && (down(level) || pastLine(player)))
             Story.award(player, "perimeter_down");
     }
 
     /** Whether the perimeter shoots at this player at all. */
     static boolean targets(ServerPlayer p) {
         return !p.gameMode.isCreative() && !p.isSpectator() && p.isAlive() && p.level().dimension() == Level.OVERWORLD
-                && !Story.has(p, "facility_entered");
+                && !pastLine(p);
     }
+
+    /**
+     * Whether this player has got past the live perimeter for real: into the Facility in survival, or before the
+     * perimeter existed (old worlds). A creative or spectator visit while it was live doesn't count.
+     */
+    public static boolean pastLine(ServerPlayer p) {
+        return Story.has(p, "facility_entered") && !StoryEvents.data(p).getBoolean(SKIPPED_TAG);
+    }
+
+    /** From {@link Facility#tick} when a player first gets in: a creative or spectator entry past a live line. */
+    public static void markSkipped(ServerPlayer p) { StoryEvents.data(p).putBoolean(SKIPPED_TAG, true); }
+
+    /** From {@link Facility#tick}: in for real now (survival, with the perimeter down or STEWARD gone). */
+    public static void clearSkipped(ServerPlayer p) { StoryEvents.data(p).remove(SKIPPED_TAG); }
 
     /**
      * True while this player can't be let in: the Facility's story doesn't start for them (from {@link Facility#tick}),
      * however they got past the spires. Creative players and anyone already in before are let through.
      */
     public static boolean blocksEntry(ServerPlayer p, ServerLevel level) {
-        return !p.gameMode.isCreative() && !Story.has(p, "facility_entered") && !down(level);
+        return !p.gameMode.isCreative() && !pastLine(p) && !down(level);
     }
 
     static boolean graced(ServerPlayer p, long now) {

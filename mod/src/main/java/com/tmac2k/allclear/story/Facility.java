@@ -51,7 +51,11 @@ public final class Facility {
             Thoughts.say(player, "steward_perimeter_inside", Thoughts.STEWARD);   // once: why nothing in here answers
             return;
         }
+        boolean exempt = player.isCreative() || player.isSpectator();
+        if (!exempt) FacilityDefenses.clearSkipped(player);   // in for real: survival, past a down line or none at all
         if (Story.award(player, "facility_entered")) {
+            // A creative visit past a live perimeter starts the story, but the spires still count once in survival.
+            if (exempt && steward && !FacilityDefenses.down(level)) FacilityDefenses.markSkipped(player);
             Thoughts.think(player, "facility");
             if (steward) Thoughts.say(player, FacilityDefenses.cutCount(level) > 0 ? "steward_facility_forced" : "steward_facility", Thoughts.STEWARD);
         }

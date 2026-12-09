@@ -774,7 +774,7 @@
 	quest.5EFD73E6DE86AE71.quest_desc: ["Go in by day while they doze. Take the Elder, then the rest, one at a time, before the noise wakes the next."]
 	quest.5EFD73E6DE86AE71.quest_subtitle: "Its Elder and its sleepers"
 	quest.5EFD73E6DE86AE71.title: "Clear a Hold"
-	quest.5F05612A425ABFDF.quest_desc: ["Spires ring the facility. Cross the line: half your health, then a quarter every ten seconds.", "", "Three relays out in the wilds feed them: look for columns of light. In a Vigil suit, strike a breaker and hold the relay for twenty seconds.", "", "Cut all three."]
+	quest.5F05612A425ABFDF.quest_desc: ["Spires ring the facility. Cross the line and each shot takes 90% of your health, every three seconds.", "", "Three relays out in the wilds feed them: look for columns of light. In a Vigil suit, strike a breaker and hold the relay for twenty seconds.", "", "Cut all three."]
 	quest.5F05612A425ABFDF.quest_subtitle: "STEWARD's perimeter"
 	quest.5F05612A425ABFDF.title: "Cut the Feed"
 	quest.5F64C5205AA316DD.quest_desc: ["The highest thing anyone has built since the war. Built by them."]

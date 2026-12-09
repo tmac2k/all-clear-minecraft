@@ -55,11 +55,11 @@ public final class FacilityDefensesGameTests {
     }
 
     /**
-     * The first lock ever has a long tell, then half your max health; no healing while locked; a quarter ten seconds
-     * on; leaving drops the lock; coming back is a short tell; creative players are left alone.
+     * The first lock ever has a long tell, then a shot for most of your max health; no healing while locked; another
+     * a few seconds on; leaving drops the lock; coming back is a short tell; creative players are left alone.
      */
     @GameTest(template = PLATFORM, batch = "perimeter_beam", timeoutTicks = 60)
-    public static void beamTakesHalfThenAQuarter(GameTestHelper h) {
+    public static void beamFiresOnASchedule(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         ServerPlayer p = survivor(h);
         FacilityDefenses.reset(level);
@@ -68,25 +68,27 @@ public final class FacilityDefensesGameTests {
             BlockPos far = p.blockPosition().offset(FacilityDefenses.WARN + 400, 0, 0);
             h.assertTrue(FacilityDefenses.covered(level, c, p.blockPosition()), "inside the zone, near lit spires");
             float max = p.getMaxHealth();
+            float afterFirst = max * (1 - FacilityDefenses.FIRST), afterRepeat = max * (1 - FacilityDefenses.REPEAT);
             p.setHealth(max);
             long t = 5000;
             h.assertTrue(FacilityDefenses.beam(p, level, far, t) == 0, "out of range: nothing");
             h.assertTrue(FacilityDefenses.beam(p, level, c, t) == 0, "the lock: a tell, no damage yet");
             h.assertTrue(FacilityDefenses.beam(p, level, c, t + FacilityDefenses.TELL) == 0, "the first lock ever tells for longer");
-            h.assertTrue(FacilityDefenses.beam(p, level, c, t + FacilityDefenses.FIRST_TELL) == max * FacilityDefenses.FIRST, "first shot: half");
-            h.assertTrue(Math.abs(p.getHealth() - max / 2) < 0.01F, "half your health is gone: " + p.getHealth());
+            h.assertTrue(FacilityDefenses.beam(p, level, c, t + FacilityDefenses.FIRST_TELL) == max * FacilityDefenses.FIRST, "first shot");
+            h.assertTrue(Math.abs(p.getHealth() - afterFirst) < 0.01F, "the first shot's share is gone: " + p.getHealth());
             p.heal(6F);
-            h.assertTrue(Math.abs(p.getHealth() - max / 2) < 0.01F, "no healing while locked: " + p.getHealth());
+            h.assertTrue(Math.abs(p.getHealth() - afterFirst) < 0.01F, "no healing while locked: " + p.getHealth());
             long s1 = t + FacilityDefenses.FIRST_TELL;
-            h.assertTrue(FacilityDefenses.beam(p, level, c, s1 + 100) == 0, "nothing in the gap");
-            h.assertTrue(FacilityDefenses.beam(p, level, c, s1 + FacilityDefenses.GAP) == max * FacilityDefenses.REPEAT, "second shot: a quarter");
-            h.assertTrue(Math.abs(p.getHealth() - max / 4) < 0.01F, "a quarter left: " + p.getHealth());
+            h.assertTrue(FacilityDefenses.beam(p, level, c, s1 + FacilityDefenses.GAP / 2) == 0, "nothing in the gap");
+            p.setHealth(max);   // so the second shot is measured, not fatal
+            h.assertTrue(FacilityDefenses.beam(p, level, c, s1 + FacilityDefenses.GAP) == max * FacilityDefenses.REPEAT, "second shot");
+            h.assertTrue(Math.abs(p.getHealth() - afterRepeat) < 0.01F, "the repeat's share is gone: " + p.getHealth());
             h.assertTrue(FacilityDefenses.beam(p, level, far, s1 + 300) == 0, "leaving parks the lock");
             p.heal(4F);
-            h.assertTrue(p.getHealth() > max / 4 + 1, "out of range, healing works again");
+            h.assertTrue(p.getHealth() > afterRepeat + 1, "out of range, healing works again");
             p.setHealth(max);
             h.assertTrue(FacilityDefenses.beam(p, level, c, s1 + 400) == 0, "back inside soon after: a tell first");
-            h.assertTrue(FacilityDefenses.beam(p, level, c, s1 + 400 + FacilityDefenses.TELL) == max * FacilityDefenses.REPEAT, "the count carried on: a quarter, not a fresh half");
+            h.assertTrue(FacilityDefenses.beam(p, level, c, s1 + 400 + FacilityDefenses.TELL) == max * FacilityDefenses.REPEAT, "the count carried on: a repeat, not a fresh first shot");
             p.setHealth(max);
             long s3 = s1 + 400 + FacilityDefenses.TELL;
             h.assertTrue(FacilityDefenses.beam(p, level, far, s3 + 20) == 0, "out again");
@@ -102,7 +104,37 @@ public final class FacilityDefensesGameTests {
         h.succeed();
     }
 
-    /** A shot that spawn protection swallows isn't counted: it comes again a second later, still the first (half). */
+    /**
+     * Getting into the Facility in creative while the perimeter is live doesn't count: back in survival the spires
+     * still fire and the way in is still shut. A real entry (the skip cleared) is let alone.
+     */
+    @GameTest(template = PLATFORM, batch = "perimeter_skipped", timeoutTicks = 60)
+    public static void creativeEntryDoesNotCount(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = survivor(h);
+        FacilityDefenses.reset(level);
+        try {
+            BlockPos c = p.blockPosition().offset(30, 0, -20);
+            float max = p.getMaxHealth();
+            p.setHealth(max);
+            com.tmac2k.allclear.story.Story.award(p, "facility_entered");
+            FacilityDefenses.markSkipped(p);
+            h.assertFalse(FacilityDefenses.pastLine(p), "a creative entry isn't past the line");
+            h.assertTrue(FacilityDefenses.blocksEntry(p, level), "and the way in is still shut");
+            long t = 9000;
+            h.assertTrue(FacilityDefenses.beam(p, level, c, t) == 0, "the lock: a tell");
+            h.assertTrue(FacilityDefenses.beam(p, level, c, t + FacilityDefenses.FIRST_TELL) == max * FacilityDefenses.FIRST, "the spires fire");
+            FacilityDefenses.clearSkipped(p);
+            h.assertTrue(FacilityDefenses.pastLine(p), "a real entry is past the line");
+            h.assertTrue(FacilityDefenses.beam(p, level, c, t + 200) == 0, "and left alone");
+        } finally {
+            FacilityDefenses.reset(level);
+            level.getServer().getPlayerList().remove(p);
+        }
+        h.succeed();
+    }
+
+    /** A shot that spawn protection swallows isn't counted: it comes again a second later, still the first. */
     @GameTest(template = PLATFORM, batch = "perimeter_protect", timeoutTicks = 60)
     public static void protectedShotIsNotCounted(GameTestHelper h) {
         ServerLevel level = h.getLevel();
