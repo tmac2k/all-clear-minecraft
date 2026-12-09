@@ -489,6 +489,12 @@
   "screen.allclear.graphics.performance.desc": "No shaders, no far terrain, lighter effects. Smoother on most machines.",
   "screen.allclear.graphics.recommended": " (recommended for this PC)",
   "screen.allclear.graphics.later": "You can change this later from the title screen.",
-  "screen.allclear.graphics.keep": "Keep my current settings"
+  "screen.allclear.graphics.keep": "Keep my current settings",
+  "screen.allclear.mission.landing.facility": "From the Facility",
+  "screen.allclear.mission.landing.facility.desc": "Chapter 7: STEWARD's Facility is ahead. No opening; you start on day 30 outside the warning band in a full Vigil suit.",
+  "screen.allclear.mission.told": "Told Marian",
+  "screen.allclear.mission.told.well": "That all is well",
+  "screen.allclear.mission.told.truth": "The truth",
+  "screen.allclear.mission.told.tip": "What have you told Marian? The truth opens the Leave and Amend endings."
 
 }

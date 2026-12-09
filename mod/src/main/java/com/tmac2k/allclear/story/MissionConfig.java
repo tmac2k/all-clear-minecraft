@@ -10,7 +10,7 @@ public final class MissionConfig {
     public static final ModConfigSpec.ConfigValue<String> DEFAULT_PROFILE;
     public static final ModConfigSpec.BooleanValue TOOLBOX;
     public static final ModConfigSpec.BooleanValue WHISPERS;
-    public static final ModConfigSpec.ConfigValue<String> LANDING;
+    public static final ModConfigSpec.ConfigValue<String> LANDING, LANDING_REPORT;
 
     static {
         var b = new ModConfigSpec.Builder();
@@ -19,7 +19,8 @@ public final class MissionConfig {
                 "STEWARD's perimeter is the same on every profile.").define("defaultProfile", "SURVIVOR");
         WHISPERS = b.comment("STEWARD sometimes speaks to one player at a time about another (co-op only).").define("whispers", true);
         TOOLBOX = b.comment("Open toolbox: every mod works from day one (places and the MekaSuit still wait for the story).").define("toolbox", false);
-        LANDING = b.comment("Where a new world picks up the story: WAKE (the whole story) or DIG_IN (chapter 3, no opening).").define("landing", "WAKE");
+        LANDING = b.comment("Where a new world picks up the story: WAKE (the whole story), DIG_IN (chapter 3) or FACILITY (chapter 7). No opening for the last two.").define("landing", "WAKE");
+        LANDING_REPORT = b.comment("From the Facility only: what you told Marian, WELL or TRUTH. The truth opens the Leave and Amend endings.").define("landingReport", "WELL");
         SPEC = b.build();
     }
 }

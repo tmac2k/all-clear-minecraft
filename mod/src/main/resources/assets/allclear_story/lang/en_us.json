@@ -1531,6 +1531,8 @@ Readiness +15.",
   "thought.allclear.feed_weak": "Not enough to drown it. It needs more power than this.",
   "thought.allclear.feed_repair": "One of them got to the port. It's undoing my work.",
   "thought.allclear.steward_feed_start": "STEWARD: That isn't what that port is for. I'm sending someone to tidy up.",
-  "thought.allclear.steward_perimeter_backfed": "STEWARD: You poured your own power into my line until it gave. I didn't know you could build that."
+  "thought.allclear.steward_perimeter_backfed": "STEWARD: You poured your own power into my line until it gave. I didn't know you could build that.",
+  "thought.allclear.landed_facility": "That's the place. Whatever they took from the Pilgrim is in there.",
+  "flightlog.allclear.landed_facility": "Picked up the story at the Facility."
 
 }

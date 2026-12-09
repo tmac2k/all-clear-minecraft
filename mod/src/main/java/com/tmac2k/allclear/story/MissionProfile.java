@@ -29,6 +29,8 @@ public enum MissionProfile {
     public static volatile Boolean pendingToolbox = null;
     /** E S8: the landing point picked on the Create World screen, until the world exists. */
     public static volatile String pendingLanding = null;
+    /** E S8: From the Facility, what you told Marian ("WELL" or "TRUTH"). */
+    public static volatile String pendingReport = null;
 
     public static MissionProfile of(Level level) {
         if (level.isClientSide) return SURVIVOR;
@@ -136,6 +138,10 @@ public enum MissionProfile {
         String landing = pendingLanding;   // E S8
         if (landing == null) try { landing = MissionConfig.LANDING.get(); } catch (Exception e) { landing = "WAKE"; }
         LandingPoint.choose(st, landing);
+        String told = pendingReport;
+        if (told == null) try { told = MissionConfig.LANDING_REPORT.get(); } catch (Exception e) { told = "WELL"; }
+        LandingPoint.chooseReport(st, told);
+        pendingReport = null;
         pendingLanding = null;
         pendingNew = null;
         pendingToolbox = null;

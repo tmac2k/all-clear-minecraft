@@ -132,4 +132,48 @@ public final class LatticeSurge {
         CHARGE.clear();
         FLOOR_TICKS.clear();
     }
+
+    // ---------------------------------------------------------------- cover (B7)
+
+    /** Raised spots to stand on in a room, away from its walls: a solid block on the floor with two of air above. */
+    public static int coverSpots(net.minecraft.server.level.ServerLevel level, Monolith.Vault v, com.tmac2k.allclear.worldgen.design.Facility.Room r) {
+        int n = 0;
+        for (int x = r.x0() + 1; x < r.x1(); x++) for (int z = r.z0() + 1; z < r.z1(); z++)
+            if (standable(level, FacilityHardware.at(v, x, 0, z))) n++;
+        return n;
+    }
+
+    static boolean standable(net.minecraft.server.level.ServerLevel level, BlockPos p) {
+        return level.getBlockState(p).isFaceSturdy(level, p, net.minecraft.core.Direction.UP)
+                && level.getBlockState(p.above()).isAir() && level.getBlockState(p.above(2)).isAir();
+    }
+
+    public static final int MIN_COVER = 4;
+
+    /**
+     * Once per Facility: any surge room with fewer than {@link #MIN_COVER} raised spots gets service steps, polished
+     * blackstone stairs against its long walls, three a side, so nobody is left with nowhere to stand.
+     */
+    public static int ensureCover(net.minecraft.server.level.ServerLevel level, Monolith.Vault v) {
+        int placed = 0;
+        for (var r : new com.tmac2k.allclear.worldgen.design.Facility.Room[] {com.tmac2k.allclear.worldgen.design.Facility.HEX_HALL, com.tmac2k.allclear.worldgen.design.Facility.PODS}) {
+            if (coverSpots(level, v, r) >= MIN_COVER) continue;
+            int[] zs = {r.z0() + 3, (r.z0() + r.z1()) / 2, r.z1() - 3};
+            for (int z : zs) {
+                placed += step(level, v, r.x0() + 1, z, net.minecraft.core.Direction.WEST);
+                placed += step(level, v, r.x1() - 1, z, net.minecraft.core.Direction.EAST);
+            }
+        }
+        if (placed > 0) com.tmac2k.allclear.AllClear.LOGGER.info("[STORY] {} service steps added for surge cover at {}", placed, v.origin());
+        return placed;
+    }
+
+    /** One step at local (x, 0, z), its high side to the wall; only into clear air. */
+    static int step(net.minecraft.server.level.ServerLevel level, Monolith.Vault v, int x, int z, net.minecraft.core.Direction toWall) {
+        BlockPos p = FacilityHardware.at(v, x, 0, z);
+        if (!level.getBlockState(p).isAir() || !level.getBlockState(p.above()).isAir() || level.getBlockState(p.below()).isAir()) return 0;
+        level.setBlock(p, net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_STAIRS.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.StairBlock.FACING, v.rot().rotate(toWall)), 2);
+        return 1;
+    }
 }

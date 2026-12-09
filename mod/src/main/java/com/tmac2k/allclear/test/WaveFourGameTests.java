@@ -192,6 +192,71 @@ public final class WaveFourGameTests {
         h.succeed();
     }
 
+    /** B8: the service port goes into the substation's side wall, whichever way the relay faces. */
+    @GameTest(template = PLATFORM, batch = "wave4_portwall", timeoutTicks = 100)
+    public static void thePortSitsInTheWall(GameTestHelper h) {
+        var level = h.getLevel();
+        int k = 0;
+        for (int bearing : new int[] {0, 90, 180, 270}) {
+            BlockPos g = new BlockPos(23000 + k++ * 40, 120, 16000);
+            for (BlockPos q : BlockPos.betweenClosed(g.offset(-6, -1, -6), g.offset(6, -1, 22))) level.setBlock(q, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+            BlockPos br = com.tmac2k.allclear.story.FacilityDefenses.placeRelay(level, g, bearing);
+            BlockPos wall = EngineerCut.wallSite(level, br);
+            h.assertTrue(wall != null, "bearing " + bearing + ": the port finds its wall");
+            h.assertTrue(level.getBlockState(wall).is(ModBlocks.BLACK_GLOSSY_PANEL.get()), "bearing " + bearing + ": it replaces a wall panel");
+            h.assertTrue(wall.getY() == br.getY(), "bearing " + bearing + ": level with the breaker");
+            h.assertTrue(Math.abs(wall.getX() - br.getX()) + Math.abs(wall.getZ() - br.getZ()) == 3, "bearing " + bearing + ": in the side wall, beside the breaker's alcove");
+        }
+        h.succeed();
+    }
+
+    /** B8: a technician walks to the port and five seconds there undo 15% of the feed; hit, it stops working. */
+    @GameTest(template = PLATFORM, batch = "wave4_technician", timeoutTicks = 300)
+    public static void techniciansUndoTheFeed(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos at = h.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(at, ModBlocks.RELAY_SERVICE_PORT.get().defaultBlockState());
+        RelayServicePortBlockEntity be = (RelayServicePortBlockEntity) level.getBlockEntity(at);
+        be.relay = 0;
+        boolean live = !com.tmac2k.allclear.story.FacilityDefenses.cut(level, 0) && !com.tmac2k.allclear.story.FacilityDefenses.down(level);
+        if (!live) { h.succeed(); return; }
+        be.armed = true;
+        be.progress = EngineerCut.TOTAL / 2;
+        FacsimileEntity t = com.tmac2k.allclear.registry.ModEntities.FACSIMILE.get().spawn(level, at.east(5), net.minecraft.world.entity.MobSpawnType.EVENT);
+        t.setRole(FacsimileEntity.Role.SQUAD);
+        t.setKind(FacsimileEntity.SquadKind.TECHNICIAN);
+        t.getPersistentData().putLong(com.tmac2k.allclear.entity.ai.facsimile.TechnicianGoal.PORT_TAG, at.asLong());
+        long start = be.progress;
+        h.succeedWhen(() -> {
+            h.assertTrue(be.progress <= start - (long) (EngineerCut.TOTAL * EngineerCut.REPAIR_COST), "the technician should have repaired the port");
+            h.assertTrue(level.getGameTime() < be.refuseUntil, "a repair holds the port shut");
+            be.armed = false;
+            if (be.bar != null) be.bar.removeAllPlayers();
+            t.discard();
+        });
+    }
+
+    /** E S8: From the Facility gives chapters 0-6, a Vigil suit, a relay, and the report history the world chose. */
+    @GameTest(template = PLATFORM, batch = "wave4_landing_facility", timeoutTicks = 400)
+    public static void facilityLandingSetsTheReports(GameTestHelper h) {
+        AllClearState st = AllClearState.get(h.getLevel());
+        boolean had = st.has(LandingPoint.TRUTH_KEY);
+        LandingPoint.chooseReport(st, "TRUTH");
+        try {
+            ServerPlayer p = h.makeMockServerPlayerInLevel();
+            h.assertTrue(LandingPoint.applyPlayer(p, LandingPoint.Point.FACILITY), "a fresh player lands");
+            h.assertTrue(Story.has(p, "keystone_signed") && Story.has(p, "report_sent") && Story.has(p, "marian_contact"), "chapters 5 and 6 are done");
+            h.assertTrue(Story.has(p, "report_warned") && StoryEvents.data(p).getInt("Reports_warn") >= 1, "the truth was told");
+            h.assertTrue(com.tmac2k.allclear.story.SuitGates.suitTier(p) == com.tmac2k.allclear.story.SuitGates.VIGIL, "in a full Vigil suit");
+            h.assertTrue(p.getInventory().contains(new net.minecraft.world.item.ItemStack(StoryItems.RELAY.get())), "with a relay of their own");
+            h.assertTrue(com.tmac2k.allclear.world.Waypoints.opened(p), "the relays' lock opens for them");
+            h.assertTrue(!Story.has(p, "perimeter_down"), "chapter 7 itself is still to play");
+        } finally {
+            if (!had) st.forgetOnce(LandingPoint.TRUTH_KEY);
+        }
+        h.succeed();
+    }
+
     /** E S8: an existing world without a landing is the whole story. */
     @GameTest(template = PLATFORM, batch = "wave4_landing_old")
     public static void oldWorldsStartAtTheWake(GameTestHelper h) {

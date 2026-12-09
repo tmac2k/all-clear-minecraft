@@ -203,6 +203,7 @@ public class FacsimileEntity extends PathfinderMob implements GeoEntity {
         goalSelector.addGoal(1, new CarryAwayGoal(this));
         goalSelector.addGoal(1, new com.tmac2k.allclear.entity.ai.facsimile.WatchPostGoal(this));   // D1: STEWARD's watcher
         goalSelector.addGoal(2, new com.tmac2k.allclear.entity.ai.facsimile.LinemanGoal(this));   // B1: ahead of the fight
+        goalSelector.addGoal(2, new com.tmac2k.allclear.entity.ai.facsimile.TechnicianGoal(this));   // B8: the port, not the player
         goalSelector.addGoal(2, new SquadCombatGoal(this));
         goalSelector.addGoal(3, new SentryWatchGoal(this));
         goalSelector.addGoal(4, onlyFor(Role.SETTLER, new MoveTowardsRestrictionGoal(this, 0.7)));

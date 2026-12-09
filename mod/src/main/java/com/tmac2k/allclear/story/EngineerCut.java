@@ -45,11 +45,39 @@ public final class EngineerCut {
         return FacilityDefenses.ground(level, x, z);
     }
 
-    /** From {@code FacilityDefenses.ensure}: every live relay gets its port once (old worlds too). */
+    /**
+     * Where the port goes in the substation's side wall: the right-hand wall, level with the breaker, so a cable can
+     * run to its outer face. Found from the building itself (the hex panel at the roof's centre and the glossy wall),
+     * so it works for every relay already built. Null if the building isn't as placed.
+     */
+    public static BlockPos wallSite(ServerLevel level, BlockPos br) {
+        BlockPos back = br.below();
+        for (net.minecraft.core.Direction front : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            BlockPos g = back.relative(front);
+            BlockPos wall = g.relative(front.getClockWise(), 2).above();
+            if (level.getBlockState(g.above(3)).is(ModBlocks.STEWARD_HEX_PANEL.get())
+                    && (level.getBlockState(wall).is(ModBlocks.BLACK_GLOSSY_PANEL.get()) || level.getBlockState(wall).is(ModBlocks.RELAY_SERVICE_PORT.get())))
+                return wall;
+        }
+        return null;
+    }
+
+    /**
+     * From {@code FacilityDefenses.ensure}: every live relay gets its port once, set into its wall (old worlds too).
+     * A free-standing port from 0.0.166 moves into the wall unless a feed is running through it.
+     */
     static void ensurePort(ServerLevel level, int i, BlockPos br, BlockPos c) {
         AllClearState st = AllClearState.get(level);
-        if (FacilityDefenses.cut(level, i) || !st.keysStarting(PORT_KEY + i + ":").isEmpty()) return;
-        BlockPos at = portSite(level, br, c);
+        if (FacilityDefenses.cut(level, i) || !level.hasChunkAt(br)) return;
+        BlockPos wall = wallSite(level, br);
+        Optional<BlockPos> had = port(level, i);
+        if (had.isPresent()) {
+            if (wall == null || had.get().equals(wall) || !level.hasChunkAt(had.get())) return;
+            if (level.getBlockEntity(had.get()) instanceof RelayServicePortBlockEntity old && old.armed) return;
+            if (level.getBlockState(had.get()).is(ModBlocks.RELAY_SERVICE_PORT.get())) level.removeBlock(had.get(), false);
+            st.forgetOnce(PORT_KEY + i + ":" + had.get().asLong());
+        }
+        BlockPos at = wall != null ? wall : portSite(level, br, c);
         if (!level.hasChunkAt(at)) return;
         place(level, i, at);
     }
@@ -214,7 +242,7 @@ public final class EngineerCut {
 
     // ---------------------------------------------------------------- technicians
 
-    /** Once a second: spawn on the clock, walk them to the port, and let a technician at the port undo the work. */
+    /** Once a second: technicians come on the clock (two every 40 s, up to the cap). */
     static void technicians(ServerLevel level, RelayServicePortBlockEntity be) {
         BlockPos at = be.getBlockPos();
         List<FacsimileEntity> techs = level.getEntitiesOfClass(FacsimileEntity.class, new AABB(at).inflate(48), f -> f.isAlive() && f.getPersistentData().getBoolean(TECH_TAG));
@@ -226,22 +254,7 @@ public final class EngineerCut {
                 if (t != null) techs.add(t);
             }
         }
-        long now = level.getGameTime();
-        for (FacsimileEntity t : new ArrayList<>(techs)) {
-            boolean provoked = t.getLastHurtByMob() != null;
-            if (!provoked) {
-                t.setTarget(null);
-                t.getNavigation().moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 1.0);
-            }
-            UUID id = t.getUUID();
-            if (!provoked && t.distanceToSqr(Vec3.atCenterOf(at)) <= 2.5 * 2.5) {
-                int n = be.repairing.merge(id, 20, Integer::sum);
-                if (n >= REPAIR_TICKS) {
-                    be.repairing.put(id, 0);
-                    repair(level, be, now);
-                }
-            } else be.repairing.remove(id);
-        }
+        // Walking in and the repair itself are the technicians' own goal (TechnicianGoal).
     }
 
     public static FacsimileEntity spawnTech(ServerLevel level, BlockPos port, BlockPos facility, int k) {
@@ -255,6 +268,7 @@ public final class EngineerCut {
         t.setRole(FacsimileEntity.Role.SQUAD);
         t.setKind(FacsimileEntity.SquadKind.TECHNICIAN);
         t.getPersistentData().putBoolean(TECH_TAG, true);
+        t.getPersistentData().putLong(com.tmac2k.allclear.entity.ai.facsimile.TechnicianGoal.PORT_TAG, port.asLong());
         t.setPersistenceRequired();
         return t;
     }

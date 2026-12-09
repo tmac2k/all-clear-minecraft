@@ -84,6 +84,7 @@ public final class FacilityHardware {
         for (int[] c : new int[][] {{-REACH, -REACH}, {REACH, REACH}, {-REACH, REACH}, {REACH, -REACH}})
             if (!level.hasChunkAt(at(v, c[0], 0, c[1]))) return;
         AllClearState state = AllClearState.get(level);
+        if (state.firstTime("surge_cover:" + v.origin().asLong())) LatticeSurge.ensureCover(level, v);   // B7: somewhere to stand
         // The hex hall's damaged relay needs no AE2: it's our own breaker blocks.
         if (state.firstTime("hex_relay:" + v.origin().asLong())) TutorialRelay.install(level, v);
         if (!MonolithHardware.available()) return;

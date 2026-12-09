@@ -66,6 +66,7 @@ public final class FlightLog extends SavedData {
         String key = beat.equals("ending") ? "ending" : beat;
         if (!log.once.add(key)) return;
         if (log.fromDay < 0) log.fromDay = day(p);
+        if (beat.equals("landed") && LandingPoint.of(AllClearState.get(p.level())) == LandingPoint.Point.FACILITY) beat = "landed_facility";
         log.entries.add(new Entry(day(p), beat.equals("ending") ? "ending_" + event.substring(7) : beat, who(p), ""));
         log.setDirty();
     }
