@@ -1,0 +1,42 @@
+# A Forgotten creeps through an open door and robs a chest (review 0156): the creep, the "rummaging" line,
+# the lid left open. The camera is a creative player 30 blocks west, past spotting range, facing the hut.
+# Dev client (the path is read from mod/run, so give it in full):
+#   ./gradlew runClient -Pshots=C:/Users/troyc/Code/all-clear-minecraft/tools/shots/forgotten_raid.txt
+size 1600 900
+world shots_forgotten_raid 20261208
+wait 100
+run allclear intro world off
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+run time set 1000
+run weather clear
+run gamemode creative
+run tp @s -30 283 0.5 -90 8
+wait 80
+run fill -34 279 -16 16 279 20 minecraft:smooth_stone
+run fill -34 280 -16 16 290 20 minecraft:air
+run fill -2 280 -2 2 283 2 minecraft:stone_bricks
+run fill -1 280 -1 1 282 1 minecraft:air
+run setblock 0 280 2 minecraft:oak_door[facing=north,half=lower,open=true]
+run setblock 0 281 2 minecraft:oak_door[facing=north,half=upper,open=true]
+run setblock 0 280 -1 minecraft:chest[facing=south]{Items:[{Slot:0b,id:"minecraft:bread",count:20},{Slot:1b,id:"minecraft:iron_ingot",count:6}]}
+run setblock -2 281 0 minecraft:glass
+run setblock -2 281 -1 minecraft:glass
+run summon allclear:forgotten 0.5 280 12.5 {Variant:4,PersistenceRequired:1b,Rotation:[180f,0f]}
+run tp @s -30 283 0.5 -90 8
+wait 60
+shot raid_01
+wait 40
+shot raid_02
+wait 40
+shot raid_03
+wait 40
+shot raid_04
+wait 40
+shot raid_05
+wait 40
+shot raid_06
+run tp @s 0.5 281.6 6 180 25
+wait 20
+shot raid_07_lid
+quit

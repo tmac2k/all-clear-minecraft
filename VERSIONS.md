@@ -12,6 +12,22 @@ When we cut a version:
 
 ---
 
+## 0.0.158 (2026-12-08)
+
+**All Clear 0.0.158: the Forgotten, finished**
+
+The last open items from the 0.0.157 reviews, checked in game.
+
+- **The Restless hunt them too.** At dusk a Restless goes for a Forgotten as readily as for you, and the
+  Forgotten run from them. A thief's scream brings any Restless within about 24 blocks.
+- **Bestiary entry.** Seeing a Forgotten for the first time unlocks "The Forgotten" in the bestiary: what
+  they are, what they take, how to catch a thief and get things back.
+- **Jade shows aircraft locks.** Looking at an aircraft says whether it's locked with a key.
+- **First meeting by theft.** If a stolen aircraft is how you first hear of the Forgotten, you get the
+  thoughts about who they are before the one about the aircraft.
+- **Tests:** a Restless-hunts-a-Forgotten test; the theft test checks the aircraft is still in the world
+  after it's moved; vehicle-theft tests no longer drop their vehicles on each other's ground.
+
 ## 0.0.157 (2026-12-08)
 
 **All Clear 0.0.157: the Forgotten, reviewed**

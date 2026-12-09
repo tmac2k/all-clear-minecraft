@@ -206,7 +206,7 @@ hash = "ea836ad242671350a86e2e1c24ef18314b84b65ba8d829f26a066584e17795c2"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/bestiary.snbt"
-hash = "a1cfe6fea89f70acfe14b8a8cce4166279ab1ee6788400c33d522cbbeade3d1a"
+hash = "9dfcace07cff80601279109d6340619faf70b7d5263bdbc909577279d78466ba"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/bounties.snbt"
@@ -266,7 +266,7 @@ hash = "40a6a439a6fb48a70ad1784f64881c2eccc24048af52a07f8dfa6f3d15e7d290"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "b123ed610feac2eef799c4da46c97a9fd73a66086458fa9b4898b829af34ac91"
+hash = "cdca150ee58299b122a1de5066169b5d5f1285343f2db3a31ae9714fa1a7213b"
 
 [[files]]
 file = "config/openloader/packs/ae2-blackout.pw.toml"
@@ -518,8 +518,8 @@ hash = "95cd0b1f7c1130320e0eb1069a17de194e785cfdbc903abd1237e287c459f031"
 metafile = true
 
 [[files]]
-file = "mods/allclear-0.0.157.jar"
-hash = "80644b2216f6eaa8d463342e43dcf914626378e3373ac13ad0fd38b7e24418c9"
+file = "mods/allclear-0.0.158.jar"
+hash = "5e5b5a2692635b82b0b683727178859e33aaed5bde201122a540d352bae1257f"
 
 [[files]]
 file = "mods/allthecompressed.pw.toml"

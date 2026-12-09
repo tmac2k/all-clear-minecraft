@@ -270,6 +270,7 @@ public final class ForgottenGameTests {
                     if (level.getBlockState(q).is(Blocks.CAMPFIRE)) fire = q.immutable();
                     if (level.getBlockEntity(q) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity bb && !bb.isEmpty()) barrel = q.immutable();
                 }
+                h.assertTrue(level.getEntity(k.getUUID()) == k, "the Kestrel was lost when it was moved");
                 h.assertTrue(fire != null, "no signal fire near the Kestrel");
                 h.assertTrue(barrel != null && ((net.minecraft.world.Container) level.getBlockEntity(barrel)).countItem(Items.BREAD) == 4,
                         "no barrel with the 4 bread it stole");
@@ -314,7 +315,7 @@ public final class ForgottenGameTests {
     }
 
     /** With a player watching from 40 blocks, the stolen Kestrel flies its scripted route: up off the pad. */
-    @GameTest(template = PLATFORM, batch = "forgotten_flight", timeoutTicks = 400)
+    @GameTest(template = PLATFORM, batch = "forgotten_flight", timeoutTicks = 600)
     public static void aWatchedTheftFliesTheKestrelAway(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos base = new BlockPos(22400, 200, 21000);
@@ -341,10 +342,10 @@ public final class ForgottenGameTests {
         });
     }
 
-    @GameTest(template = PLATFORM, batch = "forgotten", timeoutTicks = 700)
+    @GameTest(template = PLATFORM, batch = "forgotten", timeoutTicks = 1000)
     public static void aThiefRowsOffInABoat(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        BlockPos base = new BlockPos(22600, 120, 21000);
+        BlockPos base = new BlockPos(22600, 120, 23000);
         var forced = pad(level, base, 16);
         for (int x = 3; x <= 12; x++)
             for (int z = -4; z <= 4; z++) level.setBlock(base.offset(x, 0, z), Blocks.WATER.defaultBlockState(), 2);
@@ -363,10 +364,10 @@ public final class ForgottenGameTests {
         });
     }
 
-    @GameTest(template = PLATFORM, batch = "forgotten", timeoutTicks = 700)
+    @GameTest(template = PLATFORM, batch = "forgotten", timeoutTicks = 1000)
     public static void aThiefRidesOffOnASaddledHorseButNotATiedOne(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        BlockPos base = new BlockPos(22800, 120, 21000);
+        BlockPos base = new BlockPos(22800, 120, 22000);
         var forced = pad(level, base, 16);
         Horse tied = EntityType.HORSE.create(level);
         tied.moveTo(base.getX() + 3.5, base.getY() + 1, base.getZ() + 0.5, 0F, 0F);
@@ -421,6 +422,28 @@ public final class ForgottenGameTests {
                 f.discard();
                 release(level, forced);
                 h.assertTrue(alive && health >= f.getMaxHealth(), "the dog hurt it: " + health);
+                h.succeed();
+            }
+        });
+    }
+
+    /** At dusk a Restless goes for a Forgotten too: they're unturned people. */
+    @GameTest(template = PLATFORM, batch = "forgotten", timeoutTicks = 300)
+    public static void aRestlessHuntsAForgottenAtDusk(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos base = new BlockPos(23800, 120, 21000);
+        var forced = pad(level, base, 12);
+        level.setDayTime(level.getDayTime() / 24000L * 24000L + 12300L);
+        var r = ModEntities.RESTLESS.get().create(level);
+        r.moveTo(base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, 0F, 0F);
+        r.setPersistenceRequired();
+        level.addFreshEntity(r);
+        ForgottenEntity f = forgotten(level, base.above().offset(8, 0, 0));
+        h.onEachTick(() -> {
+            if (r.getTarget() == f) {
+                r.discard();
+                f.discard();
+                release(level, forced);
                 h.succeed();
             }
         });

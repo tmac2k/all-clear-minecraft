@@ -174,6 +174,7 @@ public class ForgottenEntity extends PathfinderMob {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Wolf.class, 12F, 1.0, 1.3, w -> ((Wolf) w).isTame()));
+        goalSelector.addGoal(1, new AvoidEntityGoal<>(this, RestlessEntity.class, 16F, 1.1, 1.35));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6) {
             @Override
             public boolean canUse() {
@@ -647,6 +648,8 @@ public class ForgottenEntity extends PathfinderMob {
             default -> ModSounds.FORGOTTEN_CRY_PLEASE.get();
         };
         level().playSound(null, blockPosition(), s, SoundSource.NEUTRAL, 1.0F, 0.95F + random.nextFloat() * 0.15F);
+        // A scream carries: any Restless close by comes to see.
+        for (RestlessEntity r : level().getEntitiesOfClass(RestlessEntity.class, getBoundingBox().inflate(24))) r.hearNoise(blockPosition(), false);
         Component words = Component.translatable("message.allclear.forgotten.cry_" + line).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
         for (Player p : level().players()) {
             if (p instanceof ServerPlayer sp && sp.distanceToSqr(this) < 16 * 16) sp.displayClientMessage(words, true);

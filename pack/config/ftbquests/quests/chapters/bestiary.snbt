@@ -502,5 +502,20 @@
 			x: 11.0d
 			y: 0.0d
 		}
+		{
+			icon: { id: "allclear:torn_cloth" }
+			id: "196D1FD44A5272EA"
+			invisible: true
+			invisible_until_tasks: 1
+			optional: true
+			rewards: [
+				{ id: "26E47DDA5AAC043B", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/forgotten_seen", criterion: "", icon: { id: "allclear:torn_cloth" }, id: "7EA65F7F360F5FE6", type: "advancement" }
+			]
+			x: 6.0d
+			y: 10.0d
+		}
 	]
 }

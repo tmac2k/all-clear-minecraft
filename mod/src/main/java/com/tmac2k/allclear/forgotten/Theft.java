@@ -102,7 +102,7 @@ public final class Theft {
 
     /**
      * Keeps the chunk at x, z loading (off the server thread) and says whether it's ready: blocks and entities
-     * both, so a vehicle set down there isn't lost.
+     * both. A vehicle moved into a chunk whose entities are still loading is lost (the theft test checks).
      */
     public static boolean ready(ServerLevel level, int x, int z) {
         ChunkPos cp = new ChunkPos(x >> 4, z >> 4);
@@ -212,10 +212,14 @@ public final class Theft {
     public static void announce(ServerLevel level, Entity vehicle, BlockPos dest) {
         Component dir = Component.translatable("direction.allclear." + heading(vehicle.position(), dest));
         Component msg = Component.translatable("message.allclear.forgotten.vehicle_taken", vehicle.getDisplayName(), dir);
+        AllClear.LOGGER.info("Forgotten: {} taken from {} toward {}", vehicle.getName().getString(), vehicle.blockPosition().toShortString(), dest.toShortString());
         UUID owner = owner(vehicle);
         for (ServerPlayer p : level.players()) {
             if (p.getUUID().equals(owner) || p.distanceToSqr(vehicle) < 128 * 128) {
                 p.sendSystemMessage(msg);
+                // Who they are comes first, if this is how the player meets them.
+                com.tmac2k.allclear.story.Thoughts.think(p, "forgotten");
+                com.tmac2k.allclear.story.Thoughts.think(p, "forgotten_doors");
                 com.tmac2k.allclear.story.Thoughts.think(p, "forgotten_vehicle");
             }
         }

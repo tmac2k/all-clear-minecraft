@@ -1248,4 +1248,8 @@
 	task.7C9CFAD0ADE5F082.title: "Make a crash seat your bunk"
 	task.7F06566CE3537000.title: "Enter a Restless hold"
 	task.7FC3E1CE320B597D.title: "Kill 5 Restless"
+	quest.196D1FD44A5272EA.quest_desc: ["People. Not Restless, not Facsimiles: unturned, like me, masked to the eyes against the dust. STEWARD said none were left. They live off what others leave lying around.", "", "Look at them and they &6scatter&r. Leave a &6door open&r and one may creep in and take something from a chest: food first, raw ore, plain tools. Never anything enchanted, named or rare. A scrap of torn cloth marks where they've been.", "", "They &6steal unlocked aircraft&r, boats and saddled horses, and leave them at the nearest ruins by a smoking signal fire, with what they took. An aircraft key locks mine: sneak and right-click with it.", "", "Hit or corner one and it drops what it took. Spare it and it sometimes leaves something. Dogs chase them off. They never fight back."]
+	quest.196D1FD44A5272EA.quest_subtitle: "People, still"
+	quest.196D1FD44A5272EA.title: "The Forgotten"
+	task.7EA65F7F360F5FE6.title: "See one"
 }

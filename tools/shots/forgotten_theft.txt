@@ -1,0 +1,45 @@
+# A Forgotten steals a Kestrel (review 0156): spool-up, takeoff, the theft message, then the unseen finish and
+# the drop site in the ruins (signal fire, barrel of loot). The camera is a creative player, not a spectator,
+# so the theft counts as watched until it flies off.
+# Dev client (the path is read from mod/run, so give it in full):
+#   ./gradlew runClient -Pshots=C:/Users/troyc/Code/all-clear-minecraft/tools/shots/forgotten_theft.txt
+size 1600 900
+world shots_forgotten_theft 20261208
+wait 100
+run allclear intro world off
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+run time set 1000
+run weather clear
+run gamemode creative
+run tp @s 0.5 283 -10 0 20
+wait 80
+run fill -14 279 -14 14 279 14 minecraft:smooth_stone
+run fill -14 280 -14 14 290 14 minecraft:air
+run summon allclear:kestrel 4.5 280 0.5 {Rotation:[90f,0f]}
+wait 20
+run summon allclear:forgotten -4.5 280 0.5 {Variant:2,PersistenceRequired:1b,HandItems:[{id:"minecraft:bread",count:6},{}],Rotation:[-90f,0f]}
+run tp @s 0.5 283 -10 0 20
+wait 25
+shot theft_01_run
+wait 25
+shot theft_02_boarded
+wait 30
+shot theft_03_spool
+wait 50
+shot theft_04_takeoff
+run tp @s 0.5 286 -14 0 -10
+wait 40
+shot theft_05_climb
+run tp @s 140 300 0 0 0
+wait 60
+run execute at @e[type=allclear:kestrel,limit=1] run tp @s ~10 ~6 ~10 facing ~ ~1 ~
+wait 120
+shot theft_06_site
+run execute at @e[type=allclear:kestrel,limit=1] run tp @s ~4 ~3 ~4 facing ~ ~ ~
+wait 40
+shot theft_07_site_close
+gui off
+wait 5
+shot theft_08_site_clean
+quit

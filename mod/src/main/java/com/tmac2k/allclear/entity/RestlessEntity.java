@@ -164,6 +164,8 @@ public class RestlessEntity extends Monster implements GeoEntity, VibrationSyste
         // The freed Pilgrim crew are humans without the edit too. Asleep in a pod or carried, they are left alone.
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, CrewEntity.class, 10, true, false,
                 e -> e instanceof CrewEntity crew && !crew.isAsleep()));
+        // The Forgotten are unturned people too (docs/forgotten-spec.md): fair game at dusk, before they go to ground.
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, ForgottenEntity.class, 10, true, false, null));
     }
 
     /**
