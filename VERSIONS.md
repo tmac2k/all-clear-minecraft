@@ -12,6 +12,21 @@ When we cut a version:
 
 ---
 
+## 0.0.167 (2026-12-09)
+
+**All Clear 0.0.167: Wave 4, finished**
+
+- **Landing point: From the Facility.** A new world can now start at chapter 7, on day 30, outside STEWARD's
+  warning band, in a full Vigil suit with a long-range relay of your own. The Create World screen asks what you
+  have told Marian: the truth opens the Leave and Amend endings. `/allclear_landing facility [truth]` applies it
+  to a test world.
+- **Somewhere to stand in a surge.** If the hex hall or a pod room has too little raised cover, the Facility
+  gains service steps along its walls.
+- **The service port sits in the relay substation's side wall,** level with the breaker, so a cable can reach
+  it from outside. Ports from 0.0.166 move into the wall unless a feed is running.
+- **Technicians behave like technicians.** They walk to the port and work on it, ignore you until you hit them,
+  and, walled out, wait as close as they can get.
+
 ## 0.0.166 (2026-12-09)
 
 **All Clear 0.0.166: Wave 4**
