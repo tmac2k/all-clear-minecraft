@@ -96,6 +96,13 @@ public final class ModItems {
     /** An aircraft key: cut to one aircraft, then it locks and unlocks it (docs/forgotten-spec.md, decision 7). */
     public static final DeferredItem<com.tmac2k.allclear.forgotten.AircraftKeyItem> AIRCRAFT_KEY = ITEMS.register("aircraft_key",
             () -> new com.tmac2k.allclear.forgotten.AircraftKeyItem(new Item.Properties()));
+    /** Left in a robbed chest slot by a Forgotten: the calling card that says someone was here. */
+    public static final DeferredItem<Item> TORN_CLOTH = ITEMS.register("torn_cloth", () -> new Item(new Item.Properties()) {
+        @Override
+        public void appendHoverText(net.minecraft.world.item.ItemStack stack, TooltipContext ctx, java.util.List<net.minecraft.network.chat.Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+            lines.add(net.minecraft.network.chat.Component.translatable("item.allclear.torn_cloth.desc").withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+    });
 
     public static final DeferredItem<immersive_aircraft.item.AircraftItem> KESTREL = ITEMS.register("kestrel",
             () -> new immersive_aircraft.item.AircraftItem(new Item.Properties().stacksTo(1),

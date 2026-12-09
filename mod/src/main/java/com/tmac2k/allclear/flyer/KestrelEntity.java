@@ -29,7 +29,7 @@ public class KestrelEntity extends AirplaneEntity {
     /** Below this height the landing thrusters cap the sink rate. */
     static final double CUSHION_HEIGHT = 8.0;
     /** Sink rate at touchdown, in blocks a tick: under IA's collision-damage threshold. */
-    static final double TOUCHDOWN_SINK = 0.06;
+    static final double TOUCHDOWN_SINK = 0.04;
     /** Sink rate at the top of the cushion, and the most a stalled Kestrel sinks anywhere. */
     static final double SETTLE_SINK = 0.6;
     /** Horizontal speed under which the Kestrel counts as stalled (lift is gone). */
@@ -104,6 +104,11 @@ public class KestrelEntity extends AirplaneEntity {
         Vec3 to = from.subtract(0, CUSHION_HEIGHT, 0);
         HitResult hit = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
         return hit.getType() == HitResult.Type.MISS ? CUSHION_HEIGHT : from.y - hit.getLocation().y;
+    }
+
+    /** The thruster start-up roar, also played when a Forgotten fires up a stolen aircraft. */
+    public static SoundEvent startupSound() {
+        return THRUSTER_STARTUP;
     }
 
     /** How hard the landing thrusters are firing (0..1). */

@@ -64,7 +64,9 @@ public final class KestrelEngineSound extends AbstractTickableSoundInstance {
         follow();
         float power = kestrel.getEnginePower();
         float boost = kestrel.cushion();
-        this.volume = Math.max(0.0001F, 0.3F + 0.6F * Math.max(power, boost));
+        float drive = Math.max(power, boost);
+        // Over 1 only widens the range (loudness caps at 1): at full power it carries ~40 blocks, not 16.
+        this.volume = Math.max(0.0001F, 0.3F + 2.2F * drive);
         this.pitch = 0.8F + 0.3F * power + 0.15F * boost;
     }
 

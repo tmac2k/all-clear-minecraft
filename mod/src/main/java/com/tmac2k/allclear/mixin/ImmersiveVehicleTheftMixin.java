@@ -33,7 +33,18 @@ public abstract class ImmersiveVehicleTheftMixin {
     private void allclear$keyLock(Entity passenger, CallbackInfoReturnable<Boolean> cir) {
         Entity self = (Entity) (Object) this;
         if (!AircraftKeys.mayBoard(self, passenger)) cir.setReturnValue(false);
-        // IA keeps the pilot seat for players; a Forgotten thief takes it when the aircraft is empty.
-        else if (passenger instanceof com.tmac2k.allclear.entity.ForgottenEntity && self.getPassengers().isEmpty()) cir.setReturnValue(true);
+        else if (passenger instanceof com.tmac2k.allclear.entity.ForgottenEntity f) {
+            // IA keeps the pilot seat for players; a thief takes it only when it means to, and the aircraft is empty.
+            cir.setReturnValue(f.boarding() && self.getPassengers().isEmpty());
+        }
+    }
+
+    /** A stolen aircraft, or one gliding down after its thief bailed out, isn't wrecked by trees or a hard landing. */
+    @Inject(method = "hurt", at = @At("HEAD"), cancellable = true, require = 0)
+    private void allclear$theftSafe(net.minecraft.world.damagesource.DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        Entity self = (Entity) (Object) this;
+        if (source.getEntity() instanceof net.minecraft.world.entity.player.Player) return;
+        if (self.getFirstPassenger() instanceof com.tmac2k.allclear.entity.ForgottenEntity
+                || self.getPersistentData().getInt(Theft.GLIDE) > 0) cir.setReturnValue(false);
     }
 }

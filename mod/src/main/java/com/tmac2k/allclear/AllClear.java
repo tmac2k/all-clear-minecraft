@@ -55,6 +55,7 @@ public class AllClear {
                         out.accept(ModItems.SURVEY_FLYER.get());
                         out.accept(ModItems.KESTREL.get());
                         out.accept(ModItems.AIRCRAFT_KEY.get());
+                        out.accept(ModItems.TORN_CLOTH.get());
                         out.accept(ModItems.FORGOTTEN_SPAWN_EGG.get());
                         com.tmac2k.allclear.registry.StoryItems.tabItems().forEach(i -> out.accept(i.get()));
                         com.tmac2k.allclear.registry.SurveySuit.pieces().forEach(i -> out.accept(i.get()));

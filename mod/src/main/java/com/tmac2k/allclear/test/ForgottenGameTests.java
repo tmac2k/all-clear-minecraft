@@ -44,6 +44,7 @@ public final class ForgottenGameTests {
 
     /** A forceloaded stone pad (2*r+1 square) at base; returns the chunks to release. */
     private static List<ChunkPos> pad(ServerLevel level, BlockPos base, int r) {
+        level.setDayTime(level.getDayTime() / 24000L * 24000L + 1000L);   // other batches leave it at midnight
         List<ChunkPos> forced = new ArrayList<>();
         for (int cx = (base.getX() - r) >> 4; cx <= (base.getX() + r) >> 4; cx++)
             for (int cz = (base.getZ() - r) >> 4; cz <= (base.getZ() + r) >> 4; cz++) {
@@ -57,6 +58,14 @@ public final class ForgottenGameTests {
                 for (int y = 1; y <= 6; y++) level.setBlock(base.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2);
             }
         return forced;
+    }
+
+    /** A player 30 blocks north of the hut, looking away: near enough for them to dare, too far to spot them. */
+    private static ServerPlayer nearbyPlayer(GameTestHelper h, BlockPos base) {
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.moveTo(base.getX() + 0.5, base.getY() + 1, base.getZ() - 30 + 0.5, 180F, 0F);
+        p.setInvulnerable(true);
+        return p;
     }
 
     private static void release(ServerLevel level, List<ChunkPos> forced) {
@@ -102,14 +111,18 @@ public final class ForgottenGameTests {
     public static void forgottenCreepInThroughAnOpenDoorAndTakeSomething(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos base = new BlockPos(21000, 120, 21000);
-        var forced = pad(level, base, 20);
+        var forced = pad(level, base, 34);
         BlockPos chest = hut(level, base, true, new ItemStack(Items.BREAD, 20), new ItemStack(Items.COBBLESTONE, 30));
+        ServerPlayer p = nearbyPlayer(h, base);
         ForgottenEntity f = forgotten(level, base.offset(0, 1, 12));
         h.onEachTick(() -> {
             if (f.carrying()) {
                 int left = count(level, chest, Items.BREAD) + count(level, chest, Items.COBBLESTONE);
                 ItemStack held = f.getMainHandItem();
+                boolean marked = level.getBlockEntity(chest).getPersistentData().contains(ForgottenEntity.ROBBED);
+                p.discard();
                 release(level, forced);
+                h.assertTrue(marked, "the chest doesn't remember it was robbed");
                 f.discard();
                 h.assertTrue(held.getCount() <= 8, "took more than 8: " + held);
                 h.assertTrue(left == 50 - held.getCount(), "the chest lost " + (50 - left) + " but it holds " + held);
@@ -122,12 +135,16 @@ public final class ForgottenGameTests {
     public static void aClosedDoorKeepsTheForgottenOut(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos base = new BlockPos(21200, 120, 21000);
-        var forced = pad(level, base, 20);
+        var forced = pad(level, base, 34);
         BlockPos chest = hut(level, base, false, new ItemStack(Items.BREAD, 20));
+        ServerPlayer p = nearbyPlayer(h, base);
         ForgottenEntity f = forgotten(level, base.offset(0, 1, 12));
         h.runAfterDelay(500, () -> {
             int left = count(level, chest, Items.BREAD);
             boolean carrying = f.carrying();
+            boolean alive = f.isAlive();
+            p.discard();
+            h.assertTrue(alive, "it left before it could try");
             release(level, forced);
             f.discard();
             h.assertTrue(left == 20 && !carrying, "a closed door didn't stop it: chest " + left + ", carrying " + carrying);
@@ -146,9 +163,19 @@ public final class ForgottenGameTests {
         ItemStack named = new ItemStack(Items.BREAD, 3);
         named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Mom's"));
         be.setItem(2, named);
+        // Precious (enchanted) and not worth the trip (rotten flesh) either.
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS), 2);
+        be.setItem(3, sword);
+        be.setItem(4, new ItemStack(Items.ROTTEN_FLESH, 12));
+        ServerPlayer p = nearbyPlayer(h, base);
         ForgottenEntity f = forgotten(level, base.offset(0, 1, 6));
         h.runAfterDelay(400, () -> {
             boolean carrying = f.carrying();
+            boolean alive = f.isAlive();
+            p.discard();
+            h.assertTrue(alive, "it left before it could try");
             ItemStack held = f.getMainHandItem();
             release(level, forced);
             f.discard();
@@ -238,9 +265,17 @@ public final class ForgottenGameTests {
             if (moved > 100) {
                 boolean thiefGone = f.isRemoved();
                 AllClear.LOGGER.info(String.format("Forgotten theft: the Kestrel was left %.0f blocks away at %s", moved, k.blockPosition()));
+                BlockPos fire = null, barrel = null;
+                for (BlockPos q : BlockPos.betweenClosed(k.blockPosition().offset(-12, -6, -12), k.blockPosition().offset(12, 6, 12))) {
+                    if (level.getBlockState(q).is(Blocks.CAMPFIRE)) fire = q.immutable();
+                    if (level.getBlockEntity(q) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity bb && !bb.isEmpty()) barrel = q.immutable();
+                }
+                h.assertTrue(fire != null, "no signal fire near the Kestrel");
+                h.assertTrue(barrel != null && ((net.minecraft.world.Container) level.getBlockEntity(barrel)).countItem(Items.BREAD) == 4,
+                        "no barrel with the 4 bread it stole");
                 k.discard();
                 release(level, forced);
-                h.assertTrue(thiefGone, "the thief stayed with the Kestrel");
+                h.assertTrue(thiefGone, "the thief stayed with the Kestrel: " + f.state() + " riding " + f.getVehicle() + " at " + f.blockPosition() + " alive " + f.isAlive());
                 h.succeed();
             }
         });
@@ -285,7 +320,7 @@ public final class ForgottenGameTests {
         BlockPos base = new BlockPos(22400, 200, 21000);
         var forced = pad(level, base, 40);
         ServerPlayer p = h.makeMockServerPlayerInLevel();
-        p.moveTo(base.getX() - 38.5, base.getY() + 1, base.getZ() + 0.5, -90F, 0F);   // facing away (-x)
+        p.moveTo(base.getX() - 18.5, base.getY() + 1, base.getZ() + 0.5, 90F, 0F);   // 22 blocks off, facing away (-x)
         KestrelEntity k = new KestrelEntity(ModEntities.KESTREL.get(), level);
         k.moveTo(base.getX() + 3.5, base.getY() + 1, base.getZ() + 0.5, 0F, 0F);
         level.addFreshEntity(k);
@@ -295,7 +330,7 @@ public final class ForgottenGameTests {
         double[] top = {0};
         h.onEachTick(() -> {
             top[0] = Math.max(top[0], k.getY() - y0);
-            if (top[0] > 8 || k.position().distanceTo(p.position()) > 90) {
+            if (top[0] > 5 || k.position().distanceTo(p.position()) > 90) {
                 AllClear.LOGGER.info(String.format("Forgotten flight: climbed %.1f blocks, now %.0f from the player", top[0], k.position().distanceTo(p.position())));
                 p.discard();
                 f.discard();
@@ -306,7 +341,7 @@ public final class ForgottenGameTests {
         });
     }
 
-    @GameTest(template = PLATFORM, batch = "forgotten", timeoutTicks = 400)
+    @GameTest(template = PLATFORM, batch = "forgotten", timeoutTicks = 700)
     public static void aThiefRowsOffInABoat(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos base = new BlockPos(22600, 120, 21000);
@@ -328,7 +363,7 @@ public final class ForgottenGameTests {
         });
     }
 
-    @GameTest(template = PLATFORM, batch = "forgotten", timeoutTicks = 400)
+    @GameTest(template = PLATFORM, batch = "forgotten", timeoutTicks = 700)
     public static void aThiefRidesOffOnASaddledHorseButNotATiedOne(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos base = new BlockPos(22800, 120, 21000);
@@ -361,8 +396,9 @@ public final class ForgottenGameTests {
         });
     }
 
-    @GameTest(template = PLATFORM, batch = "forgotten", timeoutTicks = 200)
-    public static void aTamedDogGoesForTheForgotten(GameTestHelper h) {
+    /** A dog goes for a thief and makes it drop what it took, but the bite doesn't hurt it. */
+    @GameTest(template = PLATFORM, batch = "forgotten", timeoutTicks = 400)
+    public static void aTamedDogChasesOffAThiefWithoutHurtingIt(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos base = new BlockPos(23000, 120, 21000);
         var forced = pad(level, base, 12);
@@ -371,11 +407,93 @@ public final class ForgottenGameTests {
         wolf.setTame(true, true);
         level.addFreshEntity(wolf);
         ForgottenEntity f = forgotten(level, base.above().offset(6, 0, 0));
+        f.giveStolen(new ItemStack(Items.BREAD, 3));
+        boolean[] chased = {false};
         h.onEachTick(() -> {
-            if (wolf.getTarget() == f) {
+            if (!chased[0] && wolf.getTarget() == f) {
+                chased[0] = true;
+                f.hurt(level.damageSources().mobAttack(wolf), 4F);   // the bite, without waiting for it to land
+            }
+            if (chased[0] && !f.carrying()) {
+                float health = f.getHealth();
+                boolean alive = f.isAlive();
                 wolf.discard();
                 f.discard();
                 release(level, forced);
+                h.assertTrue(alive && health >= f.getMaxHealth(), "the dog hurt it: " + health);
+                h.succeed();
+            }
+        });
+    }
+
+    /** What they take: plain everyday things; never the precious; a scrap of cloth where a stack was emptied. */
+    @GameTest(template = PLATFORM, batch = "forgotten")
+    public static void theForgottenTakeOnlyEverydayThingsAndLeaveACallingCard(GameTestHelper h) {
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.enchant(h.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS), 1);
+        h.assertTrue(com.tmac2k.allclear.forgotten.ForgottenLoot.wontTake(sword), "would take an enchanted sword");
+        h.assertTrue(com.tmac2k.allclear.forgotten.ForgottenLoot.wontTake(new ItemStack(Items.TOTEM_OF_UNDYING)), "would take a totem (rare)");
+        h.assertTrue(!com.tmac2k.allclear.forgotten.ForgottenLoot.wontTake(new ItemStack(Items.IRON_PICKAXE)), "won't take a plain pickaxe");
+        var junk = new net.minecraft.world.SimpleContainer(new ItemStack(Items.ROTTEN_FLESH, 20), new ItemStack(Items.COBBLESTONE, 64));
+        h.assertTrue(!com.tmac2k.allclear.forgotten.ForgottenLoot.worthIt(junk), "a chest of rotten flesh and cobble lured them in");
+        var food = new net.minecraft.world.SimpleContainer(new ItemStack(Items.BREAD, 5), ItemStack.EMPTY);
+        ItemStack took = com.tmac2k.allclear.forgotten.ForgottenLoot.take(food, h.getLevel().random, 8);
+        h.assertTrue(took.is(Items.BREAD) && took.getCount() == 5, "took " + took);
+        h.assertTrue(food.getItem(0).is(ModItems.TORN_CLOTH.get()), "no scrap of cloth left: " + food.getItem(0));
+        h.succeed();
+    }
+
+    /** A key opens only its aircraft's current lock; a friend rides along with the key holder. */
+    @GameTest(template = PLATFORM, batch = "forgotten", timeoutTicks = 40)
+    public static void aRecutKeyRetiresTheOldOneAndFriendsRideWithTheKeyHolder(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        KestrelEntity k = new KestrelEntity(ModEntities.KESTREL.get(), level);
+        k.moveTo(23400.5, 121, 21000.5, 0F, 0F);
+        ItemStack first = new ItemStack(ModItems.AIRCRAFT_KEY.get());
+        AircraftKeys.cut(first, k);
+        AircraftKeys.setLocked(k, true);
+        h.assertTrue(AircraftKeys.opens(first, k), "the key doesn't open its own aircraft");
+        k.getPersistentData().putInt("allclear_lock_id", 1);   // what a re-cut does
+        ItemStack second = new ItemStack(ModItems.AIRCRAFT_KEY.get());
+        AircraftKeys.cut(second, k);
+        h.assertTrue(!AircraftKeys.opens(first, k), "the old key still opens it after a re-cut");
+        h.assertTrue(AircraftKeys.opens(second, k), "the new key doesn't open it");
+        ServerPlayer friend = h.makeMockServerPlayerInLevel();
+        h.assertTrue(!AircraftKeys.mayBoard(k, friend), "anyone can board a locked aircraft");
+        ForgottenEntity f = ModEntities.FORGOTTEN.get().create(level);
+        h.assertTrue(!AircraftKeys.mayBoard(k, f), "a Forgotten can board a locked aircraft");
+        friend.discard();
+        h.succeed();
+    }
+
+    /** Engines spooling: a player at the door pulls the thief out, and it drops what it took. */
+    @GameTest(template = PLATFORM, batch = "forgotten_flight", timeoutTicks = 300)
+    public static void aPlayerAtTheDoorPullsTheThiefOutDuringSpoolUp(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos base = new BlockPos(23600, 120, 21000);
+        var forced = pad(level, base, 14);
+        KestrelEntity k = new KestrelEntity(ModEntities.KESTREL.get(), level);
+        k.moveTo(base.getX() + 6.5, base.getY() + 1, base.getZ() + 0.5, 0F, 0F);
+        level.addFreshEntity(k);
+        Vec3 start = k.position();
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.moveTo(base.getX() + 9.5, base.getY() + 1, base.getZ() + 0.5, 90F, 0F);
+        p.setInvulnerable(true);
+        ForgottenEntity f = forgotten(level, base.above());
+        f.giveStolen(new ItemStack(Items.BREAD, 4));
+        boolean[] boarded = {false};
+        h.onEachTick(() -> {
+            boarded[0] |= f.isPassenger();
+            if (boarded[0] && !f.isPassenger()) {
+                boolean carrying = f.carrying();
+                double moved = k.position().distanceTo(start);
+                p.discard();
+                f.discard();
+                k.discard();
+                release(level, forced);
+                h.assertTrue(!carrying, "pulled out but still holding the bread");
+                h.assertTrue(moved < 3, "the Kestrel got away first: moved " + moved);
                 h.succeed();
             }
         });

@@ -96,10 +96,10 @@
       "allclear:cinematic/act0_signal"
     ]
   },
-  "entity.forgotten.cry_please": {"subtitle": "subtitles.allclear.forgotten.cry_please", "sounds": [{"name": "minecraft:damage/hit1", "pitch": 1.15, "volume": 0.8}, {"name": "minecraft:damage/hit2", "pitch": 1.2, "volume": 0.8}]},
-  "entity.forgotten.cry_dont": {"subtitle": "subtitles.allclear.forgotten.cry_dont", "sounds": [{"name": "minecraft:damage/hit2", "pitch": 1.05, "volume": 0.8}, {"name": "minecraft:damage/hit3", "pitch": 1.1, "volume": 0.8}]},
-  "entity.forgotten.cry_give_back": {"subtitle": "subtitles.allclear.forgotten.cry_give_back", "sounds": [{"name": "minecraft:damage/hit1", "pitch": 1.3, "volume": 0.8}, {"name": "minecraft:damage/hit3", "pitch": 1.25, "volume": 0.8}]},
-  "entity.forgotten.death": {"subtitle": "subtitles.allclear.forgotten.death", "sounds": [{"name": "minecraft:damage/hit3", "pitch": 0.8}, {"name": "minecraft:damage/hit2", "pitch": 0.75}]},
-  "entity.forgotten.startled": {"subtitle": "subtitles.allclear.forgotten.startled", "sounds": [{"name": "minecraft:item/armor/equip_leather1", "pitch": 1.4}, {"name": "minecraft:item/armor/equip_leather2", "pitch": 1.3}, {"name": "minecraft:item/armor/equip_leather3", "pitch": 1.5}]},
+  "entity.forgotten.cry_please": {"subtitle": "subtitles.allclear.forgotten.cry_please", "sounds": [{"name": "minecraft:mob/pillager/hurt1", "pitch": 1.25, "volume": 0.9}, {"name": "minecraft:mob/pillager/hurt2", "pitch": 1.3, "volume": 0.9}]},
+  "entity.forgotten.cry_dont": {"subtitle": "subtitles.allclear.forgotten.cry_dont", "sounds": [{"name": "minecraft:mob/pillager/hurt2", "pitch": 1.2, "volume": 0.9}, {"name": "minecraft:mob/pillager/hurt3", "pitch": 1.25, "volume": 0.9}]},
+  "entity.forgotten.cry_give_back": {"subtitle": "subtitles.allclear.forgotten.cry_give_back", "sounds": [{"name": "minecraft:mob/pillager/hurt1", "pitch": 1.4, "volume": 0.9}, {"name": "minecraft:mob/pillager/hurt3", "pitch": 1.35, "volume": 0.9}]},
+  "entity.forgotten.death": {"subtitle": "subtitles.allclear.forgotten.death", "sounds": [{"name": "minecraft:mob/pillager/death1", "pitch": 1.15}, {"name": "minecraft:mob/pillager/death2", "pitch": 1.1}]},
+  "entity.forgotten.startled": {"subtitle": "subtitles.allclear.forgotten.startled", "sounds": [{"name": "minecraft:mob/pillager/hurt1", "pitch": 1.6, "volume": 0.45}, {"name": "minecraft:mob/pillager/hurt3", "pitch": 1.7, "volume": 0.45}, {"name": "minecraft:item/armor/equip_leather1", "pitch": 1.4}]},
   "entity.forgotten.rummage": {"subtitle": "subtitles.allclear.forgotten.rummage", "sounds": [{"name": "minecraft:item/bundle/remove_one1"}, {"name": "minecraft:item/bundle/remove_one2"}, {"name": "minecraft:item/bundle/insert1", "pitch": 0.9}, {"name": "minecraft:item/bundle/insert2", "pitch": 0.9}]}
 }

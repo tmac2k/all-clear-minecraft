@@ -23,6 +23,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
@@ -36,6 +37,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class ForgottenSpawner {
     private static final int PERIOD = 200;
     private static final int SETTLEMENT_CLEARANCE = 128;
+    /** Without the radio call, they still turn up from this day on. */
+    static final int STORY_FALLBACK_DAY = 4;
+    /** No spawning this close to a container or bed: never inside someone's walls. */
+    private static final int HOME_CLEARANCE = 12;
     private static final Map<UUID, Long> NEXT = new HashMap<>();
 
     private ForgottenSpawner() {}
@@ -43,6 +48,9 @@ public final class ForgottenSpawner {
     public static void register(IEventBus bus) {
         bus.addListener(ForgottenSpawner::onTick);
         bus.addListener(ForgottenSpawner::onJoin);
+        bus.addListener(ForgottenSpawner::onOpen);
+        bus.addListener(ForgottenSpawner::onPlayerTick);
+        bus.addListener((ServerStoppedEvent e) -> NEXT.clear());   // game times belong to one world
     }
 
     private static void onTick(ServerTickEvent.Post event) {
@@ -57,11 +65,19 @@ public final class ForgottenSpawner {
         }
     }
 
-    /** Daytime, late enough in the game, away from the settlement, and room under the cap. */
+    /**
+     * Daytime, late enough in the game, away from the settlement, and room under the cap. Not before the player's
+     * radio call has told them there are survivors (or day {@link #STORY_FALLBACK_DAY} for a player who skips it),
+     * so the first days stay alone (review 0156).
+     */
     public static boolean canSpawnNear(ServerLevel level, ServerPlayer p) {
         if (!timeAllows(level.getDayTime())) return false;
+        if (!com.tmac2k.allclear.story.Story.has(p, "radio_called") && level.getDayTime() / 24000L < STORY_FALLBACK_DAY) return false;
         var settlement = Anchors.block(level.getSeed(), Anchors.SETTLEMENT);
-        if (settlement.isPresent() && settlement.get().distToCenterSqr(p.position()) < SETTLEMENT_CLEARANCE * SETTLEMENT_CLEARANCE) return false;
+        if (settlement.isPresent()) {
+            double dx = settlement.get().getX() + 0.5 - p.getX(), dz = settlement.get().getZ() + 0.5 - p.getZ();
+            if (dx * dx + dz * dz < SETTLEMENT_CLEARANCE * SETTLEMENT_CLEARANCE) return false;
+        }
         int near = level.getEntitiesOfClass(ForgottenEntity.class, p.getBoundingBox().inflate(96)).size();
         return near < ForgottenConfig.maxPerPlayer();
     }
@@ -82,7 +98,7 @@ public final class ForgottenSpawner {
             int x = Mth.floor(p.getX() - Mth.sin(yaw * Mth.DEG_TO_RAD) * dist);
             int z = Mth.floor(p.getZ() + Mth.cos(yaw * Mth.DEG_TO_RAD) * dist);
             BlockPos at = spot(level, x, z);
-            if (at == null || seenFrom(level, p, at)) continue;
+            if (at == null || seenFrom(level, p, at) || nearHome(level, at)) continue;
             int made = 0;
             for (int i = 0; i < size; i++) {
                 BlockPos s = i == 0 ? at : spot(level, at.getX() + r.nextInt(7) - 3, at.getZ() + r.nextInt(7) - 3);
@@ -110,6 +126,20 @@ public final class ForgottenSpawner {
         return pos;
     }
 
+    /** A container or bed close by: someone lives here, maybe inside walls with no roof. */
+    static boolean nearHome(Level level, BlockPos at) {
+        for (int cx = (at.getX() - HOME_CLEARANCE) >> 4; cx <= (at.getX() + HOME_CLEARANCE) >> 4; cx++)
+            for (int cz = (at.getZ() - HOME_CLEARANCE) >> 4; cz <= (at.getZ() + HOME_CLEARANCE) >> 4; cz++) {
+                var chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null) continue;
+                for (var be : chunk.getBlockEntities().values()) {
+                    if (be.getBlockPos().distSqr(at) > HOME_CLEARANCE * HOME_CLEARANCE) continue;
+                    if (be instanceof net.minecraft.world.Container || be instanceof net.minecraft.world.level.block.entity.BedBlockEntity) return true;
+                }
+            }
+        return false;
+    }
+
     static boolean seenFrom(Level level, ServerPlayer p, BlockPos at) {
         Vec3 eye = p.getEyePosition();
         Vec3 target = Vec3.atCenterOf(at.above());
@@ -118,11 +148,38 @@ public final class ForgottenSpawner {
         return level.clip(new ClipContext(eye, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
     }
 
-    /** Tamed dogs go for any Forgotten in sight, barking as they do. */
+    /** Opening a robbed container: says what went, once, and the first time a thought about the open door. */
+    private static void onOpen(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (event.getLevel().isClientSide || !(event.getEntity() instanceof ServerPlayer player)) return;
+        var be = event.getLevel().getBlockEntity(event.getPos());
+        if (be == null || !be.getPersistentData().contains(ForgottenEntity.ROBBED)) return;
+        var robbed = be.getPersistentData().getCompound(ForgottenEntity.ROBBED);
+        be.getPersistentData().remove(ForgottenEntity.ROBBED);
+        be.setChanged();
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(robbed.getString("Item")));
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.allclear.forgotten.robbed",
+                robbed.getInt("Count"), new net.minecraft.world.item.ItemStack(item).getHoverName()), true);
+        com.tmac2k.allclear.story.Thoughts.think(player, "forgotten_robbed");
+    }
+
+    /** The first time a player sees one: two thoughts, who they are and what to do about them. */
+    private static void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 40 != 30) return;
+        if (com.tmac2k.allclear.story.Thoughts.had(player, "forgotten")) return;
+        for (ForgottenEntity f : player.serverLevel().getEntitiesOfClass(ForgottenEntity.class, player.getBoundingBox().inflate(24))) {
+            if (player.hasLineOfSight(f)) {
+                com.tmac2k.allclear.story.Thoughts.think(player, "forgotten");
+                com.tmac2k.allclear.story.Thoughts.think(player, "forgotten_doors");
+                return;
+            }
+        }
+    }
+
+    /** Tamed dogs chase off any Forgotten carrying something off, growling; the bite only makes it drop it (see hurt). */
     private static void onJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide || !(event.getEntity() instanceof Wolf wolf)) return;
         wolf.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(wolf, ForgottenEntity.class, 10, true, false,
-                e -> wolf.isTame() && !wolf.isOrderedToSit()) {
+                e -> wolf.isTame() && !wolf.isOrderedToSit() && e instanceof ForgottenEntity f && f.carrying()) {
             @Override
             public void start() {
                 super.start();

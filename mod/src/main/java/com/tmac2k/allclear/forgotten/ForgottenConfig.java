@@ -23,9 +23,9 @@ public final class ForgottenConfig {
         ENABLED = b.comment("Spawn the Forgotten at all.").define("enabled", true);
         MAX_PER_PLAYER = b.comment("Most Forgotten within 96 blocks of any one player.").defineInRange("maxPerPlayer", 4, 0, 16);
         SPAWN_CHANCE = b.comment("Chance per player, every 10 seconds of daytime, that a group shows up.")
-                .defineInRange("spawnChance", 0.12, 0.0, 1.0);
+                .defineInRange("spawnChance", 0.06, 0.0, 1.0);
         GROUP_COOLDOWN_SECONDS = b.comment("Seconds after a group shows up before the next one can, per player.")
-                .defineInRange("groupCooldownSeconds", 180, 0, 3600);
+                .defineInRange("groupCooldownSeconds", 360, 0, 3600);
         FIRST_DAY = b.comment("The first in-game day they can appear (0 = the first day; 1 = after the first night).")
                 .defineInRange("firstDay", 1, 0, 100);
         SPOT_RANGE = b.comment("How far they notice a player who is looking their way.").defineInRange("spotRange", 24, 4, 64);
