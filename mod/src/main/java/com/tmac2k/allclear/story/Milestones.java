@@ -32,5 +32,6 @@ public final class Milestones {
         else if (stack.is(KeystoneParts.MANDATE_SEAL.get())) Thoughts.say(player, "craft_mandate", Thoughts.STEWARD);
         else if (stack.is(KeystoneParts.VESPER_SEAL.get())) Thoughts.say(player, "craft_vesper", Thoughts.MARIAN);
         else if (stack.is(StoryItems.KEYSTONE.get())) Thoughts.say(player, "craft_keystone", Thoughts.STEWARD);
+        CrewJobs.onPart(player, stack);   // C3: the crew member whose job went into it
     }
 }

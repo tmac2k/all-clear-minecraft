@@ -100,6 +100,22 @@ public final class StewardFight {
             net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE,
                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("allclear", "steward"));
 
+
+    /** B1: STEWARD's units (Facsimile melee, STEWARD bolts): floored like STEWARD's own, but the death message names the figure. */
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> UNIT_DAMAGE =
+            net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("allclear", "steward_unit"));
+    /** Both types: the armour floor reads this tag. */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType> FLOORED =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("allclear", "steward_floored"));
+
+    public static net.minecraft.world.damagesource.DamageSource unitSource(net.minecraft.world.level.Level level, net.minecraft.world.entity.Entity direct,
+                                                                         @org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity cause) {
+        return level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getHolder(UNIT_DAMAGE)
+                .map(h -> new net.minecraft.world.damagesource.DamageSource(h, direct, cause))
+                .orElseGet(() -> level.damageSources().mobAttack(direct instanceof net.minecraft.world.entity.LivingEntity l ? l : null));
+    }
     static net.minecraft.world.damagesource.DamageSource hurt(ServerLevel level) {
         return level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getHolder(DAMAGE)
                 .map(net.minecraft.world.damagesource.DamageSource::new)

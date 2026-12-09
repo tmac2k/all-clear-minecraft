@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "allclear:black_glossy_panel",
+    "allclear:flood_strip",
     "allclear:crash_seat",
     "allclear:flight_console",
     "allclear:hull_plate",

@@ -77,6 +77,12 @@ final class Ch4QuietEarth {
                 .item("allclear:vigilite_ingot", 4)
                 .xp(100);
 
+        c.quest("crystal", 6, -4.5).title("Tuned to Them").icon("allclear:tuning_crystal").shape("gear").optional().after("vigil_ingot")
+                .subtitle("The second part of a radio")
+                .desc("The green crystal grows where the Truce bond is strongest. Whatever carries on that bond, STEWARD doesn't filter.")
+                .item("allclear:tuning_crystal", 1)
+                .xp(100);
+
         c.quest("lens", 6, 0).title("The Lens").icon("allclear:vigilite_lens").shape("hexagon").size(1.25).after("shards")
                 .subtitle("See them through walls")
                 .desc("Set a shard in copper. Hold it and every Restless within 24 blocks glows, even through stone.",

@@ -556,6 +556,9 @@ public final class Bunker implements Design {
         int ceil = ROOM_TOP + 1;
         for (int z = 14; z <= 21; z++) {
             shelf(b, 10, z, Direction.WEST);
+            // D2: the comms rack, the middle of the east shelving, the first thing you see walking in.
+            if (z == 18) b.set(10, FLOOR + 2, 18, com.tmac2k.allclear.registry.ModBlocks.COMMS_RACK.get().defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, Direction.WEST));
             if (z < 16 || z > 18) shelf(b, 4, z, Direction.EAST);                 // the doorway is at x 3, z 16..18
         }
         ceilingLight(b, 5, ceil, 15, true);

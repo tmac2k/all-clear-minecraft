@@ -26,13 +26,26 @@ public final class Thoughts {
     public static final int SELF = 0, STEWARD = 1, MARIAN = 2, CREW = 3;
     /** Adam (8.3): his own pale voice, not the crew's (client colour in StoryHud). */
     public static final int ADAM = 4;
+    /** C0: crew member n (1-5: Adeyemi, Voss, Castillo, Mori, Haddad) speaks as voice CREW_BASE + n. Voice 3 stays for old lines. */
+    public static final int CREW_BASE = 10;
+
+    public static int crew(int variant) {
+        return CREW_BASE + Math.max(1, Math.min(5, variant));
+    }
     /** Ticks between two thoughts: long enough to read one before the next. */
     static final int SPACING = 140;
     private static final String TAG = "allclear_thoughts";
 
     /** A queued line, and where the player was when it was queued (for lines about a place). */
-    private record Pending(String id, int voice, net.minecraft.core.BlockPos where) {
-        Pending(String id, int voice) { this(id, voice, null); }
+    private record Pending(String id, int voice, net.minecraft.core.BlockPos where, java.util.List<String> args) {
+        Pending(String id, int voice) { this(id, voice, null, java.util.List.of()); }
+        Pending(String id, int voice, net.minecraft.core.BlockPos where) { this(id, voice, where, java.util.List.of()); }
+    }
+
+    /** C0: arguments are for other voices only: the player's own thoughts never carry names or numbers. */
+    private static java.util.List<String> args(int voice, String... args) {
+        if (voice == SELF || args.length == 0) return java.util.List.of();
+        return java.util.List.of(args).subList(0, Math.min(4, args.length));
     }
 
     /** Lines about the spot the player is standing in: dropped if they've walked well away before it plays. */
@@ -55,11 +68,15 @@ public final class Thoughts {
     }
 
     public static boolean say(ServerPlayer player, String id, int voice) {
+        return say(player, id, voice, new String[0]);
+    }
+
+    public static boolean say(ServerPlayer player, String id, int voice, String... args) {
         if (had(player, id)) return false;
         Deque<Pending> q = QUEUES.computeIfAbsent(player.getUUID(), k -> new ArrayDeque<>());
         if (q.stream().anyMatch(p -> p.id().equals(id))) return false;
         // Marked as seen when it's actually shown (tick), so logging out with lines queued doesn't lose them.
-        add(q, new Pending(id, voice, LOCAL.contains(id) ? player.blockPosition() : null));
+        add(q, new Pending(id, voice, LOCAL.contains(id) ? player.blockPosition() : null, args(voice, args)));
         return true;
     }
 
@@ -77,7 +94,11 @@ public final class Thoughts {
 
     /** A line that can come again (replies to each report), queued like any thought. */
     public static void speak(ServerPlayer player, String id, int voice) {
-        add(QUEUES.computeIfAbsent(player.getUUID(), k -> new ArrayDeque<>()), new Pending(id, voice));
+        speak(player, id, voice, new String[0]);
+    }
+
+    public static void speak(ServerPlayer player, String id, int voice, String... args) {
+        add(QUEUES.computeIfAbsent(player.getUUID(), k -> new ArrayDeque<>()), new Pending(id, voice, null, args(voice, args)));
     }
 
     /**
@@ -120,7 +141,7 @@ public final class Thoughts {
         CompoundTag seen = player.getPersistentData().getCompound(TAG);
         seen.putBoolean(p.id(), true);
         player.getPersistentData().put(TAG, seen);
-        StoryNetwork.sendThought(player, "thought.allclear." + p.id(), p.voice());
+        StoryNetwork.sendThought(player, "thought.allclear." + p.id(), p.voice(), p.args());
         NEXT.put(player.getUUID(), now + SPACING);
     }
 
@@ -128,6 +149,12 @@ public final class Thoughts {
     public static int queued(ServerPlayer player) {
         Deque<Pending> q = QUEUES.get(player.getUUID());
         return q == null ? 0 : q.size();
+    }
+
+    /** The ids waiting, in order (tests). */
+    public static java.util.List<String> queuedIds(ServerPlayer player) {
+        Deque<Pending> q = QUEUES.get(player.getUUID());
+        return q == null ? java.util.List.of() : q.stream().map(Pending::id).toList();
     }
 
     /** True when nothing is queued (tests). */
@@ -149,7 +176,7 @@ public final class Thoughts {
         Deque<Pending> q = QUEUES.remove(event.getEntity().getUUID());
         NEXT.remove(event.getEntity().getUUID());
         var list = new net.minecraft.nbt.ListTag();
-        if (q != null) for (Pending p : q) list.add(net.minecraft.nbt.StringTag.valueOf(p.voice() + "|" + p.id()));
+        if (q != null) for (Pending p : q) list.add(net.minecraft.nbt.StringTag.valueOf(encode(p)));
         if (list.isEmpty()) event.getEntity().getPersistentData().remove(QUEUE_TAG);
         else event.getEntity().getPersistentData().put(QUEUE_TAG, list);
     }
@@ -182,15 +209,34 @@ public final class Thoughts {
         if (!data.contains(QUEUE_TAG)) return;
         Deque<Pending> q = QUEUES.computeIfAbsent(event.getEntity().getUUID(), k -> new ArrayDeque<>());
         for (var t : data.getList(QUEUE_TAG, net.minecraft.nbt.Tag.TAG_STRING)) {
-            String s = t.getAsString();
-            int bar = s.indexOf('|');
-            try {
-                if (bar > 0) q.add(new Pending(s.substring(bar + 1), Integer.parseInt(s.substring(0, bar))));
-            } catch (NumberFormatException e) {
-                // a damaged entry: skip it
-            }
+            Pending p = decode(t.getAsString());
+            if (p != null) q.add(p);
         }
         data.remove(QUEUE_TAG);
+    }
+
+    /** C0: a queued line as saved with the player: {@code voice|id|a1<US>a2} (US the unit separator); old saves have no args. */
+    private static final String US = "\u001F";
+
+    static String encode(Pending p) {
+        return p.voice() + "|" + p.id() + (p.args().isEmpty() ? "" : "|" + String.join(US, p.args()));
+    }
+
+    static Pending decode(String s) {
+        String[] part = s.split("\\|", 3);
+        if (part.length < 2 || part[1].isEmpty()) return null;
+        try {
+            int voice = Integer.parseInt(part[0]);
+            return new Pending(part[1], voice, null, part.length > 2 ? args(voice, part[2].split(US, -1)) : java.util.List.of());
+        } catch (NumberFormatException e) {
+            return null;   // a damaged entry: skip it
+        }
+    }
+
+    /** Tests: does a line with these args survive the logout save? Returns the args read back. */
+    public static java.util.List<String> roundTrip(String id, int voice, String... args) {
+        Pending p = decode(encode(new Pending(id, voice, null, args(voice, args))));
+        return p == null || !p.id().equals(id) || p.voice() != voice ? null : p.args();
     }
 
     /** Server stopped: drop the in-memory queues (they were saved with each player on logout). */

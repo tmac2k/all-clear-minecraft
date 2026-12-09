@@ -30,6 +30,13 @@ final class Ch5Keystone {
                 .event("seven_days_seen", "Find the monitor wall in a bunker")
                 .xp(80);
 
+
+        c.quest("core", 2, -1.5).title("Built Not to Trust").icon("allclear:keystone_band_core").shape("gear").optional().after("seven")
+                .subtitle("The third part of a radio")
+                .desc("In the archive, a rack of dead pre-war military radios. One of them still works.")
+                .more("&7No rack? A Mekanism steel casing, two Cradlium ingots and two redstone make a rough one.")
+                .item("allclear:keystone_band_core", 1)
+                .xp(100);
         // Breadth (polish plan B4).
         c.quest("woke", 0, 1.5).title("Something Old").icon("minecraft:observer").optional().after("bunkers")
                 .subtitle("Deeper in")

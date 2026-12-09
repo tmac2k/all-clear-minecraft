@@ -50,6 +50,9 @@ final class Ch0MissionBrief {
                         "Some tools are &6locked until their chapter&r. You can pick them up and craft them, but they won't work yet, and their tooltip says which chapter opens them.",
                         "",
                         "The &6Field Manuals&r teach each big machine mod once it opens. &6The World&r tracks what you find out there.")
+                .more("&7While All Clear is in testing, it keeps a local play log: story steps, chapters, deaths, where you got stuck, and any notes you add with /allclear_note. It holds player names and positions, no chat. Nothing leaves your computer.",
+                        "",
+                        "&7It's in allclear-blackbox in your game folder; /allclear_blackbox shows a summary. Turn it off in config/allclear-blackbox.toml.")
                 .check();
 
         c.quest("thoughts", 4, -1.5).title("Your Thoughts").icon("minecraft:spyglass").shape("circle").size(0.75).optional().after("wake").xp(10)

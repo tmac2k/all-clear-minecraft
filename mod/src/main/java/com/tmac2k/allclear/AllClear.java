@@ -60,6 +60,7 @@ public class AllClear {
                         com.tmac2k.allclear.registry.SurveySuit.pieces().forEach(i -> out.accept(i.get()));
                         com.tmac2k.allclear.registry.OreGear.tabItems().forEach(i -> out.accept(i.get()));
                         com.tmac2k.allclear.registry.KeystoneParts.all().forEach(i -> out.accept(i.get()));
+                        com.tmac2k.allclear.registry.RelayParts.all().forEach(i -> out.accept(i.get()));
                         out.accept(com.tmac2k.allclear.registry.StoryItems.PACKLEADER_SPAWN_EGG.get());
                         out.accept(com.tmac2k.allclear.registry.StoryItems.LISTENER_SPAWN_EGG.get());
                         out.accept(com.tmac2k.allclear.registry.StoryItems.THROWER_SPAWN_EGG.get());
@@ -70,12 +71,17 @@ public class AllClear {
 
     public AllClear(IEventBus modBus, net.neoforged.fml.ModContainer container) {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, com.tmac2k.allclear.forgotten.ForgottenConfig.SPEC);
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, com.tmac2k.allclear.story.BlackBoxConfig.SPEC, "allclear-blackbox.toml");   // E S1
         com.tmac2k.allclear.registry.StoryItems.init();   // chapter 1's kit, into the shared registers below
         com.tmac2k.allclear.registry.OreGear.register(modBus);   // the three ore gear sets, into the shared item register
         com.tmac2k.allclear.registry.KeystoneParts.init();   // the six parts of the Keystone
+        com.tmac2k.allclear.registry.RelayParts.init();   // D2: the relay in three parts
         com.tmac2k.allclear.registry.SurveySuit.register(modBus);   // the thin survey suit the player wakes up in
         ModEntities.ENTITY_TYPES.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
+        com.tmac2k.allclear.registry.ModComponents.COMPONENTS.register(modBus);   // D6: STEWARD's mark
+        com.tmac2k.allclear.recipe.ProvenanceShapedRecipe.SERIALIZERS.register(modBus);
+        com.tmac2k.allclear.registry.ModBlockEntities.register(modBus);   // B4: the flood strip
         ModItems.ITEMS.register(modBus);
         ModEffects.EFFECTS.register(modBus);
         com.tmac2k.allclear.registry.ModSounds.SOUNDS.register(modBus);

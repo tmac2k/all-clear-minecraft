@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"allclear:block/comms_rack"},"facing=east":{"model":"allclear:block/comms_rack","y":90},"facing=south":{"model":"allclear:block/comms_rack","y":180},"facing=west":{"model":"allclear:block/comms_rack","y":270}}}

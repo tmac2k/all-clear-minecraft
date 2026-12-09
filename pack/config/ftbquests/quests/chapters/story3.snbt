@@ -608,7 +608,38 @@
 			y: -6.2d
 		}
 		{
-			dependencies: ["59EA564C5CC2AD16", "2557D44D6241F121", "2DC068366DDE5591", "540592118DDBDAF0"]
+			dependencies: ["2DC068366DDE5591"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:long_range_relay" }
+			id: "2F9B6B70188C9637"
+			optional: true
+			rewards: [
+				{ id: "77D2CCCB3D9E39A0", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/uplink_tuned_crew", criterion: "", icon: { id: "allclear:long_range_relay" }, id: "22DBD64CF97B16FA", type: "advancement" }
+			]
+			x: -2.2d
+			y: -4.85d
+		}
+		{
+			dependencies: ["540592118DDBDAF0", "2F9B6B70188C9637"]
+			dependency_requirement: "one_completed"
+			hide_dependency_lines: true
+			icon: { id: "minecraft:compass" }
+			id: "50BE0AA4D33B89AB"
+			rewards: [
+				{ id: "3B4349B52D177D88", type: "xp", xp: 10 }
+			]
+			tasks: [
+				{ id: "5D9687586288E88E", type: "checkmark" }
+			]
+			x: -2.0d
+			y: -3.5d
+		}
+		{
+			dependencies: ["59EA564C5CC2AD16", "2557D44D6241F121", "2DC068366DDE5591", "50BE0AA4D33B89AB"]
 			icon: { id: "allclear:marian_uplink" }
 			id: "3739D45EF0B41A2B"
 			rewards: [

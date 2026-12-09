@@ -484,6 +484,21 @@
 			y: 7.5d
 		}
 		{
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "allclear:torn_cloth" }
+			id: "09A6973B22460ECC"
+			optional: true
+			rewards: [
+				{ id: "7D2D99CA891C2AE7", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/forgotten_seen", criterion: "", icon: { id: "allclear:torn_cloth" }, id: "500CAB53D5EB7695", type: "advancement" }
+			]
+			x: 6.0d
+			y: 10.0d
+		}
+		{
 			dependencies: ["4F1ECE06ABB0B705", "2B97C3304A6EE8D2", "754430563C3A6602", "318361E462A434A2", "016A47469F6E090D"]
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
@@ -501,21 +516,6 @@
 			]
 			x: 11.0d
 			y: 0.0d
-		}
-		{
-			icon: { id: "allclear:torn_cloth" }
-			id: "196D1FD44A5272EA"
-			invisible: true
-			invisible_until_tasks: 1
-			optional: true
-			rewards: [
-				{ id: "26E47DDA5AAC043B", type: "xp", xp: 50 }
-			]
-			tasks: [
-				{ advancement: "allclear:story/forgotten_seen", criterion: "", icon: { id: "allclear:torn_cloth" }, id: "7EA65F7F360F5FE6", type: "advancement" }
-			]
-			x: 6.0d
-			y: 10.0d
 		}
 	]
 }

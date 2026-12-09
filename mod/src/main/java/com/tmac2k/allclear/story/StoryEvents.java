@@ -83,6 +83,9 @@ public final class StoryEvents {
         Ambience.register(bus);
         MusicCues.register(bus);
         Bestiary.register(bus);
+        MachineNoise.register(bus);
+        StewardOffer.register(bus);   // D1: STEWARD's Offer
+        BlackBox.register(bus);   // E S1: the black box
     }
 
     /**
@@ -114,6 +117,13 @@ public final class StoryEvents {
         CompoundTag d = data(player);
         boolean nightOne = isNightOne(player, now);
         boolean hunt = isHuntNight(d, day);
+        // D1: nor through the siege of the first mine.
+        if (StewardOffer.siegeTonight(player)) {
+            event.setProblem(net.minecraft.world.entity.player.Player.BedSleepingProblem.OTHER_PROBLEM);
+            player.displayClientMessage(Component.translatable("message.allclear.cant_sleep_siege").withStyle(ChatFormatting.GOLD), true);
+            Thoughts.think(player, "cant_sleep_siege");
+            return;
+        }
         if (nightOne || hunt) {
             event.setProblem(net.minecraft.world.entity.player.Player.BedSleepingProblem.OTHER_PROBLEM);
             player.displayClientMessage(Component.translatable("message.allclear.cant_sleep").withStyle(ChatFormatting.GOLD), true);
@@ -202,7 +212,7 @@ public final class StoryEvents {
 
     // ---------------------------------------------------------------- per-player story data
 
-    static CompoundTag data(ServerPlayer p) {
+    public static CompoundTag data(ServerPlayer p) {
         CompoundTag d = p.getPersistentData().getCompound(DATA);
         p.getPersistentData().put(DATA, d);
         return d;
@@ -332,8 +342,11 @@ public final class StoryEvents {
         dayOne(player, level);
         Welcome.tick(player, level);
         QuietEarth.tick(player, level);
+        if (player.tickCount % 20 == 7) StewardOffer.tick(player, level);   // D1: the siege of the first mine
+        if (player.tickCount % 20 == 3) BlackBox.secondTick(player, BlackBox.clock.getAsLong());   // E S1: objective, idle and stuck clocks
         Keystone.tick(player, level);
         Facility.tick(player, level);
+        CrewChannels.tick(player);   // C2: the crew band
         FacilityDefenses.tick(player, level);
         FacilityGuide.tick(player, level);
         OwnVoice.tickHelpers(player, level);
@@ -358,6 +371,7 @@ public final class StoryEvents {
             var inv = player.getInventory();
             if (inv.contains(new ItemStack(StoryItems.CUTTING_TORCH.get()))) Thoughts.think(player, "cutting_torch");
             if (inv.contains(new ItemStack(StoryItems.SIGNAL_BOARD.get()))) Thoughts.think(player, "signal_board");
+            RelayKit.check(player);   // D2: the relay parts tick on the card
             // An alloy in the pack, however it got there (an autocrafter, a teammate), counts as forged.
             for (var alloy : new net.minecraft.world.item.Item[] {StoryItems.MANDATE_INGOT.get(), StoryItems.VESPER_INGOT.get(), StoryItems.CONCORD_INGOT.get()}) {
                 if (inv.contains(new ItemStack(alloy))) Endings.onCrafted(player, new ItemStack(alloy));
@@ -424,16 +438,26 @@ public final class StoryEvents {
         if (day > duskDay + 2 && t >= SUNSET && d.getLong("HeatNight") != day && Noise.heat(player) >= Noise.HEAT_PACK) {
             d.putLong("HeatNight", day);
             int n = Math.min(6, 2 + Noise.heat(player) / Noise.HEAT_PACK);
-            spawnPack(level, player, n, false);
+            // B4: when the machines made at least half the heat, the pack goes for the loudest one, led by a Burrower.
+            BlockPos machine = MachineNoise.packTarget(player, level);
+            // D1: nothing comes for a base STEWARD watches. The heat still goes.
+            if (StewardOffer.watched(level, player.blockPosition(), StewardOffer.PARTY)) n = 0;
+            else if (machine != null) {
+                spawnPack(level, player, n, false, null, machine);
+                Thoughts.think(player, "machine_pack");
+            } else spawnPack(level, player, n, false);
             Noise.setHeat(player, 0);
-            farCall(player, 0.9F);
-            Thoughts.think(player, "heat_pack");
+            if (n > 0) {
+                farCall(player, 0.9F);
+                Thoughts.think(player, "heat_pack");
+            }
             AllClear.LOGGER.info("[STORY] heat pack of {} for {}", n, player.getGameProfile().getName());
         }
         // Each morning the noise of yesterday fades a little.
         if (t < 100 && d.getLong("HeatFaded") != day) {
             d.putLong("HeatFaded", day);
             Noise.setHeat(player, Noise.heat(player) * 6 / 10);
+            MachineNoise.fade(player);
             // And last night's pack melts back into the shade instead of camping outside for good.
             for (RestlessEntity r : level.getEntitiesOfClass(RestlessEntity.class, player.getBoundingBox().inflate(128),
                     r -> r.getPersistentData().getBoolean("allclear_night_pack") && r.getTarget() == null)) r.discard();
@@ -443,7 +467,8 @@ public final class StoryEvents {
         // Fun review backlog 20: every later hunt night they test the walls, however quiet and well lit you are.
         // A Packleader leads; the pack grows a little with each week survived.
         if (day > huntDay && t >= HUNT_STARTS + 600 && d.getLong("ProbeNight") != day && !isHuntNight(d, day)
-                && com.tmac2k.allclear.world.HuntNight.isActive(level)) {
+                && com.tmac2k.allclear.world.HuntNight.isActive(level)
+                && !StewardOffer.watched(level, player.blockPosition(), StewardOffer.PARTY)) {   // D1: not at a watched base
             d.putLong("ProbeNight", day);
             farCall(player, 1.0F);
             Thoughts.think(player, "probe_pack");
@@ -451,7 +476,9 @@ public final class StoryEvents {
             if (!probeNear(level, player, day)) {
                 d.putLong("ProbePackDay", day);
                 int n = 3 + (int) Math.min(3, (day - huntDay) / 8);
-                spawnPack(level, player, n, true);
+                BlockPos machine = MachineNoise.packTarget(player, level);
+                if (machine != null) spawnPack(level, player, n, true, null, machine);
+                else spawnPack(level, player, n, true);
                 AllClear.LOGGER.info("[STORY] hunt-night probe of {} for {}", n, player.getGameProfile().getName());
             }
         }
@@ -628,7 +655,7 @@ public final class StoryEvents {
     }
 
     /** A Restless call somewhere out in the dark, louder each time. */
-    private static void farCall(ServerPlayer player, float volume) {
+    static void farCall(ServerPlayer player, float volume) {
         player.playNotifySound(ModSounds.RESTLESS_AMBIENT.get(), SoundSource.HOSTILE, volume, 0.6F);
     }
 
@@ -677,6 +704,40 @@ public final class StoryEvents {
         }
         return spawned;
     }
+
+    /**
+     * B4: as above, but the pack is sent at {@code centre} (the loudest machine), spawning 36-44 blocks from it and
+     * listening there, with a Burrower leading in place of a plain Restless.
+     */
+    static int spawnPack(ServerLevel level, ServerPlayer player, int count, boolean withLeader,
+            java.util.function.Consumer<RestlessEntity> onLeader, @org.jetbrains.annotations.Nullable BlockPos centre) {
+        if (centre == null) return spawnPack(level, player, count, withLeader, onLeader);
+        var rnd = level.getRandom();
+        double angle = rnd.nextDouble() * Math.PI * 2;
+        var kinds = new java.util.ArrayList<>(RestlessKinds.packKinds(level, count, rnd, net.minecraft.world.phys.Vec3.atCenterOf(centre)));
+        if (!kinds.isEmpty() && !kinds.contains(StoryItems.BURROWER.get())) kinds.set(0, StoryItems.BURROWER.get());
+        int spawned = 0;
+        for (int i = 0; i < kinds.size() + (withLeader ? 1 : 0); i++) {
+            double a = angle + (rnd.nextDouble() - 0.5) * 0.6, r = 36 + rnd.nextInt(9);
+            int x = centre.getX() + (int) Math.round(Math.cos(a) * r), z = centre.getZ() + (int) Math.round(Math.sin(a) * r);
+            BlockPos at = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+            boolean leader = withLeader && i == 0;
+            RestlessEntity mob = leader ? StoryItems.PACKLEADER.get().spawn(level, at, MobSpawnType.EVENT)
+                    : kinds.get(withLeader ? i - 1 : i).spawn(level, at, MobSpawnType.EVENT);
+            if (mob == null) continue;
+            if (leader) {
+                mob.setPersistenceRequired();
+                if (onLeader != null) onLeader.accept(mob);
+            } else mob.getPersistentData().putBoolean("allclear_night_pack", true);
+            mob.getPersistentData().putLong(MACHINE_TARGET_TAG, centre.asLong());
+            mob.hearNoise(centre, false);
+            spawned++;
+        }
+        return spawned;
+    }
+
+    /** B4: a Restless sent at a machine (the Burrower's sabotage reads it). */
+    public static final String MACHINE_TARGET_TAG = "allclear_machine_target";
 
     // ---------------------------------------------------------------- the lander's fittings and the radio
 
@@ -826,15 +887,18 @@ public final class StoryEvents {
         if (event.getEntity() instanceof com.tmac2k.allclear.entity.CustodianEntity
                 && event.getSource().getEntity() instanceof ServerPlayer killer) {
             Thoughts.think(killer, "custodian_down");
+            StoryRecord.emit(killer, "boss", "who", "custodian", "result", "down");   // E S1
         }
         // The Likeness, however it dies (a sentry, lava, a Create saw): Hexium drops and everyone near gets credit.
         if (event.getEntity() instanceof com.tmac2k.allclear.entity.FacsimileEntity f && f.getPersistentData().getBoolean("allclear_likeness")
                 && f.level() instanceof ServerLevel sl) {
             Facility.onLikenessDown(sl, f);
+            StoryRecord.emit(sl.getServer(), "boss", null, "who", "likeness", "result", "down");   // E S1
         }
         if (event.getEntity() instanceof com.tmac2k.allclear.entity.FacsimileEntity f) Endings.onSquadDeath(f);
         if (event.getEntity() instanceof com.tmac2k.allclear.entity.PackleaderEntity leader && leader.level() instanceof ServerLevel sl) {
             onHuntLeaderDeath(sl, leader, event.getSource().getEntity() instanceof ServerPlayer killer ? killer : null);
+            StoryRecord.emit(sl.getServer(), "boss", null, "who", "packleader", "result", "down", "elder", leader.getPersistentData().getBoolean("allclear_elder"));   // E S1
         }
         // ARGUS down: STEWARD loses the orbital relay it forges reports through. From now on, Marian hears only you.
         if (event.getEntity() instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon && event.getEntity().level() instanceof ServerLevel sl
@@ -846,6 +910,7 @@ public final class StoryEvents {
         }
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         Endings.onPlayerDeath(player);   // STEWARD's fight resets: nothing ends while you're dead
+        BlackBox.death(player, event.getSource());   // E S1
         CompoundTag d = data(player);
         if (Story.has(player, "first_dusk") && !Story.has(player, "first_dawn")) d.putBoolean("DiedNightOne", true);
     }

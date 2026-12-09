@@ -41,6 +41,7 @@ public class BurrowerEntity extends RestlessEntity {
             }
         });
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, false));
+        goalSelector.addGoal(3, new com.tmac2k.allclear.entity.ai.SabotageGoal(this));   // B4: sent at a machine, it cuts what feeds it
     }
 
     /** Dead, its holes close a minute later ({@link BurrowGoal.Refills}). */

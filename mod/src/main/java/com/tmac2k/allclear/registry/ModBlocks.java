@@ -217,6 +217,21 @@ public final class ModBlocks {
                 .pushReaction(PushReaction.DESTROY);
     }
 
+
+    // ---------------------------------------------------------------- B4: answers to machine noise
+
+    /** D2: the bunker archive's rack of dead pre-war radios; one core a player. Set piece: unbreakable in survival. */
+    public static final DeferredBlock<com.tmac2k.allclear.block.CommsRackBlock> COMMS_RACK = withItem("comms_rack",
+            () -> new com.tmac2k.allclear.block.CommsRackBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.METAL).noLootTable()));
+
+    /** B4: dense orange-and-grey panels; wall a machine in with them and it's muffled ({@code MachineNoise.muffle}). */
+    public static final DeferredBlock<Block> CRADLIUM_BAFFLE = withItem("cradlium_baffle", () -> new Block(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_ORANGE).strength(2.0F).sound(SoundType.WOOL)));
+    /** B4: fed with FE it floods the dark with light at night, and the Restless back away from it. */
+    public static final DeferredBlock<com.tmac2k.allclear.block.FloodStripBlock> FLOOD_STRIP = withItem("flood_strip",
+            () -> new com.tmac2k.allclear.block.FloodStripBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1.5F)
+                    .sound(SoundType.METAL).lightLevel(s -> s.getValue(com.tmac2k.allclear.block.FloodStripBlock.LIT) ? 15 : 0)));
     private static <B extends Block> DeferredBlock<B> withItem(String name, Supplier<B> block) {
         DeferredBlock<B> holder = BLOCKS.register(name, block);
         WITH_ITEMS.add(holder);

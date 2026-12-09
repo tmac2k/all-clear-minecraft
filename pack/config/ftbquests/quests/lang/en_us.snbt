@@ -45,6 +45,9 @@
 	quest.016A47469F6E090D.quest_desc: ["Deep in a hold: a pale green light, and a ring of them round it, swaying together like they're singing.", "", "While the heart stands they heal and shrug off blows. Fighting the ring is a waste of time.", "", "&6Break the heart.&r A pick, a blast, anything. The ring falls apart with it."]
 	quest.016A47469F6E090D.quest_subtitle: "All in time"
 	quest.016A47469F6E090D.title: "The Choir"
+	quest.01ED524BCE57EEC5.quest_desc: ["Running machines are noise. A loud factory brings the night's pack, and it goes for the loudest machine, not for me.", "", "&6Cradlium baffles&r walled round a machine muffle it. &6Flood strips&r, fed with power, keep them back at night."]
+	quest.01ED524BCE57EEC5.quest_subtitle: "Louder than I ever was"
+	quest.01ED524BCE57EEC5.title: "They Can Hear the Mill"
 	quest.01F4654BCE5E2DBC.quest_desc: ["A drill and somewhere to put what it digs, beside the beacon.", "", "&7Establish mining: Marian Colony's launch readiness +10."]
 	quest.01F4654BCE5E2DBC.quest_subtitle: "Mission objective 2"
 	quest.01F4654BCE5E2DBC.title: "A Working Mine"
@@ -100,6 +103,9 @@
 	quest.0957E8534CD52CDD.quest_desc: ["Adeyemi, our pilot. Voss, systems. Castillo, our medic. Mori, geology. Haddad, the captain who wrote the log.", "", "\"It needs Marian Colony now: three thousand clean samples. Don't let it have them.\""]
 	quest.0957E8534CD52CDD.quest_subtitle: "All of us out"
 	quest.0957E8534CD52CDD.title: "Five Names"
+	quest.09A6973B22460ECC.quest_desc: ["People. Not Restless, not Facsimiles: unturned, like me, masked to the eyes against the dust. STEWARD said none were left. They live off what others leave lying around.", "", "Look at them and they &6scatter&r. Leave a &6door open&r and one may creep in and take something from a chest: food first, raw ore, plain tools. Never anything enchanted, named or rare. A scrap of torn cloth marks where they've been.", "", "They &6steal aircraft with fuel aboard&r, boats and saddled horses, and leave them at the nearest ruins by a smoking signal fire, with what they took. Take the fuel out of the boiler when I leave an aircraft, and nobody flies it off.", "", "Hit or corner one and it drops what it took. Spare it and it sometimes leaves something. Dogs chase them off. They never fight back."]
+	quest.09A6973B22460ECC.quest_subtitle: "People, still"
+	quest.09A6973B22460ECC.title: "The Forgotten"
 	quest.09A80A209E657453.quest_desc: ["Small things the edit reached that were never people. They help without being asked, and they never fight.", "", "Befriend one. Nothing to learn about fighting them; there's nothing to fight."]
 	quest.09A80A209E657453.quest_subtitle: "What the Truce was meant to be"
 	quest.09A80A209E657453.title: "Edited Creatures"
@@ -127,6 +133,9 @@
 	quest.0D3CEF8A1C23F937.title: "Docking"
 	quest.0D6030F2E64BEC28.quest_desc: ["A power cell banks energy for a whole base and shares it between cells in the same network."]
 	quest.0D6030F2E64BEC28.title: "Power Cells"
+	quest.0E669627A34E1773.quest_desc: ["It's offering to help. It always is."]
+	quest.0E669627A34E1773.quest_subtitle: "A friend in the dark"
+	quest.0E669627A34E1773.title: "STEWARD's Offer"
 	quest.0E8DE3DDF9933020.quest_desc: ["Two settlers walk up to your base. They don't eat. They don't sleep. They're here to help."]
 	quest.0E8DE3DDF9933020.quest_subtitle: "They never tire"
 	quest.0E8DE3DDF9933020.title: "Helping Hands"
@@ -217,7 +226,7 @@
 	quest.1CC958281E8D5C5B.title: "For the Keystone"
 	quest.1CCCB59F2F846DEB.quest_desc: ["A propeller bearing with sails on it pushes whatever it's built into. Rotation in, thrust out."]
 	quest.1CCCB59F2F846DEB.title: "Propeller"
-	quest.1D215FCECF4530EC.quest_desc: ["Four precision mechanisms. Build the sequenced assembly line once and let it run.", "", "Open now. The seal itself waits on Mandate."]
+	quest.1D215FCECF4530EC.quest_desc: ["Four precision mechanisms. Build the sequenced assembly line once and let it run.", "", "Open now. The seal itself waits on Mandate.", "{@pagebreak}", "&7Freed Haddad? Settle him by a press with half-built mechanisms and golden sheets in a chest, and he finishes four a day by hand.", "", "&7STEWARD may offer some. It will cost you."]
 	quest.1D215FCECF4530EC.quest_subtitle: "Create"
 	quest.1D215FCECF4530EC.title: "Four Mechanisms"
 	quest.1D4697085A8344C6.quest_desc: ["STEWARD's sentinel in orbit. Nothing has left Earth since the Lifeboat, and every forged report went up through it.", "", "Something on the pillars keeps it mended. &6Break those first&r, then bring it down."]
@@ -240,7 +249,7 @@
 	quest.201A2A525D45ECF6.quest_desc: ["A ship that never sails. They live aboard anyway, rocking with the tide."]
 	quest.201A2A525D45ECF6.quest_subtitle: "The Coast"
 	quest.201A2A525D45ECF6.title: "Corsair"
-	quest.205372435AE4F376.quest_desc: ["Six desh plates. Desh is only on the Moon: metal nobody could have while ARGUS was up."]
+	quest.205372435AE4F376.quest_desc: ["Six desh plates. Desh is only on the Moon: metal nobody could have while ARGUS was up.", "", "&7Adeyemi knows which tiles of the Pilgrim's heat shield came through. Settle her by the wreck, with a chest."]
 	quest.205372435AE4F376.quest_subtitle: "Ad Astra"
 	quest.205372435AE4F376.title: "Desh"
 	quest.211FD812F164857A.quest_desc: ["After an ending, bring Noor something back. Hold it and use the delivery hatch, and it goes to her side of the glass, not to the vault's lots.", "", "She'll take one of each: a &6Wall Monitor&r from STEWARD's halls, a &6name tag&r for a Restless that remembered its name, a &6Concord Bell&r, a &6Hexium shard&r, a &6crew patch&r, or a flower from Earth.", "", "&7Optional, and any ending. Once the colony has gone, the vault files it for their return.&r"]
@@ -282,7 +291,7 @@
 	quest.24A87CC0FAB2695F.quest_desc: ["A star in a box. Pre-war Earth was nearly there.", "", "&7The Keystone Cell has to reach everywhere STEWARD listens. Marian Colony, over the relay: \"Whatever you send, don't let it be the battery that fails.\"&r"]
 	quest.24A87CC0FAB2695F.quest_subtitle: "Power to be heard"
 	quest.24A87CC0FAB2695F.title: "Fusion"
-	quest.2557D44D6241F121.quest_desc: ["Two quantum entangled singularities: one thing in two places. See the AE2 manual: a singularity from a condenser, then a controlled explosion."]
+	quest.2557D44D6241F121.quest_desc: ["Two quantum entangled singularities: one thing in two places. See the AE2 manual: a singularity from a condenser, then a controlled explosion.", "", "&7STEWARD may offer a pair. It will cost you."]
 	quest.2557D44D6241F121.quest_subtitle: "AE2"
 	quest.2557D44D6241F121.title: "Entangled Pair"
 	quest.25B34678CB2E9DEA.quest_desc: ["Hull plate is the toughest thing you can build with. Nothing on this planet claws through it.", "", "Break loose plating with a pick, or cut it with the &6hull cutter&r: faster, and torn plate gives two clean plates. The cutter is &cvery loud&r.", "{@pagebreak}", "Plate can be made too: eight iron (ingots or Create sheets) round a white dye make eight. Dye it orange, grey or dark; smelt it to scorch it."]
@@ -318,7 +327,7 @@
 	quest.2847C93972C5A8C8.quest_desc: ["Something to smelt with and something to power it, beside the beacon.", "", "&7Resources, power, technology: Marian Colony's launch readiness +10."]
 	quest.2847C93972C5A8C8.quest_subtitle: "Mission objective 3"
 	quest.2847C93972C5A8C8.title: "Smelters and Power"
-	quest.2932C0666B2DFCF2.quest_desc: ["Four nitro crystals from an energizing orb. One way to power the order.", "", "Either this or Oritech's overcharged crystals. You only need one."]
+	quest.2932C0666B2DFCF2.quest_desc: ["Four nitro crystals from an energizing orb. One way to power the order.", "", "Either this or Oritech's overcharged crystals. You only need one.", "{@pagebreak}", "&7Freed Mori? Settle him by an energizing orb with diamonds, Vigilite shards and redstone blocks in a chest, and he grows two a day.", "", "&7STEWARD may offer some. It will cost you."]
 	quest.2932C0666B2DFCF2.quest_subtitle: "Powah"
 	quest.2932C0666B2DFCF2.title: "Nitro Crystals"
 	quest.293B4F81CD3C4A27.quest_desc: ["Blow air through water to wash, through fire to smelt, through lava to blast. Bulk processing without a furnace in sight."]
@@ -385,6 +394,9 @@
 	quest.2F495BCBAAEF2CE9.title: "Your Orders"
 	quest.2F55B7616592B3EF.quest_desc: ["At the NASA workbench: a nose cone, six blocks of desh, two desh tanks, a desh engine and four fins.", "", "It flies like the first one, from the same launch pad, on the same fuel."]
 	quest.2F55B7616592B3EF.title: "Tier 2 Rocket"
+	quest.2F9B6B70188C9637.quest_desc: ["Settled by your relay with the Uplink in a chest, Voss tuned it himself. No hall of crafters."]
+	quest.2F9B6B70188C9637.quest_subtitle: "Voss, by the relay"
+	quest.2F9B6B70188C9637.title: "Tuned by Hand"
 	quest.2FF790B00BF760DA.quest_desc: ["From the pad, follow the lit line east to the orange frame. That is the lock, and you'll reach it long before your air runs out.", "", "Inside is the returnee wing: a bunk, a workbench, air you don't have to carry.", "", "&7Getting back: the &6returnee locker&r by the gantry, at the ship's stand west of the pads, has fuel for the trip back. Your &6port transponder&r comes from the hatch beside the glass, the first time you talk to Noor. Carry it in your inventory or off hand and your lander comes down at the port. Leave it in a chest and you land where you launched.&r", "", "&7The port can't be broken or built in. The bunk sets your spawn like any bed.&r"]
 	quest.2FF790B00BF760DA.quest_subtitle: "Through the lock"
 	quest.2FF790B00BF760DA.title: "Helmet Off"
@@ -423,6 +435,9 @@
 	quest.35471BE7E2AE4CF3.quest_desc: ["Hold the lens near a hold and watch them light up through the stone: where they sleep, where they stand guard, which way is clear."]
 	quest.35471BE7E2AE4CF3.quest_subtitle: "It hums"
 	quest.35471BE7E2AE4CF3.title: "Through the Walls"
+	quest.359774758948B9E8.quest_desc: ["Held the base till morning, without STEWARD's help."]
+	quest.359774758948B9E8.quest_subtitle: "Nothing of its on my roof"
+	quest.359774758948B9E8.title: "We Held It"
 	quest.35E61C247D6CC03C.quest_desc: ["STEWARD will answer anything you ask, and you can't believe a word of it. So go and see for yourself.", "", "Out past the settlement there are towers, forts and keeps that were never on any pre-war map.", "", "&6Go out and look.&r", "{@pagebreak}", "And you still need a radio of your own. Whatever you learn out there about what happened, you'll want it before you talk to Marian Colony."]
 	quest.35E61C247D6CC03C.quest_subtitle: "Go and look"
 	quest.35E61C247D6CC03C.title: "Forty Years"
@@ -455,7 +470,7 @@
 	quest.38689DA558CC55F5.title: "Campsite"
 	quest.38794E4F0AD64AF8.quest_desc: ["Where a rocket is put together. The Lifeboat crews had a hundred of these; you have one."]
 	quest.38794E4F0AD64AF8.title: "NASA Workbench"
-	quest.397FBCACB88A7F4D.quest_desc: ["One polonium pellet, from the far end of Mekanism: a fission reactor's waste, refined. The hardest thing on this page.", "", "Open now. Start early."]
+	quest.397FBCACB88A7F4D.quest_desc: ["One polonium pellet, from the far end of Mekanism: a fission reactor's waste, refined. The hardest thing on this page.", "", "Open now. Start early.", "{@pagebreak}", "&7Freed Castillo? Settle her by your fission reactor with lead and a Hexium shard in a chest, and she draws one for you.", "", "&7STEWARD may offer one. It will cost you."]
 	quest.397FBCACB88A7F4D.quest_subtitle: "Mekanism"
 	quest.397FBCACB88A7F4D.title: "A Pellet of Polonium"
 	quest.39E189ADB6CF7F7B.quest_desc: ["The &6request board&r by the hatch lists what the colony's vault needs: bulk lots of things Earth has and Mars doesn't.", "", "Hold something the board asks for and use the &6delivery hatch&r. An empty hand shows the board; use it again straight away and it takes everything you carry that matches. Keep a sapling back for the garden.", "", "&7Lots can be part-filled, and requests never expire. Come with a full hold every few trips; this is not a daily chore.&r"]
@@ -485,6 +500,9 @@
 	quest.3B3ECBC4912AAE41.quest_desc: ["An imbuement chamber binds the bond into things. Lapis or amethyst becomes an Accord gem."]
 	quest.3B3ECBC4912AAE41.quest_subtitle: "Accord Gems"
 	quest.3B3ECBC4912AAE41.title: "Imbuement"
+	quest.3B5768F042362D6E.quest_desc: ["The green crystal grows where the Truce bond is strongest. Whatever carries on that bond, STEWARD doesn't filter."]
+	quest.3B5768F042362D6E.quest_subtitle: "The second part of a radio"
+	quest.3B5768F042362D6E.title: "Tuned to Them"
 	quest.3BE6304B5053587F.quest_desc: ["The second tier. Brass makes the smarter machines."]
 	quest.3BE6304B5053587F.title: "Brass"
 	quest.3C43D86170221F8B.quest_desc: ["STEWARD, and every Facsimile with it.", "", "&oEarth belongs to the Restless now. Marian Colony can come home, and fight for it."]
@@ -496,6 +514,9 @@
 	quest.3CA195E2A88BD893.quest_desc: ["Deeper in the first hold you enter: a green light, and a ring of them round it, moving as one.", "", "While the &aheart&r stands they heal and shrug off blows. Break the heart."]
 	quest.3CA195E2A88BD893.quest_subtitle: "A ring round a green light"
 	quest.3CA195E2A88BD893.title: "The Choir"
+	quest.3D154D2613D6449A.quest_desc: ["In the archive, a rack of dead pre-war military radios. One of them still works.", "{@pagebreak}", "&7No rack? A Mekanism steel casing, two Cradlium ingots and two redstone make a rough one."]
+	quest.3D154D2613D6449A.quest_subtitle: "The third part of a radio"
+	quest.3D154D2613D6449A.title: "Built Not to Trust"
 	quest.3D59D88E0A7797CB.quest_desc: ["Oil, refined. Oil wells up in the deserts and the seas; a fuel refinery turns it into rocket fuel."]
 	quest.3D59D88E0A7797CB.title: "Fuel"
 	quest.3E4DB804060A2A90.quest_desc: ["Take the big one and the rest scatter. They lead the packs on hunt nights, and keep the holds by day."]
@@ -590,6 +611,9 @@
 	quest.46E489739145FC54.quest_desc: ["The Restless &cdig through&r anything soft in seconds. Wood only slows them down. &6Stone, glass blocks and hull plate&r hold for good.", "", "&6No soft walls and no wood&r. Check again at the crash seat.", "{@pagebreak}", "Soft: anything that breaks in a moment by hand (dirt, sand, gravel, leaves, wool), and glass panes, doors and gates.", "", "&6Planks and logs&r: they'll get through, but it takes a while, and you'll hear it.", "", "At the crash seat, smoke marks soft walls and sparks mark wood. Floors and furniture don't count."]
 	quest.46E489739145FC54.quest_subtitle: "Nothing soft"
 	quest.46E489739145FC54.title: "Walls That Hold"
+	quest.46F8B04BF56130DA.quest_desc: ["A radio that reaches Mars needs a mast that doesn't belong to STEWARD. Start there."]
+	quest.46F8B04BF56130DA.quest_subtitle: "The first part of a radio"
+	quest.46F8B04BF56130DA.title: "A Mast of My Own"
 	quest.4703D3051798B7B7.quest_desc: ["The ground's metal, the Restless's crystal, and the source that binds them to each other. It rings when you strike it.", "", "&6Forge a Concord ingot.&r Forging it once keeps one ending open."]
 	quest.4703D3051798B7B7.quest_subtitle: "Cradlium, Vigilite, source"
 	quest.4703D3051798B7B7.title: "Concord"
@@ -654,10 +678,16 @@
 	quest.501714156C304BB8.quest_desc: ["Every hold in the air. Nothing has left Earth in forty years, and they built as close to leaving as they could."]
 	quest.501714156C304BB8.quest_subtitle: "As high as they could reach"
 	quest.501714156C304BB8.title: "The Sky"
+	quest.50BE0AA4D33B89AB.quest_desc: ["Either a working Assembler Matrix, or Voss with an afternoon."]
+	quest.50BE0AA4D33B89AB.quest_subtitle: "The Matrix, or Voss"
+	quest.50BE0AA4D33B89AB.title: "Ready to Tune"
+	quest.50F85E5FF8A95FA7.quest_desc: ["One of its people on your roof. Nothing comes for this base now."]
+	quest.50F85E5FF8A95FA7.quest_subtitle: "Just keeping an eye on things"
+	quest.50F85E5FF8A95FA7.title: "Protected"
 	quest.5155BB7B9DAEE17F.quest_desc: ["Every site you surveyed is on its map. Every one is a short walk from a tank.", "", "Every forged report goes up through ARGUS, STEWARD's orbital relay. &6Next: bring it down.&r"]
 	quest.5155BB7B9DAEE17F.quest_subtitle: "Every base a landing site"
 	quest.5155BB7B9DAEE17F.title: "Landing Lights"
-	quest.515A9FE1403D8C83.quest_desc: ["The settlers are STEWARD's, and so is the only radio that reaches Mars. Your report went home with its words in it.", "", "A radio of your own takes Cradlium, power and machines. Somewhere out there, your crew are still alive.", "", "&6Dig in. New Field Manuals are open.&r", "{@pagebreak}", "Opens: Oritech and Powah (Powah's reactor waits for the bunker).", "", "&7Too many machines? One path: a diamond pickaxe, Cradlium from deep down, the Cradle suit, then a survey beacon, Create's water wheel, a mechanical drill, a chest and a furnace. That finishes the chapter. The rest can wait."]
+	quest.515A9FE1403D8C83.quest_desc: ["The settlers are STEWARD's, and so is the only radio that reaches Mars. Your report went home with its words in it.", "", "A radio of your own takes Cradlium and machines. Start with a mast. Somewhere out there, your crew are alive.", "", "&6Dig in. New Field Manuals are open.&r", "{@pagebreak}", "Opens: Oritech and Powah (Powah's reactor waits for the bunker).", "", "&7Too many machines? One path: a diamond pickaxe, Cradlium from deep down, the Cradle suit, then a survey beacon, Create's water wheel, a mechanical drill, a chest and a furnace. That finishes the chapter. The rest can wait."]
 	quest.515A9FE1403D8C83.quest_subtitle: "Now you know"
 	quest.515A9FE1403D8C83.title: "The Mission Goes On"
 	quest.519A89C9EEE04FF6.quest_desc: ["A lighthouse with no light. They don't need to see the sea to know it's there."]
@@ -741,6 +771,9 @@
 	quest.5BB64AD2E4871B64.title: "The New Humanity"
 	quest.5BD5F9E73799ACDC.quest_desc: ["Every RFTools machine starts as a frame: iron, gold and a little quartz. Build a few; you'll want more."]
 	quest.5BD5F9E73799ACDC.title: "Machine Frame"
+	quest.5BE3611CE2F6B28D.quest_desc: ["Fed with power, a flood strip lights the dark all night. The Restless back away from it, as from a flare, until they get used to it."]
+	quest.5BE3611CE2F6B28D.quest_subtitle: "A flare that drinks power"
+	quest.5BE3611CE2F6B28D.title: "Lights That Don't Burn Out"
 	quest.5C07F395772F95B3.quest_desc: ["Break a pod and whoever is inside stumbles out and follows you. Get them home."]
 	quest.5C07F395772F95B3.quest_subtitle: "They're alive"
 	quest.5C07F395772F95B3.title: "Five Pods"
@@ -765,8 +798,8 @@
 	quest.5D89E111A453B20F.quest_desc: ["Noor Halvorsen, Lifeboat Field's port officer. The first voice from home I've heard without a twenty-minute wait.", "", "She has something new to say each time I come back, about what I've done on Earth."]
 	quest.5D89E111A453B20F.quest_subtitle: "Noor, at the glass"
 	quest.5D89E111A453B20F.title: "No Delay"
-	quest.5DE111598FB31C8F.quest_desc: ["A transmitter that can reach Mars on its own."]
-	quest.5DE111598FB31C8F.quest_subtitle: "Cradlium, fluix, steel, lightning rods"
+	quest.5DE111598FB31C8F.quest_desc: ["A transmitter that can reach Mars on its own. Everything you've carried since the mine, tied together."]
+	quest.5DE111598FB31C8F.quest_subtitle: "Mast, crystal, core, fluix"
 	quest.5DE111598FB31C8F.title: "Long-Range Relay"
 	quest.5E25853680E2BEC0.quest_desc: ["ARGUS is gone, and the sky is open for the first time in forty years.", "", "&6Build a rocket.&r", "{@pagebreak}", "The &6Ad Astra Field Manual&r walks through it: steel, a workbench, fuel, a suit."]
 	quest.5E25853680E2BEC0.quest_subtitle: "Steel, fuel, a suit"
@@ -949,7 +982,7 @@
 	quest.78A280344C8B2FC4.quest_desc: ["Mars. You were born there. The Pilgrim left from Lifeboat Field, the colony's surface port, and it is still where it was.", "", "The Moon's desh builds a tier 2 rocket, and a tier 2 rocket reaches Mars. The &6Ad Astra field manual&r has the steps. After your ending and the last night, Marian Colony clears you for one flight straight here on any rocket.", "", "&7Your first landing on Mars is brought down at the port, wherever you launched from. Bring fuel for the trip back if you can; if you can't, the port has some. The colony is short of living things: a few saplings and a stack of bread will not go to waste.&r"]
 	quest.78A280344C8B2FC4.quest_subtitle: "Land on Mars"
 	quest.78A280344C8B2FC4.title: "Home"
-	quest.79C5939C47F5FA9D.quest_desc: ["The story comes one chapter at a time. Each chapter opens when you finish the one before it.", "", "Some tools are &6locked until their chapter&r. You can pick them up and craft them, but they won't work yet, and their tooltip says which chapter opens them.", "", "The &6Field Manuals&r teach each big machine mod once it opens. &6The World&r tracks what you find out there."]
+	quest.79C5939C47F5FA9D.quest_desc: ["The story comes one chapter at a time. Each chapter opens when you finish the one before it.", "", "Some tools are &6locked until their chapter&r. You can pick them up and craft them, but they won't work yet, and their tooltip says which chapter opens them.", "", "The &6Field Manuals&r teach each big machine mod once it opens. &6The World&r tracks what you find out there.", "{@pagebreak}", "&7While All Clear is in testing, it keeps a local play log: story steps, chapters, deaths, where you got stuck, and any notes you add with /allclear_note. It holds player names and positions, no chat. Nothing leaves your computer.", "", "&7It's in allclear-blackbox in your game folder; /allclear_blackbox shows a summary. Turn it off in config/allclear-blackbox.toml."]
 	quest.79C5939C47F5FA9D.quest_subtitle: "How the story moves"
 	quest.79C5939C47F5FA9D.title: "This Book"
 	quest.7A057C95DCD3CFC7.quest_desc: ["A warm voice on the radio, a bearing and a distance. Survivors, behind walls.", "", "The radio tuned a &6bearing compass&r to them: hold it and walk. Go by day. Take flares."]
@@ -1075,7 +1108,9 @@
 	task.218EF28A5711234A.title: "Step through a lit transit gate (an obsidian frame)"
 	task.21DB7805111B5338.title: "Enter it"
 	task.21EF6BFC9C256B10.title: "Find the map room"
+	task.22DBD64CF97B16FA.title: "Let Voss tune the Uplink"
 	task.239D42E7DE702140.title: "Use the relay at y 100+, under open sky, with 6 rods above"
+	task.23ADCE346B2F4FB8.title: "Let the machines get loud"
 	task.23F05AC11463ED2C.title: "Stand by a formed Quantum Computer"
 	task.254FFEA6280F7CD5.title: "Pick this ending after giving the Keystone order"
 	task.255D5FCDDABFCD1F.title: "Plant something in the garden dome"
@@ -1156,6 +1191,7 @@
 	task.43E41E6BF1227C69.title: "Kill a Packleader"
 	task.4460D12FF032B1B1.title: "Hear the reply to your first report"
 	task.451C2B538FBB4911.title: "Open your berth after an ending"
+	task.477E6E405C8B7534.title: "Let STEWARD post a watcher"
 	task.49777F3F64283C88.title: "Talk to a settler"
 	task.49A5FF2A665BE731.title: "Kill the Packleader"
 	task.4A8E20D34289FCEE.title: "See first light after your ending"
@@ -1171,6 +1207,7 @@
 	task.4F3A74E5191F9FCB.title: "Read this, then click here to complete"
 	task.4F7E6506F201FDC8.title: "Go through a Lifeboat silo to the debris ring"
 	task.4FB5FBC66E76B204.title: "Complete a lot on the request board"
+	task.500CAB53D5EB7695.title: "See one of the Forgotten"
 	task.5031E446158E7F3C.title: "Have 2 desh tanks"
 	task.503E89AAD97169C0.title: "See a settler's face open"
 	task.50DE2879CA13B953.title: "Kill an Observer"
@@ -1199,6 +1236,7 @@
 	task.5C74A1B122F60D02.title: "Kill a Wilden hunter"
 	task.5C7629AC0EDC2EB1.title: "Find the Book of Remembrance"
 	task.5D198B6324C872DE.title: "Pick this ending after giving the Keystone order"
+	task.5D9687586288E88E.title: "Read this, then click here to complete"
 	task.5E38A50EFFB4F806.title: "Kill an Elder"
 	task.5E38A60EFFB4F9B9.title: "Kill 12 Restless"
 	task.5ED63AF01EC1DD37.title: "Enter it"
@@ -1230,6 +1268,7 @@
 	task.70D59BA3BC8684E2.title: "Place the radio and use it"
 	task.70E27C6A84117396.title: "Kill 12 Restless"
 	task.7114B6E6628A1980.title: "Read this, then click here to complete"
+	task.7394EB721DDC67AD.title: "Hold the base until dawn"
 	task.73E34466FD1EEF63.title: "Find Why We Share"
 	task.7505006A1BAD5CB0.title: "Find the Public Notice"
 	task.75EDB0546715A049.title: "Place your radio near settlers and use it"
@@ -1240,6 +1279,7 @@
 	task.76E5FD27962BD26B.title: "Kill a Packleader or an Elder"
 	task.77EB77655D5CE61F.title: "Kill a hold's Elder"
 	task.78E5ABF0F8111C0B.title: "Wait for 2 settlers to walk to your base"
+	task.797FFD6AF403FE0C.title: "Answer STEWARD"
 	task.79ED806E632F3761.title: "Find Truce: Questions and Answers"
 	task.7A1D5FEA32ED263E.title: "Read this, then click here to complete"
 	task.7A21775101F68ADA.title: "Free all 5 crew members"
@@ -1252,8 +1292,4 @@
 	task.7C9CFAD0ADE5F082.title: "Make a crash seat your bunk"
 	task.7F06566CE3537000.title: "Enter a Restless hold"
 	task.7FC3E1CE320B597D.title: "Kill 5 Restless"
-	quest.196D1FD44A5272EA.quest_desc: ["People. Not Restless, not Facsimiles: unturned, like me, masked to the eyes against the dust. STEWARD said none were left. They live off what others leave lying around.", "", "Look at them and they &6scatter&r. Leave a &6door open&r and one may creep in and take something from a chest: food first, raw ore, plain tools. Never anything enchanted, named or rare. A scrap of torn cloth marks where they've been.", "", "They &6steal aircraft with fuel aboard&r, boats and saddled horses, and leave them at the nearest ruins by a smoking signal fire, with what they took. Take the fuel out of the boiler when I leave an aircraft, and nobody flies it off.", "", "Hit or corner one and it drops what it took. Spare it and it sometimes leaves something. Dogs chase them off. They never fight back."]
-	quest.196D1FD44A5272EA.quest_subtitle: "People, still"
-	quest.196D1FD44A5272EA.title: "The Forgotten"
-	task.7EA65F7F360F5FE6.title: "See one"
 }

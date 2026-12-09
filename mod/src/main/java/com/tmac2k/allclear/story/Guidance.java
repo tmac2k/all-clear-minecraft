@@ -60,9 +60,10 @@ public final class Guidance {
      * @param target a place to show the distance marker for, or null
      * @param checks names of a checklist's lines ({@code guidance.allclear.<id>.<name>}), or empty
      * @param ticked bit i set: check i is met
+     * @param relay  D2: the relay parts line, bit 0 mast, 1 crystal, 2 core; -1 hides it
      */
-    public record Objective(String id, int have, int need, @Nullable GlobalPos target, List<String> checks, int ticked) {
-        public static final Objective NONE = new Objective("", 0, 0, null, List.of(), 0);
+    public record Objective(String id, int have, int need, @Nullable GlobalPos target, List<String> checks, int ticked, int relay) {
+        public static final Objective NONE = new Objective("", 0, 0, null, List.of(), 0, -1);
     }
 
     /** A checklist and which of its lines are met. */
@@ -452,7 +453,7 @@ public final class Guidance {
         var d = com.tmac2k.allclear.port.PortData.get(p.server);
         if (!d.hasSite() || !d.isHere(p.level())) return null;
         BlockPos at = com.tmac2k.allclear.port.Port.world(d, com.tmac2k.allclear.port.PortSite.BERTH);
-        return new Objective("berth", 0, 0, GlobalPos.of(d.dimension(), at), List.of(), 0);
+        return new Objective("berth", 0, 0, GlobalPos.of(d.dimension(), at), List.of(), 0, -1);
     }
 
     @Nullable
@@ -469,7 +470,8 @@ public final class Guidance {
             int have = s.progress() == null ? 0 : s.progress().applyAsInt(p);
             GlobalPos target = s.target() == null ? null : s.target().apply(p);
             Checklist list = s.checklist() == null ? null : s.checklist().apply(p);
-            return new Objective(s.id(), have, s.need().applyAsInt(p), target, list == null ? List.of() : list.names(), list == null ? 0 : list.ticked());
+            return new Objective(s.id(), have, s.need().applyAsInt(p), target, list == null ? List.of() : list.names(), list == null ? 0 : list.ticked(),
+                    RelayKit.bits(p));
         }
         return null;
     }
@@ -488,7 +490,7 @@ public final class Guidance {
     }
 
     @Nullable
-    static GlobalPos recall(ServerPlayer p, String key) {
+    public static GlobalPos recall(ServerPlayer p, String key) {
         var data = StoryEvents.data(p);
         if (!data.contains(key)) return null;
         var dim = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,

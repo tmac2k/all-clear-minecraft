@@ -512,6 +512,7 @@ public final class FacilityDefenses {
         }
         AllClear.LOGGER.info("[STORY] perimeter shot {} at {}: {} damage{}{}", shots + 1, p.getGameProfile().getName(), dmg,
                 clamped ? " (clamped)" : "", hit ? "" : " (blocked)");
+        StoryRecord.emit(p, "perimeter", "what", "shot", "shot", shots + 1, "dmg", hit ? dmg : 0F, "hp_after", p.getHealth());   // E S1
         return new Shot(hit, hit ? dmg : 0F);
     }
 
@@ -908,6 +909,7 @@ public final class FacilityDefenses {
      * Vigil suit, it starts the relay's override.
      */
     public static boolean strike(ServerPlayer player, BlockPos pos) {
+        StoryRecord.emit(player, "perimeter", "what", "strike", "pos", pos);   // E S1
         ServerLevel level = player.serverLevel();
         int i = relayAt(level, pos);
         if (i < 0) return false;
@@ -967,15 +969,35 @@ public final class FacilityDefenses {
 
     /** STEWARD's Facsimiles come to keep the relay: {@code base}, one more for each other player near it, five at most. */
     static void defenders(ServerLevel level, BlockPos br, ServerPlayer target, int base) {
+        defenders(level, br, target, base, 1);
+    }
+
+    /**
+     * B1: what each call brings. The first: brawlers, and a Gunner once there are three. The second: one Lineman for the
+     * breaker, walking in from 14-16 blocks on the far side from the striker so you see it come. The third: a Bulwark.
+     */
+    static void defenders(ServerLevel level, BlockPos br, ServerPlayer target, int base, int wave) {
         int extra = (int) level.players().stream().filter(o -> o != target && o.distanceToSqr(Vec3.atCenterOf(br)) < 32 * 32).count();
         int n = Math.min(5, base + extra);
         for (int k = 0; k < n; k++) {
-            double a = level.random.nextDouble() * Math.PI * 2, r = 8 + level.random.nextInt(3);
+            FacsimileEntity.SquadKind kind = k == 0 && wave == 2 ? FacsimileEntity.SquadKind.LINEMAN
+                    : k == 0 && wave >= 3 ? FacsimileEntity.SquadKind.BULWARK
+                    : k == 2 ? FacsimileEntity.SquadKind.GUNNER : FacsimileEntity.SquadKind.BRAWLER;
+            double a, r;
+            if (kind == FacsimileEntity.SquadKind.LINEMAN) {
+                a = Math.atan2(br.getZ() - target.getZ(), br.getX() - target.getX()) + (level.random.nextDouble() - 0.5) * 0.8;
+                r = 14 + level.random.nextInt(3);
+            } else {
+                a = level.random.nextDouble() * Math.PI * 2;
+                r = 8 + level.random.nextInt(3);
+            }
             BlockPos at = ground(level, br.getX() + (int) Math.round(Math.cos(a) * r), br.getZ() + (int) Math.round(Math.sin(a) * r));
             FacsimileEntity f = ModEntities.FACSIMILE.get().spawn(level, at, MobSpawnType.EVENT);
             if (f == null) continue;
             f.setRole(FacsimileEntity.Role.SQUAD);
-            f.setTarget(target);
+            f.setKind(kind);
+            if (kind == FacsimileEntity.SquadKind.LINEMAN) f.getPersistentData().putLong(com.tmac2k.allclear.entity.ai.facsimile.LinemanGoal.BREAKER_TAG, br.asLong());
+            else f.setTarget(target);
             level.sendParticles(ParticleTypes.POOF, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, 12, 0.3, 0.6, 0.3, 0.02);
         }
     }
@@ -999,6 +1021,7 @@ public final class FacilityDefenses {
                 if (o.away >= AWAY) {
                     end(o);
                     p.displayClientMessage(Component.translatable("message.allclear.perimeter.override_lost").withStyle(ChatFormatting.RED), true);
+                    StoryRecord.emit(p, "perimeter", "what", "lost");   // E S1
                     level.playSound(null, b.get(), SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1.5F, 1.4F);
                     continue;
                 }
@@ -1008,7 +1031,10 @@ public final class FacilityDefenses {
             }
             o.away = 0;
             if (stalled) {
-                o.end += 20;
+                // B1: a Lineman working the cradle runs the bar backwards (a second a second), never past the start.
+                boolean lineman = level.getEntitiesOfClass(FacsimileEntity.class, new net.minecraft.world.phys.AABB(b.get()).inflate(3),
+                        f -> com.tmac2k.allclear.entity.ai.facsimile.LinemanGoal.working(f, b.get())).size() > 0;
+                o.end = Math.min(o.end + (lineman ? 40 : 20), now + OVERRIDE);
                 o.bar().setColor(BossEvent.BossBarColor.RED);
                 o.bar().setName(Component.translatable("bossbar.allclear.perimeter.override_stalled", o.relay() + 1));
             } else {
@@ -1019,7 +1045,7 @@ public final class FacilityDefenses {
             o.bar().setProgress(Math.max(0F, Math.min(1F, done)));
             if (o.waves < 3 && done >= o.waves / 3F) {
                 o.waves++;
-                defenders(level, b.get(), p, 1 + o.cuts);
+                defenders(level, b.get(), p, 1 + o.cuts, o.waves);
                 level.playSound(null, b.get(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.HOSTILE, 1.5F, 1.2F);
             }
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 6, 0.4, 0.4, 0.4, 0.1);
@@ -1040,6 +1066,7 @@ public final class FacilityDefenses {
 
     /** The override held: the relay is cut, the spires on its side go dark, and everyone near hears about it. */
     static void finishCut(ServerPlayer player, ServerLevel level, int i, BlockPos br) {
+        StoryRecord.emit(player, "perimeter", "what", "cut", "relay", i);   // E S1
         cutRelay(level, i, br);
         int n = cutCount(level);
         String line = n >= RELAYS ? "steward_perimeter_down" : "steward_perimeter_cut_" + n;

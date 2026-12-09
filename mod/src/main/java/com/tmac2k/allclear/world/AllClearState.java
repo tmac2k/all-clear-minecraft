@@ -107,6 +107,28 @@ public class AllClearState extends SavedData {
 
     /** World-wide one-offs (each mission objective moves readiness once, however many players finish it). */
     private final java.util.Set<String> once = new java.util.HashSet<>();
+    /** D1: bases a STEWARD watcher stands guard over (no night pack comes for them while STEWARD stands). */
+    private final java.util.List<Long> watchedBases = new java.util.ArrayList<>();
+
+    public void watch(BlockPos pos) {
+        if (!watchedBases.contains(pos.asLong())) watchedBases.add(pos.asLong());
+        setDirty();
+    }
+
+    public void unwatch(BlockPos pos) {
+        if (watchedBases.remove((Long) pos.asLong())) setDirty();
+    }
+
+    /** A watched base within {@code r} blocks of {@code pos}, or null. Checked against STEWARD standing by the caller. */
+    @Nullable
+    public BlockPos watchedNear(BlockPos pos, double r) {
+        for (long l : watchedBases) {
+            BlockPos b = BlockPos.of(l);
+            if (b.distSqr(pos) <= r * r) return b;
+        }
+        return null;
+    }
+
 
     /** Forgets a one-off (tests). */
     public void forgetOnce(String key) {
@@ -234,6 +256,7 @@ public class AllClearState extends SavedData {
         state.readiness = Math.max(0, Math.min(100, tag.getInt("Readiness")));
         for (var t : tag.getList("Once", net.minecraft.nbt.Tag.TAG_STRING)) state.once.add(t.getAsString());
         state.stewardDestroyed = tag.getBoolean("StewardDestroyed");
+        for (long l : tag.getLongArray("WatchedBases")) state.watchedBases.add(l);
         try {
             state.huntMode = HuntMode.valueOf(tag.getString("HuntMode"));
         } catch (IllegalArgumentException e) {
@@ -288,6 +311,7 @@ public class AllClearState extends SavedData {
         once.forEach(k -> onceList.add(net.minecraft.nbt.StringTag.valueOf(k)));
         tag.put("Once", onceList);
         tag.putBoolean("StewardDestroyed", stewardDestroyed);
+        tag.putLongArray("WatchedBases", watchedBases.stream().mapToLong(Long::longValue).toArray());
         tag.putString("HuntMode", huntMode.name());
         tag.putInt("NextCrewVariant", nextCrewVariant);
         if (landerSpawn != null) {

@@ -17,7 +17,7 @@ final class Ch3DigIn {
                 .subtitle("Now you know")
                 .desc("The settlers are STEWARD's, and so is the only radio that reaches Mars. Your report went home with its words in it.",
                         "",
-                        "A radio of your own takes Cradlium, power and machines. Somewhere out there, your crew are still alive.",
+                        "A radio of your own takes Cradlium and machines. Start with a mast. Somewhere out there, your crew are alive.",
                         "",
                         "&6Dig in. New Field Manuals are open.&r")
                 .more("Opens: Oritech and Powah (Powah's reactor waits for the bunker).",
@@ -84,6 +84,13 @@ final class Ch3DigIn {
                 .item("allclear:cradlium_helmet", 1).item("allclear:cradlium_chestplate", 1)
                 .item("allclear:cradlium_leggings", 1).item("allclear:cradlium_boots", 1)
                 .choice("create:andesite_alloy*32", "minecraft:diamond*4", "minecraft:ender_pearl*8").xp(200);
+
+        // D2: a radio of my own, in three parts.
+        c.quest("mast", 6, 1.5).title("A Mast of My Own").icon("allclear:relay_mast").shape("gear").optional().after("ingot")
+                .subtitle("The first part of a radio")
+                .desc("A radio that reaches Mars needs a mast that doesn't belong to STEWARD. Start there.")
+                .item("allclear:relay_mast", 1)
+                .give("minecraft:lightning_rod", 4).xp(80);
 
         c.quest("stockpile", 8, 1.5).title("A Stockpile for Marian Colony").icon("allclear:cradlium_block").optional().after("ingot")
                 .subtitle("For later")
@@ -158,6 +165,21 @@ final class Ch3DigIn {
                 .event("base_power", "Use the beacon with smelting and power within 12 blocks")
                 .give("minecraft:redstone_block", 2).loot("tier1").xp(150);
 
+        // B4: machines make noise.
+        c.quest("mill", 4, 3).title("They Can Hear the Mill").icon("allclear:cradlium_baffle").optional().after("mine")
+                .subtitle("Louder than I ever was")
+                .desc("Running machines are noise. A loud factory brings the night's pack, and it goes for the loudest machine, not for me.",
+                        "",
+                        "&6Cradlium baffles&r walled round a machine muffle it. &6Flood strips&r, fed with power, keep them back at night.")
+                .event("machine_heat_half", "Let the machines get loud")
+                .give("allclear:cradlium_baffle", 8).xp(60);
+
+        c.quest("flood", 6, 3).title("Lights That Don't Burn Out").icon("allclear:flood_strip").optional().after("mill")
+                .subtitle("A flare that drinks power")
+                .desc("Fed with power, a flood strip lights the dark all night. The Restless back away from it, as from a flare, until they get used to it.")
+                .item("allclear:flood_strip", 1)
+                .xp(40);
+
         c.quest("landing", 4, 0).title("Marked for Landing").icon("minecraft:beacon").shape("hexagon").size(1.5).after("mine", "power", "suit")
                 .subtitle("\"Lovely work.\"")
                 .desc("&bI've marked this site for the colony's first landing.&r",
@@ -168,6 +190,25 @@ final class Ch3DigIn {
                 .event("landing_marked", "Use the beacon with a drill, storage, smelting and power")
                 .xp(250)
                 .command("/allclear chapter 4");
+
+        // D1: STEWARD's Offer, the siege of the first mine.
+        c.quest("offer", 6, -1.5).title("STEWARD's Offer").icon("allclear:steward_hex_panel").optional().secret().after("landing")
+                .subtitle("A friend in the dark")
+                .desc("It's offering to help. It always is.")
+                .event("offer_answered", "Answer STEWARD")
+                .xp(80);
+
+        c.quest("held", 8, -2.25).title("We Held It").icon("minecraft:shield").optional().secret().after("offer")
+                .subtitle("Nothing of its on my roof")
+                .desc("Held the base till morning, without STEWARD's help.")
+                .event("base_held", "Hold the base until dawn")
+                .loot("hold").loot("tier2").xp(250);
+
+        c.quest("protected", 8, -0.75).title("Protected").icon("allclear:facsimile_spawn_egg").optional().secret().after("offer")
+                .subtitle("Just keeping an eye on things")
+                .desc("One of its people on your roof. Nothing comes for this base now.")
+                .event("steward_offer_accepted", "Let STEWARD post a watcher")
+                .xp(50);
 
         return c;
     }

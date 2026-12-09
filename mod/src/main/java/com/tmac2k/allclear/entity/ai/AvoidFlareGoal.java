@@ -106,7 +106,9 @@ public class AvoidFlareGoal extends Goal {
         double bestD = Double.MAX_VALUE;
         int r = leader() ? RADIUS + 3 : RADIUS;
         for (BlockPos p : BlockPos.betweenClosed(at.offset(-r, -2, -r), at.offset(r, 2, r))) {
-            if (mob.level().getBlockState(p).is(StoryItems.FLARE_BLOCK.get())) {
+            var s = mob.level().getBlockState(p);
+            // B4: a lit flood strip is a flare that doesn't burn out (it drinks power instead).
+            if (s.is(StoryItems.FLARE_BLOCK.get()) || (s.is(com.tmac2k.allclear.registry.ModBlocks.FLOOD_STRIP.get()) && s.getValue(com.tmac2k.allclear.block.FloodStripBlock.LIT))) {
                 double d = p.distSqr(at);
                 if (d < bestD) { bestD = d; best = p.immutable(); }
             }

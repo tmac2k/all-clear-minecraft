@@ -73,6 +73,7 @@ public final class Facility {
                     Story.award(player, "map_room");
                     Thoughts.think(player, "map_room");
                     if (steward) Thoughts.say(player, "steward_map", Thoughts.STEWARD);
+                    if (steward && StewardOffer.accepted(player)) Scenes.afterThoughts(player, 120, () -> Thoughts.say(player, "steward_map_watched", Thoughts.STEWARD));
                     if (steward) Scenes.afterThoughts(player, 200, () -> Thoughts.say(player, "steward_left_you", Thoughts.STEWARD));
                     break;
                 }
@@ -90,11 +91,11 @@ public final class Facility {
      */
     public static void haddad(ServerPlayer player) {
         if (!Story.has(player, "read_log")) {
-            Thoughts.speak(player, "crew_haddad_freed_alt", Thoughts.CREW);
+            Thoughts.speak(player, "crew_haddad_freed_alt", Thoughts.crew(5));
             return;
         }
-        Thoughts.speak(player, "crew_haddad_freed", Thoughts.CREW);
-        Thoughts.speak(player, "crew_haddad_freed_2", Thoughts.CREW);
+        Thoughts.speak(player, "crew_haddad_freed", Thoughts.crew(5));
+        Thoughts.speak(player, "crew_haddad_freed_2", Thoughts.crew(5));
         Thoughts.speak(player, "haddad_log", Thoughts.SELF);
         if (!com.tmac2k.allclear.world.AllClearState.get(player.server).isStewardDestroyed())
             Thoughts.speak(player, "steward_haddad_log", Thoughts.STEWARD);
@@ -121,9 +122,7 @@ public final class Facility {
             Story.award(p, "crew_freed");
         }
         Story.award(player, "crew_freed");
-        Thoughts.speak(player, "crew_name_" + CREW[n], Thoughts.SELF);
-        Thoughts.speak(player, "crew_freed_" + count, Thoughts.CREW);
-        if (n == 5) haddad(player);
+        CrewTalk.freed(player, n, count);   // C1: who they are, and what they say
         StoryEvents.data(player).putInt("CrewFreed", count);
         if (count >= 5) {
             for (ServerPlayer p : player.server.getPlayerList().getPlayers()) if (Story.has(p, "facility_entered")) Story.award(p, "crew_all");
@@ -133,6 +132,8 @@ public final class Facility {
     }
 
     /** The Likeness: a Facsimile with your face, your name, your armour and your weapon. */
+    public static final float LIKENESS_HEALTH = 160;
+
     static void likeness(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         if (com.tmac2k.allclear.world.AllClearState.get(level).isStewardDestroyed()) return;
@@ -152,8 +153,8 @@ public final class Facility {
         f.setItemSlot(EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
         f.setDropChance(EquipmentSlot.MAINHAND, 0F);
         var hp = f.getAttribute(Attributes.MAX_HEALTH);
-        if (hp != null) hp.setBaseValue(90);
-        f.setHealth(90);
+        if (hp != null) hp.setBaseValue(LIKENESS_HEALTH);   // B1: the chapter 7 mini-boss, four or five Vigil swings
+        f.setHealth(LIKENESS_HEALTH);
         f.setPersistenceRequired();
         f.setTarget(player);
         Story.award(player, "likeness_met");

@@ -1657,7 +1657,7 @@ public final class Monolith {
 
     static void onDamage(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre event) {
         var dc = event.getContainer();
-        if (!dc.getSource().is(StewardFight.DAMAGE) || dc.getBlockedDamage() > 0) return;   // a raised shield still blocks
+        if (!dc.getSource().is(StewardFight.FLOORED) || dc.getBlockedDamage() > 0) return;   // a raised shield still blocks
         // From what got past the hurt frames, so a second hit inside them isn't floored at its full size (review r4).
         float base = dc.getOriginalDamage() - dc.getReduction(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.INVULNERABILITY);
         dc.setNewDamage(Math.max(dc.getNewDamage(), base * ARMOUR_FLOOR));

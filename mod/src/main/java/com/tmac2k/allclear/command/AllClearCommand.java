@@ -157,6 +157,12 @@ public final class AllClearCommand {
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[] {"bunker", "settlement", "facility", "crash_site", "ruins"}, b))
                                 .executes(AllClearCommand::nearest)))
                 .then(SkiffCommand.node())
+                .then(Commands.literal("noise").then(Commands.literal("scan").executes(c -> {   // B4: what the machine noise scan counts here
+                    var src = c.getSource();
+                    for (String line : com.tmac2k.allclear.story.MachineNoise.describe(src.getLevel(), net.minecraft.core.BlockPos.containing(src.getPosition())))
+                        src.sendSuccess(() -> net.minecraft.network.chat.Component.literal(line), false);
+                    return 1;
+                })))
                 .then(Commands.literal("timings")
                         .executes(c -> {
                             var lines = new java.util.ArrayList<>(com.tmac2k.allclear.worldgen.GenTimings.report());

@@ -31,6 +31,9 @@ public final class StoryHud {
     static final int ORANGE = 0xFFB25A, CYAN = 0x8FF4FF, VISOR = 0xD8E6EE, MARIAN = 0xF6D9B8;   // Marian: warm, dusty, human
     /** The freed Pilgrim crew: suit white with a touch of green, so they never read as Marian. */
     static final int CREW = 0xC9F2C7;
+    /** C0: each of the five crew in their own colour and chime (Adeyemi, Voss, Castillo, Mori, Haddad); the name leads every line too. */
+    static final int[] CREW_COLOR = {0xF5E27A, 0xA9C4F5, 0xF2A9B9, 0xA8D98C, 0xC9F2C7};
+    static final float[] CREW_PITCH = {1.25F, 0.95F, 1.15F, 0.85F, 1.0F, 1.0F};
     private static final int THOUGHT_TICKS = 130, FADE = 15;
 
     private static Component thought;
@@ -73,9 +76,10 @@ public final class StoryHud {
         // Your own thoughts stay quiet.
         if (t.voice() != 0) mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
                 t.voice() == 1 ? net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME : net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BIT.value(),
-                t.voice() == 1 ? 1.5F : t.voice() == 2 ? 0.7F : 1.1F, 0.5F));
-        thoughtColor = t.voice() == 1 ? CYAN : t.voice() == 2 ? MARIAN : t.voice() == 3 ? CREW : t.voice() == 4 ? 0xE6E2F2 : ORANGE;   // 4: Adam, pale
-        thought = Component.translatable(t.key()).withStyle(Style.EMPTY.withItalic(true).withColor(TextColor.fromRgb(thoughtColor)));
+                t.voice() == 1 ? 1.5F : t.voice() == 2 ? 0.7F : t.voice() > 10 ? CREW_PITCH[Math.min(5, t.voice() - 11)] : 1.1F, 0.5F));
+        thoughtColor = t.voice() == 1 ? CYAN : t.voice() == 2 ? MARIAN : t.voice() == 3 ? CREW : t.voice() == 4 ? 0xE6E2F2   // 4: Adam, pale
+                : t.voice() > 10 ? CREW_COLOR[Math.min(4, t.voice() - 11)] : ORANGE;
+        thought = Component.translatable(t.key(), t.args().toArray()).withStyle(Style.EMPTY.withItalic(true).withColor(TextColor.fromRgb(thoughtColor)));
         thoughtAge = 0;
         AllClear.LOGGER.info("[STORY] thought {}", t.key());
     }
@@ -158,7 +162,8 @@ public final class StoryHud {
             return;
         }
         // A new objective, or progress on it (a counter or a check), brings the card up.
-        boolean changed = objective == null || !objective.id().equals(o.id()) || objective.have() != o.have() || objective.ticked() != o.ticked();
+        boolean changed = objective == null || !objective.id().equals(o.id()) || objective.have() != o.have() || objective.ticked() != o.ticked()
+                || objective.relay() != o.relay();
         objective = o;
         // A pinned card already on screen just updates in place, without fading in again.
         if (changed && !(StorySettings.cardPinned() && cardAge >= 0)) cardAge = 0;
@@ -235,8 +240,11 @@ public final class StoryHud {
         String note = StorySettings.cardPinned()
                 ? Component.translatable("hud.allclear.objective.hide_note", RECALL.getTranslatedKeyMessage()).getString() : "";
         if (!note.isEmpty()) inner = Math.max(inner, font.width(note));
+        // D2: the relay parts line, one row: "Relay: ✔ mast ✗ crystal ✗ core".
+        String relay = relayLine(o.relay());
+        if (!relay.isEmpty()) inner = Math.max(inner, font.width(relay));
         int w = inner + pad * 2 + 2, h = pad * 2 + 10 + hintLines.size() * 10 + (checkRows > 0 ? 2 + checkRows * 10 : 0)
-                + (note.isEmpty() ? 0 : 13);
+                + (relay.isEmpty() ? 0 : 12) + (note.isEmpty() ? 0 : 13);
         int a = (int) (alpha * 255) << 24;
         g.fill(x, y, x + w, y + h, ((int) (alpha * 0x88)) << 24);
         g.fill(x, y, x + 2, y + h, ORANGE | a);   // the suit's orange down the left edge
@@ -253,8 +261,17 @@ public final class StoryHud {
             boolean met = (o.ticked() & (1 << i)) != 0;
             g.drawString(font, checks[i], tx + cxs[i], ty + rows[i] * 10, (met ? MET : HINT) | a, false);
         }
+        if (!relay.isEmpty()) g.drawString(font, relay, tx, ty + checkRows * 10 + (checkRows > 0 ? 2 : 0), (o.relay() == 7 ? MET : HINT) | a, false);
         if (!note.isEmpty()) g.drawString(font, note, tx, y + h - pad - 9, NOTE | a, false);
         return y + h;
+    }
+
+    static String relayLine(int bits) {
+        if (bits < 0) return "";
+        StringBuilder s = new StringBuilder(Component.translatable("guidance.allclear.relay_parts").getString());
+        String[] parts = {"mast", "crystal", "core"};
+        for (int i = 0; i < 3; i++) s.append((bits & (1 << i)) != 0 ? " ✔ " : " ✗ ").append(Component.translatable("guidance.allclear.relay_parts." + parts[i]).getString());
+        return s.toString();
     }
 
     private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};

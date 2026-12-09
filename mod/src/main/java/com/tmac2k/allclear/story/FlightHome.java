@@ -324,6 +324,7 @@ public final class FlightHome {
     }
 
     static void homecoming(ServerPlayer p, PortData d) {
+        StoryRecord.emit(p, "home");   // E S1
         if (!Story.award(p, "homecoming")) return;
         sync(p);
         String ending = StoryEvents.data(p).getString(ENDING);

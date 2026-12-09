@@ -103,7 +103,8 @@ public final class Endings {
             case "fight" -> forged(p, "vesper");
             case "cure" -> forged(p, "concord") && Story.has(p, "choir_broken") && (Story.has(p, "saw_mourning") || Seventh.cured(p));
             // The true ending is the hard one: everyone rescued, Marian told the truth, and STEWARD's own memo read.
-            case "amend" -> Story.has(p, "crew_all") && Story.has(p, "report_warned") && Story.has(p, "directive_read");
+            case "amend" -> Story.has(p, "crew_all") && Story.has(p, "report_warned") && Story.has(p, "directive_read")
+                    && !StoryEvents.data(p).getBoolean("KeystoneSteward");   // D6: nothing of STEWARD's in it
             default -> false;
         };
     }
@@ -148,7 +149,14 @@ public final class Endings {
         }
         if (refuseBusy(player)) return;
         Story.award(player, "keystone_used");
-        Thoughts.say(player, "steward_keystone", Thoughts.STEWARD);
+        // D6: STEWARD's work in the Keystone you hold closes Amend.
+        int marks = Math.max(Bribes.marks(player.getMainHandItem().is(StoryItems.KEYSTONE.get()) ? player.getMainHandItem() : ItemStack.EMPTY),
+                Bribes.marks(player.getOffhandItem().is(StoryItems.KEYSTONE.get()) ? player.getOffhandItem() : ItemStack.EMPTY));
+        data.putBoolean("KeystoneSteward", marks > 0);
+        // D1: STEWARD remembers how the offer went; D6: and sees its own work.
+        Thoughts.say(player, marks > 0 ? "steward_keystone_helped" : StewardOffer.accepted(player) ? "steward_keystone_watched"
+                : StewardOffer.refused(player) ? "steward_keystone_held" : "steward_keystone", Thoughts.STEWARD);
+        CrewTalk.keystone(player);   // C1: each freed crew member near argues for one ending
         Scenes.afterThoughts(player, 40, () -> offer(player));
     }
 
@@ -253,6 +261,7 @@ public final class Endings {
     /** Plays an ending. */
     public static void choose(ServerPlayer player, String ending) {
         AllClear.LOGGER.info("[STORY] {} chose the ending: {}", player.getGameProfile().getName(), ending);
+        StoryRecord.emit(player, "ending", "ending", ending);   // E S1
         // The two endings that fight go through STEWARD's last defence first (polish plan D, docs/steward-boss.md).
         if (ending.equals("destroy") || ending.equals("fight")) { lastDefence(player, ending); return; }   // "fight" is Stay and fight
         play(player, ending);
@@ -622,6 +631,7 @@ public final class Endings {
         facilityLights(player, ending);
         int[] voices = VOICES.getOrDefault(ending, new int[] {0, 0, 0, 0});
         for (int i = 0; i < voices.length; i++) Thoughts.speak(player, lineKey(player, ending, i + 1), voices[i]);
+        CrewTalk.endingLine(player, ending);   // C1: the one who argued for it
         Adam.endingLine(player, ending);   // 8.3: Amend and the cure if he's beside you; Destroy if you killed or left him
         // After a launch, every ending also answers for the three thousand who came down.
         if (launched(level)) Thoughts.speak(player, "ending_" + ending + "_launched", 0);

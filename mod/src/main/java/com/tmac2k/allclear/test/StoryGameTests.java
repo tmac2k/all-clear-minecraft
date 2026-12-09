@@ -200,8 +200,8 @@ public final class StoryGameTests {
     @GameTest(template = PLATFORM, batch = "guidance_wire")
     public static void objectivePacketRoundTrips(GameTestHelper h) {
         var sent = new com.tmac2k.allclear.network.StoryNetwork.Objective("site", 2, 3, true,
-                new net.minecraft.core.BlockPos(120, 105, -340).asLong(), "minecraft:overworld", java.util.List.of("high:105", "sky", "antenna:4"), 0b011);
-        var none = new com.tmac2k.allclear.network.StoryNetwork.Objective("", 0, 0, false, 0L, "", java.util.List.of(), 0);
+                new net.minecraft.core.BlockPos(120, 105, -340).asLong(), "minecraft:overworld", java.util.List.of("high:105", "sky", "antenna:4"), 0b011, 0b101);   // D2: with the relay line
+        var none = new com.tmac2k.allclear.network.StoryNetwork.Objective("", 0, 0, false, 0L, "", java.util.List.of(), 0, -1);
         for (var o : java.util.List.of(sent, none)) {
             var buf = io.netty.buffer.Unpooled.buffer();
             com.tmac2k.allclear.network.StoryNetwork.Objective.CODEC.encode(buf, o);

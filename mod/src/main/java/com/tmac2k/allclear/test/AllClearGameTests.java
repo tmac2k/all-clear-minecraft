@@ -186,6 +186,10 @@ public final class AllClearGameTests {
 
     @GameTest(template = PLATFORM, batch = "carry", timeoutTicks = 100)
     public static void rescuerCarriesCrewAndVanishes(GameTestHelper h) {
+        // Mock players from earlier batches stay in the world; one close by would keep the rescuer from vanishing.
+        for (var sp : java.util.List.copyOf(h.getLevel().players()))
+            if (sp.getGameProfile().getName().equals("test-mock-player") && sp.position().distanceTo(h.absoluteVec(new Vec3(6, 1, 6))) < 64)
+                h.getLevel().getServer().getPlayerList().remove(sp);
         FacsimileEntity r = h.spawn(ModEntities.FACSIMILE.get(), 6, 1, 6);
         r.setRole(FacsimileEntity.Role.RESCUER);
         r.setCarryTo(h.absoluteVec(new Vec3(6.5, 1, 11.5)));

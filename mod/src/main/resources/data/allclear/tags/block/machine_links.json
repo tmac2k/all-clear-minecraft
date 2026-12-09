@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "create:shaft", "required": false },
+    { "id": "create:belt", "required": false },
+    { "id": "create:fluid_pipe", "required": false },
+    { "id": "create:encased_fluid_pipe", "required": false },
+    { "id": "pipez:item_pipe", "required": false },
+    { "id": "pipez:fluid_pipe", "required": false },
+    { "id": "pipez:energy_pipe", "required": false },
+    { "id": "pipez:universal_pipe", "required": false },
+    { "id": "pipez:gas_pipe", "required": false },
+    { "id": "mekanism:basic_universal_cable", "required": false },
+    { "id": "mekanism:advanced_universal_cable", "required": false },
+    { "id": "mekanism:basic_mechanical_pipe", "required": false },
+    { "id": "mekanism:basic_logistical_transporter", "required": false },
+    { "id": "mekanism:basic_pressurized_tube", "required": false },
+    { "id": "#c:pipes", "required": false },
+    { "id": "#c:cables", "required": false }
+  ]
+}

@@ -14,6 +14,28 @@ import net.minecraft.world.phys.HitResult;
 /** F6: the squad's ranged attack. A fast cyan bolt that flies straight and fizzles after 3 seconds. */
 public class StewardBoltEntity extends ThrowableItemProjectile {
     private static final float DAMAGE = 4.0F;
+    /** B1: set by the shooter from its scaling. */
+    private float damage = DAMAGE;
+
+    public void setDamage(float damage) {
+        this.damage = damage;
+    }
+
+    public float getDamage() {
+        return damage;
+    }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putFloat("Damage", damage);
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("Damage")) damage = tag.getFloat("Damage");
+    }
 
     public StewardBoltEntity(EntityType<? extends StewardBoltEntity> type, Level level) {
         super(type, level);
@@ -47,7 +69,7 @@ public class StewardBoltEntity extends ThrowableItemProjectile {
     protected void onHitEntity(EntityHitResult result) {
         super.onHitEntity(result);
         if (result.getEntity() instanceof FacsimileEntity) return; // no friendly fire
-        result.getEntity().hurt(damageSources().thrown(this, getOwner()), DAMAGE);
+        result.getEntity().hurt(com.tmac2k.allclear.story.StewardFight.unitSource(level(), this, getOwner()), damage);
     }
 
     @Override

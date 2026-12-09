@@ -1,3 +1,3 @@
-{ "type": "minecraft:crafting_shaped", "category": "redstone", "pattern": ["CFC", "LML", "CFC"],
-  "key": { "C": { "item": "allclear:cradlium_ingot" }, "F": { "item": "ae2:fluix_crystal" }, "L": { "item": "minecraft:lightning_rod" }, "M": { "item": "mekanism:steel_casing" } },
+{ "type": "minecraft:crafting_shaped", "category": "redstone", "pattern": [" M ", "FXF", "CKC"],
+  "key": { "M": { "item": "allclear:relay_mast" }, "X": { "item": "allclear:tuning_crystal" }, "K": { "item": "allclear:keystone_band_core" }, "F": { "item": "ae2:fluix_crystal" }, "C": { "item": "allclear:cradlium_ingot" } },
   "result": { "id": "allclear:long_range_relay", "count": 1 } }

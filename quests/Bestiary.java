@@ -273,6 +273,19 @@ final class Bestiary {
                 .check()
                 .loot("tier2").xp(100);
 
+        // Once hand-added to the snbt; here so regenerating the book keeps it.
+        c.quest("forgotten", 6, 10).title("The Forgotten").icon("allclear:torn_cloth").optional().secret()
+                .subtitle("People, still")
+                .desc("People. Not Restless, not Facsimiles: unturned, like me, masked to the eyes against the dust. STEWARD said none were left. They live off what others leave lying around.",
+                        "",
+                        "Look at them and they &6scatter&r. Leave a &6door open&r and one may creep in and take something from a chest: food first, raw ore, plain tools. Never anything enchanted, named or rare. A scrap of torn cloth marks where they've been.",
+                        "",
+                        "They &6steal aircraft with fuel aboard&r, boats and saddled horses, and leave them at the nearest ruins by a smoking signal fire, with what they took. Take the fuel out of the boiler when I leave an aircraft, and nobody flies it off.",
+                        "",
+                        "Hit or corner one and it drops what it took. Spare it and it sometimes leaves something. Dogs chase them off. They never fight back.")
+                .event("forgotten_seen", "See one of the Forgotten")
+                .xp(50);
+
         c.quest("enemy", 11, 0).title("Know Your Enemy").icon("minecraft:spyglass").shape("gear").size(1.5).optional().hidden().hideLines()
                 .after("restless", "packleader", "elder", "listener", "choir")
                 .subtitle("The Restless, all of them")

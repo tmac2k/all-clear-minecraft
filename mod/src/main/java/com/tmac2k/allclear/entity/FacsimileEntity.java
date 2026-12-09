@@ -117,6 +117,25 @@ public class FacsimileEntity extends PathfinderMob implements GeoEntity {
         }
     }
 
+
+    /**
+     * B1: a squad member's kind, separate from {@link Role} so every squad check keeps working. Health is the
+     * scaling table's times {@code health}.
+     */
+    public enum SquadKind {
+        BRAWLER(1.0F), GUNNER(0.7F), LINEMAN(0.7F), BULWARK(1.3F), TECHNICIAN(0.6F);
+
+        public final float health;
+
+        SquadKind(float health) {
+            this.health = health;
+        }
+
+        public static SquadKind byName(String name) {
+            for (SquadKind k : values()) if (k.name().equalsIgnoreCase(name)) return k;
+            return BRAWLER;
+        }
+    }
     /** Settlers stay within this many blocks of home. */
     public static final int HOME_RADIUS = 16;
     /** The seam stays visible this long after a hit (5 minutes), then it's repaired. */
@@ -132,6 +151,8 @@ public class FacsimileEntity extends PathfinderMob implements GeoEntity {
             SynchedEntityData.defineId(FacsimileEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_FACE_OPEN =
             SynchedEntityData.defineId(FacsimileEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_KIND =
+            SynchedEntityData.defineId(FacsimileEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_DARK =
             SynchedEntityData.defineId(FacsimileEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -180,6 +201,8 @@ public class FacsimileEntity extends PathfinderMob implements GeoEntity {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new CarryAwayGoal(this));
+        goalSelector.addGoal(1, new com.tmac2k.allclear.entity.ai.facsimile.WatchPostGoal(this));   // D1: STEWARD's watcher
+        goalSelector.addGoal(2, new com.tmac2k.allclear.entity.ai.facsimile.LinemanGoal(this));   // B1: ahead of the fight
         goalSelector.addGoal(2, new SquadCombatGoal(this));
         goalSelector.addGoal(3, new SentryWatchGoal(this));
         goalSelector.addGoal(4, onlyFor(Role.SETTLER, new MoveTowardsRestrictionGoal(this, 0.7)));
@@ -212,6 +235,7 @@ public class FacsimileEntity extends PathfinderMob implements GeoEntity {
         builder.define(DATA_WOUNDED, false);
         builder.define(DATA_FACE_OPEN, false);
         builder.define(DATA_DARK, false);
+        builder.define(DATA_KIND, SquadKind.BRAWLER.ordinal());
     }
 
     public Variant getVariant() {
@@ -238,6 +262,27 @@ public class FacsimileEntity extends PathfinderMob implements GeoEntity {
         }
     }
 
+
+    public SquadKind getKind() {
+        return SquadKind.values()[entityData.get(DATA_KIND)];
+    }
+
+    public void setKind(SquadKind kind) {
+        entityData.set(DATA_KIND, kind.ordinal());
+    }
+
+    /** B1: the Bulwark's panel is down this long after its own swing (20) or an axe hit (60). */
+    private int panelDown;
+
+    /** True when a blow from {@code from} lands on the Bulwark's front panel (within 60 degrees of its body facing). */
+    public boolean panelBlocks(Vec3 from) {
+        if (getKind() != SquadKind.BULWARK || panelDown > 0 || isDark()) return false;
+        Vec3 to = from.subtract(position()).multiply(1, 0, 1);
+        if (to.lengthSqr() < 1.0E-4) return false;
+        double facing = Math.toRadians(yBodyRot);
+        Vec3 ahead = new Vec3(-Math.sin(facing), 0, Math.cos(facing));
+        return ahead.dot(to.normalize()) >= 0.5;   // cos 60
+    }
     public boolean isWounded() {
         return entityData.get(DATA_WOUNDED);
     }
@@ -289,6 +334,10 @@ public class FacsimileEntity extends PathfinderMob implements GeoEntity {
         super.tick();
         if (level() instanceof ServerLevel serverLevel) {
             if (alertTicks > 0) alertTicks--;
+            if (panelDown > 0) panelDown--;
+            // B1: scaled once, on the first tick as a squad member (after the spawner has set its tags and kind).
+            if (getRole() == Role.SQUAD && !getPersistentData().contains(com.tmac2k.allclear.story.FacsimileScaling.SCALED_TAG))
+                com.tmac2k.allclear.story.FacsimileScaling.apply(this, com.tmac2k.allclear.story.RestlessScaling.milestone(serverLevel));
             if (woundTicks > 0 && --woundTicks == 0) {
                 entityData.set(DATA_WOUNDED, false);
             }
@@ -328,7 +377,7 @@ public class FacsimileEntity extends PathfinderMob implements GeoEntity {
     protected void followStory(AllClearState state) {
         setDark(state.isStewardDestroyed());
         {
-            if (getRole() == Role.SETTLER && state.getAct() >= 5) {
+            if (getRole() == Role.SETTLER && state.getAct() >= 5 && !com.tmac2k.allclear.story.StewardOffer.isWatcher(this)) {   // D1: the watcher never strikes
                 wasSettler = true;
                 setRole(Role.SQUAD);
             } else if (getRole() == Role.SQUAD && wasSettler && state.getAct() < 5) {
@@ -410,7 +459,11 @@ public class FacsimileEntity extends PathfinderMob implements GeoEntity {
                 && !source.is(DamageTypes.GENERIC_KILL)) {
             return false;
         }
+        // B1: a Bulwark's front panel turns blows and shots from ahead; an axe knocks it down for a while (as with a shield).
+        if (!level().isClientSide && blockedByPanel(source)) return false;
         boolean hurt = super.hurt(source, amount);
+        if (hurt && !isAlive() && getKind() == SquadKind.BULWARK && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer p)
+            com.tmac2k.allclear.story.Thoughts.think(p, "bulwark_flank");
         if (hurt && isAlive() && !level().isClientSide) {
             // F3: a clean seam opens on the hand. No blood: the renderer skips the red flash too.
             woundTicks = WOUND_TICKS;
@@ -425,11 +478,52 @@ public class FacsimileEntity extends PathfinderMob implements GeoEntity {
         return hurt;
     }
 
+
+    /** The Bulwark's block: sound, sparks and the thoughts. Explosions, the perimeter, falls and /kill go round it. */
+    private boolean blockedByPanel(DamageSource source) {
+        if (getKind() != SquadKind.BULWARK || source.getSourcePosition() == null) return false;
+        if (source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
+                || source.is(net.minecraft.tags.DamageTypeTags.IS_FALL) || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_SHIELD)) return false;
+        if (!panelBlocks(source.getSourcePosition())) return false;
+        if (source.getDirectEntity() instanceof LivingEntity hitter && hitter.getMainHandItem().getItem() instanceof net.minecraft.world.item.AxeItem) panelDown = 60;
+        playSound(SoundEvents.SHIELD_BLOCK, 1.0F, 0.8F + random.nextFloat() * 0.2F);
+        if (level() instanceof ServerLevel sl)
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 1.1, getZ(), 6, 0.3, 0.3, 0.3, 0.05);
+        if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) com.tmac2k.allclear.story.Thoughts.think(p, "bulwark_first");
+        return true;
+    }
+
+    /**
+     * B1: every Facsimile blow is STEWARD's unit damage, floored like STEWARD's own. The table's melee plus the weapon's
+     * bonus; a Likeness (tuned by hand) hits with what it holds.
+     */
     @Override
     public boolean doHurtTarget(Entity target) {
-        boolean hit = super.doHurtTarget(target);
-        if (hit) triggerAnim("action", "attack");
+        var attack = getAttribute(Attributes.ATTACK_DAMAGE);
+        float weapon = attack == null ? 0 : (float) (attack.getValue() - attack.getBaseValue());
+        float dmg = com.tmac2k.allclear.story.FacsimileScaling.exempt(this) && attack != null ? (float) attack.getValue()
+                : com.tmac2k.allclear.story.FacsimileScaling.melee(this) + weapon;
+        DamageSource src = com.tmac2k.allclear.story.StewardFight.unitSource(level(), this, this);
+        if (level() instanceof ServerLevel sl) dmg = net.minecraft.world.item.enchantment.EnchantmentHelper.modifyDamage(sl, getWeaponItem(), target, src, dmg);
+        boolean hit = target.hurt(src, dmg);
+        if (hit) {
+            if (level() instanceof ServerLevel sl) net.minecraft.world.item.enchantment.EnchantmentHelper.doPostAttackEffects(sl, target, src);
+            setLastHurtMob(target);
+            triggerAnim("action", "attack");
+            if (getKind() == SquadKind.BULWARK) panelDown = 20;   // the panel swings aside with the blow
+        }
         return hit;
+    }
+
+    /** B1: a Bulwark turns slowly (4 degrees a tick), so one player circling it can get round the panel. */
+    @Override
+    public int getHeadRotSpeed() {
+        return getKind() == SquadKind.BULWARK ? 4 : super.getHeadRotSpeed();
+    }
+
+    @Override
+    public int getMaxHeadYRot() {
+        return getKind() == SquadKind.BULWARK ? 10 : super.getMaxHeadYRot();
     }
 
     public void playShootAnimation() {
@@ -489,6 +583,7 @@ public class FacsimileEntity extends PathfinderMob implements GeoEntity {
         super.addAdditionalSaveData(tag);
         tag.putString("Variant", getVariant().id());
         tag.putString("Role", getRole().id());
+        tag.putString("Kind", getKind().name().toLowerCase(java.util.Locale.ROOT));
         if (home != null) tag.put("Home", NbtUtils.writeBlockPos(home));
         tag.putFloat("PostYaw", postYaw);
         tag.putBoolean("WasSettler", wasSettler);
@@ -508,6 +603,7 @@ public class FacsimileEntity extends PathfinderMob implements GeoEntity {
         super.readAdditionalSaveData(tag);
         if (tag.contains("Variant")) setVariant(Variant.byId(tag.getString("Variant")));
         if (tag.contains("Role")) entityData.set(DATA_ROLE, Role.byId(tag.getString("Role")).ordinal());
+        if (tag.contains("Kind")) setKind(SquadKind.byName(tag.getString("Kind")));
         NbtUtils.readBlockPos(tag, "Home").ifPresent(this::setHome);
         if (tag.contains("PostYaw")) postYaw = tag.getFloat("PostYaw");
         wasSettler = tag.getBoolean("WasSettler");

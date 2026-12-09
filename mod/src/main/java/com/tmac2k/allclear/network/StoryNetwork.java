@@ -25,7 +25,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class StoryNetwork {
     private StoryNetwork() {}
 
-    public static final String VERSION = "1";
+    public static final String VERSION = "3";   // 2: the relay parts line (D2); 3: thought arguments (C0)
 
     private static Consumer<Thought> clientThoughtHandler = t -> {};
     private static Consumer<Visor> clientVisorHandler = v -> {};
@@ -65,10 +65,14 @@ public final class StoryNetwork {
      * @param key translation key of the line
      * @param voice 0 = the player's own thought (orange), 1 = STEWARD (cyan)
      */
-    public record Thought(String key, int voice) implements CustomPacketPayload {
+    /** @param args C0: at most four arguments for the line (names), only ever for STEWARD, Marian, Noor and the crew. */
+    public record Thought(String key, int voice, java.util.List<String> args) implements CustomPacketPayload {
+        public Thought(String key, int voice) { this(key, voice, java.util.List.of()); }
+
         public static final Type<Thought> TYPE = new Type<>(AllClear.id("story_thought"));
         public static final StreamCodec<ByteBuf, Thought> CODEC = StreamCodec.composite(
-                ByteBufCodecs.stringUtf8(128), Thought::key, ByteBufCodecs.VAR_INT, Thought::voice, Thought::new);
+                ByteBufCodecs.stringUtf8(128), Thought::key, ByteBufCodecs.VAR_INT, Thought::voice,
+                ByteBufCodecs.stringUtf8(64).apply(ByteBufCodecs.list(4)), Thought::args, Thought::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -120,7 +124,7 @@ public final class StoryNetwork {
      * line names ({@code guidance.allclear.<id>.<name>}), with bit i of {@code ticked} set when line i is met.
      */
     public record Objective(String id, int have, int need, boolean hasTarget, long target, String dimension,
-                            java.util.List<String> checks, int ticked) implements CustomPacketPayload {
+                            java.util.List<String> checks, int ticked, int relay) implements CustomPacketPayload {
         public static final Type<Objective> TYPE = new Type<>(AllClear.id("story_objective"));
         private static final StreamCodec<ByteBuf, java.util.List<String>> CHECKS = ByteBufCodecs.stringUtf8(32).apply(ByteBufCodecs.list(8));
         public static final StreamCodec<ByteBuf, Objective> CODEC = StreamCodec.of(
@@ -133,10 +137,12 @@ public final class StoryNetwork {
                     ByteBufCodecs.stringUtf8(128).encode(buf, o.dimension());
                     CHECKS.encode(buf, o.checks());
                     ByteBufCodecs.VAR_INT.encode(buf, o.ticked());
+                    ByteBufCodecs.VAR_INT.encode(buf, o.relay() + 1);   // D2: -1 (hidden) sent as 0
                 },
                 buf -> new Objective(ByteBufCodecs.stringUtf8(64).decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
                         ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.BOOL.decode(buf), ByteBufCodecs.VAR_LONG.decode(buf),
-                        ByteBufCodecs.stringUtf8(128).decode(buf), CHECKS.decode(buf), ByteBufCodecs.VAR_INT.decode(buf)));
+                        ByteBufCodecs.stringUtf8(128).decode(buf), CHECKS.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
+                        ByteBufCodecs.VAR_INT.decode(buf) - 1));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -249,7 +255,7 @@ public final class StoryNetwork {
     public static void sendObjective(ServerPlayer player, com.tmac2k.allclear.story.Guidance.Objective o) {
         send(player, new Objective(o.id(), o.have(), o.need(), o.target() != null,
                 o.target() == null ? 0L : o.target().pos().asLong(),
-                o.target() == null ? "" : o.target().dimension().location().toString(), o.checks(), o.ticked()));
+                o.target() == null ? "" : o.target().dimension().location().toString(), o.checks(), o.ticked(), o.relay()));
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
@@ -290,6 +296,10 @@ public final class StoryNetwork {
 
     public static void sendThought(ServerPlayer player, String key, int voice) {
         send(player, new Thought(key, voice));
+    }
+
+    public static void sendThought(ServerPlayer player, String key, int voice, java.util.List<String> args) {
+        send(player, new Thought(key, voice, args));
     }
 
     public static void sendVisor(ServerPlayer player, int sunsetTick) {

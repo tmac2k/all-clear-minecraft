@@ -45,6 +45,7 @@ public final class Story {
         if (got) AllClear.LOGGER.info("[STORY] {} -> {}", player.getGameProfile().getName(), event);
         if (got && event.startsWith("mission_")) OwnVoice.onMission(player.server, event);
         if (got) sting(player, event);
+        if (got) StoryRecord.emit(player, "story", "event", event);   // E S1
         return got;
     }
 
@@ -112,6 +113,7 @@ public final class Story {
         int now = state.getChapter();
         StoryGates.syncAll(server);
         if (now <= before) return;
+        StoryRecord.emit(server, "chapter", null, "from", before, "to", now);   // E S1
         Ambience.onChapter(server);
         OwnVoice.forgedReports(server, before, now);
         List<String> opened = openedBetween(before, now);

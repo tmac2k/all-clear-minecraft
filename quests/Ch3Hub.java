@@ -67,6 +67,8 @@ final class Ch3Hub {
                 .desc("Four nitro crystals from an energizing orb. One way to power the order.",
                         "",
                         "Either this or Oritech's overcharged crystals. You only need one.")
+                .more("&7Freed Mori? Settle him by an energizing orb with diamonds, Vigilite shards and redstone blocks in a chest, and he grows two a day.")
+                .desc("", "&7STEWARD may offer some. It will cost you.")
                 .item("powah:crystal_nitro", 4)
                 .loot("tier3").xp(100);
         c.quest("overcharged", 1.5, 7.5).title("Overcharged Crystals").icon("oritech:overcharged_crystal").after("ch6.voice").hideLines()
@@ -88,6 +90,7 @@ final class Ch3Hub {
         c.quest("singularity", -5.5, -5.8).title("Entangled Pair").icon("ae2:quantum_entangled_singularity").after("ch6.fluix").hideLines()
                 .subtitle("AE2")
                 .desc("Two quantum entangled singularities: one thing in two places. See the AE2 manual: a singularity from a condenser, then a controlled explosion.")
+                .desc("", "&7STEWARD may offer a pair. It will cost you.")
                 .item("ae2:quantum_entangled_singularity", 2)
                 .loot("tier3").xp(150);
         // The Uplink also takes AE2's end game (playtest, Dec 5): a Quantum Computer and an Assembler Matrix, built,
@@ -112,7 +115,18 @@ final class Ch3Hub {
                         "A box 3 to 7 blocks a side. Assembler Matrix Frame along the edges, Matrix Wall or Matrix Glass on the faces, and the inside filled solid with Matrix cores: at least one Craft Core and one Pattern Core, Speed Cores if you like. Wire it into your network: the frame lights up when the matrix is whole and powered.")
                 .event("assembler_matrix_formed", "Stand by a working Assembler Matrix")
                 .loot("tier3").xp(250);
-        c.quest("uplink", -3.5, -3.5).title("Marian Colony Uplink").icon("allclear:marian_uplink").shape("hexagon").size(1.5).after("ch6.contact", "singularity", "quantum_computer", "assembler_matrix")
+        // C3: Voss can tune the Uplink by your relay instead of the Assembler Matrix.
+        c.quest("voss_tunes", -2.2, -4.85).title("Tuned by Hand").icon("allclear:long_range_relay").optional().secret().after("quantum_computer")
+                .subtitle("Voss, by the relay")
+                .desc("Settled by your relay with the Uplink in a chest, Voss tuned it himself. No hall of crafters.")
+                .event("uplink_tuned_crew", "Let Voss tune the Uplink")
+                .xp(150);
+        c.quest("uplink_ready", -2.0, -3.5).title("Ready to Tune").icon("minecraft:compass").after("assembler_matrix", "voss_tunes").anyOf().hideLines()
+                .subtitle("The Matrix, or Voss")
+                .desc("Either a working Assembler Matrix, or Voss with an afternoon.")
+                .check()
+                .xp(10);
+        c.quest("uplink", -3.5, -3.5).title("Marian Colony Uplink").icon("allclear:marian_uplink").shape("hexagon").size(1.5).after("ch6.contact", "singularity", "quantum_computer", "uplink_ready")
                 .subtitle("A voice STEWARD doesn't own")
                 .desc("The order has to be heard on Mars as it is given, with nothing in between to rewrite it.",
                         "",
@@ -130,6 +144,8 @@ final class Ch3Hub {
                 .desc("Four precision mechanisms. Build the sequenced assembly line once and let it run.",
                         "",
                         "Open now. The seal itself waits on Mandate.")
+                .more("&7Freed Haddad? Settle him by a press with half-built mechanisms and golden sheets in a chest, and he finishes four a day by hand.")
+                .desc("", "&7STEWARD may offer some. It will cost you.")
                 .item("create:precision_mechanism", 4)
                 .loot("tier3").xp(150);
         c.quest("mandate_seal", -5, -1.2).title("Mandate Seal").icon("allclear:mandate_seal").shape("hexagon").size(1.5).after("ch7.mandate", "mechanisms")
@@ -146,6 +162,8 @@ final class Ch3Hub {
                 .desc("One polonium pellet, from the far end of Mekanism: a fission reactor's waste, refined. The hardest thing on this page.",
                         "",
                         "Open now. Start early.")
+                .more("&7Freed Castillo? Settle her by your fission reactor with lead and a Hexium shard in a chest, and she draws one for you.")
+                .desc("", "&7STEWARD may offer one. It will cost you.")
                 .item("mekanism:pellet_polonium", 1)
                 .loot("tier4").xp(300);
         c.quest("vesper_seal", -5, 1.2).title("Vesper Seal").icon("allclear:vesper_seal").shape("hexagon").size(1.5).after("ch7.vesper", "polonium")
@@ -160,6 +178,7 @@ final class Ch3Hub {
         c.quest("desh", -6.5, 7.5).title("Desh").icon("ad_astra:desh_plate").after("ch8.leave")
                 .subtitle("Ad Astra")
                 .desc("Six desh plates. Desh is only on the Moon: metal nobody could have while ARGUS was up.")
+                .desc("", "&7Adeyemi knows which tiles of the Pilgrim's heat shield came through. Settle her by the wreck, with a chest.")
                 .item("ad_astra:desh_plate", 6)
                 .loot("tier4").xp(150);
         c.quest("vane", -2.5, 4.3).title("Sky Vane").icon("allclear:sky_vane").shape("hexagon").size(1.5).after("desh")

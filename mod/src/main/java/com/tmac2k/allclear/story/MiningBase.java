@@ -87,7 +87,10 @@ public final class MiningBase {
                 Story.award(p, "mission_power");
                 Thoughts.think(p, "base_power");
             }
-            if (s.complete() && Story.award(p, "landing_marked")) Thoughts.say(p, "steward_landing", Thoughts.STEWARD);
+            if (s.complete() && Story.award(p, "landing_marked")) {
+                Thoughts.say(p, "steward_landing", Thoughts.STEWARD);
+                StewardOffer.onLandingMarked(p, at);   // D1: the siege comes the next night
+            }
 
         }
         return s.complete();

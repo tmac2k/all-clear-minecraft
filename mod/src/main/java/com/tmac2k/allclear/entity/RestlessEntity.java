@@ -487,6 +487,8 @@ public class RestlessEntity extends Monster implements GeoEntity, VibrationSyste
         if (!super.checkSpawnRules(levelAccessor, reason)) return false;
         if (reason != MobSpawnType.NATURAL) return true;
         if (nearLitBase(levelAccessor, blockPosition())) return false;
+        // D1: STEWARD's watcher keeps them off its base.
+        if (level() instanceof net.minecraft.server.level.ServerLevel sl && com.tmac2k.allclear.story.StewardOffer.watched(sl, blockPosition(), 48)) return false;
         // Don't stack packs: too many Restless around already means no more here.
         int nearby = levelAccessor.getEntitiesOfClass(RestlessEntity.class,
                 getBoundingBox().inflate(PACK_CALL_RANGE, 8.0, PACK_CALL_RANGE)).size();

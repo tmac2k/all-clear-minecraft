@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shaped", "category": "building", "pattern": ["WNW", "NIN", "WNW"], "key": { "W": { "tag": "minecraft:wool" }, "N": { "item": "minecraft:iron_nugget" }, "I": { "item": "allclear:cradlium_ingot" } }, "result": { "id": "allclear:cradlium_baffle", "count": 4 } }

@@ -1,0 +1,1 @@
+{ "neoforge:conditions": [{ "type": "neoforge:mod_loaded", "modid": "mekanism" }], "type": "minecraft:crafting_shaped", "category": "redstone", "pattern": [" R ", "CMC", " R "], "key": { "R": { "item": "minecraft:redstone" }, "C": { "item": "allclear:cradlium_ingot" }, "M": { "item": "mekanism:steel_casing" } }, "result": { "id": "allclear:keystone_band_core", "count": 1 } }

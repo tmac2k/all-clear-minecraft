@@ -49,7 +49,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
  * A member of the Pilgrim crew (W1–W3). One entity with five faces ({@code Variant} 1–5), all in
- * the survey suit with no helmet. Placeholder names "Crew 1" to "Crew 5".
+ * the survey suit with no helmet: Adeyemi, Voss, Castillo, Mori and Haddad (C1, {@link com.tmac2k.allclear.story.CrewTalk}).
  *
  * <p>States:
  * <ul>
@@ -60,7 +60,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  *   <li><b>Settled</b> (W3): stays at the base. They settle on their own when brought within
  *       {@link #SETTLE_RANGE} blocks of the player's bed (respawn point), or when told to stay.</li>
  * </ul>
- * Right-click a freed crew member to switch between following and staying where they are.
+ * Sneak and right-click a freed crew member to switch between following and staying; plain right-click talks (C1).
  *
  * <p>NBT for /summon: {@code Variant} (1–5), {@code CrewState} ("captive"/"following"/"settled").
  */
@@ -224,6 +224,11 @@ public class CrewEntity extends PathfinderMob implements GeoEntity {
         return isFighting() && !isDowned() && isAlive();
     }
 
+    @Nullable
+    public BlockPos getHome() {
+        return home;
+    }
+
     public int getVariant() {
         return entityData.get(DATA_VARIANT);
     }
@@ -268,6 +273,8 @@ public class CrewEntity extends PathfinderMob implements GeoEntity {
         super.tick();
         if (stumbleTicks > 0) stumbleTicks--;
         if (!(level() instanceof ServerLevel level)) return;
+        if (tickCount % 100 == 31) com.tmac2k.allclear.story.CrewTalk.tick(this);   // C1: first night at your base
+        if (tickCount % 200 == 57) com.tmac2k.allclear.story.CrewJobs.tick(this);   // C3: a day's work
 
         if (getCrewState() == State.CAPTIVE && !isPassenger()) {
             // Held in place in the middle of the pod.
@@ -341,7 +348,12 @@ public class CrewEntity extends PathfinderMob implements GeoEntity {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND || isAsleep() || isDowned()) return InteractionResult.PASS;
         if (!level().isClientSide) {
-            if (getCrewState() == State.FOLLOWING) {
+            // C1: sneak-use toggles follow and stay; their own patch, held out, they look at; plain use talks.
+            if (!player.isShiftKeyDown() && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                if (player.getMainHandItem().getItem() instanceof com.tmac2k.allclear.item.CrewPatchItem patch
+                        && com.tmac2k.allclear.story.CrewTalk.patch(sp, this, patch.crew())) return InteractionResult.SUCCESS;
+                com.tmac2k.allclear.story.CrewTalk.talk(sp, this);
+            } else if (getCrewState() == State.FOLLOWING) {
                 settle(blockPosition(), null);
                 player.displayClientMessage(Component.translatable("message.allclear.crew_stay", getName()), true);
             } else {

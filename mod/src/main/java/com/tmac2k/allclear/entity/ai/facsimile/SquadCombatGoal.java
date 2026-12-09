@@ -37,7 +37,9 @@ public class SquadCombatGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = mob.getTarget();
-        return mob.getRole() == FacsimileEntity.Role.SQUAD && !mob.isDark() && target != null && target.isAlive();
+        // B1: a Lineman ignores players: it is there for the breaker.
+        return mob.getRole() == FacsimileEntity.Role.SQUAD && !mob.isDark() && mob.getKind() != FacsimileEntity.SquadKind.LINEMAN
+                && target != null && target.isAlive();
     }
 
     @Override
@@ -76,10 +78,20 @@ public class SquadCombatGoal extends Goal {
             return;
         }
 
+        // B1: a Gunner keeps its distance, backing off inside six blocks; it only swings when cornered.
+        if (gunner() && canSee && dist < SHOOT_MIN_SQR && --repathTicks <= 0) {
+            repathTicks = 10;
+            Vec3 away = mob.position().subtract(target.position()).multiply(1, 0, 1);
+            if (away.lengthSqr() > 0.01) {
+                Vec3 to = mob.position().add(away.normalize().scale(6));
+                if (mob.getNavigation().moveTo(to.x, to.y, to.z, 1.2)) return;
+            }
+        }
+
         if (dist <= MELEE_RANGE_SQR && canSee) {
             mob.getNavigation().stop();
             if (meleeCooldown == 0) {
-                meleeCooldown = MELEE_COOLDOWN;
+                meleeCooldown = com.tmac2k.allclear.story.FacsimileScaling.meleeCooldown(mob);
                 mob.swing(InteractionHand.MAIN_HAND);
                 mob.doHurtTarget(target);
             }
@@ -94,9 +106,13 @@ public class SquadCombatGoal extends Goal {
 
         if (--repathTicks <= 0) {
             repathTicks = 10;
-            Vec3 spot = flankSpot(target);
+            Vec3 spot = gunner() && dist < 16 * 16 ? mob.position() : flankSpot(target);   // a Gunner holds at range
             mob.getNavigation().moveTo(spot.x, spot.y, spot.z, 1.15);
         }
+    }
+
+    private boolean gunner() {
+        return mob.getKind() == FacsimileEntity.SquadKind.GUNNER;
     }
 
     /** Each member aims for its own side of the target, so the squad closes in as a ring. */
@@ -108,8 +124,9 @@ public class SquadCombatGoal extends Goal {
 
     private void shoot(LivingEntity target) {
         if (!mob.getSensing().hasLineOfSight(target)) return;
-        shotCooldown = SHOT_COOLDOWN + mob.getRandom().nextInt(20);
+        shotCooldown = gunner() ? 30 + mob.getRandom().nextInt(16) : SHOT_COOLDOWN + mob.getRandom().nextInt(20);
         StewardBoltEntity bolt = new StewardBoltEntity(mob.level(), mob);
+        bolt.setDamage(com.tmac2k.allclear.story.FacsimileScaling.bolt(mob));
         Vec3 from = mob.getEyePosition().add(mob.getLookAngle().scale(0.6));
         bolt.setPos(from.x, from.y - 0.2, from.z);
         Vec3 aim = target.getEyePosition().subtract(0, 0.4, 0).subtract(bolt.position());

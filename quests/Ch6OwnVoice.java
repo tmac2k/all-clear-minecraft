@@ -26,8 +26,8 @@ final class Ch6OwnVoice {
                 .give("ae2:certus_quartz_crystal", 8).xp(60);
 
         c.quest("relay", 4, 0).title("Long-Range Relay").icon("allclear:long_range_relay").after("fluix")
-                .subtitle("Cradlium, fluix, steel, lightning rods")
-                .desc("A transmitter that can reach Mars on its own.")
+                .subtitle("Mast, crystal, core, fluix")
+                .desc("A transmitter that can reach Mars on its own. Everything you've carried since the mine, tied together.")
                 .item("allclear:long_range_relay", 1)
                 .give("minecraft:lightning_rod", 6).xp(100);
 

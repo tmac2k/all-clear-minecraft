@@ -274,6 +274,8 @@ public final class OwnVoice {
         };
         move(player.server, delta);
         Story.award(player, "report_sent");
+        CrewTalk.onReport(player, choice);   // C1: the crew have a word about it
+        StoryRecord.emit(player, "report", "choice", choice, "port", atPort);   // E S1
         // With ARGUS down nothing forges it: the first report that reaches Marian as you said it.
         if (!steward) Story.award(player, "report_free");
         // Once they've seen the masked ones, the truth stops saying nobody is left.
@@ -291,6 +293,8 @@ public final class OwnVoice {
                     // STEWARD answers it at once (a logout can't dodge it): a forgery claws back half, and your helpers strike.
                     forge(player.server, STEWARD_COUNTER);
                     strikeHelpers(player);
+                    // D1: its watcher never strikes; it says so, once.
+                    if (StewardOffer.accepted(player)) Scenes.after(player, 140, () -> Thoughts.say(player, "steward_watcher_stays", Thoughts.STEWARD));
                 }
             }
             case "well" -> {
@@ -298,7 +302,8 @@ public final class OwnVoice {
                 if (steward && !atPort) {
                     Scenes.after(player, 70, () -> Thoughts.speak(player, "steward_thanks", Thoughts.STEWARD));
                     // ...and a gift for being so helpful, better each chapter.
-                    MiningBase.gift(player.serverLevel(), player.blockPosition(), state.getChapter());
+                    BlockPos gift = MiningBase.gift(player.serverLevel(), player.blockPosition(), state.getChapter());
+                    Bribes.offer(player, gift);   // D6: and, from chapter 6, a part for the order, at a price
                 }
             }
             default -> {
