@@ -1,0 +1,81 @@
+# STEWARD's perimeter (docs/facility-defenses.md): the spire ring round the Facility, the beam, a relay
+# substation before and after its cut, and the ring gone dark. Dev client: runClient -Pshots=<absolute path>.
+# Creative while placing (the perimeter leaves creative players alone; spectators skip the story tick that
+# places it), survival only for the beam shots.
+size 1600 900
+world shots_perimeter 20261129
+wait 100
+run gamemode creative
+run weather clear
+run time set 6000
+gui off
+find allclear:facility
+wait 400
+# The approach: the ring's near spires either side, the Facility behind.
+lookg 0 14 -150 0 20 0
+wait 300
+shot per_01_approach
+lookg 110 30 -110 0 10 0
+wait 200
+shot per_02_ring_corner
+# A spire up close (the -z middle one stands at local (0, -82) in some rotation; a corner at (82, -82) always).
+lookg 92 3 -96 82 10 -82
+wait 160
+shot per_03_spire
+# The warning band: survival just outside the line (zone 104), the cyan wall in front.
+lookg 0 1 -116 0 4 -60
+view back
+wait 20
+# find stood the creative camera inside, which counts as getting in (facility_entered): take that back first.
+run advancement revoke @s only allclear:story/facility_entered
+run gamemode survival
+wait 50
+shot per_04_warn_wall
+# The beam: inside the line. The first lock ever tells for three seconds, then fires.
+view first
+lookg 0 1 -97 0 18 -82
+wait 56
+shot per_05_beam_a
+wait 6
+shot per_06_beam_b
+wait 6
+shot per_07_beam_c
+wait 6
+shot per_07b_beam_d
+wait 6
+shot per_07c_beam_e
+run gamemode creative
+run effect give @s minecraft:instant_health 1 5
+# The solid beam side-on: a demo shot from the covering spire to the ground off to the right.
+lookg -4 2 -112 6 10 -90
+wait 10
+run allclear perimeter beam 1
+wait 4
+shot per_07d_solid
+wait 30
+shot per_07e_solid_late
+run allclear perimeter beam 0
+wait 10
+shot per_07f_thread
+view first
+# Relays: the first view loads the ground, the second stands in front of the breaker.
+run allclear perimeter view 1
+wait 300
+run allclear perimeter view 1
+wait 160
+shot per_08_relay_live
+run allclear perimeter view 2
+wait 300
+run allclear perimeter view 2
+wait 160
+shot per_09_relay_2
+# Cut every relay: the cradle goes dark, then the ring.
+run allclear perimeter down
+wait 60
+shot per_10_relay_cut
+find allclear:facility
+wait 200
+lookg 110 30 -110 0 10 0
+wait 200
+shot per_11_ring_dark
+quit

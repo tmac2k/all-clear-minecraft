@@ -234,6 +234,27 @@ public final class AllClearCommand {
                                 .then(Commands.argument("players", EntityArgument.players())
                                         .executes(ctx -> storyEvent(ctx, EntityArgument.getPlayers(ctx, "players"))))))
                 .then(Commands.literal("gates").executes(AllClearCommand::gates))
+                // dev: STEWARD's perimeter round the Facility (docs/facility-defenses.md)
+                .then(Commands.literal("perimeter")
+                        .then(Commands.literal("beam").then(Commands.argument("kind", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 1))
+                                .executes(ctx -> com.tmac2k.allclear.story.FacilityDefenses.demoBeam(ctx.getSource().getPlayerOrException(),
+                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "kind")) ? 1 : 0)))
+                        .then(Commands.literal("view").then(Commands.argument("relay", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3))
+                                .executes(ctx -> {
+                                    com.tmac2k.allclear.story.FacilityDefenses.view(ctx.getSource().getPlayerOrException(),
+                                            com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "relay"));
+                                    return 1;
+                                })))
+                        .then(Commands.literal("down").executes(ctx -> {
+                            com.tmac2k.allclear.story.FacilityDefenses.downAll(ctx.getSource().getLevel());
+                            ctx.getSource().sendSuccess(() -> Component.literal("STEWARD's perimeter: every relay cut"), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("reset").executes(ctx -> {
+                            com.tmac2k.allclear.story.FacilityDefenses.reset(ctx.getSource().getLevel());
+                            ctx.getSource().sendSuccess(() -> Component.literal("STEWARD's perimeter: relays live again (dark blocks stay dark)"), true);
+                            return 1;
+                        })))
                 .then(Commands.literal("steward")
                         .then(Commands.literal("destroyed").executes(ctx -> {
                             state(ctx).setStewardDestroyed(true);

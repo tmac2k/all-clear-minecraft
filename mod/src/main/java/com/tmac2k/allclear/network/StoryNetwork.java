@@ -165,6 +165,44 @@ public final class StoryNetwork {
         clientObjectiveHandler = handler;
     }
 
+    /**
+     * A perimeter laser (docs/facility-defenses.md), drawn as a solid beam by {@code PerimeterBeamRenderer}: from a
+     * spire head to a point, or to an entity it follows while it lasts.
+     *
+     * @param target entity id the beam follows, or -1 to end at (tx, ty, tz)
+     * @param kind 0 = the thin targeting line of the tell, 1 = the shot
+     */
+    public record Beam(double fx, double fy, double fz, int target, double tx, double ty, double tz, int ticks, int kind)
+            implements CustomPacketPayload {
+        public static final Type<Beam> TYPE = new Type<>(AllClear.id("perimeter_beam"));
+        public static final StreamCodec<ByteBuf, Beam> CODEC = StreamCodec.of(
+                (buf, b) -> {
+                    buf.writeDouble(b.fx()); buf.writeDouble(b.fy()); buf.writeDouble(b.fz());
+                    ByteBufCodecs.VAR_INT.encode(buf, b.target());
+                    buf.writeDouble(b.tx()); buf.writeDouble(b.ty()); buf.writeDouble(b.tz());
+                    ByteBufCodecs.VAR_INT.encode(buf, b.ticks());
+                    ByteBufCodecs.VAR_INT.encode(buf, b.kind());
+                },
+                buf -> new Beam(buf.readDouble(), buf.readDouble(), buf.readDouble(), ByteBufCodecs.VAR_INT.decode(buf),
+                        buf.readDouble(), buf.readDouble(), buf.readDouble(), ByteBufCodecs.VAR_INT.decode(buf),
+                        ByteBufCodecs.VAR_INT.decode(buf)));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    private static Consumer<Beam> clientBeamHandler = b -> {};
+
+    public static void setClientBeamHandler(Consumer<Beam> handler) {
+        clientBeamHandler = handler;
+    }
+
+    public static void sendBeam(ServerPlayer player, Beam beam) {
+        send(player, beam);
+    }
+
     /** True when this player's client draws the objective card (a real client with the channel). */
     public static boolean takesGuidance(ServerPlayer player) {
         return player.connection != null && player.connection.hasChannel(Objective.TYPE);
@@ -184,6 +222,7 @@ public final class StoryNetwork {
         registrar.playToClient(MusicCue.TYPE, MusicCue.CODEC, (p, ctx) -> clientMusicHandler.accept(p));
         registrar.playToClient(MusicStinger.TYPE, MusicStinger.CODEC, (p, ctx) -> clientStingerHandler.accept(p.context()));
         registrar.playToClient(Objective.TYPE, Objective.CODEC, (p, ctx) -> clientObjectiveHandler.accept(p));
+        registrar.playToClient(Beam.TYPE, Beam.CODEC, (p, ctx) -> clientBeamHandler.accept(p));
         registrar.playToClient(Clearance.TYPE, Clearance.CODEC, (p, ctx) -> com.tmac2k.allclear.story.FlightHome.clientCleared = p.cleared());
     }
 

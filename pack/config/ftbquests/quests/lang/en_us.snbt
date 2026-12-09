@@ -774,6 +774,9 @@
 	quest.5EFD73E6DE86AE71.quest_desc: ["Go in by day while they doze. Take the Elder, then the rest, one at a time, before the noise wakes the next."]
 	quest.5EFD73E6DE86AE71.quest_subtitle: "Its Elder and its sleepers"
 	quest.5EFD73E6DE86AE71.title: "Clear a Hold"
+	quest.5F05612A425ABFDF.quest_desc: ["Spires ring the facility. Cross the line: half your health, then a quarter every ten seconds.", "", "Three relays out in the wilds feed them: look for columns of light. In a Vigil suit, strike a breaker and hold the relay for twenty seconds.", "", "Cut all three."]
+	quest.5F05612A425ABFDF.quest_subtitle: "STEWARD's perimeter"
+	quest.5F05612A425ABFDF.title: "Cut the Feed"
 	quest.5F64C5205AA316DD.quest_desc: ["The highest thing anyone has built since the war. Built by them."]
 	quest.5F64C5205AA316DD.quest_subtitle: "The Sky"
 	quest.5F64C5205AA316DD.title: "Heavenly Conqueror"
@@ -1085,6 +1088,7 @@
 	task.26EC97200B0239EE.title: "Read this, then click here to complete"
 	task.26F3FC37674C25DF.title: "Set foot on Mars"
 	task.2778703EC6300E85.title: "Enter it"
+	task.27C9555B21542A9A.title: "Cut all three relays"
 	task.285709C17D2723B2.title: "Enter a Keystone bunker"
 	task.28D5DB7103B7CBE2.title: "Take the captain's log"
 	task.28F6D5246097DBAF.title: "Step outside the Pilgrim"

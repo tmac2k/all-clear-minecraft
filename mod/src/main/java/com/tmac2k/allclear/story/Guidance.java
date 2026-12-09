@@ -212,8 +212,14 @@ public final class Guidance {
      * Mandate. Landing Lights is ticked by hand and its reward opens chapter 8: the card stays on it.
      */
     static final List<Step> FACILITY = List.of(
-            Step.event("enter", "facility_entered").at(Guidance::facilityLeg)
+            // The walk ends at STEWARD's perimeter (or inside, for anyone in before it existed).
+            Step.events("enter", "perimeter_seen", "perimeter_down", "facility_entered").at(Guidance::facilityLeg)
                     .counting(p -> toldFacility(p) ? pylonCount(p) : 0, Guidance::pylonsReached),
+            // Then the relays, marked to the nearest one still live, counted world-wide.
+            Step.events("perimeter", "perimeter_down", "facility_entered").at(Guidance::nearestRelay)
+                    .counting(FacilityDefenses.RELAYS, p -> FacilityDefenses.cutCount(p.server.overworld())),
+            Step.event("inside", "facility_entered").at(p -> Anchors.block(p.server.overworld().getSeed(), Anchors.FACILITY)
+                    .map(f -> GlobalPos.of(Level.OVERWORLD, f.atY(64))).orElse(null)),
             Step.when("pods", p -> Story.has(p, "crew_all") || Story.has(p, "likeness_down")).at(Guidance::nearestPod).counting(5, Guidance::crewOut),
             Step.event("likeness", "likeness_down"),
             Step.event("blanks", "blanks_seen"),
@@ -240,6 +246,12 @@ public final class Guidance {
         var facility = Anchors.block(p.server.overworld().getSeed(), Anchors.FACILITY);
         if (facility.isEmpty()) return null;
         return GlobalPos.of(Level.OVERWORLD, com.tmac2k.allclear.world.Waypoints.compassTarget(p, facility.get()).atY(64));
+    }
+
+    @Nullable
+    static GlobalPos nearestRelay(ServerPlayer p) {
+        BlockPos r = FacilityDefenses.nearestLiveRelay(p);
+        return r == null ? null : GlobalPos.of(Level.OVERWORLD, r.atY(64));
     }
 
     static int pylonCount(ServerPlayer p) {

@@ -903,6 +903,7 @@ public final class Monolith {
     /** A breaker struck (blow, use or arrow). Only an open one in the disconnect step or a containment attempt counts. */
     public static boolean strikeBreaker(ServerPlayer player, BlockPos pos, boolean ranged) {
         if (TutorialRelay.strike(player, pos, ranged)) return true;   // the hex hall's damaged relay
+        if (FacilityDefenses.strike(player, pos)) return true;   // STEWARD's perimeter relays, out in the wilds
         StewardCoreEntity c = near(player.serverLevel(), pos);
         if (c == null || !vault(c).contains(player.position())) return false;
         int i = -1;

@@ -9,6 +9,8 @@
   "subtitles.allclear.crew.death": "Crew member goes down",
   "death.attack.allclear.steward": "%1$s was unmade by STEWARD",
   "death.attack.allclear.steward.player": "%1$s was unmade by STEWARD while fighting %2$s",
+  "death.attack.allclear.perimeter": "%1$s was cut down by STEWARD's perimeter",
+  "death.attack.allclear.perimeter.player": "%1$s was cut down by STEWARD's perimeter while fighting %2$s",
   "itemGroup.allclear": "All Clear",
   "allclear.menu.descent": "PILGRIM DESCENT",
   "allclear.menu.descent.0": "Locking onto the recall beacon",

@@ -191,6 +191,21 @@
 		}
 		{
 			dependencies: ["3E6D28133067B28F"]
+			icon: { id: "minecraft:lightning_rod" }
+			id: "5F05612A425ABFDF"
+			rewards: [
+				{ count: 2, id: "31E3C0387B0D5314", item: { count: 1, id: "minecraft:golden_apple" }, type: "item" }
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "31E3C1387B0D54C7", permission_level: 2, silent: true, type: "command" }
+				{ id: "31E3C2387B0D567A", type: "xp", xp: 200 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/perimeter_down", criterion: "", icon: { id: "minecraft:lightning_rod" }, id: "27C9555B21542A9A", type: "advancement" }
+			]
+			x: -19.75d
+			y: -2.25d
+		}
+		{
+			dependencies: ["5F05612A425ABFDF"]
 			icon: { id: "allclear:black_glossy_panel" }
 			id: "11487EA42322A6E7"
 			rewards: [
@@ -200,7 +215,7 @@
 			tasks: [
 				{ advancement: "allclear:story/facility_entered", criterion: "", icon: { id: "allclear:black_glossy_panel" }, id: "55286934D30C7540", type: "advancement" }
 			]
-			x: -19.0d
+			x: -18.5d
 			y: -0.75d
 		}
 		{

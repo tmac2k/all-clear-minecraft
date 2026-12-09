@@ -46,9 +46,14 @@ public final class Facility {
         Monolith.ensure(player);   // v3: the arena and the tower in the vault
         FacilityHardware.ensure(player);   // and STEWARD's hardware in the other rooms
         if (steward && !SuitGates.facility(player)) return;
+        // STEWARD's perimeter still live: however they got past the spires, nothing in here counts yet.
+        if (steward && FacilityDefenses.blocksEntry(player, level)) {
+            Thoughts.say(player, "steward_perimeter_inside", Thoughts.STEWARD);   // once: why nothing in here answers
+            return;
+        }
         if (Story.award(player, "facility_entered")) {
             Thoughts.think(player, "facility");
-            if (steward) Thoughts.say(player, "steward_facility", Thoughts.STEWARD);
+            if (steward) Thoughts.say(player, FacilityDefenses.cutCount(level) > 0 ? "steward_facility_forced" : "steward_facility", Thoughts.STEWARD);
         }
         if (!Story.has(player, "blanks_seen") && !level.getEntitiesOfClass(BlankEntity.class, player.getBoundingBox().inflate(12)).isEmpty()) {
             Story.award(player, "blanks_seen");

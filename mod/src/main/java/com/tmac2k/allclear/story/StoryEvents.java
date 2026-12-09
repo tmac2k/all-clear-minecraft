@@ -61,6 +61,7 @@ public final class StoryEvents {
         Monolith.register(bus);   // once left unwired: relay left-clicks, arrows, the vault lock and respawns were dead
         FacilityHardware.register(bus);
         TutorialRelay.register(bus);
+        FacilityDefenses.register(bus);
         bus.addListener(StoryEvents::onLogin);
         bus.addListener(StoryEvents::onPlayerTick);
         bus.addListener(StoryEvents::onRightClickBlock);
@@ -332,6 +333,7 @@ public final class StoryEvents {
         QuietEarth.tick(player, level);
         Keystone.tick(player, level);
         Facility.tick(player, level);
+        FacilityDefenses.tick(player, level);
         FacilityGuide.tick(player, level);
         OwnVoice.tickHelpers(player, level);
         Thoughts.tick(player);

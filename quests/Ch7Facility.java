@@ -22,7 +22,17 @@ final class Ch7Facility {
                 .give("allclear:flare", 16).loot("tier3").xp(80)
                 .tell("/allclear nearest facility");
 
-        c.quest("enter", 2, 0).title("Black Glass").icon("allclear:black_glossy_panel").after("why")
+        c.quest("feed", 1.25, -1.5).title("Cut the Feed").icon("minecraft:lightning_rod").after("why")
+                .subtitle("STEWARD's perimeter")
+                .desc("Spires ring the facility. Cross the line: half your health, then a quarter every ten seconds.",
+                        "",
+                        "Three relays out in the wilds feed them: look for columns of light. In a Vigil suit, strike a breaker and hold the relay for twenty seconds.",
+                        "",
+                        "Cut all three.")
+                .event("perimeter_down", "Cut all three relays")
+                .give("minecraft:golden_apple", 2).loot("tier3").xp(200);
+
+        c.quest("enter", 2.5, 0).title("Black Glass").icon("allclear:black_glossy_panel").after("feed")
                 .subtitle("STEWARD's facility")
                 .desc("Get inside. Its sentries see in a cone in front of them: stay out of it, or be ready.")
                 .event("facility_entered", "Get inside STEWARD's facility")

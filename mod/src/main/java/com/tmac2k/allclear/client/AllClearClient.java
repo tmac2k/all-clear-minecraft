@@ -33,6 +33,7 @@ public class AllClearClient {
         StoryClient.register(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         container.registerConfig(ModConfig.Type.CLIENT, StorySettings.SPEC, "allclear-story-client.toml");
         StoryHud.register(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
+        PerimeterBeamRenderer.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // the perimeter lasers
         MusicDirector.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // the score (docs/music-design.md)
         com.tmac2k.allclear.client.menu.MenuArt.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // menu artwork
     }
