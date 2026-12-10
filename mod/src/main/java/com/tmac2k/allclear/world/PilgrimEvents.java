@@ -26,7 +26,8 @@ public final class PilgrimEvents {
     private PilgrimEvents() {}
 
     public static void register(IEventBus bus) {
-        bus.addListener(PilgrimEvents::onUse);
+        // Ahead of the story's console handler (the captain's log), which cancels the click.
+        bus.addListener(net.neoforged.bus.api.EventPriority.HIGH, PilgrimEvents::onUse);
     }
 
     private static void onUse(PlayerInteractEvent.RightClickBlock event) {
