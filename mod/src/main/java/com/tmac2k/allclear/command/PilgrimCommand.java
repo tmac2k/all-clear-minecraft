@@ -41,6 +41,7 @@ final class PilgrimCommand {
                 .then(Commands.literal("strip").executes(PilgrimCommand::strip))
                 .then(Commands.literal("glue").executes(PilgrimCommand::glue))
                 .then(Commands.literal("assemble").executes(PilgrimCommand::assemble))
+                .then(Commands.literal("doors").executes(PilgrimCommand::doors))
                 .then(Commands.literal("survey").executes(PilgrimCommand::survey))
                 .then(Commands.literal("refit").executes(PilgrimCommand::refit))
                 .then(Commands.literal("bodies").executes(PilgrimCommand::bodies))
@@ -340,6 +341,33 @@ final class PilgrimCommand {
             say(ctx, sb.toString());
         }
         return say(ctx, n + " blocks in her envelope; glue box " + g);
+    }
+
+    /** Every door in her glue box, and anything solid standing in its way (either side, either half). */
+    private static int doors(CommandContext<CommandSourceStack> ctx) {
+        BuildPiece p = piece(ctx);
+        if (p == null) return say(ctx, "no crash site on this world") - 1;
+        ServerLevel level = ctx.getSource().getLevel();
+        var g = PilgrimRefit.glueBox(p.origin(), p.rot());
+        int doors = 0, blocked = 0;
+        for (BlockPos q : BlockPos.betweenClosed(g.minX(), g.minY(), g.minZ(), g.maxX(), g.maxY(), g.maxZ())) {
+            var st = level.getBlockState(q);
+            if (!(st.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)) continue;
+            if (st.getValue(net.minecraft.world.level.block.DoorBlock.HALF) != net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) continue;
+            doors++;
+            var f = st.getValue(net.minecraft.world.level.block.DoorBlock.FACING);
+            StringBuilder sb = new StringBuilder();
+            for (var side : new net.minecraft.core.Direction[]{f, f.getOpposite()})
+                for (int up = 0; up <= 1; up++) {
+                    BlockPos c = q.relative(side).above(up);
+                    var cs = level.getBlockState(c);
+                    if (!cs.getCollisionShape(level, c).isEmpty() && !(cs.getBlock() instanceof net.minecraft.world.level.block.DoorBlock))
+                        sb.append(" ").append(side).append(up == 0 ? " low " : " high ").append(id(level, c)).append(" at ").append(c.toShortString()).append(";");
+                }
+            if (sb.length() > 0) blocked++;
+            say(ctx, "  door " + id(level, q) + " at " + q.toShortString() + " facing " + f + (sb.length() > 0 ? " BLOCKED:" + sb : " clear"));
+        }
+        return say(ctx, doors + " doors, " + blocked + " blocked");
     }
 
     private static int say(CommandContext<CommandSourceStack> ctx, String line) {

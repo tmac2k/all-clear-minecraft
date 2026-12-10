@@ -163,7 +163,7 @@ public final class SkiffPilot {
         @Nullable BlockPos retro;      // the retro throttle, behind the typewriter (newer skiffs only)
         @Nullable Object body;         // the Sable sub-level the skiff is
         Direction nose = Direction.EAST;   // which way she points, in her plot
-        int cruise, trim, held;
+        int cruise, trim, held, trimClock;
         int braking, still;            // ticks S has been held; ticks stood still on the brake
         boolean warned;                // told once that an old skiff has no retros
     }
@@ -357,6 +357,13 @@ public final class SkiffPilot {
         if (f.trim > 0 && sinking > t.holdRest()) lift = Math.max(f.trim, Math.min(f.trim + (int) Math.round(sinking * t.hold()), t.holdMax()));
         // The Pilgrim's keels hardly drag: rising, she would coast on up on a trim a shade over her hover, so the belly eases off too.
         else if (f.profile == Profile.PILGRIM && f.trim > 0 && -sinking > t.holdRest()) lift = Math.max(0, f.trim - (int) Math.round(-sinking * t.hold()));
+        // The Pilgrim learns her hover: hands off the keys, the trim walks a notch every half second toward whatever holds
+        // her height (her weight and keel lift differ from site to site, so a fixed hover setting climbs or sinks).
+        if (f.profile == Profile.PILGRIM && !space && !shift && ++f.trimClock >= 10) {
+            f.trimClock = 0;
+            if (-sinking > 0.15 && f.trim > 0) f.trim--;
+            else if (sinking > 0.15 && f.trim < t.holdMax()) f.trim++;
+        }
         if (space && !shift) {
             f.trim = Math.max(f.trim, t.hover());
             lift = Math.max(lift, (int) Math.round(Mth.lerp(fast, t.climb(), f.trim + t.climbFast())));

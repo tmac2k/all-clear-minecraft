@@ -1,0 +1,28 @@
+# Doors in the refitted Pilgrim, then hands-off hover: climb on Space, let go, does she hold her height?
+size 1280 720
+world shots_pilgrim_doors 20261211
+wait 100
+run allclear intro world off
+run gamemode spectator
+run difficulty peaceful
+gui off
+find allclear:crash_site crash_site
+wait 300
+run allclear pilgrim refit
+wait 40
+run allclear pilgrim doors
+run allclear pilgrim assemble
+wait 60
+run allclear pilgrim key space down
+wait 80
+run allclear pilgrim key space up
+run allclear pilgrim bodies
+wait 100
+run allclear pilgrim bodies
+wait 100
+run allclear pilgrim bodies
+wait 100
+run allclear pilgrim bodies
+wait 100
+run allclear pilgrim bodies
+quit

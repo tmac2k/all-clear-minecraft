@@ -379,6 +379,9 @@ public final class PilgrimRefit {
         for (Machine m : machines) place(b, m);
         legs(b);
         hatch(b);
+        // 5b. Her doorways: straightening the tilted wreck cell by cell leaves a door sunk into its deck here, a stair
+        //     step or a hull plate against one there (Dec 10 play test). Sunk doors come up a block; the rest are cleared.
+        clearDoorways(level, glueBox(origin, rot));
         // 6. The keels on, and the ground under the feet firm.
         for (Machine m : machines)
             if (m.kind() == Kind.LEVER && m.channel() == Channel.KEEL) setLever(level, world(origin, rot, straight(m.sx(), m.sy(), m.lz())), 15);
@@ -719,5 +722,39 @@ public final class PilgrimRefit {
         }
         if (n > 0) AllClear.LOGGER.info("[PILGRIM] swept {} blocks the assembler left at the crash site", n);
         return n;
+    }
+
+    /** Frees every door in her glue box: a door sunk into its deck rises a block, then whatever solid stands against either face of either half goes (never ladders or other doors). */
+    static void clearDoorways(ServerLevel level, BoundingBox box) {
+        List<BlockPos> doors = new ArrayList<>();
+        for (BlockPos q : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            BlockState s = level.getBlockState(q);
+            if (s.getBlock() instanceof DoorBlock && s.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) doors.add(q.immutable());
+        }
+        for (BlockPos q : doors) {
+            BlockState lower = level.getBlockState(q), upper = level.getBlockState(q.above());
+            Direction f = lower.getValue(DoorBlock.FACING);
+            BlockPos a = q.relative(f), c = q.relative(f.getOpposite());
+            if (blocks(level, a) && blocks(level, c) && !blocks(level, a.above()) && !blocks(level, c.above()) && !blocks(level, a.above(2)) && !blocks(level, c.above(2))
+                    && !(level.getBlockState(q.above(2)).getBlock() instanceof DoorBlock)) {   // the frame header over it becomes its top half
+                BlockState floor = level.getBlockState(a);
+                int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;   // no shape updates: a half alone for a moment pops off
+                level.setBlock(q.above(2), upper, quiet);
+                level.setBlock(q.above(), lower, quiet);
+                level.setBlock(q, floor, quiet);
+                q = q.above();
+            }
+            for (Direction side : new Direction[]{f, f.getOpposite()})
+                for (int up = 0; up <= 1; up++) {
+                    BlockPos p = q.relative(side).above(up);
+                    if (blocks(level, p)) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+        }
+    }
+
+    private static boolean blocks(ServerLevel level, BlockPos p) {
+        BlockState s = level.getBlockState(p);
+        if (s.getBlock() instanceof DoorBlock || s.getBlock() instanceof LadderBlock) return false;
+        return !s.getCollisionShape(level, p).isEmpty();
     }
 }

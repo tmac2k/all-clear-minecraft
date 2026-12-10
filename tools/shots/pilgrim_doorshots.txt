@@ -1,0 +1,26 @@
+# Look at the refitted Pilgrim's three doors from inside.
+size 1280 720
+world shots_pilgrim_doors 20261211
+wait 100
+run allclear intro world off
+run gamemode spectator
+run difficulty peaceful
+gui off
+find allclear:crash_site crash_site
+wait 300
+run allclear pilgrim refit
+run allclear pilgrim doors
+wait 40
+run tp @s 19.5 124.6 8.5 90 25
+wait 30
+shot pilgrim_40_upper_hatch
+run tp @s 11.5 124.6 8.5 -90 25
+wait 30
+shot pilgrim_41_upper_hatch_back
+run tp @s 1.5 119.6 8.5 90 20
+wait 30
+shot pilgrim_42_cockpit_hatch
+run tp @s 7.5 119.6 11.5 0 20
+wait 30
+shot pilgrim_43_port_hatch
+quit
