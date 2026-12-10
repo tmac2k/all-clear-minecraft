@@ -57,10 +57,15 @@ run allclear pilgrim throttle down 10
 wait 80
 run allclear pilgrim bodies
 run allclear pilgrim throttle down 0
-run allclear pilgrim throttle lift 6
+# Climb clear of the ground (her belly thrusters blow into it below about two blocks), then find the hover.
+run allclear pilgrim throttle lift 12
+wait 300
+run allclear pilgrim bodies
+run allclear pilgrim throttle lift 5
 wait 100
 run allclear pilgrim bodies
-run allclear pilgrim throttle lift 3
+wait 100
+run allclear pilgrim bodies
 # Ahead on both engines.
 run allclear pilgrim throttle port 6
 run allclear pilgrim throttle starboard 6
@@ -71,6 +76,9 @@ run allclear pilgrim throttle port 10
 run allclear pilgrim throttle starboard 10
 wait 120
 run allclear pilgrim bodies
+run allclear pilgrim throttle lift 12
+wait 60
+run allclear pilgrim throttle lift 5
 # A turn: starboard engine harder.
 run allclear pilgrim throttle port 4
 run allclear pilgrim throttle starboard 12

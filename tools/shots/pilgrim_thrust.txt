@@ -1,0 +1,22 @@
+# Pilgrim thrust check: which thrusters see clear exhaust, signal and fuel.
+size 1280 720
+world shots_pilgrim_thrust 20261211
+wait 100
+run allclear intro world off
+run gamemode spectator
+run difficulty peaceful
+gui off
+find allclear:crash_site crash_site
+wait 300
+run allclear pilgrim refit
+wait 40
+run allclear pilgrim assemble
+wait 80
+run allclear pilgrim throttle port 10
+run allclear pilgrim throttle starboard 10
+run allclear pilgrim throttle retro 10
+run allclear pilgrim throttle lift 10
+wait 40
+run allclear pilgrim thrusters
+wait 20
+quit

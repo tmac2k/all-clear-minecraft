@@ -122,6 +122,9 @@ public final class ShotDirector {
         // Unattended: keep running when the window isn't focused, and close the pause menu if it opens.
         mc.options.pauseOnLostFocus = false;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+        if (mc.screen instanceof GraphicsPicker picker) picker.onClose();   // the first-launch picker would wait for a click forever
+        // With the HUD off the run is filming the world: an inventory that opened (a stray key on the unfocused window) would cover it.
+        if (mc.options.hideGui && mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.setScreen(null);
         // Shot worlds are new worlds, so the Act 0 cinematic would play over the captures: close it.
         if (skipCinematic && mc.screen instanceof com.tmac2k.allclear.client.cinematic.CinematicScreen cs) cs.skipForShots();
         if (mc.options.hideGui && !STEPS.isEmpty()) hideTitles();   // a biome title already showing, or one started after "gui off"

@@ -44,6 +44,7 @@ final class PilgrimCommand {
                 .then(Commands.literal("survey").executes(PilgrimCommand::survey))
                 .then(Commands.literal("refit").executes(PilgrimCommand::refit))
                 .then(Commands.literal("bodies").executes(PilgrimCommand::bodies))
+                .then(Commands.literal("thrusters").executes(PilgrimCommand::thrusters))
                 .then(Commands.literal("key")
                         .then(Commands.argument("key", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(KEYS.keySet(), b))
@@ -233,6 +234,38 @@ final class PilgrimCommand {
         } catch (ReflectiveOperationException ex) {
             return say(ctx, "could not move the throttle: " + ex) - 1;
         }
+    }
+
+    /** Every thruster in her body: where, facing, signal, fuel and how clear its exhaust is (thrust scales with it). */
+    private static int thrusters(CommandContext<CommandSourceStack> ctx) {
+        ServerLevel level = ctx.getSource().getLevel();
+        int n = 0;
+        try {
+            for (Object sub : SkiffPilot.subLevels(level)) {
+                Object box = SkiffPilot.call(SkiffPilot.call(sub, "getPlot"), "getBoundingBox");
+                int x0 = (int) SkiffPilot.call(box, "minX"), y0 = (int) SkiffPilot.call(box, "minY"), z0 = (int) SkiffPilot.call(box, "minZ");
+                int x1 = (int) SkiffPilot.call(box, "maxX"), y1 = (int) SkiffPilot.call(box, "maxY"), z1 = (int) SkiffPilot.call(box, "maxZ");
+                if ((long) (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > 400_000) continue;
+                for (BlockPos q : BlockPos.betweenClosed(x0, y0, z0, x1, y1, z1)) {
+                    if (!id(level, q).equals("createpropulsion:thruster")) continue;
+                    BlockEntity be = level.getBlockEntity(q);
+                    String clear = "?";
+                    try {
+                        clear = be.getClass().getMethod("getEmptyBlocks").invoke(be) + "/" + be.getClass().getMethod("getUnobstructedBlocks").invoke(be);
+                    } catch (ReflectiveOperationException | RuntimeException ignored) {
+                    }
+                    var tank = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, q, null);
+                    String fuel = tank == null || tank.getTanks() == 0 ? "no tank" : tank.getFluidInTank(0).getAmount() + " mB";
+                    say(ctx, String.format(Locale.ROOT, "thruster %s facing %s signal %d fuel %s clear %s", q.subtract(new BlockPos(x0, y0, z0)).toShortString(),
+                            level.getBlockState(q).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING),
+                            level.getBestNeighborSignal(q), fuel, clear));
+                    n++;
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return say(ctx, "could not list her thrusters: " + e) - 1;
+        }
+        return say(ctx, n + " thrusters");
     }
 
     private static int say(CommandContext<CommandSourceStack> ctx, String line) {

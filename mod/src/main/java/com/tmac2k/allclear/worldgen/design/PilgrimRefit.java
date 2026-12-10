@@ -48,7 +48,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * <ul>
  *   <li>Lattice Keels along the roof spine, above the centre of mass, so the lift holds her upright like a
  *       pendulum; enough of them to carry about {@link #KEEL_SHARE} of her weight;</li>
- *   <li>four belly thrusters (fore and aft of the centre of mass) for the rest of the lift, four roof thrusters
+ *   <li>eight belly thrusters (fore and aft of the centre of mass) for the rest of the lift, four roof thrusters
  *       to push her down, eighteen main thrusters filling the two stern bells, two retros in the nose, and
  *       side thrusters at the nose and tail that turn her with the engines;</li>
  *   <li>a dash on the flight deck laid out like the skiff's, so {@link SkiffPilot} flies her from the same keys:
@@ -72,7 +72,9 @@ public final class PilgrimRefit {
     /** Mass one powered Lattice Keel holds up: lift_strength in data/allclear/floating_materials/lattice.json. */
     public static final double KEEL_LIFT = 250;
     /** Share of her weight the keels carry; the belly thrusters carry the rest, and climb. */
-    public static final double KEEL_SHARE = 0.9;
+    public static final double KEEL_SHARE = 0.97;
+    /** Sable weighs her heavier than the block-by-block estimate: 4117.5 assembled against 3660 surveyed (Dec 10 calibration). */
+    public static final double MASS_FACTOR = 1.125;
     /** Fewest keels a refit takes, whatever she weighs. */
     public static final int MIN_KEELS = 6;
     /** The first item of every frequency on her (links and keys): the skiff's is orange. */
@@ -270,7 +272,7 @@ public final class PilgrimRefit {
                 }
         // The machines, legs and plating the refit adds: about 120.
         double added = 120;
-        double total = m + added;
+        double total = (m + added) * MASS_FACTOR;
         int keels = Math.max(MIN_KEELS, (int) Math.ceil(total * KEEL_SHARE / KEEL_LIFT));
         return new Survey(total, m > 0 ? mx / m : 0, m > 0 ? my / m : 5, n, keels);
     }
@@ -461,7 +463,7 @@ public final class PilgrimRefit {
         List<Machine> m = new ArrayList<>();
         int c = (int) Math.round(survey.comX());
         // Belly lift: fore and aft pairs either side of the centre of mass, hung under the keel, nozzles down.
-        for (int dx : new int[]{-8, 8})
+        for (int dx : new int[]{-12, -4, 4, 12})
             for (int lz : new int[]{-2, 2}) {
                 int sx = clear(c + dx);
                 m.add(new Machine(Kind.THRUSTER, sx, -1, lz, Direction.UP, Channel.LIFT));
