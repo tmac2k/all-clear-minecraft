@@ -68,6 +68,11 @@ public final class ModBlocks {
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(25F, 1200F)
                     .requiresCorrectToolForDrops().sound(SoundType.METAL).lightLevel(s -> 12)));
 
+    /** The Lattice Keel: Hexium lift for a Create Aeronautics craft, lifting only while powered (the Pilgrim refit). */
+    public static final DeferredBlock<com.tmac2k.allclear.block.LatticeKeelBlock> LATTICE_KEEL = withItem("lattice_keel",
+            () -> new com.tmac2k.allclear.block.LatticeKeelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(25F, 1200F)
+                    .requiresCorrectToolForDrops().sound(SoundType.METAL).lightLevel(s -> s.getValue(com.tmac2k.allclear.block.LatticeKeelBlock.POWERED) ? 12 : 3)));
+
     /** K3: STEWARD's near-black polished panel. Mirror-glossy with shaders (K8). */
     public static final DeferredBlock<Block> BLACK_GLOSSY_PANEL = withItem("black_glossy_panel",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(25F, 1200F)

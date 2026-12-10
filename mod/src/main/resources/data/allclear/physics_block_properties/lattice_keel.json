@@ -1,0 +1,12 @@
+{
+  "selector": "allclear:lattice_keel",
+  "properties": {
+    "sable:mass": 1.0,
+    "sable:floating_material": "allclear:lattice_dormant"
+  },
+  "overrides": {
+    "powered=true": {
+      "sable:floating_material": "allclear:lattice"
+    }
+  }
+}

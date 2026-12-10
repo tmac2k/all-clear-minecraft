@@ -1,0 +1,35 @@
+# Pilgrim flight, stage 0 (docs/lander-flight-analysis.md): strip the earth from round the wreck, glue it,
+# assemble it and read its Sable mass and centre of mass, with frame rate and server tick before and after.
+size 1280 720
+world shots_pilgrim_calibrate 20261210
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run difficulty peaceful
+gui off
+find allclear:crash_site crash_site
+wait 300
+look 11 6 -38 2 4 0
+wait 100
+fps before
+shot pilgrim_00_before
+run allclear pilgrim box
+run allclear pilgrim strip
+wait 40
+shot pilgrim_01_stripped
+run allclear pilgrim glue
+wait 20
+run allclear pilgrim assemble
+wait 100
+run allclear pilgrim bodies
+fps assembled
+shot pilgrim_02_assembled
+wait 200
+run allclear pilgrim bodies
+fps settled
+shot pilgrim_03_settled
+look 40 18 -30 2 4 0
+wait 40
+shot pilgrim_04_high
+quit

@@ -158,6 +158,12 @@ public final class WorldEvents {
         return piece != null && CrashSite.inHull(piece.origin(), piece.rot(), at);
     }
 
+    /** The crash site's piece on this world (cached), or null. */
+    @org.jetbrains.annotations.Nullable
+    public static BuildPiece crashPiece(ServerLevel level) {
+        return CRASH.computeIfAbsent(level, WorldEvents::findCrashPiece).orElse(null);
+    }
+
     private static java.util.Optional<BuildPiece> findCrashPiece(ServerLevel level) {
         var chunkPos = Anchors.get(level.getSeed(), Anchors.CRASH_SITE);
         if (chunkPos.isEmpty()) return java.util.Optional.empty();

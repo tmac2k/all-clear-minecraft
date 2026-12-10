@@ -1,0 +1,12 @@
+{
+  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "aeronautics"}],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["PLP", "LHL", "PLP"],
+  "key": {
+    "P": {"item": "allclear:hull_plate_dark"},
+    "L": {"item": "aeronautics:levitite"},
+    "H": {"item": "allclear:hexium_ingot"}
+  },
+  "result": {"id": "allclear:lattice_keel", "count": 1}
+}

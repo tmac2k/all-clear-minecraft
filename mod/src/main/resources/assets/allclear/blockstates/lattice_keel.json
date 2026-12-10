@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "powered=false": {"model": "allclear:block/lattice_keel"},
+    "powered=true": {"model": "allclear:block/lattice_keel_powered"}
+  }
+}

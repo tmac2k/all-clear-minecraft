@@ -157,6 +157,7 @@ public final class AllClearCommand {
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[] {"bunker", "settlement", "facility", "crash_site", "ruins"}, b))
                                 .executes(AllClearCommand::nearest)))
                 .then(SkiffCommand.node())
+                .then(PilgrimCommand.node())
                 .then(Commands.literal("noise").then(Commands.literal("scan").executes(c -> {   // B4: what the machine noise scan counts here
                     var src = c.getSource();
                     for (String line : com.tmac2k.allclear.story.MachineNoise.describe(src.getLevel(), net.minecraft.core.BlockPos.containing(src.getPosition())))
