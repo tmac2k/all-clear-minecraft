@@ -1,5 +1,5 @@
 {
-	"prevent_self_lift": true,
+	"prevent_self_lift": false,
 	"scale_friction_with_gravity": true,
 	"lift_strength": 250,
 	"transition_speed": 3,

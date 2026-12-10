@@ -45,6 +45,7 @@ final class PilgrimCommand {
                 .then(Commands.literal("refit").executes(PilgrimCommand::refit))
                 .then(Commands.literal("bodies").executes(PilgrimCommand::bodies))
                 .then(Commands.literal("thrusters").executes(PilgrimCommand::thrusters))
+                .then(Commands.literal("envelope").executes(PilgrimCommand::envelope))
                 .then(Commands.literal("key")
                         .then(Commands.argument("key", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(KEYS.keySet(), b))
@@ -123,6 +124,7 @@ final class PilgrimCommand {
         try {
             be.getClass().getMethod("assembleOrDisassemble").invoke(be);
             Object failure = be.getClass().getMethod("getLastAssemblyException").invoke(be);
+            if (failure == null) PilgrimRefit.sweepLeftovers(ctx.getSource().getLevel(), p.origin(), p.rot());
             return say(ctx, failure == null ? "assembler pulled" : "assembly failed: " + failure);
         } catch (ReflectiveOperationException e) {
             return say(ctx, "could not pull the assembler: " + e) - 1;
@@ -178,12 +180,41 @@ final class PilgrimCommand {
                 say(ctx, String.format(Locale.ROOT, "body: mass %.2f centre %s", (double) SkiffPilot.call(mass, "getMass"),
                         SkiffPilot.call(mass, "getCenterOfMass")));
                 say(ctx, "  pose " + SkiffPilot.call(sub, "logicalPose"));
+                shipFrame(ctx, level, sub);
                 say(ctx, "  velocity " + sub.getClass().getField("latestLinearVelocity").get(sub)
                         + " spin " + sub.getClass().getField("latestAngularVelocity").get(sub));
             }
             return subs.size();
         } catch (ReflectiveOperationException | RuntimeException e) {
             return say(ctx, "could not read the physics bodies: " + e) - 1;
+        }
+    }
+
+    /** Her centre of mass in the refit's own frame (sx along her, sy up from the base, lz across), from the typewriter's plot position. */
+    private static void shipFrame(CommandContext<CommandSourceStack> ctx, ServerLevel level, Object sub) {
+        BuildPiece p = piece(ctx);
+        if (p == null) return;
+        BlockPos tw = typewriter(level, p);
+        if (tw == null) return;
+        try {
+            Object com = SkiffPilot.call(SkiffPilot.call(sub, "logicalPose"), "rotationPoint");
+            double cx = (double) com.getClass().getMethod("x").invoke(com) - (tw.getX() + 0.5), cy = (double) com.getClass().getMethod("y").invoke(com) - (tw.getY() + 0.5),
+                    cz = (double) com.getClass().getMethod("z").invoke(com) - (tw.getZ() + 0.5);
+            BlockPos ax = new BlockPos(1, 0, 0).rotate(p.rot()), az = new BlockPos(0, 0, 1).rotate(p.rot());
+            say(ctx, String.format(Locale.ROOT, "  centre in her frame: sx %.2f sy %.2f lz %.2f", PilgrimRefit.TYPEWRITER.getX() + cx * ax.getX() + cz * ax.getZ(),
+                    PilgrimRefit.TYPEWRITER.getY() + cy, PilgrimRefit.TYPEWRITER.getZ() + cx * az.getX() + cz * az.getZ()));
+            // Where her lift really is, in the same plot space as the centre of mass: keels, belly thrusters.
+            double kx = 0, kz = 0, bx = 0, bz = 0; int kn = 0, bn = 0;
+            for (BlockPos q : BlockPos.betweenClosed(tw.offset(-70, -25, -40), tw.offset(70, 25, 40))) {
+                var st = level.getBlockState(q);
+                if (st.is(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("allclear:lattice_keel")))) { kx += q.getX() + 0.5; kz += q.getZ() + 0.5; kn++; }
+                else if (id(level, q).equals("createpropulsion:thruster") && st.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING) == net.minecraft.core.Direction.UP) { bx += q.getX() + 0.5; bz += q.getZ() + 0.5; bn++; }
+            }
+            double ox = (double) com.getClass().getMethod("x").invoke(com), oz = (double) com.getClass().getMethod("z").invoke(com);
+            say(ctx, String.format(Locale.ROOT, "  lift vs centre (plot x, z): %d keels at %+.2f %+.2f, %d belly at %+.2f %+.2f; plot axis of sx is (%d, %d)",
+                    kn, kn == 0 ? 0 : kx / kn - ox, kn == 0 ? 0 : kz / kn - oz, bn, bn == 0 ? 0 : bx / bn - ox, bn == 0 ? 0 : bz / bn - oz, ax.getX(), ax.getZ()));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            say(ctx, "  centre in her frame: " + e);
         }
     }
 
@@ -230,6 +261,7 @@ final class PilgrimCommand {
         if (be == null) return say(ctx, "no " + ch + " throttle at " + lever.offset(shift).toShortString()) - 1;
         try {
             be.getClass().getMethod("setSignal", int.class).invoke(be, power);
+            for (Object sub : SkiffPilot.subLevels(level)) SkiffPilot.wake(level, sub);
             return say(ctx, ch + " throttle at " + power);
         } catch (ReflectiveOperationException ex) {
             return say(ctx, "could not move the throttle: " + ex) - 1;
@@ -266,6 +298,42 @@ final class PilgrimCommand {
             return say(ctx, "could not list her thrusters: " + e) - 1;
         }
         return say(ctx, n + " thrusters");
+    }
+
+    /** What's left in her flight envelope outside her glue box (anything here can catch her as she rises). */
+    private static int envelope(CommandContext<CommandSourceStack> ctx) {
+        BuildPiece p = piece(ctx);
+        if (p == null) return say(ctx, "no crash site on this world") - 1;
+        ServerLevel level = ctx.getSource().getLevel();
+        var g = PilgrimRefit.glueBox(p.origin(), p.rot());
+        java.util.Map<String, Integer> ids = new java.util.TreeMap<>();
+        int n = 0;
+        for (BlockPos q : BlockPos.betweenClosed(g.minX() - 2, g.minY(), g.minZ() - 2, g.maxX() + 2, g.maxY() + 25, g.maxZ() + 2)) {
+            if (g.isInside(q) || level.getBlockState(q).isAir()) continue;
+            if (q.getY() < g.minY() + 3 && !(q.getX() >= g.minX() && q.getX() <= g.maxX() && q.getZ() >= g.minZ() && q.getZ() <= g.maxZ())) continue;
+            String id = id(level, q);
+            if (ids.merge(id, 1, Integer::sum) <= 2) say(ctx, "  " + id + " at " + q.toShortString());
+            n++;
+        }
+        // Left in the world inside her glue box above the ground (after assembly: what she can hit climbing).
+        java.util.Map<String, Integer> left = new java.util.TreeMap<>();
+        for (BlockPos q : BlockPos.betweenClosed(g.minX(), g.minY() + 3, g.minZ(), g.maxX(), g.maxY(), g.maxZ())) {
+            if (level.getBlockState(q).isAir()) continue;
+            String id = id(level, q);
+            if (left.merge(id, 1, Integer::sum) <= 3) say(ctx, "  left " + id + " at " + q.toShortString());
+        }
+        left.forEach((k, v) -> say(ctx, String.format(Locale.ROOT, "%5d left %s", v, k)));
+        ids.forEach((k, v) -> say(ctx, String.format(Locale.ROOT, "%5d %s", v, k)));
+        // Under each belly thruster: what its exhaust meets first.
+        for (BlockPos q : BlockPos.betweenClosed(g.minX(), g.minY(), g.minZ(), g.maxX(), g.maxY(), g.maxZ())) {
+            var st = level.getBlockState(q);
+            if (!id(level, q).equals("createpropulsion:thruster")) continue;
+            if (st.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING) != net.minecraft.core.Direction.UP) continue;
+            StringBuilder sb = new StringBuilder("  belly " + q.toShortString() + ":");
+            for (int d = 1; d <= 6; d++) sb.append(" ").append(id(level, q.below(d)).replace("minecraft:", ""));
+            say(ctx, sb.toString());
+        }
+        return say(ctx, n + " blocks in her envelope; glue box " + g);
     }
 
     private static int say(CommandContext<CommandSourceStack> ctx, String line) {

@@ -48,7 +48,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * <ul>
  *   <li>Lattice Keels along the roof spine, above the centre of mass, so the lift holds her upright like a
  *       pendulum; enough of them to carry about {@link #KEEL_SHARE} of her weight;</li>
- *   <li>eight belly thrusters (fore and aft of the centre of mass) for the rest of the lift, four roof thrusters
+ *   <li>sixteen belly thrusters (fore and aft of the centre of mass) for the rest of the lift, four roof thrusters
  *       to push her down, eighteen main thrusters filling the two stern bells, two retros in the nose, and
  *       side thrusters at the nose and tail that turn her with the engines;</li>
  *   <li>a dash on the flight deck laid out like the skiff's, so {@link SkiffPilot} flies her from the same keys:
@@ -71,10 +71,22 @@ public final class PilgrimRefit {
 
     /** Mass one powered Lattice Keel holds up: lift_strength in data/allclear/floating_materials/lattice.json. */
     public static final double KEEL_LIFT = 250;
-    /** Share of her weight the keels carry; the belly thrusters carry the rest, and climb. */
+    /**
+     * Keel lift against her weight: just under 1. At or past neutral Sable's prevent_self_lift clamp holds her and
+     * swallows the belly thrust too (Dec 10: 18 keels, full belly, not a block of climb); just under, the keels carry
+     * nearly all of her and the belly thrusters lift the rest and climb.
+     */
     public static final double KEEL_SHARE = 0.97;
-    /** Sable weighs her heavier than the block-by-block estimate: 4117.5 assembled against 3660 surveyed (Dec 10 calibration). */
-    public static final double MASS_FACTOR = 1.125;
+    /** Lift of one levitite trim crystal (aeronautics:levitite): the refit tops the keels up to KEEL_SHARE with these. */
+    public static final double TRIM_LIFT = 10;
+    /**
+     * Sable's weight for her against the block-by-block survey: 3590 assembled against 3660 surveyed (Dec 10, sixteen
+     * belly thrusters, crater bed left behind). Better under than over: keel lift past her weight is clamped to neutral
+     * and takes the belly thrust with it, while a shortfall the thrusters make up (a turpentine thruster lifts about 54).
+     */
+    public static final double MASS_FACTOR = 0.98;
+    /** Sable puts her centre of mass this far aft of the surveyed hull's: sx 3.91 measured against 4.2 surveyed (Dec 10, crater bed left behind; with the bed riding under her it was 2.14). */
+    public static final double COM_SHIFT = -0.3;
     /** Fewest keels a refit takes, whatever she weighs. */
     public static final int MIN_KEELS = 6;
     /** The first item of every frequency on her (links and keys): the skiff's is orange. */
@@ -87,7 +99,7 @@ public final class PilgrimRefit {
     /** Her feet: the leg pads stand this many rows under the cabin keel (sy), on the old ground at local y 1. */
     static final int FEET = -3;
     /** The ship's glue box in the straight frame (sy, lz). */
-    public static final int GX0 = CrashSite.LEN0 - 4, GX1 = CrashSite.LEN1 + 1, GSY0 = FEET, GSY1 = 15, GZ0 = -9, GZ1 = 9;
+    public static final int GX0 = CrashSite.LEN0 - 4, GX1 = CrashSite.LEN1 + 1, GSY0 = FEET, GSY1 = 18, GZ0 = -9, GZ1 = 9;
 
     /** The dash on the flight deck (straight frame): typewriter facing aft, throttles in a row to its starboard side. */
     public static final int DASH_X = 19, DASH_SY = 5;
@@ -111,7 +123,7 @@ public final class PilgrimRefit {
     /** One machine in the straight frame. {@code facing} is the way a thruster pushes, or the way a block faces. */
     public record Machine(Kind kind, int sx, int sy, int lz, Direction facing, Channel channel) {}
 
-    public enum Kind { THRUSTER, RECEIVER, TRANSMITTER, LEVER, KEEL, TYPEWRITER, SEAT, ASSEMBLER }
+    public enum Kind { THRUSTER, RECEIVER, TRANSMITTER, LEVER, KEEL, TRIM, TYPEWRITER, SEAT, ASSEMBLER }
 
     private PilgrimRefit() {}
 
@@ -183,7 +195,7 @@ public final class PilgrimRefit {
     /** Ground, not ship: what the crash left packed round the hull. */
     static boolean terrain(BlockState s) {
         if (!s.getFluidState().isEmpty()) return true;
-        return s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.LEAVES)
+        return s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.LEAVES) || s.is(Blocks.COBBLED_DEEPSLATE) || s.is(Blocks.COBBLESTONE) || s.is(Blocks.MOSSY_COBBLESTONE)
                 || s.is(BlockTags.LOGS) || s.is(BlockTags.REPLACEABLE) || s.is(BlockTags.FLOWERS) || s.is(BlockTags.SAPLINGS)
                 || s.is(BlockTags.SNOW) || s.is(Blocks.GRAVEL) || s.is(Blocks.MUD) || s.is(Blocks.PACKED_MUD) || s.is(Blocks.CLAY)
                 || s.is(Blocks.MOSS_CARPET) || s.is(Blocks.SUGAR_CANE) || s.is(Blocks.BAMBOO) || s.is(Blocks.SWEET_BERRY_BUSH)
@@ -273,8 +285,8 @@ public final class PilgrimRefit {
         // The machines, legs and plating the refit adds: about 120.
         double added = 120;
         double total = (m + added) * MASS_FACTOR;
-        int keels = Math.max(MIN_KEELS, (int) Math.ceil(total * KEEL_SHARE / KEEL_LIFT));
-        return new Survey(total, m > 0 ? mx / m : 0, m > 0 ? my / m : 5, n, keels);
+        int keels = Math.max(MIN_KEELS, (int) Math.floor(total * KEEL_SHARE / KEEL_LIFT));
+        return new Survey(total, (m > 0 ? mx / m : 0) + COM_SHIFT, m > 0 ? my / m : 5, n, keels);
     }
 
     // ---------------------------------------------------------------- the refit
@@ -308,6 +320,8 @@ public final class PilgrimRefit {
                     // Beside the hull, only what is fixed to it (running lights, antennas, players' fittings) goes with it:
                     // not the earth, nor the old legs and scraps.
                     if (!part && (s.isAir() || terrain(s) || wreckage(s))) continue;
+                    // Under her floor nothing beside the hull is a fitting: it is the crater bed, and it would ride under her belly thrusters.
+                    if (!part && sy < 0) continue;
                     BlockEntity be = level.getBlockEntity(at);
                     CompoundTag data = be == null ? null : be.saveWithFullMetadata(level.registryAccess());
                     hull.put(new BlockPos(sx, sy, lz), new Saved(s, data));
@@ -321,6 +335,18 @@ public final class PilgrimRefit {
             BlockState s = level.getBlockState(p);
             if (s.isAir()) continue;
             if (!oldHull.contains(p) && !terrain(s) && !wreckage(s)) continue;
+            clear(level, p);
+        }
+        // 2b. Her flight envelope: the crash buried her nose in the hillside and trees lean over her, and she can't
+        //     rise through either (she stuck three blocks up, Dec 10). Earth, stone, plants and crash debris go from
+        //     deck level up to well over her roof, two blocks round her glue box; anything built stays.
+        BoundingBox gbox = glueBox(origin, rot);
+        for (BlockPos p : BlockPos.betweenClosed(gbox.minX() - 2, gbox.minY(), gbox.minZ() - 2, gbox.maxX() + 2,
+                Math.min(gbox.maxY() + 25, level.getMaxBuildHeight() - 1), gbox.maxZ() + 2)) {
+            BlockState s = level.getBlockState(p);
+            if (s.isAir() || !(terrain(s) || wreckage(s))) continue;
+            // Under deck level only inside her footprint: the earth she would carry, which chokes her belly thrusters.
+            if (p.getY() < gbox.minY() + 3 && !gbox.isInside(p)) continue;
             clear(level, p);
         }
         // 3. Set the hull down straight. Doors and double blocks go in as saved, so no half is lost.
@@ -366,6 +392,8 @@ public final class PilgrimRefit {
         b.glue(GX0, CrashSite.BASE + GSY0, GZ0, GX1, CrashSite.BASE + GSY1, GZ1);
         com.tmac2k.allclear.world.AllClearState.get(level).firstTime(DONE);
         int keels = (int) machines.stream().filter(m -> m.kind() == Kind.KEEL).count();
+        machines.stream().filter(x -> x.kind() == Kind.KEEL).mapToInt(Machine::sx).average()
+                .ifPresent(a -> AllClear.LOGGER.info("[PILGRIM] keel lift centred at sx {}", String.format(java.util.Locale.ROOT, "%.2f", a)));
         AllClear.LOGGER.info("[PILGRIM] refitted at {}: {} blocks moved, about {} mass, centre at x {}, {} keels", origin,
                 moved, Math.round(survey.mass()), String.format(java.util.Locale.ROOT, "%.1f", survey.comX()), keels);
         return new Result(true, "refitted", moved, keels, survey.mass(), survey.comX());
@@ -463,7 +491,7 @@ public final class PilgrimRefit {
         List<Machine> m = new ArrayList<>();
         int c = (int) Math.round(survey.comX());
         // Belly lift: fore and aft pairs either side of the centre of mass, hung under the keel, nozzles down.
-        for (int dx : new int[]{-12, -4, 4, 12})
+        for (int dx : new int[]{-21, -15, -9, -3, 3, 9, 15, 21})
             for (int lz : new int[]{-2, 2}) {
                 int sx = clear(c + dx);
                 m.add(new Machine(Kind.THRUSTER, sx, -1, lz, Direction.UP, Channel.LIFT));
@@ -502,19 +530,43 @@ public final class PilgrimRefit {
                     t.facing(), t.channel()));
         }
         // The keels: along the roof spine centred on the centre of mass, then rows either side; each with a receiver under it.
+        // The keels: along the roof spine, each placed on whichever side keeps their lift centred on her centre of
+        // mass (an off-centre keel row tips her onto one leg: Dec 10), each with a receiver under it.
         int want = survey.keels(), placed = 0;
-        for (int lz : new int[]{0, -1, 1, -2, 2}) {
-            for (int k = 0; placed < want && k < 40; k++) {
-                int sx = c + (k % 2 == 0 ? k / 2 : -(k / 2 + 1));
-                if (sx < -26 || sx > 24 || CrashSite.seam(sx)) continue;
+        double target = survey.comX(), sum = 0;
+        List<int[]> spots = new ArrayList<>();
+        for (int lz : new int[]{0, -1, 1, -2, 2})
+            for (int sx = -26; sx <= 24; sx++) {
+                if (CrashSite.seam(sx)) continue;
                 int top = CrashSite.roofTop(sx);
                 if (!shell(sx, top, lz) || !in(sx, top - 1, lz) || shell(sx, top - 1, lz)) continue;
                 if (taken(m, sx, top, lz) || taken(m, sx, top - 1, lz) || taken(m, sx, top + 1, lz)) continue;
-                m.add(new Machine(Kind.KEEL, sx, top, lz, Direction.UP, Channel.KEEL));
-                m.add(new Machine(Kind.RECEIVER, sx, top - 1, lz, Direction.DOWN, Channel.KEEL));
-                placed++;
+                spots.add(new int[]{sx, lz, top});
             }
-            if (placed >= want) break;
+        while (placed < want && !spots.isEmpty()) {
+            int[] best = null;
+            double bestScore = Double.MAX_VALUE;
+            for (int[] s : spots) {
+                double score = Math.abs((sum + s[0]) / (placed + 1) - target) * 100 + Math.abs(s[0] - target) + Math.abs(s[1]) * 4;
+                if (score < bestScore) { bestScore = score; best = s; }
+            }
+            spots.remove(best);
+            m.add(new Machine(Kind.KEEL, best[0], best[2], best[1], Direction.UP, Channel.KEEL));
+            m.add(new Machine(Kind.RECEIVER, best[0], best[2] - 1, best[1], Direction.DOWN, Channel.KEEL));
+            sum += best[0];
+            placed++;
+        }
+        // Levitite trim crystals beside the keels make up the last of her weight the keel count can't hit (one keel is 6% of her).
+        int trim = Math.max(0, (int) Math.round((survey.mass() * KEEL_SHARE - placed * KEEL_LIFT) / TRIM_LIFT)), trimmed = 0;
+        for (int lz : new int[]{-3, 3}) {
+            for (int k = 0; trimmed < trim && k < 40; k++) {
+                int sx = c + (k % 2 == 0 ? k / 2 : -(k / 2 + 1));
+                if (sx < -26 || sx > 24 || CrashSite.seam(sx)) continue;
+                int top = CrashSite.roofTop(sx);
+                if (!shell(sx, top, lz) || taken(m, sx, top, lz) || taken(m, sx, top + 1, lz)) continue;
+                m.add(new Machine(Kind.TRIM, sx, top, lz, Direction.UP, null));
+                trimmed++;
+            }
         }
         // The dash, laid out like the skiff's so SkiffPilot finds the throttles from the typewriter.
         Channel[] row = {Channel.PORT, Channel.LIFT, Channel.STARBOARD, Channel.DOWN};
@@ -581,6 +633,10 @@ public final class PilgrimRefit {
             }
             case LEVER -> setIf(b, x, y, z, Builder.foreign("simulated:throttle_lever", "face=floor,facing=" + f));
             case KEEL -> b.set(x, y, z, s(ModBlocks.LATTICE_KEEL.get()).setValue(com.tmac2k.allclear.block.LatticeKeelBlock.POWERED, true));
+            case TRIM -> {
+                BlockState lev = Builder.foreign("aeronautics:levitite", "");
+                if (lev != null) b.set(x, y, z, lev);
+            }
             case TYPEWRITER -> {
                 BlockState tw = Builder.foreign("simulated:linked_typewriter", "facing=" + f);
                 if (tw == null) return;
@@ -642,5 +698,26 @@ public final class PilgrimRefit {
     /** The calibration assembler in the world. */
     public static BlockPos calibrationAssemblerAt(BlockPos origin, Rotation rot) {
         return world(origin, rot, CALIBRATION_ASSEMBLER);
+    }
+
+    /**
+     * After she lifts off as a body: what the assembler left behind in her old glue box (lightning rods, the hidden
+     * light blocks, loose light strips) goes, or she meets it climbing (Dec 10: two mast rods held her 3 blocks up).
+     * Only those kinds, and only once her assembler has gone from its parked spot, so a player's later builds at the
+     * crash site are never touched. Returns how many went.
+     */
+    public static int sweepLeftovers(ServerLevel level, BlockPos origin, Rotation rot) {
+        if (BuiltInRegistries.BLOCK.getKey(level.getBlockState(assemblerAt(origin, rot)).getBlock()).toString().equals("simulated:physics_assembler")) return 0;
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(glueBox(origin, rot).minX(), glueBox(origin, rot).minY(), glueBox(origin, rot).minZ(),
+                glueBox(origin, rot).maxX(), glueBox(origin, rot).maxY(), glueBox(origin, rot).maxZ())) {
+            BlockState s = level.getBlockState(p);
+            if (s.isAir()) continue;
+            if (!(s.is(Blocks.LIGHT) || s.is(Blocks.LIGHTNING_ROD) || BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath().startsWith("light_strip"))) continue;
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+            n++;
+        }
+        if (n > 0) AllClear.LOGGER.info("[PILGRIM] swept {} blocks the assembler left at the crash site", n);
+        return n;
     }
 }

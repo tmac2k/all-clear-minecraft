@@ -1,0 +1,15 @@
+# What's under her belly thrusters after the refit.
+size 1280 720
+world shots_pilgrim_env 20261211
+wait 100
+run allclear intro world off
+run gamemode spectator
+run difficulty peaceful
+gui off
+find allclear:crash_site crash_site
+wait 300
+run allclear pilgrim refit
+wait 20
+run allclear pilgrim envelope
+wait 20
+quit

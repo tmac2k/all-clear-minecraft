@@ -285,6 +285,10 @@ public final class SkiffPilot {
             // Only once she is free of the deck: a parked skiff's blocks are in no physics body.
             flight.body = body(level, pos);
             if (flight.body == null) return flight;
+            if (profile == Profile.PILGRIM) {
+                var site = com.tmac2k.allclear.world.WorldEvents.crashPiece(level);
+                if (site != null) com.tmac2k.allclear.worldgen.design.PilgrimRefit.sweepLeftovers(level, site.origin(), site.rot());
+            }
             // Her thrusters never run dry from here on (stage 14).
             Object box = call(call(flight.body, "getPlot"), "getBoundingBox");
             SkiffFuel.track(level, pos, new BlockPos((int) call(box, "minX"), (int) call(box, "minY"), (int) call(box, "minZ")),
@@ -452,7 +456,25 @@ public final class SkiffPilot {
         int[] want = {port, lift, starboard, descend};
         for (int k = 0; k < f.levers.length; k++) throttle(level, f.levers[k], want[k]);
         if (f.retro != null) throttle(level, f.retro, retro);
+        // A body at rest on the ground goes to sleep, and thrust alone doesn't wake it (the Pilgrim froze on her legs, Dec 10).
+        if (port + lift + starboard + descend + retro > 0) wake(level, f.body);
     }
+
+    /** Wakes a Sable body so forces on it act again; no-op without Sable. */
+    public static void wake(ServerLevel level, @Nullable Object body) {
+        if (body == null) return;
+        try {
+            Class<?> system = Class.forName("dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem");
+            Object pipeline = call(system.getMethod("get", net.minecraft.world.level.Level.class).invoke(null, level), "getPipeline");
+            Class.forName("dev.ryanhcode.sable.api.physics.PhysicsPipeline")
+                    .getMethod("wakeUp", Class.forName("dev.ryanhcode.sable.api.physics.PhysicsPipelineBody")).invoke(pipeline, body);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            if (!wakeWarned) AllClear.LOGGER.warn("[SKIFF] could not wake a physics body", e);
+            wakeWarned = true;
+        }
+    }
+
+    private static boolean wakeWarned;
 
     private static void throttle(ServerLevel level, BlockPos at, int want) throws ReflectiveOperationException {
         int signal = Mth.clamp(want, 0, 15);
