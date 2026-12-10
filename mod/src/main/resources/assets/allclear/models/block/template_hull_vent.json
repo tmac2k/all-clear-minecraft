@@ -1,0 +1,17 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "#frame"},
+  "elements": [
+    {"from": [0, 0, 0], "to": [16, 11, 16], "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#recess"}, "down": {"uv": [0, 0, 16, 16], "texture": "#frame", "cullface": "down"},
+      "north": {"uv": [0, 5, 16, 16], "texture": "#frame", "cullface": "north"}, "south": {"uv": [0, 5, 16, 16], "texture": "#frame", "cullface": "south"},
+      "east": {"uv": [0, 5, 16, 16], "texture": "#frame", "cullface": "east"}, "west": {"uv": [0, 5, 16, 16], "texture": "#frame", "cullface": "west"}}},
+    {"from": [0, 11, 0], "to": [16, 16, 2], "faces": {"north": {"texture": "#frame"}, "south": {"texture": "#frame"}, "east": {"texture": "#frame"}, "west": {"texture": "#frame"}, "up": {"texture": "#frame"}}},
+    {"from": [0, 11, 14], "to": [16, 16, 16], "faces": {"north": {"texture": "#frame"}, "south": {"texture": "#frame"}, "east": {"texture": "#frame"}, "west": {"texture": "#frame"}, "up": {"texture": "#frame"}}},
+    {"from": [0, 11, 2], "to": [2, 16, 14], "faces": {"north": {"texture": "#frame"}, "south": {"texture": "#frame"}, "east": {"texture": "#frame"}, "west": {"texture": "#frame"}, "up": {"texture": "#frame"}}},
+    {"from": [14, 11, 2], "to": [16, 16, 14], "faces": {"north": {"texture": "#frame"}, "south": {"texture": "#frame"}, "east": {"texture": "#frame"}, "west": {"texture": "#frame"}, "up": {"texture": "#frame"}}},
+    {"from": [2, 12, 3.5], "to": [14, 15, 5], "rotation": {"origin": [8, 13.5, 4.25], "axis": "x", "angle": 22.5}, "faces": {"north": {"texture": "#slat"}, "south": {"texture": "#slat"}, "up": {"texture": "#slat"}, "down": {"texture": "#slat"}}},
+    {"from": [2, 12, 6], "to": [14, 15, 7.5], "rotation": {"origin": [8, 13.5, 6.75], "axis": "x", "angle": 22.5}, "faces": {"north": {"texture": "#slat"}, "south": {"texture": "#slat"}, "up": {"texture": "#slat"}, "down": {"texture": "#slat"}}},
+    {"from": [2, 12, 8.5], "to": [14, 15, 10], "rotation": {"origin": [8, 13.5, 9.25], "axis": "x", "angle": 22.5}, "faces": {"north": {"texture": "#slat"}, "south": {"texture": "#slat"}, "up": {"texture": "#slat"}, "down": {"texture": "#slat"}}},
+    {"from": [2, 12, 11], "to": [14, 15, 12.5], "rotation": {"origin": [8, 13.5, 11.75], "axis": "x", "angle": 22.5}, "faces": {"north": {"texture": "#slat"}, "south": {"texture": "#slat"}, "up": {"texture": "#slat"}, "down": {"texture": "#slat"}}}
+  ]
+}

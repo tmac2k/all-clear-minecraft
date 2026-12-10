@@ -1,0 +1,50 @@
+# Pilgrim dress, phase 0 (docs/pilgrim-detail-plan.md): the cabin car dressed as a sample. Refit the wreck,
+# shoot the cabin car close from both sides, along the flank and from under the keel, then lift off and
+# weigh her (bodies) and shoot her flying from below.
+size 1280 720
+world shots_pilgrim_dress 20261211
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run difficulty peaceful
+gui off
+find allclear:crash_site crash_site
+wait 300
+run allclear pilgrim survey
+run allclear pilgrim refit
+wait 60
+look 11 6 -38 2 4 0
+wait 30
+shot dress_01_port_wide
+look 2 7 -20 2 7 0
+wait 30
+shot dress_02_cabin_port
+look -16 11 -17 4 7 -6
+wait 30
+shot dress_03_cabin_port_quarter
+look 14 14 -15 0 9 -6
+wait 30
+shot dress_04_shoulder_along
+look 4 8 20 2 6 0
+wait 30
+shot dress_05_cabin_starboard
+look 16 3 -14 0 4 -6
+wait 30
+shot dress_06_keel_along
+run allclear pilgrim assemble
+wait 80
+run allclear pilgrim bodies
+run allclear pilgrim throttle lift 7
+wait 100
+run allclear pilgrim bodies
+craftcam -30 -6 -24
+wait 20
+shot dress_07_flying_below
+run allclear pilgrim throttle lift 4
+wait 60
+run allclear pilgrim bodies
+craftcam 0 4 -26
+wait 20
+shot dress_08_flying_port
+quit

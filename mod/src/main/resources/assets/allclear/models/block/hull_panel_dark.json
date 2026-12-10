@@ -1,0 +1,4 @@
+{
+  "parent": "allclear:block/template_hull_panel",
+  "textures": {"face": "allclear:block/hull_plate_dark", "edge": "allclear:block/hull_plate_dark"}
+}

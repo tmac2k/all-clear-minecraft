@@ -257,7 +257,8 @@ public final class PilgrimRefit {
         Block b = s.getBlock();
         if (b instanceof IronBarsBlock || b instanceof ChainBlock || b instanceof TrapDoorBlock || b instanceof LadderBlock
                 || b instanceof net.minecraft.world.level.block.CarpetBlock || b instanceof net.minecraft.world.level.block.LightningRodBlock
-                || b instanceof net.minecraft.world.level.block.ButtonBlock || b instanceof net.minecraft.world.level.block.TorchBlock) return 0;
+                || b instanceof net.minecraft.world.level.block.ButtonBlock || b instanceof net.minecraft.world.level.block.TorchBlock
+                || b instanceof com.tmac2k.allclear.block.HullPanelBlock) return 0;
         double m = s.is(SUPER_LIGHT) ? 0.25 : s.is(LIGHT) ? 0.5 : s.is(HEAVY) ? 2 : s.is(SUPER_HEAVY) ? 4 : 1;
         if (b instanceof SlabBlock && s.getValue(SlabBlock.TYPE) == SlabType.DOUBLE) m *= 2;
         return m;
@@ -282,8 +283,8 @@ public final class PilgrimRefit {
                     my += w * sy;
                     n++;
                 }
-        // The machines, legs and plating the refit adds: about 120.
-        double added = 120;
+        // The machines, legs and plating the refit adds (about 120), and her dress.
+        double added = 120 + PilgrimDress.mass();
         double total = (m + added) * MASS_FACTOR;
         int keels = Math.max(MIN_KEELS, (int) Math.floor(total * KEEL_SHARE / KEEL_LIFT));
         return new Survey(total, (m > 0 ? mx / m : 0) + COM_SHIFT, m > 0 ? my / m : 5, n, keels);
@@ -374,6 +375,8 @@ public final class PilgrimRefit {
         Builder b = Builder.live(level, glueBox(origin, rot).inflatedBy(3), origin, rot);
         // 4. Plate the hull: every shell cell left open by the crash (the breach, the smoke holes) gets a plate.
         plate(b);
+        // 4b. Her dress: chamfers, ledges, ribs, plates and vents on the outside (docs/pilgrim-detail-plan.md). Machines win any cell after.
+        int dressed = PilgrimDress.dress(b);
         // 5. The machines, the dash, the legs, the hatch.
         List<Machine> machines = machines(survey);
         for (Machine m : machines) place(b, m);
@@ -397,8 +400,8 @@ public final class PilgrimRefit {
         int keels = (int) machines.stream().filter(m -> m.kind() == Kind.KEEL).count();
         machines.stream().filter(x -> x.kind() == Kind.KEEL).mapToInt(Machine::sx).average()
                 .ifPresent(a -> AllClear.LOGGER.info("[PILGRIM] keel lift centred at sx {}", String.format(java.util.Locale.ROOT, "%.2f", a)));
-        AllClear.LOGGER.info("[PILGRIM] refitted at {}: {} blocks moved, about {} mass, centre at x {}, {} keels", origin,
-                moved, Math.round(survey.mass()), String.format(java.util.Locale.ROOT, "%.1f", survey.comX()), keels);
+        AllClear.LOGGER.info("[PILGRIM] refitted at {}: {} blocks moved, {} dress pieces, about {} mass, centre at x {}, {} keels", origin,
+                moved, dressed, Math.round(survey.mass()), String.format(java.util.Locale.ROOT, "%.1f", survey.comX()), keels);
         return new Result(true, "refitted", moved, keels, survey.mass(), survey.comX());
     }
 

@@ -1,4 +1,5 @@
 { "values": [ "allclear:hull_plate", "allclear:hull_plate_orange", "allclear:hull_plate_grimy", "allclear:hull_plate_scorched",
   "allclear:hull_plate_dark", "allclear:torn_hull_plate", "allclear:torn_hull_plate_orange",
   "allclear:hull_plate_slab", "allclear:hull_plate_dark_slab", "allclear:hull_plate_grimy_slab", "allclear:hull_plate_scorched_slab",
-  "allclear:hull_plate_stairs", "allclear:hull_plate_dark_stairs" ] }
+  "allclear:hull_plate_stairs", "allclear:hull_plate_dark_stairs",
+  "allclear:hull_plate_slope", "allclear:hull_plate_dark_slope", "allclear:hull_panel", "allclear:hull_panel_dark", "allclear:hull_panel_orange", "allclear:hull_vent" ] }

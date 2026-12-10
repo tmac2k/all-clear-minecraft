@@ -1,0 +1,4 @@
+{
+  "parent": "allclear:block/template_hull_vent",
+  "textures": {"frame": "allclear:block/hull_plate_dark", "recess": "minecraft:block/black_concrete", "slat": "minecraft:block/iron_block"}
+}
