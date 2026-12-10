@@ -12,6 +12,23 @@ When we cut a version:
 
 ---
 
+## 0.0.169 (2026-12-10)
+
+**All Clear 0.0.169: the Pilgrim flies**
+
+- **The Pilgrim flies again.** Late in the game, craft Lattice Keels (a Hexium ingot ringed with levitite and dark hull plate; she takes about 13) and use them on the wreck's
+  flight console: she's refitted where she lies. Her back straightens, the breach is plated over with a
+  boarding hatch and ladder, she stands on four legs, and she gets lattice keels along her spine, sixteen
+  belly thrusters, engines, a retro and descent thrusters, plus a dash on the flight deck (typewriter, four
+  throttles, lattice lever, Physics Assembler). Pull the assembler and fly her from the typewriter with the
+  skiff's keys. Hands off, she finds and holds her own hover. To park, set her down on her legs and pull the
+  assembler again; she can take off again later. You get a Pilgrim Flight Card with the steps.
+- **Quests.** "Lattice Keel" and "The Pilgrim Flies" on Skyward's page (optional), with story advancements.
+- **Under the hood.** The keels are sized just under her weight and centred on her real centre of mass. The
+  crater bed stays behind. Blocks the assembler leaves at the crash site (mast rods, hidden lights) are
+  swept so she can climb, and doorways the straightening blocked are freed. `/allclear pilgrim` has
+  refit, assemble, throttle, key, bodies, thrusters, envelope and doors for testing.
+
 ## 0.0.168 (2026-12-09)
 
 **All Clear 0.0.168: the boss pass**
