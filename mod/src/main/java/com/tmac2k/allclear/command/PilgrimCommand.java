@@ -112,6 +112,8 @@ final class PilgrimCommand {
             BlockEntity be = level.getBlockEntity(PilgrimRefit.assemblerAt(p.origin(), p.rot()).offset(shift));
             if (be != null) return be;
         }
+        BlockPos parked = find(level, PilgrimRefit.assemblerAt(p.origin(), p.rot()), "simulated:physics_assembler");
+        if (parked != null) return level.getBlockEntity(parked);
         BlockPos calibration = PilgrimRefit.calibrationAssemblerAt(p.origin(), p.rot());
         return id(level, calibration).equals("simulated:physics_assembler") ? level.getBlockEntity(calibration) : null;
     }
@@ -150,6 +152,9 @@ final class PilgrimCommand {
         } catch (ReflectiveOperationException | RuntimeException e) {
             AllClear.LOGGER.warn("[PILGRIM] could not search the physics plots", e);
         }
+        // Parked again a little way from where she was built: look round the built spot.
+        for (BlockPos q : BlockPos.betweenClosed(built.offset(-12, -6, -12), built.offset(12, 6, 12)))
+            if (id(level, q).equals(block) && pilgrimTypewriter(level, q, block)) return q.immutable();
         return null;
     }
 
