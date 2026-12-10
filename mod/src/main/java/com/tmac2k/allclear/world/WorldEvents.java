@@ -122,6 +122,7 @@ public final class WorldEvents {
         double dx = player.getX() - (wake.getX() + 0.5), dz = player.getZ() - (wake.getZ() + 0.5);
         if (dx * dx + dz * dz > NEAR_SPAWN * NEAR_SPAWN) return;   // a bed or anchor elsewhere
         if (!level.getBlockState(wake).isAir() || !level.getBlockState(wake.above()).isAir()) return;   // built over
+        if (level.getBlockState(wake.below()).isAir()) return;   // the refitted Pilgrim has flown: no cabin floor to wake on
         player.teleportTo(level, wake.getX() + 0.5, wake.getY(), wake.getZ() + 0.5, state.getLanderSpawnYaw(), 10F);
     }
 

@@ -1,37 +1,182 @@
 package com.tmac2k.allclear.worldgen.design;
 
+import com.tmac2k.allclear.AllClear;
+import com.tmac2k.allclear.registry.ModBlocks;
+import com.tmac2k.allclear.registry.StoryItems;
+import com.tmac2k.allclear.skiff.SkiffPilot;
 import com.tmac2k.allclear.worldgen.Builder;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.Container;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChainBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
  * Turning the Pilgrim wreck into a Create Aeronautics craft (docs/lander-flight-analysis.md).
  *
- * <p>Stage 0, calibration: {@link #strip} clears the earth, plants and water packed round the hull inside
- * the ship's box, {@link #glue} wraps that box in one Super Glue box and puts a Physics Assembler on the
- * cabin deck. Assembling then lifts the wreck as it lies, so its real Sable mass and centre of mass can be
- * read. It is destructive (the crash meadow loses its fill) and for the test instance only; the refit
- * proper will rebuild the ship straight before gluing.
+ * <p>The refit ({@link #refit}): every block of the hull, with its block entity, is lifted out of the wreck
+ * and set down again with the four cars in line (the crash knocked them to different heights and kinked the
+ * rear two sideways, {@link CrashSite#dy}, {@link CrashSite#zoff}). The torn port flank and the roof holes
+ * are plated over, with a hatch and a ladder where the breach was; the earth packed round the hull is dug
+ * out and the old splayed legs, ramp and wreckage cleared. Then the machines go in:
+ * <ul>
+ *   <li>Lattice Keels along the roof spine, above the centre of mass, so the lift holds her upright like a
+ *       pendulum; enough of them to carry about {@link #KEEL_SHARE} of her weight;</li>
+ *   <li>four belly thrusters (fore and aft of the centre of mass) for the rest of the lift, four roof thrusters
+ *       to push her down, eighteen main thrusters filling the two stern bells, two retros in the nose, and
+ *       side thrusters at the nose and tail that turn her with the engines;</li>
+ *   <li>a dash on the flight deck laid out like the skiff's, so {@link SkiffPilot} flies her from the same keys:
+ *       the typewriter, four throttles to its right (port, lift, starboard, descent), the retro throttle behind
+ *       it, the lattice throttle behind the starboard end, a seat and the Physics Assembler;</li>
+ *   <li>four short landing legs, one Super Glue box round all of it.</li>
+ * </ul>
+ * Her links and keys use their own band ({@link #BAND}, {@link #MARK}), so a skiff flown nearby never answers
+ * her throttles. Players' own blocks inside the hull move with it.
  *
- * <p>Local frame as in {@link CrashSite}: x along the ship, nose at +x; y up from the crash site's origin.
+ * <p>Local frame as in {@link CrashSite}: x along the ship, nose at +x; y up from the crash site's origin; z
+ * across, port at -z. The refitted ship is drawn in the straight frame: sy up from the cabin car's keel, lz
+ * across with no kink.
  */
 public final class PilgrimRefit {
-    /** The ship's box in the crash site's frame: hull, engines, couplings, legs and their pads. */
+    /** The wreck's box in the crash site's frame: hull, engines, couplings, legs and their pads. */
     public static final int X0 = CrashSite.LEN0 - 4, X1 = CrashSite.LEN1 + 2, Y0 = 0, Y1 = CrashSite.BASE + 17, Z0 = -15, Z1 = 16;
     /** Where the calibration assembler stands: on the cabin deck, a step aft of where the player wakes. */
-    public static final BlockPos ASSEMBLER = CrashSite.WAKE.offset(-2, 0, 0);
+    public static final BlockPos CALIBRATION_ASSEMBLER = CrashSite.WAKE.offset(-2, 0, 0);
+
+    /** Mass one powered Lattice Keel holds up: lift_strength in data/allclear/floating_materials/lattice.json. */
+    public static final double KEEL_LIFT = 250;
+    /** Share of her weight the keels carry; the belly thrusters carry the rest, and climb. */
+    public static final double KEEL_SHARE = 0.9;
+    /** Fewest keels a refit takes, whatever she weighs. */
+    public static final int MIN_KEELS = 6;
+    /** The first item of every frequency on her (links and keys): the skiff's is orange. */
+    public static final String BAND = "minecraft:light_blue_dye";
+    /** The second item her typewriter's keys are bound with, which tells {@link SkiffPilot} to fly her as the Pilgrim. */
+    public static final String MARK = "minecraft:cyan_dye";
+    /** The saved-state flag set once a world's Pilgrim has been refitted. */
+    public static final String DONE = "pilgrim_refit";
+
+    /** Her feet: the leg pads stand this many rows under the cabin keel (sy), on the old ground at local y 1. */
+    static final int FEET = -3;
+    /** The ship's glue box in the straight frame (sy, lz). */
+    public static final int GX0 = CrashSite.LEN0 - 4, GX1 = CrashSite.LEN1 + 1, GSY0 = FEET, GSY1 = 15, GZ0 = -9, GZ1 = 9;
+
+    /** The dash on the flight deck (straight frame): typewriter facing aft, throttles in a row to its starboard side. */
+    public static final int DASH_X = 19, DASH_SY = 5;
+    public static final BlockPos TYPEWRITER = new BlockPos(DASH_X, DASH_SY, -2), SEAT = new BlockPos(DASH_X - 1, DASH_SY, 0),
+            ASSEMBLER = new BlockPos(DASH_X - 1, DASH_SY, 1), KEEL_LEVER = new BlockPos(DASH_X - 1, DASH_SY, 2);
+    /** The boarding hatch where the breach was, and its ladder outside. */
+    static final int HATCH_X = 1, HATCH_LZ = -7;
+
+    /** Throttle channels: the second item of each link's frequency. */
+    public enum Channel {
+        PORT("minecraft:red_dye"), LIFT("minecraft:white_dye"), STARBOARD("minecraft:green_dye"), DOWN("minecraft:blue_dye"),
+        RETRO("minecraft:yellow_dye"), KEEL("minecraft:purple_dye");
+
+        public final String dye;
+
+        Channel(String dye) {
+            this.dye = dye;
+        }
+    }
+
+    /** One machine in the straight frame. {@code facing} is the way a thruster pushes, or the way a block faces. */
+    public record Machine(Kind kind, int sx, int sy, int lz, Direction facing, Channel channel) {}
+
+    public enum Kind { THRUSTER, RECEIVER, TRANSMITTER, LEVER, KEEL, TYPEWRITER, SEAT, ASSEMBLER }
 
     private PilgrimRefit() {}
 
+    // ---------------------------------------------------------------- frames
+
+    /** The wreck's box in the world. */
     public static BoundingBox box(BlockPos origin, Rotation rot) {
         BlockPos a = origin.offset(new BlockPos(X0, Y0, Z0).rotate(rot)), c = origin.offset(new BlockPos(X1, Y1, Z1).rotate(rot));
         return BoundingBox.fromCorners(a, c);
     }
+
+    /** The refitted ship's glue box in the world. */
+    public static BoundingBox glueBox(BlockPos origin, Rotation rot) {
+        BlockPos a = origin.offset(straight(GX0, GSY0, GZ0).rotate(rot)), c = origin.offset(straight(GX1, GSY1, GZ1).rotate(rot));
+        return BoundingBox.fromCorners(a, c);
+    }
+
+    /** A straight-frame cell in the crash site's local frame. */
+    static BlockPos straight(int sx, int sy, int lz) {
+        return new BlockPos(sx, CrashSite.BASE + sy, lz);
+    }
+
+    /** A wreck cell (hull frame sy, crash-site sz) in the crash site's local frame. */
+    static BlockPos wreck(int sx, int sy, int sz) {
+        return new BlockPos(sx, CrashSite.y(sx, sy, sz), sz);
+    }
+
+    static BlockPos world(BlockPos origin, Rotation rot, BlockPos local) {
+        return origin.offset(local.rotate(rot));
+    }
+
+    /** Inside the straightened hull. */
+    static boolean in(int sx, int sy, int lz) {
+        int hw = CrashSite.hwAt(sx, sy);
+        return hw >= 0 && Math.abs(lz) <= hw;
+    }
+
+    static boolean shell(int sx, int sy, int lz) {
+        if (!in(sx, sy, lz)) return false;
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dz = -1; dz <= 1; dz++)
+                    if (!in(sx + dx, sy + dy, lz + dz)) return true;
+        return false;
+    }
+
+    /** The engine code ({@link CrashSite#engine}) of a straight-frame cell. */
+    static int engine(int sx, int sy, int lz) {
+        return CrashSite.engine(sx, sy, lz + CrashSite.zoff(sx));
+    }
+
+    /** Part of the ship: hull or engine. */
+    static boolean ship(int sx, int sy, int lz) {
+        return in(sx, sy, lz) || engine(sx, sy, lz) > 0;
+    }
+
+    /** Just outside the ship: a neighbour (of 26) is part of it. */
+    static boolean near(int sx, int sy, int lz) {
+        if (ship(sx, sy, lz)) return false;
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dz = -1; dz <= 1; dz++)
+                    if (ship(sx + dx, sy + dy, lz + dz)) return true;
+        return false;
+    }
+
+    // ---------------------------------------------------------------- calibration (stage 0)
 
     /** Ground, not ship: what the crash left packed round the hull. */
     static boolean terrain(BlockState s) {
@@ -40,45 +185,460 @@ public final class PilgrimRefit {
                 || s.is(BlockTags.LOGS) || s.is(BlockTags.REPLACEABLE) || s.is(BlockTags.FLOWERS) || s.is(BlockTags.SAPLINGS)
                 || s.is(BlockTags.SNOW) || s.is(Blocks.GRAVEL) || s.is(Blocks.MUD) || s.is(Blocks.PACKED_MUD) || s.is(Blocks.CLAY)
                 || s.is(Blocks.MOSS_CARPET) || s.is(Blocks.SUGAR_CANE) || s.is(Blocks.BAMBOO) || s.is(Blocks.SWEET_BERRY_BUSH)
-                || s.is(Blocks.MUDDY_MANGROVE_ROOTS) || s.is(Blocks.MANGROVE_ROOTS) || s.is(Blocks.POINTED_DRIPSTONE);
+                || s.is(Blocks.MUDDY_MANGROVE_ROOTS) || s.is(Blocks.MANGROVE_ROOTS) || s.is(Blocks.POINTED_DRIPSTONE)
+                || s.is(Blocks.VINE) || s.is(Blocks.GLOW_LICHEN) || s.is(Blocks.MUD_BRICKS) || s.is(Blocks.MUSHROOM_STEM)
+                || s.is(Blocks.BROWN_MUSHROOM_BLOCK) || s.is(Blocks.RED_MUSHROOM_BLOCK);
     }
 
-    /** Clears the terrain in the ship's box. Returns the blocks cleared. */
+    /** What the crash strewed round the wreck: hull scraps, the old legs and pads, the ramp, smoke fires. */
+    static boolean wreckage(BlockState s) {
+        String id = BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString();
+        return id.startsWith("allclear:hull_plate") || id.startsWith("allclear:torn_hull_plate") || s.is(Blocks.CHAIN) || s.is(Blocks.IRON_BARS)
+                || s.is(Blocks.POLISHED_BLACKSTONE) || s.is(Blocks.POLISHED_BLACKSTONE_SLAB) || s.is(Blocks.POLISHED_BASALT)
+                || s.is(Blocks.MAGMA_BLOCK) || s.is(Blocks.OCHRE_FROGLIGHT) || s.is(Blocks.CAMPFIRE) || s.is(Blocks.HAY_BLOCK)
+                || s.is(Blocks.BLACKSTONE) || s.is(Blocks.COBBLESTONE) || s.is(Blocks.MOSSY_COBBLESTONE) || s.is(Blocks.LIGHT);
+    }
+
+    /** Clears the terrain in the wreck's box. Returns the blocks cleared. */
     public static int strip(ServerLevel level, BlockPos origin, Rotation rot) {
+        BoundingBox b = box(origin, rot);
         int cleared = 0;
-        for (BlockPos p : BlockPos.betweenClosed(box(origin, rot).minX(), box(origin, rot).minY(), box(origin, rot).minZ(),
-                box(origin, rot).maxX(), box(origin, rot).maxY(), box(origin, rot).maxZ())) {
+        for (BlockPos p : BlockPos.betweenClosed(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ())) {
             BlockState s = level.getBlockState(p);
             if (s.isAir() || !terrain(s)) continue;
-            level.setBlock(p, Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             cleared++;
         }
         return cleared;
     }
 
-    /** Non-air blocks left in the ship's box: what assembling would lift. */
-    public static int blocks(ServerLevel level, BlockPos origin, Rotation rot) {
-        BoundingBox b = box(origin, rot);
+    /** Non-air blocks in a box. */
+    public static int blocks(ServerLevel level, BoundingBox b) {
         int n = 0;
         for (BlockPos p : BlockPos.betweenClosed(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ()))
             if (!level.getBlockState(p).isAir()) n++;
         return n;
     }
 
-    /**
-     * Wraps the ship's box in one Super Glue box and stands a Physics Assembler on the cabin deck. False without
-     * the pack's mods.
-     */
-    public static boolean glue(ServerLevel level, BlockPos origin, Rotation rot) {
+    /** Wraps the wreck's box, as it lies, in one Super Glue box with an assembler on the cabin deck. False without the pack's mods. */
+    public static boolean glueAsIs(ServerLevel level, BlockPos origin, Rotation rot) {
         BlockState assembler = Builder.foreign("simulated:physics_assembler", "face=floor,facing=north");
         if (assembler == null) return false;
         Builder b = Builder.live(level, box(origin, rot).inflatedBy(2), origin, rot);
         b.glue(X0, Y0, Z0, X1, Y1, Z1);
-        b.set(ASSEMBLER.getX(), ASSEMBLER.getY(), ASSEMBLER.getZ(), assembler);
+        b.set(CALIBRATION_ASSEMBLER.getX(), CALIBRATION_ASSEMBLER.getY(), CALIBRATION_ASSEMBLER.getZ(), assembler);
         return true;
     }
 
+    // ---------------------------------------------------------------- mass
+
+    private static final TagKey<Block> SUPER_LIGHT = TagKey.create(Registries.BLOCK, ResourceLocation.parse("sable:super_light"));
+    private static final TagKey<Block> LIGHT = TagKey.create(Registries.BLOCK, ResourceLocation.parse("sable:light"));
+    private static final TagKey<Block> HEAVY = TagKey.create(Registries.BLOCK, ResourceLocation.parse("sable:heavy"));
+    private static final TagKey<Block> SUPER_HEAVY = TagKey.create(Registries.BLOCK, ResourceLocation.parse("sable:super_heavy"));
+
+    /** Sable's mass for a block, near enough: its weight tags, and thin blocks at about nothing (the skiff's flight tests). */
+    static double mass(BlockState s) {
+        if (s.isAir() || !s.getFluidState().isEmpty() && s.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) return 0;
+        Block b = s.getBlock();
+        if (b instanceof IronBarsBlock || b instanceof ChainBlock || b instanceof TrapDoorBlock || b instanceof LadderBlock
+                || b instanceof net.minecraft.world.level.block.CarpetBlock || b instanceof net.minecraft.world.level.block.LightningRodBlock
+                || b instanceof net.minecraft.world.level.block.ButtonBlock || b instanceof net.minecraft.world.level.block.TorchBlock) return 0;
+        double m = s.is(SUPER_LIGHT) ? 0.25 : s.is(LIGHT) ? 0.5 : s.is(HEAVY) ? 2 : s.is(SUPER_HEAVY) ? 4 : 1;
+        if (b instanceof SlabBlock && s.getValue(SlabBlock.TYPE) == SlabType.DOUBLE) m *= 2;
+        return m;
+    }
+
+    /** Mass and centre along x (straight frame) of what the refit will lift, before its machines. */
+    public record Survey(double mass, double comX, double comSy, int blocks, int keels) {}
+
+    /** Weighs the hull as it stands in the wreck, players' blocks included. */
+    public static Survey survey(ServerLevel level, BlockPos origin, Rotation rot) {
+        double m = 0, mx = 0, my = 0;
+        int n = 0;
+        for (int sx = X0; sx <= X1; sx++)
+            for (int sy = -1; sy <= 16; sy++)
+                for (int lz = -12; lz <= 12; lz++) {
+                    if (!ship(sx, sy, lz)) continue;
+                    BlockState s = level.getBlockState(world(origin, rot, wreck(sx, sy, lz + CrashSite.zoff(sx))));
+                    double w = mass(s);
+                    if (w <= 0) continue;
+                    m += w;
+                    mx += w * sx;
+                    my += w * sy;
+                    n++;
+                }
+        // The machines, legs and plating the refit adds: about 120.
+        double added = 120;
+        double total = m + added;
+        int keels = Math.max(MIN_KEELS, (int) Math.ceil(total * KEEL_SHARE / KEEL_LIFT));
+        return new Survey(total, m > 0 ? mx / m : 0, m > 0 ? my / m : 5, n, keels);
+    }
+
+    // ---------------------------------------------------------------- the refit
+
+    record Saved(BlockState state, CompoundTag data) {}
+
+    public record Result(boolean ok, String message, int moved, int keels, double mass, double comX) {}
+
+    /** True once this world's Pilgrim has been refitted. */
+    public static boolean refitted(ServerLevel level) {
+        return com.tmac2k.allclear.world.AllClearState.get(level).has(DONE);
+    }
+
+    /**
+     * Refits the Pilgrim at a crash site at {@code origin} turned {@code rot}. Without the pack's mods (Create,
+     * Simulated, Create Propulsion, Aeronautics) the hull is still straightened, plated and given legs, with dark
+     * plate for thrusters and no controls: so the dev environment's GameTests can check the shape. Returns what it did.
+     */
+    public static Result refit(ServerLevel level, BlockPos origin, Rotation rot) {
+        Survey survey = survey(level, origin, rot);
+
+        // 1. Lift every hull block out of the wreck, block entities and all.
+        Map<BlockPos, Saved> hull = new HashMap<>();
+        for (int sx = X0; sx <= X1; sx++)
+            for (int sy = -1; sy <= 17; sy++)
+                for (int lz = -12; lz <= 12; lz++) {
+                    boolean part = ship(sx, sy, lz);
+                    if (!part && !near(sx, sy, lz)) continue;
+                    BlockPos at = world(origin, rot, wreck(sx, sy, lz + CrashSite.zoff(sx)));
+                    BlockState s = level.getBlockState(at);
+                    // Beside the hull, only what is fixed to it (running lights, antennas, players' fittings) goes with it:
+                    // not the earth, nor the old legs and scraps.
+                    if (!part && (s.isAir() || terrain(s) || wreckage(s))) continue;
+                    BlockEntity be = level.getBlockEntity(at);
+                    CompoundTag data = be == null ? null : be.saveWithFullMetadata(level.registryAccess());
+                    hull.put(new BlockPos(sx, sy, lz), new Saved(s, data));
+                }
+        // 2. Clear the wreck's box: the old hull, its wreckage and the earth round it. Containers are emptied first
+        //    (their contents are saved above), so nothing spills.
+        BoundingBox wbox = box(origin, rot);
+        Set<BlockPos> oldHull = new HashSet<>();
+        for (BlockPos k : hull.keySet()) oldHull.add(world(origin, rot, wreck(k.getX(), k.getY(), k.getZ() + CrashSite.zoff(k.getX()))));
+        for (BlockPos p : BlockPos.betweenClosed(wbox.minX(), wbox.minY() + 1, wbox.minZ(), wbox.maxX(), wbox.maxY(), wbox.maxZ())) {
+            BlockState s = level.getBlockState(p);
+            if (s.isAir()) continue;
+            if (!oldHull.contains(p) && !terrain(s) && !wreckage(s)) continue;
+            clear(level, p);
+        }
+        // 3. Set the hull down straight. Doors and double blocks go in as saved, so no half is lost.
+        int moved = 0;
+        for (var e : hull.entrySet()) {
+            BlockPos k = e.getKey();
+            Saved saved = e.getValue();
+            if (saved.state().isAir()) continue;
+            BlockPos at = world(origin, rot, straight(k.getX(), k.getY(), k.getZ()));
+            BlockState state = repairOf(saved.state());
+            level.setBlock(at, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            if (saved.data() != null && state.getBlock() == saved.state().getBlock()) {
+                BlockEntity be = level.getBlockEntity(at);
+                if (be != null) {
+                    try {
+                        be.loadWithComponents(saved.data(), level.registryAccess());
+                        be.setChanged();
+                    } catch (RuntimeException ex) {
+                        AllClear.LOGGER.warn("[PILGRIM] could not restore the block entity at {}", at, ex);
+                    }
+                }
+            }
+            moved++;
+        }
+        Builder b = Builder.live(level, glueBox(origin, rot).inflatedBy(3), origin, rot);
+        // 4. Plate the hull: every shell cell left open by the crash (the breach, the smoke holes) gets a plate.
+        plate(b);
+        // 5. The machines, the dash, the legs, the hatch.
+        List<Machine> machines = machines(survey);
+        for (Machine m : machines) place(b, m);
+        legs(b);
+        hatch(b);
+        // 6. The keels on, and the ground under the feet firm.
+        for (Machine m : machines)
+            if (m.kind() == Kind.LEVER && m.channel() == Channel.KEEL) setLever(level, world(origin, rot, straight(m.sx(), m.sy(), m.lz())), 15);
+        for (int[] leg : LEGS)
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos under = world(origin, rot, straight(leg[0] + dx, FEET - 1, leg[1] + dz));
+                    if (level.getBlockState(under).isAir()) level.setBlock(under, Blocks.COARSE_DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+        // 7. One glue box round all of it.
+        b.glue(GX0, CrashSite.BASE + GSY0, GZ0, GX1, CrashSite.BASE + GSY1, GZ1);
+        com.tmac2k.allclear.world.AllClearState.get(level).firstTime(DONE);
+        int keels = (int) machines.stream().filter(m -> m.kind() == Kind.KEEL).count();
+        AllClear.LOGGER.info("[PILGRIM] refitted at {}: {} blocks moved, about {} mass, centre at x {}, {} keels", origin,
+                moved, Math.round(survey.mass()), String.format(java.util.Locale.ROOT, "%.1f", survey.comX()), keels);
+        return new Result(true, "refitted", moved, keels, survey.mass(), survey.comX());
+    }
+
+    /** Clears a block without drops or spills. */
+    static void clear(ServerLevel level, BlockPos p) {
+        BlockEntity be = level.getBlockEntity(p);
+        if (be instanceof Container c) c.clearContent();
+        level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+    }
+
+    /** What a block becomes in the refit: torn plates mended, the smoke fires out. */
+    static BlockState repairOf(BlockState s) {
+        if (s.is(ModBlocks.TORN_HULL_PLATE.get())) return ModBlocks.HULL_PLATE.get().defaultBlockState();
+        if (s.is(ModBlocks.TORN_HULL_PLATE_ORANGE.get())) return ModBlocks.HULL_PLATE_ORANGE.get().defaultBlockState();
+        if (s.is(Blocks.CAMPFIRE) || s.is(Blocks.HAY_BLOCK) || s.is(Blocks.MAGMA_BLOCK)) return Blocks.AIR.defaultBlockState();
+        return s;
+    }
+
+    static BlockState s(Block block) {
+        return block.defaultBlockState();
+    }
+
+    /** Plates every open shell cell (the breach, the smoke holes) and clears the crushed starboard bell. */
+    static void plate(Builder b) {
+        for (int sx = GX0; sx <= GX1; sx++)
+            for (int sy = 0; sy <= 15; sy++)
+                for (int lz = -9; lz <= 9; lz++) {
+                    int eng = engine(sx, sy, lz);
+                    int bell = bellCell(sx, sy, lz);
+                    if (bell > 0) {
+                        b.set(sx, CrashSite.BASE + sy, lz, bell == 2 ? s(Blocks.AIR) : s(ModBlocks.HULL_PLATE_DARK.get()));
+                        continue;
+                    }
+                    if (eng > 0 || !shell(sx, sy, lz)) continue;
+                    BlockState here = b.get(sx, CrashSite.BASE + sy, lz);
+                    if (!here.isAir()) continue;
+                    b.set(sx, CrashSite.BASE + sy, lz, sy <= 1 ? s(ModBlocks.HULL_PLATE_DARK.get()) : s(ModBlocks.HULL_PLATE.get()));
+                }
+    }
+
+    /** The two stern bells, rebuilt round and open (the crash crushed the starboard one): 1 casing, 2 open, 0 not a bell cell. */
+    static int bellCell(int sx, int sy, int lz) {
+        int len0 = CrashSite.LEN0;
+        if (sx < len0 - 3 || sx > len0 - 2) return 0;
+        for (int c : new int[]{-3, 3}) {
+            int dz = Math.abs(lz - c), dv = Math.abs(sy - 4);
+            if (dz <= 1 && dv <= 1) return 2;
+            if (dz <= 2 && dv <= 2 && !(dz == 2 && dv == 2)) return 1;
+        }
+        return 0;
+    }
+
+    /** The legs: four short struts on wide pads (straight frame sx, lz). */
+    static final int[][] LEGS = {{19, -5}, {19, 5}, {-20, -5}, {-20, 5}};
+
+    static void legs(Builder b) {
+        BlockState dark = s(ModBlocks.HULL_PLATE_DARK.get()), pad = s(ModBlocks.HULL_PLATE_DARK_SLAB.get());
+        BlockState rod = Builder.foreign("create:piston_extension_pole", "facing=up");
+        for (int[] leg : LEGS) {
+            int sx = leg[0], lz = leg[1];
+            b.set(sx, CrashSite.BASE - 1, lz, dark);
+            b.set(sx, CrashSite.BASE - 2, lz, rod != null ? rod : dark);
+            b.set(sx, CrashSite.BASE + FEET, lz, dark);
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dz = -1; dz <= 1; dz++)
+                    if (dx != 0 || dz != 0) b.set(sx + dx, CrashSite.BASE + FEET, lz + dz, pad);
+        }
+    }
+
+    /** A hull hatch where the breach was, and a ladder down the outside of the hull from it to the ground. */
+    static void hatch(Builder b) {
+        BlockState door = s(StoryItems.HULL_HATCH.get()).setValue(DoorBlock.FACING, Direction.SOUTH).setValue(DoorBlock.OPEN, false);
+        b.set(HATCH_X, CrashSite.BASE + 2, HATCH_LZ, door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+        b.set(HATCH_X, CrashSite.BASE + 3, HATCH_LZ, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        // The sill inside, and the hatch's frame either side.
+        for (int sy = 2; sy <= 4; sy++)
+            for (int dx : new int[]{-1, 1})
+                b.set(HATCH_X + dx, CrashSite.BASE + sy, HATCH_LZ, s(ModBlocks.HULL_PLATE_DARK.get()));
+        b.set(HATCH_X, CrashSite.BASE + 4, HATCH_LZ, s(ModBlocks.HULL_PLATE_DARK.get()));
+        b.set(HATCH_X, CrashSite.BASE + 1, HATCH_LZ + 1, s(Blocks.POLISHED_DEEPSLATE));
+        BlockState ladder = Builder.foreign("create:andesite_ladder", "facing=north");
+        if (ladder == null) ladder = s(Blocks.LADDER).setValue(LadderBlock.FACING, Direction.NORTH);
+        for (int sy = FEET; sy <= 1; sy++) {
+            b.set(HATCH_X, CrashSite.BASE + sy, HATCH_LZ, s(ModBlocks.HULL_PLATE_DARK.get()));
+            b.set(HATCH_X, CrashSite.BASE + sy, HATCH_LZ - 1, ladder);
+        }
+    }
+
+    // ---------------------------------------------------------------- the machines
+
+    /** Every machine for a survey's mass and centre (straight frame). */
+    public static List<Machine> machines(Survey survey) {
+        List<Machine> m = new ArrayList<>();
+        int c = (int) Math.round(survey.comX());
+        // Belly lift: fore and aft pairs either side of the centre of mass, hung under the keel, nozzles down.
+        for (int dx : new int[]{-8, 8})
+            for (int lz : new int[]{-2, 2}) {
+                int sx = clear(c + dx);
+                m.add(new Machine(Kind.THRUSTER, sx, -1, lz, Direction.UP, Channel.LIFT));
+            }
+        // Descent: on the roof over the centre of mass, nozzles up.
+        for (int dx : new int[]{-3, 3})
+            for (int lz : new int[]{-2, 2}) {
+                int sx = clear(c + dx);
+                m.add(new Machine(Kind.THRUSTER, sx, CrashSite.roofTop(sx) + 1, lz, Direction.DOWN, Channel.DOWN));
+            }
+        // Main engines: the throat of each stern bell filled with thrusters, three by three.
+        int len0 = CrashSite.LEN0;
+        for (int bell : new int[]{-3, 3})
+            for (int sy = 3; sy <= 5; sy++)
+                for (int lz = bell - 1; lz <= bell + 1; lz++)
+                    m.add(new Machine(Kind.THRUSTER, len0 - 1, sy, lz, Direction.EAST, bell < 0 ? Channel.PORT : Channel.STARBOARD));
+        // Retros: low in the nose, under the slit, nozzles forward.
+        for (int lz : new int[]{-2, 2}) m.add(new Machine(Kind.THRUSTER, CrashSite.LEN1 - 1, 5, lz, Direction.WEST, Channel.RETRO));
+        // Turning: side thrusters at the nose and tail on the engine channels, so the starboard engine running
+        // harder also pushes the nose to port and the tail to starboard.
+        for (int sx : new int[]{30, 31}) {
+            int hw = CrashSite.hwAt(sx, 8);
+            m.add(new Machine(Kind.THRUSTER, sx, 8, hw, Direction.NORTH, Channel.STARBOARD));
+            m.add(new Machine(Kind.THRUSTER, sx, 8, -hw, Direction.SOUTH, Channel.PORT));
+        }
+        for (int sx : new int[]{-25, -26}) {
+            int hw = CrashSite.hwAt(sx, 6);
+            m.add(new Machine(Kind.THRUSTER, sx, 6, -hw, Direction.SOUTH, Channel.STARBOARD));
+            m.add(new Machine(Kind.THRUSTER, sx, 6, hw, Direction.NORTH, Channel.PORT));
+        }
+        // A receiver for every thruster, on the side it pushes toward (inside the hull), facing away from it.
+        int thrusters = m.size();
+        for (int i = 0; i < thrusters; i++) {
+            Machine t = m.get(i);
+            m.add(new Machine(Kind.RECEIVER, t.sx() + t.facing().getStepX(), t.sy() + t.facing().getStepY(), t.lz() + t.facing().getStepZ(),
+                    t.facing(), t.channel()));
+        }
+        // The keels: along the roof spine centred on the centre of mass, then rows either side; each with a receiver under it.
+        int want = survey.keels(), placed = 0;
+        for (int lz : new int[]{0, -1, 1, -2, 2}) {
+            for (int k = 0; placed < want && k < 40; k++) {
+                int sx = c + (k % 2 == 0 ? k / 2 : -(k / 2 + 1));
+                if (sx < -26 || sx > 24 || CrashSite.seam(sx)) continue;
+                int top = CrashSite.roofTop(sx);
+                if (!shell(sx, top, lz) || !in(sx, top - 1, lz) || shell(sx, top - 1, lz)) continue;
+                if (taken(m, sx, top, lz) || taken(m, sx, top - 1, lz) || taken(m, sx, top + 1, lz)) continue;
+                m.add(new Machine(Kind.KEEL, sx, top, lz, Direction.UP, Channel.KEEL));
+                m.add(new Machine(Kind.RECEIVER, sx, top - 1, lz, Direction.DOWN, Channel.KEEL));
+                placed++;
+            }
+            if (placed >= want) break;
+        }
+        // The dash, laid out like the skiff's so SkiffPilot finds the throttles from the typewriter.
+        Channel[] row = {Channel.PORT, Channel.LIFT, Channel.STARBOARD, Channel.DOWN};
+        m.add(new Machine(Kind.TYPEWRITER, TYPEWRITER.getX(), TYPEWRITER.getY(), TYPEWRITER.getZ(), Direction.WEST, null));
+        for (int k = 0; k < 4; k++) {
+            int lz = TYPEWRITER.getZ() + 1 + k;
+            m.add(new Machine(Kind.LEVER, DASH_X, DASH_SY, lz, Direction.EAST, row[k]));
+            m.add(new Machine(Kind.TRANSMITTER, DASH_X + 1, DASH_SY - 1, lz, Direction.EAST, row[k]));
+        }
+        m.add(new Machine(Kind.LEVER, DASH_X - 1, DASH_SY, TYPEWRITER.getZ(), Direction.EAST, Channel.RETRO));
+        m.add(new Machine(Kind.TRANSMITTER, DASH_X - 2, DASH_SY - 1, TYPEWRITER.getZ(), Direction.WEST, Channel.RETRO));
+        m.add(new Machine(Kind.LEVER, KEEL_LEVER.getX(), KEEL_LEVER.getY(), KEEL_LEVER.getZ(), Direction.EAST, Channel.KEEL));
+        m.add(new Machine(Kind.TRANSMITTER, KEEL_LEVER.getX() - 1, KEEL_LEVER.getY() - 1, KEEL_LEVER.getZ(), Direction.WEST, Channel.KEEL));
+        m.add(new Machine(Kind.SEAT, SEAT.getX(), SEAT.getY(), SEAT.getZ(), Direction.EAST, null));
+        m.add(new Machine(Kind.ASSEMBLER, ASSEMBLER.getX(), ASSEMBLER.getY(), ASSEMBLER.getZ(), Direction.EAST, null));
+        return m;
+    }
+
+    /** A column for a thruster: off the couplings. */
+    private static int clear(int sx) {
+        return CrashSite.seam(sx) ? sx + 1 : sx;
+    }
+
+    private static boolean taken(List<Machine> m, int sx, int sy, int lz) {
+        for (Machine x : m) if (x.sx() == sx && x.sy() == sy && x.lz() == lz) return true;
+        return false;
+    }
+
+    private static CompoundTag item(String id) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", id);
+        tag.putInt("count", 1);
+        return tag;
+    }
+
+    /** Turpentine in each thruster: a full tank, as the skiff's. */
+    static final int FUEL = ScoutLander.FUEL;
+
+    static void place(Builder b, Machine m) {
+        int x = m.sx(), y = CrashSite.BASE + m.sy(), z = m.lz();
+        String f = m.facing().getName();
+        switch (m.kind()) {
+            case THRUSTER -> {
+                BlockState thruster = Builder.foreign("createpropulsion:thruster", "facing=" + f);
+                b.set(x, y, z, thruster != null ? thruster : s(ModBlocks.HULL_PLATE_DARK.get()));
+                if (thruster == null) return;
+                b.data(x, y, z, tag -> {
+                    CompoundTag fuel = new CompoundTag();
+                    fuel.putString("id", "createpropulsion:turpentine");
+                    fuel.putInt("amount", FUEL);
+                    tag.put("FuelTankSync", fuel);
+                    tag.putString("DyeId", "light_blue");
+                });
+            }
+            case RECEIVER, TRANSMITTER -> {
+                BlockState link = Builder.foreign("create:redstone_link", "facing=" + f + ",receiver=" + (m.kind() == Kind.RECEIVER));
+                if (link == null) return;
+                b.set(x, y, z, link);
+                b.data(x, y, z, tag -> {
+                    tag.put("FrequencyFirst", item(BAND));
+                    tag.put("FrequencyLast", item(m.channel().dye));
+                    tag.putBoolean("Transmitter", m.kind() == Kind.TRANSMITTER);
+                });
+            }
+            case LEVER -> setIf(b, x, y, z, Builder.foreign("simulated:throttle_lever", "face=floor,facing=" + f));
+            case KEEL -> b.set(x, y, z, s(ModBlocks.LATTICE_KEEL.get()).setValue(com.tmac2k.allclear.block.LatticeKeelBlock.POWERED, true));
+            case TYPEWRITER -> {
+                BlockState tw = Builder.foreign("simulated:linked_typewriter", "facing=" + f);
+                if (tw == null) return;
+                b.set(x, y, z, tw);
+                b.data(x, y, z, tag -> {
+                    ListTag keys = new ListTag();
+                    for (int glfwKey : SkiffPilot.KEYS) {
+                        CompoundTag key = new CompoundTag();
+                        key.put("FirstItem", item(BAND));
+                        key.put("SecondItem", item(MARK));
+                        key.putInt("GLFWKey", glfwKey);
+                        keys.add(key);
+                    }
+                    tag.put("Keys", keys);
+                });
+            }
+            case SEAT -> {
+                BlockState seat = Builder.foreign("create:light_blue_seat", null);
+                b.set(x, y, z, seat != null ? seat : s(ModBlocks.CRASH_SEAT.get()));
+            }
+            case ASSEMBLER -> setIf(b, x, y, z, Builder.foreign("simulated:physics_assembler", "face=floor,facing=" + f));
+        }
+    }
+
+    private static void setIf(Builder b, int x, int y, int z, @org.jetbrains.annotations.Nullable BlockState state) {
+        if (state != null) b.set(x, y, z, state);
+    }
+
+    /** Sets a throttle lever's signal (Simulated's block entity, by reflection). */
+    static void setLever(ServerLevel level, BlockPos at, int signal) {
+        BlockEntity be = level.getBlockEntity(at);
+        if (be == null) return;
+        try {
+            be.getClass().getMethod("setSignal", int.class).invoke(be, signal);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            AllClear.LOGGER.warn("[PILGRIM] could not set the throttle at {}", at, e);
+        }
+    }
+
+    /** The refitted ship's assembler in the world. */
     public static BlockPos assemblerAt(BlockPos origin, Rotation rot) {
-        return origin.offset(ASSEMBLER.rotate(rot));
+        return world(origin, rot, straight(ASSEMBLER.getX(), ASSEMBLER.getY(), ASSEMBLER.getZ()));
+    }
+
+    /** The refitted ship's typewriter in the world (while parked). */
+    public static BlockPos typewriterAt(BlockPos origin, Rotation rot) {
+        return world(origin, rot, straight(TYPEWRITER.getX(), TYPEWRITER.getY(), TYPEWRITER.getZ()));
+    }
+
+    /** A throttle lever of the parked ship in the world, by channel. */
+    public static BlockPos leverAt(BlockPos origin, Rotation rot, Channel channel) {
+        return switch (channel) {
+            case PORT, LIFT, STARBOARD, DOWN -> world(origin, rot, straight(DASH_X, DASH_SY, TYPEWRITER.getZ() + 1 + channel.ordinal()));
+            case RETRO -> world(origin, rot, straight(DASH_X - 1, DASH_SY, TYPEWRITER.getZ()));
+            case KEEL -> world(origin, rot, straight(KEEL_LEVER.getX(), KEEL_LEVER.getY(), KEEL_LEVER.getZ()));
+        };
+    }
+
+    /** The calibration assembler in the world. */
+    public static BlockPos calibrationAssemblerAt(BlockPos origin, Rotation rot) {
+        return world(origin, rot, CALIBRATION_ASSEMBLER);
     }
 }

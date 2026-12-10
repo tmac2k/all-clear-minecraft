@@ -1,0 +1,102 @@
+package com.tmac2k.allclear.test;
+
+import com.tmac2k.allclear.AllClear;
+import com.tmac2k.allclear.registry.ModBlocks;
+import com.tmac2k.allclear.worldgen.BuildPiece;
+import com.tmac2k.allclear.worldgen.StructurePlacer;
+import com.tmac2k.allclear.worldgen.design.CrashSite;
+import com.tmac2k.allclear.worldgen.design.PilgrimRefit;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * The Pilgrim refit (docs/lander-flight-analysis.md). The dev environment has no Create, so these check the
+ * shape the refit leaves (straight, plated, on legs, the cabin's contents carried along), not the machines.
+ */
+@GameTestHolder(AllClear.MODID)
+@PrefixGameTestTemplate(false)
+public class PilgrimGameTests {
+    private static final String PLATFORM = "platform";
+
+    @GameTest(template = PLATFORM, batch = "pilgrim_refit", timeoutTicks = 600)
+    public static void refitStraightensAndPlatesTheWreck(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos at = h.absolutePos(BlockPos.ZERO).offset(-6000, 0, 2000);   // fresh ground each run
+        level.getChunk(at);
+        var start = StructurePlacer.place(level, AllClear.id("crash_site"), at);
+        h.assertTrue(start != null, "crash site failed to generate");
+        var piece = (BuildPiece) start.getPieces().get(0);
+        BlockPos origin = piece.origin();
+        Rotation rot = piece.rot();
+        h.runAfterDelay(40, () -> {
+            int chestsBefore = lockers(level, PilgrimRefit.box(origin, rot));
+            var survey = PilgrimRefit.survey(level, origin, rot);
+            h.assertTrue(survey.mass() > 500 && survey.mass() < 6000, "implausible mass " + survey.mass());
+            var result = PilgrimRefit.refit(level, origin, rot);
+            h.assertTrue(result.ok(), "refit failed: " + result.message());
+            h.assertTrue(result.moved() > 2000, "only " + result.moved() + " blocks moved");
+            // Every car's roof spine now at the cabin car's height, straight down the middle.
+            for (int sx : new int[]{-25, -12, 0, 20}) {
+                int top = CrashSite.BASE + roofTop(sx);
+                BlockPos roof = origin.offset(new BlockPos(sx, top, 0).rotate(rot));
+                h.assertFalse(level.getBlockState(roof).isAir(), "no roof at x " + sx + " where the straight hull's spine is");
+            }
+            // The tail used to sit two blocks high and three to starboard: its old roof line is clear now.
+            BlockPos oldTail = origin.offset(new BlockPos(-25, CrashSite.BASE + 12 + 1, 4).rotate(rot));
+            h.assertTrue(level.getBlockState(oldTail).isAir(), "something left where the kinked tail's roof was: " + level.getBlockState(oldTail));
+            // The breach is plated: the port flank round the hatch is whole.
+            int open = 0;
+            for (int sx = -6; sx <= 7; sx++)
+                for (int sy = 2; sy <= 6; sy++) {
+                    BlockPos p = origin.offset(new BlockPos(sx, CrashSite.BASE + sy, -7).rotate(rot));
+                    if (level.getBlockState(p).isAir()) open++;
+                }
+            h.assertTrue(open == 0, open + " holes left in the port flank where the breach was");
+            // Four legs on pads.
+            int pads = 0;
+            for (int[] leg : new int[][]{{19, -5}, {19, 5}, {-20, -5}, {-20, 5}}) {
+                BlockPos p = origin.offset(new BlockPos(leg[0], CrashSite.BASE - 3, leg[1]).rotate(rot));
+                if (level.getBlockState(p).is(ModBlocks.HULL_PLATE_DARK.get())) pads++;
+            }
+            h.assertTrue(pads == 4, pads + " leg pads, expected 4");
+            // Keels along the spine.
+            int keels = 0;
+            var glue = PilgrimRefit.glueBox(origin, rot);
+            for (BlockPos p : BlockPos.betweenClosed(glue.minX(), glue.minY(), glue.minZ(), glue.maxX(), glue.maxY(), glue.maxZ()))
+                if (level.getBlockState(p).is(ModBlocks.LATTICE_KEEL.get())) keels++;
+            h.assertTrue(keels == result.keels() && keels >= PilgrimRefit.MIN_KEELS, keels + " keels found, " + result.keels() + " placed");
+            // The lockers came along, contents and all.
+            int chestsAfter = lockers(level, glue);
+            h.assertTrue(chestsAfter == chestsBefore, chestsBefore + " lockers before the refit, " + chestsAfter + " after");
+            // Still somewhere to wake: the cabin aisle.
+            BlockPos wake = origin.offset(CrashSite.WAKE.rotate(rot));
+            h.assertTrue(level.getBlockState(wake).isAir() && level.getBlockState(wake.below()).isSolid(), "the cabin aisle isn't a place to stand any more");
+            // And no earth inside her glue box.
+            int earth = 0;
+            for (BlockPos p : BlockPos.betweenClosed(glue.minX(), glue.minY(), glue.minZ(), glue.maxX(), glue.maxY(), glue.maxZ()))
+                if (level.getBlockState(p).is(Blocks.DIRT) || level.getBlockState(p).is(Blocks.GRASS_BLOCK) || level.getBlockState(p).is(Blocks.MUD)) earth++;
+            h.assertTrue(earth == 0, earth + " blocks of earth inside her glue box would fly with her");
+            h.succeed();
+        });
+    }
+
+    /** CrashSite.roofTop, which is package-private there. */
+    private static int roofTop(int sx) {
+        if (sx == 11 || sx == -7 || sx == -19) return sx == -19 ? 9 : 10;
+        if (sx >= 12) return Math.min(12 - Math.max(0, sx - 28) / 2, 35 + 6 - sx);
+        return sx <= -20 ? 10 : 11;
+    }
+
+    private static int lockers(net.minecraft.server.level.ServerLevel level, net.minecraft.world.level.levelgen.structure.BoundingBox box) {
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()))
+            if (level.getBlockEntity(p) instanceof ChestBlockEntity) n++;
+        return n;
+    }
+}

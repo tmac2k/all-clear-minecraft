@@ -1,0 +1,109 @@
+# Pilgrim flight (docs/lander-flight-analysis.md): refit the wreck, free her, and measure how she answers each
+# throttle and then the keys, to tune SkiffPilot's PILGRIM profile. Screenshots of the refit from three sides.
+size 1280 720
+world shots_pilgrim_flight 20261211
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run difficulty peaceful
+gui off
+find allclear:crash_site crash_site
+wait 300
+look 11 6 -38 2 4 0
+wait 60
+shot pilgrim_10_wreck
+run allclear pilgrim survey
+run allclear pilgrim refit
+wait 60
+shot pilgrim_11_refit_port
+look 30 12 34 0 6 0
+wait 30
+shot pilgrim_12_refit_starboard_bow
+look -60 10 -14 0 6 0
+wait 30
+shot pilgrim_13_refit_stern
+look 4 -1 -20 4 5 0
+wait 30
+shot pilgrim_14_refit_hatch
+look 11 6 -38 2 4 0
+wait 20
+fps parked
+run allclear pilgrim assemble
+wait 80
+run allclear pilgrim bodies
+fps assembled
+# Keels alone, every throttle closed: does she float, settle or sink?
+wait 100
+run allclear pilgrim bodies
+craftcam -50 15 -30
+watch
+# Climb rates on the belly throttle.
+run allclear pilgrim throttle lift 6
+wait 100
+run allclear pilgrim bodies
+run allclear pilgrim throttle lift 12
+wait 100
+run allclear pilgrim bodies
+shot pilgrim_20_climbing
+run allclear pilgrim throttle lift 3
+wait 140
+run allclear pilgrim bodies
+run allclear pilgrim throttle lift 0
+wait 100
+run allclear pilgrim bodies
+# Sink on the descent thrusters.
+run allclear pilgrim throttle down 10
+wait 80
+run allclear pilgrim bodies
+run allclear pilgrim throttle down 0
+run allclear pilgrim throttle lift 6
+wait 100
+run allclear pilgrim bodies
+run allclear pilgrim throttle lift 3
+# Ahead on both engines.
+run allclear pilgrim throttle port 6
+run allclear pilgrim throttle starboard 6
+wait 120
+run allclear pilgrim bodies
+shot pilgrim_21_under_way
+run allclear pilgrim throttle port 10
+run allclear pilgrim throttle starboard 10
+wait 120
+run allclear pilgrim bodies
+# A turn: starboard engine harder.
+run allclear pilgrim throttle port 4
+run allclear pilgrim throttle starboard 12
+wait 100
+run allclear pilgrim bodies
+run allclear pilgrim throttle port 0
+run allclear pilgrim throttle starboard 0
+# The brake.
+run allclear pilgrim throttle retro 12
+wait 100
+run allclear pilgrim bodies
+run allclear pilgrim throttle retro 0
+fps flying
+# The keys: W ahead, A turn, S brake, Space, Ctrl.
+run allclear pilgrim key w down
+wait 60
+run allclear pilgrim key w up
+wait 100
+run allclear pilgrim bodies
+run allclear pilgrim key a down
+wait 80
+run allclear pilgrim key a up
+wait 60
+run allclear pilgrim bodies
+run allclear pilgrim key s down
+wait 160
+run allclear pilgrim bodies
+run allclear pilgrim key s up
+run allclear pilgrim key ctrl down
+wait 100
+run allclear pilgrim bodies
+run allclear pilgrim key ctrl up
+wait 100
+run allclear pilgrim bodies
+shot pilgrim_22_keys
+quit

@@ -99,6 +99,7 @@ public class AllClear {
         GameEvents.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.skiff.SkiffPilot.register(NeoForge.EVENT_BUS);   // the survey skiff, flown from its typewriter
         com.tmac2k.allclear.skiff.SkiffIntegrity.register(NeoForge.EVENT_BUS);
+        com.tmac2k.allclear.world.PilgrimEvents.register(NeoForge.EVENT_BUS);   // the Pilgrim refit: Lattice Keels handed to the wreck's console
         com.tmac2k.allclear.worldgen.GenTimings.register(NeoForge.EVENT_BUS);   // /allclear timings: chunk generation rate   // the parked skiff put right once its ground has generated
         com.tmac2k.allclear.port.Port.register(NeoForge.EVENT_BUS);   // Lifeboat Field, the Mars port
         com.tmac2k.allclear.world.Waypoints.register(NeoForge.EVENT_BUS);   // toppled pylons on the way to the facility

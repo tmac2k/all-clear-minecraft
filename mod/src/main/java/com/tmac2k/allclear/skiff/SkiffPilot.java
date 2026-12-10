@@ -109,8 +109,56 @@ public final class SkiffPilot {
     /** The landing assist works below this many blocks over the ground. */
     static final int ASSIST_HEIGHT = 6;
 
+    /** How one craft answers the keys: the numbers above, per craft. {@code feetBelow} is how far her feet are under the typewriter. */
+    public record Tuning(int hover, int climb, int climbFast, int sinkFast, int descend, int descendFast, double sinkMax,
+                         double holdRest, double hold, int holdMax, double fast, int cruiseMin, int cruiseMax, int stepTicks,
+                         int turn, int turnMax, double spinRest, double spinFast, int spinStop, int spinStopFast, int brakeAfter,
+                         double stop, int retroMin, int retroMax, double retroGain, int reverseAfter, int reverseMax, double reverse,
+                         int assistHeight, int feetBelow) {}
+
+    /**
+     * The craft this flies, told apart by the frequency their typewriters' keys are bound to: the skiff's
+     * (orange dye, {@link #MARK}) and the refitted Pilgrim's ({@code PilgrimRefit.BAND}, {@code PilgrimRefit.MARK}).
+     * The Pilgrim is ten times the skiff's mass on keels that drag far less than levitite; her numbers come from
+     * her own calibration flight (tools/shots/pilgrim_flight.txt).
+     */
+    public enum Profile {
+        SKIFF("minecraft:orange_dye", MARK, new Tuning(HOVER, CLIMB, CLIMB_FAST, SINK_FAST, DESCEND, DESCEND_FAST, SINK_MAX, HOLD_REST, HOLD,
+                HOLD_MAX, FAST, CRUISE_MIN, CRUISE_MAX, STEP_TICKS, TURN, TURN_MAX, SPIN_REST, SPIN_FAST, SPIN_STOP, SPIN_STOP_FAST,
+                BRAKE_AFTER, STOP, RETRO_MIN, RETRO_MAX, RETRO_GAIN, REVERSE_AFTER, REVERSE_MAX, REVERSE, ASSIST_HEIGHT, 4)),
+        PILGRIM("minecraft:light_blue_dye", "minecraft:cyan_dye", new Tuning(3, 11, 3, 2, 12, 4, 4, 0.25, 3, 13, 8, 4, 9, 8,
+                10, 15, 0.03, 0.1, 6, 12, 6, 0.4, 3, 15, 1.0, 20, 9, 2.0, 8, 8));
+
+        public final String band, mark;
+        public final Tuning tuning;
+
+        Profile(String band, String mark, Tuning tuning) {
+            this.band = band;
+            this.mark = mark;
+            this.tuning = tuning;
+        }
+    }
+
+    /** Which craft's typewriter this is (by its W key's frequency), or null if it isn't one we fly. */
+    @Nullable
+    public static Profile profileOf(ServerLevel level, BlockPos pos) {
+        try {
+            BlockEntity be = level.getBlockEntity(pos);
+            if (be == null || !id(level.getBlockState(pos)).equals("simulated:linked_typewriter")) return null;
+            Object entry = call(call(be, "getTypewriterEntries"), "getEntry", W);
+            if (entry == null) return null;
+            String first = BuiltInRegistries.ITEM.getKey(((ItemStack) call(entry, "getFirstAsItemStack")).getItem()).toString();
+            String second = BuiltInRegistries.ITEM.getKey(((ItemStack) call(entry, "getSecondAsItemStack")).getItem()).toString();
+            for (Profile p : Profile.values()) if (p.band.equals(first) && p.mark.equals(second)) return p;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            AllClear.LOGGER.warn("[SKIFF] could not read the typewriter at {}", pos, e);
+        }
+        return null;
+    }
+
     /** One typewriter in use. {@code levers} is null when it isn't a flying skiff's, and then it is left alone. */
     private static final class Flight {
+        Profile profile = Profile.SKIFF;
         @Nullable BlockPos[] levers;   // port, lift, starboard, then descent if she has one (the oldest skiffs do not)
         @Nullable BlockPos retro;      // the retro throttle, behind the typewriter (newer skiffs only)
         @Nullable Object body;         // the Sable sub-level the skiff is
@@ -212,10 +260,10 @@ public final class SkiffPilot {
             BlockState state = level.getBlockState(pos);
             BlockEntity be = level.getBlockEntity(pos);
             if (be == null || !id(state).equals("simulated:linked_typewriter")) return flight;
-            // The skiff's own typewriter has W bound to the marker frequency.
-            Object entry = call(call(be, "getTypewriterEntries"), "getEntry", W);
-            if (entry == null || !((ItemStack) call(entry, "getFirstAsItemStack")).is(Items.ORANGE_DYE)
-                    || !BuiltInRegistries.ITEM.getKey(((ItemStack) call(entry, "getSecondAsItemStack")).getItem()).toString().equals(MARK)) return flight;
+            // A craft's own typewriter has W bound to its marker frequency: the skiff's or the Pilgrim's.
+            Profile profile = profileOf(level, pos);
+            if (profile == null) return flight;
+            flight.profile = profile;
             // Its keys face the pilot, and the throttles stand in a row to its right: port, lift, starboard, descent.
             Direction facing = state.getValues().entrySet().stream().filter(e -> e.getKey().getName().equals("facing"))
                     .map(e -> (Direction) e.getValue()).findFirst().orElse(null);
@@ -248,6 +296,7 @@ public final class SkiffPilot {
     }
 
     private static void fly(ServerLevel level, BlockPos pos, Flight f) throws ReflectiveOperationException {
+        Tuning t = f.profile.tuning;
         BlockEntity be = level.getBlockEntity(pos);
         if (be == null) {
             f.levers = null;
@@ -260,12 +309,12 @@ public final class SkiffPilot {
 
         // S: a tap drops a notch, held it is the brake.
         f.braking = s && !w ? f.braking + 1 : 0;
-        boolean brake = f.braking > BRAKE_AFTER;
+        boolean brake = f.braking > t.brakeAfter();
         if (w != s && !brake) {
-            // Settings below CRUISE_MIN do nothing, so the first notch goes straight to it and the last straight to idle.
-            if (f.held++ % STEP_TICKS == 0) {
-                if (w) f.cruise = Math.max(f.cruise, Math.min(Math.max(f.cruise + 1, CRUISE_MIN), CRUISE_MAX));
-                else f.cruise = f.cruise > CRUISE_MIN ? f.cruise - 1 : 0;
+            // Settings below t.cruiseMin() do nothing, so the first notch goes straight to it and the last straight to idle.
+            if (f.held++ % t.stepTicks() == 0) {
+                if (w) f.cruise = Math.max(f.cruise, Math.min(Math.max(f.cruise + 1, t.cruiseMin()), t.cruiseMax()));
+                else f.cruise = f.cruise > t.cruiseMin() ? f.cruise - 1 : 0;
             }
         } else f.held = 0;
 
@@ -275,49 +324,49 @@ public final class SkiffPilot {
         if (brake) {
             f.cruise = 0;
             if (f.retro == null) warnNoRetro(level, f);
-            else if (f.still > REVERSE_AFTER) {
-                // Backing up: open the retro until she makes REVERSE blocks a second astern, and no faster.
-                retro = Mth.clamp((int) Math.round(RETRO_MIN + (ahead + REVERSE) * RETRO_GAIN * 2), 0, REVERSE_MAX);
+            else if (f.still > t.reverseAfter()) {
+                // Backing up: open the retro until she makes t.reverse() blocks a second astern, and no faster.
+                retro = Mth.clamp((int) Math.round(t.retroMin() + (ahead + t.reverse()) * t.retroGain() * 2), 0, t.reverseMax());
             } else {
-                if (Math.abs(ahead) < STOP) f.still++;
+                if (Math.abs(ahead) < t.stop()) f.still++;
                 else f.still = 0;
-                if (ahead > STOP) retro = brakeThrottle(ahead);
-                else if (ahead < -STOP) push = CREEP;        // drifting astern: hold her
+                if (ahead > t.stop()) retro = brakeThrottle(t, ahead);
+                else if (ahead < -t.stop()) push = t.cruiseMin();        // drifting astern: hold her
             }
         } else {
             f.still = 0;
             boolean idle = f.cruise == 0 && down.isEmpty();
-            if (idle && f.retro != null && ahead > STOP && groundGap(level, f.body, pos) <= ASSIST_HEIGHT) retro = brakeThrottle(ahead);
+            if (idle && f.retro != null && ahead > t.stop() && groundGap(level, f.body, pos, t) <= t.assistHeight()) retro = brakeThrottle(t, ahead);
         }
 
         // Standing still the belly throttle has to move a long way to do anything; under way a notch or two is plenty.
-        double fast = Mth.clamp(speed(f.body) / FAST, 0, 1);
+        double fast = Mth.clamp(speed(f.body) / t.fast(), 0, 1);
         int lift = f.trim, descend = 0;
         double sinking = -velocity(f.body, "y");
-        if (f.trim > 0 && sinking > HOLD_REST) lift = Math.max(f.trim, Math.min(f.trim + (int) Math.round(sinking * HOLD), HOLD_MAX));
+        if (f.trim > 0 && sinking > t.holdRest()) lift = Math.max(f.trim, Math.min(f.trim + (int) Math.round(sinking * t.hold()), t.holdMax()));
         if (space && !shift) {
-            f.trim = Math.max(f.trim, HOVER);
-            lift = Math.max(lift, (int) Math.round(Mth.lerp(fast, CLIMB, f.trim + CLIMB_FAST)));
+            f.trim = Math.max(f.trim, t.hover());
+            lift = Math.max(lift, (int) Math.round(Mth.lerp(fast, t.climb(), f.trim + t.climbFast())));
         } else if (shift && !space) {
-            lift = (int) Math.round(Mth.lerp(fast, 0, Math.max(f.trim - SINK_FAST, 0)));
-            descend = sinking > SINK_MAX ? 0 : (int) Math.round(Mth.lerp(fast, DESCEND, DESCEND_FAST));
+            lift = (int) Math.round(Mth.lerp(fast, 0, Math.max(f.trim - t.sinkFast(), 0)));
+            descend = sinking > t.sinkMax() ? 0 : (int) Math.round(Mth.lerp(fast, t.descend(), t.descendFast()));
         }
 
         // Positive turns the nose to port: the starboard engine runs harder.
         int turn = 0;
-        if (a != d) turn = a ? TURN : -TURN;
+        if (a != d) turn = a ? t.turn() : -t.turn();
         else {
             double spin = spin(f.body);
-            if (Math.abs(spin) > SPIN_REST) turn = (spin > 0 ? -1 : 1) * (Math.abs(spin) > SPIN_FAST ? SPIN_STOP_FAST : SPIN_STOP);
+            if (Math.abs(spin) > t.spinRest()) turn = (spin > 0 ? -1 : 1) * (Math.abs(spin) > t.spinFast() ? t.spinStopFast() : t.spinStop());
         }
         int engines = Math.max(f.cruise, push);
-        int outer = Math.min(engines + Math.abs(turn), Math.max(engines, TURN_MAX)), inner = Math.max(outer - Math.abs(turn), 0);
+        int outer = Math.min(engines + Math.abs(turn), Math.max(engines, t.turnMax())), inner = Math.max(outer - Math.abs(turn), 0);
         set(level, f, turn > 0 ? inner : outer, lift, turn > 0 ? outer : inner, descend, retro);
     }
 
     /** The retro throttle that takes {@code ahead} blocks a second of way off her: wide at speed, easing off near a stop. */
-    static int brakeThrottle(double ahead) {
-        return Mth.clamp((int) Math.round(RETRO_MIN + ahead * RETRO_GAIN), 0, RETRO_MAX);
+    static int brakeThrottle(Tuning t, double ahead) {
+        return Mth.clamp((int) Math.round(t.retroMin() + ahead * t.retroGain()), 0, t.retroMax());
     }
 
     /** Once per flight: an older skiff has no retro thrusters, so S only idles her engines. */
@@ -364,11 +413,11 @@ public final class SkiffPilot {
      * How far her feet are above the ground (or water), in blocks; a large number when it's further than the
      * assist looks. The typewriter stands four above her feet (ScoutModel: dash at y 4, feet at y 0).
      */
-    private static int groundGap(ServerLevel level, @Nullable Object body, BlockPos typewriter) {
+    private static int groundGap(ServerLevel level, @Nullable Object body, BlockPos typewriter, Tuning t) {
         net.minecraft.world.phys.Vec3 at = worldPos(body, typewriter);
         if (at == null) return Integer.MAX_VALUE;
-        BlockPos.MutableBlockPos p = BlockPos.containing(at.x, at.y - 4, at.z).mutable();
-        for (int gap = 0; gap <= ASSIST_HEIGHT + 1; gap++, p.move(Direction.DOWN)) {
+        BlockPos.MutableBlockPos p = BlockPos.containing(at.x, at.y - t.feetBelow(), at.z).mutable();
+        for (int gap = 0; gap <= t.assistHeight() + 1; gap++, p.move(Direction.DOWN)) {
             if (!level.isLoaded(p)) return Integer.MAX_VALUE;
             BlockState here = level.getBlockState(p);
             if (!here.getCollisionShape(level, p).isEmpty() || !here.getFluidState().isEmpty()) return gap;
