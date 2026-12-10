@@ -198,7 +198,14 @@ public final class SkiffPilot {
         if (hook != null) {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 try {
-                    if (hook.invoke(player) instanceof BlockPos pos) active.add(GlobalPos.of(player.level().dimension(), pos.immutable()));
+                    if (hook.invoke(player) instanceof BlockPos pos) {
+                        GlobalPos at = GlobalPos.of(player.level().dimension(), pos.immutable());
+                        active.add(at);
+                        // The quest for the refitted Pilgrim: at her keys once she is free of the ground.
+                        Flight known = FLIGHTS.get(at);
+                        if (known != null && known.levers != null && known.profile == Profile.PILGRIM)
+                            com.tmac2k.allclear.story.Story.award(player, "pilgrim_flown");
+                    }
                 } catch (ReflectiveOperationException | RuntimeException e) {
                     AllClear.LOGGER.warn("[SKIFF] could not ask which typewriter a player is at; keyboard flying is off", e);
                     currentTypewriter = null;

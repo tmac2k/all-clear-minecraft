@@ -392,6 +392,9 @@
 	quest.2847C93972C5A8C8.quest_desc: ["Something to smelt with and something to power it, beside the beacon.", "", "&7Resources, power, technology: Marian Colony's launch readiness +10."]
 	quest.2847C93972C5A8C8.quest_subtitle: "Mission objective 3"
 	quest.2847C93972C5A8C8.title: "Smelters and Power"
+	quest.28504756C7F1B9F6.quest_desc: ["The Pilgrim brought you down. Take a stack of Lattice Keels to one of her flight consoles: it reads her weight and tells you how many she needs.", "", "Give it enough and the lattice straightens her back. Then take her up.", "{@pagebreak}", "&6Use a flight console in the wreck with the keels in your hand.&r The refit gives you her flight card."]
+	quest.28504756C7F1B9F6.quest_subtitle: "Back the way she came"
+	quest.28504756C7F1B9F6.title: "The Pilgrim Flies"
 	quest.28725814B7FA5B0D.quest_desc: ["I don't know yet."]
 	quest.28725814B7FA5B0D.quest_subtitle: "An open question"
 	quest.28725814B7FA5B0D.title: "What happened on the first night?"
@@ -665,6 +668,9 @@
 	quest.422FE507AD5E2F97.quest_desc: ["Some of them have lost their eyes, and grown ears to make up for it. A &6Listener&r can't see you at all, and smells you only up close. It hears you from twice as far, and it never sleeps.", "", "And a warning: loud work carries. Breaking blocks out loud, the hull cutter. Too much in a day and a pack follows the noise home at dusk. You'll feel it coming. Sneaking with the multi-tool is silent, but slow."]
 	quest.422FE507AD5E2F97.quest_subtitle: "Something new in the dark"
 	quest.422FE507AD5E2F97.title: "Blind, Not Deaf"
+	quest.4248AC34A9A29CD5.quest_desc: ["Hexium is STEWARD's lattice. Coaxed round a levitite core and fed a signal, it holds up far more than levitite does, and drags far less.", "", "Enough of it could lift something the size of the Pilgrim.", "{@pagebreak}", "A Lattice Keel: one Hexium ingot, four levitite, four dark hull plates. It lifts only while powered."]
+	quest.4248AC34A9A29CD5.quest_subtitle: "Its own material"
+	quest.4248AC34A9A29CD5.title: "Lattice Keel"
 	quest.42888B15F57B99A4.quest_desc: ["Every hold that was something else before the seventh day. They moved in, and kept what they found.", "{@pagebreak}", "&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it."]
 	quest.42888B15F57B99A4.quest_subtitle: "Built before, kept after"
 	quest.42888B15F57B99A4.title: "Old Places"
@@ -1221,6 +1227,8 @@
 	task.0A9B598CFDCF8D04.title: "Watch the Restless mourn at a grave at first light"
 	task.0B23B6EC4EE91CCB.title: "Read this, then click here to complete"
 	task.0BCADCE0B2D923DC.title: "Read this, then click here to complete"
+	task.0C85AE32FFDBC5EE.title: "Fly her from the flight-deck dash"
+	task.0C85AF32FFDBC7A1.title: "Refit the Pilgrim on the lattice"
 	task.0D191BCEBF19FC86.title: "Read this, then click here to complete"
 	task.0D2CCA55A18525B2.title: "Read the directive memo"
 	task.0D612D7C50DBEAF2.title: "Read this, then click here to complete"

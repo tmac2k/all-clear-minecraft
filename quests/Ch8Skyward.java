@@ -59,6 +59,26 @@ final class Ch8Skyward {
                 .event("left_earth", "Fly a rocket off Earth")
                 .give("allclear:cradlium_block", 2).loot("tier4").xp(500);
 
+        // The Pilgrim refit (docs/lander-flight-analysis.md): optional, on Hexium from the End.
+        c.quest("keel", 2, -1.5).title("Lattice Keel").icon("allclear:lattice_keel").optional().after("sky")
+                .subtitle("Its own material")
+                .desc("Hexium is STEWARD's lattice. Coaxed round a levitite core and fed a signal, it holds up far more than levitite does, and drags far less.",
+                        "",
+                        "Enough of it could lift something the size of the Pilgrim.")
+                .more("A Lattice Keel: one Hexium ingot, four levitite, four dark hull plates. It lifts only while powered.")
+                .item("allclear:lattice_keel", 1)
+                .xp(200);
+
+        c.quest("pilgrim", 4, -1.5).title("The Pilgrim Flies").icon("allclear:flight_console").shape("hexagon").optional().after("keel")
+                .subtitle("Back the way she came")
+                .desc("The Pilgrim brought you down. Take a stack of Lattice Keels to one of her flight consoles: it reads her weight and tells you how many she needs.",
+                        "",
+                        "Give it enough and the lattice straightens her back. Then take her up.")
+                .more("&6Use a flight console in the wreck with the keels in your hand.&r The refit gives you her flight card.")
+                .event("pilgrim_refit", "Refit the Pilgrim on the lattice")
+                .event("pilgrim_flown", "Fly her from the flight-deck dash")
+                .loot("tier4").xp(800);
+
         c.quest("landing", 0, 2).title("Prepare Landing Sites").icon("minecraft:beacon").optional().after("sky")
                 .subtitle("Mission objective 5: or is it?")
                 .desc("Marian Colony's orders said to prepare landing sites. STEWARD's map says the same thing.",

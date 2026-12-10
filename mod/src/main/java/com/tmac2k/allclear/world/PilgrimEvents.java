@@ -66,6 +66,7 @@ public final class PilgrimEvents {
                 + "Her dash is on the flight deck by the stair: read the flight card.", ChatFormatting.AQUA);
         ItemStack card = flightCard();
         if (!player.getInventory().add(card)) player.drop(card, false);
+        com.tmac2k.allclear.story.Story.award(player, "pilgrim_refit");
         AllClear.LOGGER.info("[PILGRIM] refitted by {} with {} keels", player.getGameProfile().getName(), need);
     }
 

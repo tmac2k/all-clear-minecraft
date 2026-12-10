@@ -10,8 +10,8 @@
 		{ height: 0.5d, id: "43C589E0B88BD33F", image: "allclear:textures/gui/quests/labels/story3_ch6.png", order: 1, rotation: 0.0d, width: 5.428571428571429d, x: -18.060714285714287d, y: -10.1d }
 		{ height: 8.45d, id: "271C827EC5EB3FEB", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 14.575d, x: -14.9375d, y: -0.625d }
 		{ height: 0.5d, id: "43C588E0B88BD18C", image: "allclear:textures/gui/quests/labels/story3_ch7.png", order: 1, rotation: 0.0d, width: 5.535714285714286d, x: -19.00714285714286d, y: -4.85d }
-		{ height: 6.575d, id: "271C7F7EC5EB3AD2", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 12.575d, x: -13.9375d, y: 7.4375d }
-		{ height: 0.5d, id: "43C58FE0B88BDD71", image: "allclear:textures/gui/quests/labels/story3_ch8.png", order: 1, rotation: 0.0d, width: 5.071428571428571d, x: -17.239285714285717d, y: 4.15d }
+		{ height: 7.825d, id: "271C7F7EC5EB3AD2", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 12.575d, x: -13.9375d, y: 6.8125d }
+		{ height: 0.5d, id: "43C58FE0B88BDD71", image: "allclear:textures/gui/quests/labels/story3_ch8.png", order: 1, rotation: 0.0d, width: 5.071428571428571d, x: -17.239285714285717d, y: 2.9d }
 		{ height: 13.0d, id: "17A76CAA9F431BA9", image: "allclear:textures/gui/quests/hub_ring.png", order: -3, rotation: 0.0d, width: 13.0d, x: 0.0d, y: 0.0d }
 		{ dependency: "666C5450ABEB1A21", height: 5.5d, id: "5779EAFD2D218752", image: "allclear:textures/gui/quests/keystone_glow.png", order: -1, rotation: 0.0d, width: 5.5d, x: 0.0d, y: 0.0d }
 		{ height: 1.1d, id: "784B9EF197C39E21", image: "allclear:textures/gui/quests/labels/banner_story3.png", order: -1, rotation: 0.0d, width: 9.476923076923077d, x: -4.0625d, y: -11.3d }
@@ -464,6 +464,37 @@
 			]
 			x: -11.0d
 			y: 5.5d
+		}
+		{
+			dependencies: ["261AA3E49C81618D"]
+			icon: { id: "allclear:lattice_keel" }
+			id: "4248AC34A9A29CD5"
+			optional: true
+			rewards: [
+				{ id: "3EDF4DABCD62BE7E", type: "xp", xp: 200 }
+			]
+			tasks: [
+				{ id: "4F7027034515E3A8", item: { count: 1, id: "allclear:lattice_keel" }, type: "item" }
+			]
+			x: -17.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["4248AC34A9A29CD5"]
+			icon: { id: "allclear:flight_console" }
+			id: "28504756C7F1B9F6"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier4", elevate_perms: true, id: "3D055302E7EC3C3F", permission_level: 2, silent: true, type: "command" }
+				{ id: "3D055202E7EC3A8C", type: "xp", xp: 800 }
+			]
+			shape: "hexagon"
+			tasks: [
+				{ advancement: "allclear:story/pilgrim_refit", criterion: "", icon: { id: "allclear:flight_console" }, id: "0C85AF32FFDBC7A1", type: "advancement" }
+				{ advancement: "allclear:story/pilgrim_flown", criterion: "", icon: { id: "allclear:flight_console" }, id: "0C85AE32FFDBC5EE", type: "advancement" }
+			]
+			x: -15.0d
+			y: 4.0d
 		}
 		{
 			dependencies: ["261AA3E49C81618D"]
