@@ -180,6 +180,7 @@ final class PilgrimCommand {
                 say(ctx, String.format(Locale.ROOT, "body: mass %.2f centre %s", (double) SkiffPilot.call(mass, "getMass"),
                         SkiffPilot.call(mass, "getCenterOfMass")));
                 say(ctx, "  pose " + SkiffPilot.call(sub, "logicalPose"));
+                say(ctx, "  plot box " + SkiffPilot.call(SkiffPilot.call(sub, "getPlot"), "getBoundingBox"));
                 shipFrame(ctx, level, sub);
                 say(ctx, "  velocity " + sub.getClass().getField("latestLinearVelocity").get(sub)
                         + " spin " + sub.getClass().getField("latestAngularVelocity").get(sub));
