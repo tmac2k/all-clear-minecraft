@@ -38,59 +38,49 @@ wait 100
 run allclear pilgrim bodies
 craftcam -50 15 -30
 watch
-# Climb rates on the belly throttle.
-run allclear pilgrim throttle lift 6
-wait 100
-run allclear pilgrim bodies
-run allclear pilgrim throttle lift 12
+# Calibrated Dec 10: she hovers between belly 5 and 6, climbs on 6 and up, sinks on the descent throttle.
+run allclear pilgrim throttle lift 7
 wait 100
 run allclear pilgrim bodies
 shot pilgrim_20_climbing
-run allclear pilgrim throttle lift 3
-wait 140
+run allclear pilgrim throttle lift 4
+wait 100
 run allclear pilgrim bodies
 run allclear pilgrim throttle lift 0
-wait 100
-run allclear pilgrim bodies
-# Sink on the descent thrusters.
 run allclear pilgrim throttle down 10
-wait 80
+wait 40
 run allclear pilgrim bodies
 run allclear pilgrim throttle down 0
-# Climb clear of the ground (her belly thrusters blow into it below about two blocks), then find the hover.
-run allclear pilgrim throttle lift 12
-wait 300
+run allclear pilgrim throttle lift 4
+wait 60
 run allclear pilgrim bodies
-run allclear pilgrim throttle lift 5
-wait 100
-run allclear pilgrim bodies
-wait 100
-run allclear pilgrim bodies
-# Ahead on both engines.
+# Ahead on both engines, short: at 10 she makes about 11 blocks a second.
 run allclear pilgrim throttle port 6
 run allclear pilgrim throttle starboard 6
-wait 120
+wait 60
 run allclear pilgrim bodies
 shot pilgrim_21_under_way
-run allclear pilgrim throttle port 10
-run allclear pilgrim throttle starboard 10
-wait 120
-run allclear pilgrim bodies
-run allclear pilgrim throttle lift 12
-wait 60
-run allclear pilgrim throttle lift 5
 # A turn: starboard engine harder.
-run allclear pilgrim throttle port 4
-run allclear pilgrim throttle starboard 12
-wait 100
+run allclear pilgrim throttle port 2
+run allclear pilgrim throttle starboard 8
+wait 80
 run allclear pilgrim bodies
 run allclear pilgrim throttle port 0
 run allclear pilgrim throttle starboard 0
 # The brake.
 run allclear pilgrim throttle retro 12
-wait 100
+wait 80
 run allclear pilgrim bodies
 run allclear pilgrim throttle retro 0
+# Stop the climb, then settle on the hover setting (about 4.4: vertical drag is tiny, she coasts).
+run allclear pilgrim throttle lift 0
+run allclear pilgrim throttle down 12
+wait 80
+run allclear pilgrim bodies
+run allclear pilgrim throttle down 0
+run allclear pilgrim throttle lift 4
+wait 80
+run allclear pilgrim bodies
 fps flying
 # The keys: W ahead, A turn, S brake, Space, Ctrl.
 run allclear pilgrim key w down

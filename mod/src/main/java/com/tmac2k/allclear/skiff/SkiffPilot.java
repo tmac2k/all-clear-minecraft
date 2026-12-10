@@ -126,7 +126,7 @@ public final class SkiffPilot {
         SKIFF("minecraft:orange_dye", MARK, new Tuning(HOVER, CLIMB, CLIMB_FAST, SINK_FAST, DESCEND, DESCEND_FAST, SINK_MAX, HOLD_REST, HOLD,
                 HOLD_MAX, FAST, CRUISE_MIN, CRUISE_MAX, STEP_TICKS, TURN, TURN_MAX, SPIN_REST, SPIN_FAST, SPIN_STOP, SPIN_STOP_FAST,
                 BRAKE_AFTER, STOP, RETRO_MIN, RETRO_MAX, RETRO_GAIN, REVERSE_AFTER, REVERSE_MAX, REVERSE, ASSIST_HEIGHT, 4)),
-        PILGRIM("minecraft:light_blue_dye", "minecraft:cyan_dye", new Tuning(3, 11, 3, 2, 12, 4, 4, 0.25, 3, 13, 8, 4, 9, 8,
+        PILGRIM("minecraft:light_blue_dye", "minecraft:cyan_dye", new Tuning(4, 9, 3, 2, 12, 4, 4, 0.25, 3, 13, 8, 4, 7, 8,
                 10, 15, 0.03, 0.1, 6, 12, 6, 0.4, 3, 15, 1.0, 20, 9, 2.0, 8, 8));
 
         public final String band, mark;
@@ -355,6 +355,8 @@ public final class SkiffPilot {
         int lift = f.trim, descend = 0;
         double sinking = -velocity(f.body, "y");
         if (f.trim > 0 && sinking > t.holdRest()) lift = Math.max(f.trim, Math.min(f.trim + (int) Math.round(sinking * t.hold()), t.holdMax()));
+        // The Pilgrim's keels hardly drag: rising, she would coast on up on a trim a shade over her hover, so the belly eases off too.
+        else if (f.profile == Profile.PILGRIM && f.trim > 0 && -sinking > t.holdRest()) lift = Math.max(0, f.trim - (int) Math.round(-sinking * t.hold()));
         if (space && !shift) {
             f.trim = Math.max(f.trim, t.hover());
             lift = Math.max(lift, (int) Math.round(Mth.lerp(fast, t.climb(), f.trim + t.climbFast())));
