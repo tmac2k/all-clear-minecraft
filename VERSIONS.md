@@ -12,6 +12,22 @@ When we cut a version:
 
 ---
 
+## 0.0.171 (2026-12-11)
+
+**All Clear 0.0.171: the survey skiff Mk II**
+
+- **The survey skiff is rebuilt from a design review.** No longer a box: a wedge nose over an undercut graphite chin,
+  hollow sponsons that widen her amidships (orange ID panels, recessed vents), a three-step roof with a dark vented
+  spine and cable trays, raked twin fins, chamfered engine casings and landing lights. 22 long, 13 wide, 10 high.
+  Her steps, checklist lectern and the Kestrel's mark moved out to clear the wider hull.
+- **New block: the Pilgrim Hull Bevel** (white and dark), a standing 45° wedge for corners where two faces meet.
+  Stonecut two from a hull plate.
+- **`/allclear skiff place` and `/allclear pilgrim place`** set a new ship down in its berth. Each refuses while the
+  old one is parked there or hovering over it, and says to fly it clear first. With the Pilgrim's wreck still in
+  her berth, the command refits her in place. Both need cheats.
+- **Hull slopes, bevels and panels weigh almost nothing in flight.** They have their own weight class, so dressing a
+  ship no longer slows it. The Pilgrim is a little lighter for it.
+
 ## 0.0.170 (2026-12-11)
 
 **All Clear 0.0.170: the Pilgrim dressed**
