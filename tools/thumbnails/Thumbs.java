@@ -290,7 +290,7 @@ public class Thumbs {
             int capY = y0 + blockH + Math.round(s * 0.55f) + 22;
             if (!f[7].isEmpty()) {
                 String cap = f[7], at = null;
-                int cs = 6;
+                int cs = 8;
                 if (cap.contains(" @")) { at = cap.substring(cap.indexOf(" @") + 2); cap = cap.substring(0, cap.indexOf(" @")); }
                 int capX = anchor.endsWith("l") ? margin : anchor.endsWith("r") ? W - margin : W / 2;
                 String capAnchor = "t" + (anchor.endsWith("l") ? "l" : anchor.endsWith("r") ? "r" : "c");
