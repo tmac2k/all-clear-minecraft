@@ -15,6 +15,9 @@ public final class ForgottenConfig {
     public static final ModConfigSpec.IntValue MAX_STACK_TAKEN;
     public static final ModConfigSpec.BooleanValue STEAL_VEHICLES;
     public static final ModConfigSpec.BooleanValue STEAL_AIRCRAFT;
+    public static final ModConfigSpec.BooleanValue NIGHT_RAIDS;
+    public static final ModConfigSpec.DoubleValue NIGHT_RAID_CHANCE;
+    public static final ModConfigSpec.IntValue NIGHT_MAX_NEAR_SHIP;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -33,6 +36,11 @@ public final class ForgottenConfig {
         MAX_STACK_TAKEN = b.comment("Most of one stackable item taken per visit.").defineInRange("maxStackTaken", 8, 1, 64);
         STEAL_VEHICLES = b.comment("Leave in boats that aren't tied up and on tamed, saddled horses that aren't tied up.").define("stealVehicles", true);
         STEAL_AIRCRAFT = b.comment("Fly away in Immersive Aircraft (the Kestrel included) left with fuel in the boiler.").define("stealAircraft", true);
+        NIGHT_RAIDS = b.comment("At night, groups creep up on the Pilgrim's wreck while a player is near it, circle it, and one or two",
+                "slip inside to take something before they all run.").define("nightRaids", true);
+        NIGHT_RAID_CHANCE = b.comment("Chance per player near the wreck, every 10 seconds of night, that a raiding group shows up.")
+                .defineInRange("nightRaidChance", 0.35, 0.0, 1.0);
+        NIGHT_MAX_NEAR_SHIP = b.comment("Most Forgotten round the wreck at night.").defineInRange("nightMaxNearShip", 8, 0, 24);
         b.pop();
         SPEC = b.build();
     }
@@ -62,4 +70,7 @@ public final class ForgottenConfig {
     public static int maxStackTaken() { return i(MAX_STACK_TAKEN); }
     public static boolean stealVehicles() { return on(STEAL_VEHICLES); }
     public static boolean stealAircraft() { return on(STEAL_AIRCRAFT); }
+    public static boolean nightRaids() { return on(NIGHT_RAIDS); }
+    public static double nightRaidChance() { return d(NIGHT_RAID_CHANCE); }
+    public static int nightMaxNearShip() { return i(NIGHT_MAX_NEAR_SHIP); }
 }

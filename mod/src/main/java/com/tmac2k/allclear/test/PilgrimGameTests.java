@@ -101,6 +101,27 @@ public class PilgrimGameTests {
             for (BlockPos p : BlockPos.betweenClosed(glue.minX(), glue.minY(), glue.minZ(), glue.maxX(), glue.maxY(), glue.maxZ()))
                 if (level.getBlockState(p).is(Blocks.DIRT) || level.getBlockState(p).is(Blocks.GRASS_BLOCK) || level.getBlockState(p).is(Blocks.MUD)) earth++;
             h.assertTrue(earth == 0, earth + " blocks of earth inside her glue box would fly with her");
+            // Her launch pad: nothing natural stands above her feet's plane ahead of the bow (the plough berm was there) or
+            // beside her, and the ground plane itself is there to land on.
+            int snags = 0, floorless = 0;
+            java.util.List<String> what = new java.util.ArrayList<>();
+            for (int sx = PilgrimRefit.GX1 + 1; sx <= PilgrimRefit.GX1 + PilgrimRefit.PAD_AHEAD; sx++)
+                for (int lz = PilgrimRefit.GZ0 - 4; lz <= PilgrimRefit.GZ1 + 4; lz++) {
+                    for (int sy = PilgrimRefit.GSY0 - 1; sy <= PilgrimRefit.GSY0 + 6; sy++) {
+                        var s = level.getBlockState(origin.offset(new BlockPos(sx, CrashSite.BASE + sy, lz).rotate(rot)));
+                        if (!s.isAir() && (PilgrimRefit.natural(s) || PilgrimRefit.wreckage(s)) && !s.canBeReplaced()) {   // built things are left, as the pad leaves them
+                            snags++;
+                            if (what.size() < 6) what.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath() + " at " + sx + "," + sy + "," + lz);
+                        }
+                    }
+                    if (level.getBlockState(origin.offset(new BlockPos(sx, CrashSite.BASE + PilgrimRefit.GSY0 - 2, lz).rotate(rot))).isAir()) floorless++;
+                }
+            h.assertTrue(snags == 0, snags + " blocks still stand ahead of her bow, where her nose can catch them: " + what);
+            h.assertTrue(floorless == 0, floorless + " holes in the ground plane ahead of her bow");
+            AllClear.LOGGER.info("[PILGRIM] test: dress {} mass, its centre at sx {}; keels centred for sx {}", Math.round(com.tmac2k.allclear.worldgen.design.PilgrimDress.mass()),
+                    String.format(java.util.Locale.ROOT, "%.1f", com.tmac2k.allclear.worldgen.design.PilgrimDress.momentX()
+                            / Math.max(1, com.tmac2k.allclear.worldgen.design.PilgrimDress.mass() - 16 * 8 * 0.25 - 4 * 3 * 0.125)),
+                    String.format(java.util.Locale.ROOT, "%.2f", survey.comX()));
             h.succeed();
         });
     }

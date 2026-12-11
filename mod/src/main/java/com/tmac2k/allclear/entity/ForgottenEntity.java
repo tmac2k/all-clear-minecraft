@@ -291,7 +291,127 @@ public class ForgottenEntity extends PathfinderMob {
         return level().getDayTime() % 24000L <= 12500L;
     }
 
+    // ---- night raids on the Pilgrim (ForgottenSpawner.spawnRaid) ---------------------------------------
+
+    /** The wreck's middle while raiding it, else null. Not saved: a raider loaded back in later is an ordinary straggler. */
+    @Nullable private BlockPos raidCentre;
+    @Nullable private BlockPos raidInside;
+    /** It goes inside, not just round. */
+    private boolean boarder;
+    private int raidTicks, raidLength, boardTicks;
+    private boolean aboard;
+
+    /** Sets it raiding the Pilgrim: circling her, or (a boarder) slipping into her cabin to take something, then running. */
+    public void raid(BlockPos centre, BlockPos inside, boolean boarder) {
+        this.raidCentre = centre;
+        this.raidInside = inside;
+        this.boarder = boarder;
+        this.raidLength = 20 * (70 + random.nextInt(80));
+    }
+
+    public boolean raiding() {
+        return raidCentre != null;
+    }
+
+    /** A boarder that has made it inside. */
+    public boolean aboard() {
+        return aboard;
+    }
+
+    private void tickRaid() {
+        raidTicks++;
+        if (daytime() || raidTicks > raidLength) {
+            endRaid();
+            return;
+        }
+        if (boarder && !stoleOnce) {
+            tickBoarding();
+            return;
+        }
+        // Round her at a distance, from one dark spot to the next.
+        if (getNavigation().isDone() || stateTicks % 120 == 0) {
+            double a = random.nextDouble() * Math.PI * 2, r = 12 + random.nextDouble() * 12;
+            int x = raidCentre.getX() + (int) Math.round(Math.cos(a) * r), z = raidCentre.getZ() + (int) Math.round(Math.sin(a) * r);
+            int y = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            getNavigation().moveTo(x + 0.5, y, z + 0.5, 0.6);
+        }
+    }
+
+    /** Into the cabin; a look round; the best locker it can reach inside her, or straight back out. */
+    private void tickBoarding() {
+        boardTicks++;
+        if (!aboard) {
+            if (position().distanceToSqr(Vec3.atBottomCenterOf(raidInside)) < 2.5 * 2.5) {
+                aboard = true;
+                boardTicks = 0;
+                getNavigation().stop();
+                setPose(Pose.CROUCHING);
+                for (Player p : level().players())
+                    if (p instanceof ServerPlayer sp && !p.isSpectator() && sp.distanceToSqr(Vec3.atCenterOf(raidInside)) < CATCH_RANGE * CATCH_RANGE)
+                        sp.displayClientMessage(Component.translatable("message.allclear.forgotten.in_ship").withStyle(ChatFormatting.GRAY), true);
+                return;
+            }
+            if (boardTicks > 20 * 50) {
+                boarder = false;   // no way in: it circles with the rest
+                return;
+            }
+            if (getNavigation().isDone() || boardTicks % 60 == 0)
+                getNavigation().moveTo(raidInside.getX() + 0.5, raidInside.getY(), raidInside.getZ() + 0.5, CREEP_SPEED);
+            return;
+        }
+        if (boardTicks < 50) {
+            if (boardTicks % 15 == 0) getLookControl().setLookAt(position().add(random.nextDouble() * 8 - 4, 0.5, random.nextDouble() * 8 - 4));
+            return;
+        }
+        BlockPos locker = level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) ? lockerAboard() : null;
+        if (locker != null) {
+            container = locker;
+            enter(State.CREEPING);   // the day's own creep, rummage and getaway from here
+            getNavigation().moveTo(locker.getX() + 0.5, locker.getY(), locker.getZ() + 0.5, CREEP_SPEED);
+        } else {
+            endRaid();
+        }
+    }
+
+    /** The most tempting container inside the wreck it can walk to, or null. */
+    @Nullable
+    private BlockPos lockerAboard() {
+        if (!(level() instanceof ServerLevel sl)) return null;
+        BlockPos best = null;
+        double bestScore = 0;
+        for (BlockPos p : BlockPos.betweenClosed(raidInside.offset(-20, -4, -12), raidInside.offset(20, 8, 12))) {
+            if (visited.contains(p) || !sl.getBlockState(p).hasBlockEntity()) continue;
+            Container c = ForgottenLoot.container(sl, p);
+            if (c == null || !com.tmac2k.allclear.world.WorldEvents.inWreck(sl, p)) continue;
+            double score = ForgottenLoot.value(c) / (1.0 + Math.sqrt(p.distSqr(blockPosition())) / 8.0);
+            if (score <= bestScore) continue;
+            Path path = getNavigation().createPath(p, 1);
+            if (path == null || !path.canReach()) {
+                visited.add(p.immutable());
+                continue;
+            }
+            best = p.immutable();
+            bestScore = score;
+        }
+        return best;
+    }
+
+    /** The raid's over: it runs from the wreck, and once out of sight goes to ground for the night like any other. */
+    private void endRaid() {
+        fleeFrom = Vec3.atCenterOf(raidCentre);
+        raidCentre = null;
+        boarder = false;
+        scatterSlot = random.nextInt(3);
+        enter(State.SCATTER);
+        unseenTicks = 0;
+        fleeStep(SCATTER_SPEED);
+    }
+
     private void tickScavenging() {
+        if (raidCentre != null) {
+            tickRaid();
+            return;
+        }
         if (!daytime() && !carrying() && unseenTicks > 40) {
             discard();   // night: they go to ground
             return;

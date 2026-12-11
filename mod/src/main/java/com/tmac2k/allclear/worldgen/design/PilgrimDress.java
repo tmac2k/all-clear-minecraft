@@ -534,6 +534,17 @@ public final class PilgrimDress {
         return m + UNDERSIDE_MASS;
     }
 
+    /**
+     * Where along her length the dress's weight sits: the sum of mass times sx over the pieces {@link #mass} counts
+     * (the underside's shrouds and brackets are spread fore and aft, so they're left at her centre). The bow's chin
+     * and raked prow make it front-heavy, which the keels have to be placed for.
+     */
+    public static double momentX() {
+        double mx = 0;
+        for (Piece p : plan()) if (p.kind() == Kind.OUTSIDE) mx += PilgrimRefit.mass(p.state()) * p.sx();
+        return mx;
+    }
+
     /** Puts the dress on: clears first, then each piece only where the hull leaves room for it. Returns how many went down. */
     public static int dress(Builder b) {
         int n = 0;

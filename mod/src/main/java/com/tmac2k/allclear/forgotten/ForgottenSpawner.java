@@ -50,7 +50,7 @@ public final class ForgottenSpawner {
         bus.addListener(ForgottenSpawner::onJoin);
         bus.addListener(ForgottenSpawner::onOpen);
         bus.addListener(ForgottenSpawner::onPlayerTick);
-        bus.addListener((ServerStoppedEvent e) -> NEXT.clear());   // game times belong to one world
+        bus.addListener((ServerStoppedEvent e) -> { NEXT.clear(); NEXT_RAID.clear(); });   // game times belong to one world
     }
 
     private static void onTick(ServerTickEvent.Post event) {
@@ -63,6 +63,83 @@ public final class ForgottenSpawner {
             if (level.random.nextDouble() >= ForgottenConfig.spawnChance()) continue;
             if (spawnGroup(level, p) > 0) NEXT.put(p.getUUID(), now + ForgottenConfig.groupCooldownTicks());
         }
+        // Night raids on the Pilgrim.
+        if (!ForgottenConfig.nightRaids()) return;
+        Wreck wreck = null;
+        for (ServerPlayer p : level.players()) {
+            if (p.isSpectator() || !raidTime(level, p)) continue;
+            if (wreck == null && (wreck = wreck(level)) == null) return;
+            if (p.distanceToSqr(wreck.centre().getCenter()) > RAID_RANGE * RAID_RANGE) continue;
+            long now = level.getGameTime();
+            if (NEXT_RAID.getOrDefault(p.getUUID(), 0L) > now) continue;
+            if (level.random.nextDouble() >= ForgottenConfig.nightRaidChance()) continue;
+            if (spawnRaid(level, p, wreck) > 0) NEXT_RAID.put(p.getUUID(), now + RAID_COOLDOWN);
+        }
+    }
+
+    // ---- night raids on the Pilgrim --------------------------------------------------------------------
+
+    /** A player this close to the wreck at night draws a raid. */
+    static final int RAID_RANGE = 96;
+    /** Raiders show up this far from the wreck's middle, and circle it this close. */
+    static final int RAID_SPAWN_MIN = 34, RAID_SPAWN_MAX = 46;
+    /** Ticks between raiding groups for one player: two or three a night. */
+    static final int RAID_COOLDOWN = 20 * 150;
+    private static final Map<UUID, Long> NEXT_RAID = new HashMap<>();
+
+    /** Where the raiders go: the middle of the wreck, and the cabin aisle inside it (where a player wakes). */
+    public record Wreck(BlockPos centre, BlockPos inside) {}
+
+    /**
+     * This world's Pilgrim, while she still lies (or stands) in her berth: her cabin aisle has a floor and a roof over it.
+     * Null once she has flown off, or with no crash site.
+     */
+    @org.jetbrains.annotations.Nullable
+    public static Wreck wreck(ServerLevel level) {
+        var piece = com.tmac2k.allclear.world.WorldEvents.crashPiece(level);
+        if (piece == null) return null;
+        BlockPos inside = piece.origin().offset(com.tmac2k.allclear.worldgen.design.CrashSite.WAKE.rotate(piece.rot()));
+        if (!level.isLoaded(inside) || !level.getBlockState(inside.below()).isSolid() || level.canSeeSky(inside)) return null;
+        BlockPos centre = com.tmac2k.allclear.worldgen.design.PilgrimRefit.box(piece.origin(), piece.rot()).getCenter();
+        return new Wreck(new BlockPos(centre.getX(), inside.getY(), centre.getZ()), inside);
+    }
+
+    /** Night, late enough in the game and the story (as for day groups), and not in the settlement's shelter. */
+    static boolean raidTime(ServerLevel level, ServerPlayer p) {
+        long t = level.getDayTime();
+        if (t / 24000L < ForgottenConfig.firstDay() || t % 24000L < 13000L || t % 24000L > 22800L) return false;
+        return com.tmac2k.allclear.story.Story.has(p, "radio_called") || t / 24000L >= STORY_FALLBACK_DAY;
+    }
+
+    /**
+     * A raiding group of 3 to 5 out of the dark, on the far side of the wreck from where the player is looking: they
+     * close in and circle her, and the first (sometimes a second) slips inside. Returns how many appeared.
+     */
+    public static int spawnRaid(ServerLevel level, ServerPlayer p, Wreck wreck) {
+        RandomSource r = level.random;
+        int room = ForgottenConfig.nightMaxNearShip()
+                - level.getEntitiesOfClass(ForgottenEntity.class, new net.minecraft.world.phys.AABB(wreck.centre()).inflate(RAID_RANGE)).size();
+        int size = Math.min(room, 3 + r.nextInt(3));
+        for (int attempt = 0; attempt < 10 && size > 0; attempt++) {
+            double a = r.nextDouble() * Math.PI * 2, dist = RAID_SPAWN_MIN + r.nextDouble() * (RAID_SPAWN_MAX - RAID_SPAWN_MIN);
+            BlockPos at = spot(level, wreck.centre().getX() + Mth.floor(Math.cos(a) * dist), wreck.centre().getZ() + Mth.floor(Math.sin(a) * dist));
+            if (at == null || seenFrom(level, p, at) || at.distSqr(p.blockPosition()) < 20 * 20) continue;
+            int made = 0;
+            for (int i = 0; i < size; i++) {
+                BlockPos s = i == 0 ? at : spot(level, at.getX() + r.nextInt(9) - 4, at.getZ() + r.nextInt(9) - 4);
+                if (s == null) continue;
+                ForgottenEntity f = ModEntities.FORGOTTEN.get().create(level);
+                if (f == null) continue;
+                f.moveTo(s.getX() + 0.5, s.getY(), s.getZ() + 0.5, r.nextFloat() * 360F, 0F);
+                f.finalizeSpawn(level, level.getCurrentDifficultyAt(s), MobSpawnType.EVENT, null);
+                f.raid(wreck.centre(), wreck.inside(), made == 0 || made == 1 && r.nextFloat() < 0.5F);
+                level.addFreshEntity(f);
+                made++;
+            }
+            if (made > 0) com.tmac2k.allclear.AllClear.LOGGER.info("[FORGOTTEN] night raid on the Pilgrim: {} from {}", made, at);
+            return made;
+        }
+        return 0;
     }
 
     /**

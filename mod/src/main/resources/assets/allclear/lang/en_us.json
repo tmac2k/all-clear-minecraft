@@ -405,6 +405,7 @@
   "message.allclear.aircraft_fuel.remind": "Fuel's still in the %s's boiler. Take it out, or someone could fly off in her.",
   "message.allclear.aircraft_fuel.empty": "The %s's boiler is empty. Sit in her and press your inventory key, then put coal in the boiler slot. The starter aircraft keep theirs in the orange shulker box beside them.",
   "message.allclear.forgotten.rummaging": "Something is rummaging through a chest to the %s.",
+  "message.allclear.forgotten.in_ship": "Footsteps inside the Pilgrim.",
   "message.allclear.forgotten.robbed": "Someone's been in here: %s %s gone, and a scrap of cloth left behind.",
   "item.allclear.torn_cloth": "Torn Cloth",
   "item.allclear.torn_cloth.desc": "Faded, and it smells of smoke. Someone was in here.",

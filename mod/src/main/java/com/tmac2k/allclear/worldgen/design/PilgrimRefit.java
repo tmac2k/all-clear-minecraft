@@ -206,7 +206,7 @@ public final class PilgrimRefit {
     }
 
     /** What the crash strewed round the wreck: hull scraps, the old legs and pads, the ramp, smoke fires. */
-    static boolean wreckage(BlockState s) {
+    public static boolean wreckage(BlockState s) {
         String id = BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString();
         return id.startsWith("allclear:hull_plate") || id.startsWith("allclear:torn_hull_plate") || s.is(Blocks.CHAIN) || s.is(Blocks.IRON_BARS)
                 || s.is(Blocks.POLISHED_BLACKSTONE) || s.is(Blocks.POLISHED_BLACKSTONE_SLAB) || s.is(Blocks.POLISHED_BASALT)
@@ -285,11 +285,15 @@ public final class PilgrimRefit {
                     my += w * sy;
                     n++;
                 }
-        // The machines, legs and plating the refit adds (about 120), and her dress.
-        double added = 120 + PilgrimDress.mass();
-        double total = (m + added) * MASS_FACTOR;
+        // The machines, legs and plating the refit adds (about 120, spread along her, so at the hull's centre), and her
+        // dress, which is not: the chin and the raked prow put it forward, and her centre with it. Leaving it out set the
+        // keels aft of her real centre and she flew nose-heavy (Dec 11).
+        double hullX = m > 0 ? mx / m : 0;
+        double dress = PilgrimDress.mass(), spread = 120 + PilgrimDress.UNDERSIDE_MASS, outside = dress - PilgrimDress.UNDERSIDE_MASS;
+        double comX = m > 0 ? (mx + PilgrimDress.momentX() + spread * hullX) / (m + outside + spread) : 0;
+        double total = (m + 120 + dress) * MASS_FACTOR;
         int keels = Math.max(MIN_KEELS, (int) Math.floor(total * KEEL_SHARE / KEEL_LIFT));
-        return new Survey(total, (m > 0 ? mx / m : 0) + COM_SHIFT, m > 0 ? my / m : 5, n, keels);
+        return new Survey(total, comX + COM_SHIFT, m > 0 ? my / m : 5, n, keels);
     }
 
     // ---------------------------------------------------------------- the refit
@@ -352,6 +356,10 @@ public final class PilgrimRefit {
             if (p.getY() < gbox.minY() + 3 && !gbox.isInside(p)) continue;
             clear(level, p);
         }
+        // 2c. Her launch pad: the plough berm round the bow stands three or four blocks high a few blocks off her chin, and
+        //     she caught it lifting off nose-heavy (Dec 11 play test). Round her, wider still ahead of the bow, the natural
+        //     ground is levelled to the plane her feet stand on and burnt black, so nothing low is left to catch.
+        int pad = launchPad(level, origin, rot);
         // 3. Set the hull down straight. Doors and double blocks go in as saved, so no half is lost.
         int moved = 0;
         for (var e : hull.entrySet()) {
@@ -403,8 +411,8 @@ public final class PilgrimRefit {
         int keels = (int) machines.stream().filter(m -> m.kind() == Kind.KEEL).count();
         machines.stream().filter(x -> x.kind() == Kind.KEEL).mapToInt(Machine::sx).average()
                 .ifPresent(a -> AllClear.LOGGER.info("[PILGRIM] keel lift centred at sx {}", String.format(java.util.Locale.ROOT, "%.2f", a)));
-        AllClear.LOGGER.info("[PILGRIM] refitted at {}: {} blocks moved, {} dress pieces, about {} mass, centre at x {}, {} keels", origin,
-                moved, dressed, Math.round(survey.mass()), String.format(java.util.Locale.ROOT, "%.1f", survey.comX()), keels);
+        AllClear.LOGGER.info("[PILGRIM] refitted at {}: {} blocks moved, {} dress pieces, about {} mass, centre at x {}, {} keels, {} pad cells", origin,
+                moved, dressed, Math.round(survey.mass()), String.format(java.util.Locale.ROOT, "%.1f", survey.comX()), keels, pad);
         return new Result(true, "refitted", moved, keels, survey.mass(), survey.comX());
     }
 
@@ -463,6 +471,73 @@ public final class PilgrimRefit {
         com.tmac2k.allclear.world.AllClearState.get(level).forgetOnce(DONE);
         AllClear.LOGGER.info("[PILGRIM] reset at {}: wreck {}, refit forgotten", origin, build ? "built again" : "kept");
         return build;
+    }
+
+    /** How far the launch pad reaches past her glue box: aft, ahead of the bow (over the plough berm), and to either side. */
+    public static final int PAD_AFT = 6, PAD_AHEAD = 14, PAD_SIDE = 9;
+
+    /**
+     * Levels the natural ground round her to the plane her feet stand on and burns it black, out past the plough berm
+     * ahead of the bow. Only ground, rock, plants, trees and crash debris go: anything a player built stays. Her own
+     * footprint is left to the envelope pass. Returns the columns it touched.
+     */
+    static int launchPad(ServerLevel level, BlockPos origin, Rotation rot) {
+        int x0 = GX0 - PAD_AFT, x1 = GX1 + PAD_AHEAD, z0 = GZ0 - PAD_SIDE, z1 = GZ1 + PAD_SIDE;
+        double cx = (x0 + x1) / 2.0, rx = (x1 - x0) / 2.0, rz = (z1 - z0) / 2.0;
+        int top = Math.min(GSY1 + 30, level.getMaxBuildHeight() - 1 - origin.getY() - CrashSite.BASE);
+        int columns = 0;
+        for (int sx = x0; sx <= x1; sx++)
+            for (int lz = z0; lz <= z1; lz++) {
+                if (sx >= GX0 && sx <= GX1 && lz >= GZ0 && lz <= GZ1) continue;   // her footprint
+                boolean cut = false;
+                for (int sy = FEET - 1; sy <= top; sy++) {
+                    BlockPos p = world(origin, rot, straight(sx, sy, lz));
+                    BlockState s = level.getBlockState(p);
+                    if (s.isAir() || !(natural(s) || wreckage(s))) continue;
+                    clear(level, p);
+                    cut = true;
+                }
+                // The ground plane: burnt where the landing scorched it (a ragged oval round her), firm where a hill was cut.
+                BlockPos ground = world(origin, rot, straight(sx, FEET - 2, lz));
+                double ex = (sx - cx) / rx, ez = lz / rz;
+                long h = net.minecraft.util.Mth.getSeed(ground.getX(), 7, ground.getZ());
+                double jitter = ((h >>> 20) & 1023) / 1023.0;
+                boolean burnt = ex * ex + ez * ez < 0.85 + jitter * 0.3;
+                BlockState g = level.getBlockState(ground);
+                boolean hole = g.isAir() || g.canBeReplaced() || !g.getFluidState().isEmpty();
+                if (!hole && !natural(g)) continue;                          // someone's floor
+                if (!burnt && !cut && !hole) continue;
+                level.setBlock(ground, burnt ? scorch(h) : Blocks.COARSE_DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+                // A dip under the plane is filled a few blocks down, so the burnt crust isn't a lid over a hole.
+                for (int d = 1; d <= 3 && hole; d++) {
+                    BlockPos under = ground.below(d);
+                    BlockState u = level.getBlockState(under);
+                    if (!(u.isAir() || u.canBeReplaced() || !u.getFluidState().isEmpty())) break;
+                    level.setBlock(under, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+                columns++;
+            }
+        return columns;
+    }
+
+    /** Burnt ground: coarse earth and roots, baked mud, ash-grey tuff and black char. */
+    static BlockState scorch(long h) {
+        int k = (int) ((h >>> 8) & 99);
+        return (k < 45 ? Blocks.COARSE_DIRT : k < 57 ? Blocks.ROOTED_DIRT : k < 72 ? Blocks.PACKED_MUD : k < 82 ? Blocks.TUFF
+                : k < 90 ? Blocks.BLACKSTONE : Blocks.COARSE_DIRT).defaultBlockState();
+    }
+
+    /**
+     * Natural ground and growth, for the launch pad: {@link #terrain} without the cobbles, mud bricks and mushroom blocks a
+     * player might have built with (the crater's rubble lies under her, inside the envelope pass).
+     */
+    public static boolean natural(BlockState s) {
+        if (!s.getFluidState().isEmpty()) return true;
+        return s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.LEAVES)
+                || s.is(BlockTags.LOGS) || s.is(BlockTags.REPLACEABLE) || s.is(BlockTags.FLOWERS) || s.is(BlockTags.SAPLINGS)
+                || s.is(BlockTags.SNOW) || s.is(Blocks.GRAVEL) || s.is(Blocks.MUD) || s.is(Blocks.PACKED_MUD) || s.is(Blocks.CLAY)
+                || s.is(Blocks.MOSS_CARPET) || s.is(Blocks.SUGAR_CANE) || s.is(Blocks.BAMBOO) || s.is(Blocks.SWEET_BERRY_BUSH)
+                || s.is(Blocks.VINE) || s.is(Blocks.GLOW_LICHEN) || s.is(Blocks.POINTED_DRIPSTONE);
     }
 
     /** Clears a block without drops or spills. */

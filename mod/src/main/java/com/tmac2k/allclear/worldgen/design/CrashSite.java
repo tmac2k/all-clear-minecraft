@@ -264,6 +264,18 @@ public class CrashSite implements Design {
         return s(Blocks.GRASS_BLOCK);
     }
 
+    /** Burns one meadow column whose ground surface is at {@code g - 1}: the turf to char and baked earth, its plants gone. */
+    static void burn(Builder b, int x, int g, int z) {
+        if (!b.get(x, g - 1, z).is(BlockTags.DIRT)) return;          // only turf and earth: not stone, water or a puddle's rim
+        double n = b.noise(x, 4, z, 32);
+        b.set(x, g - 1, z, n < 0.45 ? s(Blocks.COARSE_DIRT) : n < 0.6 ? s(Blocks.ROOTED_DIRT) : n < 0.75 ? s(Blocks.PACKED_MUD)
+                : n < 0.88 ? s(Blocks.TUFF) : s(Blocks.BLACKSTONE));
+        for (int y = g; y <= g + 1; y++) {
+            BlockState plant = b.get(x, y, z);
+            if (!plant.isAir() && plant.canBeReplaced()) b.set(x, y, z, s(Blocks.AIR));
+        }
+    }
+
     // ---------------------------------------------------------------- scrape, berm and skid
 
     /** < 1 inside the shallow scrape the hull sits over. */
@@ -292,6 +304,8 @@ public class CrashSite implements Design {
                     for (int y = g - 1; y < target - 1; y++) b.set(x, y, z, s(Blocks.DIRT));
                     if (e < 1.05) b.set(x, target - 1, z, scorched(b, x, z));
                     g = target;
+                } else if (e < 2.1 && b.chance(x, 9, z, 31, 1.0 - (e - 1.3) / 0.8 * 0.85)) {
+                    burn(b, x, g, z);   // the burn ring: the landing's heat scorched the meadow well past the scrape, thinning out
                 }
                 // The berm: the nose ploughed a crescent of earth ahead of it, higher on the port horn.
                 double r = Math.hypot(x - BERM_X, z - BERM_Z), off = r - BERM_R;

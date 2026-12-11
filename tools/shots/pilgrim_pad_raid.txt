@@ -1,0 +1,52 @@
+# Dec 11: a night raid on the wreck; then, in the morning, the refit's launch pad (berm gone, burnt ground) and her
+# balance with the dress counted (pilgrim bodies: lift centre against mass centre, and her pitch as she climbs).
+size 1280 720
+world shots_pilgrim_pad 20261211
+wait 100
+run allclear intro world off
+run weather clear
+run difficulty peaceful
+gui off
+find allclear:crash_site crash_site
+wait 300
+look 11 6 -38 2 4 0
+wait 20
+shot pad_00_wreck
+# Night raid: a creative player by the wreck (spectators draw none), day 5, after dark.
+run gamemode creative
+run time add 96000
+run time set 14000
+wait 1200
+shot raid_01
+wait 600
+shot raid_02
+wait 600
+shot raid_03
+# Morning: they go; the refit and the lift-off.
+run time set 1000
+run gamemode spectator
+wait 200
+run allclear pilgrim refit
+wait 60
+look 11 6 -38 2 4 0
+wait 20
+shot pad_01_refit
+look 52 10 0 -90 20 0
+wait 20
+shot pad_02_bow_pad
+run allclear pilgrim assemble
+wait 60
+run allclear pilgrim bodies
+run allclear pilgrim throttle lift 9
+wait 60
+run allclear pilgrim bodies
+wait 60
+run allclear pilgrim bodies
+look 11 6 -38 2 4 0
+wait 20
+shot pad_03_climbing
+wait 100
+run allclear pilgrim bodies
+run allclear pilgrim throttle lift 0
+wait 100
+quit

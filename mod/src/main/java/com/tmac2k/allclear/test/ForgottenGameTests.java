@@ -427,6 +427,48 @@ public final class ForgottenGameTests {
         });
     }
 
+    /**
+     * A night raid (ForgottenSpawner.spawnRaid): the boarder walks in through the doorway to the spot inside, looks round,
+     * finds nothing it can take there and runs; a circler stays out round the "wreck" without going in.
+     */
+    @GameTest(template = PLATFORM, batch = "forgotten_raid", timeoutTicks = 1200)
+    public static void aNightRaiderBoardsTheShipAndRuns(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos base = new BlockPos(25800, 120, 21000);
+        var forced = pad(level, base, 26);
+        level.setDayTime(level.getDayTime() / 24000L * 24000L + 14000L);
+        // The "ship": a roofed 7 by 7 room with a doorway on its south side.
+        for (int x = -3; x <= 3; x++)
+            for (int z = -3; z <= 3; z++) {
+                boolean wall = Math.abs(x) == 3 || Math.abs(z) == 3;
+                for (int y = 1; y <= 3; y++)
+                    if (wall && !(z == 3 && x == 0 && y <= 2)) level.setBlock(base.offset(x, y, z), Blocks.OAK_PLANKS.defaultBlockState(), 2);
+                level.setBlock(base.offset(x, 4, z), Blocks.OAK_PLANKS.defaultBlockState(), 2);
+            }
+        BlockPos inside = base.above();
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.moveTo(base.getX() + 0.5, base.getY() + 1, base.getZ() - 24 + 0.5, 180F, 0F);   // north of it, facing away
+        p.setInvulnerable(true);
+        ForgottenEntity boarder = forgotten(level, base.above().offset(0, 0, 16));
+        boarder.raid(base, inside, true);
+        ForgottenEntity circler = forgotten(level, base.above().offset(14, 0, 8));
+        circler.raid(base, inside, false);
+        boolean[] seenAboard = {false};
+        h.onEachTick(() -> {
+            if (circler.position().distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(inside)) < 2 * 2)
+                h.fail("a circler went inside");
+            if (boarder.aboard()) seenAboard[0] = true;
+            if (seenAboard[0] && boarder.state() == ForgottenEntity.State.SCATTER && !boarder.raiding()) {
+                h.assertTrue(circler.raiding(), "the circler gave up the raid with the boarder");
+                boarder.discard();
+                circler.discard();
+                p.discard();
+                release(level, forced);
+                h.succeed();
+            }
+        });
+    }
+
     /** At dusk a Restless goes for a Forgotten too: they're unturned people. */
     @GameTest(template = PLATFORM, batch = "forgotten", timeoutTicks = 300)
     public static void aRestlessHuntsAForgottenAtDusk(GameTestHelper h) {
