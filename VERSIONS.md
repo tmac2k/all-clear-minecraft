@@ -12,6 +12,23 @@ When we cut a version:
 
 ---
 
+## 0.0.172 (2026-12-11)
+
+**All Clear 0.0.172: the Pilgrim lifts off level, and the Forgotten come at night**
+
+- **The Pilgrim no longer flies nose-down.** Her keels were placed for a centre of mass measured before her dress, about
+  half a block aft of where it really is, so her nose dipped about 6° as she climbed. They now sit on her real centre:
+  she climbs within 1.5° of level.
+- **A launch pad round her.** Her refit levels the natural ground round her to the plane her feet stand on and burns it
+  black, out past the earth ridge the crash ploughed up ahead of her bow, which her nose caught on lifting off. Anything
+  built there is left alone. New crash sites get a wider ring of scorched ground round the wreck.
+- **The Forgotten raid the wreck at night.** While you're near the Pilgrim after dark, groups of three to five creep in
+  and circle her. One or two slip inside to take something from a locker ("Footsteps inside the Pilgrim."), then they
+  all run. Turn it off or tune it in `allclear-common.toml` (`nightRaids`, `nightRaidChance`, `nightMaxNearShip`).
+- **`/allclear pilgrim reset`** (cheats) puts the unrefitted wreck back in her berth and lets Lattice Keels refit her
+  again, for trying the refit a second time. A keel used on the console of a copy of her now says it isn't this
+  world's Pilgrim instead of doing nothing.
+
 ## 0.0.171 (2026-12-11)
 
 **All Clear 0.0.171: the survey skiff Mk II**
