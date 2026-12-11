@@ -21,6 +21,7 @@ $pack = Resolve-Path (Join-Path $PSScriptRoot '..\pack')
 $CfOnlyForCurseForgeApp = @{
     'Structory_26.2_v1.3.7.jar'         = @{ projectID = 636540; fileID = 8396883 }
     'Structory_Towers_26.1_v1.0.16.jar' = @{ projectID = 783522; fileID = 7842394 }
+    'baubley-heart-canisters-1.21.1-1.4.2.jar' = @{ projectID = 282947; fileID = 8905900 }
 }
 
 # CurseForge pulled these projects (rejected, files not downloadable since Nov 2026), so a pack manifest can't
