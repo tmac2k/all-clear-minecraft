@@ -63,7 +63,8 @@ public final class PilgrimDress {
 
     /**
      * Where a piece may go: OUTSIDE into air, the old chamfers or wreckage; WALL over hull plate (light or dark); CLEAN only
-     * over grime and soot; MEND over hull plate or wreckage (the breach); CLEAR takes wreckage away.
+     * over grime, soot, heat tint and the dark window frames; MEND over hull plate or wreckage (the breach); CLEAR takes
+     * wreckage away.
      */
     enum Kind { OUTSIDE, WALL, CLEAN, MEND, CLEAR }
 
@@ -96,6 +97,8 @@ public final class PilgrimDress {
         breach(m);
         stern(m);
         roof(m);
+        sponsons(m);
+        nose(m);
         return new ArrayList<>(m.values());
     }
 
@@ -238,7 +241,8 @@ public final class PilgrimDress {
             int base = CrashSite.hwAt(cap, roof) * side;
             for (int row = 1; row <= 3; row++) {
                 int front = cap + 6 - row;
-                int lz = row == 3 ? base + side : base;          // the top row a block outboard: canted, not ears
+                int lz = row == 3 ? base + side : base;          // the top row a block outboard: a cant, not ears (a full 45-degree
+                                                                 // cant read as a twisted tower from the quarters, Dec 10)
                 for (int sx = cap; sx < front; sx++) put(m, sx, roof + row, lz, row == 2 ? orange : dark, Kind.OUTSIDE);
                 put(m, front, roof + row, lz, darkSlope.setValue(HullSlopeBlock.FACING, Direction.WEST), Kind.OUTSIDE);
             }
@@ -258,6 +262,13 @@ public final class PilgrimDress {
     private static void roof(Map<BlockPos, Piece> m) {
         BlockState dark = s(ModBlocks.HULL_PLATE_DARK.get()), darkSlope = s(ModBlocks.HULL_PLATE_DARK_SLOPE.get());
         BlockState lid = s(ModBlocks.HULL_PANEL.get()).setValue(HullPanelBlock.FACING, Direction.UP);
+        // Each cluster on a dark base plate a block longer at both ends, so the small ones read as fitted kit, not debris.
+        BlockState plinth = s(ModBlocks.HULL_PANEL_DARK.get()).setValue(HullPanelBlock.FACING, Direction.UP);
+        for (int[] c : CLUSTERS)
+            for (int sx = c[0] - 1; sx <= c[0] + c[1]; sx++) {
+                int top = CrashSite.roofTop(sx), edge = CrashSite.hwAt(sx, top);
+                if (!CrashSite.seam(sx)) for (int lz = edge - 1; lz <= edge; lz++) put(m, sx, top + 1, lz * c[2], plinth, Kind.OUTSIDE);
+            }
         for (int[] c : CLUSTERS) {
             int x0 = c[0], x1 = c[0] + c[1] - 1, side = c[2], h = c[3];
             Direction o = out(side);
@@ -327,6 +338,66 @@ public final class PilgrimDress {
         }
         return n;
     }
+
+    /**
+     * Sponsons (plan zone C): equipment pods on the cabin and cargo flanks, the secondary masses that break the side
+     * outline and the building read. Each is {first column, length, side, bottom row}, staggered car to car and side
+     * to side, clear of the port hatch (sx 1) and its ladder. Two deep: a light pod over a dark keel-slope, its top
+     * bevelled back to the hull, a vent in its face and an amber lamp at its after end.
+     */
+    static final int[][] SPONSONS = {{3, 5, 1, 3}, {-5, 4, -1, 3}, {-17, 4, 1, 3}, {-15, 5, -1, 3}};
+
+    private static void sponsons(Map<BlockPos, Piece> m) {
+        BlockState white = s(ModBlocks.HULL_PLATE.get()), dark = s(ModBlocks.HULL_PLATE_DARK.get());
+        BlockState slope = s(ModBlocks.HULL_PLATE_SLOPE.get()), darkSlope = s(ModBlocks.HULL_PLATE_DARK_SLOPE.get());
+        for (int[] p : SPONSONS) {
+            int x0 = p[0], x1 = p[0] + p[1] - 1, side = p[2], y0 = p[3];
+            Direction o = out(side), i = in(side);
+            BlockState vent = s(ModBlocks.HULL_VENT.get()).setValue(HullVentBlock.FACING, o);
+            for (int sx = x0; sx <= x1; sx++) {
+                int hw = CrashSite.hwAt(sx, 5), inner = (hw + 1) * side, outer = (hw + 2) * side;
+                boolean end = sx == x0 || sx == x1;
+                // Under: a dark wedge tucking back to the hull.
+                put(m, sx, y0 - 1, inner, darkSlope.setValue(HullSlopeBlock.FACING, i).setValue(HullSlopeBlock.HALF, Half.TOP), Kind.OUTSIDE);
+                // The body, two rows, two deep; the vent mid-face.
+                for (int sy = y0; sy <= y0 + 1; sy++) {
+                    put(m, sx, sy, inner, white, Kind.OUTSIDE);
+                    put(m, sx, sy, outer, sy == y0 && sx == (x0 + x1) / 2 ? vent : end ? dark : white, Kind.OUTSIDE);
+                }
+                // The top bevelled back to the hull.
+                put(m, sx, y0 + 2, inner, slope.setValue(HullSlopeBlock.FACING, i), Kind.OUTSIDE);
+            }
+            put(m, x0 - 1, y0 + 1, (CrashSite.hwAt(x0, 5) + 2) * side, s(ModBlocks.LIGHT_STRIPS.get("orange").get())   // on its after face
+                    .setValue(LightStripBlock.FACING, Direction.WEST).setValue(LightStripBlock.ACROSS, false), Kind.OUTSIDE);
+        }
+    }
+
+    /**
+     * The nose: the orange stripe carried forward from the cabin car onto it, so the ship reads as one hull, not three
+     * cars and a cockpit (running out over the lit brow, its last columns one row); and the stepped rake smoothed,
+     * a slope in every step of the roof where it comes down to the slit, clear of the canopy.
+     */
+    private static void nose(Map<BlockPos, Piece> m) {
+        BlockState orange = s(ModBlocks.HULL_PLATE_ORANGE.get()), slope = s(ModBlocks.HULL_PLATE_SLOPE.get());
+        for (int side : new int[]{-1, 1})
+            for (int sx = NOSE.x0(); sx <= NOSE_STRIPE_END; sx++)
+                for (int sy = STRIPE; sy <= STRIPE + 1; sy++) {
+                    if (sx > NOSE_STRIPE_END - 2 && sy == STRIPE + 1) continue;
+                    put(m, sx, sy, CrashSite.hwAt(sx, sy) * side, orange, Kind.WALL);
+                }
+        for (int sx = 28; sx <= CrashSite.LEN1; sx++) {
+            int top = CrashSite.roofTop(sx);
+            if (CrashSite.roofTop(sx - 1) <= top) continue;
+            int hw = Math.min(CrashSite.hwAt(sx, top), CrashSite.hwAt(sx - 1, top + 1));
+            for (int lz = -hw; lz <= hw; lz++) {
+                if (CrashSite.canopyCell(sx, top + 1) && Math.abs(lz) <= CrashSite.canopyHw(sx, top + 1)) continue;
+                put(m, sx, top + 1, lz, slope.setValue(HullSlopeBlock.FACING, Direction.WEST), Kind.OUTSIDE);
+            }
+        }
+    }
+
+    /** Where the stripe runs out on the nose, over the lit brow. */
+    static final int NOSE_STRIPE_END = 25;
     private static void put(Map<BlockPos, Piece> m, int sx, int sy, int lz, BlockState state, Kind kind) {
         m.put(new BlockPos(sx, sy, lz), new Piece(sx, sy, lz, state, kind));
     }
@@ -361,7 +432,8 @@ public final class PilgrimDress {
         Block b = here.getBlock();
         return switch (kind) {
             case WALL -> plate(b) || b == ModBlocks.HULL_PLATE_DARK.get();
-            case CLEAN -> b == ModBlocks.HULL_PLATE_GRIMY.get() || b == ModBlocks.HULL_PLATE_SCORCHED.get();
+            case CLEAN -> b == ModBlocks.HULL_PLATE_GRIMY.get() || b == ModBlocks.HULL_PLATE_SCORCHED.get() || b == Blocks.BROWN_TERRACOTTA
+                    || b == Blocks.TERRACOTTA || b == Blocks.ORANGE_TERRACOTTA || b == Blocks.POLISHED_DEEPSLATE;   // window frames too
             case MEND -> plate(b) || wreckage(here);
             case CLEAR -> !here.isAir() && wreckage(here);
             case OUTSIDE -> here.isAir() || here.canBeReplaced() || isHull(b) || wreckage(here);
