@@ -277,8 +277,37 @@ public final class ShotCamera {
         return m.invoke(sub, partial);
     }
 
+    /**
+     * An ordinary entity type to follow instead of the skiff (a Kestrel, a survey flyer: {@code follow <type id>} in a
+     * shot script), or null for the Sable craft. The nearest one of that type to the camera is the craft.
+     */
+    private static net.minecraft.world.entity.EntityType<?> followType;
+
+    public static void follow(net.minecraft.world.entity.EntityType<?> type) {
+        followType = type;
+    }
+
+    private static net.minecraft.world.entity.Entity followed(Minecraft mc) {
+        if (followType == null || mc.level == null || mc.player == null) return null;
+        net.minecraft.world.entity.Entity best = null;
+        double bestD = Double.MAX_VALUE;
+        for (var e : mc.level.entitiesForRendering()) {
+            if (e.getType() != followType) continue;
+            double d = e.distanceToSqr(mc.player);
+            if (d < bestD) {
+                bestD = d;
+                best = e;
+            }
+        }
+        return best;
+    }
+
     /** The middle of the craft's blocks, where it is drawn at this partial tick. */
     public static Vec3 craftCenter(Minecraft mc, float partial) {
+        if (followType != null) {
+            var e = followed(mc);
+            return e == null ? null : e.getPosition(partial).add(0, e.getBbHeight() / 2, 0);
+        }
         Object sub = craftBody(mc);
         if (sub == null) return null;
         try {
@@ -295,6 +324,10 @@ public final class ShotCamera {
 
     /** A direction of the craft as built (world axes at assembly), turned with it. */
     private static Vec3 craftDirection(Minecraft mc, Vec3 built) {
+        if (followType != null) {
+            var e = followed(mc);
+            return e == null ? built : Vec3.directionFromRotation(0, e.getYRot());   // an entity's nose is where it faces
+        }
         Object sub = craftBody(mc);
         if (sub == null) return built;
         try {
@@ -344,6 +377,10 @@ public final class ShotCamera {
         try {
             recorder = new Recorder(ffmpeg, name, fps, ticks);
             ShotDirector.serverCommand("tick rate " + (float) (20 / slow));
+            // No hurt tilt in a clip: a camera that's hit (STEWARD's beams, a boss's swipe) would jolt the frame.
+            var tilt = Minecraft.getInstance().options.damageTiltStrength();
+            if (savedTilt < 0) savedTilt = tilt.get();
+            tilt.set(0.0);
             AllClear.LOGGER.info("[SHOTS] recording {} at {} fps, world {}x slower", name, fps, slow);
         } catch (IOException ex) {
             AllClear.LOGGER.error("[SHOTS] record {} failed", name, ex);
@@ -355,7 +392,12 @@ public final class ShotCamera {
         ShotDirector.serverCommand("tick rate 20");
         recorder.finish();
         recorder = null;
+        if (savedTilt >= 0) Minecraft.getInstance().options.damageTiltStrength().set(savedTilt);
+        savedTilt = -1;
     }
+
+    /** The player's own hurt tilt, put back when a clip ends (-1: not changed). */
+    private static double savedTilt = -1;
 
     public static boolean recording() {
         return recorder != null;

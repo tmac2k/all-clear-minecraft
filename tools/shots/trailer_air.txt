@@ -1,0 +1,147 @@
+# Trailer clips (docs/trailer.md): the starter aircraft flying. The Kestrel's own strip is gone from the crash site
+# (owner, Dec 4), so this lays a grass airstrip in a plains world: no find, so look coordinates are world blocks.
+# Strip: x -12..12, z -110..129, grass at y 70 with a dirt-path runway x -2..2; the Kestrel starts at (0.5, 71, -95)
+# heading +z, the survey flyer at (-8.5, 71, -60).
+# The craft are script-flown (/allclear shotcraft: held inputs x turn, y throttle, z pitch; pitch -1 pulls up; lift-off
+# about 45 blocks down the strip) with a crew member at the stick; the camera follows them (follow / watch / chase /
+# craftcam). Each take respawns the Kestrel at the start of the strip, so every camera sees the same takeoff.
+size 1920 1080
+world shots_trailer_air 20261204 minecraft:plains
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+gui off
+run tp @s 0 110 0
+wait 300
+run tp @s 0 110 -80
+wait 200
+run fill -12 66 -110 12 70 -51 minecraft:dirt
+run fill -12 66 -50 12 70 9 minecraft:dirt
+run fill -12 66 10 12 70 69 minecraft:dirt
+run fill -12 66 70 12 70 129 minecraft:dirt
+run fill -12 70 -110 12 70 129 minecraft:grass_block replace minecraft:dirt
+run fill -2 70 -110 2 70 129 minecraft:dirt_path
+run fill -12 71 -110 12 85 -51 minecraft:air
+run fill -12 71 -50 12 85 9 minecraft:air
+run fill -12 71 10 12 85 69 minecraft:air
+run fill -12 71 70 12 85 129 minecraft:air
+run fill -12 86 -110 12 99 -51 minecraft:air
+run fill -12 86 -50 12 99 9 minecraft:air
+run fill -12 86 10 12 99 69 minecraft:air
+run fill -12 86 70 12 99 129 minecraft:air
+run setblock -4 71 -100 minecraft:lantern
+run setblock 4 71 -100 minecraft:lantern
+run setblock -4 71 -70 minecraft:lantern
+run setblock 4 71 -70 minecraft:lantern
+run setblock -4 71 -40 minecraft:lantern
+run setblock 4 71 -40 minecraft:lantern
+run time set 2000
+follow allclear:kestrel
+
+# ==== a01 TAKEOFF, low beside the strip: she rolls past the lens and lifts
+run allclear shotcraft spawn kestrel 0.5 71 -95 0
+run execute at @e[type=allclear:kestrel,limit=1] run summon allclear:crew ~ ~ ~ {Variant:2,NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["pilot"]}
+run ride @e[tag=pilot,limit=1] mount @e[type=allclear:kestrel,limit=1]
+look 9 71.6 -52 0.5 72 -85
+wait 80
+here
+hold
+watch
+record a01_kestrel_takeoff
+run allclear shotcraft input shotcraft 0 1 0
+wait 70
+run allclear shotcraft input shotcraft 0 1 -1
+wait 10
+run allclear shotcraft input shotcraft 0 1 -0.25
+wait 30
+run allclear shotcraft input shotcraft 0 1 0
+wait 90
+stop
+watch off
+release
+run allclear shotcraft clear
+run kill @e[tag=pilot]
+
+# ==== a02 CHASE: riding off her right rear quarter down the strip and up
+run allclear shotcraft spawn kestrel 0.5 71 -95 0
+run execute at @e[type=allclear:kestrel,limit=1] run summon allclear:crew ~ ~ ~ {Variant:2,NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["pilot"]}
+run ride @e[tag=pilot,limit=1] mount @e[type=allclear:kestrel,limit=1]
+look 6 73 -104 0.5 72 -95
+wait 60
+craftcam -9 1.5 5
+wait 2
+run allclear shotcraft input shotcraft 0 1 0
+record a02_kestrel_chase
+chase 220 4 2 -2 inout
+wait 70
+run allclear shotcraft input shotcraft 0 1 -1
+wait 10
+run allclear shotcraft input shotcraft 0 1 -0.25
+wait 30
+run allclear shotcraft input shotcraft 0 1 0
+wait 120
+stop
+unchase
+release
+run allclear shotcraft clear
+run kill @e[tag=pilot]
+
+# ==== a03 OVERHEAD: at the far end of the strip, looking back; she climbs out right over the lens
+run allclear shotcraft spawn kestrel 0.5 71 -95 0
+run execute at @e[type=allclear:kestrel,limit=1] run summon allclear:crew ~ ~ ~ {Variant:2,NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["pilot"]}
+run ride @e[tag=pilot,limit=1] mount @e[type=allclear:kestrel,limit=1]
+look 2 71.3 0 0.5 74 -70
+wait 80
+here
+hold
+watch
+run allclear shotcraft input shotcraft 0 1 0
+record a03_kestrel_overhead
+wait 70
+run allclear shotcraft input shotcraft 0 1 -1
+wait 10
+run allclear shotcraft input shotcraft 0 1 -0.25
+wait 30
+run allclear shotcraft input shotcraft 0 1 0
+wait 160
+stop
+watch off
+release
+run allclear shotcraft clear
+run kill @e[tag=pilot]
+
+# ==== a04 SURVEY FLYER: lifting off the grass beside the strip, climbing, then away
+follow allclear:survey_flyer
+run allclear shotcraft spawn flyer -8.5 71 -60 0
+run execute at @e[type=allclear:survey_flyer,limit=1] run summon allclear:crew ~ ~ ~ {Variant:4,NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["pilot"]}
+run ride @e[tag=pilot,limit=1] mount @e[type=allclear:survey_flyer,limit=1]
+look -3 71.8 -52 -8.5 72 -60
+wait 80
+here
+hold
+watch
+record a04_flyer_lift
+wait 30
+run allclear shotcraft input shotcraft 0 1 0
+wait 60
+run allclear shotcraft input shotcraft 0 0.6 1
+wait 150
+stop
+watch off
+
+# ==== a05 the flyer from ahead and below, crossing the frame (it keeps flying from a04)
+craftcam 30 -6 8
+wait 2
+watch
+record a05_flyer_pass
+wait 160
+stop
+watch off
+release
+run allclear shotcraft clear
+run kill @e[tag=pilot]
+follow off
+quit

@@ -2,60 +2,65 @@
 # Built by tools/build-trailer.ps1 from the clips in build/shots/trailer_*/ and mod/build/trailer/trailer.wav.
 #
 #   cut  <length s>  <clip | black>  <in s>  [fi=<fade in s>] [fo=<fade out s>] [speed=<x>]   back to back from 0:00
-#        (speed: clip seconds per second; p05_landing is already 4x fast, recorded at 15 fps of game time, and
-#         speed=1.6 squeezes the last of the descent into 4 s so she touches down on 1:00)
 #   text <from s> <to s> caption|logo|button <text>  ("|" splits the logo and button lines)
+#
+# Second cut (Dec 11, owner): every shot refilmed; the aircraft, the people and the other bosses in; the perimeter's
+# lasers on the hit; both ships fly at the end, into the climax.
 
 # ---- Signal (0:00-0:16): the wreck, alone
 cut 4    c01_keyart           0.5  fi=1.2
 cut 4    c02_hero             0.5
 cut 4    c07_cabin            0.5
 cut 4    c04_backs            0.5
-# ---- Survey (0:16-0:40): the world, faster
-cut 4    c10_ruins            0.5
-cut 4    c11_ruins_high       0.5
-cut 4    c14_bunker           0.5
-cut 4    c17_kestrel_day      0.5
-cut 2    c18_suits            1.0
-cut 2    c13_settle_wide      1.5
+# ---- People (0:16-0:40): who's out there; a cut a bar, the Kestrel taking off between them
+cut 4    a01_kestrel_takeoff  4.5
+cut 2    f02_forgotten_line   4.0
+cut 2    n01_noor             3.0
+cut 4    a03_kestrel_overhead 7.0
+cut 2    r01_crew_fire        4.0
 cut 2    c05_night_side       1.0
-cut 1    c02b_hero_dusk       1.0
-cut 1    c03_facing           2.0
-# ---- 0:40 ignition (inside the cabin), 0:44 LIFTOFF: the Pilgrim off the mesa floor (shots/trailer_pilgrim.txt;
-# p01's belly lights fire 4.6 s into the clip, so in 2.6 at 0:42 puts them on 0:44, and 4 s of her rising follow),
-# the climb, the flyby (in 3.0: she passes the camera mid-shot), then away into the sun under the caption.
-# Trailer critique, Dec 10: the 4 s static hold before liftoff and the hazy high wide both went.
-cut 2    c07_cabin            4.0
-cut 6    p01_takeoff          2.6
+cut 2    a04_flyer_lift       4.5
+cut 2    g01_adam             5.0
+cut 2    s01_facsimile        6.8
+cut 2    c06_night_eyes       1.0
+# ---- 0:40 HIT: the perimeter fires
+cut 4    l01_perimeter_ring   0.2
+# ---- Fights (0:44-1:12): a braam for each boss at 0:44, 0:52, 1:00, 1:04
+cut 4    b01_packleader       3.0
+cut 4    b02_pack_charge      2.5
+cut 6    b04_custodian_slam   4.5
+cut 2    l02_perimeter_spire  1.0
+cut 2    b05_seventh_mourning 4.0
+cut 2    b06_seventh_wakes    3.5
+cut 2    c20_steward_reveal   1.5
+cut 2    c21_laser            3.5
+cut 2    c22_purge            2.5
+cut 2    c24_unrestricted_laser 3.5
+# ---- 1:12 breath: the cabin, the skiff's engines idling; 1:16 LIFTOFF (k01 lifts about 4.5 s into the clip)
+cut 2.5  c07_cabin            2.0
+cut 5.5  k01_takeoff          3.0
+cut 2    k02_chase_side       0.5
+cut 2    k03_flyby            1.0
+# ---- 1:24 the Pilgrim lifts (p01's belly lights fire about 5 s in), climbs, flies past
+cut 4    p01_takeoff          4.8
 cut 2    p06_climb            1.0
-cut 4    p03_flyby            3.0
-cut 2    p04_chase_rear       1.0
-# ---- 0:56 the landing in fast motion (touchdown 30 s into the 4x clip; 2.4x more so she visibly drops),
-# 1:00 TOUCHDOWN = the drop into the fight
-cut 4    p05_landing          20.5 speed=2.4
-cut 4    c20_steward_reveal   0.5
-cut 4    c21_laser            1.5
-cut 4    p02_chase_side       0.5
-cut 4    c22_purge            0.5
-cut 4    c23_core_open        0.5
-cut 4    c24_unrestricted_laser 1.5
-cut 4    c25_seismic          0.5
-# ---- 1:28 the roll: faster and faster, then half a beat of black
-cut 1    p03_flyby            4.8
-cut 1    c15_bunker_corridor  2.0
-cut 0.75 c02b_hero_dusk       2.0
-cut 0.5  c22_purge            1.8
-cut 0.5  c24_unrestricted_laser 3.5
+cut 2    p03_flyby            3.0
+# ---- 1:32 the roll: faster and faster, then half a beat of black
+cut 1    a02_kestrel_chase    5.0
+cut 1    p04_chase_rear       1.0
+cut 0.75 b02_pack_charge      4.0
+cut 0.5  c24_unrestricted_laser 4.0
+cut 0.5  l01_perimeter_ring   3.5
 cut 0.25 black                0
-# ---- 1:32 CLIMAX, the logo, 1:40 the button
-cut 2.5  c26_climax           1.5  fo=0.3
+# ---- 1:36 CLIMAX (the Pilgrim past the lens on the hit), the logo, 1:44 the button
+cut 2.5  p03_flyby            4.6  fo=0.3
 cut 5.5  black                0
 cut 8    black                0
 
 text 4.6   7.6   caption EARTH IS SAFE.
 text 8.6   11.6  caption THAT'S WHAT IT SAID.
 text 17    20    caption FORTY YEARS WITHOUT US.
-text 21    24    caption SOMEONE ANSWERED.
-text 52.5  55.8  caption SEE HOW FAR YOU CAN GET.
-text 94.8  100   logo    ALL CLEAR|Earth is safe. Time to come home.
-text 100.4 107.4 button  10 CHAPTERS  ·  6 ENDINGS  ·  CO-OP|A MINECRAFT MODPACK  ·  ON CURSEFORGE
+text 25    28    caption SOMEONE ANSWERED.
+text 80.5  83.8  caption SEE HOW FAR YOU CAN GET.
+text 98.8  104   logo    ALL CLEAR|Earth is safe. Time to come home.
+text 104.4 111.4 button  10 CHAPTERS  ·  6 ENDINGS  ·  CO-OP|A MINECRAFT MODPACK  ·  ON CURSEFORGE

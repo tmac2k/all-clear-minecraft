@@ -158,6 +158,7 @@ public final class AllClearCommand {
                                 .executes(AllClearCommand::nearest)))
                 .then(SkiffCommand.node())
                 .then(PilgrimCommand.node())
+                .then(ShotCraftCommand.node())
                 .then(Commands.literal("noise").then(Commands.literal("scan").executes(c -> {   // B4: what the machine noise scan counts here
                     var src = c.getSource();
                     for (String line : com.tmac2k.allclear.story.MachineNoise.describe(src.getLevel(), net.minecraft.core.BlockPos.containing(src.getPosition())))

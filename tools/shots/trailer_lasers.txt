@@ -1,0 +1,52 @@
+# Trailer clips (docs/trailer.md): STEWARD's perimeter firing, for the hit at 0:40. Demo beams only (allclear perimeter
+# beam 0|1: client-side, from the covering spire to the ground 12 blocks right and 10 ahead of the camera), so nobody
+# is hit. Framings from perimeter.txt (per_07d_solid's side-on beam, per_01's approach). Facility frame, fixed high vantages over the ring (ground-relative framings ended up in caves or trees).
+size 1920 1080
+world shots_trailer_lasers 20261129
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+gui off
+find allclear:facility
+wait 400
+run time set 13400
+
+# ==== l01 side-on at the line: beam after beam slamming down off to the right; a slow push
+look 58 34 -128 10 8 -70
+wait 240
+here
+hold
+record l01_perimeter_ring
+aim 240 3 0.3 0 inout
+wait 10
+run allclear perimeter beam 1
+wait 45
+run allclear perimeter beam 0
+wait 30
+run allclear perimeter beam 1
+wait 60
+run allclear perimeter beam 1
+wait 100
+stop
+release
+
+# ==== l02 the approach: the Facility ahead, the ring firing across the foreground; a slow rise
+look -46 30 -126 0 10 -40
+wait 240
+here
+hold
+record l02_perimeter_spire
+aim 220 2 2 0 inout
+wait 10
+run allclear perimeter beam 1
+wait 60
+run allclear perimeter beam 1
+wait 60
+run allclear perimeter beam 0
+wait 90
+stop
+release
+quit

@@ -1,0 +1,179 @@
+# Trailer clips (docs/trailer.md): the people and the things in the dark, for the build (0:16-0:40).
+# One world (the facility seed of the story scripts); each set is built or found on the spot:
+#   n01 Noor behind the glass at Lifeboat Field (/allclear_port build in the overworld; port frame x east, z south)
+#   f01 a Forgotten creeping in through an open door (the forgotten_raid.txt set; spectators aren't seen by them)
+#   f02 the six Forgotten at dusk in a ragged line
+#   r01 the crew round a fire at dusk
+#   d01 the Restless kinds at night: Listener, Thrower, Caller, Burrower in a pack of Restless
+#   g01 Adam and the Blanks in the growth chambers (the Facility's GROWTH room, x 8..34, z 6..34; aisle z 20)
+#   s01 a Facsimile sentry at the settlement gate, its face opening
+size 1920 1080
+world shots_trailer_people 20261129
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+run difficulty normal
+gui off
+
+# ==== f01 THE THIEF: a Forgotten slips in at an open door to the chest; low and close, a slow creep beside it
+run time set 1000
+run tp @s 0.5 290 12 180 10
+wait 100
+run fill -14 279 -10 14 279 24 minecraft:grass_block
+run fill -14 280 -10 14 290 24 minecraft:air
+run fill -2 280 -2 2 283 2 minecraft:spruce_planks
+run fill -2 284 -2 2 284 2 minecraft:spruce_slab
+run fill -1 280 -1 1 282 1 minecraft:air
+run setblock 0 280 2 minecraft:spruce_door[facing=north,half=lower,open=true]
+run setblock 0 281 2 minecraft:spruce_door[facing=north,half=upper,open=true]
+run setblock 0 280 -1 minecraft:chest[facing=south]{Items:[{Slot:0b,id:"minecraft:bread",count:20},{Slot:1b,id:"minecraft:iron_ingot",count:6}]}
+run setblock -2 281 0 minecraft:glass_pane
+run setblock 2 281 0 minecraft:glass_pane
+run setblock 3 280 4 minecraft:barrel[facing=up]
+run setblock -4 280 5 minecraft:oak_fence
+run setblock -4 281 5 minecraft:lantern
+run summon allclear:forgotten 0.5 280 13.5 {Variant:4,PersistenceRequired:1b,Rotation:[180f,0f]}
+look 4.5 281.1 9 0.5 280.9 4
+wait 40
+here
+hold
+record f01_forgotten_creep
+track 240 0 0 -2.5 linear
+wait 260
+stop
+release
+run kill @e[type=allclear:forgotten]
+
+# ==== f02 THE FORGOTTEN, dusk: six masks in a ragged line on the grass; a slow lateral dolly along them
+run time set 12600
+run fill -14 280 -10 14 290 24 minecraft:air
+run summon allclear:forgotten -5.5 280 -6.5 {Variant:0,NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+run summon allclear:forgotten -3.5 280 -5.5 {Variant:1,NoAI:1b,PersistenceRequired:1b,Rotation:[175f,0f]}
+run summon allclear:forgotten -1.5 280 -7.0 {Variant:2,NoAI:1b,PersistenceRequired:1b,Rotation:[185f,0f],HandItems:[{id:"minecraft:bread",count:6},{}]}
+run summon allclear:forgotten 0.5 280 -6.0 {Variant:3,NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+run summon allclear:forgotten 2.5 280 -5.0 {Variant:4,NoAI:1b,PersistenceRequired:1b,Rotation:[170f,0f],HandItems:[{id:"minecraft:iron_ingot",count:5},{}]}
+run summon allclear:forgotten 4.5 280 -6.5 {Variant:5,NoAI:1b,PersistenceRequired:1b,Rotation:[190f,0f]}
+look -7 281.5 -11.5 -3 281.4 -6
+wait 60
+here
+hold
+record f02_forgotten_line
+track 240 0 0 8 inout
+wait 250
+stop
+release
+run kill @e[type=allclear:forgotten]
+
+# ==== r01 THE CREW, dusk: the five round a fire on the platform; a slow orbit
+run fill -14 279 -10 14 284 24 minecraft:grass_block replace minecraft:spruce_planks
+run fill -14 280 -10 14 290 24 minecraft:air
+run setblock 0 280 0 minecraft:campfire
+run setblock 3 280 -3 minecraft:spruce_log[axis=x]
+run setblock 4 280 -3 minecraft:spruce_log[axis=x]
+run setblock -3 280 3 minecraft:spruce_log[axis=z]
+run summon allclear:crew 2.5 280 1.5 {Variant:1,NoAI:1b,PersistenceRequired:1b,CrewState:"settled"}
+run summon allclear:crew -1.5 280 2.8 {Variant:2,NoAI:1b,PersistenceRequired:1b,CrewState:"settled"}
+run summon allclear:crew -2.5 280 -1.0 {Variant:3,NoAI:1b,PersistenceRequired:1b,CrewState:"settled"}
+run summon allclear:crew 0.5 280 -2.6 {Variant:4,NoAI:1b,PersistenceRequired:1b,CrewState:"settled"}
+run summon allclear:crew 3.0 280 -1.0 {Variant:5,NoAI:1b,PersistenceRequired:1b,CrewState:"settled"}
+run summon marker 0.5 280.6 0.5 {Tags:["cf"]}
+run execute as @e[type=allclear:crew] at @s run tp @s ~ ~ ~ facing entity @e[tag=cf,limit=1] feet
+run time set 13000
+look 7.5 282.2 6.5 0.5 281.0 0.5
+wait 80
+here
+hold
+record r01_crew_fire
+circle 240 40
+wait 250
+stop
+release
+run kill @e[type=allclear:crew]
+run kill @e[tag=cf]
+
+# ==== d01 THE DARK: the kinds in a Restless pack at night, eyes lit, facing the lens; a low creep forward
+run time set 18000
+run setblock 0 280 0 minecraft:air
+run summon allclear:restless -4.5 280 -2.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}
+run summon allclear:listener -1.5 280 -1.0 {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}
+run summon allclear:thrower 2.0 280 -3.0 {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}
+run summon allclear:caller 4.5 280 -1.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}
+run summon allclear:burrower 0.3 280 -5.0 {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}
+run summon allclear:restless -2.5 280 -6.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}
+run summon allclear:restless 3.5 280 -7.0 {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}
+look 0.5 280.9 13 0.5 281.3 -3
+wait 20
+run execute as @e[type=!player,type=!marker] at @s run tp @s ~ ~ ~ facing entity @p eyes
+wait 60
+here
+hold
+record d01_restless_kinds
+track 240 5 0.2 0 out
+wait 250
+stop
+release
+run kill @e[type=!player]
+
+# ==== n01 NOOR behind the glass at Lifeboat Field: from the wing, a slow push toward her
+run time set 6000
+run tp @s 1000 200 1000
+wait 200
+run allclear_port build
+wait 300
+run allclear_port goto
+wait 200
+run tp @s ~1.5 ~ ~ facing ~9.5 ~1.4 ~0.5
+wait 60
+here
+hold
+record n01_noor
+aim 240 2.5 0 0 inout
+wait 250
+stop
+release
+
+# ==== g01 ADAM among the Blanks: the camera walks in (survival, so he wakes), then a dolly down the aisle toward him
+find allclear:facility
+wait 300
+run time set 18000
+run gamemode survival
+run effect give @s minecraft:resistance 100000 4 true
+run effect give @s minecraft:regeneration 100000 4 true
+run allclear story facility_entered
+look 14 1.75 20 31 1.4 20
+wait 120
+run gamemode spectator
+look 11 1.9 20 31 1.6 20
+wait 60
+here
+hold
+record g01_adam
+track 240 8 -0.1 0 inout
+wait 250
+stop
+release
+
+# ==== s01 THE FACSIMILE at the settlement gate: a sentry at its post, the lens closing in; its face opens
+find allclear:settlement
+wait 300
+run time set 12800
+look 0 30 33 0 30 32
+run execute at @s positioned over motion_blocking_no_leaves run summon allclear:facsimile ~ ~ ~ {Variant:"android",Role:"sentry",PersistenceRequired:1b,Tags:["fs"]}
+look 0 30 40 0 30 32
+run execute at @s positioned over motion_blocking_no_leaves run tp @s ~ ~1.6 ~ facing entity @e[tag=fs,limit=1] eyes
+wait 20
+run execute as @e[tag=fs] at @s run tp @s ~ ~ ~ facing entity @p eyes
+wait 60
+here
+hold
+record s01_facsimile
+aim 240 3.5 0 0 inout
+wait 140
+run allclear facsimile face open @e[tag=fs]
+wait 110
+stop
+release
+quit

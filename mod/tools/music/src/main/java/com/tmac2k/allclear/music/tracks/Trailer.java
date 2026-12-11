@@ -7,34 +7,34 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The trailer cue (docs/trailer-music.md): 108 seconds at 120 bpm in A aeolian, so a bar is exactly two seconds and
+ * The trailer cue (docs/trailer-music.md): 112 seconds at 120 bpm in A aeolian, so a bar is exactly two seconds and
  * every cut can land on a beat. Not part of the game's score: it is rendered by {@code renderTrailer} and never
- * goes in the mod jar.
+ * goes in the mod jar. Second cut (Dec 11): an orchestra over the synths (choir, spiccato strings, low brass, a taiko
+ * section) and a new order: the fights come before the flight, which builds to the climax.
  *
  * <pre>
- * bars  0-7   Signal   drone, radio hiss, the Motif alone on a bell, a far metal hit
- * bars  8-19  Survey   kick, bass, sine arpeggio through a delay; the Motif on piano, then bells; toms and a riser
- * bar  20     HIT      braam, boom, crash; a bar of ticking, a tom pickup (the skiff's engines spooling)
- * bars 22-27  Flight   liftoff on a boom and an engine roar; four-on-the-floor, pumping octaves, the Motif soaring
- *                      over F C G
- * bars 28-29  Landing  a falling sweep and a ticking stutter under the fast-motion landing
- * bars 30-43  Drive    full kit, staccato saws, a braam every four bars, the Motif as the lead (twice, the second an
- *                      octave up)
- * bars 44-45  Roll     the kit drops out, an accelerating tom roll, riser and swell
- * bar  46     CLIMAX   the biggest hit; the Motif on bells, resolved upward (the logo)
- * bar  50     Button   one last boom under a bell (the date / store card)
+ * bars  0-7   Signal   drone, hiss, the Motif alone on a bell, a far metal hit; a low choir hum
+ * bars  8-19  People   kick, bass, the arpeggio; strings from bar 12, taiko and choir from bar 16; the Motif on piano
+ *                      then bells; toms and a riser
+ * bars 20-21  HIT      the perimeter's lasers: braam, boom, crash, a choir and brass stab; a bar of ticking
+ * bars 22-35  Fights   taiko section, full kit, a string ostinato, a brass ostinato, the choir; a braam for each boss
+ *                      (bars 22, 26, 30, 32); the Motif on brass and choir
+ * bars 36-37  Breath   the kit drops out: the choir alone, ticking, the engines spooling up
+ * bars 38-45  Flight   liftoff (bar 38), the Pilgrim's liftoff (bar 42); four-on-the-floor, octave bass, the Motif
+ *                      soaring on the lead and the choir; F G Am C | F G Am G
+ * bars 46-47  Roll     E major: an accelerating tom roll, string tremolo, a riser that cuts half a beat early
+ * bar  48     CLIMAX   the biggest hit, back on A: full choir and brass; the Motif on bells, resolved upward (logo)
+ * bar  52     Button   one last boom under a bell (the store card); ends at 1:52
  * </pre>
  *
- * Chords change every two bars: Am F C G (the flight: F C G G). The drive, roll and climax were written for bars 22-45
- * and are placed {@link #FLIGHT} beats later. Drums are on the grid exactly; the melodic parts keep the score's
- * human timing.
+ * Drums sit on the grid exactly; the melodic parts keep the score's human timing.
  */
 public final class Trailer extends Piece {
     @Override public String id() { return "trailer"; }
-    @Override public double seconds() { return 108; }
+    @Override public double seconds() { return 112; }
     @Override protected double bpm() { return 120; }
-    @Override protected long seed() { return 0x7EA11E4L; }
-    @Override protected double wet() { return 0.22; }
+    @Override protected long seed() { return 0x7EA11E5L; }
+    @Override protected double wet() { return 0.24; }
     /** Web-video loud, not game-score quiet. */
     @Override public double targetDb() { return -15; }
     @Override public double fadeOutSeconds() { return 2; }
@@ -47,68 +47,42 @@ public final class Trailer extends Piece {
         List<Cue> c = new ArrayList<>();
         c.add(new Cue(0, "Opening boom (cut in from black)"));
         c.add(new Cue(4, "The Motif on a lone bell, A E D A (one note every second)"));
-        c.add(new Cue(8, "Low pad enters"));
+        c.add(new Cue(8, "Low pad and a choir hum"));
         c.add(new Cue(12, "Far metal hit"));
-        c.add(new Cue(16, "Build starts: kick on beats 1 and 3, bass, arpeggio"));
-        c.add(new Cue(24, "The Motif on piano; hats enter"));
-        c.add(new Cue(32, "Hats double; the Motif on high bells"));
+        c.add(new Cue(16, "People: kick, bass, arpeggio"));
+        c.add(new Cue(24, "Strings enter; the Motif on piano; hats"));
+        c.add(new Cue(32, "Taiko and choir; the Motif on high bells; hats double"));
         c.add(new Cue(36, "Tom build and riser"));
-        c.add(new Cue(40, "HIT 1 (ignition): braam, boom, crash, then a bar of ticking"));
-        c.add(new Cue(43, "Tom pickup"));
-        c.add(new Cue(44, "LIFTOFF: boom, engine roar, four-on-the-floor"));
-        c.add(new Cue(44.5, "The Motif soaring on the lead, one note a bar"));
-        c.add(new Cue(52, "Second half of the flight: brighter, the answer phrase"));
-        c.add(new Cue(56, "Landing: falling sweep, ticking stutter (fast motion)"));
-        c.add(new Cue(60, "TOUCHDOWN = DROP into the fight: braam, boom, full kit"));
-        c.add(new Cue(64, "The Motif as the lead"));
-        c.add(new Cue(68, "Braam"));
-        c.add(new Cue(76, "Braam; the Motif an octave up"));
-        c.add(new Cue(84, "Braam"));
-        c.add(new Cue(88, "Kit stops: accelerating tom roll and riser"));
-        c.add(new Cue(91.75, "Swell cuts: half a beat of near-silence before the climax"));
-        c.add(new Cue(92, "CLIMAX: the biggest hit; the Motif on bells, resolved upward (logo)"));
-        c.add(new Cue(100, "Button: last boom under a bell (date / store card)"));
-        c.add(new Cue(108, "End"));
+        c.add(new Cue(40, "HIT (the perimeter's lasers): braam, boom, choir and brass stab; a bar of ticking"));
+        c.add(new Cue(44, "FIGHTS: taiko, full kit, braam (boss 1)"));
+        c.add(new Cue(52, "Braam (boss 2); the Motif on brass"));
+        c.add(new Cue(60, "Braam (boss 3)"));
+        c.add(new Cue(64, "Braam and choir (STEWARD); the Motif an octave up"));
+        c.add(new Cue(72, "Breath: kit out, the choir alone, the engines spooling"));
+        c.add(new Cue(76, "LIFTOFF: boom, crash, braam; four-on-the-floor; the Motif soaring"));
+        c.add(new Cue(84, "Second LIFTOFF (the Pilgrim): boom, choir up an octave, bells"));
+        c.add(new Cue(92, "Roll on E: accelerating toms, string tremolo, riser"));
+        c.add(new Cue(95.75, "Riser cuts: half a beat of near-silence before the climax"));
+        c.add(new Cue(96, "CLIMAX: the biggest hit, choir and brass; the Motif on bells, resolved upward (logo)"));
+        c.add(new Cue(104, "Button: last boom under a bell (store card)"));
+        c.add(new Cue(112, "End"));
         return c;
     }
 
-    /** Chord roots in octave 2 (A2 = 45), one per two-bar block. */
-    private static int rootAt(int bar) {
-        if (bar >= 34 && bar < 38) return 43;                 // G under the roll
-        if (bar >= 38) return 45;
-        int[] cycle = {45, 41, 48, 43};                        // A F C G
-        return cycle[((bar >= 22 ? bar - 22 : bar) / 2) % 4];  // the drop restarts the cycle on A
-    }
-
-    /** Root, third, fifth, octave, tenth for the chord on {@code root}: minor on A, major on F, C and G. */
+    /** Root, third, fifth, octave, tenth for the chord on {@code root}: minor on A, major on F, C, G and E. */
     private static int[] tones(int root) {
         int third = root % 12 == 9 ? 3 : 4;
         return new int[] {0, third, 7, 12, 12 + third};
     }
 
-    /** The flight section's length in beats (8 bars): everything from the drive on is placed this much later. */
-    private static final double FLIGHT = 32;
-    /** Beats added to every placement: 0 up to the flight, {@link #FLIGHT} from the drive on. */
-    private double shift;
-
-    // The base helpers, shifted like everything else.
-    @Override protected void bell(double midi, double beat, double vel, double pan, double t60, double send) { super.bell(midi, shift + beat, vel, pan, t60, send); }
-    @Override protected void pad(int[] midis, double beat, double beats, double vel, double cutoff, boolean spooky) { super.pad(midis, shift + beat, beats, vel, cutoff, spooky); }
-    @Override protected void glass(double midi, double beat, double beats, double vel, double pan, double send) { super.glass(midi, shift + beat, beats, vel, pan, send); }
-    @Override protected void bass(double midi, double beat, double beats, double vel) { super.bass(midi, shift + beat, beats, vel); }
-    @Override protected void piano(double midi, double beat, double beats, double vel, double pan) { super.piano(midi, shift + beat, beats, vel, pan); }
-    @Override protected void piano(List<Score.Note> notes, double vel, double pan) {
-        super.piano(notes.stream().map(n -> new Score.Note(n.beat() + shift, n.midi(), n.beats())).toList(), vel, pan);
-    }
-
     @Override
     protected void compose() {
         signal();
-        survey();
+        people();
         hit();
+        fights();
+        breath();
         flight();
-        shift = FLIGHT;
-        drive();
         roll();
         climax();
     }
@@ -123,19 +97,22 @@ public final class Trailer extends Piece {
         int[] motif = {69, 76, 74, 81};
         for (int i = 0; i < 4; i++) bell(motif[i], 8 + i * 2, 0.45, i % 2 == 0 ? -0.15 : 0.15, 4.5, 0.55);
         pad("A2+E3+C4", 16, 16, 0.2, 600, false);
+        choir(new int[] {45, 52, 57}, 16, 16, 0.18, 3, false);
         mix.add(Instruments.metal(hz(45), 0.7, score.nextSeed()), score.sec(24), 1, 0.4, 0.5);
+        taiko(24, 0.55);
         piano(m("A1"), 16, 8, 0.35, 0);
         piano(m("A2"), 16, 8, 0.28, 0);
         swell(32, 4, 0.35);
     }
 
-    /** Bars 8-19. */
-    private void survey() {
+    /** Bars 8-19: the people, building. */
+    private void people() {
+        int[] cycle = {45, 41, 48, 43};   // Am F C G
         Mix.Bus arp = new Mix.Bus(mix.length);
         for (int bar = 8; bar < 20; bar++) {
             double b = bar * 4;
             double ramp = (bar - 8) / 11.0;
-            int root = rootAt(bar);
+            int root = cycle[(bar / 2) % 4];
             int[] t = tones(root);
             if (bar % 2 == 0) pad(new int[] {root, root + t[1], root + 7}, b, 8, 0.18 + 0.1 * ramp, 650 + 400 * ramp, false);
             kick(b, 0.35 + 0.45 * ramp);
@@ -144,13 +121,26 @@ public final class Trailer extends Piece {
             int[] pattern = {0, 2, 3, 2, 1, 2, 3, 4, 0, 2, 3, 4, 3, 2, 1, 2};
             for (int i = 0; i < 16; i++) {
                 float[] note = Instruments.sineArp(hz(root + 24 + t[pattern[i]]), score.vel(i % 4 == 0 ? 0.38 : 0.28), 0.12);
-                arp.add(note, score.at(b + i * 0.25), 0.3 + 0.6 * ramp, i % 2 == 0 ? -0.35 : 0.35);
+                arp.add(note, score.at(b + i * 0.25), 0.3 + 0.5 * ramp, i % 2 == 0 ? -0.35 : 0.35);
+            }
+            // Strings: eighths from bar 12, sixteenths from bar 16.
+            if (bar >= 12) {
+                double step = bar >= 16 ? 0.25 : 0.5;
+                int[] ost = {0, 7, 12, 7};
+                int k = 0;
+                for (double x = 0; x < 4 - 1e-9; x += step, k++)
+                    strings(root + ost[k % 4], b + x, step * 0.7, (k % 4 == 0 ? 0.5 : 0.36) * (0.6 + 0.5 * ramp), k % 2 == 0 ? -0.3 : 0.3);
+            }
+            if (bar >= 16) {
+                taiko(b, 0.7);
+                taiko(b + 1.5, 0.5);
+                if (bar % 2 == 0) choir(new int[] {root + 12, root + 12 + t[1], root + 19}, b, 8, 0.22, 1.2, false);
             }
             if (bar >= 12 && bar < 16) for (int i = 0; i < 8; i++) hat(b + i * 0.5, i % 2 == 0 ? 0.28 : 0.18, false);
             if (bar >= 16) for (int i = 0; i < 16; i++) hat(b + i * 0.25, i % 4 == 0 ? 0.3 : 0.17, false);
         }
         arp.delay(score.sec(0.75), 0.3, 0.35);
-        mix.add(arp, 0.9, 0.25);
+        mix.add(arp, 0.8, 0.25);
         // The Motif on piano over C (bars 12-13), then on high bells (bars 16-17).
         piano(Score.seq(48, "A4:2 E5:2 D5:2 A5:2"), 0.6, 0.1);
         piano(Score.seq(48, "A3+E4:8"), 0.35, -0.1);
@@ -163,138 +153,169 @@ public final class Trailer extends Piece {
         swell(80, 4, 0.5);
     }
 
-    /** Bars 20-21: the first hit, a bar of ticking, a pickup into the drop. */
+    /** Bars 20-21: the perimeter's lasers. A stab, a bar of ticking, a pickup into the fights. */
     private void hit() {
         double b = 80;
-        braam(b, new int[] {33, 45, 52}, 3, 0.9);
+        braam(b, new int[] {33, 45, 52}, 3, 0.95);
         boom(b, 1.0);
         crash(b, 0.6);
         kick(b, 1.0);
+        choir(new int[] {57, 60, 64, 69}, b, 3, 0.5, 0.05, true);
+        brassNote(33, b, 3, 0.7, 0.05);
+        brassNote(45, b, 3, 0.6, 0.05);
         for (int i = 4; i < 12; i++) hat(b + i * 0.5, 0.14, false);
         for (int i = 0; i < 8; i++) tom(86 + i * 0.25, i % 2 == 0 ? 85 : 110, 0.45 + 0.5 * i / 7.0, 0.3);
+        taiko(87, 0.8);
         snare(87.5, 0.9);
         swell(88, 1.5, 0.45);
     }
 
-    /**
-     * Bars 22-29: the skiff. Liftoff on the drop with an engine roar; a driving four-on-the-floor kit, octave bass
-     * and a bright arpeggio under the Motif soaring on the lead over F C G; then the fast-motion landing: the kit
-     * thins to a ticking stutter under a falling sweep and a swell into touchdown, which is the drive's first beat.
-     */
-    private void flight() {
-        int[] roots = {41, 41, 48, 48, 43, 43, 43, 43};             // F F C C G G | G G (landing)
-        Mix.Bus arp = new Mix.Bus(mix.length);
-        boom(88, 1.0);
-        crash(88, 0.65);
-        braam(88, new int[] {29, 41, 48}, 2.5, 0.8);
-        // The engines: a roar rising out of the ignition and a low rumble under the climb.
-        mix.add(Instruments.wind(140, 2600, 1.2, 0.4, score.sec(10), score.sec(1.5), score.nextSeed()), score.sec(86), 1, 0.2);
-        mix.add(Instruments.wind(50, 260, 0.9, 0.5, score.sec(24), score.sec(2), score.nextSeed()), score.sec(87), 1, 0.1);
-        for (int k = 0; k < 8; k++) {
-            int bar = 22 + k;
-            double b = bar * 4;
-            int root = roots[k];
-            int[] t = tones(root);
-            boolean landing = k >= 6;
-            if (k % 2 == 0) pad(new int[] {root, root + t[1], root + 7, root + 12}, b, 8, 0.3, landing ? 900 : 1500, false);
-            if (!landing) {
-                for (int i = 0; i < 4; i++) kick(b + i, i == 0 ? 1.0 : 0.85);
-                snare(b + 1, 0.8);
-                snare(b + 3, 0.85);
-                if (k % 2 == 1) snare(b + 3.75, 0.5);
-                for (int i = 0; i < 16; i++) hat(b + i * 0.25, i % 4 == 2 ? 0.32 : i % 2 == 0 ? 0.2 : 0.12, i % 4 == 2);
-                for (int i = 0; i < 8; i++) bass(root - 12 + (i % 2 == 1 ? 12 : 0), b + i * 0.5, 0.4, i % 2 == 0 ? 0.75 : 0.55);
-                int[] pattern = {0, 2, 3, 4, 3, 2, 3, 4, 0, 2, 3, 4, 3, 4, 3, 2};
-                for (int i = 0; i < 16; i++) {
-                    float[] note = Instruments.sineArp(hz(root + 36 + t[pattern[i]]), score.vel(i % 4 == 0 ? 0.4 : 0.3), 0.1);
-                    arp.add(note, score.at(b + i * 0.25), 0.7, i % 2 == 0 ? -0.4 : 0.4);
-                }
-                if (k == 3 || k == 5) for (int i = 0; i < 4; i++) tom(b + 3 + i * 0.25, i < 2 ? 75 : 105, 0.55 + 0.12 * i, 0.35);
-            } else {
-                // Landing: kick on 1 and 3, a ticking 16th stutter on the hats and toms, a pedal G.
-                kick(b, 0.9);
-                kick(b + 2, 0.75);
-                for (int i = 0; i < 16; i++) {
-                    hat(b + i * 0.25, 0.22, false);
-                    if (i % 2 == 0) tom(b + i * 0.25, 150 - (k - 6) * 20 - i * 2, 0.25 + 0.02 * i, 0.12);
-                }
-                bass(31, b, 3.8, 0.6);
-            }
-        }
-        arp.delay(score.sec(0.75), 0.3, 0.3);
-        mix.add(arp, 0.85, 0.25);
-        // The Motif soaring (A E D A, one note a bar), then an answer (G E) over the G bars.
-        lead(new int[] {81, 88, 86, 93, 91, 88}, 88, 0.62);
-        int[] bells = {93, 100, 98, 105};
-        for (int i = 0; i < 4; i++) bell(bells[i], 88 + i * 4, 0.3, i % 2 == 0 ? -0.35 : 0.35, 3, 0.45);
-        // The landing: a falling sweep, then a swell that lands exactly on touchdown.
-        mix.add(Instruments.wind(6000, 250, 2.5, 0.28, score.sec(7), score.sec(1), score.nextSeed()), score.sec(112), 1, 0.25);
-        swell(120, 3, 0.55);
-    }
-
-    /** Bars 22-35 of the original cue, placed after the flight (bars 30-43). */
-    private void drive() {
+    /** Bars 22-35: the boss fights, a braam for each (bars 22, 26, 30, 32). */
+    private void fights() {
+        int[] cycle = {45, 41, 48, 43};   // Am F C G, restarting on A at bar 22
         for (int bar = 22; bar < 36; bar++) {
             double b = bar * 4;
-            int root = rootAt(bar);
+            int root = bar >= 34 ? 43 : cycle[((bar - 22) / 2) % 4];
             int[] t = tones(root);
-            boolean cycleStart = (bar - 22) % 4 == 0;
-            if (bar % 2 == 0) pad(new int[] {root, root + t[1], root + 7}, b, 8, 0.3, 1000, false);
-            if (cycleStart) {
-                braam(b, new int[] {root - 12, root, root + 7}, 2.5, 0.75);
-                crash(b, 0.45);
-                if (bar == 22) boom(b, 1.0);
+            boolean boss = bar == 22 || bar == 26 || bar == 30 || bar == 32;
+            if (bar % 2 == 0) {
+                pad(new int[] {root, root + t[1], root + 7}, b, 8, 0.28, 1000, false);
+                choir(new int[] {root + 12, root + 12 + t[1], root + 19, root + 24}, b, 8, bar >= 32 ? 0.3 : 0.2, 0.6, bar >= 32);
             }
-            // Kick: 1, the and of 2, 3 (and the and of 4 on odd bars). Snare on 2 and 4.
+            if (boss) {
+                braam(b, new int[] {root - 12, root, root + 7}, 2.5, bar == 32 ? 0.95 : 0.8);
+                crash(b, 0.5);
+                boom(b, bar == 22 || bar == 32 ? 1.0 : 0.75);
+            }
+            // Kit: kick 1, the and of 2, 3 (and the and of 4 on odd bars); snare 2 and 4.
             kick(b, 1.0);
             kick(b + 1.5, 0.75);
             kick(b + 2, 0.9);
             if (bar % 2 == 1) kick(b + 3.5, 0.7);
             snare(b + 1, 0.8);
             snare(b + 3, 0.85);
-            for (int i = 0; i < 16; i++) hat(b + i * 0.25, i % 4 == 2 ? 0.3 : i % 2 == 0 ? 0.22 : 0.13, i == 14 && bar % 2 == 1);
-            // Taiko fill on the last beat of every cycle.
-            if ((bar - 22) % 4 == 3) for (int i = 0; i < 4; i++) tom(b + 3 + i * 0.25, i < 2 ? 70 : 100, 0.6 + 0.12 * i, 0.4);
+            for (int i = 0; i < 16; i++) hat(b + i * 0.25, i % 4 == 2 ? 0.22 : i % 2 == 0 ? 0.15 : 0.09, i == 14 && bar % 2 == 1);
+            // The taiko section: the big drum on 1 and 3, the middle ones on the offbeats, a fill closing each pair.
+            taiko(b, 0.9);
+            taiko(b + 2, 0.75);
+            tom(b + 0.75, 78, 0.45, 0.4);
+            tom(b + 2.75, 78, 0.45, 0.4);
+            if (bar % 2 == 1) for (int i = 0; i < 4; i++) tom(b + 3 + i * 0.25, i < 2 ? 70 : 100, 0.6 + 0.12 * i, 0.4);
+            // Bass and the brass ostinato (3 + 3 + 2 eighths), the strings sawing sixteenths under it all.
             int[] line = {0, 0, 12, 0, 0, 0, 12, 7};
             for (int i = 0; i < 8; i++) bass(root - 12 + line[i], b + i * 0.5, 0.42, i % 4 == 0 ? 0.7 : 0.55);
-            int[] stab = {0, 2, 3, 2, 0, 2, 3, 4};
-            for (int i = 0; i < 8; i++) {
-                float[] note = Instruments.lead(hz(root + 12 + t[stab[i]]), score.vel(i % 2 == 0 ? 0.5 : 0.38), score.sec(0.3), 1700);
-                mix.add(note, score.sec(shift + b + i * 0.5), 0.55, i % 2 == 0 ? -0.4 : 0.4, 0.15);
+            brassNote(root - 12, b, 1.3, 0.38, 0.02);
+            brassNote(root - 12, b + 1.5, 1.3, 0.32, 0.02);
+            brassNote(root - 5, b + 3, 0.8, 0.32, 0.02);
+            int[] ost = {0, 12, 7, 12, 0, 12, 7, 12, 3, 12, 7, 12, 0, 12, 7, 15};
+            for (int i = 0; i < 16; i++) {
+                int step = ost[i] == 3 ? t[1] : ost[i] == 15 ? 12 + t[1] : ost[i];
+                strings(root + 12 + step, b + i * 0.25, 0.17, i % 4 == 0 ? 0.34 : 0.24, i % 2 == 0 ? -0.35 : 0.35);
             }
         }
-        // The Motif as the lead: bars 24-27 (over F and C), then an octave up in bars 30-33 (over A and F).
-        lead(new int[] {69, 76, 74, 81}, 96, 0.6);
-        lead(new int[] {81, 88, 86, 93}, 120, 0.55);
-        int[] bells = {81, 88, 86, 93};
-        for (int i = 0; i < 4; i++) bell(bells[i], 96 + i * 4, 0.35, 0.3, 3, 0.4);
+        // The Motif: on the horns over bars 26-29, then up an octave on the lead with the choir for STEWARD (bars 32-35).
+        int[] motif = {69, 76, 74, 81};
+        for (int i = 0; i < 4; i++) brassNote(motif[i] - 12, 104 + i * 4, 3.5, 0.55, 0.25);
+        lead(new int[] {81, 88, 86, 93}, 128, 0.5);
+        for (int i = 0; i < 4; i++) choir(new int[] {motif[i] + 12}, 128 + i * 4, 3.6, 0.3, 0.15, true);
+        for (int i = 0; i < 4; i++) tom(143 + i * 0.25, i < 2 ? 70 : 100, 0.7 + 0.08 * i, 0.4);
     }
 
-    /** Bars 36-37: everything drops out but a G pad and an accelerating tom roll. */
-    private void roll() {
+    /** Bars 36-37: everything drops but the choir; ticking; the engines spool up. */
+    private void breath() {
         double b = 144;
-        // Eighths, then triplets, then sixteenths, then thirty-seconds, swelling, stopping half a beat early.
+        choir(new int[] {41, 53, 57, 60, 65}, b, 8, 0.4, 0.4, false);
+        pad(new int[] {41, 48, 57}, b, 8, 0.25, 700, false);
+        for (int i = 0; i < 16; i++) hat(b + 2 + i * 0.25, 0.1 + 0.12 * i / 15.0, false);
+        mix.add(Instruments.wind(140, 2600, 1.2, 0.45, score.sec(8), score.sec(1.5), score.nextSeed()), score.sec(b + 1), 1, 0.2);
+        bass(29, b, 7.5, 0.5);
+        for (int i = 0; i < 8; i++) tom(150 + i * 0.25, i % 2 == 0 ? 85 : 115, 0.45 + 0.5 * i / 7.0, 0.3);
+        snare(151.5, 0.9);
+        swell(152, 2, 0.5);
+    }
+
+    /**
+     * Bars 38-45: the flight. Liftoff on the downbeat with an engine roar, the Pilgrim's liftoff at bar 42 with a
+     * second boom and the choir up an octave.
+     */
+    private void flight() {
+        int[] chords = {41, 43, 45, 48, 41, 43, 45, 43};                                   // one per bar: F G Am C F G Am G
+        Mix.Bus arp = new Mix.Bus(mix.length);
+        for (int lift : new int[] {152, 168}) {
+            boom(lift, 1.0);
+            crash(lift, 0.65);
+            braam(lift, lift == 152 ? new int[] {29, 41, 48} : new int[] {29, 41, 48, 53}, 2.5, 0.85);
+            mix.add(Instruments.wind(50, 260, 0.9, 0.5, score.sec(14), score.sec(2), score.nextSeed()), score.sec(lift), 1, 0.1);
+        }
+        for (int k = 0; k < 8; k++) {
+            double b = (38 + k) * 4;
+            int root = chords[k];
+            int[] t = tones(root);
+            boolean high = k >= 4;
+            pad(new int[] {root, root + t[1], root + 7, root + 12}, b, 4, 0.3, 1500, false);
+            choir(high ? new int[] {root + 12, root + 12 + t[1], root + 19, root + 24, root + 24 + t[1]}
+                       : new int[] {root, root + t[1], root + 7, root + 12}, b, 4, high ? 0.36 : 0.3, 0.3, true);
+            brassNote(root - 12, b, 3.6, 0.5, 0.15);
+            brassNote(root, b, 3.6, 0.4, 0.15);
+            for (int i = 0; i < 4; i++) kick(b + i, i == 0 ? 1.0 : 0.85);
+            snare(b + 1, 0.8);
+            snare(b + 3, 0.85);
+            if (k % 2 == 1) snare(b + 3.75, 0.5);
+            taiko(b, 0.8);
+            if (k % 2 == 1) taiko(b + 2.5, 0.6);
+            for (int i = 0; i < 16; i++) hat(b + i * 0.25, i % 4 == 2 ? 0.3 : i % 2 == 0 ? 0.2 : 0.12, i % 4 == 2);
+            for (int i = 0; i < 8; i++) bass(root - 12 + (i % 2 == 1 ? 12 : 0), b + i * 0.5, 0.4, i % 2 == 0 ? 0.75 : 0.55);
+            int[] pattern = {0, 2, 3, 4, 3, 2, 3, 4, 0, 2, 3, 4, 3, 4, 3, 2};
+            for (int i = 0; i < 16; i++) {
+                float[] note = Instruments.sineArp(hz(root + 36 + t[pattern[i]]), score.vel(i % 4 == 0 ? 0.4 : 0.3), 0.1);
+                arp.add(note, score.at(b + i * 0.25), 0.6, i % 2 == 0 ? -0.4 : 0.4);
+                strings(root + 12 + t[pattern[i] % 3], b + i * 0.25, 0.17, i % 4 == 0 ? 0.32 : 0.22, i % 2 == 0 ? 0.35 : -0.35);
+            }
+            if (k == 3 || k == 7) for (int i = 0; i < 4; i++) tom(b + 3 + i * 0.25, i < 2 ? 75 : 105, 0.55 + 0.12 * i, 0.35);
+        }
+        arp.delay(score.sec(0.75), 0.3, 0.3);
+        mix.add(arp, 0.75, 0.25);
+        // The Motif soaring (A E D A, one note a bar), then again an octave up with bells for the Pilgrim.
+        lead(new int[] {69, 76, 74, 81}, 152, 0.6);
+        lead(new int[] {81, 88, 86, 93}, 168, 0.6);
+        int[] bells = {93, 100, 98, 105};
+        for (int i = 0; i < 4; i++) bell(bells[i], 168 + i * 4, 0.35, i % 2 == 0 ? -0.35 : 0.35, 3, 0.45);
+    }
+
+    /** Bars 46-47: the roll on E, stopping half a beat early. */
+    private void roll() {
+        double b = 184;
         double[][] steps = {{0, 2, 0.5}, {2, 4, 1 / 3.0}, {4, 6, 0.25}, {6, 7.5, 0.125}};
         int k = 0;
         for (double[] s : steps) {
             for (double x = s[0]; x < s[1] - 1e-9; x += s[2]) {
                 double v = 0.3 + 0.65 * x / 7.5;
                 tom(b + x, k++ % 2 == 0 ? 90 : 125, v, 0.25);
+                if (x % 1 == 0) taiko(b + x, 0.4 + 0.5 * x / 7.5);
             }
         }
+        // String tremolo climbing the E chord.
+        int[] climb = {52, 56, 59, 64, 68, 71, 76, 80};
+        for (int i = 0; i < 60; i++) strings(climb[Math.min(7, i / 8)], b + i * 0.125, 0.1, 0.25 + 0.3 * i / 59.0, i % 2 == 0 ? -0.3 : 0.3);
+        choir(new int[] {52, 56, 59, 64}, b, 7.4, 0.4, 2.5, true);
+        brassNote(40, b, 7.4, 0.55, 3);
         snare(b + 7.25, 0.9);
-        mix.add(Instruments.wind(300, 8000, 3, 0.3, score.sec(8), score.sec(7.5), score.nextSeed()), score.sec(shift + b), 1, 0.3);
-        swell(151.5, 3.5, 0.6);   // cut half a beat early: a gasp of near-silence before the hit
-        bass(31, b, 7.5, 0.5);
+        mix.add(Instruments.wind(300, 8000, 3, 0.3, score.sec(8), score.sec(7.5), score.nextSeed()), score.sec(b), 1, 0.3);
+        swell(191.5, 3.5, 0.6);   // cut half a beat early: a gasp of near-silence before the hit
+        bass(28, b, 7.5, 0.5);
     }
 
-    /** Bars 38-45: the climax and the button. */
+    /** Bar 48 on: the climax and the button. */
     private void climax() {
-        double b = 152;
+        double b = 192;
         braam(b, new int[] {33, 45, 52, 57}, 4, 1.0);
         boom(b, 1.0);
         crash(b, 0.8);
         kick(b, 1.0);
+        taiko(b, 1.0);
+        choir(new int[] {45, 52, 57, 60, 64, 69}, b, 7, 0.5, 0.05, true);
+        brassNote(33, b, 6, 0.7, 0.05);
+        brassNote(45, b, 6, 0.6, 0.05);
         piano(m("A1"), b, 8, 0.8, 0);
         piano(m("A2"), b, 8, 0.7, 0);
         pad("A2+E3+A3+C4", b, 16, 0.4, 900, false);
@@ -303,53 +324,76 @@ public final class Trailer extends Piece {
         // The Motif resolved upward with its added fifth (Motif.Variant.WARM): the logo.
         int[] warm = {81, 88, 86, 93, 100};
         for (int i = 0; i < warm.length; i++) bell(warm[i], b + 2 + i * 1.5, 0.75, (i - 2) * 0.2, 5, 0.55);
-        // Button at bar 42.
-        boom(168, 0.85);
-        bell(69, 168, 0.7, 0, 6, 0.6);
-        piano(Score.seq(168, "A2+E3+A3:8"), 0.55, 0);
+        // Button at bar 52.
+        boom(208, 0.85);
+        taiko(208, 0.7);
+        bell(69, 208, 0.7, 0, 6, 0.6);
+        choir(new int[] {57, 64, 69}, 208, 6, 0.25, 1.5, false);
+        piano(Score.seq(208, "A2+E3+A3:8"), 0.55, 0);
     }
 
     // ------------------------------------------------------------------ helpers (drums sit exactly on the grid)
 
     private void kick(double beat, double vel) {
-        mix.add(Instruments.kick(vel), score.sec(shift + beat), 0.95, 0, 0.04);
+        mix.add(Instruments.kick(vel), score.sec(beat), 0.95, 0, 0.04);
     }
 
     private void snare(double beat, double vel) {
-        mix.add(Instruments.snare(vel, score.nextSeed()), score.sec(shift + beat), 0.6, 0.05, 0.3);
+        mix.add(Instruments.snare(vel, score.nextSeed()), score.sec(beat), 0.6, 0.05, 0.3);
     }
 
     private void hat(double beat, double vel, boolean open) {
-        mix.add(Instruments.hat(vel, open, score.nextSeed()), score.sec(shift + beat), 0.8, 0.25, 0.08);
+        mix.add(Instruments.hat(vel, open, score.nextSeed()), score.sec(beat), 0.7, 0.25, 0.08);
     }
 
     private void tom(double beat, double freq, double vel, double decay) {
-        mix.add(Instruments.tom(freq, vel, decay, score.nextSeed()), score.sec(shift + beat), 0.75, freq > 110 ? -0.2 : 0.2, 0.25);
+        mix.add(Instruments.tom(freq, vel, decay, score.nextSeed()), score.sec(beat), 0.75, freq > 110 ? -0.2 : 0.2, 0.25);
+    }
+
+    /** The big drum: a deep, long tom with a second skin a hair behind, the room carrying it. */
+    private void taiko(double beat, double vel) {
+        mix.add(Instruments.tom(52, vel, 0.7, score.nextSeed()), score.sec(beat), 0.9, -0.1, 0.35);
+        mix.add(Instruments.tom(64, vel * 0.7, 0.5, score.nextSeed()), score.sec(beat) + 0.012, 0.7, 0.15, 0.35);
     }
 
     private void boom(double beat, double vel) {
-        mix.add(Instruments.boom(vel, score.nextSeed()), score.sec(shift + beat), 1.0, 0, 0.15);
+        mix.add(Instruments.boom(vel, score.nextSeed()), score.sec(beat), 1.0, 0, 0.15);
     }
 
     private void crash(double beat, double vel) {
-        mix.add(Instruments.crash(vel, score.nextSeed()), score.sec(shift + beat), 0.7, 0.3);
+        mix.add(Instruments.crash(vel, score.nextSeed()), score.sec(beat), 0.7, 0.3);
     }
 
     private void braam(double beat, int[] midis, double holdSeconds, double vel) {
         double[] f = new double[midis.length];
         for (int i = 0; i < midis.length; i++) f[i] = hz(midis[i]);
-        mix.add(Instruments.braam(f, vel, holdSeconds, score.nextSeed()), score.sec(shift + beat), 0.6, 0.3);
+        mix.add(Instruments.braam(f, vel, holdSeconds, score.nextSeed()), score.sec(beat), 0.6, 0.3);
     }
 
     /** A swell of {@code beats} beats that ends exactly on {@code endBeat}. */
     private void swell(double endBeat, double beats, double vel) {
-        mix.add(Instruments.swell(vel, score.sec(beats), score.nextSeed()), score.sec(shift + endBeat - beats), 1, 0.3);
+        mix.add(Instruments.swell(vel, score.sec(beats), score.nextSeed()), score.sec(endBeat - beats), 1, 0.3);
+    }
+
+    /** The choir on every pitch of {@code midis}, held {@code beats}, swelling in over {@code attack} seconds. */
+    private void choir(int[] midis, double beat, double beats, double vel, double attack, boolean open) {
+        double each = vel / Math.sqrt(midis.length);
+        for (int midi : midis)
+            mix.add(Instruments.choir(hz(midi), score.vel(each), score.sec(beats), attack, open, score.nextSeed()), score.at(beat), 1, 0.5);
+    }
+
+    private void brassNote(int midi, double beat, double beats, double vel, double attack) {
+        mix.add(Instruments.brass(hz(midi), score.vel(vel), score.sec(beats), attack, score.nextSeed()), score.at(beat), 1, 0.3);
+    }
+
+    private void strings(int midi, double beat, double beats, double vel, double pan) {
+        mix.add(Instruments.strings(hz(midi), score.vel(vel), score.sec(beats), score.nextSeed()), score.at(beat), 0.55, pan, 0.25);
     }
 
     /** The Motif on the saw lead, one note a bar, doubled an octave down. */
     private void lead(int[] notes, double beat, double vel) {
         for (int i = 0; i < notes.length; i++) {
-            double at = score.at(shift + beat + i * 4);
+            double at = score.at(beat + i * 4);
             mix.add(Instruments.lead(hz(notes[i]), score.vel(vel), score.sec(3.6), 2600), at, 1, 0.08, 0.35);
             mix.add(Instruments.lead(hz(notes[i] - 12), score.vel(vel * 0.6), score.sec(3.6), 1800), at, 1, -0.08, 0.3);
         }

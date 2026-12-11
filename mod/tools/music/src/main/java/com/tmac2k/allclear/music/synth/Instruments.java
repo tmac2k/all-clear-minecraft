@@ -308,6 +308,101 @@ public final class Instruments {
         return out;
     }
 
+    // ------------------------------------------------------------------ the trailer's orchestra (no shipped piece uses these)
+
+    /**
+     * Choir: six slightly detuned pulse voices per side, each with its own slow vibrato, through three vowel formants
+     * ({@code open}: "ah", else "oo"), breathy noise on top. {@code attack} seconds to swell in. Stereo.
+     */
+    public static float[][] choir(double freq, double vel, double hold, double attack, boolean open, long seed) {
+        double release = 2.2;
+        int n = Synth.samples(hold + release + 0.1);
+        float[][] out = new float[2][n];
+        java.util.SplittableRandom rng = new java.util.SplittableRandom(seed);
+        double[] f = open ? new double[] {760, 1150, 2850} : new double[] {420, 800, 2600};
+        double[] g = open ? new double[] {1.0, 0.55, 0.18} : new double[] {1.0, 0.35, 0.08};
+        for (int c = 0; c < 2; c++) {
+            int voices = 6;
+            double[] ph = new double[voices], det = new double[voices], vr = new double[voices], vp = new double[voices];
+            for (int v = 0; v < voices; v++) {
+                ph[v] = rng.nextDouble();
+                det[v] = Math.pow(2, (rng.nextDouble() * 18 - 9) / 1200);
+                vr[v] = 4.6 + rng.nextDouble() * 1.2;
+                vp[v] = rng.nextDouble() * TAU;
+            }
+            Synth.Noise noise = new Synth.Noise(seed * 31 + c);
+            Synth.Biquad[] fm = new Synth.Biquad[3];
+            for (int k = 0; k < 3; k++) fm[k] = Synth.Biquad.bandpass(f[k] * (c == 0 ? 1 : 1.02), 6 + k * 2);
+            Synth.Biquad lp = Synth.Biquad.lowpass(4200, 0.7);
+            for (int i = 0; i < n; i++) {
+                double t = i / (double) RATE;
+                double x = 0;
+                for (int v = 0; v < voices; v++) {
+                    double vib = 1 + 0.006 * Math.sin(TAU * vr[v] * t + vp[v]) * Synth.smooth((t - 0.3) / 0.8);
+                    ph[v] += freq * det[v] * vib / RATE;
+                    ph[v] -= Math.floor(ph[v]);
+                    x += (ph[v] < 0.35 ? 1 : -0.54);   // a narrow pulse: reedy, rich in the formant range
+                }
+                x = x / voices + noise.white() * 0.06;
+                double y = 0;
+                for (int k = 0; k < 3; k++) y += fm[k].process(x) * g[k];
+                y = lp.process(y * 2.4 + x * 0.05);
+                out[c][i] = (float) (y * Synth.adsr(t, attack, 0.5, 0.9, release, hold) * vel * 0.55);
+            }
+        }
+        return out;
+    }
+
+    /** Strings, spiccato: a section of five saws a few cents apart, bowed short and bright. Mono. */
+    public static float[] strings(double freq, double vel, double hold, long seed) {
+        int n = Synth.samples(hold + 0.35);
+        float[] out = new float[n];
+        java.util.SplittableRandom rng = new java.util.SplittableRandom(seed);
+        Synth.Saw[] s = new Synth.Saw[5];
+        for (int k = 0; k < s.length; k++) s[k] = new Synth.Saw(freq * Math.pow(2, (k - 2) * 4.5 / 1200), rng.nextDouble());
+        Synth.Biquad lp = Synth.Biquad.lowpass(3000, 0.8), hp = Synth.Biquad.highpass(140, 0.7);
+        Synth.Noise bow = new Synth.Noise(seed);
+        for (int i = 0; i < n; i++) {
+            double t = i / (double) RATE;
+            if ((i & 31) == 0) lp.setLowpass(1800 + 3400 * Math.exp(-t / 0.06), 0.8);
+            double v = 0;
+            for (Synth.Saw x : s) v += x.next(1);
+            v = hp.process(lp.process(v / s.length + bow.white() * 0.08 * Math.exp(-t / 0.03)));
+            out[i] = (float) (v * Synth.adsr(t, 0.006, 0.12, 0.55, 0.18, hold) * vel * 0.6);
+        }
+        return out;
+    }
+
+    /**
+     * Low brass: horns and trombones in unison, three saws with the filter opening as the note swells in (a slow
+     * {@code attack} blares, a short one barks), a little drive. Stereo.
+     */
+    public static float[][] brass(double freq, double vel, double hold, double attack, long seed) {
+        double release = 0.6;
+        int n = Synth.samples(hold + release + 0.1);
+        float[][] out = new float[2][n];
+        java.util.SplittableRandom rng = new java.util.SplittableRandom(seed);
+        for (int c = 0; c < 2; c++) {
+            Synth.Saw a = new Synth.Saw(freq * Math.pow(2, (c == 0 ? -6 : 6) / 1200.0), rng.nextDouble());
+            Synth.Saw b = new Synth.Saw(freq * Math.pow(2, (c == 0 ? 4 : -4) / 1200.0), rng.nextDouble());
+            Synth.Saw o = new Synth.Saw(freq / 2, rng.nextDouble());
+            Synth.Biquad lp1 = Synth.Biquad.lowpass(400, 0.9), lp2 = Synth.Biquad.lowpass(400, 0.9);
+            for (int i = 0; i < n; i++) {
+                double t = i / (double) RATE;
+                double env = Synth.adsr(t, attack, 0.4, 0.8, release, hold);
+                if ((i & 31) == 0) {
+                    double fc = 280 + 2400 * env * env + 600 * Math.exp(-t / 0.05);
+                    lp1.setLowpass(fc, 0.9);
+                    lp2.setLowpass(fc, 0.9);
+                }
+                double vib = 1 + 0.003 * Math.sin(TAU * 5 * t) * Synth.smooth((t - 0.4) / 0.6);
+                double v = lp2.process(lp1.process(a.next(vib) + b.next(vib) + 0.6 * o.next(vib)));
+                out[c][i] = (float) (Math.tanh(v * 1.4) * env * vel * 0.5);
+            }
+        }
+        return out;
+    }
+
     // ------------------------------------------------------------------ percussion (the trailer cue; no shipped piece uses these)
 
     /** Kick: a sine falling from about 150 to 45 Hz in 35 ms, a 3 ms click, soft-clipped so it reads on small speakers. */

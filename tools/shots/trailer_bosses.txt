@@ -1,0 +1,135 @@
+# Trailer clips (docs/trailer.md): the boss fights before STEWARD, for the fights section (0:44-1:12).
+# On the trailer_air.txt plains world's grass strip (x -12..12, grass at y 70; no find, so look coordinates are world
+# blocks), at blue hour with lanterns and hidden light blocks, so the fights read; the Seventh in its own grave room.
+# The camera is the real player in survival so they come for the lens, behind Resistance V (none of these attacks get
+# through it); ShotCamera turns the hurt tilt off while recording, so hits don't jolt the frame.
+#   b01-b02 the Packleader and its pack; b03-b04 the Custodian; b05-b06 the Seventh
+#   (/allclear dev seventh: room centre (0, -14, 24) from the grave, interior x -7..7, z 17..31, y -14..-8, door z 16)
+size 1920 1080
+world shots_trailer_bosses 20261204 minecraft:plains
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+run difficulty normal
+gui off
+run effect give @s minecraft:resistance 100000 4 true
+run effect give @s minecraft:regeneration 100000 4 true
+run effect give @s minecraft:saturation 100000 4 true
+run tp @s 0 100 -20
+wait 300
+run fill -12 66 -60 12 70 19 minecraft:dirt
+run fill -12 70 -60 12 70 19 minecraft:grass_block
+run fill -12 71 -60 12 85 19 minecraft:air
+run fill -12 74 -60 12 74 19 minecraft:light[level=8] replace minecraft:air
+run setblock -5 71 -30 minecraft:lantern
+run setblock 5 71 -22 minecraft:lantern
+run setblock -4 71 -8 minecraft:lantern
+run setblock 6 71 2 minecraft:lantern
+run time set 14000
+
+# ==== b01 THE PACKLEADER among its pack, turned to the lens; a slow push
+run summon allclear:packleader 0.5 71 -18.5 {NoAI:1b,PersistenceRequired:1b,Tags:["pk"]}
+run summon allclear:restless -2.5 71 -21.5 {NoAI:1b,PersistenceRequired:1b,Tags:["pk"]}
+run summon allclear:restless 3.5 71 -21.0 {NoAI:1b,PersistenceRequired:1b,Tags:["pk"]}
+run summon allclear:restless -5.0 71 -24.5 {NoAI:1b,PersistenceRequired:1b,Tags:["pk"]}
+run summon allclear:restless 6.0 71 -25.0 {NoAI:1b,PersistenceRequired:1b,Tags:["pk"]}
+run summon allclear:restless 1.0 71 -26.5 {NoAI:1b,PersistenceRequired:1b,Tags:["pk"]}
+look 1.5 71.8 -9 0.5 72.6 -19
+wait 20
+run execute as @e[tag=pk] at @s run tp @s ~ ~ ~ facing entity @p eyes
+wait 80
+here
+hold
+record b01_packleader
+aim 200 3 0.1 0 out
+wait 210
+stop
+release
+run kill @e[tag=pk]
+
+# ==== b02 THE CHARGE: the pack, its AI on, comes for the lens behind the Packleader; the camera backs away
+run summon allclear:packleader 0.5 71 -40.5 {PersistenceRequired:1b,Tags:["pk"]}
+run summon allclear:restless -2.5 71 -43.5 {PersistenceRequired:1b,Tags:["pk"]}
+run summon allclear:restless 3.5 71 -44.0 {PersistenceRequired:1b,Tags:["pk"]}
+run summon allclear:restless -5.0 71 -47.5 {PersistenceRequired:1b,Tags:["pk"]}
+run summon allclear:restless 6.0 71 -48.0 {PersistenceRequired:1b,Tags:["pk"]}
+run summon allclear:listener 1.0 71 -50.5 {PersistenceRequired:1b,Tags:["pk"]}
+look 0.5 72.2 -24 0.5 72 -40
+wait 2
+here
+hold
+run gamemode survival
+record b02_pack_charge
+track 220 -6 0 0 linear
+wait 220
+stop
+run gamemode spectator
+release
+run kill @e[tag=pk]
+
+# ==== b03 THE CUSTODIAN, still, its lamp on the lens; a slow crane down to it
+run summon allclear:custodian 0.5 71 -30.5 {NoAI:1b,PersistenceRequired:1b,Tags:["cu"],Rotation:[0f,0f]}
+look 3.5 75 -22 0.5 73 -30.5
+wait 80
+here
+hold
+record b03_custodian_still
+aim 180 2.5 -2 0 inout
+wait 190
+stop
+release
+run kill @e[tag=cu]
+
+# ==== b04 THE CUSTODIAN hears the lens and comes; the slam
+run summon allclear:custodian 0.5 71 -36.5 {PersistenceRequired:1b,Tags:["cu"],Rotation:[0f,0f]}
+look 1.0 72.0 -24 0.5 72.5 -36.5
+wait 2
+here
+hold
+run gamemode survival
+record b04_custodian_slam
+track 300 -2.5 0 0 linear
+wait 300
+stop
+run gamemode spectator
+release
+run kill @e[tag=cu]
+
+# ==== b05 THE SEVENTH, mourning: from inside the door, a slow push toward its back past the candle-lit graves
+run tp @s 0 100 60
+wait 200
+run gamemode creative
+run execute positioned 0 0 60 positioned over motion_blocking_no_leaves run tp @s ~ ~ ~ 0 0
+wait 40
+run allclear dev seventh
+wait 100
+run summon minecraft:marker ~ ~ ~ {Tags:["g7"]}
+run execute at @e[tag=g7] run fill ~-7 ~-9 ~17 ~7 ~-9 ~31 minecraft:light[level=9] replace minecraft:air
+run gamemode spectator
+run execute at @e[tag=g7] run tp @s ~0.5 ~-12.6 ~18.2 facing ~0.5 ~-13 ~28
+wait 100
+here
+hold
+record b05_seventh_mourning
+aim 200 2 0 0 inout
+wait 210
+stop
+release
+
+# ==== b06 THE SEVENTH wakes: struck, it turns on the lens, screams and lunges; the camera holds by the door
+run execute at @e[tag=g7] run tp @s ~-2.5 ~-12.4 ~18.5 facing ~0.5 ~-13 ~24
+wait 40
+here
+hold
+run gamemode survival
+record b06_seventh_wakes
+wait 20
+run damage @e[type=allclear:seventh,limit=1] 1 minecraft:player_attack by @s
+wait 280
+stop
+run gamemode spectator
+release
+quit

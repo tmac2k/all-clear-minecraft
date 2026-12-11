@@ -9,6 +9,45 @@ run gamemode spectator
 run weather clear
 find allclear:facility
 wait 300
+
+# ==== l01 / l02 THE PERIMETER (the hit at 0:40): STEWARD's spire ring firing at dusk. Demo beams only (allclear
+# perimeter beam: client-side, from the covering spire to the ground ahead and right of the camera), so nobody is hit.
+# Ring corners at local (+-82, +-82); the approach from the -z side (perimeter.txt).
+run time set 13200
+lookg 70 6 -118 0 16 0
+wait 300
+here
+hold
+record l01_perimeter_ring
+aim 240 6 1.5 0 inout
+wait 20
+run allclear perimeter beam 1
+wait 50
+run allclear perimeter beam 0
+wait 40
+run allclear perimeter beam 1
+wait 60
+run allclear perimeter beam 1
+wait 80
+stop
+release
+lookg 96 2 -102 82 14 -82
+wait 120
+here
+hold
+record l02_perimeter_spire
+circle 200 -14
+wait 10
+run allclear perimeter beam 1
+wait 70
+run allclear perimeter beam 1
+wait 70
+run allclear perimeter beam 0
+wait 70
+stop
+release
+find allclear:facility
+wait 200
 run time set 6000
 look 0 -45.4 -24 0 -36 0
 wait 200

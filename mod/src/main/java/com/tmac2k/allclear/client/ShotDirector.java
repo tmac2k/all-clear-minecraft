@@ -305,6 +305,14 @@ public final class ShotDirector {
                 }
             }
             case "watch" -> ShotCamera.watch(!arg.trim().equals("off"));
+            case "follow" -> {
+                // follow <entity type id>: watch / chase / craftcam aim at the nearest one of these instead of the
+                // skiff; "follow off" goes back to the skiff.
+                String id = arg.trim();
+                ShotCamera.follow(id.equals("off") ? null : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(
+                        net.minecraft.resources.ResourceLocation.parse(id)));
+                AllClear.LOGGER.info("[SHOTS] follow {}", id);
+            }
             case "chase" -> {
                 String[] a = arg.isBlank() ? new String[0] : arg.trim().split(" ");
                 double[] v = new double[4];

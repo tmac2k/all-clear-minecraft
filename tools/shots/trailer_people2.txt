@@ -1,0 +1,129 @@
+# Trailer clips (docs/trailer.md): the people sets that need real ground behind them, on the trailer_air.txt plains
+# world's grass strip (x -12..12, z -110..129, grass at y 70; no find, so look coordinates are world blocks). Sets sit
+# on the strip's north half (z 40..110), clear of the runway lanterns.
+#   f01 a Forgotten creeping in at an open door (spectators aren't seen by them), side-on so both are in frame
+#   f02 the six Forgotten at dusk; r01 the crew round a fire; d01 the Restless kinds at blue hour, close
+#   s01 a Facsimile android at its post, its face opening
+size 1920 1080
+world shots_trailer_people2 20261204 minecraft:plains
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+run difficulty normal
+gui off
+run tp @s 0 100 80
+wait 300
+run fill -12 66 40 12 70 99 minecraft:dirt
+run fill -12 70 40 12 70 99 minecraft:grass_block
+run fill -12 71 40 12 85 99 minecraft:air
+
+# ==== f01 THE THIEF: hut door at (0, 71, 62) facing +z, the Forgotten coming from z 74; side-on, a slow drift
+run time set 1000
+run fill -2 71 58 2 74 62 minecraft:spruce_planks
+run fill -2 75 58 2 75 62 minecraft:spruce_slab
+run fill -1 71 59 1 73 61 minecraft:air
+run setblock 0 71 62 minecraft:spruce_door[facing=north,half=lower,open=true]
+run setblock 0 72 62 minecraft:spruce_door[facing=north,half=upper,open=true]
+run setblock 0 71 59 minecraft:chest[facing=south]{Items:[{Slot:0b,id:"minecraft:bread",count:20},{Slot:1b,id:"minecraft:iron_ingot",count:6}]}
+run setblock 3 71 64 minecraft:barrel[facing=up]
+run setblock -3 71 64 minecraft:oak_fence
+run setblock -3 72 64 minecraft:lantern
+run summon allclear:forgotten 0.5 71 74.5 {Variant:4,PersistenceRequired:1b,Rotation:[180f,0f]}
+look 10 72.2 69 0.5 71.8 67
+wait 20
+here
+hold
+record f01_forgotten_creep
+track 300 0 0 -2 linear
+wait 300
+stop
+release
+run kill @e[type=allclear:forgotten]
+
+# ==== f02 THE FORGOTTEN, dusk: six masks in a ragged line; a slow lateral dolly along them, low
+run time set 12600
+run summon allclear:forgotten -5.5 71 82.5 {Variant:0,NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+run summon allclear:forgotten -3.5 71 83.5 {Variant:1,NoAI:1b,PersistenceRequired:1b,Rotation:[175f,0f]}
+run summon allclear:forgotten -1.5 71 82.0 {Variant:2,NoAI:1b,PersistenceRequired:1b,Rotation:[185f,0f],HandItems:[{id:"minecraft:bread",count:6},{}]}
+run summon allclear:forgotten 0.5 71 83.0 {Variant:3,NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+run summon allclear:forgotten 2.5 71 84.0 {Variant:4,NoAI:1b,PersistenceRequired:1b,Rotation:[170f,0f],HandItems:[{id:"minecraft:iron_ingot",count:5},{}]}
+run summon allclear:forgotten 4.5 71 82.5 {Variant:5,NoAI:1b,PersistenceRequired:1b,Rotation:[190f,0f]}
+look -6 72.3 77.5 -3 72.4 83
+wait 60
+here
+hold
+record f02_forgotten_line
+track 240 0 0 8 inout
+wait 250
+stop
+release
+run kill @e[type=allclear:forgotten]
+
+# ==== r01 THE CREW, dusk: the five round a fire; a slow orbit, close
+run setblock 0 71 90 minecraft:campfire
+run setblock 3 71 87 minecraft:spruce_log[axis=x]
+run setblock 4 71 87 minecraft:spruce_log[axis=x]
+run setblock -3 71 93 minecraft:spruce_log[axis=z]
+run summon allclear:crew 2.5 71 91.5 {Variant:1,NoAI:1b,PersistenceRequired:1b,CrewState:"settled"}
+run summon allclear:crew -1.5 71 92.8 {Variant:2,NoAI:1b,PersistenceRequired:1b,CrewState:"settled"}
+run summon allclear:crew -2.5 71 89.0 {Variant:3,NoAI:1b,PersistenceRequired:1b,CrewState:"settled"}
+run summon allclear:crew 0.5 71 87.4 {Variant:4,NoAI:1b,PersistenceRequired:1b,CrewState:"settled"}
+run summon allclear:crew 3.0 71 89.0 {Variant:5,NoAI:1b,PersistenceRequired:1b,CrewState:"settled"}
+run summon marker 0.5 71.6 90.5 {Tags:["cf"]}
+run execute as @e[type=allclear:crew] at @s run tp @s ~ ~ ~ facing entity @e[tag=cf,limit=1] feet
+run time set 13000
+look 5.5 72.6 95.5 0.5 71.9 90.5
+wait 80
+here
+hold
+record r01_crew_fire
+circle 240 40
+wait 250
+stop
+release
+run kill @e[type=allclear:crew]
+run kill @e[tag=cf]
+run setblock 0 71 90 minecraft:air
+
+# ==== d01 THE KINDS, blue hour: Listener, Thrower, Caller, Burrower among Restless, eyes lit, facing the lens; a creep in
+run time set 13600
+run summon allclear:restless -3.5 71 47.5 {NoAI:1b,PersistenceRequired:1b}
+run summon allclear:listener -1.5 71 49.0 {NoAI:1b,PersistenceRequired:1b}
+run summon allclear:thrower 1.5 71 47.0 {NoAI:1b,PersistenceRequired:1b}
+run summon allclear:caller 3.5 71 49.0 {NoAI:1b,PersistenceRequired:1b}
+run summon allclear:burrower 0.0 71 45.5 {NoAI:1b,PersistenceRequired:1b}
+run summon allclear:restless -2.0 71 44.5 {NoAI:1b,PersistenceRequired:1b}
+run summon allclear:restless 3.0 71 44.0 {NoAI:1b,PersistenceRequired:1b}
+look 0.5 71.9 56 0.5 72.0 46
+wait 20
+run execute as @e[type=!player,type=!marker] at @s run tp @s ~ ~ ~ facing entity @p eyes
+wait 60
+here
+hold
+record d01_restless_kinds
+track 240 2.5 0 0 out
+wait 250
+stop
+release
+run kill @e[type=!player]
+
+# ==== s01 THE FACSIMILE: an android at its post at dusk, the lens closing in; its face opens
+run time set 12900
+run summon allclear:facsimile 0.5 71 70.5 {Variant:"android",Role:"sentry",PersistenceRequired:1b,Tags:["fs"],Rotation:[0f,0f]}
+look 0.5 72.7 76.5 0.5 72.5 70.5
+wait 20
+run execute as @e[tag=fs] at @s run tp @s ~ ~ ~ facing entity @p eyes
+wait 60
+here
+hold
+record s01_facsimile
+aim 240 2.5 0 0 inout
+wait 140
+run allclear facsimile face open @e[tag=fs]
+wait 110
+stop
+release
+quit
