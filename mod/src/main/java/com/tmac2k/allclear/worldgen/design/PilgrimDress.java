@@ -66,7 +66,7 @@ public final class PilgrimDress {
      * over grime, soot, heat tint and the dark window frames; MEND over hull plate or wreckage (the breach); CLEAR takes
      * wreckage away.
      */
-    enum Kind { OUTSIDE, WALL, CLEAN, MEND, CLEAR }
+    enum Kind { OUTSIDE, WALL, CLEAN, PAINT, MEND, CLEAR }
 
     public record Piece(int sx, int sy, int lz, BlockState state, Kind kind) {}
 
@@ -127,12 +127,16 @@ public final class PilgrimDress {
                 }
                 // The rear cars' dark lower band, so the whole ship has the painting's light-over-dark body.
                 if (car.band())
-                    for (int sy = LIP; sy <= BAND_TOP; sy++) put(m, sx, sy, wall, dark, Kind.WALL);
-                // Clean the grime and soot speckle off the upper flank: damage reads from shapes, not colour noise. The tail keeps its engine soot.
-                if (sx > -24)
-                    for (int sy = car.band() ? BAND_TOP + 1 : STRIPE - 1; sy <= top - 2; sy++)
+                    for (int sy = LIP; sy <= BAND_TOP; sy++) put(m, sx, sy, CrashSite.hwAt(sx, sy) * side, dark, Kind.WALL);   // the flank tucks in low: each row's own face
+                // Clean the grime and soot speckle off the upper flank: damage reads from shapes, not colour noise.
+                if (sx > -27)   // the cap keeps its engine soot
+                    for (int sy = car.band() ? BAND_TOP + 1 : STRIPE - 1; sy <= top - 2; sy++) {
+                        int lz = CrashSite.hwAt(sx, sy) * side;
+                        // Between the band and the stripe, a flat repaint: the wreck's dark patches there made the band's top edge ragged (critique, Dec 10).
+                        Kind k = car.band() && sy < STRIPE ? Kind.PAINT : Kind.CLEAN;
                         if (sy != STRIPE && sy != STRIPE + 1)
-                            m.putIfAbsent(new BlockPos(sx, sy, wall), new Piece(sx, sy, wall, white, Kind.CLEAN));
+                            m.putIfAbsent(new BlockPos(sx, sy, lz), new Piece(sx, sy, lz, white, k));
+                    }
             }
             // Ribs mid-car, dark against the light flank, stopping under the stripe so it runs unbroken.
             for (int sx : car.ribs()) {
@@ -155,6 +159,10 @@ public final class PilgrimDress {
             BlockState vent = s(ModBlocks.HULL_VENT.get()).setValue(HullVentBlock.FACING, o);
             int v0 = side > 0 ? car.ventStbd() : car.ventPort();
             for (int sx = v0; sx < v0 + car.vents(); sx++) put(m, sx, car.ventY(), CrashSite.hwAt(sx, 5) * side, vent, Kind.WALL);
+            // The belly's skin plain dark: the wreck's basalt flecks read as patterned tiles from below (critique, Dec 10).
+            for (int sx = car.x0(); sx <= car.x1(); sx++)
+                for (int lz = 0; lz <= CrashSite.hwAt(sx, 0); lz++)
+                    m.putIfAbsent(new BlockPos(sx, 0, lz * side), new Piece(sx, 0, lz * side, dark, Kind.PAINT));
             // Amber lights under the belly, either side of the keel.
             for (int sx : car.belly())
                 put(m, sx, -1, 3 * side, amber.setValue(LightStripBlock.FACING, Direction.DOWN).setValue(LightStripBlock.ACROSS, true), Kind.OUTSIDE);
@@ -203,7 +211,6 @@ public final class PilgrimDress {
     private static void stern(Map<BlockPos, Piece> m) {
         int cap = CrashSite.LEN0;
         BlockState dark = s(ModBlocks.HULL_PLATE_DARK.get()), darkSlope = s(ModBlocks.HULL_PLATE_DARK_SLOPE.get()), orange = s(ModBlocks.HULL_PLATE_ORANGE.get());
-        BlockState amber = s(ModBlocks.LIGHT_STRIPS.get("orange").get()).setValue(LightStripBlock.FACING, Direction.WEST).setValue(LightStripBlock.ACROSS, false);
         for (int sy = BELL_Y - 4; sy <= BELL_Y + 4; sy++)
             for (int lz = -7; lz <= 7; lz++) {
                 int dv = Math.abs(sy - BELL_Y);
@@ -225,10 +232,7 @@ public final class PilgrimDress {
                             : dark;
                     put(m, cap - 2, sy, lz, ring, Kind.OUTSIDE);
                 }
-                // The bells' rims ringed in amber, on the glue box's last row.
-                if (bell && !throat) {
-                    put(m, cap - 4, sy, lz, amber.setValue(LightStripBlock.ACROSS, dv == 2), Kind.OUTSIDE);
-                }
+                // (Amber rims round the bells, tried Dec 10: partial rings read as a pair of eyes from astern. Critique.)
             }
         // The shadow ledge over the engines and the heat vents above it.
         BlockState ledge = s(ModBlocks.HULL_PANEL_DARK.get()).setValue(HullPanelBlock.FACING, Direction.DOWN);
@@ -242,16 +246,16 @@ public final class PilgrimDress {
         int roof = CrashSite.roofTop(cap);
         for (int side : new int[]{-1, 1}) {
             int base = CrashSite.hwAt(cap, roof) * side;
-            for (int row = 1; row <= 3; row++) {
+            for (int row = 1; row <= 2; row++) {   // two rows: three read as horns from astern (critique, Dec 10)
                 int front = cap + 6 - row;
-                int lz = row == 3 ? base + side : base;          // the top row a block outboard: a cant, not ears (a full 45-degree
+                int lz = row == 2 ? base + side : base;          // the top row a block outboard: a cant, not ears (a full 45-degree
                                                                  // cant read as a twisted tower from the quarters, Dec 10)
-                for (int sx = cap; sx < front; sx++) put(m, sx, roof + row, lz, row == 2 ? orange : dark, Kind.OUTSIDE);
+                for (int sx = cap; sx < front; sx++) put(m, sx, roof + row, lz, row == 1 ? orange : dark, Kind.OUTSIDE);
                 put(m, front, roof + row, lz, darkSlope.setValue(HullSlopeBlock.FACING, Direction.WEST), Kind.OUTSIDE);
             }
             BlockState lamp = side < 0 ? s(Blocks.REDSTONE_TORCH)
                     : s(ModBlocks.LIGHT_STRIPS.get("green").get()).setValue(LightStripBlock.FACING, Direction.UP).setValue(LightStripBlock.ACROSS, false);
-            put(m, cap + 1, roof + 4, base + side, lamp, Kind.OUTSIDE);
+            put(m, cap + 1, roof + 3, base + side, lamp, Kind.OUTSIDE);
         }
     }
 
@@ -260,13 +264,13 @@ public final class PilgrimDress {
      * spaced"): the top edge was a ruler line from every side. Each is {first column, length, side, height}; they sit
      * on the outer two rows of the roof, clear of the keels' lanes (lz -2..2) and the trim crystals (lz 3).
      */
-    static final int[][] CLUSTERS = {{-17, 6, -1, 2}, {14, 6, 1, 2}, {-10, 2, 1, 1}, {-4, 3, 1, 1}, {2, 2, -1, 1}, {22, 3, -1, 1}};
+    static final int[][] CLUSTERS = {{-17, 6, -1, 2}, {14, 6, 1, 2}, {-4, 4, 1, 1}};   // three housings: six read as a checkerboard from above (critique, Dec 10)
 
     private static void roof(Map<BlockPos, Piece> m) {
         BlockState dark = s(ModBlocks.HULL_PLATE_DARK.get()), darkSlope = s(ModBlocks.HULL_PLATE_DARK_SLOPE.get());
         BlockState lid = s(ModBlocks.HULL_PANEL.get()).setValue(HullPanelBlock.FACING, Direction.UP);
         // Each cluster on a dark base plate a block longer at both ends, so the small ones read as fitted kit, not debris.
-        BlockState plinth = s(ModBlocks.HULL_PANEL_DARK.get()).setValue(HullPanelBlock.FACING, Direction.UP);
+        BlockState plinth = s(ModBlocks.HULL_PANEL.get()).setValue(HullPanelBlock.FACING, Direction.UP);   // light: calm roof round the kit
         for (int[] c : CLUSTERS)
             for (int sx = c[0] - 1; sx <= c[0] + c[1]; sx++) {
                 int top = CrashSite.roofTop(sx), edge = CrashSite.hwAt(sx, top);
@@ -434,16 +438,25 @@ public final class PilgrimDress {
     }
 
     /**
-     * The nose hood: the 45-degree rake carried a block past the glowing slit, a lip that throws it into shadow like
+     * The nose hood: the prow carried two blocks past the hull and the 45-degree rake a block past that, a lip that throws it into shadow like
      * the painting's heavy brow over its lit chin slot; and the stern's top edge cut back, so in profile she tapers
      * aft instead of ending square.
      */
     private static void hood(Map<BlockPos, Piece> m) {
-        BlockState white = s(ModBlocks.HULL_PLATE.get()), slope = s(ModBlocks.HULL_PLATE_SLOPE.get());
+        BlockState white = s(ModBlocks.HULL_PLATE.get()), slope = s(ModBlocks.HULL_PLATE_SLOPE.get()), lit = s(Blocks.OCHRE_FROGLIGHT);
+        BlockState soffit = s(ModBlocks.HULL_PANEL_DARK.get()).setValue(HullPanelBlock.FACING, Direction.DOWN);
         int tip = CrashSite.LEN1, slit = CrashSite.roofTop(tip), hw = CrashSite.hwAt(tip, slit);
-        for (int lz = -hw; lz <= hw; lz++) {
-            put(m, tip, slit + 1, lz, white, Kind.OUTSIDE);
-            put(m, tip + 1, slit + 1, lz, slope.setValue(HullSlopeBlock.FACING, Direction.WEST), Kind.OUTSIDE);
+        // The prow: the lit slit run two blocks further out, narrowing, a dark soffit under it (clear of the retros'
+        // flames at lz +-2), and the hood over it reaching a block past its tip, so the nose leans out over the chin.
+        for (int k = 0; k <= 3; k++) {
+            int sx = tip + k, w = Math.max(1, hw - k);
+            for (int lz = -w; lz <= w; lz++) {
+                if (k >= 1 && k <= 2) {
+                    put(m, sx, slit, lz, lit, Kind.OUTSIDE);
+                    if (Math.abs(lz) < 2) put(m, sx, slit - 1, lz, soffit, Kind.OUTSIDE);
+                }
+                put(m, sx, slit + 1, lz, k == 3 ? slope.setValue(HullSlopeBlock.FACING, Direction.WEST) : white, Kind.OUTSIDE);
+            }
         }
         int cap = CrashSite.LEN0, roof = CrashSite.roofTop(cap), edge = CrashSite.hwAt(cap, roof);
         for (int lz = -edge + 1; lz <= edge - 1; lz++)
@@ -525,7 +538,7 @@ public final class PilgrimDress {
     public static int dress(Builder b) {
         int n = 0;
         List<Piece> plan = plan();
-        for (Kind pass : new Kind[]{Kind.CLEAR, Kind.MEND, Kind.CLEAN, Kind.WALL, Kind.OUTSIDE})
+        for (Kind pass : new Kind[]{Kind.CLEAR, Kind.MEND, Kind.CLEAN, Kind.PAINT, Kind.WALL, Kind.OUTSIDE})
             for (Piece p : plan) {
                 if (p.kind() != pass) continue;
                 int y = CrashSite.BASE + p.sy();
@@ -541,7 +554,8 @@ public final class PilgrimDress {
         Block b = here.getBlock();
         return switch (kind) {
             case WALL -> plate(b) || b == ModBlocks.HULL_PLATE_DARK.get();
-            case CLEAN -> b == ModBlocks.HULL_PLATE_GRIMY.get() || b == ModBlocks.HULL_PLATE_SCORCHED.get() || b == Blocks.BROWN_TERRACOTTA
+            case PAINT -> fits(here, Kind.WALL) || fits(here, Kind.CLEAN);   // any plate, soot or frame: a flat repaint
+            case CLEAN -> b == ModBlocks.HULL_PLATE_GRIMY.get() || b == ModBlocks.HULL_PLATE_SCORCHED.get() || b == Blocks.BROWN_TERRACOTTA || b == Blocks.POLISHED_BASALT
                     || b == Blocks.TERRACOTTA || b == Blocks.ORANGE_TERRACOTTA || b == Blocks.POLISHED_DEEPSLATE;   // window frames too
             case MEND -> plate(b) || wreckage(here);
             case CLEAR -> !here.isAir() && wreckage(here);

@@ -99,7 +99,8 @@ public final class PilgrimRefit {
     /** Her feet: the leg pads stand this many rows under the cabin keel (sy), on the old ground at local y 1. */
     static final int FEET = -3;
     /** The ship's glue box in the straight frame (sy, lz). */
-    public static final int GX0 = CrashSite.LEN0 - 4, GX1 = CrashSite.LEN1 + 1, GSY0 = FEET, GSY1 = 15, GZ0 = -9, GZ1 = 9;
+    public static final int GX0 = CrashSite.LEN0 - 4, GX1 = CrashSite.LEN1 + 3,   // the prow reaches two past the hull (PilgrimDress.hood)
+            GSY0 = FEET, GSY1 = 15, GZ0 = -9, GZ1 = 9;
 
     /** The dash on the flight deck (straight frame): typewriter facing aft, throttles in a row to its starboard side. */
     public static final int DASH_X = 19, DASH_SY = 5;

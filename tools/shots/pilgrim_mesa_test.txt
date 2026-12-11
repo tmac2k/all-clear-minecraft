@@ -1,0 +1,87 @@
+# Pilgrim in the mesa (trailer prep): a single-biome eroded badlands world, the crash site refitted, stills of the
+# dressed ship, then the flight the trailer films (takeoff, climb, cruise, turn, brake, settle on the keels) as
+# stills, with her readings, to plan the cameras.
+size 1280 720
+world shots_pilgrim_mesa 20261212 minecraft:eroded_badlands
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run difficulty peaceful
+gui off
+find allclear:crash_site crash_site
+wait 300
+run time set 12300
+look 11 6 -38 2 4 0
+wait 40
+shot mesa_00_wreck
+run allclear pilgrim survey
+run allclear pilgrim refit
+wait 80
+shot mesa_01_port_wide
+look 40 3 -16 26 4 0
+wait 30
+shot mesa_02_prow
+look 30 12 34 0 6 0
+wait 30
+shot mesa_03_starboard_bow
+look -46 8 -10 -28 5 0
+wait 30
+shot mesa_04_stern
+look 2 40 -70 2 0 0
+wait 40
+shot mesa_05_high_wide
+run allclear pilgrim assemble
+wait 80
+run allclear pilgrim bodies
+craftcam 20 -6 -34
+watch
+run allclear pilgrim throttle lift 7
+wait 80
+shot mesa_10_liftoff
+run allclear pilgrim bodies
+wait 200
+run allclear pilgrim bodies
+watch off
+craftcam 0 2 -40
+wait 10
+shot mesa_11_climb
+run allclear pilgrim throttle lift 5
+run allclear pilgrim throttle port 8
+run allclear pilgrim throttle starboard 8
+wait 100
+run allclear pilgrim bodies
+craftcam 4 2 -30
+wait 10
+shot mesa_12_cruise_side
+craftcam -30 -4 4
+wait 10
+shot mesa_13_cruise_rear
+craftcam 70 -6 12
+watch
+wait 60
+shot mesa_14_flyby
+watch off
+run allclear pilgrim throttle port 3
+run allclear pilgrim throttle starboard 9
+wait 80
+run allclear pilgrim bodies
+craftcam 10 12 -36
+wait 10
+shot mesa_15_turn
+run allclear pilgrim throttle port 0
+run allclear pilgrim throttle starboard 0
+run allclear pilgrim throttle retro 12
+wait 100
+run allclear pilgrim throttle retro 0
+run allclear pilgrim bodies
+run allclear pilgrim throttle lift 0
+craftcam 18 4 24
+watch
+wait 200
+run allclear pilgrim bodies
+shot mesa_16_descent
+wait 400
+run allclear pilgrim bodies
+shot mesa_17_landed
+quit
