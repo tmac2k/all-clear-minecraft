@@ -12,6 +12,21 @@ When we cut a version:
 
 ---
 
+## 0.0.173 (2026-12-11)
+
+**All Clear 0.0.173: every thruster heard, Ctrl brings the Pilgrim down**
+
+- **Thrusters no longer go quiet.** Each firing thruster played its own streamed sound, and Minecraft has only eight
+  streams for everything, music and ambience included: a climbing Pilgrim filled them and most of her thrusters made no
+  sound. Their loops now play as ordinary sounds. The Kestrel's engine too.
+- **Ctrl lowers the Pilgrim.** Her keels carry nearly all her weight, so Ctrl barely moved her: it took six seconds to
+  stop a climb, then she sank under a block a second. Ctrl now eases her Lattice Keels as well, and she sinks at up to
+  four blocks a second within about three seconds. Let go of Space and she brakes instead of coasting on up. A Lattice
+  Keel on a signal under 15 lifts a little less.
+- **The launch pad blends in.** The scorch round her refitted hull is the dark ground she lay on (deepslate, tuff, mud
+  and char) in clumps, thinning raggedly into the meadow instead of a brown rectangle, and cut hillsides at its edge
+  slope back up. New crash sites get the same dark burn.
+
 ## 0.0.172 (2026-12-11)
 
 **All Clear 0.0.172: the Pilgrim lifts off level, and the Forgotten come at night**
