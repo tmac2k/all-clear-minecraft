@@ -34,7 +34,9 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>NeoForge's music manager treats {@code setMusic(null)} as "stop now" and zeroes its delay, so whatever is
  * handed over next would start at once. The director therefore keeps a quiet spell of its own after any stretch
- * of silence or score: the next context's own min-max delay, before its music is let through. Two more things
+ * of silence or score: the next context's own min-max delay, capped at {@value #QUIET_MIN}-{@value #QUIET_MAX} ticks (vanilla's
+ * 10-20 minutes outlasted a whole day, so after a silent night the day passed with no music), before its music
+ * is let through. Two more things
  * keep it from cutting tracks: a change of time of day lets the playing track finish, and a place has to hold for
  * {@value #PLACE_SETTLE} ticks before it counts (walking along a settlement's edge does not flip the music).
  *
@@ -65,7 +67,7 @@ public final class MusicDirector {
 
     /** Client ticks seen (one {@link SelectMusicEvent} each). */
     private static int ticks;
-    /** The last tick handed the manager nothing; the next music waits out its own delay first. */
+    /** The last tick handed the manager nothing; the next music waits out a quiet spell first. */
     private static boolean held;
     private static int quietUntil;
     @Nullable private static MusicContext lastContext;
@@ -210,9 +212,13 @@ public final class MusicDirector {
         return poolOurs ? ours : event.getOriginalMusic();
     }
 
-    /** The quiet spell before music returns after silence: the music's own min-max delay. */
+    /** The quiet spell after silence is at most one to three minutes. */
+    static final int QUIET_MIN = 60 * 20, QUIET_MAX = 3 * 60 * 20;
+
+    /** The quiet spell before music returns after silence: the music's own min-max delay, capped at one to three minutes. */
     private static int delay(Music m) {
-        int min = Math.max(0, m.getMinDelay()), max = Math.max(min, m.getMaxDelay());
+        int min = Math.min(QUIET_MIN, Math.max(0, m.getMinDelay()));
+        int max = Math.max(min, Math.min(QUIET_MAX, m.getMaxDelay()));
         return min + (max > min ? RNG.nextInt(max - min + 1) : 0);
     }
 
