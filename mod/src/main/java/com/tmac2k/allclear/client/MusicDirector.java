@@ -178,6 +178,11 @@ public final class MusicDirector {
             finishing = false;
         }
 
+        // STEWARD's fight plays no music (owner, Dec 10: the score there sounded wrong); its own sounds carry it.
+        if (isSteward(ctx)) {
+            if (score != null) stopScore();
+            return null;
+        }
         if (ctx.score()) {
             if (!startScore(ctx, in.stewardPhase()) && (isSteward(ctx) || ctx == MusicContext.ARGUS)) {
                 // No music jar: STEWARD and ARGUS fall back to the dragon's music, the rest to silence.
