@@ -12,6 +12,20 @@ When we cut a version:
 
 ---
 
+## 0.0.170 (2026-12-11)
+
+**All Clear 0.0.170: the Pilgrim dressed**
+
+- **The refitted Pilgrim looks like a ship, not a shoebox.** Her refit now dresses the whole exterior: a bevelled roof
+  shoulder and keel, a dark lower band under a clean light flank, one shadow ledge under the orange stripe, ribs, amber
+  slots and belly lights, an engine section at the stern with swept fins and nav lamps, roof equipment housings,
+  shrouded belly thrusters, side sponsons, a chin under the bow and a prow that leans out over it.
+- **Unlimited fuel.** All of the Pilgrim's thrusters stay full however she's flown: from her typewriter, on the
+  throttle levers alone, after a restart or after parking.
+- **Keys.** O no longer opens Iris's shader menu (it's unbound by default); Crafting on a Stick opens on Ctrl+E.
+  Existing players' bindings move once.
+- **STEWARD's fight plays no music.**
+
 ## 0.0.169 (2026-12-10)
 
 **All Clear 0.0.169: the Pilgrim flies**
