@@ -1,0 +1,27 @@
+# Pilgrim dress: refit, lift off and weigh her (bodies) at lift 7 and lift 4, to check the refit sized her lift for the dress.
+size 1280 720
+world shots_pilgrim_dress_flight 20261211
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run difficulty peaceful
+gui off
+find allclear:crash_site crash_site
+wait 300
+run allclear pilgrim survey
+run allclear pilgrim refit
+wait 60
+run allclear pilgrim assemble
+wait 80
+run allclear pilgrim bodies
+run allclear pilgrim throttle lift 7
+wait 100
+run allclear pilgrim bodies
+run allclear pilgrim throttle lift 4
+wait 80
+run allclear pilgrim bodies
+craftcam 0 4 -34
+wait 20
+shot dressflight_01_port
+quit

@@ -65,6 +65,17 @@ public class PilgrimGameTests {
                 if (level.getBlockState(p).is(ModBlocks.HULL_PLATE_DARK.get())) pads++;
             }
             h.assertTrue(pads == 4, pads + " leg pads, expected 4");
+            // Her dress (docs/pilgrim-detail-plan.md): all of it inside the glue box, clear of the belly thrusters' row,
+            // and the shoulder bevel down on every car (flank half-width 6 on the rear cars, 7 forward).
+            for (var p : com.tmac2k.allclear.worldgen.design.PilgrimDress.plan()) {
+                h.assertTrue(p.sx() >= PilgrimRefit.GX0 && p.sx() <= PilgrimRefit.GX1 && p.sy() >= PilgrimRefit.GSY0 && p.sy() <= PilgrimRefit.GSY1
+                        && p.lz() >= PilgrimRefit.GZ0 && p.lz() <= PilgrimRefit.GZ1, "dress piece outside the glue box: " + p);
+                h.assertFalse(p.sy() == -1 && Math.abs(p.lz()) == 2, "dress piece in the belly thrusters' row: " + p);
+            }
+            for (int[] c : new int[][]{{-24, 6}, {-12, 6}, {2, 7}, {18, 7}}) {
+                BlockPos sh = origin.offset(new BlockPos(c[0], CrashSite.BASE + roofTop(c[0]) - 1, c[1]).rotate(rot));
+                h.assertTrue(level.getBlockState(sh).is(ModBlocks.HULL_PLATE_SLOPE.get()), "no shoulder bevel at x " + c[0] + ": " + level.getBlockState(sh));
+            }
             // Keels along the spine.
             int keels = 0;
             var glue = PilgrimRefit.glueBox(origin, rot);

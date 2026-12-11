@@ -13,6 +13,7 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,10 +21,20 @@ import net.minecraft.world.level.block.state.properties.Half;
 
 /**
  * The Pilgrim's dress: the detail her refit puts on the outside of the hull so she stops reading as a long box
- * (docs/pilgrim-detail-plan.md). Phase 0 dresses the cabin car only, as a sample: a clean 45-degree shoulder and
- * keel bevel instead of stepped stairs, trapdoor-thin shadow ledges under the stripe and under the shoulder, ribs
- * at the car's ends and middle with an amber slot, raised plates, a row of recessed vents, a hood over the hatch,
- * and half the grime speckle cleaned off the flanks.
+ * (docs/pilgrim-detail-plan.md). On every car, worked out from the hull's own shape ({@link CrashSite#roofTop},
+ * {@link CrashSite#hwAt}):
+ * <ul>
+ *   <li>a clean 45-degree shoulder bevel (two slopes) in place of the stepped stairs, and a keel bevel under the
+ *       bottom lip, its upper row light so the lip catches the light over the dark below;</li>
+ *   <li>a new dark lower band on the rear cars, so the whole ship is light over dark like the painting;</li>
+ *   <li>one shadow ledge, a plate three pixels thick hung under the stripe (an eyebrow over the windows; on the nose a
+ *       brow over the lit strip);</li>
+ *   <li>dark ribs mid-car, every five or six blocks, stopping under the stripe, some with an amber slot; no ribs at the
+ *       car ends, where the dark couplings already make the joint;</li>
+ *   <li>recessed vents, a different count and row on every car; amber lights under the belly;</li>
+ *   <li>the grime speckle off the upper flanks (the tail's engine soot stays), and the old port breach made good:
+ *       its hanging plates, chains, vines and rods cleared and the flank plated through.</li>
+ * </ul>
  *
  * <p>Everything is in the refit's straight frame (sx along the ship, sy up from the cabin keel, lz across, port
  * negative). {@link #plan()} needs no level, so the refit can weigh the dress before it builds anything; {@link
@@ -31,13 +42,30 @@ import net.minecraft.world.level.block.state.properties.Half;
  * machines (placed after) win.
  */
 public final class PilgrimDress {
-    /** The sample car: the cabin, between the couplings at sx -7 and 11. */
-    static final int CAR0 = -6, CAR1 = 10;
-    /** Rows of the cabin car's section (see {@link CrashSite#hwAt}): the stripe, the shoulder, the bottom lip. */
-    static final int STRIPE = 7, SHOULDER = 10, LIP = 2;
+    /**
+     * One car of the dress: its columns, its ribs, its amber-slotted ribs, its vents (first column starboard and
+     * port, how many, which row: different on every car), its belly lights, how far forward its keel bevel runs, and
+     * whether it gets a dark lower band (the nose
+     * has its own).
+     */
+    record Car(String name, int x0, int x1, int[] ribs, int[] slots, int ventStbd, int ventPort, int vents, int ventY, int[] belly, int keel1, boolean band) {}
 
-    /** Where a piece may go: OUTSIDE only into air or the old stair/slab chamfers; WALL only over plain hull plate. */
-    enum Kind { OUTSIDE, WALL }
+    static final Car NOSE = new Car("nose", 12, 27, new int[]{15, 21}, new int[]{21}, 23, 17, 3, 4, new int[]{14, 22}, 24, false);
+    static final Car CABIN = new Car("cabin", -6, 10, new int[]{-2, 4}, new int[]{4}, 1, 6, 3, 3, new int[]{-3, 9}, 10, true);
+    static final Car CARGO = new Car("cargo", -18, -8, new int[]{-16, -11}, new int[]{-11}, -14, -9, 2, 2, new int[]{-13}, -8, true);
+    static final Car TAIL = new Car("tail", -28, -20, new int[]{-21}, new int[]{}, -27, -27, 4, 3, new int[]{-24}, -20, true);
+    static final List<Car> CARS = List.of(NOSE, CABIN, CARGO, TAIL);
+
+    /** The stripe rows on the rear cars, and the dark lower band under them. */
+    static final int STRIPE = 7, BAND_TOP = 4, LIP = 2;
+    /** The port breach the crash tore (see {@link CrashSite#breach}): its flank is plated through and its hanging wreckage cleared. */
+    static final int BREACH_X0 = -8, BREACH_X1 = 7;
+
+    /**
+     * Where a piece may go: OUTSIDE into air, the old chamfers or wreckage; WALL over hull plate (light or dark); CLEAN only
+     * over grime and soot; MEND over hull plate or wreckage (the breach); CLEAR takes wreckage away.
+     */
+    enum Kind { OUTSIDE, WALL, CLEAN, MEND, CLEAR }
 
     public record Piece(int sx, int sy, int lz, BlockState state, Kind kind) {}
 
@@ -56,53 +84,89 @@ public final class PilgrimDress {
         return out(side).getOpposite();
     }
 
+    /** The side thrusters' nozzles and the cell they fire into stay clear (sx 30-31 at sy 8 forward, -25/-26 at sy 6 aft). */
+    static boolean nozzle(int sx, int sy) {
+        return (sx == -25 || sx == -26) && Math.abs(sy - 6) <= 1 || (sx == 30 || sx == 31) && Math.abs(sy - 8) <= 1;
+    }
+
     /** Every piece of the dress, last-wins per cell. */
     public static List<Piece> plan() {
         Map<BlockPos, Piece> m = new LinkedHashMap<>();
+        for (Car car : CARS) car(m, car);
+        breach(m);
+        return new ArrayList<>(m.values());
+    }
+
+    private static void car(Map<BlockPos, Piece> m, Car car) {
         BlockState slope = s(ModBlocks.HULL_PLATE_SLOPE.get()), darkSlope = s(ModBlocks.HULL_PLATE_DARK_SLOPE.get());
         BlockState dark = s(ModBlocks.HULL_PLATE_DARK.get()), white = s(ModBlocks.HULL_PLATE.get());
+        BlockState ledge = s(ModBlocks.HULL_PANEL.get()).setValue(HullPanelBlock.FACING, Direction.DOWN);
+        BlockState amber = s(ModBlocks.LIGHT_STRIPS.get("orange").get());
         for (int side : new int[]{-1, 1}) {
             Direction o = out(side), i = in(side);
-            BlockState panel = s(ModBlocks.HULL_PANEL.get()).setValue(HullPanelBlock.FACING, o);
-            BlockState ledge = s(ModBlocks.HULL_PANEL.get()).setValue(HullPanelBlock.FACING, Direction.DOWN);
-            int wall = 7 * side, skin = 8 * side;
-            for (int sx = CAR0; sx <= CAR1; sx++) {
+            BlockState rib = s(ModBlocks.HULL_PANEL_DARK.get()).setValue(HullPanelBlock.FACING, o);
+            for (int sx = car.x0(); sx <= car.x1(); sx++) {
+                int top = CrashSite.roofTop(sx), hw = CrashSite.hwAt(sx, 5), wall = hw * side, skin = (hw + 1) * side;
                 // The shoulder: two slopes make one 45-degree bevel from the flank's top edge to the roof.
-                put(m, sx, SHOULDER, 7 * side, slope.setValue(HullSlopeBlock.FACING, i), Kind.OUTSIDE);
-                put(m, sx, SHOULDER + 1, 6 * side, slope.setValue(HullSlopeBlock.FACING, i), Kind.OUTSIDE);
-                // The keel: the stepped tuck under the bottom lip (7 -> 5 -> 4) filled out to one dark bevel.
-                put(m, sx, LIP - 1, 7 * side, darkSlope.setValue(HullSlopeBlock.FACING, i).setValue(HullSlopeBlock.HALF, Half.TOP), Kind.OUTSIDE);
-                put(m, sx, LIP - 1, 6 * side, dark, Kind.OUTSIDE);
-                put(m, sx, LIP - 2, 6 * side, darkSlope.setValue(HullSlopeBlock.FACING, i).setValue(HullSlopeBlock.HALF, Half.TOP), Kind.OUTSIDE);
-                put(m, sx, LIP - 2, 5 * side, dark, Kind.OUTSIDE);
-                // Shadow ledges: a plate under the stripe (an eyebrow over the windows) and a lip under the shoulder.
-                put(m, sx, STRIPE - 1, skin, ledge, Kind.OUTSIDE);
-                put(m, sx, SHOULDER - 1, skin, ledge, Kind.OUTSIDE);
+                put(m, sx, top - 1, hw * side, slope.setValue(HullSlopeBlock.FACING, i), Kind.OUTSIDE);
+                put(m, sx, top, (hw - 1) * side, slope.setValue(HullSlopeBlock.FACING, i), Kind.OUTSIDE);
+                // The keel: the stepped tuck under the bottom lip filled out to one bevel, its upper row light.
+                if (sx <= car.keel1()) {
+                    put(m, sx, LIP - 1, hw * side, slope.setValue(HullSlopeBlock.FACING, i).setValue(HullSlopeBlock.HALF, Half.TOP), Kind.OUTSIDE);
+                    if (hw - 1 > CrashSite.hwAt(sx, 1)) put(m, sx, LIP - 1, (hw - 1) * side, dark, Kind.OUTSIDE);
+                    put(m, sx, LIP - 2, (hw - 1) * side, darkSlope.setValue(HullSlopeBlock.FACING, i).setValue(HullSlopeBlock.HALF, Half.TOP), Kind.OUTSIDE);
+                    if (hw - 2 > CrashSite.hwAt(sx, 0)) put(m, sx, LIP - 2, (hw - 2) * side, dark, Kind.OUTSIDE);
+                }
+                // The rear cars' dark lower band, so the whole ship has the painting's light-over-dark body.
+                if (car.band())
+                    for (int sy = LIP; sy <= BAND_TOP; sy++) put(m, sx, sy, wall, dark, Kind.WALL);
+                // Clean the grime and soot speckle off the upper flank: damage reads from shapes, not colour noise. The tail keeps its engine soot.
+                if (sx > -24)
+                    for (int sy = car.band() ? BAND_TOP + 1 : STRIPE - 1; sy <= top - 2; sy++)
+                        if (sy != STRIPE && sy != STRIPE + 1)
+                            m.putIfAbsent(new BlockPos(sx, sy, wall), new Piece(sx, sy, wall, white, Kind.CLEAN));
             }
-            // Ribs: the car's two ends and its middle, the ledges stopping against them. The middle rib carries an amber slot.
-            for (int sx : new int[]{CAR0, 4, CAR1})
-                for (int sy = LIP; sy <= SHOULDER - 1; sy++) put(m, sx, sy, skin, panel, Kind.OUTSIDE);
-            BlockState slot = s(ModBlocks.LIGHT_STRIPS.get("orange").get()).setValue(LightStripBlock.FACING, o).setValue(LightStripBlock.ACROSS, false);
-            put(m, 4, 3, skin, slot, Kind.OUTSIDE);
-            put(m, 4, 4, skin, slot, Kind.OUTSIDE);
-            // Raised plates and vents, different on each side: the port side has the hatch at sx 0..2.
-            int[][] plates = side > 0 ? new int[][]{{-4, -1}, {6, 8}} : new int[][]{{-4, -2}};
-            for (int[] p : plates)
-                for (int sx = p[0]; sx <= p[1]; sx++)
-                    for (int sy = 3; sy <= 4; sy++) put(m, sx, sy, skin, panel, Kind.OUTSIDE);
+            // Ribs mid-car, dark against the light flank, stopping under the stripe so it runs unbroken.
+            for (int sx : car.ribs()) {
+                int top = CrashSite.roofTop(sx), skin = (CrashSite.hwAt(sx, 5) + 1) * side;
+                for (int sy = LIP; sy <= STRIPE - 2; sy++) if (!nozzle(sx, sy)) put(m, sx, sy, skin, rib, Kind.OUTSIDE);
+            }
+            for (int sx : car.slots()) {
+                int skin = (CrashSite.hwAt(sx, 5) + 1) * side;
+                for (int sy = LIP; sy <= LIP + 1; sy++)
+                    put(m, sx, sy, skin, amber.setValue(LightStripBlock.FACING, o).setValue(LightStripBlock.ACROSS, false), Kind.OUTSIDE);
+            }
+            // One shadow ledge, full length of the car, under the stripe (an eyebrow over the windows; on the nose, the brow
+            // over its lit strip). Three at near-equal spacing read as the floors of a building (review, Dec 10).
+            for (int sx = car.x0(); sx <= car.x1(); sx++) {
+                int top = CrashSite.roofTop(sx), skin = (CrashSite.hwAt(sx, 5) + 1) * side;
+                for (int sy : new int[]{STRIPE - 1})
+                    if (!nozzle(sx, sy)) put(m, sx, sy, skin, ledge, Kind.OUTSIDE);
+            }
+            // A row of recessed vents in the lower flank.
             BlockState vent = s(ModBlocks.HULL_VENT.get()).setValue(HullVentBlock.FACING, o);
-            int v0 = side > 0 ? 1 : 6;
-            for (int sx = v0; sx <= v0 + 2; sx++) put(m, sx, 3, wall, vent, Kind.WALL);
-            // Clean half the grime and soot speckle off the flank: damage reads from shapes, not colour noise.
-            for (int sx = CAR0; sx <= CAR1; sx++)
-                for (int sy = LIP; sy <= SHOULDER - 1; sy++)
-                    if (sy != STRIPE && sy != STRIPE + 1 && Math.floorMod(sx * 7 + sy * 3 + side, 5) < 3)
-                        m.putIfAbsent(new BlockPos(sx, sy, wall), new Piece(sx, sy, wall, white, Kind.WALL));
+            int v0 = side > 0 ? car.ventStbd() : car.ventPort();
+            for (int sx = v0; sx < v0 + car.vents(); sx++) put(m, sx, car.ventY(), CrashSite.hwAt(sx, 5) * side, vent, Kind.WALL);
+            // Amber lights under the belly, either side of the keel.
+            for (int sx : car.belly())
+                put(m, sx, -1, 3 * side, amber.setValue(LightStripBlock.FACING, Direction.DOWN).setValue(LightStripBlock.ACROSS, true), Kind.OUTSIDE);
         }
-        // A hood over the port hatch.
-        BlockState hood = s(ModBlocks.HULL_PANEL_DARK.get()).setValue(HullPanelBlock.FACING, Direction.DOWN);
-        for (int sx = PilgrimRefit.HATCH_X - 1; sx <= PilgrimRefit.HATCH_X + 1; sx++) put(m, sx, 4, PilgrimRefit.HATCH_LZ - 1, hood, Kind.OUTSIDE);
-        return new ArrayList<>(m.values());
+    }
+
+    /**
+     * The old port breach made good: what the crash left hanging off the flank (torn plates, chains, vines, rods,
+     * strips) goes, and the flank's own cells there become plain plate, or orange on the stripe rows.
+     */
+    private static void breach(Map<BlockPos, Piece> m) {
+        BlockState white = s(ModBlocks.HULL_PLATE.get()), orange = s(ModBlocks.HULL_PLATE_ORANGE.get()), air = s(Blocks.AIR);
+        for (int sx = BREACH_X0; sx <= BREACH_X1; sx++) {
+            int hw = CrashSite.hwAt(sx, 5);
+            for (int sy = LIP; sy <= CrashSite.roofTop(sx) - 2; sy++) {
+                for (int lz = hw + 1; lz <= hw + 2; lz++) m.putIfAbsent(new BlockPos(sx, sy, -lz), new Piece(sx, sy, -lz, air, Kind.CLEAR));
+                boolean stripe = sy == STRIPE || sy == STRIPE + 1;
+                m.putIfAbsent(new BlockPos(sx, sy, -hw), new Piece(sx, sy, -hw, stripe ? orange : white, Kind.MEND));
+            }
+        }
     }
 
     private static void put(Map<BlockPos, Piece> m, int sx, int sy, int lz, BlockState state, Kind kind) {
@@ -112,28 +176,52 @@ public final class PilgrimDress {
     /** What the dress adds to her weight, on the refit's own estimate ({@link PilgrimRefit#mass}). */
     public static double mass() {
         double m = 0;
-        for (Piece p : plan()) m += PilgrimRefit.mass(p.state());
+        for (Piece p : plan()) if (p.kind() == Kind.OUTSIDE) m += PilgrimRefit.mass(p.state());   // the rest replace hull cells
         return m;
     }
 
-    /** Puts the dress on: each piece only where the hull leaves room for it. Returns how many went down. */
+    /** Puts the dress on: clears first, then each piece only where the hull leaves room for it. Returns how many went down. */
     public static int dress(Builder b) {
         int n = 0;
-        for (Piece p : plan()) {
-            int y = CrashSite.BASE + p.sy();
-            if (!fits(b.get(p.sx(), y, p.lz()), p.kind())) continue;
-            b.set(p.sx(), y, p.lz(), p.state());
-            n++;
-        }
+        List<Piece> plan = plan();
+        for (Kind pass : new Kind[]{Kind.CLEAR, Kind.MEND, Kind.CLEAN, Kind.WALL, Kind.OUTSIDE})
+            for (Piece p : plan) {
+                if (p.kind() != pass) continue;
+                int y = CrashSite.BASE + p.sy();
+                if (!fits(b.get(p.sx(), y, p.lz()), p.kind())) continue;
+                b.set(p.sx(), y, p.lz(), p.state());
+                n++;
+            }
         return n;
     }
 
     /** Whether a piece of this kind may replace what is there now. */
     static boolean fits(BlockState here, Kind kind) {
         Block b = here.getBlock();
-        if (kind == Kind.WALL)
-            return b == ModBlocks.HULL_PLATE.get() || b == ModBlocks.HULL_PLATE_GRIMY.get() || b == ModBlocks.HULL_PLATE_SCORCHED.get();
-        return here.isAir() || here.canBeReplaced() || b instanceof StairBlock && isHull(b) || b instanceof SlabBlock && isHull(b);
+        return switch (kind) {
+            case WALL -> plate(b) || b == ModBlocks.HULL_PLATE_DARK.get();
+            case CLEAN -> b == ModBlocks.HULL_PLATE_GRIMY.get() || b == ModBlocks.HULL_PLATE_SCORCHED.get();
+            case MEND -> plate(b) || wreckage(here);
+            case CLEAR -> !here.isAir() && wreckage(here);
+            case OUTSIDE -> here.isAir() || here.canBeReplaced() || isHull(b) || wreckage(here);
+        };
+    }
+
+    /** Light hull plate, clean or worn, and the crash's heat-tinted terracotta round the wound. */
+    static boolean plate(Block b) {
+        return b == ModBlocks.HULL_PLATE.get() || b == ModBlocks.HULL_PLATE_GRIMY.get() || b == ModBlocks.HULL_PLATE_SCORCHED.get()
+                || b == ModBlocks.TORN_HULL_PLATE.get() || b == ModBlocks.TORN_HULL_PLATE_ORANGE.get()
+                || b == Blocks.TERRACOTTA || b == Blocks.ORANGE_TERRACOTTA || b == Blocks.BROWN_TERRACOTTA;
+    }
+
+    /** What the crash hung off the breach: torn and sooty plates, their stair lips, chains, vines, rods, bars, strips. */
+    static boolean wreckage(BlockState s) {
+        Block b = s.getBlock();
+        return b == ModBlocks.TORN_HULL_PLATE.get() || b == ModBlocks.TORN_HULL_PLATE_ORANGE.get() || b == ModBlocks.HULL_PLATE_SCORCHED.get()
+                || b == ModBlocks.HULL_PLATE.get() || b == ModBlocks.HULL_PLATE_DARK_STAIRS.get() || b == ModBlocks.HULL_PLATE_STAIRS.get()
+                || b instanceof LightStripBlock || s.is(Blocks.CHAIN) || s.is(Blocks.IRON_BARS) || s.is(Blocks.LIGHTNING_ROD)
+                || s.is(Blocks.WEEPING_VINES) || s.is(Blocks.WEEPING_VINES_PLANT) || s.is(Blocks.POLISHED_DEEPSLATE_WALL)
+                || s.is(Blocks.OCHRE_FROGLIGHT);
     }
 
     static boolean isHull(Block b) {

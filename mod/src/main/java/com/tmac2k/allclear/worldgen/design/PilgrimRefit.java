@@ -257,8 +257,7 @@ public final class PilgrimRefit {
         Block b = s.getBlock();
         if (b instanceof IronBarsBlock || b instanceof ChainBlock || b instanceof TrapDoorBlock || b instanceof LadderBlock
                 || b instanceof net.minecraft.world.level.block.CarpetBlock || b instanceof net.minecraft.world.level.block.LightningRodBlock
-                || b instanceof net.minecraft.world.level.block.ButtonBlock || b instanceof net.minecraft.world.level.block.TorchBlock
-                || b instanceof com.tmac2k.allclear.block.HullPanelBlock) return 0;
+                || b instanceof net.minecraft.world.level.block.ButtonBlock || b instanceof net.minecraft.world.level.block.TorchBlock) return 0;
         double m = s.is(SUPER_LIGHT) ? 0.25 : s.is(LIGHT) ? 0.5 : s.is(HEAVY) ? 2 : s.is(SUPER_HEAVY) ? 4 : 1;
         if (b instanceof SlabBlock && s.getValue(SlabBlock.TYPE) == SlabType.DOUBLE) m *= 2;
         return m;
