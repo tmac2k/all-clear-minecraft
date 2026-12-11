@@ -248,6 +248,7 @@ public final class PilgrimRefit {
     // ---------------------------------------------------------------- mass
 
     private static final TagKey<Block> SUPER_LIGHT = TagKey.create(Registries.BLOCK, ResourceLocation.parse("sable:super_light"));
+    private static final TagKey<Block> HULL_DRESS = TagKey.create(Registries.BLOCK, ResourceLocation.parse("allclear:hull_dress"));
     private static final TagKey<Block> LIGHT = TagKey.create(Registries.BLOCK, ResourceLocation.parse("sable:light"));
     private static final TagKey<Block> HEAVY = TagKey.create(Registries.BLOCK, ResourceLocation.parse("sable:heavy"));
     private static final TagKey<Block> SUPER_HEAVY = TagKey.create(Registries.BLOCK, ResourceLocation.parse("sable:super_heavy"));
@@ -259,6 +260,7 @@ public final class PilgrimRefit {
         if (b instanceof IronBarsBlock || b instanceof ChainBlock || b instanceof TrapDoorBlock || b instanceof LadderBlock
                 || b instanceof net.minecraft.world.level.block.CarpetBlock || b instanceof net.minecraft.world.level.block.LightningRodBlock
                 || b instanceof net.minecraft.world.level.block.ButtonBlock || b instanceof net.minecraft.world.level.block.TorchBlock) return 0;
+        if (s.is(HULL_DRESS)) return 0.03125;                                   // slopes, bevels, panels: physics_block_properties/hull_dress.json
         double m = s.is(SUPER_LIGHT) ? 0.25 : s.is(LIGHT) ? 0.5 : s.is(HEAVY) ? 2 : s.is(SUPER_HEAVY) ? 4 : 1;
         if (b instanceof SlabBlock && s.getValue(SlabBlock.TYPE) == SlabType.DOUBLE) m *= 2;
         return m;

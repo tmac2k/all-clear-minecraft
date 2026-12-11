@@ -53,9 +53,10 @@ public final class ScoutModel {
     public enum Part {
         HULL(0.25), HULL_ORANGE(0.25), HULL_DARK(0.25), HULL_SLAB(0.25), HULL_GRIMY(0.25), HULL_SCORCHED(0.25), HULL_STAIRS(0.25),
         HULL_DARK_STAIRS(0.25), HULL_DARK_SLAB(0.25),
-        /** Wedges, three-pixel panels and the recessed vent: the Mk II's dress. All weigh a plate's 0.25: Sable's half_volume and
-         * quarter_volume tags set a block's volume, not its mass (Mk II flight test: 254.25 on the scales). */
-        HULL_SLOPE(0.25), HULL_DARK_SLOPE(0.25), HULL_BEVEL(0.25), HULL_DARK_BEVEL(0.25), PANEL(0.25), PANEL_DARK(0.25), VENT(0.25),
+        /** Wedges, three-pixel panels and the recessed vent: the Mk II's dress. Sable's half_volume and quarter_volume tags set a block's
+         * volume, not its mass (at a plate's 0.25 each the Mk II weighed 259 and topped out at 1.6 b/s), so the wedges and
+         * panels have their own weight class: data/allclear/physics_block_properties/hull_dress.json. */
+        HULL_SLOPE(0.03125), HULL_DARK_SLOPE(0.03125), HULL_BEVEL(0.03125), HULL_DARK_BEVEL(0.03125), PANEL(0.03125), PANEL_DARK(0.03125), VENT(0.25),
         /** Trim ballast in the chin (polished blackstone, a full block's 1.0): the Mk II's stern dress put the weight behind the lift. */
         BALLAST(1.0),
         STRUT(0.0), GRILLE(0.0), ANTENNA(0.0), GLASS(0.0), WINDSHIELD(1.0), /* thin blocks and panes: Sable weighed them at about nothing (flight test) */ LEVITITE(1.0),
@@ -357,7 +358,7 @@ public final class ScoutModel {
     }
 
     /** Levitite rows added along the roof's edges (z ±2, y 5) to carry the sponsons' weight. */
-    static final int[] EXTRA_LEVITITE = {-2, -1, 0};
+    static final int[] EXTRA_LEVITITE = {-1};
 
     /** How far out the sponson's face stands at x: z ±6 amidships, stepping in to the cabin (3) fore and aft. */
     static int sponsonHalfWidth(int x) {

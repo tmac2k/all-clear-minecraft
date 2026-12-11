@@ -1,0 +1,8 @@
+{
+  "priority": 1100,
+  "selector": "#allclear:hull_dress",
+
+  "properties": {
+    "sable:mass": 0.03125
+  }
+}
