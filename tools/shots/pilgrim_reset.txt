@@ -1,0 +1,37 @@
+# /allclear pilgrim reset: refuses while she's in her berth, then puts the wreck back once she's flown clear,
+# and the world forgets the refit (a refit after it goes through again).
+size 1280 720
+world shots_pilgrim_reset 20261211
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run difficulty peaceful
+gui off
+find allclear:crash_site crash_site
+wait 300
+run allclear pilgrim refit
+wait 40
+# Refitted and parked in the berth: reset must refuse.
+run allclear pilgrim reset
+run allclear pilgrim assemble
+wait 60
+run allclear pilgrim throttle lift 9
+wait 120
+# Flying in the berth: still refused.
+run allclear pilgrim reset
+run allclear pilgrim key w down
+wait 400
+run allclear pilgrim key w up
+run allclear pilgrim bodies
+# Clear of the crater: the wreck comes back.
+run allclear pilgrim reset
+wait 40
+look 11 6 -38 2 4 0
+wait 20
+shot pilgrim_40_reset_wreck
+# And the refit takes again.
+run allclear pilgrim refit
+wait 40
+shot pilgrim_41_refit_again
+quit

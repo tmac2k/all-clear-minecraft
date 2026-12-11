@@ -105,6 +105,42 @@ public class PilgrimGameTests {
         });
     }
 
+    /**
+     * {@code /allclear pilgrim reset}: once the refitted ship has flown off, the wreck goes back into her empty berth as the
+     * crash left her and the world forgets its refit, so the keels refit her again.
+     */
+    @GameTest(template = PLATFORM, batch = "pilgrim_reset", timeoutTicks = 600)
+    public static void resetPutsTheWreckBackForAnotherRefit(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos at = h.absolutePos(BlockPos.ZERO).offset(-7000, 0, 2000);
+        level.getChunk(at);
+        var start = StructurePlacer.place(level, AllClear.id("crash_site"), at);
+        h.assertTrue(start != null, "crash site failed to generate");
+        var piece = (BuildPiece) start.getPieces().get(0);
+        BlockPos origin = piece.origin();
+        Rotation rot = piece.rot();
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(PilgrimRefit.refit(level, origin, rot).ok(), "first refit failed");
+            h.assertTrue(PilgrimRefit.refitted(level), "the world doesn't remember the refit");
+            // She flies off: nothing of her left in the berth.
+            var w = PilgrimRefit.box(origin, rot);
+            var g = PilgrimRefit.glueBox(origin, rot);
+            for (BlockPos p : BlockPos.betweenClosed(Math.min(w.minX(), g.minX()), Math.min(w.minY(), g.minY()), Math.min(w.minZ(), g.minZ()),
+                    Math.max(w.maxX(), g.maxX()), Math.max(w.maxY(), g.maxY()), Math.max(w.maxZ(), g.maxZ())))
+                if (!level.getBlockState(p).isAir() && g.isInside(p)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+            h.assertTrue(PilgrimRefit.surveyBerth(level, origin, rot).hull() < PilgrimRefit.WRECK_HULL, "the berth isn't empty");
+            h.assertTrue(PilgrimRefit.reset(level, origin, rot), "reset didn't build the wreck again");
+            h.assertFalse(PilgrimRefit.refitted(level), "the world still remembers the refit");
+            int hull = PilgrimRefit.surveyBerth(level, origin, rot).hull();
+            h.assertTrue(hull >= PilgrimRefit.WRECK_HULL, "only " + hull + " hull blocks back in the berth");
+            // A wreck lying there is left alone the second time.
+            h.assertFalse(PilgrimRefit.reset(level, origin, rot), "reset built a second wreck over the first");
+            var again = PilgrimRefit.refit(level, origin, rot);
+            h.assertTrue(again.ok() && again.moved() > 2000, "second refit: " + again.message() + ", " + again.moved() + " blocks moved");
+            h.succeed();
+        });
+    }
+
     /** CrashSite.roofTop, which is package-private there. */
     private static int roofTop(int sx) {
         if (sx == 11 || sx == -7 || sx == -19) return sx == -19 ? 9 : 10;

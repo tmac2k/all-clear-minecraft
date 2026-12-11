@@ -35,9 +35,14 @@ public final class PilgrimEvents {
         ItemStack held = event.getItemStack();
         if (!held.is(ModBlocks.LATTICE_KEEL.get().asItem())) return;
         if (!level.getBlockState(event.getPos()).is(ModBlocks.FLIGHT_CONSOLE.get())) return;
-        if (level.dimension() != Level.OVERWORLD || !WorldEvents.inWreck(level, event.getPos())) return;
+        boolean wreck = level.dimension() == Level.OVERWORLD && WorldEvents.inWreck(level, event.getPos());
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
+        if (!wreck && !PilgrimRefit.refitted(level)) {
+            // A copy of the wreck (built by command, say), or a console carried off: the keels only take in this world's own Pilgrim.
+            tell(player, "This console isn't in this world's Pilgrim. The keels only take in her own wreck, at the crash site.", ChatFormatting.GRAY);
+            return;
+        }
         if (PilgrimRefit.refitted(level)) {
             tell(player, "The Pilgrim is already refitted. Her dash is on the flight deck, by the stair.", ChatFormatting.GRAY);
             return;

@@ -451,6 +451,20 @@ public final class PilgrimRefit {
         return refit(level, origin, rot);
     }
 
+    /**
+     * Puts the Pilgrim back as the crash left her, unrefitted, and forgets this world's refit, so Lattice Keels at her
+     * console refit her again (the story's way, for testing it). An empty berth gets the wreck built again; a wreck
+     * still lying there is left as it is. The caller checks the berth first ({@link #surveyBerth}): a refitted ship
+     * parked in it is not touched here. True if the wreck was built again.
+     */
+    public static boolean reset(ServerLevel level, BlockPos origin, Rotation rot) {
+        boolean build = surveyBerth(level, origin, rot).hull() < WRECK_HULL;
+        if (build) new CrashSite().ship(Builder.live(level, box(origin, rot).inflatedBy(6), origin, rot));
+        com.tmac2k.allclear.world.AllClearState.get(level).forgetOnce(DONE);
+        AllClear.LOGGER.info("[PILGRIM] reset at {}: wreck {}, refit forgotten", origin, build ? "built again" : "kept");
+        return build;
+    }
+
     /** Clears a block without drops or spills. */
     static void clear(ServerLevel level, BlockPos p) {
         BlockEntity be = level.getBlockEntity(p);

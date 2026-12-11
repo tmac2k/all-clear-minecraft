@@ -27,6 +27,7 @@ import org.jetbrains.annotations.Nullable;
  *   <li>{@code survey}: what the refit would lift, and how many keels it takes; {@code refit}: refits her now,
  *       without the keels a player would hand over;</li>
  *   <li>{@code place}: sets a new, refitted Pilgrim down in her berth, once no other ship is in the way;</li>
+ *   <li>{@code reset}: puts the unrefitted wreck back in her berth and forgets the refit, so keels at her console work again;</li>
  *   <li>{@code bodies}: every physics body's mass, centre and pose;</li>
  *   <li>{@code throttle <channel> <0-15>} and {@code key <key> <down|up>}: flying her without hands.</li>
  * </ul>
@@ -46,6 +47,7 @@ final class PilgrimCommand {
                 .then(Commands.literal("survey").executes(PilgrimCommand::survey))
                 .then(Commands.literal("refit").executes(PilgrimCommand::refit))
                 .then(Commands.literal("place").executes(PilgrimCommand::place))
+                .then(Commands.literal("reset").executes(PilgrimCommand::reset))
                 .then(Commands.literal("bodies").executes(PilgrimCommand::bodies))
                 .then(Commands.literal("thrusters").executes(PilgrimCommand::thrusters))
                 .then(Commands.literal("envelope").executes(PilgrimCommand::envelope))
@@ -117,29 +119,62 @@ final class PilgrimCommand {
         if (p == null) return say(ctx, "no crash site on this world") - 1;
         ServerLevel level = ctx.getSource().getLevel();
         var box = PilgrimRefit.glueBox(p.origin(), p.rot());
-        var bodies = com.tmac2k.allclear.skiff.Berth.bodiesIn(level, box, 3);
-        if (bodies == null) return say(ctx, "could not check the berth for flying craft: nothing placed") - 1;
-        if (!bodies.isEmpty()) {
-            say(ctx, "The berth isn't clear: " + String.join("; ", bodies) + " is in it.");
-            return say(ctx, "Fly it clear (the berth is " + box.getXSpan() + " by " + box.getZSpan() + " blocks round " + box.getCenter().toShortString()
-                    + "), then run /allclear pilgrim place again.") - 1;
-        }
-        var berth = PilgrimRefit.surveyBerth(level, p.origin(), p.rot());
-        if (berth.machines() > 0) {
-            say(ctx, "The berth isn't clear: a refitted Pilgrim is parked in it (" + berth.hull() + " hull blocks, " + berth.machines() + " flight machines).");
-            return say(ctx, "Take her up, fly her clear of the crater (the berth is " + box.getXSpan() + " by " + box.getZSpan() + " blocks round "
-                    + box.getCenter().toShortString() + ") and park her, then run /allclear pilgrim place again.") - 1;
-        }
+        var berth = clearBerth(ctx, p, "place");
+        if (berth == null) return -1;
         boolean wreck = berth.hull() >= PilgrimRefit.WRECK_HULL;
-        if (!wreck && berth.other() > 40) {
-            say(ctx, "The berth isn't clear: " + berth.other() + " blocks built in it (" + String.join(", ", berth.sample()) + ").");
-            return say(ctx, "Take them away, then run /allclear pilgrim place again.") - 1;
-        }
         if (wreck) say(ctx, "The wreck still lies in her berth: refitting her where she is.");
         var r = wreck ? PilgrimRefit.refit(level, p.origin(), p.rot()) : PilgrimRefit.place(level, p.origin(), p.rot());
         if (!r.ok()) return say(ctx, "could not place her: " + r.message()) - 1;
         return say(ctx, String.format(Locale.ROOT, "A new Pilgrim stands in her berth at %s: %d blocks, about %.0f mass, %d keels; her assembler is at %s",
                 box.getCenter().toShortString(), r.moved(), r.mass(), r.keels(), PilgrimRefit.assemblerAt(p.origin(), p.rot()).toShortString()));
+    }
+
+    /**
+     * Puts the wreck back in her berth as the crash left her and forgets the world's refit, so Lattice Keels at her
+     * console refit her again: for testing the story's refit (in Creative, or after flying her off). The berth has to be
+     * clear, as for {@link #place}. A Pilgrim flown off and parked elsewhere stays where she is.
+     */
+    private static int reset(CommandContext<CommandSourceStack> ctx) {
+        BuildPiece p = piece(ctx);
+        if (p == null) return say(ctx, "no crash site on this world") - 1;
+        if (clearBerth(ctx, p, "reset") == null) return -1;
+        boolean built = PilgrimRefit.reset(ctx.getSource().getLevel(), p.origin(), p.rot());
+        say(ctx, built ? "The wreck lies in her berth again, as the crash left her." : "The wreck still lies in her berth: left as she is.");
+        return say(ctx, "This world's refit is forgotten: Lattice Keels at her flight console refit her again. Her console is at "
+                + PilgrimRefit.box(p.origin(), p.rot()).getCenter().toShortString() + ".");
+    }
+
+    /**
+     * The berth's survey if nothing stands in the way of {@code verb} (no craft flying or standing there as a physics body,
+     * no refitted Pilgrim parked there, nothing much built there); otherwise says what's in the way and returns null.
+     */
+    @Nullable
+    private static PilgrimRefit.Berth clearBerth(CommandContext<CommandSourceStack> ctx, BuildPiece p, String verb) {
+        ServerLevel level = ctx.getSource().getLevel();
+        var box = PilgrimRefit.glueBox(p.origin(), p.rot());
+        String where = "the berth is " + box.getXSpan() + " by " + box.getZSpan() + " blocks round " + box.getCenter().toShortString();
+        var bodies = com.tmac2k.allclear.skiff.Berth.bodiesIn(level, box, 3);
+        if (bodies == null) {
+            say(ctx, "could not check the berth for flying craft: nothing changed");
+            return null;
+        }
+        if (!bodies.isEmpty()) {
+            say(ctx, "The berth isn't clear: " + String.join("; ", bodies) + " is in it.");
+            say(ctx, "Fly it clear (" + where + "), then run /allclear pilgrim " + verb + " again.");
+            return null;
+        }
+        var berth = PilgrimRefit.surveyBerth(level, p.origin(), p.rot());
+        if (berth.machines() > 0) {
+            say(ctx, "The berth isn't clear: a refitted Pilgrim is parked in it (" + berth.hull() + " hull blocks, " + berth.machines() + " flight machines).");
+            say(ctx, "Take her up, fly her clear of the crater (" + where + ") and park her, then run /allclear pilgrim " + verb + " again.");
+            return null;
+        }
+        if (berth.hull() < PilgrimRefit.WRECK_HULL && berth.other() > 40) {
+            say(ctx, "The berth isn't clear: " + berth.other() + " blocks built in it (" + String.join(", ", berth.sample()) + ").");
+            say(ctx, "Take them away, then run /allclear pilgrim " + verb + " again.");
+            return null;
+        }
+        return berth;
     }
 
     /** The refitted ship's assembler, or the calibration one, wherever it now is; null if neither. */
