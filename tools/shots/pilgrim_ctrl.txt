@@ -1,0 +1,45 @@
+# Dec 11: Ctrl at her typewriter (sink while held) after the 0.0.172 keel recalibration, and every thruster's state
+# (pilgrim thrusters: signal, fuel, how many cells clear in front of the nozzle). Climb, hold Ctrl, read her speed.
+# "sounds" logs the sound channels in use (static + streaming): every firing thruster plays its own loop.
+size 1280 720
+world shots_pilgrim_ctrl 20261211
+wait 100
+run allclear intro world off
+run weather clear
+run difficulty peaceful
+run time set 1000
+gui off
+run gamemode spectator
+find allclear:crash_site crash_site
+wait 300
+run allclear pilgrim refit
+wait 60
+run allclear pilgrim assemble
+wait 60
+run allclear pilgrim thrusters
+run allclear pilgrim key space down
+wait 60
+sounds climbing
+wait 100
+run allclear pilgrim key space up
+wait 100
+run allclear pilgrim bodies
+wait 40
+run allclear pilgrim bodies
+run allclear pilgrim key ctrl down
+wait 20
+sounds ctrl
+run allclear pilgrim thrusters
+wait 40
+run allclear pilgrim bodies
+wait 60
+run allclear pilgrim bodies
+look 11 6 -38 2 4 0
+wait 10
+shot ctrl_01
+wait 60
+run allclear pilgrim bodies
+run allclear pilgrim key ctrl up
+wait 60
+run allclear pilgrim bodies
+quit

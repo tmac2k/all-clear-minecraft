@@ -5,8 +5,11 @@
     "sable:floating_material": "allclear:lattice_dormant"
   },
   "overrides": {
-    "powered=true": {
+    "powered=true,eased=false": {
       "sable:floating_material": "allclear:lattice"
+    },
+    "powered=true,eased=true": {
+      "sable:floating_material": "allclear:lattice_eased"
     }
   }
 }

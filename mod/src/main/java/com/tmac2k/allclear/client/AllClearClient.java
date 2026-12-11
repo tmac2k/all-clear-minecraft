@@ -27,6 +27,11 @@ public class AllClearClient {
         com.tmac2k.allclear.client.armor.SuitArmorModels.register(modBus);   // 3D suit-upgrade armour
         ShotDirector.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         SkiffKeys.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // sneak lets go of a typewriter
+        // Thruster loops as plain sounds: Create Propulsion streams them, and a ship of firing thrusters ran
+        // Minecraft out of its 8 streams (music and ambience share them), so most played nothing.
+        modBus.addListener((net.neoforged.neoforge.event.AddPackFindersEvent e) -> e.addPackFinders(AllClear.id("resourcepacks/thruster_sounds"),
+                net.minecraft.server.packs.PackType.CLIENT_RESOURCES, net.minecraft.network.chat.Component.literal("All Clear: thruster sounds"),
+                net.minecraft.server.packs.repository.PackSource.BUILT_IN, true, net.minecraft.server.packs.repository.Pack.Position.TOP));
         // Act 0 opening cinematic: viewer settings, start/handoff glue and the title-screen replay button.
         container.registerConfig(ModConfig.Type.CLIENT, com.tmac2k.allclear.client.cinematic.CinematicSettings.SPEC);
         com.tmac2k.allclear.client.cinematic.ClientCinematics.register(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);

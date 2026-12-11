@@ -19,30 +19,41 @@ import org.jetbrains.annotations.Nullable;
  * from {@code data/allclear/physics_block_properties/lattice_keel.json}, which gives the powered state the
  * {@code allclear:lattice} material and the unpowered one {@code allclear:lattice_dormant} (no lift, a
  * little drag). A pilot lands by bleeding keels off; an unpowered keel is a parked ship.
+ *
+ * <p>On a full signal (15) it lifts fully; on a weaker one it is {@link #EASED} ({@code allclear:lattice_eased},
+ * a little under full lift), which is how a ship whose keels carry nearly all her weight can be made to sink:
+ * Ctrl at the Pilgrim's typewriter turns her keel lever down a notch.
  */
 public class LatticeKeelBlock extends Block {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+    public static final BooleanProperty EASED = BooleanProperty.create("eased");
+    /** The signal a keel needs to lift fully. */
+    public static final int FULL = 15;
 
     public LatticeKeelBlock(Properties props) {
         super(props);
-        registerDefaultState(stateDefinition.any().setValue(POWERED, false));
+        registerDefaultState(stateDefinition.any().setValue(POWERED, false).setValue(EASED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(POWERED);
+        builder.add(POWERED, EASED);
     }
 
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return defaultBlockState().setValue(POWERED, ctx.getLevel().hasNeighborSignal(ctx.getClickedPos()));
+        return powered(defaultBlockState(), ctx.getLevel().getBestNeighborSignal(ctx.getClickedPos()));
     }
 
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbor, BlockPos from, boolean moving) {
         if (level.isClientSide) return;
-        boolean powered = level.hasNeighborSignal(pos);
-        if (powered != state.getValue(POWERED)) level.setBlock(pos, state.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
+        BlockState now = powered(state, level.getBestNeighborSignal(pos));
+        if (now != state) level.setBlock(pos, now, Block.UPDATE_CLIENTS);
+    }
+
+    static BlockState powered(BlockState state, int signal) {
+        return state.setValue(POWERED, signal > 0).setValue(EASED, signal > 0 && signal < FULL);
     }
 }

@@ -1,0 +1,12 @@
+{
+  "thruster_loop": {
+    "replace": true,
+    "subtitle": "createpropulsion.subtitle.thruster_loop",
+    "sounds": [{"name": "createpropulsion:thruster_loop", "stream": false}]
+  },
+  "ion_thruster_loop": {
+    "replace": true,
+    "subtitle": "createpropulsion.subtitle.thruster_loop",
+    "sounds": [{"name": "createpropulsion:ion_thruster_loop", "stream": false}]
+  }
+}

@@ -166,6 +166,8 @@ public final class SkiffPilot {
         int cruise, trim, held, trimClock;
         int braking, still;            // ticks S has been held; ticks stood still on the brake
         boolean warned;                // told once that an old skiff has no retros
+        @Nullable BlockPos keel;       // the Pilgrim's keel lever, beside the retro throttle
+        boolean eased;                 // her keel lever is turned down to KEEL_EASED by us, not the pilot
     }
 
     private static final Map<GlobalPos, Flight> FLIGHTS = new HashMap<>();
@@ -239,6 +241,7 @@ public final class SkiffPilot {
             if (flight.levers != null && level != null && level.isLoaded(entry.getKey().pos())) {
                 try {
                     set(level, flight, flight.cruise, flight.trim, flight.cruise, 0, 0);
+                    keel(level, flight, false);
                 } catch (ReflectiveOperationException | RuntimeException e) {
                     AllClear.LOGGER.warn("[SKIFF] could not settle the throttles", e);
                 }
@@ -301,6 +304,9 @@ public final class SkiffPilot {
             if (id(level.getBlockState(retro)).equals("simulated:throttle_lever")) flight.retro = retro;
             flight.nose = facing.getOpposite();
             flight.levers = levers;
+            // The Pilgrim's keel lever: one cell toward the pilot, four along the throttle row.
+            BlockPos keel = pos.relative(facing).relative(facing.getCounterClockWise(), 4);
+            if (profile == Profile.PILGRIM && id(level.getBlockState(keel)).equals("simulated:throttle_lever")) flight.keel = keel;
         } catch (ReflectiveOperationException | RuntimeException e) {
             AllClear.LOGGER.warn("[SKIFF] could not read the typewriter at {}", pos, e);
         }
@@ -371,6 +377,13 @@ public final class SkiffPilot {
         } else if (shift && !space) {
             lift = (int) Math.round(Mth.lerp(fast, 0, Math.max(f.trim - t.sinkFast(), 0)));
             descend = sinking > t.sinkMax() ? 0 : (int) Math.round(Mth.lerp(fast, t.descend(), t.descendFast()));
+        }
+        // The Pilgrim's keels carry 97% of her and hardly drag: with the belly off and the descent thrusters on she
+        // still took six seconds to stop a climb, and then sank under a block a second (Dec 11). Ctrl eases the keels
+        // too, up to her sink limit; hands off and still coasting up after a climb, they ease to brake her.
+        if (f.keel != null) {
+            boolean ease = shift && !space ? sinking < t.sinkMax() : !space && -sinking > KEEL_BRAKE_RISE;
+            keel(level, f, ease);
         }
 
         // Positive turns the nose to port: the starboard engine runs harder.
@@ -468,6 +481,27 @@ public final class SkiffPilot {
         if (f.retro != null) throttle(level, f.retro, retro);
         // A body at rest on the ground goes to sleep, and thrust alone doesn't wake it (the Pilgrim froze on her legs, Dec 10).
         if (port + lift + starboard + descend + retro > 0) wake(level, f.body);
+    }
+
+    /** The keel lever's signal while eased: any signal under 15 eases a Lattice Keel. */
+    static final int KEEL_EASED = 8;
+    /** Hands off, rising faster than this (blocks a second) eases her keels to stop the climb. */
+    static final double KEEL_BRAKE_RISE = 1.0;
+
+    /**
+     * Eases her keels (lever to {@link #KEEL_EASED}) or gives them their full signal back. Only a lever at full or
+     * at our own eased setting is touched: a pilot who has turned the keels off (parked) or set them by hand keeps that.
+     */
+    private static void keel(ServerLevel level, Flight f, boolean ease) throws ReflectiveOperationException {
+        if (f.keel == null) return;
+        int now = lever(level, f.keel);
+        if (ease && now == com.tmac2k.allclear.block.LatticeKeelBlock.FULL) {
+            throttle(level, f.keel, KEEL_EASED);
+            f.eased = true;
+        } else if (!ease && f.eased) {
+            if (now == KEEL_EASED) throttle(level, f.keel, com.tmac2k.allclear.block.LatticeKeelBlock.FULL);
+            f.eased = false;
+        }
     }
 
     /** Wakes a Sable body so forces on it act again; no-op without Sable. */
