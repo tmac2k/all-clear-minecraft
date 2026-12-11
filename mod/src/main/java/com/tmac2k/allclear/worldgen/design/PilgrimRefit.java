@@ -475,56 +475,155 @@ public final class PilgrimRefit {
 
     /** How far the launch pad reaches past her glue box: aft, ahead of the bow (over the plough berm), and to either side. */
     public static final int PAD_AFT = 6, PAD_AHEAD = 14, PAD_SIDE = 9;
+    /** How far past the cleared pad its edge is feathered: cut hillsides ramp back up, and the burn thins out into the meadow. */
+    public static final int PAD_FEATHER = 9;
 
     /**
-     * Levels the natural ground round her to the plane her feet stand on and burns it black, out past the plough berm
-     * ahead of the bow. Only ground, rock, plants, trees and crash debris go: anything a player built stays. Her own
-     * footprint is left to the envelope pass. Returns the columns it touched.
+     * Levels the natural ground round her to the plane her feet stand on and burns it, out past the plough berm ahead of
+     * the bow. Only ground, rock, plants, trees and crash debris go: anything a player built stays. Her own footprint is
+     * left to the envelope pass. The burn is the dark crater bed's mix (deepslate, cobbled deepslate, tuff, mud, char) in
+     * patches, densest round her and thinning out raggedly past the cleared ground, where cut hillsides ramp back up, so
+     * from above it reads as a scorch mark, not a rectangle. Returns the columns it touched.
      */
     static int launchPad(ServerLevel level, BlockPos origin, Rotation rot) {
         int x0 = GX0 - PAD_AFT, x1 = GX1 + PAD_AHEAD, z0 = GZ0 - PAD_SIDE, z1 = GZ1 + PAD_SIDE;
-        double cx = (x0 + x1) / 2.0, rx = (x1 - x0) / 2.0, rz = (z1 - z0) / 2.0;
         int top = Math.min(GSY1 + 30, level.getMaxBuildHeight() - 1 - origin.getY() - CrashSite.BASE);
-        int columns = 0;
-        for (int sx = x0; sx <= x1; sx++)
-            for (int lz = z0; lz <= z1; lz++) {
+        int plane = FEET - 2, columns = 0;
+        for (int sx = x0 - PAD_FEATHER; sx <= x1 + PAD_FEATHER; sx++)
+            for (int lz = z0 - PAD_FEATHER; lz <= z1 + PAD_FEATHER; lz++) {
                 if (sx >= GX0 && sx <= GX1 && lz >= GZ0 && lz <= GZ1) continue;   // her footprint
-                boolean cut = false;
-                for (int sy = FEET - 1; sy <= top; sy++) {
-                    BlockPos p = world(origin, rot, straight(sx, sy, lz));
-                    BlockState s = level.getBlockState(p);
-                    if (s.isAir() || !(natural(s) || wreckage(s))) continue;
-                    clear(level, p);
-                    cut = true;
-                }
-                // The ground plane: burnt where the landing scorched it (a ragged oval round her), firm where a hill was cut.
-                BlockPos ground = world(origin, rot, straight(sx, FEET - 2, lz));
-                double ex = (sx - cx) / rx, ez = lz / rz;
+                BlockPos ground = world(origin, rot, straight(sx, plane, lz));
                 long h = net.minecraft.util.Mth.getSeed(ground.getX(), 7, ground.getZ());
-                double jitter = ((h >>> 20) & 1023) / 1023.0;
-                boolean burnt = ex * ex + ez * ez < 0.85 + jitter * 0.3;
-                BlockState g = level.getBlockState(ground);
-                boolean hole = g.isAir() || g.canBeReplaced() || !g.getFluidState().isEmpty();
-                if (!hole && !natural(g)) continue;                          // someone's floor
-                if (!burnt && !cut && !hole) continue;
-                level.setBlock(ground, burnt ? scorch(h) : Blocks.COARSE_DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
-                // A dip under the plane is filled a few blocks down, so the burnt crust isn't a lid over a hole.
-                for (int d = 1; d <= 3 && hole; d++) {
-                    BlockPos under = ground.below(d);
-                    BlockState u = level.getBlockState(under);
-                    if (!(u.isAir() || u.canBeReplaced() || !u.getFluidState().isEmpty())) break;
-                    level.setBlock(under, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
-                }
-                columns++;
+                double d = burnDistance(sx, lz, ground.getX(), ground.getZ(), x0, x1, z0, z1);
+                boolean inside = sx >= x0 && sx <= x1 && lz >= z0 && lz <= z1;
+                if (inside ? padColumn(level, origin, rot, sx, lz, top, d, h) : featherColumn(level, origin, rot, sx, lz, top, d, h,
+                        Math.hypot(Math.max(0, Math.max(x0 - sx, sx - x1)), Math.max(0, Math.max(z0 - lz, lz - z1))))) columns++;
             }
         return columns;
     }
 
-    /** Burnt ground: coarse earth and roots, baked mud, ash-grey tuff and black char. */
-    static BlockState scorch(long h) {
-        int k = (int) ((h >>> 8) & 99);
-        return (k < 45 ? Blocks.COARSE_DIRT : k < 57 ? Blocks.ROOTED_DIRT : k < 72 ? Blocks.PACKED_MUD : k < 82 ? Blocks.TUFF
-                : k < 90 ? Blocks.BLACKSTONE : Blocks.COARSE_DIRT).defaultBlockState();
+    /** A column of the cleared pad: everything natural above the plane goes, the plane is burnt, or meadow past the burn. */
+    private static boolean padColumn(ServerLevel level, BlockPos origin, Rotation rot, int sx, int lz, int top, double d, long h) {
+        int plane = FEET - 2;
+        boolean cut = false;
+        for (int sy = plane + 1; sy <= top; sy++) {
+            BlockPos p = world(origin, rot, straight(sx, sy, lz));
+            BlockState s = level.getBlockState(p);
+            if (s.isAir() || !(natural(s) || wreckage(s))) continue;
+            clear(level, p);
+            cut = true;
+        }
+        BlockPos ground = world(origin, rot, straight(sx, plane, lz));
+        BlockState g = level.getBlockState(ground);
+        boolean hole = g.isAir() || g.canBeReplaced() || !g.getFluidState().isEmpty();
+        if (!hole && !natural(g)) return cut;                          // someone's floor
+        BlockState burnt = scorch(d, h, ground.getX(), ground.getZ());
+        if (burnt != null) level.setBlock(ground, burnt, Block.UPDATE_CLIENTS);
+        else if (hole || cut || !g.is(Blocks.GRASS_BLOCK) && g.is(BlockTags.DIRT)) level.setBlock(ground, s(Blocks.GRASS_BLOCK), Block.UPDATE_CLIENTS);
+        // A dip under the plane is filled a few blocks down, so the crust isn't a lid over a hole.
+        for (int k = 1; k <= 3 && hole; k++) {
+            BlockPos under = ground.below(k);
+            BlockState u = level.getBlockState(under);
+            if (!(u.isAir() || u.canBeReplaced() || !u.getFluidState().isEmpty())) break;
+            level.setBlock(under, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        return true;
+    }
+
+    /**
+     * A column just past the pad ({@code dist} blocks out): ground standing higher than a ramp up from the plane is cut
+     * down to it (not under a tree), so a cut hillside slopes instead of standing as a wall; then the burn's ragged edge.
+     */
+    private static boolean featherColumn(ServerLevel level, BlockPos origin, Rotation rot, int sx, int lz, int top, double d, long h, double dist) {
+        int plane = FEET - 2;
+        int surface = Integer.MIN_VALUE;
+        boolean tree = false;
+        for (int sy = top; sy >= plane - 4; sy--) {
+            BlockState s = level.getBlockState(world(origin, rot, straight(sx, sy, lz)));
+            if (s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES)) { tree = true; continue; }
+            if (s.isAir() || s.canBeReplaced() || !s.getFluidState().isEmpty()) continue;
+            if (!natural(s)) return false;                               // something built: leave the column be
+            surface = sy;
+            break;
+        }
+        if (surface == Integer.MIN_VALUE) return false;
+        boolean touched = false;
+        int ramp = plane + (int) Math.round(dist * 0.7 + noise(sx * 3, lz * 3, 7, 53) * 2);
+        if (surface > ramp && !tree) {
+            for (int sy = ramp + 1; sy <= Math.min(top, surface + 2); sy++) {
+                BlockPos p = world(origin, rot, straight(sx, sy, lz));
+                BlockState s = level.getBlockState(p);
+                if (!s.isAir() && (natural(s) || wreckage(s))) clear(level, p);
+            }
+            BlockPos q = world(origin, rot, straight(sx, ramp, lz));
+            if (level.getBlockState(q).is(BlockTags.DIRT)) level.setBlock(q, s(Blocks.GRASS_BLOCK), Block.UPDATE_CLIENTS);
+            surface = ramp;
+            touched = true;
+        }
+        BlockPos q = world(origin, rot, straight(sx, surface, lz));
+        if (!level.getBlockState(q).is(BlockTags.DIRT)) return touched;   // only turf burns out here, not rock or sand
+        BlockState burnt = scorch(d, h, q.getX(), q.getZ());
+        if (burnt == null) return touched;
+        level.setBlock(q, burnt, Block.UPDATE_CLIENTS);
+        BlockPos above = q.above();
+        BlockState plant = level.getBlockState(above);
+        if (!plant.isAir() && plant.canBeReplaced() && plant.getFluidState().isEmpty()) clear(level, above);
+        return true;
+    }
+
+    /**
+     * How far out in the burn a column is: under 1 on the pad, past 1 beyond it. A rounded box over the pad, its edge
+     * pushed in and out by broad noise and roughened by fine noise, so the scorch's outline wanders.
+     */
+    static double burnDistance(int sx, int lz, int wx, int wz, int x0, int x1, int z0, int z1) {
+        double cx = (x0 + x1) / 2.0, cz = (z0 + z1) / 2.0, rx = (x1 - x0) / 2.0 + 2, rz = (z1 - z0) / 2.0 + 2;
+        double ex = Math.abs(sx - cx) / rx, ez = Math.abs(lz - cz) / rz;
+        double box = Math.cbrt(ex * ex * ex + ez * ez * ez);
+        return box + (noise(wx, wz, 9, 41) - 0.5) * 0.45 + (noise(wx, wz, 3, 43) - 0.5) * 0.16;
+    }
+
+    /**
+     * The burn at distance {@code d} (see {@link #burnDistance}), or null for unburnt ground. The heart is the crater
+     * bed's dark mix in patches; toward the edge it breaks up into baked earth and grass, then into scattered patches.
+     */
+    @org.jetbrains.annotations.Nullable
+    static BlockState scorch(double d, long h, int wx, int wz) {
+        // Clumped, not speckled: mostly broad noise, a little per block.
+        double r = noise(wx, wz, 2, 51) * 0.75 + ((h >>> 20) & 1023) / 1023.0 * 0.25;
+        if (d < 0.75) return dark(h, wx, wz);
+        if (d <= 1.0) {                                                 // the pad's outer band: char giving way to earth and grass
+            double t = (d - 0.75) / 0.25;
+            return r > t * 0.9 ? dark(h, wx, wz) : r > t * 0.9 - 0.3 ? earth(h) : null;
+        }
+        double p = Math.max(0, (1.45 - d) / 0.45);                      // the ragged rim, out into the meadow
+        return r < p * 0.6 ? dark(h, wx, wz) : r < p * 0.8 ? earth(h) : null;
+    }
+
+    /** The crater bed's dark mix, in patches: deepslate, cobbled deepslate, tuff, mud, baked mud and black char. */
+    static BlockState dark(long h, int wx, int wz) {
+        double n = noise(wx, wz, 3, 45) + ((((h >>> 8) & 255) / 255.0) - 0.5) * 0.25;
+        return s(n < 0.22 ? Blocks.MUD : n < 0.38 ? Blocks.COBBLED_DEEPSLATE : n < 0.58 ? Blocks.DEEPSLATE : n < 0.72 ? Blocks.TUFF
+                : n < 0.84 ? Blocks.PACKED_MUD : n < 0.94 ? Blocks.BLACKSTONE : Blocks.COARSE_DIRT);
+    }
+
+    /** Baked earth where the burn thins out. */
+    static BlockState earth(long h) {
+        int k = (int) ((h >>> 4) & 99);
+        return s(k < 45 ? Blocks.COARSE_DIRT : k < 65 ? Blocks.ROOTED_DIRT : k < 85 ? Blocks.PACKED_MUD : Blocks.TUFF);
+    }
+
+    /** Smooth value noise, 0..1, over world x and z at the given cell size. */
+    static double noise(int wx, int wz, int cell, int salt) {
+        int gx = Math.floorDiv(wx, cell), gz = Math.floorDiv(wz, cell);
+        double fx = (wx - gx * (double) cell) / cell, fz = (wz - gz * (double) cell) / cell;
+        fx = fx * fx * (3 - 2 * fx);
+        fz = fz * fz * (3 - 2 * fz);
+        double a = corner(gx, gz, salt), b = corner(gx + 1, gz, salt), c = corner(gx, gz + 1, salt), e = corner(gx + 1, gz + 1, salt);
+        return net.minecraft.util.Mth.lerp(fz, net.minecraft.util.Mth.lerp(fx, a, b), net.minecraft.util.Mth.lerp(fx, c, e));
+    }
+
+    private static double corner(int gx, int gz, int salt) {
+        return ((net.minecraft.util.Mth.getSeed(gx, salt, gz) >>> 16) & 1023) / 1023.0;
     }
 
     /**

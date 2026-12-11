@@ -1,0 +1,28 @@
+# Dec 11: the launch pad's scorch round the refitted Pilgrim, how it blends into the meadow: from the side, the bow,
+# and high overhead (where a hard-edged pad reads as a rectangle). The refit logs the ground under her.
+size 1280 720
+world shots_pilgrim_scorch 20261211
+wait 100
+run allclear intro world off
+run weather clear
+run difficulty peaceful
+run time set 1000
+gui off
+run gamemode spectator
+find allclear:crash_site crash_site
+wait 300
+run allclear pilgrim refit
+wait 80
+look 11 6 -38 2 4 0
+wait 30
+shot scorch_01_side
+look 52 10 0 -90 20 0
+wait 30
+shot scorch_02_bow
+look 20 34 -62 4 0 0
+wait 40
+shot scorch_03_high
+look 4 95 -8 4 0 0
+wait 60
+shot scorch_04_overhead
+quit

@@ -268,8 +268,8 @@ public class CrashSite implements Design {
     static void burn(Builder b, int x, int g, int z) {
         if (!b.get(x, g - 1, z).is(BlockTags.DIRT)) return;          // only turf and earth: not stone, water or a puddle's rim
         double n = b.noise(x, 4, z, 32);
-        b.set(x, g - 1, z, n < 0.45 ? s(Blocks.COARSE_DIRT) : n < 0.6 ? s(Blocks.ROOTED_DIRT) : n < 0.75 ? s(Blocks.PACKED_MUD)
-                : n < 0.88 ? s(Blocks.TUFF) : s(Blocks.BLACKSTONE));
+        b.set(x, g - 1, z, n < 0.3 ? s(Blocks.COARSE_DIRT) : n < 0.45 ? s(Blocks.TUFF) : n < 0.6 ? s(Blocks.DEEPSLATE) : n < 0.72 ? s(Blocks.COBBLED_DEEPSLATE)
+                : n < 0.85 ? s(Blocks.PACKED_MUD) : n < 0.93 ? s(Blocks.MUD) : s(Blocks.BLACKSTONE));
         for (int y = g; y <= g + 1; y++) {
             BlockState plant = b.get(x, y, z);
             if (!plant.isAir() && plant.canBeReplaced()) b.set(x, y, z, s(Blocks.AIR));
