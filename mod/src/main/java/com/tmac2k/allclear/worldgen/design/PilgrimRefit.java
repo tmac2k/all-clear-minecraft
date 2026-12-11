@@ -500,7 +500,7 @@ public final class PilgrimRefit {
         for (int dx : new int[]{-21, -15, -9, -3, 3, 9, 15, 21})
             for (int lz : new int[]{-2, 2}) {
                 int sx = clear(c + dx);
-                m.add(new Machine(Kind.THRUSTER, sx, -1, lz, Direction.UP, Channel.LIFT));
+                m.add(new Machine(Kind.THRUSTER, sx, Math.min(-1, PilgrimDress.keelRow(sx)), lz, Direction.UP, Channel.LIFT));   // in the chin's bottom row under the bow
             }
         // Descent: on the roof over the centre of mass, nozzles up.
         for (int dx : new int[]{-3, 3})

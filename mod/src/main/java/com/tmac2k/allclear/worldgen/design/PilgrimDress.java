@@ -50,7 +50,7 @@ public final class PilgrimDress {
      */
     record Car(String name, int x0, int x1, int[] ribs, int[] slots, int ventStbd, int ventPort, int vents, int ventY, int[] belly, int keel1, boolean band) {}
 
-    static final Car NOSE = new Car("nose", 12, 27, new int[]{15, 21}, new int[]{21}, 23, 17, 3, 4, new int[]{14, 22}, 24, false);
+    static final Car NOSE = new Car("nose", 12, 27, new int[]{15, 21}, new int[]{21}, 23, 17, 0, 4, new int[]{14, 22}, 24, false);
     static final Car CABIN = new Car("cabin", -6, 10, new int[]{-2, 4}, new int[]{4}, 1, 6, 3, 3, new int[]{-3, 9}, 10, true);
     static final Car CARGO = new Car("cargo", -18, -8, new int[]{-16, -11}, new int[]{-11}, -14, -9, 2, 2, new int[]{-13}, -8, true);
     static final Car TAIL = new Car("tail", -28, -20, new int[]{-21}, new int[]{}, -27, -27, 4, 3, new int[]{-24}, -20, true);
@@ -101,6 +101,7 @@ public final class PilgrimDress {
         nose(m);
         // collars(m): tried Dec 10 and dropped: evenly spaced frames at the joints read as a train's gangway bellows.
         hood(m);
+        bow(m);
         return new ArrayList<>(m.values());
     }
 
@@ -447,6 +448,61 @@ public final class PilgrimDress {
         int cap = CrashSite.LEN0, roof = CrashSite.roofTop(cap), edge = CrashSite.hwAt(cap, roof);
         for (int lz = -edge + 1; lz <= edge - 1; lz++)
             put(m, cap, roof, lz, slope.setValue(HullSlopeBlock.FACING, Direction.EAST), Kind.WALL);   // over the roof's own plate
+    }
+
+    /** The chin under the bow: row -1 over these columns (lz -3..3), row -2 over CHIN2 (lz -2..2). */
+    static final int CHIN_X0 = 15, CHIN_X1 = 28, CHIN2_X0 = 16, CHIN2_X1 = 27;
+
+    /** The lowest row of her keel at a column once dressed: the chin under the bow, 0 elsewhere. */
+    public static int keelRow(int sx) {
+        return sx >= CHIN2_X0 && sx <= CHIN2_X1 ? -2 : sx >= CHIN_X0 && sx <= CHIN_X1 ? -1 : 0;
+    }
+
+    /**
+     * The bow made the biggest mass, as in the painting (the reviewer: "the cross-section is the same extrusion nose to
+     * tail, and that is the whole train problem"). The shell itself also lays out her interior and the story's places,
+     * so the new bow is built on at the refit, outside it: the wreck lost it in the crash.
+     * <ul>
+     *   <li>a chin: the keel under the nose dropped two rows, ramped up to the belly aft, stepping back under the
+     *       slit forward like the bands above it, its sides bevelled; the belly thrusters under it sit in its bottom
+     *       row ({@link #keelRow});</li>
+     *   <li>cheeks: the nose's dark lower flank a block proud, tapered at both ends, bevelled into the brow and the
+     *       keel, with the nose's vents in their faces.</li>
+     * </ul>
+     */
+    private static void bow(Map<BlockPos, Piece> m) {
+        BlockState dark = s(ModBlocks.HULL_PLATE_DARK.get()), darkSlope = s(ModBlocks.HULL_PLATE_DARK_SLOPE.get());
+        BlockState under = darkSlope.setValue(HullSlopeBlock.HALF, Half.TOP);
+        for (int sy = -1; sy >= -2; sy--) {
+            int x0 = sy == -1 ? CHIN_X0 : CHIN2_X0, x1 = sy == -1 ? CHIN_X1 : CHIN2_X1, w = sy == -1 ? 3 : 2;
+            for (int sx = x0; sx <= x1; sx++)
+                for (int lz = -w; lz <= w; lz++) {
+                    BlockState st = sx == x0 ? under.setValue(HullSlopeBlock.FACING, Direction.EAST)
+                            : sx == x1 ? under.setValue(HullSlopeBlock.FACING, Direction.WEST)
+                            : Math.abs(lz) == w ? under.setValue(HullSlopeBlock.FACING, in(Integer.signum(lz)))
+                            : dark;
+                    put(m, sx, sy, lz, st, Kind.OUTSIDE);
+                }
+        }
+        int c0 = 13, c1 = 27;
+        for (int side : new int[]{-1, 1}) {
+            Direction o = out(side), i = in(side);
+            for (int sx = c0 - 1; sx <= c1 + 1; sx++) {
+                int lz = (CrashSite.hwAt(sx, 5) + 1) * side;
+                boolean aft = sx == c0 - 1, fore = sx == c1 + 1;
+                for (int sy = 1; sy <= 4; sy++) {
+                    BlockState st = aft ? darkSlope.setValue(HullSlopeBlock.FACING, Direction.EAST)
+                            : fore ? darkSlope.setValue(HullSlopeBlock.FACING, Direction.WEST)
+                            : sy == 3 && sx >= 21 && sx <= 23 ? s(ModBlocks.HULL_VENT.get()).setValue(HullVentBlock.FACING, o)
+                            : dark;
+                    put(m, sx, sy, lz, st, Kind.OUTSIDE);
+                }
+                if (aft || fore) continue;
+                put(m, sx, 5, lz, darkSlope.setValue(HullSlopeBlock.FACING, i), Kind.OUTSIDE);           // into the brow
+                put(m, sx, 0, lz, under.setValue(HullSlopeBlock.FACING, i), Kind.OUTSIDE);               // into the keel
+                put(m, sx, 0, lz - side, dark, Kind.OUTSIDE);
+            }
+        }
     }
     private static void put(Map<BlockPos, Piece> m, int sx, int sy, int lz, BlockState state, Kind kind) {
         m.put(new BlockPos(sx, sy, lz), new Piece(sx, sy, lz, state, kind));

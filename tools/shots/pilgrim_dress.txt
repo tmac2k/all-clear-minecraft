@@ -46,6 +46,9 @@ shot dress_13_stern_quarter
 look 24 30 -26 4 11 0
 wait 30
 shot dress_14_roof_above
+look 40 0 -18 24 1 0
+wait 30
+shot dress_16_bow_low
 run allclear pilgrim assemble
 wait 80
 run allclear pilgrim bodies
