@@ -85,8 +85,8 @@ public final class PilgrimRefit {
      * and takes the belly thrust with it, while a shortfall the thrusters make up (a turpentine thruster lifts about 54).
      */
     public static final double MASS_FACTOR = 0.98;
-    /** Sable puts her centre of mass this far aft of the surveyed hull's: sx 3.91 measured against 4.2 surveyed (Dec 10, crater bed left behind; with the bed riding under her it was 2.14). */
-    public static final double COM_SHIFT = -0.3;
+    /** Sable puts her centre of mass this far ahead of the survey's: sx 4.30 measured against 4.20 surveyed (Dec 11, dressed, on the launch pad). Dec 10's -0.3, from before the dress, set the keels 0.4 aft of her centre and she flew nose-down. */
+    public static final double COM_SHIFT = 0.1;
     /** Fewest keels a refit takes, whatever she weighs. */
     public static final int MIN_KEELS = 6;
     /** The first item of every frequency on her (links and keys): the skiff's is orange. */
