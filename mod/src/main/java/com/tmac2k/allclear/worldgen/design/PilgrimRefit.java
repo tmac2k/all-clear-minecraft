@@ -380,6 +380,7 @@ public final class PilgrimRefit {
         List<Machine> machines = machines(survey);
         for (Machine m : machines) place(b, m);
         legs(b);
+        dressed += PilgrimDress.underside(b, machines);              // shrouds and leg brackets, round what is now there
         hatch(b);
         // 5b. Her doorways: straightening the tilted wreck cell by cell leaves a door sunk into its deck here, a stair
         //     step or a hull plate against one there (Dec 10 play test). Sunk doors come up a block; the rest are cleared.

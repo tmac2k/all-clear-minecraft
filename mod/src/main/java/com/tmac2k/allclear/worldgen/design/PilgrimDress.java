@@ -94,6 +94,8 @@ public final class PilgrimDress {
         Map<BlockPos, Piece> m = new LinkedHashMap<>();
         for (Car car : CARS) car(m, car);
         breach(m);
+        stern(m);
+        roof(m);
         return new ArrayList<>(m.values());
     }
 
@@ -169,15 +171,174 @@ public final class PilgrimDress {
         }
     }
 
+
+    /** The stern bells' centres (lz) and row: see {@link CrashSite#engine} and {@link PilgrimRefit#bellCell}. */
+    static final int[] BELLS = {-3, 3};
+    static final int BELL_Y = 4;
+
+    /** In the octagon of radius r round a bell: an r-by-r square with its corners cut. */
+    static boolean oct(int dz, int dv, int r) {
+        return dz <= r && dv <= r && !(dz == r && dv >= r - 1 && r > 2) && !(dv == r && dz >= r - 1 && r > 2) && !(r == 2 && dz == 2 && dv == 2);
+    }
+
+    /**
+     * The stern (plan zone F): the bells were two dark boxes on a flat dark wall, so from astern the thruster grilles
+     * read as barred windows on a caboose. Now:
+     * <ul>
+     *   <li>each bell stands in a cowl drum seven across, a collar flush with the cap whose outer ring tapers aft in
+     *       slopes, the two drums joined by a web between them;</li>
+     *   <li>the bells' rims ringed in amber;</li>
+     *   <li>a shadow ledge over the engines, heat vents above it, the web between the drums solid;</li>
+     *   <li>two swept dorsal fins on the tail's roof edges with nav lamps on their tips, red to port, green to
+     *       starboard: the outline from every side now ends in something.</li>
+     * </ul>
+     * The bells' throats and the flame path behind them stay clear, as do the machines' cells (machines win anyway).
+     */
+    private static void stern(Map<BlockPos, Piece> m) {
+        int cap = CrashSite.LEN0;
+        BlockState dark = s(ModBlocks.HULL_PLATE_DARK.get()), darkSlope = s(ModBlocks.HULL_PLATE_DARK_SLOPE.get()), orange = s(ModBlocks.HULL_PLATE_ORANGE.get());
+        BlockState amber = s(ModBlocks.LIGHT_STRIPS.get("orange").get()).setValue(LightStripBlock.FACING, Direction.WEST).setValue(LightStripBlock.ACROSS, false);
+        for (int sy = BELL_Y - 4; sy <= BELL_Y + 4; sy++)
+            for (int lz = -7; lz <= 7; lz++) {
+                int dv = Math.abs(sy - BELL_Y);
+                boolean collar = false, bell = false, throat = false;
+                int near = 99;
+                for (int c : BELLS) {
+                    int dz = Math.abs(lz - c);
+                    collar |= oct(dz, dv, 3);
+                    bell |= oct(dz, dv, 2);
+                    throat |= dz <= 1 && dv <= 1;
+                    near = Math.min(near, dz);
+                }
+                // The collar, flush against the cap: everything in the drums but the throats.
+                if (collar && !throat) put(m, cap - 1, sy, lz, dark, Kind.OUTSIDE);
+                // Its outer ring a block further aft, tapering: slopes over and under, plate at the sides and the web.
+                if (collar && !bell) {
+                    BlockState ring = sy > BELL_Y && near <= 2 ? darkSlope.setValue(HullSlopeBlock.FACING, Direction.EAST)
+                            : sy < BELL_Y && near <= 2 ? darkSlope.setValue(HullSlopeBlock.FACING, Direction.EAST).setValue(HullSlopeBlock.HALF, Half.TOP)
+                            : dark;
+                    put(m, cap - 2, sy, lz, ring, Kind.OUTSIDE);
+                }
+                // The bells' rims ringed in amber, on the glue box's last row.
+                if (bell && !throat) {
+                    put(m, cap - 4, sy, lz, amber.setValue(LightStripBlock.ACROSS, dv == 2), Kind.OUTSIDE);
+                }
+            }
+        // The shadow ledge over the engines and the heat vents above it.
+        BlockState ledge = s(ModBlocks.HULL_PANEL_DARK.get()).setValue(HullPanelBlock.FACING, Direction.DOWN);
+        for (int lz = -6; lz <= 6; lz++) put(m, cap - 1, BELL_Y + 4, lz, ledge, Kind.OUTSIDE);
+        BlockState vent = s(ModBlocks.HULL_VENT.get()).setValue(HullVentBlock.FACING, Direction.WEST);
+        for (int lz : new int[]{-4, -3, -2, 2, 3, 4}) put(m, cap, BELL_Y + 5, lz, vent, Kind.WALL);
+        // The web between the drums solid from sill to ledge: a lone chain or hatch down the middle read as a nose.
+        for (int sy = BELL_Y - 3; sy <= BELL_Y + 3; sy++) put(m, cap - 1, sy, 0, dark, Kind.OUTSIDE);
+        // The dorsal fins: three rows on the tail's roof edges, the leading edge raked at 45 degrees, the trailing
+        // edge flush with the stern, the middle row in the livery orange.
+        int roof = CrashSite.roofTop(cap);
+        for (int side : new int[]{-1, 1}) {
+            int base = CrashSite.hwAt(cap, roof) * side;
+            for (int row = 1; row <= 3; row++) {
+                int front = cap + 6 - row;
+                int lz = row == 3 ? base + side : base;          // the top row a block outboard: canted, not ears
+                for (int sx = cap; sx < front; sx++) put(m, sx, roof + row, lz, row == 2 ? orange : dark, Kind.OUTSIDE);
+                put(m, front, roof + row, lz, darkSlope.setValue(HullSlopeBlock.FACING, Direction.WEST), Kind.OUTSIDE);
+            }
+            BlockState lamp = side < 0 ? s(Blocks.REDSTONE_TORCH)
+                    : s(ModBlocks.LIGHT_STRIPS.get("green").get()).setValue(LightStripBlock.FACING, Direction.UP).setValue(LightStripBlock.ACROSS, false);
+            put(m, cap + 1, roof + 4, base + side, lamp, Kind.OUTSIDE);
+        }
+    }
+
+    /**
+     * Equipment on the roof edges (plan zone E, the reviewer's "uneven clusters, two big, several small, never evenly
+     * spaced"): the top edge was a ruler line from every side. Each is {first column, length, side, height}; they sit
+     * on the outer two rows of the roof, clear of the keels' lanes (lz -2..2) and the trim crystals (lz 3).
+     */
+    static final int[][] CLUSTERS = {{-17, 6, -1, 2}, {14, 6, 1, 2}, {-10, 2, 1, 1}, {-4, 3, 1, 1}, {2, 2, -1, 1}, {22, 3, -1, 1}};
+
+    private static void roof(Map<BlockPos, Piece> m) {
+        BlockState dark = s(ModBlocks.HULL_PLATE_DARK.get()), darkSlope = s(ModBlocks.HULL_PLATE_DARK_SLOPE.get());
+        BlockState lid = s(ModBlocks.HULL_PANEL.get()).setValue(HullPanelBlock.FACING, Direction.UP);
+        for (int[] c : CLUSTERS) {
+            int x0 = c[0], x1 = c[0] + c[1] - 1, side = c[2], h = c[3];
+            Direction o = out(side);
+            BlockState vent = s(ModBlocks.HULL_VENT.get()).setValue(HullVentBlock.FACING, o);
+            for (int row = 1; row <= h; row++) {
+                int a = x0 + row - 1, z = x1 - row + 1;           // each row a step shorter at both ends
+                for (int sx = a; sx <= z; sx++) {
+                    int top = CrashSite.roofTop(sx), edge = CrashSite.hwAt(sx, top);
+                    for (int lz = edge - 1; lz <= edge; lz++) {
+                        BlockState st = sx == a && c[1] > 2 ? darkSlope.setValue(HullSlopeBlock.FACING, Direction.EAST)
+                                : sx == z && c[1] > 2 ? darkSlope.setValue(HullSlopeBlock.FACING, Direction.WEST)
+                                : row == 1 && lz == edge && Math.floorMod(sx - a, 2) == 1 ? vent : dark;
+                        put(m, sx, top + row, lz * side, st, Kind.OUTSIDE);
+                    }
+                }
+            }
+            // A light lid on the top row, and on the big ones an aerial and an amber lamp.
+            for (int sx = x0 + h; sx <= x1 - h; sx++) {
+                int top = CrashSite.roofTop(sx), edge = CrashSite.hwAt(sx, top);
+                for (int lz = edge - 1; lz <= edge; lz++) put(m, sx, top + h + 1, lz * side, lid, Kind.OUTSIDE);
+            }
+            if (h >= 2) {
+                int top = CrashSite.roofTop(x0 + h), edge = CrashSite.hwAt(x0 + h, top) - 1;
+                put(m, x0 + h, top + h + 1, edge * side, s(Blocks.LIGHTNING_ROD), Kind.OUTSIDE);
+                put(m, x1 - h, top + h + 1, edge * side, s(ModBlocks.LIGHT_STRIPS.get("orange").get())
+                        .setValue(LightStripBlock.FACING, Direction.UP).setValue(LightStripBlock.ACROSS, false), Kind.OUTSIDE);
+            }
+        }
+    }
+
+    /**
+     * The underside, which depends on where the refit hung her belly thrusters, so it goes on after the machines
+     * and the legs, into air only: a shroud round every belly thruster (a dark collar at the nozzle, a thin skirt a
+     * row below, the nozzle's own column left open for the flame), so the exhaust comes out of a housing, not a
+     * flat floor; and brackets on the legs (wedges fore and aft at the hip, a brace outboard, a hydraulic line).
+     */
+    public static List<Piece> underside(List<PilgrimRefit.Machine> machines) {
+        Map<BlockPos, Piece> m = new LinkedHashMap<>();
+        BlockState dark = s(ModBlocks.HULL_PLATE_DARK.get()), darkSlope = s(ModBlocks.HULL_PLATE_DARK_SLOPE.get());
+        for (PilgrimRefit.Machine t : machines) {
+            if (t.kind() != PilgrimRefit.Kind.THRUSTER || t.facing() != Direction.UP) continue;
+            int sx = t.sx(), sy = t.sy(), lz = t.lz();
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                put(m, sx + d.getStepX(), sy, lz + d.getStepZ(), dark, Kind.OUTSIDE);
+                put(m, sx + d.getStepX(), sy - 1, lz + d.getStepZ(), s(ModBlocks.HULL_PANEL_DARK.get()).setValue(HullPanelBlock.FACING, d), Kind.OUTSIDE);
+            }
+        }
+        for (int[] leg : PilgrimRefit.LEGS) {
+            int sx = leg[0], lz = leg[1], side = Integer.signum(lz);
+            BlockState wedge = darkSlope.setValue(HullSlopeBlock.HALF, Half.TOP);
+            put(m, sx - 1, -1, lz, wedge.setValue(HullSlopeBlock.FACING, Direction.EAST), Kind.OUTSIDE);
+            put(m, sx + 1, -1, lz, wedge.setValue(HullSlopeBlock.FACING, Direction.WEST), Kind.OUTSIDE);
+            put(m, sx, -1, lz + side, wedge.setValue(HullSlopeBlock.FACING, in(side)), Kind.OUTSIDE);
+            put(m, sx, -2, lz - side, s(Blocks.CHAIN), Kind.OUTSIDE);
+        }
+        return new ArrayList<>(m.values());
+    }
+
+    /** Puts the underside on, into air only. */
+    public static int underside(Builder b, List<PilgrimRefit.Machine> machines) {
+        int n = 0;
+        for (Piece p : underside(machines)) {
+            int y = CrashSite.BASE + p.sy();
+            if (!b.get(p.sx(), y, p.lz()).isAir()) continue;
+            b.set(p.sx(), y, p.lz(), p.state());
+            n++;
+        }
+        return n;
+    }
     private static void put(Map<BlockPos, Piece> m, int sx, int sy, int lz, BlockState state, Kind kind) {
         m.put(new BlockPos(sx, sy, lz), new Piece(sx, sy, lz, state, kind));
     }
+
+    /** The underside on the refit's estimate: sixteen belly shrouds of four plates and four panels, and the leg brackets. */
+    static final double UNDERSIDE_MASS = 16 * 8 * 0.25 + 4 * 3 * 0.125;
 
     /** What the dress adds to her weight, on the refit's own estimate ({@link PilgrimRefit#mass}). */
     public static double mass() {
         double m = 0;
         for (Piece p : plan()) if (p.kind() == Kind.OUTSIDE) m += PilgrimRefit.mass(p.state());   // the rest replace hull cells
-        return m;
+        return m + UNDERSIDE_MASS;
     }
 
     /** Puts the dress on: clears first, then each piece only where the hull leaves room for it. Returns how many went down. */

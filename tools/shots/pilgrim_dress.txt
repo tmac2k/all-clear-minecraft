@@ -37,6 +37,15 @@ shot dress_07_shoulder_along
 look 16 3 -14 0 4 -6
 wait 30
 shot dress_08_keel_along
+look -46 6 0 -28 5 0
+wait 30
+shot dress_12_astern
+look -42 10 -16 -28 6 0
+wait 30
+shot dress_13_stern_quarter
+look 24 30 -26 4 11 0
+wait 30
+shot dress_14_roof_above
 run allclear pilgrim assemble
 wait 80
 run allclear pilgrim bodies
@@ -55,4 +64,7 @@ shot dress_10_flying_port
 craftcam 30 6 26
 wait 20
 shot dress_11_flying_starboard_bow
+craftcam 4 -12 -22
+wait 20
+shot dress_15_flying_belly
 quit

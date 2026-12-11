@@ -1,0 +1,39 @@
+# Pilgrim stern and engine cowls (docs/pilgrim-detail-plan.md zone F): refit, then shoot the stern close from
+# dead astern, both quarters and above, and once flying from behind and below.
+size 1280 720
+world shots_pilgrim_dress 20261211
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run difficulty peaceful
+gui off
+find allclear:crash_site crash_site
+wait 300
+run allclear pilgrim survey
+run allclear pilgrim refit
+wait 60
+look -46 6 0 -28 5 0
+wait 30
+shot stern_01_astern
+look -42 10 -16 -28 6 0
+wait 30
+shot stern_02_port_quarter
+look -42 10 16 -28 6 0
+wait 30
+shot stern_03_starboard_quarter
+look -38 20 -8 -24 10 0
+wait 30
+shot stern_04_above
+look -60 10 -14 0 6 0
+wait 30
+shot stern_05_wide_quarter
+run allclear pilgrim assemble
+wait 80
+run allclear pilgrim throttle lift 7
+wait 100
+run allclear pilgrim bodies
+craftcam -48 -4 -14
+wait 20
+shot stern_06_flying_astern
+quit

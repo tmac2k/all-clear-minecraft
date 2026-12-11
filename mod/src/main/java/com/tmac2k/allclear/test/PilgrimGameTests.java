@@ -47,8 +47,9 @@ public class PilgrimGameTests {
                 BlockPos roof = origin.offset(new BlockPos(sx, top, 0).rotate(rot));
                 h.assertFalse(level.getBlockState(roof).isAir(), "no roof at x " + sx + " where the straight hull's spine is");
             }
-            // The tail used to sit two blocks high and three to starboard: its old roof line is clear now.
-            BlockPos oldTail = origin.offset(new BlockPos(-25, CrashSite.BASE + 12 + 1, 4).rotate(rot));
+            // The tail used to sit two blocks high and three to starboard: its old roof line is clear now (its spine, lz 3;
+            // lz 4 is the starboard fin's now).
+            BlockPos oldTail = origin.offset(new BlockPos(-25, CrashSite.BASE + 12 + 1, 3).rotate(rot));
             h.assertTrue(level.getBlockState(oldTail).isAir(), "something left where the kinked tail's roof was: " + level.getBlockState(oldTail));
             // The breach is plated: the port flank round the hatch is whole.
             int open = 0;
