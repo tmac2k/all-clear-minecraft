@@ -47,8 +47,9 @@ public class PilgrimGameTests {
                 BlockPos roof = origin.offset(new BlockPos(sx, top, 0).rotate(rot));
                 h.assertFalse(level.getBlockState(roof).isAir(), "no roof at x " + sx + " where the straight hull's spine is");
             }
-            // The tail used to sit two blocks high and three to starboard: its old roof line is clear now.
-            BlockPos oldTail = origin.offset(new BlockPos(-25, CrashSite.BASE + 12 + 1, 4).rotate(rot));
+            // The tail used to sit two blocks high and three to starboard: its old roof line is clear now (its spine, lz 3;
+            // lz 4 is the starboard fin's now).
+            BlockPos oldTail = origin.offset(new BlockPos(-25, CrashSite.BASE + 12 + 1, 3).rotate(rot));
             h.assertTrue(level.getBlockState(oldTail).isAir(), "something left where the kinked tail's roof was: " + level.getBlockState(oldTail));
             // The breach is plated: the port flank round the hatch is whole.
             int open = 0;
@@ -65,6 +66,24 @@ public class PilgrimGameTests {
                 if (level.getBlockState(p).is(ModBlocks.HULL_PLATE_DARK.get())) pads++;
             }
             h.assertTrue(pads == 4, pads + " leg pads, expected 4");
+            // Her dress (docs/pilgrim-detail-plan.md): all of it inside the glue box, every belly thruster's nozzle open below it,
+            // and the shoulder bevel down on every car (flank half-width 6 on the rear cars, 7 forward).
+            for (var p : com.tmac2k.allclear.worldgen.design.PilgrimDress.plan()) {
+                h.assertTrue(p.sx() >= PilgrimRefit.GX0 && p.sx() <= PilgrimRefit.GX1 && p.sy() >= PilgrimRefit.GSY0 && p.sy() <= PilgrimRefit.GSY1
+                        && p.lz() >= PilgrimRefit.GZ0 && p.lz() <= PilgrimRefit.GZ1, "dress piece outside the glue box: " + p);
+            }
+            for (var t : PilgrimRefit.machines(survey)) {
+                if (t.kind() != PilgrimRefit.Kind.THRUSTER || t.facing() != net.minecraft.core.Direction.UP) continue;
+                BlockPos nozzle = origin.offset(new BlockPos(t.sx(), CrashSite.BASE + t.sy() - 1, t.lz()).rotate(rot));
+                h.assertTrue(level.getBlockState(nozzle).isAir() || !level.getBlockState(nozzle).isSolid(), "belly thruster at " + t.sx() + ", " + t.sy() + ", " + t.lz() + " fires into " + level.getBlockState(nozzle));
+            }
+            for (int[] c : new int[][]{{-24, 6}, {-12, 6}, {2, 7}, {18, 7}}) {
+                BlockPos sh = origin.offset(new BlockPos(c[0], CrashSite.BASE + roofTop(c[0]) - 1, c[1]).rotate(rot));
+                h.assertTrue(level.getBlockState(sh).is(ModBlocks.HULL_PLATE_SLOPE.get()), "no shoulder bevel at x " + c[0] + ": " + level.getBlockState(sh));
+            }
+            // The bow's chin, two rows under the keel.
+            BlockPos chin = origin.offset(new BlockPos(22, CrashSite.BASE - 2, 0).rotate(rot));
+            h.assertTrue(level.getBlockState(chin).is(ModBlocks.HULL_PLATE_DARK.get()), "no chin under the bow: " + level.getBlockState(chin));
             // Keels along the spine.
             int keels = 0;
             var glue = PilgrimRefit.glueBox(origin, rot);

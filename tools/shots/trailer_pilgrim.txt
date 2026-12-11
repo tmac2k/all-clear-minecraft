@@ -1,0 +1,136 @@
+# Trailer clips (docs/trailer.md): the Pilgrim takes off, flies and lands in a mesa (owner, Dec 10: "epic shots of
+# the pilgrim taking off, flying, and landing in a mesa biome"). A single-biome eroded badlands world; the crash site
+# refitted and assembled, then flown on her throttles (PilgrimCommand). Frame: the straight frame, nose +x, port -z.
+# Calibrated in pilgrim_mesa_test.txt: lift 7 climbs about 4.7 blocks a second, she hovers near lift 5 but coasts
+# (vertical drag is tiny, so the climb is stopped on the descent thruster), both engines at 8 make about 9 a second.
+# Camera rules from the critique (Dec 10): never square astern, never close under the belly, never inside her.
+size 1920 1080
+world shots_trailer_pilgrim 20261212 minecraft:eroded_badlands
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+gui off
+find allclear:crash_site crash_site
+wait 300
+run time set 12300
+run allclear pilgrim survey
+run allclear pilgrim refit
+wait 80
+# Stills of the dress after the critique's fixes (flat flanks, calm roof, stern without eyes or horns).
+look 11 6 -38 2 4 0
+wait 30
+shot p00_port_wide
+look -52 9 -22 -28 5 0
+wait 30
+shot p00_stern_quarter
+look 2 40 -40 2 0 0
+wait 30
+shot p00_roof_above
+run allclear pilgrim assemble
+wait 80
+run allclear pilgrim bodies
+
+# ==== p01 TAKEOFF: low off her port bow, the mesas behind; 4.5 s of her sitting, then the belly lights up
+craftcam 20 -6 -34
+watch
+wait 2
+record p01_takeoff
+wait 90
+run allclear pilgrim throttle lift 6
+wait 150
+stop
+watch off
+
+# ==== p06 CLIMB: level with her, the badlands opening out below as she rises past the camera's horizon
+craftcam 0 2 -40
+wait 2
+record p06_climb
+chase 120 -6 -8 4 inout
+wait 80
+stop
+unchase
+run allclear pilgrim bodies
+
+# Stop the climb (the descent thruster: she coasts, vertical drag is tiny), then hold height on lift 4 and get under
+# way. The first take held lift 5 under way and she climbed at 7 a second into the haze (the engines lift her too).
+run allclear pilgrim throttle lift 0
+run allclear pilgrim throttle down 14
+wait 140
+run allclear pilgrim bodies
+run allclear pilgrim throttle down 0
+run allclear pilgrim throttle lift 4
+wait 40
+run allclear pilgrim bodies
+# Under way the engines lift her too (3 to 5 a second on lift 3 and 4): cruise on lift 2.
+run allclear pilgrim throttle lift 2
+run allclear pilgrim throttle port 8
+run allclear pilgrim throttle starboard 8
+wait 80
+run allclear pilgrim bodies
+
+# ==== p02 SIDE CHASE: from her port bow quarter swinging aft along the flank, a little above the stripe
+craftcam 22 4 -40
+wait 2
+record p02_chase_side
+wait 140
+stop
+run allclear pilgrim bodies
+
+# ==== p03 FLYBY: well ahead on her line, off to port and a touch high; she comes on and roars past
+craftcam 80 8 -30
+watch
+wait 2
+record p03_flyby
+wait 200
+stop
+watch off
+
+# ==== p07 HIGH WIDE: far off and above, the whole ship small over the mesas
+craftcam 10 40 -110
+watch
+wait 2
+record p07_high_wide
+wait 160
+stop
+watch off
+
+# ==== p04 REAR QUARTER: low behind her to starboard, never square astern, the plumes and the bells
+craftcam -60 2 26
+wait 2
+record p04_chase_rear
+chase 120 16 3 -8 inout
+wait 120
+stop
+unchase
+run allclear pilgrim bodies
+
+# ==== p05 LANDING, fast motion: brake, belly off, she sinks on the keels to the ground. Recorded at 15 fps of
+# game time in real time, so it plays back 4x fast at 60 fps.
+run allclear pilgrim throttle port 0
+run allclear pilgrim throttle starboard 0
+run allclear pilgrim throttle retro 12
+wait 100
+run allclear pilgrim throttle retro 0
+run allclear pilgrim bodies
+# Most of the way down off camera, so she touches down inside the clip.
+run allclear pilgrim key ctrl down
+wait 300
+run allclear pilgrim bodies
+craftcam 34 5 30
+wait 2
+record p05_landing 15 1
+chase 800 -12 -2 -6 inout
+# Down on the pilot's Ctrl (the descent thruster), the landing assist settling her at the bottom. (Keels alone
+# with every throttle closed she hung in the air in the second take.)
+wait 400
+run allclear pilgrim bodies
+wait 400
+run allclear pilgrim key ctrl up
+stop
+unchase
+run allclear pilgrim bodies
+release
+quit

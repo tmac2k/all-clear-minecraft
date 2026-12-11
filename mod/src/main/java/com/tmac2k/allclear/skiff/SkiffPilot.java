@@ -193,6 +193,7 @@ public final class SkiffPilot {
     private static void onTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         SkiffFuel.tick(server);
+        SkiffFuel.discover(server);
         Set<GlobalPos> active = new HashSet<>(FORCED);
         Method hook = hook();
         if (hook != null) {

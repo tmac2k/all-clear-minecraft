@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=up": {"model": "allclear:block/hull_vent"},
+    "facing=down": {"model": "allclear:block/hull_vent", "x": 180},
+    "facing=north": {"model": "allclear:block/hull_vent", "x": 90},
+    "facing=south": {"model": "allclear:block/hull_vent", "x": 90, "y": 180},
+    "facing=east": {"model": "allclear:block/hull_vent", "x": 90, "y": 90},
+    "facing=west": {"model": "allclear:block/hull_vent", "x": 90, "y": 270}
+  }
+}

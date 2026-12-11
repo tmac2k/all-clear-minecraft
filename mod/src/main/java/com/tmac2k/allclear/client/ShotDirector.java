@@ -142,7 +142,7 @@ public final class ShotDirector {
                     if (!(mc.screen instanceof TitleScreen)) return;    // wait for the title screen
                     String[] a = arg.split(" ");
                     AllClear.LOGGER.info("[SHOTS] creating world {} (seed {})", a[0], a[1]);
-                    createWorld(mc, a[0] + "_" + Long.toString(System.currentTimeMillis(), 36), Long.parseLong(a[1]));
+                    createWorld(mc, a[0] + "_" + Long.toString(System.currentTimeMillis(), 36), Long.parseLong(a[1]), a.length > 2 ? a[2] : null);
                     worldRequested = true;
                     return;
                 }
@@ -584,7 +584,8 @@ public final class ShotDirector {
         return new net.minecraft.world.phys.Vec3(anchor.getX() + 0.5 + rx, anchor.getY() + y, anchor.getZ() + 0.5 + rz);
     }
 
-    private static void createWorld(Minecraft mc, String name, long seed) {
+    /** A fresh creative world; with a biome id, a single-biome overworld of it (the trailer's mesa flight: "world name seed minecraft:eroded_badlands"). */
+    private static void createWorld(Minecraft mc, String name, long seed, String biome) {
         GameRules rules = new GameRules();
         rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
         rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
@@ -592,6 +593,15 @@ public final class ShotDirector {
         LevelSettings settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules,
                 WorldDataConfiguration.DEFAULT);
         mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(seed, true, false),
-                WorldPresets::createNormalWorldDimensions, mc.screen);
+                regs -> {
+                    var dims = WorldPresets.createNormalWorldDimensions(regs);
+                    if (biome == null) return dims;
+                    var b = regs.lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).getOrThrow(net.minecraft.resources.ResourceKey.create(
+                            net.minecraft.core.registries.Registries.BIOME, net.minecraft.resources.ResourceLocation.parse(biome)));
+                    var noise = regs.lookupOrThrow(net.minecraft.core.registries.Registries.NOISE_SETTINGS)
+                            .getOrThrow(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.OVERWORLD);
+                    return dims.replaceOverworldGenerator(regs, new net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator(
+                            new net.minecraft.world.level.biome.FixedBiomeSource(b), noise));
+                }, mc.screen);
     }
 }

@@ -96,6 +96,13 @@ public final class ModBlocks {
     /** Stairs in the plate itself, so the nose bevels and the undercut read as one smooth slope, not a staircase of another material. */
     public static final DeferredBlock<StairBlock> HULL_PLATE_STAIRS = withItem("hull_plate_stairs", () -> new StairBlock(HULL_PLATE.get().defaultBlockState(), hullProps(MapColor.SNOW)));
     public static final DeferredBlock<StairBlock> HULL_PLATE_DARK_STAIRS = withItem("hull_plate_dark_stairs", () -> new StairBlock(HULL_PLATE_DARK.get().defaultBlockState(), hullProps(MapColor.COLOR_GRAY)));
+    /** The Pilgrim's dress (docs/pilgrim-detail-plan.md): 45-degree chamfers, thin raised plates, recessed vents. */
+    public static final DeferredBlock<com.tmac2k.allclear.block.HullSlopeBlock> HULL_PLATE_SLOPE = withItem("hull_plate_slope", () -> new com.tmac2k.allclear.block.HullSlopeBlock(hullProps(MapColor.SNOW).noOcclusion()));
+    public static final DeferredBlock<com.tmac2k.allclear.block.HullSlopeBlock> HULL_PLATE_DARK_SLOPE = withItem("hull_plate_dark_slope", () -> new com.tmac2k.allclear.block.HullSlopeBlock(hullProps(MapColor.COLOR_GRAY).noOcclusion()));
+    public static final DeferredBlock<com.tmac2k.allclear.block.HullPanelBlock> HULL_PANEL = withItem("hull_panel", () -> new com.tmac2k.allclear.block.HullPanelBlock(hullProps(MapColor.SNOW).noOcclusion()));
+    public static final DeferredBlock<com.tmac2k.allclear.block.HullPanelBlock> HULL_PANEL_DARK = withItem("hull_panel_dark", () -> new com.tmac2k.allclear.block.HullPanelBlock(hullProps(MapColor.COLOR_GRAY).noOcclusion()));
+    public static final DeferredBlock<com.tmac2k.allclear.block.HullPanelBlock> HULL_PANEL_ORANGE = withItem("hull_panel_orange", () -> new com.tmac2k.allclear.block.HullPanelBlock(hullProps(MapColor.COLOR_ORANGE).noOcclusion()));
+    public static final DeferredBlock<com.tmac2k.allclear.block.HullVentBlock> HULL_VENT = withItem("hull_vent", () -> new com.tmac2k.allclear.block.HullVentBlock(hullProps(MapColor.COLOR_GRAY).noOcclusion()));
     public static final DeferredBlock<Block> TORN_HULL_PLATE = withItem("torn_hull_plate", () -> new Block(hullProps(MapColor.SNOW).noOcclusion()));
     public static final DeferredBlock<Block> TORN_HULL_PLATE_ORANGE = withItem("torn_hull_plate_orange", () -> new Block(hullProps(MapColor.COLOR_ORANGE).noOcclusion()));
 

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "allclear:hull_plate_slope",
+    "allclear:hull_plate_dark_slope"
+  ]
+}

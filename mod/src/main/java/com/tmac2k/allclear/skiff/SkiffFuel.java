@@ -49,6 +49,7 @@ public final class SkiffFuel {
 
     static void clear() {
         SKIFFS.clear();
+        SEARCHED.clear();
     }
 
     /** Remembers a skiff from her typewriter and her plot's bounds (min and max corners), and fills her up now. */
@@ -62,7 +63,7 @@ public final class SkiffFuel {
                 if (level.isLoaded(p) && isThruster(level, p)) thrusters.add(p.immutable());
         }
         SKIFFS.put(key, thrusters);
-        if (!thrusters.isEmpty()) AllClear.LOGGER.info("[SKIFF] keeping {} thrusters full on the skiff at {}", thrusters.size(), typewriter);
+        if (!thrusters.isEmpty()) AllClear.LOGGER.info("[SKIFF] keeping {} thrusters full on the craft at {}", thrusters.size(), typewriter);
         for (BlockPos p : thrusters) topUp(level, p, fuel());
     }
 
@@ -85,6 +86,59 @@ public final class SkiffFuel {
                 topUp(level, p, fuel);
             }
             if (!any) it.remove();
+        }
+    }
+
+    /** Ticks between looks for craft nobody has flown from the typewriter yet. */
+    static final int DISCOVER_EVERY = 100;
+    /** Physics plots already searched, by dimension and box: each is searched once. */
+    private static final java.util.Set<String> SEARCHED = new java.util.HashSet<>();
+
+    /**
+     * Every few seconds, our craft in any physics body not yet searched are found by their typewriter and kept full,
+     * so a Pilgrim (or skiff) flown on her throttle levers alone, or after a restart or a park, never runs dry
+     * (owner, Dec 10: "unlimited fuel for all thrusters"). Player-built craft have no such typewriter and are left be.
+     */
+    static void discover(MinecraftServer server) {
+        if (server.getTickCount() % DISCOVER_EVERY != 0) return;
+        for (ServerLevel level : server.getAllLevels()) {
+            List<?> subs;
+            try {
+                subs = SkiffPilot.subLevels(level);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                return;   // no Sable: no craft
+            }
+            for (Object sub : subs) {
+                try {
+                    Object box = SkiffPilot.call(SkiffPilot.call(sub, "getPlot"), "getBoundingBox");
+                    BlockPos min = new BlockPos((int) SkiffPilot.call(box, "minX"), (int) SkiffPilot.call(box, "minY"), (int) SkiffPilot.call(box, "minZ"));
+                    BlockPos max = new BlockPos((int) SkiffPilot.call(box, "maxX"), (int) SkiffPilot.call(box, "maxY"), (int) SkiffPilot.call(box, "maxZ"));
+                    String key = level.dimension().location() + " " + min + " " + max;
+                    if (SEARCHED.contains(key)) continue;
+                    long volume = (long) (max.getX() - min.getX() + 1) * (max.getY() - min.getY() + 1) * (max.getZ() - min.getZ() + 1);
+                    if (volume > MAX_SCAN) {
+                        SEARCHED.add(key);
+                        continue;
+                    }
+                    boolean loaded = true;
+                    BlockPos typewriter = null;
+                    for (BlockPos p : BlockPos.betweenClosed(min, max)) {
+                        if (!level.isLoaded(p)) {
+                            loaded = false;
+                            break;
+                        }
+                        if (SkiffPilot.profileOf(level, p) != null) {
+                            typewriter = p.immutable();
+                            break;
+                        }
+                    }
+                    if (!loaded) continue;   // try again once it's all loaded
+                    SEARCHED.add(key);
+                    if (typewriter != null) track(level, typewriter, min, max);
+                } catch (ReflectiveOperationException | RuntimeException e) {
+                    AllClear.LOGGER.debug("[SKIFF] couldn't search a physics plot for a craft", e);
+                }
+            }
         }
     }
 

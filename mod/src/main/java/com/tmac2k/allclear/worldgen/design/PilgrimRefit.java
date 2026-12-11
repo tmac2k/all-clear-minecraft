@@ -99,7 +99,8 @@ public final class PilgrimRefit {
     /** Her feet: the leg pads stand this many rows under the cabin keel (sy), on the old ground at local y 1. */
     static final int FEET = -3;
     /** The ship's glue box in the straight frame (sy, lz). */
-    public static final int GX0 = CrashSite.LEN0 - 4, GX1 = CrashSite.LEN1 + 1, GSY0 = FEET, GSY1 = 15, GZ0 = -9, GZ1 = 9;
+    public static final int GX0 = CrashSite.LEN0 - 4, GX1 = CrashSite.LEN1 + 3,   // the prow reaches two past the hull (PilgrimDress.hood)
+            GSY0 = FEET, GSY1 = 15, GZ0 = -9, GZ1 = 9;
 
     /** The dash on the flight deck (straight frame): typewriter facing aft, throttles in a row to its starboard side. */
     public static final int DASH_X = 19, DASH_SY = 5;
@@ -282,8 +283,8 @@ public final class PilgrimRefit {
                     my += w * sy;
                     n++;
                 }
-        // The machines, legs and plating the refit adds: about 120.
-        double added = 120;
+        // The machines, legs and plating the refit adds (about 120), and her dress.
+        double added = 120 + PilgrimDress.mass();
         double total = (m + added) * MASS_FACTOR;
         int keels = Math.max(MIN_KEELS, (int) Math.floor(total * KEEL_SHARE / KEEL_LIFT));
         return new Survey(total, (m > 0 ? mx / m : 0) + COM_SHIFT, m > 0 ? my / m : 5, n, keels);
@@ -374,10 +375,13 @@ public final class PilgrimRefit {
         Builder b = Builder.live(level, glueBox(origin, rot).inflatedBy(3), origin, rot);
         // 4. Plate the hull: every shell cell left open by the crash (the breach, the smoke holes) gets a plate.
         plate(b);
+        // 4b. Her dress: chamfers, ledges, ribs, plates and vents on the outside (docs/pilgrim-detail-plan.md). Machines win any cell after.
+        int dressed = PilgrimDress.dress(b);
         // 5. The machines, the dash, the legs, the hatch.
         List<Machine> machines = machines(survey);
         for (Machine m : machines) place(b, m);
         legs(b);
+        dressed += PilgrimDress.underside(b, machines);              // shrouds and leg brackets, round what is now there
         hatch(b);
         // 5b. Her doorways: straightening the tilted wreck cell by cell leaves a door sunk into its deck here, a stair
         //     step or a hull plate against one there (Dec 10 play test). Sunk doors come up a block; the rest are cleared.
@@ -397,8 +401,8 @@ public final class PilgrimRefit {
         int keels = (int) machines.stream().filter(m -> m.kind() == Kind.KEEL).count();
         machines.stream().filter(x -> x.kind() == Kind.KEEL).mapToInt(Machine::sx).average()
                 .ifPresent(a -> AllClear.LOGGER.info("[PILGRIM] keel lift centred at sx {}", String.format(java.util.Locale.ROOT, "%.2f", a)));
-        AllClear.LOGGER.info("[PILGRIM] refitted at {}: {} blocks moved, about {} mass, centre at x {}, {} keels", origin,
-                moved, Math.round(survey.mass()), String.format(java.util.Locale.ROOT, "%.1f", survey.comX()), keels);
+        AllClear.LOGGER.info("[PILGRIM] refitted at {}: {} blocks moved, {} dress pieces, about {} mass, centre at x {}, {} keels", origin,
+                moved, dressed, Math.round(survey.mass()), String.format(java.util.Locale.ROOT, "%.1f", survey.comX()), keels);
         return new Result(true, "refitted", moved, keels, survey.mass(), survey.comX());
     }
 
@@ -497,7 +501,7 @@ public final class PilgrimRefit {
         for (int dx : new int[]{-21, -15, -9, -3, 3, 9, 15, 21})
             for (int lz : new int[]{-2, 2}) {
                 int sx = clear(c + dx);
-                m.add(new Machine(Kind.THRUSTER, sx, -1, lz, Direction.UP, Channel.LIFT));
+                m.add(new Machine(Kind.THRUSTER, sx, Math.min(-1, PilgrimDress.keelRow(sx)), lz, Direction.UP, Channel.LIFT));   // in the chin's bottom row under the bow
             }
         // Descent: on the roof over the centre of mass, nozzles up.
         for (int dx : new int[]{-3, 3})

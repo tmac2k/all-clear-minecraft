@@ -1,0 +1,73 @@
+# Pilgrim dress (docs/pilgrim-detail-plan.md): refit the wreck, shoot the dressed ship from the same cameras as
+# pilgrim_flight (11-13) plus closer views of each car, then lift off, weigh her (bodies) and shoot her flying.
+size 1280 720
+world shots_pilgrim_dress 20261211
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run difficulty peaceful
+gui off
+find allclear:crash_site crash_site
+wait 300
+run allclear pilgrim survey
+run allclear pilgrim refit
+wait 60
+look 11 6 -38 2 4 0
+wait 30
+shot dress_01_port_wide
+look 30 12 34 0 6 0
+wait 30
+shot dress_02_starboard_bow
+look -60 10 -14 0 6 0
+wait 30
+shot dress_03_stern_quarter
+look 2 7 -20 2 7 0
+wait 30
+shot dress_04_cabin_port
+look 34 10 -20 18 7 -4
+wait 30
+shot dress_05_nose_port
+look -14 8 -20 -16 6 0
+wait 30
+shot dress_06_cargo_tail_port
+look 14 14 -15 0 9 -6
+wait 30
+shot dress_07_shoulder_along
+look 16 3 -14 0 4 -6
+wait 30
+shot dress_08_keel_along
+look -46 6 0 -28 5 0
+wait 30
+shot dress_12_astern
+look -42 10 -16 -28 6 0
+wait 30
+shot dress_13_stern_quarter
+look 24 30 -26 4 11 0
+wait 30
+shot dress_14_roof_above
+look 40 0 -18 24 1 0
+wait 30
+shot dress_16_bow_low
+run allclear pilgrim assemble
+wait 80
+run allclear pilgrim bodies
+run allclear pilgrim throttle lift 7
+wait 100
+run allclear pilgrim bodies
+craftcam -30 -6 -24
+wait 20
+shot dress_09_flying_below
+run allclear pilgrim throttle lift 4
+wait 60
+run allclear pilgrim bodies
+craftcam 0 4 -34
+wait 20
+shot dress_10_flying_port
+craftcam 30 6 26
+wait 20
+shot dress_11_flying_starboard_bow
+craftcam 4 -12 -22
+wait 20
+shot dress_15_flying_belly
+quit

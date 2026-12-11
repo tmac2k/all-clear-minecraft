@@ -1,0 +1,4 @@
+{
+  "parent": "allclear:block/template_hull_slope",
+  "textures": {"slope": "allclear:block/hull_plate_worn", "side": "allclear:block/hull_plate", "under": "allclear:block/hull_plate_dark"}
+}

@@ -25,7 +25,8 @@ class WreckRecipesTest {
             "hull_plate_stairs", "hull_plate_dark_stairs", "torn_hull_plate", "torn_hull_plate_orange",
             "light_strip_orange", "light_strip_warm_white", "light_strip_white", "light_strip_cyan", "light_strip_blue",
             "light_strip_green", "light_strip_dark", "light_strip_red",
-            "crash_seat", "crew_helmet", "supply_case", "flight_console", "monitor", "hull_hatch");
+            "crash_seat", "crew_helmet", "supply_case", "flight_console", "monitor", "hull_hatch",
+            "hull_plate_slope", "hull_plate_dark_slope", "hull_panel", "hull_panel_dark", "hull_panel_orange", "hull_vent");
 
     /** The Pilgrim's aircraft parked on the skiff's deck: each can be built again once lost. */
     static final List<String> AIRCRAFT = List.of("kestrel", "survey_flyer");

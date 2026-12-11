@@ -19,6 +19,11 @@ run gamemode survival
 run effect give @s minecraft:resistance 100000 4 true
 run effect give @s minecraft:regeneration 100000 4 true
 run effect give @s minecraft:saturation 100000 4 true
+# The camera wears a hexium suit too: STEWARD's hall kills anyone without one (owner, Dec 10).
+run item replace entity @s armor.head with allclear:hexium_helmet
+run item replace entity @s armor.chest with allclear:hexium_chestplate
+run item replace entity @s armor.legs with allclear:hexium_leggings
+run item replace entity @s armor.feet with allclear:hexium_boots
 run allclear chapter 9
 run allclear story facility_entered
 run allclear story forged_mandate
@@ -38,7 +43,7 @@ stop
 # ==== c21 from the east, the laser charging and firing past the figure, a slow arc
 look 20 -45.4 -4 0 -38 0
 wait 20
-run execute at @s run summon armor_stand ^2.2 ^-1 ^9 {Tags:["mk"],ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,ArmorItems:[{id:"allclear:cradlium_boots",count:1},{id:"allclear:cradlium_leggings",count:1},{id:"allclear:cradlium_chestplate",count:1},{id:"allclear:cradlium_helmet",count:1}],HandItems:[{id:"minecraft:netherite_sword",count:1},{}],Pose:{Head:[-14f,0f,0f],RightArm:[20f,0f,10f],LeftArm:[-30f,0f,-20f],LeftLeg:[-10f,0f,-4f],RightLeg:[12f,0f,4f]}}
+run execute at @s run summon armor_stand ^2.2 ^-1 ^9 {Tags:["mk"],ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,ArmorItems:[{id:"allclear:hexium_boots",count:1},{id:"allclear:hexium_leggings",count:1},{id:"allclear:hexium_chestplate",count:1},{id:"allclear:hexium_helmet",count:1}],HandItems:[{id:"allclear:hexium_sword",count:1},{}],Pose:{Head:[-14f,0f,0f],RightArm:[20f,0f,10f],LeftArm:[-30f,0f,-20f],LeftLeg:[-10f,0f,-4f],RightLeg:[12f,0f,4f]}}
 run execute as @e[tag=mk] at @s rotated as @p run tp @s ~ ~ ~ ~ 0
 wait 40
 record c21_laser
@@ -61,7 +66,7 @@ stop
 run kill @e[tag=mk]
 look -20 -45.4 -6 0 -40 0
 wait 20
-run execute at @s run summon armor_stand ^-2.2 ^-1 ^9 {Tags:["mk"],ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,ArmorItems:[{id:"allclear:cradlium_boots",count:1},{id:"allclear:cradlium_leggings",count:1},{id:"allclear:cradlium_chestplate",count:1},{id:"allclear:cradlium_helmet",count:1}],HandItems:[{id:"minecraft:netherite_sword",count:1},{}],Pose:{Head:[-8f,0f,0f],RightArm:[-60f,0f,10f],LeftArm:[-20f,0f,-15f],LeftLeg:[-14f,0f,-4f],RightLeg:[16f,0f,4f]}}
+run execute at @s run summon armor_stand ^-2.2 ^-1 ^9 {Tags:["mk"],ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,ArmorItems:[{id:"allclear:hexium_boots",count:1},{id:"allclear:hexium_leggings",count:1},{id:"allclear:hexium_chestplate",count:1},{id:"allclear:hexium_helmet",count:1}],HandItems:[{id:"allclear:hexium_sword",count:1},{}],Pose:{Head:[-8f,0f,0f],RightArm:[-60f,0f,10f],LeftArm:[-20f,0f,-15f],LeftLeg:[-14f,0f,-4f],RightLeg:[16f,0f,4f]}}
 run execute as @e[tag=mk] at @s rotated as @p run tp @s ~ ~ ~ ~ 0
 run allclear steward monolith window
 wait 50
@@ -76,7 +81,7 @@ run allclear steward monolith unrestricted
 run kill @e[tag=mk]
 look 19 -45.4 -9 0 -37 0
 wait 20
-run execute at @s run summon armor_stand ^2.2 ^-1 ^9 {Tags:["mk"],ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,ArmorItems:[{id:"allclear:cradlium_boots",count:1},{id:"allclear:cradlium_leggings",count:1},{id:"allclear:cradlium_chestplate",count:1},{id:"allclear:cradlium_helmet",count:1}],HandItems:[{id:"minecraft:netherite_sword",count:1},{}],Pose:{Head:[-14f,0f,0f],RightArm:[20f,0f,10f],LeftArm:[-30f,0f,-20f],LeftLeg:[-10f,0f,-4f],RightLeg:[12f,0f,4f]}}
+run execute at @s run summon armor_stand ^2.2 ^-1 ^9 {Tags:["mk"],ShowArms:1b,NoBasePlate:1b,Invulnerable:1b,ArmorItems:[{id:"allclear:hexium_boots",count:1},{id:"allclear:hexium_leggings",count:1},{id:"allclear:hexium_chestplate",count:1},{id:"allclear:hexium_helmet",count:1}],HandItems:[{id:"allclear:hexium_sword",count:1},{}],Pose:{Head:[-14f,0f,0f],RightArm:[20f,0f,10f],LeftArm:[-30f,0f,-20f],LeftLeg:[-10f,0f,-4f],RightLeg:[12f,0f,4f]}}
 run execute as @e[tag=mk] at @s rotated as @p run tp @s ~ ~ ~ ~ 0
 wait 80
 record c24_unrestricted_laser
