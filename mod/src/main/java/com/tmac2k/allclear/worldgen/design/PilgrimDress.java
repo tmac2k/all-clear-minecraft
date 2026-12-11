@@ -99,6 +99,8 @@ public final class PilgrimDress {
         roof(m);
         sponsons(m);
         nose(m);
+        collars(m);
+        hood(m);
         return new ArrayList<>(m.values());
     }
 
@@ -398,6 +400,54 @@ public final class PilgrimDress {
 
     /** Where the stripe runs out on the nose, over the lit brow. */
     static final int NOSE_STRIPE_END = 25;
+
+    /** The couplings between the cars. */
+    static final int[] SEAMS = {11, -7, -19};
+
+    /**
+     * Structural collars over the couplings (the reviewer: "the dark gaps between the cars say four railway cars"):
+     * each recessed neck becomes a dark frame standing a block proud of both cars' flanks and a block over the taller
+     * roof, so the joints read as the hull's ribs, not gaps between wagons. The neck's own skin stays; the keels and
+     * trim crystals never stand on a seam column.
+     */
+    private static void collars(Map<BlockPos, Piece> m) {
+        BlockState dark = s(ModBlocks.HULL_PLATE_DARK.get()), darkSlope = s(ModBlocks.HULL_PLATE_DARK_SLOPE.get());
+        for (int s : SEAMS) {
+            int high = Math.max(CrashSite.roofTop(s - 1), CrashSite.roofTop(s + 1)) + 1;
+            for (int sy = 0; sy <= high; sy++) {
+                int a = CrashSite.hwAt(s - 1, Math.min(sy, CrashSite.roofTop(s - 1))), b = CrashSite.hwAt(s + 1, Math.min(sy, CrashSite.roofTop(s + 1)));
+                int reach = Math.max(a, b) + 1;
+                if (sy == high) reach = Math.max(CrashSite.hwAt(s - 1, CrashSite.roofTop(s - 1)), CrashSite.hwAt(s + 1, CrashSite.roofTop(s + 1)));
+                int neck = CrashSite.hwAt(s, sy);
+                for (int lz = neck + 1; lz <= reach; lz++)
+                    for (int side : new int[]{-1, 1}) {
+                        // Its outer corners bevelled, over the roof and under the keel, like the cars' own.
+                        BlockState st = lz == reach && sy == high ? darkSlope.setValue(HullSlopeBlock.FACING, in(side))
+                                : lz == reach && sy == 0 ? darkSlope.setValue(HullSlopeBlock.FACING, in(side)).setValue(HullSlopeBlock.HALF, Half.TOP)
+                                : dark;
+                        put(m, s, sy, lz * side, st, Kind.OUTSIDE);
+                        if (lz == 0) break;
+                    }
+            }
+        }
+    }
+
+    /**
+     * The nose hood: the 45-degree rake carried a block past the glowing slit, a lip that throws it into shadow like
+     * the painting's heavy brow over its lit chin slot; and the stern's top edge cut back, so in profile she tapers
+     * aft instead of ending square.
+     */
+    private static void hood(Map<BlockPos, Piece> m) {
+        BlockState white = s(ModBlocks.HULL_PLATE.get()), slope = s(ModBlocks.HULL_PLATE_SLOPE.get());
+        int tip = CrashSite.LEN1, slit = CrashSite.roofTop(tip), hw = CrashSite.hwAt(tip, slit);
+        for (int lz = -hw; lz <= hw; lz++) {
+            put(m, tip, slit + 1, lz, white, Kind.OUTSIDE);
+            put(m, tip + 1, slit + 1, lz, slope.setValue(HullSlopeBlock.FACING, Direction.WEST), Kind.OUTSIDE);
+        }
+        int cap = CrashSite.LEN0, roof = CrashSite.roofTop(cap), edge = CrashSite.hwAt(cap, roof);
+        for (int lz = -edge + 1; lz <= edge - 1; lz++)
+            put(m, cap, roof, lz, slope.setValue(HullSlopeBlock.FACING, Direction.EAST), Kind.WALL);   // over the roof's own plate
+    }
     private static void put(Map<BlockPos, Piece> m, int sx, int sy, int lz, BlockState state, Kind kind) {
         m.put(new BlockPos(sx, sy, lz), new Piece(sx, sy, lz, state, kind));
     }
