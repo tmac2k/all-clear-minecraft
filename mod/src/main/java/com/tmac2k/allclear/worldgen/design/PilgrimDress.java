@@ -473,13 +473,16 @@ public final class PilgrimDress {
     private static void bow(Map<BlockPos, Piece> m) {
         BlockState dark = s(ModBlocks.HULL_PLATE_DARK.get()), darkSlope = s(ModBlocks.HULL_PLATE_DARK_SLOPE.get());
         BlockState under = darkSlope.setValue(HullSlopeBlock.HALF, Half.TOP);
+        // A light lip along the chin's upper sides and under the cheeks, like the keel's: the chin reads as its own plate,
+        // not one black slab with the flank (review, Dec 10).
+        BlockState lip = s(ModBlocks.HULL_PLATE_SLOPE.get()).setValue(HullSlopeBlock.HALF, Half.TOP);
         for (int sy = -1; sy >= -2; sy--) {
             int x0 = sy == -1 ? CHIN_X0 : CHIN2_X0, x1 = sy == -1 ? CHIN_X1 : CHIN2_X1, w = sy == -1 ? 3 : 2;
             for (int sx = x0; sx <= x1; sx++)
                 for (int lz = -w; lz <= w; lz++) {
                     BlockState st = sx == x0 ? under.setValue(HullSlopeBlock.FACING, Direction.EAST)
                             : sx == x1 ? under.setValue(HullSlopeBlock.FACING, Direction.WEST)
-                            : Math.abs(lz) == w ? under.setValue(HullSlopeBlock.FACING, in(Integer.signum(lz)))
+                            : Math.abs(lz) == w ? (sy == -1 ? lip : under).setValue(HullSlopeBlock.FACING, in(Integer.signum(lz)))
                             : dark;
                     put(m, sx, sy, lz, st, Kind.OUTSIDE);
                 }
@@ -499,7 +502,7 @@ public final class PilgrimDress {
                 }
                 if (aft || fore) continue;
                 put(m, sx, 5, lz, darkSlope.setValue(HullSlopeBlock.FACING, i), Kind.OUTSIDE);           // into the brow
-                put(m, sx, 0, lz, under.setValue(HullSlopeBlock.FACING, i), Kind.OUTSIDE);               // into the keel
+                put(m, sx, 0, lz, lip.setValue(HullSlopeBlock.FACING, i), Kind.OUTSIDE);                 // into the keel, lit
                 put(m, sx, 0, lz - side, dark, Kind.OUTSIDE);
             }
         }
