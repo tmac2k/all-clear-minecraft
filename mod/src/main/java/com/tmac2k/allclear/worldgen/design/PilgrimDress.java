@@ -99,7 +99,7 @@ public final class PilgrimDress {
         roof(m);
         sponsons(m);
         nose(m);
-        collars(m);
+        // collars(m): tried Dec 10 and dropped: evenly spaced frames at the joints read as a train's gangway bellows.
         hood(m);
         return new ArrayList<>(m.values());
     }
