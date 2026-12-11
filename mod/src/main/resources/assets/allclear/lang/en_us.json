@@ -101,6 +101,8 @@
   "block.allclear.hull_plate_dark_stairs": "Dark Pilgrim Hull Plate Stairs",
   "block.allclear.hull_plate_slope": "Pilgrim Hull Slope",
   "block.allclear.hull_plate_dark_slope": "Dark Pilgrim Hull Slope",
+  "block.allclear.hull_plate_bevel": "Pilgrim Hull Bevel",
+  "block.allclear.hull_plate_dark_bevel": "Dark Pilgrim Hull Bevel",
   "block.allclear.hull_panel": "Pilgrim Hull Panel",
   "block.allclear.hull_panel_dark": "Dark Pilgrim Hull Panel",
   "block.allclear.hull_panel_orange": "Orange Pilgrim Hull Panel",

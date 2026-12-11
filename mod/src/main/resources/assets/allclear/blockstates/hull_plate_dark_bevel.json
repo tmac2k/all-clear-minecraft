@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=east": {"model": "allclear:block/hull_plate_dark_bevel", "x": 90},
+    "facing=south": {"model": "allclear:block/hull_plate_dark_bevel", "x": 90, "y": 90},
+    "facing=west": {"model": "allclear:block/hull_plate_dark_bevel", "x": 90, "y": 180},
+    "facing=north": {"model": "allclear:block/hull_plate_dark_bevel", "x": 90, "y": 270}
+  }
+}

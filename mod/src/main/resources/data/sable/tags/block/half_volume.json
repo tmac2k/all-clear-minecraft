@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "allclear:hull_plate_slope",
-    "allclear:hull_plate_dark_slope"
+    "allclear:hull_plate_dark_slope",
+    "allclear:hull_plate_bevel",
+    "allclear:hull_plate_dark_bevel"
   ]
 }

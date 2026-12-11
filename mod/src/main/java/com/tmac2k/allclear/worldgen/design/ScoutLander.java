@@ -177,10 +177,11 @@ public class ScoutLander implements Design {
      */
     private void boarding(Builder b) {
         BlockState step = s(ModBlocks.HULL_PLATE_DARK_STAIRS.get()).setValue(StairBlock.FACING, Direction.SOUTH);   // pad equipment, not masonry
-        if (b.columnInChunk(2, -6)) b.set(2, CRAFT_Y, -6, step);
-        if (b.columnInChunk(2, -5)) {
-            b.set(2, CRAFT_Y, -5, s(ModBlocks.HULL_PLATE_DARK.get()));
-            b.set(2, CRAFT_Y + 1, -5, step);
+        int z0 = ScoutModel.Z0 - 1;                                                    // just outside the glue box
+        if (b.columnInChunk(2, z0 - 1)) b.set(2, CRAFT_Y, z0 - 1, step);
+        if (b.columnInChunk(2, z0)) {
+            b.set(2, CRAFT_Y, z0, s(ModBlocks.HULL_PLATE_DARK.get()));
+            b.set(2, CRAFT_Y + 1, z0, step);
         }
     }
 
@@ -218,9 +219,9 @@ public class ScoutLander implements Design {
      * Where the Kestrel stands (block centre, local): on the deck's port side, nose aft (-x), so its takeoff roll
      * runs the deck's full length (about 44 blocks; it lifts off in about 42 pulling back) and over the stern edge.
      * The owner moved it here from its own strip and had the strip taken out (Dec 4). Its 5-block wings clear the
-     * skiff's boarding steps and the checklist lectern (z -6) and the deck's port rim (z -18).
+     * skiff's boarding steps and the checklist lectern (z -8); the port wingtip overhangs the deck's rim (z -18).
      */
-    public static final double KESTREL_X = 19.5, KESTREL_Z = -11.5;
+    public static final double KESTREL_X = 19.5, KESTREL_Z = -14.5;   // three to port of where it first stood (Mk II skiff: sponsons to z -6, steps at -7 and -8)
     /** Half-width of the Kestrel's lane, kept clear of moss. */
     static final int KESTREL_LANE = 4;
 
@@ -383,6 +384,81 @@ public class ScoutLander implements Design {
         return before;
     }
 
+    // ---------------------------------------------------------------- setting a new skiff down on the pad (/allclear skiff place)
+
+    /** What stands in the skiff's berth: the blocks in the way (pad clutter and the old pad furniture don't count), whether they look like a craft, a few of them by name. */
+    public record Pad(int blocks, boolean craft, java.util.List<String> sample) {
+        public boolean clear() {
+            return blocks == 0;
+        }
+    }
+
+    /**
+     * Pad furniture from before the Mk II (craft frame) that her wider glue box now takes in: the first boarding steps and
+     * the checklist lectern. {@link #place} takes them away and sets the new ones further out.
+     */
+    private static boolean oldFurniture(int x, int y, int z, BlockState s) {
+        if (x == 2 && (y == 0 && (z == -6 || z == -5) || y == 1 && z == -5)) return s.is(ModBlocks.HULL_PLATE_DARK_STAIRS.get()) || s.is(ModBlocks.HULL_PLATE_DARK.get());
+        return x == -7 && y == 0 && z == -6 && s.is(Blocks.LECTERN);
+    }
+
+    /** What may lie on the pad and is simply swept away: moss, snow, plants, fallen leaves. */
+    private static boolean clutter(BlockState s) {
+        return s.canBeReplaced() || s.is(Blocks.MOSS_CARPET) || s.is(BlockTags.SNOW) || inTheWay(s);
+    }
+
+    /** Looks over the berth (the Mk II's glue box on the deck at {@code origin} turned {@code rot}) for anything a new skiff would be built into. */
+    public static Pad surveyPad(net.minecraft.server.level.ServerLevel level, BlockPos origin, net.minecraft.world.level.block.Rotation rot) {
+        int blocks = 0;
+        boolean craft = false;
+        java.util.List<String> sample = new java.util.ArrayList<>();
+        for (int x = ScoutModel.X0; x <= ScoutModel.X1; x++)
+            for (int y = ScoutModel.Y0; y <= ScoutModel.Y1; y++)
+                for (int z = ScoutModel.Z0; z <= ScoutModel.Z1; z++) {
+                    BlockState here = level.getBlockState(origin.offset(new BlockPos(x, CRAFT_Y + y, z).rotate(rot)));
+                    if (here.isAir() || clutter(here) || oldFurniture(x, y, z, here)) continue;
+                    blocks++;
+                    var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(here.getBlock());
+                    String path = id.getPath();
+                    if (path.startsWith("hull_plate") || path.equals("physics_assembler") || path.equals("thruster") || path.equals("levitite")) craft = true;
+                    if (sample.size() < 5 && !sample.contains(path)) sample.add(path);
+                }
+        return new Pad(blocks, craft, sample);
+    }
+
+    /**
+     * Builds a new skiff on the pad, as a new world has it: sweeps the pad's clutter and the old furniture from the berth,
+     * sets the skiff down with a fresh glue box, the boarding steps and the checklist beside it, and moves a Kestrel still
+     * standing on its old mark to the new one (its wingtip would pass over the new steps). The berth must be clear
+     * ({@link #surveyPad}, and no flying craft over it): nothing else is removed. Returns the check of what now stands there.
+     */
+    public static Check place(net.minecraft.server.level.ServerLevel level, BlockPos origin, net.minecraft.world.level.block.Rotation rot) {
+        for (int x = ScoutModel.X0; x <= ScoutModel.X1; x++)
+            for (int y = ScoutModel.Y0; y <= ScoutModel.Y1; y++)
+                for (int z = ScoutModel.Z0; z <= ScoutModel.Z1; z++) {
+                    BlockPos at = origin.offset(new BlockPos(x, CRAFT_Y + y, z).rotate(rot));
+                    BlockState here = level.getBlockState(at);
+                    if (here.isAir() || !(clutter(here) || oldFurniture(x, y, z, here))) continue;
+                    if (level.getBlockEntity(at) instanceof net.minecraft.world.Clearable c) c.clearContent();
+                    level.setBlock(at, s(Blocks.AIR), Block.UPDATE_CLIENTS);
+                }
+        glue(level, origin, rot).forEach(e -> e.discard());
+        ScoutLander pad = new ScoutLander();
+        Builder b = Builder.live(level, glueBox(origin, rot).inflatedBy(4), origin, rot);
+        pad.skiff(b);
+        pad.boarding(b);
+        pad.checklist(b);
+        // The Kestrel, if it still stands where older worlds parked it (three blocks nearer the skiff).
+        BlockPos oldMark = origin.offset(new BlockPos((int) Math.floor(KESTREL_X), CRAFT_Y, (int) Math.floor(KESTREL_Z) + KESTREL_MOVED).rotate(rot));
+        BlockPos shift = new BlockPos(0, 0, -KESTREL_MOVED).rotate(rot);
+        for (var k : level.getEntitiesOfClass(com.tmac2k.allclear.flyer.KestrelEntity.class, new net.minecraft.world.phys.AABB(oldMark).inflate(1.5, 2, 1.5)))
+            if (k.getPassengers().isEmpty()) k.moveTo(k.getX() + shift.getX(), k.getY(), k.getZ() + shift.getZ(), k.getYRot(), k.getXRot());
+        return check(level, origin, rot);
+    }
+
+    /** How far to port the Kestrel's mark moved with the Mk II skiff. */
+    static final int KESTREL_MOVED = 3;
+
     /** How far past the deck's edge {@link #clearAirspace} sweeps. */
     static final int AIRSPACE_MARGIN = 2;
 
@@ -464,6 +540,7 @@ public class ScoutLander implements Design {
             case HULL -> s(ModBlocks.HULL_PLATE.get());
             case HULL_ORANGE -> s(ModBlocks.HULL_PLATE_ORANGE.get());
             case HULL_DARK -> s(ModBlocks.HULL_PLATE_DARK.get());
+            case BALLAST -> s(net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE);
             case HULL_SLAB -> s(ModBlocks.HULL_PLATE_SLAB.get());
             case HULL_GRIMY -> s(ModBlocks.HULL_PLATE_GRIMY.get());
             case HULL_SCORCHED -> s(ModBlocks.HULL_PLATE_SCORCHED.get());
@@ -471,7 +548,15 @@ public class ScoutLander implements Design {
             case HULL_STAIRS, HULL_DARK_STAIRS -> s((c.part() == ScoutModel.Part.HULL_STAIRS ? ModBlocks.HULL_PLATE_STAIRS : ModBlocks.HULL_PLATE_DARK_STAIRS).get())
                     .setValue(StairBlock.FACING, facing).setValue(StairBlock.HALF, c.flag() ? Half.TOP : Half.BOTTOM);
             // A piston rod for each leg's strut (a chain without Create).
-            case STRUT -> or(Builder.foreign("create:piston_extension_pole", "facing=up"), s(Blocks.CHAIN));
+            case STRUT -> or(Builder.foreign("create:piston_extension_pole", "facing=" + c.facing()),
+                    s(Blocks.CHAIN).setValue(net.minecraft.world.level.block.ChainBlock.AXIS, facing.getAxis()));
+            case HULL_SLOPE, HULL_DARK_SLOPE -> s((c.part() == ScoutModel.Part.HULL_SLOPE ? ModBlocks.HULL_PLATE_SLOPE : ModBlocks.HULL_PLATE_DARK_SLOPE).get())
+                    .setValue(com.tmac2k.allclear.block.HullSlopeBlock.FACING, facing).setValue(com.tmac2k.allclear.block.HullSlopeBlock.HALF, c.flag() ? Half.TOP : Half.BOTTOM);
+            case HULL_BEVEL, HULL_DARK_BEVEL -> s((c.part() == ScoutModel.Part.HULL_BEVEL ? ModBlocks.HULL_PLATE_BEVEL : ModBlocks.HULL_PLATE_DARK_BEVEL).get())
+                    .setValue(com.tmac2k.allclear.block.HullBevelBlock.FACING, facing);
+            case PANEL, PANEL_DARK -> s((c.part() == ScoutModel.Part.PANEL ? ModBlocks.HULL_PANEL : ModBlocks.HULL_PANEL_DARK).get())
+                    .setValue(com.tmac2k.allclear.block.HullPanelBlock.FACING, facing);
+            case VENT -> s(ModBlocks.HULL_VENT.get()).setValue(com.tmac2k.allclear.block.HullVentBlock.FACING, facing);
             // Iron trapdoors: shut in the top of the cell for a roof grille, open against the hull for a side vent.
             case GRILLE -> s(Blocks.IRON_TRAPDOOR).setValue(TrapDoorBlock.FACING, facing)
                     .setValue(TrapDoorBlock.HALF, c.flag() ? Half.TOP : Half.BOTTOM).setValue(TrapDoorBlock.OPEN, !c.flag());
@@ -508,7 +593,7 @@ public class ScoutLander implements Design {
 
     /** A lectern at the head of the stair with the skiff's pre-flight card: how to free it and fly it. */
     private void checklist(Builder b) {
-        b.lectern(-7, DECK + 1, -6, Direction.NORTH, Builder.book("Skiff Pre-Flight", "Pilgrim Flight Ops",
+        b.lectern(-7, DECK + 1, ScoutModel.Z0 - 2, Direction.NORTH, Builder.book("Skiff Pre-Flight", "Pilgrim Flight Ops",
                 "SURVEY SKIFF 2\nPRE-FLIGHT CARD\n\n1. Board by the port hatch and take the pilot's seat.\n\n"
                         + "2. Assembly lever, on the floor to the right of the seat: hold right-click and drag it over. The skiff comes free of the deck.",
                 "3. Centre throttle: belly thrusters. About a fifth holds her level. More climbs, less sinks. She settles slowly with it closed.\n\n"

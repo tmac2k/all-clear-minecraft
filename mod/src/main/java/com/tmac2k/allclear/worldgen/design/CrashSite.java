@@ -723,7 +723,8 @@ public class CrashSite implements Design {
     /** Window slit centres along the flanks (sy 6, under the band). */
     static final int[] WINDOWS = {8, -10, -15, -24};
 
-    private void ship(Builder b) {
+    /** The hull, its interior and fittings. Package-visible: {@link PilgrimRefit#place} builds it again into an empty berth. */
+    void ship(Builder b) {
         for (int sx = LEN0 - 3; sx <= LEN1 + 1; sx++)
             for (int sz = -10; sz <= 12; sz++) {
                 if (!b.columnInChunk(sx, sz)) continue;

@@ -406,6 +406,49 @@ public final class PilgrimRefit {
         return new Result(true, "refitted", moved, keels, survey.mass(), survey.comX());
     }
 
+    // ---------------------------------------------------------------- setting a new Pilgrim down in her berth (/allclear pilgrim place)
+
+    /**
+     * What stands in the Pilgrim's berth (the wreck's box and the refitted ship's glue box together): hull blocks (the
+     * wreck's or a parked ship's), flight machines (only a refitted ship has them), and whatever is neither ground,
+     * wreckage nor ship, a few of those by name.
+     */
+    public record Berth(int hull, int machines, int other, List<String> sample) {}
+
+    public static Berth surveyBerth(ServerLevel level, BlockPos origin, Rotation rot) {
+        BoundingBox w = box(origin, rot), g = glueBox(origin, rot);
+        int hull = 0, machines = 0, other = 0;
+        List<String> sample = new ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(Math.min(w.minX(), g.minX()), Math.min(w.minY(), g.minY()), Math.min(w.minZ(), g.minZ()),
+                Math.max(w.maxX(), g.maxX()), Math.max(w.maxY(), g.maxY()), Math.max(w.maxZ(), g.maxZ()))) {
+            BlockState s = level.getBlockState(p);
+            if (s.isAir()) continue;
+            String id = BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString();
+            if (id.equals("simulated:physics_assembler") || id.equals("simulated:linked_typewriter") || id.equals("createpropulsion:thruster")
+                    || id.equals("allclear:lattice_keel")) machines++;
+            else if (id.startsWith("allclear:hull_p") || id.startsWith("allclear:torn_hull")) hull++;
+            else if (!terrain(s) && !wreckage(s) && g.isInside(p)) {
+                other++;
+                String path = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+                if (sample.size() < 5 && !sample.contains(path)) sample.add(path);
+            }
+        }
+        return new Berth(hull, machines, other, sample);
+    }
+
+    /** Fewest hull blocks in the berth that mean the wreck (or a ship) still lies there: loose scraps round the crater are far fewer. */
+    public static final int WRECK_HULL = 400;
+
+    /**
+     * Sets a new Pilgrim down in an empty berth: the hull is built again as the crash left it (interior, lockers and all),
+     * then refitted on the spot, which straightens, plates, dresses and equips her as a new world's refit would. With the
+     * wreck still lying there, {@link #refit} alone does it. The caller checks the berth first ({@link #surveyBerth}).
+     */
+    public static Result place(ServerLevel level, BlockPos origin, Rotation rot) {
+        new CrashSite().ship(Builder.live(level, box(origin, rot).inflatedBy(6), origin, rot));
+        return refit(level, origin, rot);
+    }
+
     /** Clears a block without drops or spills. */
     static void clear(ServerLevel level, BlockPos p) {
         BlockEntity be = level.getBlockEntity(p);

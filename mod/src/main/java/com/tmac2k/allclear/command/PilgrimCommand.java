@@ -26,6 +26,7 @@ import org.jetbrains.annotations.Nullable;
  *       destructive: test worlds only);</li>
  *   <li>{@code survey}: what the refit would lift, and how many keels it takes; {@code refit}: refits her now,
  *       without the keels a player would hand over;</li>
+ *   <li>{@code place}: sets a new, refitted Pilgrim down in her berth, once no other ship is in the way;</li>
  *   <li>{@code bodies}: every physics body's mass, centre and pose;</li>
  *   <li>{@code throttle <channel> <0-15>} and {@code key <key> <down|up>}: flying her without hands.</li>
  * </ul>
@@ -44,6 +45,7 @@ final class PilgrimCommand {
                 .then(Commands.literal("doors").executes(PilgrimCommand::doors))
                 .then(Commands.literal("survey").executes(PilgrimCommand::survey))
                 .then(Commands.literal("refit").executes(PilgrimCommand::refit))
+                .then(Commands.literal("place").executes(PilgrimCommand::place))
                 .then(Commands.literal("bodies").executes(PilgrimCommand::bodies))
                 .then(Commands.literal("thrusters").executes(PilgrimCommand::thrusters))
                 .then(Commands.literal("envelope").executes(PilgrimCommand::envelope))
@@ -102,6 +104,42 @@ final class PilgrimCommand {
         if (!r.ok()) return say(ctx, "refit failed: " + r.message()) - 1;
         return say(ctx, String.format(Locale.ROOT, "refitted: %d blocks moved, about %.0f mass, centre at x %.1f, %d keels; assembler at %s",
                 r.moved(), r.mass(), r.comX(), r.keels(), PilgrimRefit.assemblerAt(p.origin(), p.rot()).toShortString()));
+    }
+
+    /**
+     * Sets a new Pilgrim down in her berth at the crash site, refitted and dressed as a new world's is. The berth has to
+     * be free of other ships first: a craft flying or standing there as a physics body, or a refitted Pilgrim parked there
+     * (an older one, say), is reported and nothing is touched, so the player can fly her clear and run the command again.
+     * With the wreck still lying unrefitted, it is refitted in place, which gives the same ship.
+     */
+    private static int place(CommandContext<CommandSourceStack> ctx) {
+        BuildPiece p = piece(ctx);
+        if (p == null) return say(ctx, "no crash site on this world") - 1;
+        ServerLevel level = ctx.getSource().getLevel();
+        var box = PilgrimRefit.glueBox(p.origin(), p.rot());
+        var bodies = com.tmac2k.allclear.skiff.Berth.bodiesIn(level, box, 3);
+        if (bodies == null) return say(ctx, "could not check the berth for flying craft: nothing placed") - 1;
+        if (!bodies.isEmpty()) {
+            say(ctx, "The berth isn't clear: " + String.join("; ", bodies) + " is in it.");
+            return say(ctx, "Fly it clear (the berth is " + box.getXSpan() + " by " + box.getZSpan() + " blocks round " + box.getCenter().toShortString()
+                    + "), then run /allclear pilgrim place again.") - 1;
+        }
+        var berth = PilgrimRefit.surveyBerth(level, p.origin(), p.rot());
+        if (berth.machines() > 0) {
+            say(ctx, "The berth isn't clear: a refitted Pilgrim is parked in it (" + berth.hull() + " hull blocks, " + berth.machines() + " flight machines).");
+            return say(ctx, "Take her up, fly her clear of the crater (the berth is " + box.getXSpan() + " by " + box.getZSpan() + " blocks round "
+                    + box.getCenter().toShortString() + ") and park her, then run /allclear pilgrim place again.") - 1;
+        }
+        boolean wreck = berth.hull() >= PilgrimRefit.WRECK_HULL;
+        if (!wreck && berth.other() > 40) {
+            say(ctx, "The berth isn't clear: " + berth.other() + " blocks built in it (" + String.join(", ", berth.sample()) + ").");
+            return say(ctx, "Take them away, then run /allclear pilgrim place again.") - 1;
+        }
+        if (wreck) say(ctx, "The wreck still lies in her berth: refitting her where she is.");
+        var r = wreck ? PilgrimRefit.refit(level, p.origin(), p.rot()) : PilgrimRefit.place(level, p.origin(), p.rot());
+        if (!r.ok()) return say(ctx, "could not place her: " + r.message()) - 1;
+        return say(ctx, String.format(Locale.ROOT, "A new Pilgrim stands in her berth at %s: %d blocks, about %.0f mass, %d keels; her assembler is at %s",
+                box.getCenter().toShortString(), r.moved(), r.mass(), r.keels(), PilgrimRefit.assemblerAt(p.origin(), p.rot()).toShortString()));
     }
 
     /** The refitted ship's assembler, or the calibration one, wherever it now is; null if neither. */

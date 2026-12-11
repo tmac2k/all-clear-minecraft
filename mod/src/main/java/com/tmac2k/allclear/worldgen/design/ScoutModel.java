@@ -8,8 +8,8 @@ import java.util.Map;
  * classes, so its balance can be checked in a unit test. {@link ScoutLander} turns the parts into blocks.
  *
  * <p>Craft frame: x forward (nose at +x), y up from the feet (y = 0 stands on the pad), z across with
- * port at -z. The cabin is 15 long and 7 wide; with its armour, engineering module and lights the craft is
- * 19 long, 9 wide and 8 high.
+ * port at -z. The cabin is 15 long and 7 wide; the Mk II round it (wedge nose, sponsons, engineering module, fins,
+ * lights) is 22 long, 13 wide and 10 high (docs/skiff-mk2-plan.md).
  *
  * <p>How it flies (Create Aeronautics, Sable physics and Create Propulsion):
  * <ul>
@@ -42,7 +42,7 @@ public final class ScoutModel {
     public static final double LIFT_SHARE = 0.88;
 
     /** Extent of the model, exterior lights included. */
-    public static final int X0 = -11, X1 = 8, Y0 = 0, Y1 = 7, Z0 = -4, Z1 = 4;
+    public static final int X0 = -11, X1 = 10, Y0 = 0, Y1 = 9, Z0 = -6, Z1 = 6;
     /** Where the belly thrusters sit along the hull (the centre of mass). */
     public static final int LIFT_X = -1;
     /** The levitite: two rows at z ±1 from LEVITITE_X0 to LEVITITE_X1, and three on the centre line round LIFT_X. */
@@ -52,7 +52,13 @@ public final class ScoutModel {
      * they were light, 0.5, until the armour of the redesign made the skiff too heavy and slow). */
     public enum Part {
         HULL(0.25), HULL_ORANGE(0.25), HULL_DARK(0.25), HULL_SLAB(0.25), HULL_GRIMY(0.25), HULL_SCORCHED(0.25), HULL_STAIRS(0.25),
-        HULL_DARK_STAIRS(0.25), HULL_DARK_SLAB(0.25), STRUT(0.0), GRILLE(0.0), ANTENNA(0.0), GLASS(0.0), WINDSHIELD(1.0), /* thin blocks and panes: Sable weighed them at about nothing (flight test) */ LEVITITE(1.0),
+        HULL_DARK_STAIRS(0.25), HULL_DARK_SLAB(0.25),
+        /** Wedges, three-pixel panels and the recessed vent: the Mk II's dress. All weigh a plate's 0.25: Sable's half_volume and
+         * quarter_volume tags set a block's volume, not its mass (Mk II flight test: 254.25 on the scales). */
+        HULL_SLOPE(0.25), HULL_DARK_SLOPE(0.25), HULL_BEVEL(0.25), HULL_DARK_BEVEL(0.25), PANEL(0.25), PANEL_DARK(0.25), VENT(0.25),
+        /** Trim ballast in the chin (polished blackstone, a full block's 1.0): the Mk II's stern dress put the weight behind the lift. */
+        BALLAST(1.0),
+        STRUT(0.0), GRILLE(0.0), ANTENNA(0.0), GLASS(0.0), WINDSHIELD(1.0), /* thin blocks and panes: Sable weighed them at about nothing (flight test) */ LEVITITE(1.0),
         LIFT_THRUSTER(2.0), MAIN_THRUSTER(2.0), LINK(0.25), LEVER(1.0), ASSEMBLER(1.0), PILOT_SEAT(0.5),
         CRASH_SEAT(0.5), CASE(0.5), CONSOLE(0.5), STRIP(0.25), DOOR(0.25), TYPEWRITER(1.0), DOWN_THRUSTER(2.0), RETRO_THRUSTER(2.0);
 
@@ -87,9 +93,10 @@ public final class ScoutModel {
 
     public static Map<Pos, Cell> build() {
         Map<Pos, Cell> m = new LinkedHashMap<>();
-        // The redesign: the cabin inside is the same as before; a graphite
-        // chassis, armour, an engineering module and engine housings are layered round it, so it reads as
-        // machinery under armour rather than a box. Hull first, machines last (they overwrite).
+        // Mk II (docs/skiff-mk2-plan.md): the cabin inside is unchanged; outside it, a narrow wedge nose, broad hollow
+        // sponsons that bulge out amidships, a three-step roof (low cockpit deck, raised equipment spine, tall stern
+        // module with two raked fins), engine pods with chamfered casings, conduits, vents and panels. Hull first,
+        // machines last (they overwrite).
 
         // ---- Undercarriage: a graphite chassis apart from the white cabin.
         // Legs at the four corners of the keel: a piston rod on a wide footpad (a block with three slabs round it).
@@ -126,13 +133,15 @@ public final class ScoutModel {
             put(m, LIFT_X, 1, side, new Cell(Part.LINK, side > 0 ? "south" : "north", true, Channel.LIFT));
         }
 
-        // ---- Cabin: floor, walls and roof (15 long, 7 wide), the nose's upper corners cut.
+        // ---- Cabin: floor, walls and roof (15 long, 7 wide), the nose's upper corners cut. The sponsons cover the
+        // walls amidships, so the cabin has no ports of its own any more: only the cockpit's side windows show.
         for (int x = -7; x <= 7; x++)
             for (int z = -3; z <= 3; z++) {
                 boolean corner = x == 7 && Math.abs(z) == 3;
                 put(m, x, 2, z, Cell.of(Part.HULL_DARK));
                 if (corner) {
                     put(m, x, 3, z, Cell.of(Part.HULL));                       // the lower nose stays full width
+                    put(m, x, 4, z, bevel(false, 1, z < 0 ? -1 : 1));          // the cockpit's corners taper into the nose
                     continue;
                 }
                 put(m, x, 5, z, Cell.of(skin(x, 5, z)));
@@ -140,59 +149,110 @@ public final class ScoutModel {
                 if (!wall) continue;
                 boolean rib = Math.abs(z) == 3 && (x == 4 || x == -6);        // grey seams between the modules
                 put(m, x, 3, z, Cell.of(rib ? Part.HULL_GRIMY : skin(x, 3, z)));
-                boolean window = Math.abs(z) == 3 && (x == 5 || x == 6 || x == -4);   // side windows taper back; one cabin port a side
+                boolean window = Math.abs(z) == 3 && (x == 5 || x == 6);       // the cockpit's side windows
                 put(m, x, 4, z, (window ? Cell.of(Part.GLASS, "east") : Cell.of(rib ? Part.HULL_GRIMY : skin(x, 4, z))));
             }
+        // Raised plates on the cockpit flanks under the side windows.
+        for (int x = 5; x <= 6; x++)
+            for (int side : new int[]{-1, 1}) put(m, x, 3, 4 * side, new Cell(Part.PANEL, side < 0 ? "north" : "south", false, null));
         // ---- Cockpit: the windshield set back a block behind an armoured aperture.
         for (int z = -2; z <= 2; z++) {
             m.remove(new Pos(7, 4, z));
             put(m, 6, 4, z, Cell.of(Part.WINDSHIELD));   // solid smoked glass: its weight in the nose trims the stern module
             if (Math.abs(z) == 1) put(m, 7, 4, z, Cell.of(Part.HULL_DARK));    // mullions; the pilot at z 0 looks straight out
-            put(m, 8, 5, z, new Cell(Part.HULL_STAIRS, "west", true, null));     // the brow overhangs the aperture
-            put(m, 8, 2, z, new Cell(Part.HULL_STAIRS, "west", true, null));      // the chin, armour like the brow
+            put(m, 8, 5, z, new Cell(Part.HULL_SLOPE, "west", false, null));      // the brow: a raked visor over the aperture
         }
         put(m, 7, 5, -3, new Cell(Part.HULL_STAIRS, "south", false, null));     // brow shoulders over the cut corners
         put(m, 7, 5, 3, new Cell(Part.HULL_STAIRS, "north", false, null));
 
-        // ---- Midsection armour (x -3..3): plates a block proud of the walls on a graphite ledge, a slab
-        // chamfer on top, the hatch framed in graphite. The ledge under the hatch is the boarding sill.
-        for (int x = -3; x <= 3; x++)
-            for (int side : new int[]{-1, 1}) {
-                int z = 4 * side;
-                if (x <= 2) put(m, x, 2, z, Cell.of(Part.HULL_DARK));
-                boolean hatch = side < 0 && x == 2, frame = side < 0 && (x == 1 || x == 3);
-                if (hatch) {
-                    put(m, x, 5, z, Cell.of(Part.HULL_DARK));                  // lintel
-                    continue;
+        // ---- Wedge nose: a graphite chin tapering 7, 5, 3 wide in plan (a bevel on each edge), a white snout over its
+        // middle three, the retro nozzles open either side of the snout. Amber light at the tip, landing lights under it.
+        for (int x = 8; x <= 10; x++) {
+            int w = 10 - x;                                                    // full half-width: 2, 1, 0
+            for (int z = -w; z <= w; z++) put(m, x, 2, z, Cell.of(Part.HULL_DARK));
+            for (int side : new int[]{-1, 1}) put(m, x, 2, (w + 1) * side, bevel(true, 1, side));
+        }
+        put(m, 10, 2, 0, new Cell(Part.HULL_DARK_SLOPE, "west", true, null));   // the tip rakes up from the chin
+        for (int z = -1; z <= 1; z++) put(m, 9, 2, z, Cell.of(Part.BALLAST));     // trim: brings the centre of mass back over the lift
+        put(m, 8, 2, 0, Cell.of(Part.BALLAST));
+        for (int z = -1; z <= 1; z++) put(m, 8, 3, z, Cell.of(Part.HULL));
+        put(m, 9, 3, 0, Cell.of(Part.HULL));
+        put(m, 9, 3, -1, bevel(false, 1, -1));
+        put(m, 9, 3, 1, bevel(false, 1, 1));
+        put(m, 10, 3, 0, new Cell(Part.STRIP, "east", false, null));
+        for (int side : new int[]{-1, 1}) put(m, 9, 1, side, new Cell(Part.STRIP, "down", false, null));   // landing lights under the chin
+
+        // ---- Sponsons: hollow armoured housings either side, full width (z ±6) over x -3..1, tapering in plan to the
+        // cabin through bevels fore and aft. Graphite underbody with an undercut, a white face two blocks tall, a sloped shoulder level with the cabin roof.
+        for (int side : new int[]{-1, 1})
+            for (int x = -6; x <= 4; x++) {
+                int w = sponsonHalfWidth(x);
+                boolean hatchBay = side < 0 && x == 2;                         // the boarding alcove cuts through here
+                for (int k = 4; k <= w; k++) {
+                    int z = k * side;
+                    boolean outer = k == w;
+                    put(m, x, 2, z, outer ? new Cell(Part.HULL_DARK_SLOPE, inward(side), true, null) : Cell.of(Part.HULL_DARK));
+                    put(m, x, 5, z, outer ? new Cell(Part.HULL_SLOPE, inward(side), false, null) : Cell.of(Part.HULL));
+                    if (hatchBay || !outer) continue;                           // hollow behind the face
+                    put(m, x, 3, z, sponsonFace(x, side, false));
+                    put(m, x, 4, z, sponsonFace(x, side, true));
                 }
-                // A 2 × 2 orange ID panel on each plate; a grey seam aft of the hatch frame.
-                boolean id = x == -2 || x == -1;
-                Part plate = frame ? Part.HULL_DARK : id ? Part.HULL_ORANGE : x == 0 && side < 0 ? Part.HULL_GRIMY : Part.HULL;
-                put(m, x, 3, z, Cell.of(plate));
-                put(m, x, 4, z, Cell.of(plate));
-                put(m, x, 5, z, Cell.of(Part.HULL_SLAB));
+                // The taper: a bevel just outside the profile where it narrows, fore (x 2..4) and aft (x -6..-4).
+                int fore = x >= 2 ? 1 : x <= -4 ? -1 : 0;
+                if (fore == 0) continue;
+                int z = (w + 1) * side;
+                put(m, x, 2, z, bevel(true, fore, side));
+                put(m, x, 5, z, bevel(false, fore, side));
+                if (hatchBay) continue;
+                put(m, x, 3, z, bevel(false, fore, side));
+                put(m, x, 4, z, bevel(false, fore, side));
             }
-        // Raised roof over the midsection and the aft cabin (x -7..3): chamfered shoulders outboard, equipment
-        // housings on the centre line. The cockpit roof stays a block lower, so the nose steps down.
+        for (int side : new int[]{-1, 1}) {
+            // Under each sponson, an amber light at each end; on top, a cable tray along the roof's edge and service hatches.
+            put(m, -3, 1, 6 * side, new Cell(Part.STRIP, "down", false, null));
+            put(m, 1, 1, 6 * side, new Cell(Part.STRIP, "down", false, null));
+            for (int x = -5; x <= 1; x++) put(m, x, 6, 4 * side, new Cell(Part.PANEL_DARK, "up", false, null));   // a cable tray (poles weigh a block each)
+            put(m, -2, 6, 5 * side, new Cell(Part.PANEL_DARK, "up", false, null));
+            put(m, -1, 6, 5 * side, new Cell(Part.PANEL_DARK, "up", false, null));
+            put(m, 1, 6, 5 * side, new Cell(Part.PANEL, "up", false, null));
+        }
+        // The boarding alcove in the port sponson: dark walls, the sponson's top its hood, the sill its floor. The door is in the cabin wall.
+        for (int y = 3; y <= 4; y++) {
+            for (int z = -5; z <= -4; z++) put(m, 1, y, z, Cell.of(Part.HULL_DARK));
+            put(m, 3, y, -4, Cell.of(Part.HULL_DARK));
+        }
+        put(m, 2, 2, -6, new Cell(Part.HULL_DARK_STAIRS, "south", false, null));   // the sill: the last step up
+
+        // ---- Roof. Shoulders along the raised roof (x -7..3) slope in; an orange ID stripe crosses it at x -2.
         for (int x = -7; x <= 3; x++)
             for (int side : new int[]{-1, 1}) {
-                put(m, x, 6, 3 * side, new Cell(Part.HULL_STAIRS, side < 0 ? "south" : "north", false, null));
+                put(m, x, 6, 3 * side, new Cell(Part.HULL_SLOPE, inward(side), false, null));
                 put(m, x, 6, 2 * side, Cell.of(x == -2 ? Part.HULL_ORANGE : skin(x, 6, 2 * side)));
             }
-        for (int z = -2; z <= 2; z++) put(m, 4, 6, z, new Cell(Part.HULL_STAIRS, "west", false, null));   // steps down to the cockpit
+        for (int z = -2; z <= 2; z++) put(m, 4, 6, z, new Cell(Part.HULL_STAIRS, "west", false, null));   // steps down to the cockpit deck
+        // The centre of the raised roof: aft, recessed radiators; amidships, the equipment spine a level higher still.
         for (int x = -7; x <= 3; x++)
             for (int z = -1; z <= 1; z++) {
-                Part p = x == -2 ? Part.HULL_ORANGE                                // the ID stripe over the top
-                        : x >= 1 ? Part.GRILLE                                      // forward radiator grille
-                        : x >= -1 ? Part.HULL_DARK                                  // collar round the descent thruster
-                        : x >= -6 && x <= -4 ? Part.GRILLE : Part.HULL_DARK;        // aft radiator grille
-                put(m, x, 6, z, p == Part.GRILLE ? new Cell(Part.GRILLE, "east", true, null) : Cell.of(p));
+                Part p = x == -2 ? Part.HULL_ORANGE : x <= -4 && x >= -6 ? Part.VENT : Part.HULL_DARK;
+                put(m, x, 6, z, p == Part.VENT ? new Cell(Part.VENT, "up", false, null) : Cell.of(p));
             }
-        put(m, -5, 7, 1, Cell.of(Part.ANTENNA, "up"));
+        // The spine (x -3..2, y 7): graphite, chamfered at the sides and the ends, radiators set in its top, the descent
+        // nozzle's duct open through it, a short antenna.
+        for (int x = -3; x <= 2; x++)
+            for (int z = -1; z <= 1; z++) {
+                if (x == LIFT_X && z == 0) continue;                           // the descent thruster's duct
+                if (z != 0) put(m, x, 7, z, new Cell(Part.HULL_DARK_SLOPE, z < 0 ? "south" : "north", false, null));
+                else put(m, x, 7, z, x == 1 || x == 2 || x == -3 ? new Cell(Part.VENT, "up", false, null) : Cell.of(Part.HULL_DARK));
+            }
+        for (int z = -1; z <= 1; z++) {
+            put(m, 3, 7, z, new Cell(Part.HULL_DARK_SLOPE, "west", false, null));
+            put(m, -4, 7, z, new Cell(Part.HULL_DARK_SLOPE, "east", false, null));
+        }
+        put(m, -2, 8, 0, Cell.of(Part.ANTENNA, "up"));
 
-        // ---- Engineering module at the stern (x -8..-9): white armour standing a block above the roof (a slab
-        // cap at y 7, chamfered down forward), a dark recess across it at y 4, the bores open through it; on its
-        // back face (x -10) a graphite casing stands proud round each bore, heat-stained over and under it.
+        // ---- Engineering module at the stern (x -8..-9): white armour standing above the roof (a cap at y 7), a dark
+        // recess across it at y 4, the bores open through it; on its back face (x -10) a graphite casing stands proud
+        // round each bore, chamfered top and bottom, heat-stained over and under it. Two raked fins on the cap.
         for (int x = -9; x <= -8; x++)
             for (int z = -3; z <= 3; z++) {
                 if (x == -8 || Math.abs(z) <= 2) put(m, x, 2, z, Cell.of(Part.HULL_DARK));
@@ -204,16 +264,26 @@ public final class ScoutModel {
                 }
                 boolean cap = Math.abs(z) == 3;
                 put(m, x, 6, z, Cell.of(cap ? Part.HULL_ORANGE : Part.HULL));
-                put(m, x, 7, z, Cell.of(Part.HULL_SLAB));
+                put(m, x, 7, z, cap ? Cell.of(Part.HULL) : Cell.of(Part.HULL_SLAB));
             }
-        for (int z = -3; z <= 3; z++) put(m, -7, 7, z, Cell.of(Part.HULL_SLAB));
-        for (int side : new int[]{-1, 1})
+        for (int z = -3; z <= 3; z++) put(m, -7, 7, z, new Cell(Part.HULL_SLOPE, "west", false, null));   // the cap chamfers down forward
+        for (int side : new int[]{-1, 1}) {
+            // Fins: raked aft, an orange band at the root.
+            put(m, -8, 8, 3 * side, new Cell(Part.HULL_SLOPE, "west", false, null));
+            put(m, -9, 8, 3 * side, Cell.of(Part.HULL_ORANGE));
+            put(m, -9, 9, 3 * side, new Cell(Part.HULL_SLOPE, "west", false, null));
             for (int y = 3; y <= 5; y++)
                 for (int k = 1; k <= 3; k++) {
                     if (y == 4 && k == 2) continue;                                // the bore
                     put(m, -10, y, k * side, Cell.of(k == 2 ? Part.HULL_SCORCHED : Part.HULL_DARK));
                 }
-        // Vent grilles down the module's flanks (they also bring the centre of mass back over the lift point).
+            for (int k = 1; k <= 3; k++) {
+                put(m, -10, 6, k * side, new Cell(Part.HULL_DARK_SLOPE, "east", false, null));
+                put(m, -10, 2, k * side, new Cell(Part.HULL_DARK_SLOPE, "east", true, null));
+            }
+        }
+        put(m, -10, 4, 0, new Cell(Part.VENT, "west", false, null));          // a service vent between the pods
+        // Vent grilles down the module's flanks.
         for (int x = -9; x <= -8; x++)
             for (int y = 3; y <= 4; y++)
                 for (int side : new int[]{-1, 1}) put(m, x, y, 4 * side, new Cell(Part.GRILLE, side < 0 ? "north" : "south", false, null));
@@ -221,9 +291,9 @@ public final class ScoutModel {
         // ---- Levitite inside the raised roof (y 5), under the housings: none of it shows.
         for (int x = LEVITITE_X0; x <= LEVITITE_X1; x++)
             for (int z : new int[]{-1, 1}) put(m, x, 5, z, Cell.of(Part.LEVITITE));
-        put(m, LIFT_X - 1, 5, 0, Cell.of(Part.LEVITITE));
-        put(m, LIFT_X + 1, 5, 0, Cell.of(Part.LEVITITE));
-        put(m, LIFT_X, 5, 0, Cell.of(Part.LEVITITE));
+        for (int x = LIFT_X - 1; x <= LIFT_X + 1; x++) put(m, x, 5, 0, Cell.of(Part.LEVITITE));
+        for (int x : EXTRA_LEVITITE)
+            for (int z : new int[]{-2, 2}) put(m, x, 5, z, Cell.of(Part.LEVITITE));
 
         // ---- Machines.
         // The descent thruster in the roof amidships, nozzle up, and its receiver ahead of it.
@@ -275,21 +345,60 @@ public final class ScoutModel {
         for (int x : new int[]{-4, 0})
             for (int z : new int[]{-2, 2}) put(m, x, 4, z, new Cell(Part.STRIP, "down", false, null));
 
-        // ---- Lights: amber, and only where they explain the machine. Brightest at the engines: a rim round
-        // each bore and a vertical marker up each outer corner of the stern; then the bar under the windshield
-        // and a strip along each side of the cockpit floor.
+        // ---- Lights: amber, and only where they explain the machine. Brightest at the engines: a rim round each
+        // bore and a vertical marker up each outer corner of the stern.
         for (int side : new int[]{-1, 1}) {
             put(m, -11, 3, 2 * side, new Cell(Part.STRIP, "west", true, null));
             put(m, -11, 5, 2 * side, new Cell(Part.STRIP, "west", true, null));
             put(m, -11, 4, side, new Cell(Part.STRIP, "west", false, null));
             for (int y = 3; y <= 5; y++) put(m, -11, y, 3 * side, new Cell(Part.STRIP, "west", false, null));
         }
-        for (int z = -1; z <= 1; z++) put(m, 8, 3, z, new Cell(Part.STRIP, "east", true, null));   // clear of the retro nozzles
-        for (int x = 3; x <= 6; x++) {
-            put(m, x, 2, -4, new Cell(Part.STRIP, "north", true, null));
-            put(m, x, 2, 4, new Cell(Part.STRIP, "south", true, null));
-        }
         return m;
+    }
+
+    /** Levitite rows added along the roof's edges (z ±2, y 5) to carry the sponsons' weight. */
+    static final int[] EXTRA_LEVITITE = {-2, -1, 0};
+
+    /** How far out the sponson's face stands at x: z ±6 amidships, stepping in to the cabin (3) fore and aft. */
+    static int sponsonHalfWidth(int x) {
+        if (x >= -3 && x <= 1) return 6;
+        if (x == 2 || x == -4) return 5;
+        if (x == 3 || x == -5) return 4;
+        return 3;
+    }
+
+    /** The sponson's outer face: an orange ID panel, a recessed vent, a seam, white plate. */
+    private static Cell sponsonFace(int x, int side, boolean upper) {
+        if (x == -2 || x == -1) return Cell.of(Part.HULL_ORANGE);              // a 2 x 2 ID panel
+        if ((x == 0 || x == -3) && !upper) return new Cell(Part.VENT, side < 0 ? "north" : "south", false, null);
+        if (x == 1 && side > 0) return Cell.of(Part.HULL_GRIMY);
+        return Cell.of(Part.HULL);
+    }
+
+    /** Toward the centre line from a side (-1 port, +1 starboard): south from port, north from starboard. */
+    private static String inward(int side) {
+        return side < 0 ? "south" : "north";
+    }
+
+    /**
+     * A bevel at a taper's edge: its diagonal faces outboard on {@code side} and forward ({@code fore} 1) or aft
+     * (-1); its two full faces turn the other way. FACING is the full face counter-clockwise of the other.
+     */
+    private static Cell bevel(boolean dark, int fore, int side) {
+        // Full faces: back along the hull (west if the diagonal faces forward) and inboard.
+        String along = fore > 0 ? "west" : "east", in = inward(side);
+        // FACING d has full faces d and clockwise(d): north->east->south->west->north.
+        String facing = clockwise(along).equals(in) ? along : in;
+        return new Cell(dark ? Part.HULL_DARK_BEVEL : Part.HULL_BEVEL, facing, false, null);
+    }
+
+    private static String clockwise(String d) {
+        return switch (d) {
+            case "north" -> "east";
+            case "east" -> "south";
+            case "south" -> "west";
+            default -> "north";
+        };
     }
 
     /** White hull. (Random grey plates read as speckle from a distance: round 3 review.) */

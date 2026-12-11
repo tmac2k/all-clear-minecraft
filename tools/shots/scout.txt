@@ -12,23 +12,23 @@ wait 240
 run time set 6000
 run allclear skiff status
 # From below off the port bow, the concept art's angle.
-look 20 1 -16 0 7 0
+look 15 5.5 -12 0 8 0
 wait 300
 shot scout_01_art_angle
 # Port side, square on: hatch, orange band, stair.
-look -1 7 -26 -1 6 0
+look 0 8.5 -17 0 7.5 0
 wait 120
 shot scout_02_port_side
 # Starboard bow, three-quarter.
-look 20 9 14 0 6 0
+look 15 10.5 12 0 7 0
 wait 120
 shot scout_03_stbd_bow
 # Stern: engines and running lights.
-look -24 8 -6 0 7 0
+look -17 9.5 -11 -2 8 0
 wait 120
 shot scout_04_stern
 # From above: the deck, its marking and the broken corner.
-look -10 28 -14 0 4 0
+look -6 23 -10 0 6 0
 wait 120
 shot scout_05_above
 # Under the deck: columns, vines, the belly thrusters.
@@ -44,20 +44,20 @@ look 3 8.6 0 -6 8 0
 wait 120
 shot scout_08_cabin
 # Stern square on: engine casings, rims, markers.
-look -26 7 0 0 7 0
+look -21 8.5 0 0 8 0
 wait 120
 shot scout_09_stern_square
 # Nose square on: recessed windshield, brow, chin.
-look 22 7 0 0 7 0
+look 19 8 0 0 8 0
 wait 120
 shot scout_10_nose_square
 # Night, rain, low three-quarter from below (the concept art's light), then the stern.
 run time set 18000
 run weather rain
-look 15 5 -16 -1 8 0
+look 14 5.5 -13 -1 8 0
 wait 240
 shot scout_11_night_rain
-look -20 6 -12 -3 7 0
+look -16 6 -11 -3 8 0
 wait 120
 shot scout_12_night_stern
 # Night, rain, hovering a few blocks over the pad with the belly thrusters lit: the concept's key image.
@@ -66,7 +66,7 @@ wait 40
 run allclear skiff throttle lift 6
 wait 50
 run allclear skiff throttle lift 3
-look 15 4 -15 -1 10 0
+look 13 4.5 -13 -1 11 0
 wait 80
 shot scout_13_night_hover
 look -14 5 -16 -2 10 0

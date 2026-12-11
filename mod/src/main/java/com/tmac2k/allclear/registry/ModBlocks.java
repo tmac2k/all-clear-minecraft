@@ -99,6 +99,9 @@ public final class ModBlocks {
     /** The Pilgrim's dress (docs/pilgrim-detail-plan.md): 45-degree chamfers, thin raised plates, recessed vents. */
     public static final DeferredBlock<com.tmac2k.allclear.block.HullSlopeBlock> HULL_PLATE_SLOPE = withItem("hull_plate_slope", () -> new com.tmac2k.allclear.block.HullSlopeBlock(hullProps(MapColor.SNOW).noOcclusion()));
     public static final DeferredBlock<com.tmac2k.allclear.block.HullSlopeBlock> HULL_PLATE_DARK_SLOPE = withItem("hull_plate_dark_slope", () -> new com.tmac2k.allclear.block.HullSlopeBlock(hullProps(MapColor.COLOR_GRAY).noOcclusion()));
+    /** Standing diagonal wedges (the skiff Mk II's nose and sponson tapers). */
+    public static final DeferredBlock<com.tmac2k.allclear.block.HullBevelBlock> HULL_PLATE_BEVEL = withItem("hull_plate_bevel", () -> new com.tmac2k.allclear.block.HullBevelBlock(hullProps(MapColor.SNOW).noOcclusion()));
+    public static final DeferredBlock<com.tmac2k.allclear.block.HullBevelBlock> HULL_PLATE_DARK_BEVEL = withItem("hull_plate_dark_bevel", () -> new com.tmac2k.allclear.block.HullBevelBlock(hullProps(MapColor.COLOR_GRAY).noOcclusion()));
     public static final DeferredBlock<com.tmac2k.allclear.block.HullPanelBlock> HULL_PANEL = withItem("hull_panel", () -> new com.tmac2k.allclear.block.HullPanelBlock(hullProps(MapColor.SNOW).noOcclusion()));
     public static final DeferredBlock<com.tmac2k.allclear.block.HullPanelBlock> HULL_PANEL_DARK = withItem("hull_panel_dark", () -> new com.tmac2k.allclear.block.HullPanelBlock(hullProps(MapColor.COLOR_GRAY).noOcclusion()));
     public static final DeferredBlock<com.tmac2k.allclear.block.HullPanelBlock> HULL_PANEL_ORANGE = withItem("hull_panel_orange", () -> new com.tmac2k.allclear.block.HullPanelBlock(hullProps(MapColor.COLOR_ORANGE).noOcclusion()));

@@ -555,7 +555,7 @@ public final class AllClearGameTests {
             com.tmac2k.allclear.worldgen.design.ScoutLander.repair(level, origin, rot);   // nothing there yet: builds it
             var built = com.tmac2k.allclear.worldgen.design.ScoutLander.check(level, origin, rot);
             h.assertTrue(built.clean(), rot + ": not as built after the first repair: " + built.summary());
-            // Snow on every free cell over the roof (some of it falls off again as its neighbours update), leaves in a
+            // Snow on every free cell over the roof (much of it falls off again: it can't lie on the Mk II's slopes, panels and conduits), leaves in a
             // corner of the box, a thruster cell knocked out.
             int strays = 0;
             for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()))
@@ -566,7 +566,7 @@ public final class AllClearGameTests {
             level.setBlock(new BlockPos(box.minX(), box.minY(), box.minZ()), Blocks.OAK_LEAVES.defaultBlockState(), 2);
             level.setBlock(origin.offset(new BlockPos(0, com.tmac2k.allclear.worldgen.design.ScoutLander.CRAFT_Y + 1, 2).rotate(rot)), Blocks.DIRT.defaultBlockState(), 2);
             var dirty = com.tmac2k.allclear.worldgen.design.ScoutLander.check(level, origin, rot);
-            h.assertTrue(!dirty.clean() && dirty.stray().size() + dirty.wrong().size() > strays / 2, rot + ": the check missed the damage: " + dirty.summary());
+            h.assertTrue(!dirty.clean() && dirty.stray().size() + dirty.wrong().size() > strays / 5, rot + ": the check missed the damage: " + dirty.summary());
             com.tmac2k.allclear.worldgen.design.ScoutLander.repair(level, origin, rot);
             var fixed = com.tmac2k.allclear.worldgen.design.ScoutLander.check(level, origin, rot);
             h.assertTrue(fixed.clean(), rot + ": not as built after the repair: " + fixed.summary());

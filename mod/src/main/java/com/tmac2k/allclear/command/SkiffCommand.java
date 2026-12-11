@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Dev: {@code /allclear skiff status|verify|repair|assemble|track|throttle <lift|port|starboard|down> <0-15>|key <w|s|a|d|space|ctrl|x> <down|up>}, for checking the
+ * Dev: {@code /allclear skiff status|verify|repair|place|assemble|track|throttle <lift|port|starboard|down> <0-15>|key <w|s|a|d|space|ctrl|x> <down|up>}, for checking the
  * survey skiff without hands (screenshot scripts, test worlds). It follows the skiff into the air: once
  * assembled its blocks live in a physics plot far from where they were built, found by its assembler.
  * The other mods' machines are driven by reflection, since All Clear doesn't compile against them.
@@ -35,6 +35,7 @@ final class SkiffCommand {
                 .then(Commands.literal("status").executes(SkiffCommand::status))
                 .then(Commands.literal("verify").executes(SkiffCommand::verify))
                 .then(Commands.literal("repair").executes(SkiffCommand::repair))
+                .then(Commands.literal("place").executes(SkiffCommand::place))
                 .then(Commands.literal("assemble").executes(SkiffCommand::assemble))
                 .then(Commands.literal("track").executes(SkiffCommand::track))
                 .then(Commands.literal("key")
@@ -75,6 +76,33 @@ final class SkiffCommand {
         if (before.clean()) return say(ctx, "nothing to repair: " + before.summary());
         say(ctx, "repaired: " + before.summary());
         return say(ctx, "now: " + ScoutLander.check(level, piece.origin(), piece.rot()).summary());
+    }
+
+    /**
+     * Sets a new skiff down on the pad where a new world has it. The berth has to be free first: a craft hovering or
+     * standing on it as a physics body, a parked skiff (an older one, say) or anything else built there is reported and
+     * nothing is touched, so the player can fly or move the old craft away and run the command again.
+     */
+    private static int place(CommandContext<CommandSourceStack> ctx) {
+        ServerLevel level = ctx.getSource().getLevel();
+        BuildPiece piece = piece(level);
+        if (piece == null) return say(ctx, "no skiff pad on this world's crash site") - 1;
+        var box = ScoutLander.glueBox(piece.origin(), piece.rot());
+        var bodies = com.tmac2k.allclear.skiff.Berth.bodiesIn(level, box, 1);
+        if (bodies == null) return say(ctx, "could not check the pad for flying craft: nothing placed") - 1;
+        if (!bodies.isEmpty()) {
+            say(ctx, "The pad isn't clear: " + String.join("; ", bodies) + " is over it.");
+            return say(ctx, "Fly it clear of the pad (the berth is " + box.getXSpan() + " by " + box.getZSpan() + " blocks round "
+                    + box.getCenter().toShortString() + "), then run /allclear skiff place again.") - 1;
+        }
+        var pad = ScoutLander.surveyPad(level, piece.origin(), piece.rot());
+        if (!pad.clear()) {
+            say(ctx, "The pad isn't clear: " + pad.blocks() + " blocks in the berth (" + String.join(", ", pad.sample()) + ").");
+            return say(ctx, (pad.craft() ? "A skiff is parked there. Board it, pull the assembly lever, fly it off the pad and park it elsewhere"
+                    : "Take them away") + ", then run /allclear skiff place again.") - 1;
+        }
+        var check = ScoutLander.place(level, piece.origin(), piece.rot());
+        return say(ctx, "A new skiff stands on the pad at " + box.getCenter().toShortString() + ": " + check.summary());
     }
 
     private static BlockPos world(BuildPiece piece, ScoutModel.Pos p) {
