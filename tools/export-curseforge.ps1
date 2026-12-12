@@ -105,6 +105,9 @@ try {
     }
 
     $manifest.files = $files
+    # 3. The CurseForge app's "recommended by author" RAM (MB): 8 GB. The manifest has no maximum; the store
+    #    page asks for 8-12 GB.
+    $manifest.minecraft | Add-Member -NotePropertyName recommendedRam -NotePropertyValue 8192 -Force
     $entry.Delete()
     $w = New-Object System.IO.StreamWriter($zip.CreateEntry('manifest.json').Open())
     $w.Write(($manifest | ConvertTo-Json -Depth 6)); $w.Close()
