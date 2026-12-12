@@ -1,0 +1,117 @@
+package com.tmac2k.allclear.client;
+
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Makes our lights glow under shader packs. A pack decides what glows from its block.properties, a list of block
+ * IDs that names vanilla and a few hundred known mods but not us, so our lamps only got Complementary's faint
+ * automatic glow on their brightest pixels. Iris hands that list to {@code WorldRenderingSettings.setBlockStateIds}
+ * (IrisBlockIdsMixin), and this adds our lit block states to it before it is stored.
+ *
+ * With Euphoria Patches (the pack's default shader) each light takes Euphoria's "Modded Light Source" ID for its
+ * colour (block.21000-21024: a glow over the whole block plus coloured light). Under any other pack it copies the ID
+ * the pack gave a vanilla light of the same colour. Lights with lit parts on a frame (monitors, radios, the port's
+ * fixtures) are left out: their lit parts are full-bright model elements, which Complementary already picks out.
+ */
+public final class ShaderGlow {
+    private ShaderGlow() {
+    }
+
+    /** Euphoria's modded light colours, in its ID order (21000 + 2 * ordinal), with a vanilla light for other packs. */
+    enum Glow {
+        WHITE(Blocks.SEA_LANTERN), BROWN(Blocks.SHROOMLIGHT), RED(Blocks.SHROOMLIGHT), ORANGE(Blocks.SHROOMLIGHT),
+        YELLOW(Blocks.GLOWSTONE), LIME(Blocks.VERDANT_FROGLIGHT), GREEN(Blocks.VERDANT_FROGLIGHT), CYAN(Blocks.SEA_LANTERN),
+        LIGHT_BLUE(Blocks.SEA_LANTERN), BLUE(Blocks.SEA_LANTERN), PURPLE(Blocks.PEARLESCENT_FROGLIGHT),
+        MAGENTA(Blocks.PEARLESCENT_FROGLIGHT), PINK(Blocks.PEARLESCENT_FROGLIGHT),
+        /** A flame on a stick: the torch's own treatment (only its hot pixels glow) in every pack. */
+        TORCH(Blocks.TORCH);
+
+        final Block standIn;
+
+        Glow(Block standIn) {
+            this.standIn = standIn;
+        }
+
+        int euphoriaId() {
+            return this == TORCH ? -1 : 21000 + 2 * ordinal();
+        }
+    }
+
+    /** A glow for a block's states that give at least {@code minLight} (so a switched-off strip stays dark). */
+    record Rule(Glow glow, int minLight) {
+    }
+
+    static final Map<String, Rule> RULES = new HashMap<>();
+
+    static {
+        rule("light_strip_white", Glow.WHITE, 5);
+        rule("light_strip_warm_white", Glow.WHITE, 5);
+        rule("light_strip_cyan", Glow.CYAN, 5);
+        rule("light_strip_blue", Glow.BLUE, 5);
+        rule("light_strip_green", Glow.LIME, 5);
+        rule("light_strip_orange", Glow.ORANGE, 5);
+        rule("light_strip_red", Glow.RED, 1);               // the dim markers a launched colony leaves on
+        rule("flickering_light_strip_teal", Glow.CYAN, 5);  // lit only; the off flicker keeps its faint glow
+        rule("flood_strip", Glow.ORANGE, 5);
+        rule("steward_hex_panel", Glow.CYAN, 1);
+        rule("steward_hex_node", Glow.CYAN, 5);
+        rule("jammer_core", Glow.CYAN, 1);
+        rule("hologram_land", Glow.CYAN, 1);
+        rule("hologram_sea", Glow.LIGHT_BLUE, 1);
+        rule("vigilite_heart", Glow.LIME, 1);
+        rule("cradlium_block", Glow.ORANGE, 1);
+        rule("flare", Glow.TORCH, 1);
+    }
+
+    private static void rule(String path, Glow glow, int minLight) {
+        RULES.put(path, new Rule(glow, minLight));
+    }
+
+    /** The shader pack's block ID map with our lights added; the same map when there is nothing to add to. */
+    public static Object2IntMap<BlockState> extend(Object2IntMap<BlockState> ids) {
+        if (ids == null || ids.isEmpty()) return ids;
+        boolean euphoria = euphoria();
+        Object2IntOpenHashMap<BlockState> out = new Object2IntOpenHashMap<>(ids);
+        out.defaultReturnValue(ids.defaultReturnValue());
+        int added = 0;
+        for (Map.Entry<String, Rule> e : RULES.entrySet()) {
+            Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("allclear", e.getKey()));
+            if (block == Blocks.AIR) continue;
+            Rule rule = e.getValue();
+            int id = euphoria && rule.glow().euphoriaId() >= 0 ? rule.glow().euphoriaId() : standInId(ids, rule.glow().standIn);
+            if (id < 0) continue;
+            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                if (ids.containsKey(state) || state.getLightEmission() < rule.minLight()) continue;
+                out.put(state, id);
+                added++;
+            }
+        }
+        com.tmac2k.allclear.AllClear.LOGGER.info("Shader glow: {} All Clear block states mapped ({})", added, euphoria ? "Euphoria Patches" : "vanilla stand-ins");
+        return added == 0 ? ids : out;
+    }
+
+    /** The ID the pack gave the stand-in's default state, or -1 if the pack doesn't list it. */
+    private static int standInId(Object2IntMap<BlockState> ids, Block standIn) {
+        BlockState s = standIn.defaultBlockState();
+        return ids.containsKey(s) ? ids.getInt(s) : -1;
+    }
+
+    /** Whether the active pack is patched by Euphoria Patches (its patched copy is named "... + EuphoriaPatches_x"). */
+    private static boolean euphoria() {
+        try {
+            Object name = Class.forName("net.irisshaders.iris.Iris").getMethod("getCurrentPackName").invoke(null);
+            return name != null && name.toString().contains("EuphoriaPatches");
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+}

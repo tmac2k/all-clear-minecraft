@@ -53,6 +53,10 @@ Story mobs and systems for the All Clear modpack: the Restless, Facsimiles, the 
 [[mixins]]
 config="${mod_id}.mixins.json"
 
+# Shader glow for our lights under Iris (client.ShaderGlow); Iris is optional, so this config isn't required.
+[[mixins]]
+config="${mod_id}.iris.mixins.json"
+
 # The [[accessTransformers]] block allows you to declare where your AT file is.
 # If this block is omitted, a fallback attempt will be made to load an AT from META-INF/accesstransformer.cfg
 # LoadingOverlay.reload, read by the loading-screen placeholders (com.tmac2k.allclear.loading).
