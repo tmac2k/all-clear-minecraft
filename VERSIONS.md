@@ -12,6 +12,14 @@ When we cut a version:
 
 ---
 
+## 0.0.176 (2026-12-13)
+
+**All Clear 0.0.176: All Clear ingots look like every other ingot**
+
+- **Vanilla's ingot shape.** Cradlium, Vigilite, Hexium, Concord, Mandate and Vesper ingots now use the vanilla
+  iron ingot's diagonal silhouette and shading, as All The Ores' ingots do, in place of the boxy outlined bar.
+  Each metal keeps its own colours; the three alloys keep the streaks of their second metal.
+
 ## 0.0.175 (2026-12-13)
 
 **All Clear 0.0.175: renewable diamonds and netherite, story ores from seeds and bees, the Accord Comb**
