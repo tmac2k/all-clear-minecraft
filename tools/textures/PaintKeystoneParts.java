@@ -1,11 +1,11 @@
 import java.awt.image.BufferedImage;
 import java.io.File;
-import java.util.TreeMap;
+import java.util.Map;
 import javax.imageio.ImageIO;
 
 /**
  * Item icons for the six Keystone parts (registry/KeystoneParts.java). Each takes its five tones from
- * the ingot it is made of, so a seal reads as its alloy.
+ * the metal it is made of (TONES), so a seal reads as its alloy.
  *
  *   java tools/textures/PaintKeystoneParts.java mod/src/main/resources/assets/allclear/textures/item
  */
@@ -104,24 +104,21 @@ public class PaintKeystoneParts {
         return rows;
     }
 
-    /** Five tones, dark to light, from the opaque pixels of an ingot's icon. */
-    static int[] tones(File ingot) throws Exception {
-        BufferedImage img = ImageIO.read(ingot);
-        TreeMap<Integer, Integer> byLight = new TreeMap<>();
-        for (int y = 0; y < img.getHeight(); y++) for (int x = 0; x < img.getWidth(); x++) {
-            int c = img.getRGB(x, y);
-            if ((c >>> 24) < 200) continue;
-            int lum = ((c >> 16 & 255) * 3 + (c >> 8 & 255) * 6 + (c & 255)) ;
-            byLight.put(lum, c & 0xFFFFFF);
-        }
-        Integer[] all = byLight.values().toArray(new Integer[0]);
-        int[] p = new int[5];
-        for (int i = 0; i < 5; i++) p[i] = all[Math.round(i * (all.length - 1) / 4f)];
-        return p;
-    }
+    /**
+     * Five tones, dark to light, for each part's metal. These were once sampled from the ingot icons;
+     * they are fixed here since the ingots became bars (Dec 13), whose new shading would have recoloured
+     * the parts (the Concord seal went green, the sky vane lost its blue).
+     */
+    static final Map<String, int[]> TONES = Map.of(
+            "concord_ingot",  new int[] {0x141618, 0x495C04, 0xA9D40A, 0xFFA347, 0xFFF1CC},
+            "mandate_ingot",  new int[] {0x141618, 0xFF7A1A, 0xB4BCC2, 0x9FD3FF, 0xF2F2EE},
+            "vesper_ingot",   new int[] {0x141618, 0xA9D40A, 0xB4BCC2, 0xEEFF65, 0xF2F2EE},
+            "cradlium_ingot", new int[] {0x141618, 0x8A2E08, 0xFF7A1A, 0xFFA347, 0xFFF1CC},
+            "vigilite_ingot", new int[] {0x252E03, 0x779508, 0xA9D40A, 0xC6F510, 0xEEFF65},
+            "hexium_ingot",   new int[] {0x202D38, 0x3A86C8, 0x718B9C, 0xCDD8DF, 0xF2F2EE});
 
     static void paint(File dir, String name, String[] rows, String ingot) throws Exception {
-        int[] p = tones(new File(dir, ingot + ".png"));
+        int[] p = TONES.get(ingot);
         BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
         for (int y = 0; y < 16; y++) {
             if (rows[y].length() != 16) throw new IllegalStateException(name + " row " + y + ": " + rows[y].length());

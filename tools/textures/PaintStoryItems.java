@@ -40,8 +40,56 @@ public class PaintStoryItems {
             Map.entry('q', 0xFFFF7A1A),   // Cradlium orange (back from cobalt, 2026-12-02)
             Map.entry('Q', 0xFFFFA347),   // Cradlium, lit
             Map.entry('z', 0xFF8A2E08),   // Cradlium, shadow
-            Map.entry('Z', 0xFFFFF1CC)    // Cradlium, sparkle
+            Map.entry('Z', 0xFFFFF1CC),   // Cradlium, sparkle
+            Map.entry('n', 0xFF3A1206),   // Cradlium, outline
+            Map.entry('N', 0xFFB8400C),   // Cradlium, deep
+            Map.entry('m', 0xFF252E03),   // Vigilite, outline
+            Map.entry('M', 0xFF779508),   // Vigilite, deep
+            Map.entry('l', 0xFFC6F510),   // Vigilite, light
+            Map.entry('h', 0xFF202D38)    // Hexium, outline
     );
+
+    /**
+     * The ingot bar (Dec 13): a long block seen from above and the front, like every other ingot in the
+     * pack, in place of the old half-size lumps. Roles: O outline, D dark, S shadow (the end face),
+     * M mid (the front face), L light (the top face), H highlight (where the top meets the front).
+     */
+    static final String[] BAR = {
+            "................",
+            "................",
+            "................",
+            ".....OOOOOOOOOO.",
+            "....OLLLLLLLLLSO",
+            "...OLLLLLLLLLSSO",
+            "..OHHHHHHHHHSSSO",
+            ".OLMMMMMMMMSSDO.",
+            ".OMMMMMMMMMSDO..",
+            ".OMMMMMMMMMDO...",
+            ".OSSSSSSSSSO....",
+            "..OOOOOOOOO.....",
+            "................",
+            "................",
+            "................",
+            "................"};
+
+    /**
+     * Paints the bar in one metal's tones (six palette letters, in the order O D S M L H). An alloy adds
+     * a second metal as diagonal streaks along the bar's slant, so it still reads as the two it is made of.
+     */
+    static String[] bar(String tones, String streak) {
+        String roles = "ODSMLH";
+        String[] out = new String[16];
+        for (int y = 0; y < 16; y++) {
+            StringBuilder row = new StringBuilder();
+            for (int x = 0; x < 16; x++) {
+                int r = roles.indexOf(BAR[y].charAt(x));
+                boolean band = streak != null && r > 0 && Math.floorMod(x + y, 6) < 2;
+                row.append(r < 0 ? '.' : (band ? streak : tones).charAt(r));
+            }
+            out[y] = row.toString();
+        }
+        return out;
+    }
 
     static final Map<String, String[]> TEX = Map.ofEntries(
             Map.entry("item/marian_multitool", new String[] {
@@ -266,23 +314,9 @@ public class PaintStoryItems {
                     "................",
                     "................",
                     "................"}),
-            Map.entry("item/cradlium_ingot", new String[] {
-                    "................",
-                    "................",
-                    "................",
-                    "................",
-                    "......zzzzzz....",
-                    ".....zQZZQQqz...",
-                    "....zQZQQQqqz...",
-                    "...zQQQQqqqqz...",
-                    "..zqqqqqqqqz....",
-                    "..zzqqqqqqzz....",
-                    "...kzzzzzzzk....",
-                    "....kkkkkkk.....",
-                    "................",
-                    "................",
-                    "................",
-                    "................"}),
+            Map.entry("item/cradlium_ingot", bar("nzNqQZ", null)),
+            Map.entry("item/vigilite_ingot", bar("mxMvlV", null)),
+            Map.entry("item/hexium_ingot", bar("hGsSwB", null)),
             Map.entry("block/cradlium_block", new String[] {
                     "zzzzzzzzzzzzzzzz",
                     "zQQQQQQQQQQQQQQz",
@@ -387,23 +421,7 @@ public class PaintStoryItems {
                     "....gggggggg....",
                     "................"}),
             // ---- chapter 5: Concord (Cradlium's orange and Vigilite's green, bound together)
-            Map.entry("item/concord_ingot", new String[] {
-                    "................",
-                    "................",
-                    "................",
-                    "................",
-                    "......zxzxzz....",
-                    ".....zQVZQVqz...",
-                    "....zQVQQVqxz...",
-                    "...zVQQvqVqxz...",
-                    "..zqVvqqVvqx....",
-                    "..zxqvVqqvxz....",
-                    "...kzxzxzxzk....",
-                    "....kkkkkkk.....",
-                    "................",
-                    "................",
-                    "................",
-                    "................"}),
+            Map.entry("item/concord_ingot", bar("nzNqQZ", "mxMvlV")),  // Cradlium streaked with Vigilite
             // ---- chapter 6: the long-range relay (hull white and Marian orange, a dish on top)
             Map.entry("block/relay_side", new String[] {
                     "gggggggggggggggg",
@@ -457,40 +475,8 @@ public class PaintStoryItems {
                     "................",
                     "................",
                     "................"}),
-            Map.entry("item/mandate_ingot", new String[] {
-                    "................",
-                    "................",
-                    "................",
-                    "................",
-                    "......zSzSzz....",
-                    ".....zQWZQBqz...",
-                    "....zQBQQWqSz...",
-                    "...zWQQBqWqSz...",
-                    "..zqBWqqBWqS....",
-                    "..zSqBWqqBSz....",
-                    "...kzSzSzSzk....",
-                    "....kkkkkkk.....",
-                    "................",
-                    "................",
-                    "................",
-                    "................"}),
-            Map.entry("item/vesper_ingot", new String[] {
-                    "................",
-                    "................",
-                    "................",
-                    "................",
-                    "......xSxSxx....",
-                    ".....xVWVVBvx...",
-                    "....xVBVVWvSx...",
-                    "...xWVVBvWvSx...",
-                    "..xvBWvvBWvS....",
-                    "..xSvBWvvBSx....",
-                    "...kxSxSxSxk....",
-                    "....kkkkkkk.....",
-                    "................",
-                    "................",
-                    "................",
-                    "................"}),
+            Map.entry("item/mandate_ingot", bar("nzNqQZ", "hGsSwB")),  // Cradlium streaked with Hexium
+            Map.entry("item/vesper_ingot", bar("mxMvlV", "hGsSwB")),   // Vigilite streaked with Hexium
             // ---- one signature item per alloy
             Map.entry("item/mandate_blade", new String[] {
                     "..............dW",

@@ -5,8 +5,8 @@ import java.util.function.BiPredicate;
 import javax.imageio.ImageIO;
 
 /**
- * Paints the three ore gear sets (docs/gear-sets.md): item icons, worn armour layers, the two new ingots
- * and their refining items, and the three ores in a traditional ore-spot style. Palettes from the
+ * Paints the three ore gear sets (docs/gear-sets.md): item icons, worn armour layers, the refining
+ * items (the ingots are PaintStoryItems bars), and the three ores in a traditional ore-spot style. Palettes from the
  * design pass. Shapes are built from simple geometry, then outlined and lit from the upper left.
  *
  *   java -cp mod/build/classes/java/main tools/textures/PaintOreGear.java mod/src/main/resources/assets/allclear/textures
@@ -41,8 +41,7 @@ public class PaintOreGear {
             save("models/armor/" + p.name + "_layer_1_glow", glowMask(p, ImageIO.read(new File(root, "models/armor/" + p.name + "_layer_1.png"))));
             save("models/armor/" + p.name + "_layer_2_glow", glowMask(p, ImageIO.read(new File(root, "models/armor/" + p.name + "_layer_2.png"))));
         }
-        save("item/vigilite_ingot", icon(VIGIL, INGOT));
-        save("item/hexium_ingot", icon(SOVEREIGN, INGOT));
+        // vigilite_ingot and hexium_ingot are bars painted by PaintStoryItems (Dec 13), with the other ingots
         save("item/unrefined_vigilite", icon(VIGIL, LUMP));
         save("item/hexium_lattice", icon(SOVEREIGN, LATTICE));
         save("block/cradlite_veins", ore(CRADLE, CRADLITE_SPOTS));
@@ -215,23 +214,6 @@ public class PaintOreGear {
     // ------------------------------------------------------------------ armour icons and ingots (masks)
     // '#' metal, 'v' visor or set accent, 'u' undersuit (dark), '.' empty
 
-    static final String[] INGOT = {
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-            "......######....",
-            ".....########...",
-            "....#####v###...",
-            "...####vv###....",
-            "...#########....",
-            "....#######.....",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................"};
     static final String[] LUMP = {
             "................",
             "................",
@@ -276,7 +258,7 @@ public class PaintOreGear {
             if (c == 'v') px[y][x] = p == CRADLE ? p.h : p == VIGIL ? p.h : p.a;
             if (c == 'u') px[y][x] = p.under;
         }
-        if (rows != INGOT && rows != LUMP && rows != LATTICE) detail(px, m, p);
+        if (rows != LUMP && rows != LATTICE) detail(px, m, p);
         return image(px);
     }
 
