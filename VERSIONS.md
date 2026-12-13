@@ -12,6 +12,19 @@ When we cut a version:
 
 ---
 
+## 0.0.174 (2026-12-13)
+
+**All Clear 0.0.174: lights glow under shaders, Inventory Essentials, ore in cave walls**
+
+- **Our lights glow under shaders.** With Iris and Euphoria Patches, light strips, the flood strip, hex nodes and panels,
+  holograms, the jammer core, Vigilite and Cradlium glow and bloom about as brightly as glowstone.
+- **Inventory Essentials** joins the pack: ctrl-click moves one item, ctrl-shift-click moves every item of that kind.
+- **Ore shows in cave walls.** Cradlite and Hexium no longer skip the blocks that face air, so a vein that meets a
+  cave shows all of itself, like Vigilite already did. Only newly generated chunks change.
+- **Music comes back sooner after silence.** After a silent night, a death or a cinematic the quiet spell lasts 1-3
+  minutes instead of the next track's full 10-20 minute delay.
+- The CurseForge export asks for 8 GB of RAM.
+
 ## 0.0.173 (2026-12-11)
 
 **All Clear 0.0.173: every thruster heard, Ctrl brings the Pilgrim down**
