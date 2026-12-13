@@ -19,7 +19,7 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 **All Clear 0.0.177: music you can hear, a softer piano, the ore hammer, glowing ores**
 
-- **Music comes more often.** Every track, ours and Minecraft's, waits at most 1-3 minutes after the last one.
+- **Music comes more often.** Every track, All Clear's and Minecraft's, waits at most 1-3 minutes after the last one.
   Minecraft's day music waited 10-20 minutes, also after joining a world, so a short session often heard nothing.
 - **A rebuilt piano.** The whole score is re-rendered with a modelled felt upright (24 stiff-string partials,
   three detuned strings, a soft hammer, a piano's two-stage decay, hammer knock and damper) in place of six sine
@@ -66,7 +66,7 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 **All Clear 0.0.174: lights glow under shaders, Inventory Essentials, ore in cave walls**
 
-- **Our lights glow under shaders.** With Iris and Euphoria Patches, light strips, the flood strip, hex nodes and panels,
+- **The lights glow under shaders.** With Iris and Euphoria Patches, light strips, the flood strip, hex nodes and panels,
   holograms, the jammer core, Vigilite and Cradlium glow and bloom about as brightly as glowstone.
 - **Inventory Essentials** joins the pack: ctrl-click moves one item, ctrl-shift-click moves every item of that kind.
 - **Ore shows in cave walls.** Cradlite and Hexium no longer skip the blocks that face air, so a vein that meets a
