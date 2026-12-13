@@ -1,0 +1,29 @@
+# Our ores at night with shaders on (ShaderGlow ORES): each should glow like the vanilla ores beside it.
+# Front row: cradlite, vigilite, hexium; back row: iron, diamond, emerald and deepslate copper for comparison.
+size 1600 900
+world oreglow 20261213
+wait 120
+run allclear intro world off
+run gamemode creative
+run gamerule doDaylightCycle false
+run gamerule doWeatherCycle false
+run weather clear
+run time set 18000
+run tp @s 3000 201 2999 0 30
+wait 200
+run fill 2988 199 2996 3012 199 3014 minecraft:polished_deepslate
+run fill 2988 200 2996 3012 215 3014 minecraft:air
+run setblock 2997 200 3003 allclear:cradlite_ore
+run setblock 3000 200 3003 allclear:vigilite_ore
+run setblock 3003 200 3003 allclear:hexium_ore
+run setblock 2996 200 3006 minecraft:iron_ore
+run setblock 2999 200 3006 minecraft:diamond_ore
+run setblock 3002 200 3006 minecraft:emerald_ore
+run setblock 3004 200 3006 minecraft:deepslate_copper_ore
+gui off
+wait 400
+shot ore_01_row
+run tp @s 3000 201.5 3000 0 35
+wait 80
+shot ore_02_close
+quit

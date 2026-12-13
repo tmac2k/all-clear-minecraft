@@ -78,6 +78,20 @@ public final class ShaderGlow {
         rule("flare", Glow.TORCH, 1);
     }
 
+    /**
+     * Our ores, for the pack's "Glowing Ores" setting. Complementary (and Euphoria Patches on it) keeps IDs for
+     * modded ores by host rock (block.10024 stone, 10026 netherrack, 10028 end stone) and lights the pixels that
+     * differ from the texture's border, so each ore is one baked texture (mod/tools/BakeOreTextures.java). Other
+     * packs get the ID of a vanilla ore of about the same colour.
+     */
+    record Ore(int complementaryId, Block standIn) {
+    }
+
+    static final Map<String, Ore> ORES = Map.of(
+            "cradlite_ore", new Ore(10024, Blocks.DEEPSLATE_COPPER_ORE),
+            "vigilite_ore", new Ore(10026, Blocks.EMERALD_ORE),
+            "hexium_ore", new Ore(10028, Blocks.DIAMOND_ORE));
+
     private static void rule(String path, Glow glow, int minLight) {
         RULES.put(path, new Rule(glow, minLight, false));
     }
@@ -105,7 +119,19 @@ public final class ShaderGlow {
                 added++;
             }
         }
-        com.tmac2k.allclear.AllClear.LOGGER.info("Shader glow: {} All Clear block states mapped ({})", added, euphoria ? "Euphoria Patches" : "vanilla stand-ins");
+        boolean complementary = euphoria || complementary(ids);
+        for (Map.Entry<String, Ore> e : ORES.entrySet()) {
+            Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("allclear", e.getKey()));
+            if (block == Blocks.AIR) continue;
+            int id = complementary ? e.getValue().complementaryId() : standInId(ids, e.getValue().standIn());
+            if (id < 0) continue;
+            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                if (ids.containsKey(state)) continue;
+                out.put(state, id);
+                added++;
+            }
+        }
+        com.tmac2k.allclear.AllClear.LOGGER.info("Shader glow: {} All Clear block states mapped ({})", added, euphoria ? "Euphoria Patches" : complementary ? "Complementary" : "vanilla stand-ins");
         return added == 0 ? ids : out;
     }
 
@@ -113,6 +139,11 @@ public final class ShaderGlow {
     private static int standInId(Object2IntMap<BlockState> ids, Block standIn) {
         BlockState s = standIn.defaultBlockState();
         return ids.containsKey(s) ? ids.getInt(s) : -1;
+    }
+
+    /** Whether the pack numbers blocks as Complementary does: iron ore at 10272, diamond ore at 10320. */
+    private static boolean complementary(Object2IntMap<BlockState> ids) {
+        return standInId(ids, Blocks.IRON_ORE) == 10272 && standInId(ids, Blocks.DIAMOND_ORE) == 10320;
     }
 
     /** Whether the active pack is patched by Euphoria Patches (its patched copy is named "... + EuphoriaPatches_x"). */
