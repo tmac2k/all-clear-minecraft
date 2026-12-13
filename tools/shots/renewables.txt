@@ -1,0 +1,49 @@
+# docs/renewable-ores-plan.md, in the full pack: every new recipe loads, the three crops and the three ore bees
+# exist, and the new items are real. Each "recipe give" returns 1 when the recipe loaded and fails when it didn't.
+size 1600 900
+world renewtest 20261213
+wait 200
+run allclear intro world off
+run gamemode creative
+run time set 6000
+run weather clear
+run recipe give @s allclear:create/pressed_carbon
+run recipe give @s allclear:create/carbon_core
+run recipe give @s allclear:create/diamond
+run recipe give @s allclear:create/debris_compound
+run recipe give @s allclear:create/netherite_scrap
+run recipe give @s allclear:create/prosperity_shard
+run recipe give @s allclear:mystical/magical_soil
+run recipe give @s allclear:accord_comb
+run recipe give @s allclear:keystone
+run recipe give @s allclear:vigilite_block
+run recipe give @s allclear:hexium_nugget
+run recipe give @s productivebees:bee_breeding/allclear/cradlium_bee
+run recipe give @s productivebees:centrifuge/allclear/honeycomb_hexium
+run recipe give @s alltheores:crafting/hammer/iron/dust_from_raw
+run fill ~-4 ~-1 ~-4 ~4 ~-1 ~4 minecraft:grass_block
+run fill ~-4 ~ ~-4 ~4 ~4 ~4 minecraft:air
+run setblock ~2 ~-1 ~3 allclear:magical_soil
+run setblock ~2 ~ ~3 mysticalagradditions:insanium_farmland
+run setblock ~2 ~1 ~3 mysticalagriculture:cradlium_crop[age=7]
+run setblock ~0 ~-1 ~3 allclear:magical_soil
+run setblock ~0 ~ ~3 mysticalagradditions:insanium_farmland
+run setblock ~0 ~1 ~3 mysticalagriculture:vigilite_crop[age=7]
+run setblock ~-2 ~-1 ~3 allclear:magical_soil
+run setblock ~-2 ~ ~3 mysticalagradditions:insanium_farmland
+run setblock ~-2 ~1 ~3 mysticalagriculture:hexium_crop[age=7]
+run setblock ~3 ~ ~5 allclear:vigilite_block
+run setblock ~-3 ~ ~5 allclear:hexium_block
+run summon productivebees:configurable_bee ~1 ~1 ~5 {type:"productivebees:cradlium",NoAI:1b}
+run summon productivebees:configurable_bee ~0 ~1 ~5 {type:"productivebees:vigilite",NoAI:1b}
+run summon productivebees:configurable_bee ~-1 ~1 ~5 {type:"productivebees:hexium",NoAI:1b}
+run give @s allclear:accord_comb
+run give @s mysticalagriculture:cradlium_seeds
+run give @s mysticalagriculture:hexium_essence 8
+run give @s allclear:carbon_core
+run give @s alltheores:iron_dust
+run give @s productivebees:configurable_honeycomb[productivebees:bee_type="productivebees:vigilite"]
+run tp @s ~ ~ ~ 0 20
+wait 80
+shot renew_01_crops_bees
+quit
