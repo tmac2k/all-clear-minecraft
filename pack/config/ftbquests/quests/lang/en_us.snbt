@@ -41,6 +41,9 @@
 	quest.002439CCF5BC13E3.quest_desc: ["Under your feet, machinery that hasn't moved in forty years starts up.", "", "&6Go deep enough into a bunker to wake it.&r"]
 	quest.002439CCF5BC13E3.quest_subtitle: "Deeper in"
 	quest.002439CCF5BC13E3.title: "Something Old"
+	quest.002C59B10598A140.quest_desc: ["Raw gold cracks into two &6gold dust&r with the same hammer. Smelt each into an ingot."]
+	quest.002C59B10598A140.quest_subtitle: "Same trick"
+	quest.002C59B10598A140.title: "Gold Too"
 	quest.00E766395A7AE35A.quest_desc: ["Not on its census. They never breathed the Truce."]
 	quest.00E766395A7AE35A.quest_subtitle: "Who are the people in masks?"
 	quest.00E766395A7AE35A.title: "Answered"
@@ -879,6 +882,9 @@
 	quest.59EA564C5CC2AD16.quest_desc: ["For the first time since the Pilgrim left: someone real, on the other end."]
 	quest.59EA564C5CC2AD16.quest_subtitle: "A human voice"
 	quest.59EA564C5CC2AD16.title: "Marian Colony Control"
+	quest.5A1C641D31BF169A.quest_desc: ["Smelt raw iron and you get one ingot. Crack it first and you get two.", "", "Make an &6ore hammer&r: two &6blocks of copper&r and three sticks (JEI shows the shape). Put the hammer and a &6raw iron&r (or an iron ore block) in a crafting grid: out come &6two iron dust&r, and the hammer stays in the grid.", "", "Smelt the dust. Each one is an ingot.", "{@pagebreak}", "Raw gold works the same way, and copper, and most metals you'll dig up.", "", "Every crack wears the hammer down a little. Iron, bronze and the rest make hammers that last longer."]
+	quest.5A1C641D31BF169A.quest_subtitle: "Day two: don't smelt raw ore"
+	quest.5A1C641D31BF169A.title: "Twice the Iron"
 	quest.5ADC10414F2E31E6.quest_desc: ["Each screen is a day. Six of them calm. The seventh black."]
 	quest.5ADC10414F2E31E6.quest_subtitle: "A wall of monitors"
 	quest.5ADC10414F2E31E6.title: "Seven Days"
@@ -1270,6 +1276,7 @@
 	task.17771C6302F4E0B1.title: "Complete 5 lots on the request board"
 	task.1897F4A443D47262.title: "Send something down the delivery hatch"
 	task.190E4467DBB0086C.title: "Read this, then click here to complete"
+	task.1941532449FBFCBB.title: "Crack raw iron into 2 iron dust"
 	task.195D3F027DFB3774.title: "Find STEWARD's cache"
 	task.1983B3BE94ADBA56.title: "Read this, then click here to complete"
 	task.1A68F982D852DC04.title: "Enter it"
@@ -1515,6 +1522,7 @@
 	task.76A093052CA859DF.title: "Survive night one without dying"
 	task.76E5FD27962BD26B.title: "Kill a Packleader or an Elder"
 	task.7779F03C2A426116.title: "Stop ARGUS's keeper"
+	task.77A3F9481F49E9DF.title: "Crack raw gold into 2 gold dust"
 	task.77EB77655D5CE61F.title: "Kill a hold's Elder"
 	task.78AB0B155CC45DF6.title: "Wonder about it"
 	task.78AB0C155CC45FA9.title: "Find out"

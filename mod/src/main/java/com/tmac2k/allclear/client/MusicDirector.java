@@ -149,7 +149,7 @@ public final class MusicDirector {
             held = false;
             quietUntil = ticks + delay(want);
         }
-        Music out = want != null && ticks - quietUntil < 0 ? null : want;
+        Music out = want != null && ticks - quietUntil < 0 ? null : paced(want);
         lastMusic = out;
         if (out != event.getMusic()) event.setMusic(out);
     }
@@ -214,6 +214,22 @@ public final class MusicDirector {
 
     /** The quiet spell after silence is at most one to three minutes. */
     static final int QUIET_MIN = 60 * 20, QUIET_MAX = 3 * 60 * 20;
+
+    private static final Map<Music, Music> PACED = new java.util.IdentityHashMap<>();
+
+    /**
+     * The same music with its gap between tracks capped at {@value #QUIET_MIN}-{@value #QUIET_MAX} ticks. Vanilla's
+     * overworld music waits 10-20 minutes between tracks (and on joining a world), and it holds most of the day's
+     * slots, so a short session often heard no music at all. The manager also pulls a pending delay down to the
+     * music's max each tick, so a long wait already under way shortens too. Cached, so the same music stays the
+     * same instance from tick to tick.
+     */
+    @Nullable
+    private static Music paced(@Nullable Music m) {
+        if (m == null || m.getMaxDelay() <= QUIET_MAX) return m;
+        return PACED.computeIfAbsent(m, k -> new Music(k.getEvent(),
+                Math.min(QUIET_MIN, k.getMinDelay()), QUIET_MAX, k.replaceCurrentMusic()));
+    }
 
     /** The quiet spell before music returns after silence: the music's own min-max delay, capped at one to three minutes. */
     private static int delay(Music m) {

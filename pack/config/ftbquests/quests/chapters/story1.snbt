@@ -374,6 +374,34 @@
 		}
 		{
 			dependencies: ["23396BB192324F67"]
+			icon: { id: "alltheores:copper_ore_hammer" }
+			id: "5A1C641D31BF169A"
+			optional: true
+			rewards: [
+				{ auto: "enabled", count: 4, id: "4D354822A6250EC5", item: { count: 1, id: "minecraft:raw_iron" }, type: "item" }
+			]
+			tasks: [
+				{ count: 2L, id: "1941532449FBFCBB", item: { count: 1, id: "alltheores:iron_dust" }, type: "item" }
+			]
+			x: 31.03392857142857d
+			y: -3.0d
+		}
+		{
+			dependencies: ["5A1C641D31BF169A"]
+			icon: { id: "minecraft:raw_gold" }
+			id: "002C59B10598A140"
+			optional: true
+			rewards: [
+				{ auto: "enabled", count: 3, id: "43A34235B37872C5", item: { count: 1, id: "minecraft:raw_gold" }, type: "item" }
+			]
+			tasks: [
+				{ count: 2L, id: "77A3F9481F49E9DF", item: { count: 1, id: "alltheores:gold_dust" }, type: "item" }
+			]
+			x: 31.03392857142857d
+			y: -4.5d
+		}
+		{
+			dependencies: ["23396BB192324F67"]
 			icon: { id: "minecraft:water_bucket" }
 			id: "538274B534462330"
 			optional: true

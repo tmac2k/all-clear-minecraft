@@ -176,6 +176,25 @@ final class Ch1Wake {
                 .check()
                 .give("allclear:flare", 8).loot("tier1").xp(200);
 
+        c.quest("ore_hammer", 0, -3).title("Twice the Iron").icon("alltheores:copper_ore_hammer").optional().after("dawn")
+                .subtitle("Day two: don't smelt raw ore")
+                .desc("Smelt raw iron and you get one ingot. Crack it first and you get two.",
+                        "",
+                        "Make an &6ore hammer&r: two &6blocks of copper&r and three sticks (JEI shows the shape). Put the hammer and a &6raw iron&r (or an iron ore block) in a crafting grid: out come &6two iron dust&r, and the hammer stays in the grid.",
+                        "",
+                        "Smelt the dust. Each one is an ingot.")
+                .more("Raw gold works the same way, and copper, and most metals you'll dig up.",
+                        "",
+                        "Every crack wears the hammer down a little. Iron, bronze and the rest make hammers that last longer.")
+                .item("alltheores:iron_dust", 2, "Crack raw iron into 2 iron dust")
+                .give("minecraft:raw_iron", 4);
+
+        c.quest("gold_dust", 0, -4.5).title("Gold Too").icon("minecraft:raw_gold").optional().after("ore_hammer")
+                .subtitle("Same trick")
+                .desc("Raw gold cracks into two &6gold dust&r with the same hammer. Smelt each into an ingot.")
+                .item("alltheores:gold_dust", 2, "Crack raw gold into 2 gold dust")
+                .give("minecraft:raw_gold", 3);
+
         c.quest("water", 0, 1.5).title("A Bucket of Water").icon("minecraft:water_bucket").optional().after("dawn")
                 .subtitle("For later")
                 .desc("Water puts out a fire, breaks a fall, and later turns a wheel. Three iron ingots make a bucket.")
