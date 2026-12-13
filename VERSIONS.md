@@ -8,11 +8,14 @@ When we cut a version:
 
 1. Bump `version` in `pack/pack.toml` and `mod_version` in `mod/gradle.properties`.
 2. Add an entry at the top of this file.
-3. Commit, then tag that commit: `git tag -a v0.0.X -m "All Clear 0.0.X"`.
+3. Commit, then tag that commit: `git tag -a v0.0.X -m "All Clear 0.0.X (beta)"`.
+
+**All Clear is in beta** (from 0.0.177). Versions stay `0.0.X`; each entry below is a beta, and every
+CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release Type: Beta.
 
 ---
 
-## 0.0.177 (2026-12-13)
+## 0.0.177 (2026-12-13, beta)
 
 **All Clear 0.0.177: music you can hear, a softer piano, the ore hammer, glowing ores**
 

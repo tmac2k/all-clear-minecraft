@@ -18,6 +18,6 @@ git add pack/mods/allclear-$VERSION.jar pack/index.toml pack/pack.toml mod/gradl
 git commit -q -m "$TITLE"
 git fetch -q origin
 git rebase -q --rebase-merges origin/main
-git tag -a "v$VERSION" -m "All Clear $VERSION"
+git tag -a "v$VERSION" -m "All Clear $VERSION (beta)"
 git push -q origin HEAD:main
 echo "Released $VERSION at $(git rev-parse --short HEAD)"

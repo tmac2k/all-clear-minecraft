@@ -119,3 +119,5 @@ try {
 }
 finally { $zip.Dispose() }
 Write-Host "CurseForge pack: $zipPath"
+# All Clear is in beta (owner, Dec 13): versions stay 0.0.X, and every upload is marked Beta on CurseForge.
+Write-Host "Upload it with Release Type: Beta (the All Clear Core jar too)." -ForegroundColor Yellow
