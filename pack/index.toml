@@ -5,6 +5,10 @@ file = "config/DistantHorizons.toml"
 hash = "5a1ff4d9e9a631e75874b1d1b9a0d1f74b2088721afe90f223f979823b1961ac"
 
 [[files]]
+file = "config/almostunified/unification/materials.json"
+hash = "81357ad15f135bcc2c298e7406937420a992f76c9430b6760b9ac4961d9fa0ca"
+
+[[files]]
 file = "config/ars_nouveau-common.toml"
 hash = "b1a7e267eac38e5dab7a225798f854333eb45a405e1caee6e895af1cc51b006f"
 
