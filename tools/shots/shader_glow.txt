@@ -1,0 +1,50 @@
+# Our light blocks at night with shaders on (ShaderGlow): each should glow in its own colour.
+# Built far from spawn (the crash site) on a dark floor; the back row has a monitor, survey beacon,
+# sea lantern and glowstone for comparison.
+size 1600 900
+world glow 20261212
+wait 120
+run allclear intro world off
+run gamemode creative
+run gamerule doDaylightCycle false
+run gamerule doWeatherCycle false
+run weather clear
+run time set 18000
+run tp @s 3000 201 2999 0 30
+wait 200
+run fill 2988 199 2996 3012 199 3014 minecraft:polished_deepslate
+run fill 2988 200 2996 3012 215 3014 minecraft:air
+run setblock 2992 200 3004 allclear:light_strip_white
+run setblock 2993 200 3004 allclear:light_strip_warm_white
+run setblock 2994 200 3004 allclear:light_strip_cyan
+run setblock 2995 200 3004 allclear:light_strip_blue
+run setblock 2996 200 3004 allclear:light_strip_green
+run setblock 2997 200 3004 allclear:light_strip_orange
+run setblock 2998 200 3004 allclear:light_strip_red
+run setblock 2999 200 3004 allclear:flickering_light_strip_teal[lit=true]
+run setblock 3000 200 3004 allclear:flood_strip[lit=true]
+run setblock 3001 200 3004 allclear:steward_hex_panel
+run setblock 3002 200 3004 allclear:steward_hex_node[lit=true]
+run setblock 3003 200 3004 allclear:jammer_core
+run setblock 3004 200 3004 allclear:hologram_land
+run setblock 3005 200 3004 allclear:hologram_sea
+run setblock 3006 200 3004 allclear:vigilite_heart
+run setblock 3007 200 3004 allclear:cradlium_block
+run setblock 3008 200 3004 allclear:flare
+run setblock 2996 200 3007 allclear:monitor
+run setblock 2998 200 3007 allclear:survey_beacon[lit=true]
+run setblock 3002 200 3007 minecraft:sea_lantern
+run setblock 3004 200 3007 minecraft:glowstone
+gui off
+wait 400
+shot glow_01_row
+run tp @s 2995 201.5 3001 0 30
+wait 80
+shot glow_02_left
+run tp @s 3004 201.5 3001 0 30
+wait 80
+shot glow_03_right
+run tp @s 3000 201.5 3001 0 30
+wait 80
+shot glow_04_middle
+quit

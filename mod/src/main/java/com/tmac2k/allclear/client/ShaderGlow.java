@@ -41,30 +41,34 @@ public final class ShaderGlow {
             this.standIn = standIn;
         }
 
-        int euphoriaId() {
-            return this == TORCH ? -1 : 21000 + 2 * ordinal();
+        int euphoriaId(boolean strong) {
+            return this == TORCH ? -1 : (strong ? 21026 : 21000) + 2 * ordinal();
         }
     }
 
-    /** A glow for a block's states that give at least {@code minLight} (so a switched-off strip stays dark). */
-    record Rule(Glow glow, int minLight) {
+    /**
+     * A glow for a block's states that give at least {@code minLight} (so a switched-off strip stays dark). Strong
+     * lights are all lamp, so they take Euphoria's constant "Emissive Blocks" IDs (block.21026-21050: glow 3.0, about
+     * glowstone's); the rest take its "Modded Light Source" IDs, which glow from 1.0 up with the texture's brightness.
+     */
+    record Rule(Glow glow, int minLight, boolean strong) {
     }
 
     static final Map<String, Rule> RULES = new HashMap<>();
 
     static {
-        rule("light_strip_white", Glow.WHITE, 5);
-        rule("light_strip_warm_white", Glow.WHITE, 5);
-        rule("light_strip_cyan", Glow.CYAN, 5);
-        rule("light_strip_blue", Glow.BLUE, 5);
-        rule("light_strip_green", Glow.LIME, 5);
-        rule("light_strip_orange", Glow.ORANGE, 5);
-        rule("light_strip_red", Glow.RED, 1);               // the dim markers a launched colony leaves on
-        rule("flickering_light_strip_teal", Glow.CYAN, 5);  // lit only; the off flicker keeps its faint glow
-        rule("flood_strip", Glow.ORANGE, 5);
+        strong("light_strip_white", Glow.WHITE, 5);
+        strong("light_strip_warm_white", Glow.WHITE, 5);
+        strong("light_strip_cyan", Glow.CYAN, 5);
+        strong("light_strip_blue", Glow.BLUE, 5);
+        strong("light_strip_green", Glow.LIME, 5);
+        strong("light_strip_orange", Glow.ORANGE, 5);
+        strong("light_strip_red", Glow.RED, 1);               // the dim markers a launched colony leaves on
+        strong("flickering_light_strip_teal", Glow.CYAN, 5);  // lit only; the off flicker keeps its faint glow
+        strong("flood_strip", Glow.ORANGE, 5);
         rule("steward_hex_panel", Glow.CYAN, 1);
-        rule("steward_hex_node", Glow.CYAN, 5);
-        rule("jammer_core", Glow.CYAN, 1);
+        strong("steward_hex_node", Glow.CYAN, 5);
+        strong("jammer_core", Glow.CYAN, 1);
         rule("hologram_land", Glow.CYAN, 1);
         rule("hologram_sea", Glow.LIGHT_BLUE, 1);
         rule("vigilite_heart", Glow.LIME, 1);
@@ -73,7 +77,11 @@ public final class ShaderGlow {
     }
 
     private static void rule(String path, Glow glow, int minLight) {
-        RULES.put(path, new Rule(glow, minLight));
+        RULES.put(path, new Rule(glow, minLight, false));
+    }
+
+    private static void strong(String path, Glow glow, int minLight) {
+        RULES.put(path, new Rule(glow, minLight, true));
     }
 
     /** The shader pack's block ID map with our lights added; the same map when there is nothing to add to. */
@@ -87,7 +95,7 @@ public final class ShaderGlow {
             Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("allclear", e.getKey()));
             if (block == Blocks.AIR) continue;
             Rule rule = e.getValue();
-            int id = euphoria && rule.glow().euphoriaId() >= 0 ? rule.glow().euphoriaId() : standInId(ids, rule.glow().standIn);
+            int id = euphoria && rule.glow().euphoriaId(rule.strong()) >= 0 ? rule.glow().euphoriaId(rule.strong()) : standInId(ids, rule.glow().standIn);
             if (id < 0) continue;
             for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                 if (ids.containsKey(state) || state.getLightEmission() < rule.minLight()) continue;
