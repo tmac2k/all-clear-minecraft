@@ -50,25 +50,26 @@ public class PaintStoryItems {
     );
 
     /**
-     * The ingot bar (Dec 13): a long block seen from above and the front, like every other ingot in the
-     * pack, in place of the old half-size lumps. Roles: O outline, D dark, S shadow (the end face),
-     * M mid (the front face), L light (the top face), H highlight (where the top meets the front).
+     * The ingot bar: vanilla's iron ingot, pixel for pixel in silhouette and shading, as All The Ores and
+     * the rest of the pack use it, so ours sit in a row with theirs. Traced from iron_ingot.png by tone:
+     * H highlight (white), L light (top face), M mid, S shadow (the two shadow greys), D dark (the lit
+     * edge), O outline (the shadowed edge).
      */
     static final String[] BAR = {
             "................",
             "................",
-            "................",
-            ".....OOOOOOOOOO.",
-            "....OLLLLLLLLLSO",
-            "...OLLLLLLLLLSSO",
-            "..OHHHHHHHHHSSSO",
-            ".OLMMMMMMMMSSDO.",
-            ".OMMMMMMMMMSDO..",
-            ".OMMMMMMMMMDO...",
-            ".OSSSSSSSSSO....",
-            "..OOOOOOOOO.....",
-            "................",
-            "................",
+            "..........DD....",
+            ".......DDDMMS...",
+            "....DDDMLLLLMS..",
+            ".DDDMLLLLLLLLMS.",
+            "DHLLLLLLLLLLHHLS",
+            "DMHLLLLLLHHHLSMO",
+            "DMMHLLHHHLSSSSMO",
+            "DMMMHHLSSSSMMMMO",
+            "DSMMLSSSSSMMSOO.",
+            ".DSMLSSSSOOO....",
+            "..DSMSOOOO......",
+            "...DDOO.........",
             "................",
             "................"};
 
