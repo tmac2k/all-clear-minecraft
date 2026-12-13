@@ -1,6 +1,6 @@
 /**
  * Chapter 9, All Clear (game plan stage 10): the Keystone and the endings. The Keystone is the centre of
- * the chapter 3 page (Ch3Hub): its six parts sit around it. Each ending is its own
+ * the chapter 3 page (Ch3Hub): its seven parts sit around it. Each ending is its own
  * optional quest, so the book shows which ones a world has seen.
  */
 final class Ch9AllClear {
@@ -10,14 +10,14 @@ final class Ch9AllClear {
         var c = new BuildQuests.Chapter("ch9", BuildQuests.Group.STORY, "allclear:keystone", "All Clear",
                 "The last report");
 
-        c.quest("keystone", 0, 0).title("The Keystone").icon("allclear:keystone").shape("hexagon").size(3).after("ch8.onward", "hub.concord", "hub.mandate_seal", "hub.vesper_seal", "hub.uplink", "hub.cell", "hub.vane")
+        c.quest("keystone", 0, 0).title("The Keystone").icon("allclear:keystone").shape("hexagon").size(3).after("ch8.onward", "hub.concord", "hub.mandate_seal", "hub.vesper_seal", "hub.uplink", "hub.cell", "hub.vane", "hub.accord_comb")
                 .subtitle("A genuine order")
                 .desc("Clause 9 of the Keystone Protocol: STEWARD's directive may be amended only by a Keystone order, sealed with the three marks. Nobody thought anyone would be left to give one. STEWARD still obeys the Protocol.",
                         "",
-                        "&6Make the six parts around this page, then the Keystone.&r")
-                .more("Six parts, one from everything you've learned to build. Three are the marks: the &6Concord&r, &6Mandate&r and &6Vesper&r seals. Three carry the order: the &6Marian Colony Uplink&r, a voice STEWARD doesn't own; the &6Keystone Cell&r, the power to send it; the &6Sky Vane&r, proof the sky is open.",
+                        "&6Make the seven parts around this page, then the Keystone.&r")
+                .more("Seven parts, one from everything you've learned to build. Three are the marks: the &6Concord&r, &6Mandate&r and &6Vesper&r seals. Three carry the order: the &6Marian Colony Uplink&r, a voice STEWARD doesn't own; the &6Keystone Cell&r, the power to send it; the &6Sky Vane&r, proof the sky is open. The seventh is the &6Accord Comb&r: Earth's three metals, gathered by bees.",
                         "",
-                        "Set them around a &6block of Cradlium&r, with &6two Hexium ingots&r at the top corners. Using it takes the full &6Sovereign suit&r. Forging an alloy once is enough to keep its ending open.")
+                        "Set them around the &6Accord Comb&r, with &6two Hexium ingots&r at the top corners. Using it takes the full &6Sovereign suit&r. Forging an alloy once is enough to keep its ending open.")
                 .item("allclear:keystone", 1)
                 .xp(500);
 

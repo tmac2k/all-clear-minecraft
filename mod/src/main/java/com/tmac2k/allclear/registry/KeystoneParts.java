@@ -24,6 +24,8 @@ public final class KeystoneParts {
     public static final DeferredItem<Item> MARIAN_UPLINK = part("marian_uplink");
     public static final DeferredItem<Item> KEYSTONE_CELL = part("keystone_cell");
     public static final DeferredItem<Item> SKY_VANE = part("sky_vane");
+    /** The seventh part (docs/renewable-ores-plan.md): combs from the three ore bees, around a block of Cradlium. */
+    public static final DeferredItem<Item> ACCORD_COMB = part("accord_comb");
 
     private static DeferredItem<Item> part(String name) {
         return ModItems.ITEMS.register(name, () -> new Item(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)) {
@@ -42,6 +44,6 @@ public final class KeystoneParts {
     public static void init() {}
 
     public static List<DeferredItem<Item>> all() {
-        return List.of(CONCORD_SEAL, MANDATE_SEAL, VESPER_SEAL, MARIAN_UPLINK, KEYSTONE_CELL, SKY_VANE);
+        return List.of(CONCORD_SEAL, MANDATE_SEAL, VESPER_SEAL, MARIAN_UPLINK, KEYSTONE_CELL, SKY_VANE, ACCORD_COMB);
     }
 }

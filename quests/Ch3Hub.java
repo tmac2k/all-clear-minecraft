@@ -1,5 +1,5 @@
 /**
- * Chapter 3 as one page: the Keystone in the middle, its six parts around it, and the three story
+ * Chapter 3 as one page: the Keystone in the middle, its seven parts around it, and the three story
  * sections (Our Own Voice, the Facility, Skyward) running in from the left (docs/questline-review.md).
  *
  * Each part takes one hard item from one machine mod. Three parts are open from the start of the
@@ -17,7 +17,7 @@ final class Ch3Hub {
         page.place(Ch8Skyward.build(), -19, 5.5);
         page.place(parts(), 0, 0);
         page.place(Ch9AllClear.build(), 0, 0);
-        // The page's art: a white-cyan plate behind each story section, the lattice ring through the six parts,
+        // The page's art: a white-cyan plate behind each story section, the lattice ring through the parts,
         // and a halo behind the Keystone once it's made.
         page.band("ch6", "Our Own Voice: build a relay", Chapters.BAND + "cyan.png", 0.6);
         page.band("ch7", "The Facility: free your crew", Chapters.BAND + "cyan.png", 0.6);
@@ -37,13 +37,13 @@ final class Ch3Hub {
                 .subtitle(part)
                 .desc(what,
                         "",
-                        "It goes into the &6" + part + "&r, one of the Keystone's six parts.")
+                        "It goes into the &6" + part + "&r, one of the Keystone's seven parts.")
                 .item(item, count)
                 .xp(150);
     }
 
     private static BuildQuests.Chapter parts() {
-        var c = new BuildQuests.Chapter("hub", BuildQuests.Group.STORY, "allclear:keystone", "The Keystone", "Six parts");
+        var c = new BuildQuests.Chapter("hub", BuildQuests.Group.STORY, "allclear:keystone", "The Keystone", "Seven parts");
 
         // Concord Seal: Ars Nouveau. Open from the start of the chapter.
         c.quest("source", 0, -7.5).title("A Block of Source").icon("ars_nouveau:source_gem_block").after("ch6.voice").hideLines()
@@ -184,6 +184,32 @@ final class Ch3Hub {
                 .desc("", "&7Adeyemi knows which tiles of the Pilgrim's heat shield came through. Settle her by the wreck, with a chest.")
                 .item("ad_astra:desh_plate", 6)
                 .loot("tier4").xp(150);
+        // Accord Comb: Productive Bees. Three ore bees, each bred from the one before, each working a block of its metal.
+        String comb = "productivebees:configurable_honeycomb|productivebees:bee_type=productivebees:";
+        c.quest("cradlium_bee", 2.0, -7.5).title("Cradlium Bees").icon("allclear:cradlium_nugget").after("ch6.voice").hideLines()
+                .subtitle("Productive Bees")
+                .desc("Bees that work Cradlium. Breed a diamond bee with a magmatic bee, feed them Cradlium ingots, and set a block of Cradlium by their hive.")
+                .more("&7Breeding takes four Cradlium ingots. Combs from an advanced beehive go through a centrifuge: wax, and now and then a Cradlium nugget.")
+                .item(comb + "cradlium", 4)
+                .loot("tier3").xp(100);
+        c.quest("vigilite_bee", 3.6, -7.5).title("Vigilite Bees").icon("allclear:vigilite_nugget").after("cradlium_bee").hideLines()
+                .subtitle("Productive Bees")
+                .desc("Breed a Cradlium bee with a zombie bee. What the Restless grew, these gather. They want a block of Vigilite by the hive.")
+                .item(comb + "vigilite", 4)
+                .loot("tier3").xp(100);
+        c.quest("hexium_bee", 5.2, -7.5).title("Hexium Bees").icon("allclear:hexium_nugget").after("vigilite_bee").hideLines()
+                .subtitle("Productive Bees")
+                .desc("Breed a Vigilite bee with an ender bee. They work a block of Hexium: STEWARD's lattice, carried off a grain at a time.")
+                .item(comb + "hexium", 4)
+                .loot("tier3").xp(100);
+        c.quest("accord_comb", 2.8, -4.3).title("Accord Comb").icon("allclear:accord_comb").shape("hexagon").size(1.5).after("hexium_bee")
+                .subtitle("Earth, gathered by something alive")
+                .desc("Two combs each of Cradlium, Vigilite and Hexium, two honey blocks and a block of Cradlium.",
+                        "",
+                        "STEWARD remade the world with machines. This part was made by bees.")
+                .item("allclear:accord_comb", 1)
+                .loot("tier3").xp(250);
+
         c.quest("vane", -2.5, 4.3).title("Sky Vane").icon("allclear:sky_vane").shape("hexagon").size(1.5).after("desh")
                 .subtitle("Proof the sky is open")
                 .desc("Six desh plates and two Hexium ingots around an eye of ender.",

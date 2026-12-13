@@ -1,0 +1,13 @@
+{
+  "primaryColor": "#E8742A",
+  "secondaryColor": "#9A4515",
+  "particleColor": "#FFA24C",
+  "flowerTag": "c:storage_blocks/cradlium",
+  "selfbreed": false,
+  "breedingItem": "allclear:cradlium_ingot",
+  "breedingItemCount": 4,
+  "size": 0.7,
+  "fireproof": true,
+  "attributes": { "endurance": "endurance.medium" },
+  "conditions": [ { "type": "neoforge:mod_loaded", "modid": "allclear" } ]
+}

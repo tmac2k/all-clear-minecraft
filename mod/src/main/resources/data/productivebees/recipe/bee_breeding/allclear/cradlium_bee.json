@@ -1,0 +1,2 @@
+{ "type": "productivebees:bee_breeding", "parent1": "productivebees:diamond", "parent2": "productivebees:magmatic", "offspring": "productivebees:cradlium",
+  "neoforge:conditions": [ { "type": "productivebees:bee_exists", "bee": "productivebees:diamond" }, { "type": "productivebees:bee_exists", "bee": "productivebees:magmatic" }, { "type": "productivebees:bee_exists", "bee": "productivebees:cradlium" } ] }

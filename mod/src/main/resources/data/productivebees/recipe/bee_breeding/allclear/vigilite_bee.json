@@ -1,0 +1,2 @@
+{ "type": "productivebees:bee_breeding", "parent1": "productivebees:cradlium", "parent2": "productivebees:zombie", "offspring": "productivebees:vigilite",
+  "neoforge:conditions": [ { "type": "productivebees:bee_exists", "bee": "productivebees:cradlium" }, { "type": "productivebees:bee_exists", "bee": "productivebees:zombie" }, { "type": "productivebees:bee_exists", "bee": "productivebees:vigilite" } ] }

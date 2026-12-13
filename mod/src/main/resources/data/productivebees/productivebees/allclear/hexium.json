@@ -1,0 +1,13 @@
+{
+  "primaryColor": "#F2F2EE",
+  "secondaryColor": "#3A86C8",
+  "particleColor": "#9FD3FF",
+  "flowerTag": "c:storage_blocks/hexium",
+  "selfbreed": false,
+  "breedingItem": "allclear:hexium_ingot",
+  "breedingItemCount": 4,
+  "size": 0.7,
+  
+  "attributes": { "endurance": "endurance.medium" },
+  "conditions": [ { "type": "neoforge:mod_loaded", "modid": "allclear" } ]
+}

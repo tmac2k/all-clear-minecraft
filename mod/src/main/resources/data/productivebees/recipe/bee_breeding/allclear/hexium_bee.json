@@ -1,0 +1,2 @@
+{ "type": "productivebees:bee_breeding", "parent1": "productivebees:vigilite", "parent2": "productivebees:ender", "offspring": "productivebees:hexium",
+  "neoforge:conditions": [ { "type": "productivebees:bee_exists", "bee": "productivebees:vigilite" }, { "type": "productivebees:bee_exists", "bee": "productivebees:ender" }, { "type": "productivebees:bee_exists", "bee": "productivebees:hexium" } ] }

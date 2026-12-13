@@ -1,0 +1,12 @@
+{
+  "name": "Hexium",
+  "type": "mysticalagriculture:resource",
+  "tier": "mysticalcustomization:magical",
+  "ingredient": { "tag": "c:storage_blocks/hexium" },
+  "color": "9FD3FF",
+  "textures": {
+    "flower": "mysticalagriculture:block/flower_ingot",
+    "essence": "mysticalagriculture:item/essence_ingot"
+  },
+  "crux": "allclear:magical_soil"
+}

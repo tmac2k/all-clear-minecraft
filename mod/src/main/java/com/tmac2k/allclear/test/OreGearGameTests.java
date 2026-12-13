@@ -150,7 +150,7 @@ public final class OreGearGameTests {
             java.util.function.Function<String, ItemStack> it = id -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(AllClear.id(id)));
             return net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(
                     it.apply("hexium_ingot"), it.apply("mandate_seal"), it.apply("hexium_ingot"),
-                    it.apply("concord_seal"), it.apply("cradlium_block"), it.apply("vesper_seal"),
+                    it.apply("concord_seal"), it.apply("accord_comb"), it.apply("vesper_seal"),
                     uplink, it.apply("sky_vane"), it.apply("keystone_cell")));
         };
         @SuppressWarnings("unchecked")

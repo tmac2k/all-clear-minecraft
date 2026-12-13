@@ -61,6 +61,7 @@ public class AllClear {
                         com.tmac2k.allclear.registry.OreGear.tabItems().forEach(i -> out.accept(i.get()));
                         com.tmac2k.allclear.registry.KeystoneParts.all().forEach(i -> out.accept(i.get()));
                         com.tmac2k.allclear.registry.RelayParts.all().forEach(i -> out.accept(i.get()));
+                        com.tmac2k.allclear.registry.Renewables.tabItems().forEach(i -> out.accept(i.get()));
                         out.accept(com.tmac2k.allclear.registry.StoryItems.CREW_KEEPSAKE.get());   // D9
                         out.accept(com.tmac2k.allclear.registry.StoryItems.PACKLEADER_SPAWN_EGG.get());
                         out.accept(com.tmac2k.allclear.registry.StoryItems.LISTENER_SPAWN_EGG.get());
@@ -76,8 +77,9 @@ public class AllClear {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, com.tmac2k.allclear.story.MissionConfig.SPEC, "allclear-mission.toml");   // E S2
         com.tmac2k.allclear.registry.StoryItems.init();   // chapter 1's kit, into the shared registers below
         com.tmac2k.allclear.registry.OreGear.register(modBus);   // the three ore gear sets, into the shared item register
-        com.tmac2k.allclear.registry.KeystoneParts.init();   // the six parts of the Keystone
+        com.tmac2k.allclear.registry.KeystoneParts.init();   // the seven parts of the Keystone
         com.tmac2k.allclear.registry.RelayParts.init();   // D2: the relay in three parts
+        com.tmac2k.allclear.registry.Renewables.init();   // Create diamond/netherite, MA story-ore crops
         com.tmac2k.allclear.registry.SurveySuit.register(modBus);   // the thin survey suit the player wakes up in
         ModEntities.ENTITY_TYPES.register(modBus);
         ModBlocks.BLOCKS.register(modBus);

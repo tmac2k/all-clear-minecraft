@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["NNN", "NNN", "NNN"], "key": { "N": { "tag": "c:nuggets/cradlium" } }, "result": { "id": "allclear:cradlium_ingot", "count": 1 } }

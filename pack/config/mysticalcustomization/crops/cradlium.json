@@ -1,0 +1,12 @@
+{
+  "name": "Cradlium",
+  "type": "mysticalagriculture:resource",
+  "tier": "mysticalcustomization:magical",
+  "ingredient": { "tag": "c:storage_blocks/cradlium" },
+  "color": "E8742A",
+  "textures": {
+    "flower": "mysticalagriculture:block/flower_ingot",
+    "essence": "mysticalagriculture:item/essence_ingot"
+  },
+  "crux": "allclear:magical_soil"
+}

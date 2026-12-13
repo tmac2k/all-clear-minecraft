@@ -1,0 +1,13 @@
+{
+  "primaryColor": "#88CE80",
+  "secondaryColor": "#2E5A38",
+  "particleColor": "#B8FF9A",
+  "flowerTag": "c:storage_blocks/vigilite",
+  "selfbreed": false,
+  "breedingItem": "allclear:vigilite_ingot",
+  "breedingItemCount": 4,
+  "size": 0.7,
+  
+  "attributes": { "endurance": "endurance.medium" },
+  "conditions": [ { "type": "neoforge:mod_loaded", "modid": "allclear" } ]
+}

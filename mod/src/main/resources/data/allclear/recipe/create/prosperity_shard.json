@@ -1,0 +1,6 @@
+{ "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "create" }, { "type": "neoforge:mod_loaded", "modid": "mysticalagriculture" } ],
+  "type": "create:mixing", "heat_requirement": "heated",
+  "ingredients": [ { "tag": "c:gems/quartz" }, { "tag": "c:gems/quartz" }, { "tag": "c:gems/quartz" }, { "tag": "c:gems/quartz" },
+    { "tag": "c:nuggets/gold" }, { "tag": "c:nuggets/iron" },
+    { "type": "neoforge:single", "amount": 250, "fluid": "minecraft:water" } ],
+  "results": [ { "id": "mysticalagriculture:prosperity_shard", "count": 2 } ] }

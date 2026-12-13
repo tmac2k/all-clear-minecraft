@@ -455,8 +455,18 @@ public class BuildQuests {
                         case "advancement" -> sb.append("advancement: ").append(q(t.target())).append(", criterion: \"\", ")
                                 .append(qu.icon != null ? "icon: { id: " + q(qu.icon) + " }, " : "").append("id: ")
                                 .append(q(tid)).append(", type: \"advancement\"");
-                        case "item" -> sb.append(t.count() > 1 ? "count: " + t.count() + "L, " : "").append("id: ").append(q(tid))
-                                .append(", item: { count: 1, id: ").append(q(t.target())).append(" }, type: \"item\"");
+                        // "id|component=value": one data component the item must carry (a Productive Bees comb's bee type, say)
+                        case "item" -> {
+                            String[] part = t.target().split("\\|", 2);
+                            sb.append(t.count() > 1 ? "count: " + t.count() + "L, " : "").append("id: ").append(q(tid))
+                                    .append(", item: { ");
+                            if (part.length > 1) {
+                                String[] kv = part[1].split("=", 2);
+                                sb.append("components: { ").append(q(kv[0])).append(": ").append(q(kv[1])).append(" }, ");
+                            }
+                            sb.append("count: 1, id: ").append(q(part[0])).append(" }")
+                                    .append(part.length > 1 ? ", match_components: \"fuzzy\"" : "").append(", type: \"item\"");
+                        }
                         case "item_consume" -> sb.append("consume_items: true, ").append(t.count() > 1 ? "count: " + t.count() + "L, " : "").append("id: ").append(q(tid))
                                 .append(", item: { count: 1, id: ").append(q(t.target())).append(" }, type: \"item\"");
                         case "kill" -> sb.append("entity: ").append(q(t.target())).append(", id: ").append(q(tid))

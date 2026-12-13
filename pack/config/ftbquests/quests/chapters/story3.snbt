@@ -795,6 +795,67 @@
 			y: 7.5d
 		}
 		{
+			dependencies: ["6D667C1BB19B36B8"]
+			hide_dependency_lines: true
+			icon: { id: "allclear:cradlium_nugget" }
+			id: "71F81F3A4CE59A64"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "46F74ED3DD50A0F3", permission_level: 2, silent: true, type: "command" }
+				{ id: "46F74DD3DD509F40", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ count: 4L, id: "0775551DB3E67B21", item: { components: { "productivebees:bee_type": "productivebees:cradlium" }, count: 1, id: "productivebees:configurable_honeycomb" }, match_components: "fuzzy", type: "item" }
+			]
+			x: 2.0d
+			y: -7.5d
+		}
+		{
+			dependencies: ["71F81F3A4CE59A64"]
+			hide_dependency_lines: true
+			icon: { id: "allclear:vigilite_nugget" }
+			id: "651B2E45A5E9F054"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "386C4BF20D54C50F", permission_level: 2, silent: true, type: "command" }
+				{ id: "386C4AF20D54C35C", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ count: 4L, id: "366225D5C72483FD", item: { components: { "productivebees:bee_type": "productivebees:vigilite" }, count: 1, id: "productivebees:configurable_honeycomb" }, match_components: "fuzzy", type: "item" }
+			]
+			x: 3.6d
+			y: -7.5d
+		}
+		{
+			dependencies: ["651B2E45A5E9F054"]
+			hide_dependency_lines: true
+			icon: { id: "allclear:hexium_nugget" }
+			id: "6A85C5B82D395533"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "60C7BE8EB7A330B4", permission_level: 2, silent: true, type: "command" }
+				{ id: "60C7BF8EB7A33267", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ count: 4L, id: "7698DCD0EAC0ED02", item: { components: { "productivebees:bee_type": "productivebees:hexium" }, count: 1, id: "productivebees:configurable_honeycomb" }, match_components: "fuzzy", type: "item" }
+			]
+			x: 5.2d
+			y: -7.5d
+		}
+		{
+			dependencies: ["6A85C5B82D395533"]
+			icon: { id: "allclear:accord_comb" }
+			id: "392ADC56FCBBF62E"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "62C5C9AD2678B3D7", permission_level: 2, silent: true, type: "command" }
+				{ id: "62C5C8AD2678B224", type: "xp", xp: 250 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ id: "67030A7FC54775F9", item: { count: 1, id: "allclear:accord_comb" }, type: "item" }
+			]
+			x: 2.8d
+			y: -4.3d
+		}
+		{
 			dependencies: ["205372435AE4F376"]
 			icon: { id: "allclear:sky_vane" }
 			id: "3F579EAD3896B552"
@@ -811,7 +872,7 @@
 			y: 4.3d
 		}
 		{
-			dependencies: ["7F584035AECA2657", "6311DE8CE16D7BD6", "62A53B46A6016786", "0C66B1DA33214A41", "3739D45EF0B41A2B", "70875619A33E34EA", "3F579EAD3896B552"]
+			dependencies: ["7F584035AECA2657", "6311DE8CE16D7BD6", "62A53B46A6016786", "0C66B1DA33214A41", "3739D45EF0B41A2B", "70875619A33E34EA", "3F579EAD3896B552", "392ADC56FCBBF62E"]
 			icon: { id: "allclear:keystone" }
 			id: "666C5450ABEB1A21"
 			rewards: [

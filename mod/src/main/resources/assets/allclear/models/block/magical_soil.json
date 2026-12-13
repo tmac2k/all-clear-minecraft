@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/cube_bottom_top", "textures": { "top": "allclear:block/magical_soil_top", "side": "allclear:block/magical_soil_side", "bottom": "allclear:block/magical_soil_bottom" } }

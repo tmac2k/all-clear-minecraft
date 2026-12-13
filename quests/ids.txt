@@ -304,10 +304,13 @@ ch9.home 56A063ADFB01EA36
 ch9.keystone 666C5450ABEB1A21
 ch9.night 279A6E6C922A11D9
 ch9.order 1845EA21F11C904F
+hub.accord_comb 392ADC56FCBBF62E
 hub.assembler_matrix 540592118DDBDAF0
 hub.cell 70875619A33E34EA
 hub.concord 6311DE8CE16D7BD6
+hub.cradlium_bee 71F81F3A4CE59A64
 hub.desh 205372435AE4F376
+hub.hexium_bee 6A85C5B82D395533
 hub.mandate_seal 62A53B46A6016786
 hub.mechanisms 1D215FCECF4530EC
 hub.nitro 2932C0666B2DFCF2
@@ -320,6 +323,7 @@ hub.uplink 3739D45EF0B41A2B
 hub.uplink_ready 50BE0AA4D33B89AB
 hub.vane 3F579EAD3896B552
 hub.vesper_seal 0C66B1DA33214A41
+hub.vigilite_bee 651B2E45A5E9F054
 hub.voss_tunes 2F9B6B70188C9637
 manual_ad_astra.fuel 3D59D88E0A7797CB
 manual_ad_astra.keystone 7352E224AF0BC7E3

@@ -73,6 +73,8 @@ public final class ShaderGlow {
         rule("hologram_sea", Glow.LIGHT_BLUE, 1);
         rule("vigilite_heart", Glow.LIME, 1);
         rule("cradlium_block", Glow.ORANGE, 1);
+        rule("vigilite_block", Glow.LIME, 1);
+        rule("hexium_block", Glow.CYAN, 1);
         rule("flare", Glow.TORCH, 1);
     }
 

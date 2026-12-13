@@ -1,0 +1,3 @@
+{ "type": "productivebees:advanced_beehive", "ingredient": "productivebees:cradlium",
+  "results": [ { "item": { "type": "productivebees:component", "components": { "productivebees:bee_type": "productivebees:cradlium" }, "items": "productivebees:configurable_honeycomb" } }, { "item": { "tag": "c:pollens" }, "chance": 0.05 } ],
+  "neoforge:conditions": [ { "type": "productivebees:bee_exists", "bee": "productivebees:cradlium" } ] }

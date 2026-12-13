@@ -9,6 +9,10 @@ file = "config/ars_nouveau-common.toml"
 hash = "b1a7e267eac38e5dab7a225798f854333eb45a405e1caee6e895af1cc51b006f"
 
 [[files]]
+file = "config/botanypots-mysticalagriculture/general.json"
+hash = "6a35126283f7da5f1faf56469ab560cf4c6d3f7744eca7e22a0baa8341f78c79"
+
+[[files]]
 file = "config/create-client.toml"
 hash = "eec64681017779e529ab998ca131d3c0532bd00509520cdaa19e1e0f9caa3b3c"
 
@@ -262,7 +266,7 @@ hash = "2be1c69767c2901bfbf7710a5bdbcd42f829da1228d7f852ceeda9a1b09c33de"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/story3.snbt"
-hash = "78e14935192a630fc3c72025c05d970b0c26f31686504f6c913a59dcad52f2bd"
+hash = "f07d1afe4205651d1ca195e95c3eef2584a9fd1bc51668dd12ff81719d45348f"
 
 [[files]]
 file = "config/ftbquests/quests/data.snbt"
@@ -270,11 +274,27 @@ hash = "40a6a439a6fb48a70ad1784f64881c2eccc24048af52a07f8dfa6f3d15e7d290"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "5f4cfd842e81d3ee8f0267ca8556150f5870699073340d816cdbbcc7c6731a4e"
+hash = "12b7bf0efe45ec82d5afacce4205970af5bde6299e4ca2c23728a4e175921087"
 
 [[files]]
 file = "config/mysticalagriculture-common.toml"
 hash = "dade43a588ec209bbc8d8bdfacec6263860323f0295bd09654ef19a013ca2423"
+
+[[files]]
+file = "config/mysticalcustomization/crops/cradlium.json"
+hash = "feef03d5ffab387bbc813aff0871ce3642416b2cb748a2a89686f76994bb7911"
+
+[[files]]
+file = "config/mysticalcustomization/crops/hexium.json"
+hash = "4b71423886983453d7b00f1c41af75f9682b37476da39b119bb53e2782b32e0c"
+
+[[files]]
+file = "config/mysticalcustomization/crops/vigilite.json"
+hash = "8217b64f1beafa90de4d62e4881fdd103074ebcbc25b41ea014611dd82676e07"
+
+[[files]]
+file = "config/mysticalcustomization/tiers/magical.json"
+hash = "98e5b69747c3d88d3754ab6c232af4655c5ccead8abdb5ae70f06480a4eb4d27"
 
 [[files]]
 file = "config/openloader/packs/ae2-blackout.pw.toml"
@@ -652,6 +672,11 @@ metafile = true
 [[files]]
 file = "mods/borderless.pw.toml"
 hash = "85386d05e3cdc59b032170f6ec73907a5d38045abf200f2999317731349e8ee8"
+metafile = true
+
+[[files]]
+file = "mods/botany-pots-mystical-agriculture-compat.pw.toml"
+hash = "8b949fe176fbec8971c860ef9cf41c922e794c0b88b66dac37af2b20baa21302"
 metafile = true
 
 [[files]]
@@ -1492,6 +1517,11 @@ metafile = true
 [[files]]
 file = "mods/mystical-agriculture.pw.toml"
 hash = "7a2b6564a4b642475e85fb68c1ac6dc5cb63d1d0d7438c183582b9939aaf8a87"
+metafile = true
+
+[[files]]
+file = "mods/mystical-customization.pw.toml"
+hash = "356febd0e1611778016cbaada29fe291b8a867aae530e23e1d005a7cf35040a1"
 metafile = true
 
 [[files]]

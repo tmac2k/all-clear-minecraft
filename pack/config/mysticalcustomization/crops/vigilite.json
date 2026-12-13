@@ -1,0 +1,12 @@
+{
+  "name": "Vigilite",
+  "type": "mysticalagriculture:resource",
+  "tier": "mysticalcustomization:magical",
+  "ingredient": { "tag": "c:storage_blocks/vigilite" },
+  "color": "88CE80",
+  "textures": {
+    "flower": "mysticalagriculture:block/flower_ingot",
+    "essence": "mysticalagriculture:item/essence_ingot"
+  },
+  "crux": "allclear:magical_soil"
+}

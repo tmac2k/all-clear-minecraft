@@ -42,6 +42,8 @@
     "allclear:vigilite_ore",
     "allclear:hexium_ore",
     "allclear:survey_beacon",
-    "allclear:long_range_relay"
+    "allclear:long_range_relay",
+    "allclear:vigilite_block",
+    "allclear:hexium_block"
   ]
 }

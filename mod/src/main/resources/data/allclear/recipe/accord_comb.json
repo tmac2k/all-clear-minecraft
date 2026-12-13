@@ -1,0 +1,5 @@
+{ "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "productivebees" } ],
+  "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["CVH", "WXW", "HVC"],
+  "key": { "C": { "type": "neoforge:components", "items": "productivebees:configurable_honeycomb", "components": { "productivebees:bee_type": "productivebees:cradlium" } }, "V": { "type": "neoforge:components", "items": "productivebees:configurable_honeycomb", "components": { "productivebees:bee_type": "productivebees:vigilite" } }, "H": { "type": "neoforge:components", "items": "productivebees:configurable_honeycomb", "components": { "productivebees:bee_type": "productivebees:hexium" } },
+           "W": { "item": "minecraft:honey_block" }, "X": { "item": "allclear:cradlium_block" } },
+  "result": { "id": "allclear:accord_comb", "count": 1 } }
