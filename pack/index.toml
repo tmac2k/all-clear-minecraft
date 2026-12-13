@@ -1160,6 +1160,11 @@ hash = "6142550bff370c89fa2f3631d41539826fd2c67f75a6f3c91a3217ebc9c7ae3a"
 metafile = true
 
 [[files]]
+file = "mods/inventory-essentials.pw.toml"
+hash = "22c8ee8cf4a728f6f5892e9cc569e4b6fb689ca7af219ed5b56d8b6376730d39"
+metafile = true
+
+[[files]]
 file = "mods/inventory-tweaks-refoxed.pw.toml"
 hash = "444adf694007edf39e650e9ee99dc371287d8ebe72da0b000b2b24363604ad90"
 metafile = true
