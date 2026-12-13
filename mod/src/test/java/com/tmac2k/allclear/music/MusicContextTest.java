@@ -90,7 +90,7 @@ class MusicContextTest {
     @Test
     void nightOneIsSilent() {
         assertEquals(MusicContext.SILENCE, in().night().roll(0).flag(MusicContext.NIGHT_ONE).pick());
-        assertEquals(MusicContext.VANILLA, in().night().roll(0).pick(), "other nights are Minecraft's");
+        assertEquals(MusicContext.NIGHT, in().night().roll(0).pick());
     }
 
     @Test
@@ -136,9 +136,12 @@ class MusicContextTest {
     }
 
     @Test
-    void ordinaryNightsAreMinecraftsMusic() {
-        assertEquals(MusicContext.VANILLA, in().night().roll(10).pick());
-        assertEquals(MusicContext.VANILLA, in().night().roll(MusicContext.NIGHT_PERCENT).pick());
+    void nightsGetTheirTrackFortyPercentOfTheTime() {
+        assertEquals(MusicContext.NIGHT, in().night().roll(10).pick());
+        assertEquals(MusicContext.SILENCE, in().night().roll(MusicContext.NIGHT_PERCENT).pick());
+        int withMusic = 0;
+        for (long day = 0; day < 1000; day++) if (MusicContext.nightRoll(day * 24000 + 15000) < MusicContext.NIGHT_PERCENT) withMusic++;
+        assertTrue(withMusic > 330 && withMusic < 470, "nights with music: " + withMusic);
         assertEquals(MusicContext.nightRoll(5 * 24000 + 13000), MusicContext.nightRoll(5 * 24000 + 22999), "one roll per night");
     }
 
@@ -201,7 +204,7 @@ class MusicContextTest {
     @Test
     void postGame() {
         assertEquals(MusicContext.POSTGAME, in().chapter(9).flag(MusicContext.POST_GAME).pick());
-        assertEquals(MusicContext.VANILLA, in().flag(MusicContext.POST_GAME).night().roll(0).pick());
+        assertEquals(MusicContext.NIGHT, in().flag(MusicContext.POST_GAME).night().roll(0).pick());
     }
 
     @Test

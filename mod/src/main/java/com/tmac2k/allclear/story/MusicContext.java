@@ -163,8 +163,7 @@ public enum MusicContext {
         }
         if (in.has(HUNT_NIGHT) && in.night()) return HUNT;
         if (in.deep() && in.chapter() >= 3) return DEEP;
-        // Ordinary nights are Minecraft's own music (owner, Dec 13: ours didn't sound like Minecraft); night one stays silent.
-        if (in.night()) return in.has(NIGHT_ONE) ? SILENCE : VANILLA;
+        if (in.night()) return in.has(NIGHT_ONE) || in.nightRoll() >= NIGHT_PERCENT ? SILENCE : NIGHT;
         if (in.has(POST_GAME)) return POSTGAME;
         return in.chapter() >= ACCORD_CHAPTER ? OVERWORLD_ACCORD : in.chapter() >= 3 ? OVERWORLD_LATE : OVERWORLD_EARLY;
     }

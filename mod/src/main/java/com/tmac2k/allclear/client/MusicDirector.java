@@ -203,7 +203,6 @@ public final class MusicDirector {
         if (ours == null) return event.getOriginalMusic();
         float share = MusicTracks.ourShare(ctx);
         if (share >= 1F) return ours;
-        if (share <= 0F) return event.getOriginalMusic();
         // A shared pool: roll once per track slot (on entering the context, and each time a track ends).
         if (ctx != poolContext || (!active && poolWasPlaying)) {
             poolContext = ctx;
