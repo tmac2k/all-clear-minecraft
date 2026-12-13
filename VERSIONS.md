@@ -12,6 +12,31 @@ When we cut a version:
 
 ---
 
+## 0.0.175 (2026-12-13)
+
+**All Clear 0.0.175: renewable diamonds and netherite, story ores from seeds and bees, the Accord Comb**
+
+- **Create makes diamonds.** Nine coal or charcoal, pressed hot, become Pressed Carbon; a sequenced assembly line
+  (press, 250 mB lava, powdered obsidian, three loops) turns it into a Carbon Core; two cores compacted on a
+  superheated basin make a diamond. About 22 charcoal and 2 buckets of lava per diamond. Opens in chapter 3.
+- **Create makes netherite scrap.** Two diamonds, a gold ingot, four blackstone and lava, mixed superheated, make a
+  Debris Compound; haunt it for one netherite scrap. Opens in chapter 4.
+- **Mystical Agriculture can be started.** Prosperity ore is off, so prosperity shards now come from Create: four
+  quartz, a gold nugget, an iron nugget and water, mixed hot, make two.
+- **Cradlium, Vigilite and Hexium grow as crops**, the way ATM10 grows Allthemodium: a Magical tier above insanium,
+  seeds from four blocks of the metal and four insanium blocks, Magical Soil under the farmland (made with nether
+  stars and dragon scales), and 8 essence for a nugget. Botany Pots grow them too (Botany Pots Mystical Agriculture
+  compat joins the pack, with Mystical Customization). Hexium seeds open in chapter 8.
+- **Three ore bees** (Productive Bees): Cradlium from Diamond × Magmatic, Vigilite from Cradlium × Zombie, Hexium
+  from Vigilite × Ender. Each works a block of its metal; its comb centrifuges to wax and, now and then, nuggets.
+- **The Accord Comb**, the Keystone's seventh part: two combs of each ore bee, two honey blocks and a block of
+  Cradlium. It sits at the centre of the Keystone recipe, where the Cradlium block was.
+- New items: Cradlium, Vigilite and Hexium nuggets; blocks of Vigilite and Hexium.
+- **Plain dusts are back.** Almost Unified now prefers All The Ores (as ATM10 does), so the ore hammer's iron and
+  gold dusts show and smelt from day one instead of turning into Mekanism's chapter-5 dusts.
+- **Ingots are bars.** The six All Clear ingots use the same bar shape as every other ingot in the pack.
+- AE2 and its add-ons open from the start.
+
 ## 0.0.174 (2026-12-13)
 
 **All Clear 0.0.174: lights glow under shaders, Inventory Essentials, ore in cave walls**
