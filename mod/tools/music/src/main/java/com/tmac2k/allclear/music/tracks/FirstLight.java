@@ -8,6 +8,7 @@ import com.tmac2k.allclear.music.synth.Instruments;
  * helmet coming off on Mars, where All Clear completes it.
  */
 public final class FirstLight extends Piece {
+    @Override protected double lowShelfDb() { return WARM; }
     @Override public String id() { return "first_light"; }
     @Override public double seconds() { return 22; }
     @Override protected double bpm() { return 60; }

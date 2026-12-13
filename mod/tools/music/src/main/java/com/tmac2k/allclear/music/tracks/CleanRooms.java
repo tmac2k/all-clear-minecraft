@@ -8,6 +8,7 @@ import com.tmac2k.allclear.music.synth.Mix;
  * motif dry (clinical, no reverb on the lead) at 1:10 and 2:30; it never resolves.
  */
 public final class CleanRooms extends Piece {
+    @Override protected double lowShelfDb() { return WARM; }
     @Override public String id() { return "clean_rooms"; }
     @Override public double seconds() { return 200; }
     @Override protected double bpm() { return 96; }

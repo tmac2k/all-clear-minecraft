@@ -89,13 +89,13 @@ public final class MusicTracks {
     /**
      * For the pools that share the world with vanilla: the chance that a track slot goes to ours. The rest
      * are left to Minecraft's own choice (biome, cave and Nether music included). 1 elsewhere.
+     *
+     * <p>None, since Dec 13 (owner: ours didn't sound like Minecraft music): ordinary days, caves, the Nether and
+     * the post-game are Minecraft's own tracks, and the score keeps to the story's places and moments.
      */
     public static float ourShare(MusicContext c) {
         return switch (c) {
-            case OVERWORLD_EARLY -> 0.2F;
-            case OVERWORLD_LATE, OVERWORLD_ACCORD, DEEP -> 0.3F;
-            case SCORCH -> 0.25F;
-            case POSTGAME -> 0.35F;
+            case OVERWORLD_EARLY, OVERWORLD_LATE, OVERWORLD_ACCORD, DEEP, SCORCH, POSTGAME -> 0F;
             default -> 1F;
         };
     }

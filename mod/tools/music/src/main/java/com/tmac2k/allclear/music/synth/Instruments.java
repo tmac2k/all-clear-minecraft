@@ -17,45 +17,109 @@ public final class Instruments {
     public static final double PIANO_RELEASE = 0.8;
 
     /**
-     * Felt piano: stretched partials 1-6, upper partials die first, a soft thump, low-passed. Each note is two
-     * strings, the second detuned a cent more per partial, so long notes beat slowly instead of sitting still.
+     * A soft upright, modelled rather than sampled, after the close, warm felt piano of Minecraft's own score
+     * (Dec 13 rework: the old six sine partials sounded like an electric organ). Per note:
+     * <ul>
+     *   <li>up to 24 partials of a stiff string (inharmonicity rising up the keyboard), so the tone has a real
+     *       piano's slightly sharp, glassy upper partials;</li>
+     *   <li>a felt hammer: soft notes roll off steeply, loud ones are brighter, and striking an eighth of the way
+     *       along the string thins out partials 8 and 16; bass notes have the weak fundamental of a real bass
+     *       string;</li>
+     *   <li>three strings per note (two in the bass) a cent or so apart, so a held note shimmers and beats;</li>
+     *   <li>the two-stage decay that makes a piano sound like one: a quick fall after the strike, then a long,
+     *       quiet aftersound; higher partials die first;</li>
+     *   <li>a hammer knock and a soundboard thump at the onset, and a felt damper when the key comes up.</li>
+     * </ul>
+     * Oscillators run as recursive sine rotations, so a note costs a few multiply-adds per partial and sample.
      */
     public static float[] piano(double freq, double vel, double hold, long seed) {
-        double[] amps = {1, 0.5, 0.25, 0.12, 0.06, 0.03};
-        // Lower notes ring longer: 4 s at A1, 1.8 s at A6.
-        double octave = Math.log(freq / 55) / Math.log(2);
-        double t60 = Math.max(1.8, 4.0 - octave * 0.45) * 1.6;
-        double length = Math.min(t60, hold + PIANO_RELEASE + 0.05) + 0.05;
+        java.util.SplittableRandom rng = new java.util.SplittableRandom(seed);
+        vel = Math.max(0.05, Math.min(1.2, vel));
+        double fromA4 = Math.log(freq / 440) / Math.log(2);
+        double fromA1 = Math.log(freq / 55) / Math.log(2);
+        // Stiffness: about 1e-4 in the middle, rising towards the treble.
+        double b = Math.max(4e-5, Math.min(2e-3, 1.6e-4 * Math.pow(2, 1.1 * fromA4)));
+        // Decay: the aftersound's T60 runs from about 12 s at A1 to 2 s at A6; the prompt decay is a third of it.
+        double after60 = Math.max(1.6, Math.min(12, 12 * Math.pow(2, -0.52 * fromA1)));
+        double prompt60 = after60 / 3.2;
+        double damper60 = freq < 110 ? 0.6 : 0.32;
+        double length = Math.min(after60, hold) + damper60 + 0.05;
         int n = Synth.samples(length);
-        float[] out = new float[n];
-        double bright = 0.6 + 0.4 * vel;
-        for (int p = 0; p < amps.length; p++) {
-            int h = p + 1;
-            double f = freq * h * Math.sqrt(1 + 0.0004 * h * h);
-            if (f > Math.min(NYQ, 6000)) break;
-            double f2 = f * Math.pow(2, h / 1200.0);
-            double a = amps[p] * Math.pow(bright, p) * 0.5;
-            double pt60 = t60 / (1 + 0.7 * p);
-            double ph = seed % 7 * 0.3 * h;
-            double ph2 = ph + 0.9 * h;
-            for (int i = 0; i < n; i++) {
-                double t = i / (double) RATE;
-                out[i] += (float) (a * Synth.pluck(t, 0.004, pt60) * (Math.sin(TAU * f * t + ph) + Math.sin(TAU * f2 * t + ph2)));
+        int holdN = Synth.samples(hold);
+        double[] out = new double[n];
+
+        int strings = freq < 70 ? 2 : 3;
+        double[] cents = new double[strings];
+        for (int s = 0; s < strings; s++) cents[s] = (s - (strings - 1) / 2.0) * (0.7 + rng.nextDouble() * 0.8);
+        // Felt hardness: soft notes roll off as 1/h^2.1, loud ones as 1/h^1.25.
+        double roll = 2.1 - 0.85 * Math.min(1, vel);
+        double limit = Math.min(NYQ, 9000);
+        double norm = 0;
+        int partials = 0;
+        double[] amp = new double[24], hz = new double[24];
+        for (int h = 1; h <= 24; h++) {
+            double f = freq * h * Math.sqrt(1 + b * h * h);
+            if (f > limit) break;
+            double a = Math.pow(h, -roll) * (0.12 + Math.abs(Math.sin(Math.PI * h / 8.0)));
+            if (h == 1 && freq < 130) a *= 0.35 + 0.65 * freq / 130;
+            // Above 4 kHz partials fade out, so nothing fizzes.
+            if (f > 4000) a *= Math.exp(-(f - 4000) / 1800);
+            amp[h - 1] = a;
+            hz[h - 1] = f;
+            norm += a;
+            partials = h;
+        }
+        double gain = 1.05 / norm / strings;
+        double attack = Synth.samples(0.0025);
+        for (int h = 1; h <= partials; h++) {
+            double a = amp[h - 1] * gain;
+            // Higher partials die sooner, in both stages.
+            double speed = 1 + 0.32 * (h - 1);
+            double d1 = Math.exp(-6.9078 * speed / (prompt60 * RATE));
+            double d2 = Math.exp(-6.9078 * (1 + 0.18 * (h - 1)) / (after60 * RATE));
+            double mixAfter = 0.14 / (1 + 0.15 * (h - 1));
+            for (int s = 0; s < strings; s++) {
+                double f = hz[h - 1] * Math.pow(2, cents[s] * (1 + 0.04 * h) / 1200);
+                if (f > limit) continue;
+                double w = TAU * f / RATE;
+                double c = 2 * Math.cos(w);
+                double phase = rng.nextDouble() * TAU;
+                double y1 = Math.sin(phase - w), y2 = Math.sin(phase - 2 * w);
+                double e1 = 1 - mixAfter, e2 = mixAfter;
+                for (int i = 0; i < n; i++) {
+                    double y = c * y1 - y2;
+                    y2 = y1;
+                    y1 = y;
+                    double env = e1 + e2;
+                    e1 *= d1;
+                    e2 *= d2;
+                    if (i < attack) env *= Synth.smooth(i / attack);
+                    out[i] += a * env * y;
+                }
             }
         }
-        // Felt thump: 15 ms of low-passed noise.
-        Synth.Noise noise = new Synth.Noise(seed);
-        Synth.Biquad lp = Synth.Biquad.lowpass(Math.min(900, freq * 3), 0.7);
-        int thump = Synth.samples(0.015);
-        for (int i = 0; i < Math.min(n, thump * 3); i++) {
-            double e = i < thump ? 1 - i / (double) thump : 0;
-            out[i] += (float) (lp.process(noise.white() * e * 0.25 * vel));
+        // Hammer knock: 6 ms of noise, band-passed round the string's body; and a low soundboard thump.
+        Synth.Noise noise = new Synth.Noise(seed ^ 0x5EEDL);
+        Synth.Biquad knock = Synth.Biquad.bandpass(Math.max(250, Math.min(2200, freq * 2.5)), 0.9);
+        Synth.Biquad board = Synth.Biquad.bandpass(110, 2.5);
+        int knockN = Synth.samples(0.006), boardN = Synth.samples(0.12);
+        for (int i = 0; i < Math.min(n, boardN); i++) {
+            double ek = i < knockN ? 1 - i / (double) knockN : 0;
+            double x = noise.white();
+            out[i] += knock.process(x * ek) * 0.05 * vel + board.process(x * Math.exp(-i / (0.02 * RATE))) * 0.05 * vel;
         }
-        // Damper: fade after the key is released.
-        applyRelease(out, hold, PIANO_RELEASE);
-        Synth.OnePole felt = new Synth.OnePole(2500);
-        for (int i = 0; i < n; i++) out[i] = (float) (felt.process(out[i]) * vel * 0.55);
-        return out;
+        // Felt: velocity sets the brightness of the whole note.
+        Synth.OnePole felt = new Synth.OnePole(1400 + 4200 * Math.pow(Math.min(1, vel), 1.4));
+        double damp = Math.exp(-6.9078 / (damper60 * RATE));
+        double g = 1;
+        float[] res = new float[n];
+        for (int i = 0; i < n; i++) {
+            if (i >= holdN) g *= damp;
+            res[i] = (float) (felt.process(out[i]) * g * vel * 0.6);
+        }
+        int tail = Math.min(n, Synth.samples(0.03));
+        for (int i = 0; i < tail; i++) res[n - 1 - i] *= (float) (i / (double) tail);
+        return res;
     }
 
     /**

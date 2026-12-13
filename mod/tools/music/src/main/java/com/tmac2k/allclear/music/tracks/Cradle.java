@@ -7,6 +7,7 @@ import com.tmac2k.allclear.music.synth.Score;
  * tune, and the phrase is left unfinished). The motif's first three notes only: the fourth never arrives.
  */
 public final class Cradle extends Piece {
+    @Override protected double lowShelfDb() { return WARM; }
     @Override public String id() { return "cradle"; }
     @Override public double seconds() { return 190; }
     @Override protected double bpm() { return 66; }

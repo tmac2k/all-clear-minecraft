@@ -4,6 +4,7 @@ import com.tmac2k.allclear.music.synth.Score;
 
 /** 13. Mars and the port. D mixolydian, 76 bpm, dusty tape wobble. Piano A; pad and bell B; the WARM motif as the last phrase. */
 public final class Marian extends Piece {
+    @Override protected double lowShelfDb() { return WARM; }
     @Override public String id() { return "marian"; }
     @Override public double seconds() { return 145; }
     @Override protected double bpm() { return 76; }

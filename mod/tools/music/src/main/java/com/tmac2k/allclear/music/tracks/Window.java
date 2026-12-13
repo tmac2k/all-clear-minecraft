@@ -9,6 +9,7 @@ import com.tmac2k.allclear.music.synth.Score;
  * completed on Mars. No pulse of its own.
  */
 public final class Window extends Piece {
+    @Override protected double lowShelfDb() { return WARM; }
     @Override public String id() { return "window"; }
     @Override public double seconds() { return Pack.LOOP + 12; }
     @Override protected double bpm() { return 72; }

@@ -15,6 +15,7 @@ public final class AllClear extends Piece {
         this.transpose = dark ? -1 : 0;
     }
 
+    @Override protected double lowShelfDb() { return WARM; }
     @Override public String id() { return dark ? "too_late" : "all_clear"; }
     @Override public double seconds() { return 76; }
     @Override protected double bpm() { return 60; }

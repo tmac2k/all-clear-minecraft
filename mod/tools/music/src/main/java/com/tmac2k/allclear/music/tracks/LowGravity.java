@@ -4,6 +4,7 @@ import com.tmac2k.allclear.music.synth.Reverb;
 
 /** 12. The Moon. E dorian, free time. Pad chords of about 20 s; single bells (the motif's first note alone); 25 s of near-silence in the middle. */
 public final class LowGravity extends Piece {
+    @Override protected double lowShelfDb() { return WARM; }
     @Override public String id() { return "low_gravity"; }
     @Override public double seconds() { return 180; }
     @Override protected double bpm() { return 60; }

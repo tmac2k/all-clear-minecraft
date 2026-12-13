@@ -5,6 +5,7 @@ import com.tmac2k.allclear.music.synth.Score;
 
 /** 1. Title screen. A dorian, 60 bpm (a beat is a second). Hiss in; the motif on a bell; the pad answers; motif again with piano; out on the fifth. */
 public final class TheRecall extends Piece {
+    @Override protected double lowShelfDb() { return WARM; }
     @Override public String id() { return "the_recall"; }
     @Override public double seconds() { return 160; }
     @Override protected double bpm() { return 60; }

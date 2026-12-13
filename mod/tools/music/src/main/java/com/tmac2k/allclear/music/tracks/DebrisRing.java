@@ -6,6 +6,7 @@ import com.tmac2k.allclear.music.synth.Reverb;
 
 /** 11. The debris ring and orbit. A, open fifths with no third, 50 bpm. Pad swells, a sonar ping, two motif notes 40 s apart. */
 public final class DebrisRing extends Piece {
+    @Override protected double lowShelfDb() { return WARM; }
     @Override public String id() { return "debris_ring"; }
     @Override public double seconds() { return 210; }
     @Override protected double bpm() { return 50; }

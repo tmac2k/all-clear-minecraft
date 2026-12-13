@@ -8,6 +8,7 @@ import com.tmac2k.allclear.music.synth.Score;
  * then the WARM motif on felt piano, not bell: the first time the motif is played by a human instrument.
  */
 public final class FirstContact extends Piece {
+    @Override protected double lowShelfDb() { return WARM; }
     @Override public String id() { return "first_contact"; }
     @Override public double seconds() { return 17; }
     @Override protected double bpm() { return 60; }

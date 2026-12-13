@@ -16,6 +16,7 @@ public final class AsIfTheydKnown extends Piece {
         this.after = after;
     }
 
+    @Override protected double lowShelfDb() { return WARM; }
     @Override public String id() { return after ? "as_if_theyd_known_after" : "as_if_theyd_known"; }
     @Override public double seconds() { return 140; }
     @Override protected double bpm() { return 92; }

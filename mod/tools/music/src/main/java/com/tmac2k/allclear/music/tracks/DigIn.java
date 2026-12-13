@@ -9,6 +9,7 @@ import com.tmac2k.allclear.music.synth.Score;
  * spread across octaves; it builds one voice at a time, the piano takes a tune, then it thins out.
  */
 public final class DigIn extends Piece {
+    @Override protected double lowShelfDb() { return WARM; }
     @Override public String id() { return "dig_in"; }
     @Override public double seconds() { return 180; }
     @Override protected double bpm() { return 84; }

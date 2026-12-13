@@ -2,6 +2,7 @@ package com.tmac2k.allclear.music.tracks;
 
 /** 10. The Seventh. D aeolian, 66 bpm, 30 bars looping. A grave bell tolls the motif an octave down every two bars over a low vocal pad; the second half adds a low line. */
 public final class Seventh extends Piece {
+    @Override protected double lowShelfDb() { return WARM; }
     @Override public String id() { return "seventh"; }
     @Override public double seconds() { return LOOP + 16; }
     @Override protected double bpm() { return 66; }

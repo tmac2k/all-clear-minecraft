@@ -10,6 +10,7 @@ import com.tmac2k.allclear.music.synth.Score;
  * over a delay. The WARM motif half-heard through the static near the end seeds Marian.
  */
 public final class Carrier extends Piece {
+    @Override protected double lowShelfDb() { return WARM; }
     @Override public String id() { return "carrier"; }
     @Override public double seconds() { return 150; }
     @Override protected double bpm() { return 80; }

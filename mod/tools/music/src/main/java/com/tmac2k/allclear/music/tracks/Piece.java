@@ -74,11 +74,35 @@ public abstract class Piece {
         return false;
     }
 
+    /**
+     * dB of low shelf below about 180 Hz, with a 35 Hz rumble cut (0 = none). The calm pieces take {@link #WARM}:
+     * Minecraft's piano tracks keep 8-17% of their energy below 200 Hz, ours kept 40-50%, and that weight was
+     * much of why they didn't sound like Minecraft. The fights and the horror drones keep their weight.
+     */
+    protected double lowShelfDb() {
+        return 0;
+    }
+
+    /** The calm pieces' low shelf, dB. */
+    protected static final double WARM = -6;
+
     public float[][] render() {
         mix = new Mix(seconds());
         score = new Score(bpm(), seed());
         compose();
-        return mix.render(reverb(), wet());
+        float[][] out = mix.render(reverb(), wet());
+        double db = lowShelfDb();
+        if (db != 0) {
+            double g = Math.pow(10, db / 20) - 1;
+            for (float[] ch : out) {
+                Synth.Biquad hp = Synth.Biquad.highpass(35, 0.707), lp = Synth.Biquad.lowpass(180, 0.707);
+                for (int i = 0; i < ch.length; i++) {
+                    double x = hp.process(ch[i]);
+                    ch[i] = (float) (x + g * lp.process(x));
+                }
+            }
+        }
+        return out;
     }
 
     // ------------------------------------------------------------------ helpers
