@@ -12,6 +12,20 @@ When we cut a version:
 
 ---
 
+## 0.0.177 (2026-12-13)
+
+**All Clear 0.0.177: music you can hear, a softer piano, the ore hammer, glowing ores**
+
+- **Music comes more often.** Every track, ours and Minecraft's, waits at most 1-3 minutes after the last one.
+  Minecraft's day music waited 10-20 minutes, also after joining a world, so a short session often heard nothing.
+- **A rebuilt piano.** The whole score is re-rendered with a modelled felt upright (24 stiff-string partials,
+  three detuned strings, a soft hammer, a piano's two-stage decay, hammer knock and damper) in place of six sine
+  partials that sounded like an organ. The calm pieces lose some low end, closer to Minecraft's own piano tracks.
+- **The ore hammer.** Chapter 1's day two has two optional quests, Twice the Iron and Gold Too: an ore hammer
+  cracks raw iron or gold into two dust, and each dust smelts to an ingot.
+- **Ores glow under shaders.** Cradlite, vigilite and hexium are now single baked textures that Complementary
+  reads as modded ores, so they glow at night like every other ore.
+
 ## 0.0.176 (2026-12-13)
 
 **All Clear 0.0.176: All Clear ingots look like every other ingot**
