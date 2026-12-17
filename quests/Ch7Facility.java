@@ -17,7 +17,7 @@ final class Ch7Facility {
                         "Toppled cyan masts every 500 blocks on the line from the Pilgrim; each points the way.",
                         "",
                         "&6Wear the full Vigil suit&r: STEWARD's lattice field inside burns through anything less.")
-                .more("Opens: Create Aeronautics. The facility is a long way off.")
+                .more("Opens: Create Aeronautics, to build aircraft of your own. The facility is a long way off.")
                 .check()
                 .give("allclear:flare", 16).loot("tier3").xp(80)
                 .tell("/allclear nearest facility");

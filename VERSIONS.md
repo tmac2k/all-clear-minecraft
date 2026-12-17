@@ -15,6 +15,15 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.0.178 (2026-12-17, beta)
+
+**All Clear 0.0.178: the survey skiff flies from Chapter 2**
+
+- **The skiff unlocks at the start of Chapter 2 (Dig In).** Her assembly lever, throttles and keyboard used to wait
+  with the rest of Create Aeronautics for Chapter 3, part 2 (The Facility). Worlds already past that point have them at once.
+- **Building your own aircraft still waits for The Facility.** Levitite, propellers and the rest of Create Aeronautics
+  open there, as before. The quest book says which opens where.
+
 ## 0.0.177 (2026-12-13, beta)
 
 **All Clear 0.0.177: music you can hear, a softer piano, the ore hammer, glowing ores**
