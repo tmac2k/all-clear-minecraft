@@ -57,13 +57,13 @@ final class Ch4QuietEarth {
                 .todo("Craft a Cradlium Pickaxe (3 Cradlium Ingots and 2 sticks, like any pickaxe) and have it in your inventory.")
                 .desc("Vigilite shrugs off diamond. A &6Cradlium pickaxe&r takes it.",
                         "",
-                        "The holds keep a little in their stores. The rest is in the Scorch, past a transit gate (an obsidian frame, lit).")
+                        "The holds keep a little in their stores. The rest is in the Scorch (the Nether), past a transit gate (a Nether portal).")
                 .item("allclear:cradlium_pickaxe", 1)
                 .give("minecraft:obsidian", 10).xp(80);
 
         c.quest("shards", 4, 0).title("Vigilite").icon("allclear:vigilite_shard").after("hold")
                 .subtitle("Pale green")
-                .todo("Collect 4 Vigilite Shards: from chests in holds, or mine Vigilite ore in the Scorch with a Cradlium Pickaxe.")
+                .todo("Collect 4 Vigilite Shards: from chests in holds, or mine Vigilite ore in the Scorch (the Nether) with a Cradlium Pickaxe.")
                 .desc("A crystal the Truce edit lays down wherever the Restless have gathered for decades. It's in the holds' stores, and sometimes on them. The Scorch has the most, in the netherrack. Diamond won't take it: bring a Cradlium pickaxe.")
                 .item("allclear:vigilite_shard", 4)
                 .xp(60);

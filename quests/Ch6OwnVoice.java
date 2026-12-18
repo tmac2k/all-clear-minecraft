@@ -101,7 +101,7 @@ final class Ch6OwnVoice {
                 .desc("Three skulls and soul sand: a weapon the war built and nobody could control. Build it somewhere far from anything you love, and put it down.",
                         "",
                         "What it leaves behind, the &6Armistice Star&r, is the heart of the &6Keystone Cell&r. An order STEWARD can't hear changes nothing.")
-                .more("The skulls come from the Scorch's black-brick forts. Build it deep underground, or out on open sea: it breaks everything near it.")
+                .more("The skulls come from the black-brick forts (Nether fortresses) of the Scorch (the Nether). Build it deep underground, or out on open sea: it breaks everything near it.")
                 .kill("minecraft:wither", 1, "Destroy the Armistice")
                 .loot("tier3").xp(500);
         return c;

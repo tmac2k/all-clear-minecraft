@@ -10,7 +10,7 @@ final class ManualRFTools {
                 .desc("Every RFTools machine starts as a frame: iron, gold and a little quartz. Build a few; you'll want more.")
                 .item("rftoolsbase:machine_frame", 2).give("minecraft:gold_ingot", 8);
         c.quest("shards", 2, -1).title("Dimensional Shards").icon("rftoolsbase:dimensionalshard").after("frame")
-                .todo("Collect 8 Dimensional Shards (RFTools): mine Dimensional Shard ore deep underground or in the Scorch.")
+                .todo("Collect 8 Dimensional Shards (RFTools): mine Dimensional Shard ore deep underground or in the Scorch (the Nether).")
                 .desc("Glittering ore deep underground and in the Scorch. The teleporters and the best cells run on it.")
                 .item("rftoolsbase:dimensionalshard", 8).xp(40);
         c.quest("power", 2, 1).title("Power Cells").icon("rftoolspower:cell1").after("frame")

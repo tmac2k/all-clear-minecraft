@@ -120,9 +120,9 @@ final class Ch3DigIn {
                 .kill("allclear:listener", 1, "Kill a Listener")
                 .loot("tier1").xp(150);
 
-        c.quest("scorch", 2, 3).title("The Scorch").icon("minecraft:obsidian").optional().after("goes_on")
+        c.quest("scorch", 2, 3).title("The Scorch (the Nether)").icon("minecraft:obsidian").optional().after("goes_on")
                 .subtitle("Where the war ended")
-                .todo("Optional. Build a Nether portal (obsidian frame, lit with flint and steel) and step through into the Scorch.")
+                .todo("Optional. Build a Nether portal (obsidian frame, lit with flint and steel) and step through into the Scorch (the Nether).")
                 .desc("Create's blaze burners need blaze rods, and blazes live on the far side of the pre-war transit gates (an obsidian frame, lit).",
                         "",
                         "On the far side, the war's last battlefield is still burning. Vigilite runs through its rock, and only a Cradlium pickaxe takes it.")

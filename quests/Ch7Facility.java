@@ -87,7 +87,7 @@ final class Ch7Facility {
 
         c.quest("hexium", 8, 1.5).title("Hexium").icon("allclear:hexium_shard").after("pods")
                 .subtitle("STEWARD's lattice")
-                .todo("Have 6 Hexium Shards. The Likeness drops 6; broken STEWARD Hex Nodes sometimes drop one; Hexium Ore is up in the debris ring.")
+                .todo("Have 6 Hexium Shards. The Likeness drops 6; broken STEWARD Hex Nodes sometimes drop one; Hexium Ore is up in the debris ring (the End).")
                 .desc("It's what STEWARD is made of: in its hex nodes, and in what it builds. Up in the debris ring it grew into the rock, as ore.")
                 .item("allclear:hexium_shard", 6)
                 .loot("tier3").xp(150);

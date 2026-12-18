@@ -108,7 +108,7 @@
 	quest.0924CDEEE905F27A.quest_desc: ["&e&lTo do:&r &eOptional. Read this page, then click the checkmark below to complete it.&r", "", "Your own thoughts show up above your hotbar in orange, and stay in chat so you can scroll back.", "", "Thoughts notice things and say why they matter. This book says what to do about them."]
 	quest.0924CDEEE905F27A.quest_subtitle: "Listen to yourself"
 	quest.0924CDEEE905F27A.title: "Your Thoughts"
-	quest.093BF46E31692C95.quest_desc: ["&e&lTo do:&r &eOptional. Find an Acropolis (out at sea) (an L_Ender's Cataclysm structure) and kill Scylla there.&r", "", "&7&o\"Weather-control trial, coastal acropolis. Storm activity ongoing.\"&r", "", "Out at sea, at an &6acropolis&r under a storm that has never cleared."]
+	quest.093BF46E31692C95.quest_desc: ["&e&lTo do:&r &eOptional. Find an Acropolis (out at sea), an L_Ender's Cataclysm structure, and kill Scylla there.&r", "", "&7&o\"Weather-control trial, coastal acropolis. Storm activity ongoing.\"&r", "", "Out at sea, at an &6acropolis&r under a storm that has never cleared."]
 	quest.093BF46E31692C95.quest_subtitle: "The storm"
 	quest.093BF46E31692C95.title: "Scylla"
 	quest.0942EC57CC3FF3A8.quest_desc: ["&e&lTo do:&r &eOptional. Nothing to do: this unlocks the moment you wake up in the Pilgrim at the start of the game.&r", "", "Forty years after three thousand people left for Mars, STEWARD sent a message with valid codes: &oEarth is safe. Come home.&r", "", "Marian Colony didn't risk everyone on one message. It sent six of us first, on the Pilgrim."]
@@ -215,9 +215,9 @@
 	quest.147F074ACDC0552C.title: "Observers"
 	quest.14AECE22C6DCEC66.quest_desc: ["&e&lTo do:&r &eCraft a Space Helmet, a Space Suit and an Oxygen Loader (Ad Astra); see their recipes in JEI.&r", "", "Nothing up there to breathe. A space suit, and an oxygen loader to fill it."]
 	quest.14AECE22C6DCEC66.title: "Air to Breathe"
-	quest.14D2E5B6E1D061CF.quest_desc: ["&e&lTo do:&r &eOptional. Build a Nether portal (obsidian frame, lit with flint and steel) and step through into the Scorch.&r", "", "Create's blaze burners need blaze rods, and blazes live on the far side of the pre-war transit gates (an obsidian frame, lit).", "", "On the far side, the war's last battlefield is still burning. Vigilite runs through its rock, and only a Cradlium pickaxe takes it."]
+	quest.14D2E5B6E1D061CF.quest_desc: ["&e&lTo do:&r &eOptional. Build a Nether portal (obsidian frame, lit with flint and steel) and step through into the Scorch (the Nether).&r", "", "Create's blaze burners need blaze rods, and blazes live on the far side of the pre-war transit gates (an obsidian frame, lit).", "", "On the far side, the war's last battlefield is still burning. Vigilite runs through its rock, and only a Cradlium pickaxe takes it."]
 	quest.14D2E5B6E1D061CF.quest_subtitle: "Where the war ended"
-	quest.14D2E5B6E1D061CF.title: "The Scorch"
+	quest.14D2E5B6E1D061CF.title: "The Scorch (the Nether)"
 	quest.14EF53D778994DFD.quest_desc: ["&e&lTo do:&r &eOptional. Appears once you have Marian's contact, a report, a freed crew member, all 5 crew and the map room. Then click the checkmark.&r", "", "Marian Colony twenty minutes behind, my crew out of the pods, and a map with my bases lit up on it. Everyone has told me their side now."]
 	quest.14EF53D778994DFD.quest_subtitle: "Home, the crew, and STEWARD"
 	quest.14EF53D778994DFD.title: "Every Voice"
@@ -227,7 +227,7 @@
 	quest.15AE68CDBDE288BE.quest_desc: ["&e&lTo do:&r &eOptional. In the Hall, hit the framed crew patch on the shelf right of the dais to take it into your inventory.&r", "", "A MARIAN COLONY shoulder patch, in a frame on a shelf in the settlers' Hall."]
 	quest.15AE68CDBDE288BE.quest_subtitle: "Ours"
 	quest.15AE68CDBDE288BE.title: "A Patch on a Shelf"
-	quest.15C088A5FFF3EBCD.quest_desc: ["&e&lTo do:&r &eOptional. Find a Burning Arena in the Scorch (Nether) (an L_Ender's Cataclysm structure) and kill Ignis there. Its Ignitium Ingot replaces the Vesper Seal's Polonium Pellet.&r", "", "&7&o\"Incendiary trial subject. Contained in the arena. Do not release.\"&r", "", "In the Scorch, in a &6burning arena&r: a trial that never ended.", "", "An &6ignitium ingot&r stands in for the polonium pellet in the &6Vesper Seal&r."]
+	quest.15C088A5FFF3EBCD.quest_desc: ["&e&lTo do:&r &eOptional. Find a Burning Arena in the Scorch (the Nether), an L_Ender's Cataclysm structure, and kill Ignis there. Its Ignitium Ingot replaces the Vesper Seal's Polonium Pellet.&r", "", "&7&o\"Incendiary trial subject. Contained in the arena. Do not release.\"&r", "", "In the Scorch, in a &6burning arena&r: a trial that never ended.", "", "An &6ignitium ingot&r stands in for the polonium pellet in the &6Vesper Seal&r."]
 	quest.15C088A5FFF3EBCD.quest_subtitle: "The burning knight"
 	quest.15C088A5FFF3EBCD.title: "Ignis"
 	quest.15CB1CFC3909B6D1.quest_desc: ["&e&lTo do:&r &eOptional. Kill 3 Listeners (a Restless that never sleeps; the Vigilite Lens shows where they are).&r", "", "The Listener never sleeps, and no wall hides you from it. The lens finds it before it hears you.", "", "Put three of them down. Sneak close, or lure them off with a noisemaker and come at them from behind."]
@@ -244,7 +244,7 @@
 	quest.1739F50366AD3AFD.title: "Blanks"
 	quest.176F99DB2F46180A.quest_desc: ["&e&lTo do:&r &eFly a Tier 2 Rocket to Mars and land; hold jump to brake the lander before the ground. Bring fuel for the trip home.&r", "", "A tier 2 rocket reaches Mars. No air, and sixty-five below: the suit that got you to the Moon will do, with its oxygen full.", "", "You come down in a lander. Hold jump to brake before the ground. Bring fuel for the launch home, and a launch pad if you plan to land away from the port."]
 	quest.176F99DB2F46180A.title: "Mars"
-	quest.1794F8A9C4DA66C6.quest_desc: ["&e&lTo do:&r &eOptional. Find a Soul Black Smith in the Scorch (Nether) (an L_Ender's Cataclysm structure) and kill Netherite Monstrosity there. Its Lava Power Cells replace the Keystone Cell's 4 crystals.&r", "", "&7&o\"Foundry sentinel. Do not approach while the forge is lit.\"&r", "", "In the Scorch, in a &6blacksmith's hall of soul fire&r: what was built to guard the war's forges.", "", "Its &6lava power cells&r stand in for the four crystals in the &6Keystone Cell&r."]
+	quest.1794F8A9C4DA66C6.quest_desc: ["&e&lTo do:&r &eOptional. Find a Soul Black Smith in the Scorch (the Nether), an L_Ender's Cataclysm structure, and kill Netherite Monstrosity there. Its Lava Power Cells replace the Keystone Cell's 4 crystals.&r", "", "&7&o\"Foundry sentinel. Do not approach while the forge is lit.\"&r", "", "In the Scorch, in a &6blacksmith's hall of soul fire&r: what was built to guard the war's forges.", "", "Its &6lava power cells&r stand in for the four crystals in the &6Keystone Cell&r."]
 	quest.1794F8A9C4DA66C6.quest_subtitle: "The forge's guard"
 	quest.1794F8A9C4DA66C6.title: "Netherite Monstrosity"
 	quest.1845EA21F11C904F.quest_desc: ["&e&lTo do:&r &eWear all 4 Hexium armor pieces (the Sovereign suit), go inside STEWARD's facility, and right-click with The Keystone in your hand.&r", "", "Wear the full &6Sovereign suit&r, take the Keystone into STEWARD's facility and use it. The endings you've earned will be there to choose from; the ones you haven't will say what they need."]
@@ -305,7 +305,7 @@
 	quest.205372435AE4F376.quest_desc: ["&e&lTo do:&r &eHave 6 Desh Plates (Ad Astra): fly a rocket to the Moon, mine Desh Ore, and press the Desh Ingots into plates in a Compressor.&r", "", "Six desh plates. Desh is only on the Moon: metal nobody could have while ARGUS was up.", "", "&7Adeyemi knows which tiles of the Pilgrim's heat shield came through. Settle her by the wreck, with a chest."]
 	quest.205372435AE4F376.quest_subtitle: "Ad Astra"
 	quest.205372435AE4F376.title: "Desh"
-	quest.20C029663BB4ACBC.quest_desc: ["&e&lTo do:&r &eOptional. Find a Frosted Prison (snowy biomes) (an L_Ender's Cataclysm structure) and kill Maledictus there.&r", "", "&7&o\"Prisoner transferred to the northern facility. Containment indefinite.\"&r", "", "In a &6frosted prison&r, far north. Whatever it was, they kept it locked in the cold."]
+	quest.20C029663BB4ACBC.quest_desc: ["&e&lTo do:&r &eOptional. Find a Frosted Prison (snowy biomes), an L_Ender's Cataclysm structure, and kill Maledictus there.&r", "", "&7&o\"Prisoner transferred to the northern facility. Containment indefinite.\"&r", "", "In a &6frosted prison&r, far north. Whatever it was, they kept it locked in the cold."]
 	quest.20C029663BB4ACBC.quest_subtitle: "In the ice"
 	quest.20C029663BB4ACBC.title: "Maledictus"
 	quest.20F6A677640E5F34.quest_desc: ["&e&lTo do:&r &eOptional. Fills in when you answer it: Walk up to the land hologram in the map room of STEWARD's facility.&r", "", "To tell Marian it was safe. To choose the landing sites."]
@@ -323,7 +323,7 @@
 	quest.2286708FB533EA02.quest_desc: ["&e&lTo do:&r &eMake 4 Precision Mechanisms (Create) for the Mandate Seal: build the sequenced assembly line once and let it run.&r", "", "Four precision mechanisms. Build the sequenced assembly line once and let it run.", "", "It goes into the &6Mandate Seal&r, one of the Keystone's seven parts."]
 	quest.2286708FB533EA02.quest_subtitle: "Mandate Seal"
 	quest.2286708FB533EA02.title: "For the Keystone"
-	quest.2291F3851C171815.quest_desc: ["&e&lTo do:&r &eOptional. Find an Ancient Factory (Overworld) (an L_Ender's Cataclysm structure) and kill The Harbinger there. Its Block of Witherite replaces the Mandate Seal's 4 Precision Mechanisms.&r", "", "&7&o\"Unit H-1 remains on station. Last order: hold the factory. Awaiting recall.\"&r", "", "Deep in an &6ancient factory&r: a war machine, still running its last order.", "", "Its &6witherite block&r stands in for the four precision mechanisms in the &6Mandate Seal&r."]
+	quest.2291F3851C171815.quest_desc: ["&e&lTo do:&r &eOptional. Find an Ancient Factory (Overworld), an L_Ender's Cataclysm structure, and kill The Harbinger there. Its Block of Witherite replaces the Mandate Seal's 4 Precision Mechanisms.&r", "", "&7&o\"Unit H-1 remains on station. Last order: hold the factory. Awaiting recall.\"&r", "", "Deep in an &6ancient factory&r: a war machine, still running its last order.", "", "Its &6witherite block&r stands in for the four precision mechanisms in the &6Mandate Seal&r."]
 	quest.2291F3851C171815.quest_subtitle: "A war machine"
 	quest.2291F3851C171815.title: "The Harbinger"
 	quest.22ABDC3FE37DBA10.quest_desc: ["&e&lTo do:&r &eCraft a Matter Transmitter, a Matter Receiver and a Dialing Device (RFTools Utility); see their recipes in JEI.&r", "", "A transmitter, a receiver and a dialing device. Your mine, your farm and your relay, one step apart.", "", "&7The walk to the facility is still yours to make: nothing dials into a place you haven't been."]
@@ -433,7 +433,7 @@
 	quest.2B6168739D409DD1.title: "Mandate"
 	quest.2B684BECC90946E4.quest_desc: ["&e&lTo do:&r &eCraft a Solar Panel (Starter) (Powah); see its recipe in JEI.&r", "", "Power by day, silently. The Restless sleep by day too."]
 	quest.2B684BECC90946E4.title: "Solar Panel"
-	quest.2B941193786C0561.quest_desc: ["&e&lTo do:&r &eOptional. Find a Sunken City on the ocean floor (an L_Ender's Cataclysm structure) and kill The Leviathan there. It can only be hurt in water.&r", "", "&7&o\"Naval denial asset, deployed to the drowned city. Recovery: not attempted.\"&r", "", "Under the sea, in a &6sunken city&r. It's only beatable in the water: it can't be hurt anywhere else."]
+	quest.2B941193786C0561.quest_desc: ["&e&lTo do:&r &eOptional. Find a Sunken City on the ocean floor, an L_Ender's Cataclysm structure, and kill The Leviathan there. It can only be hurt in water.&r", "", "&7&o\"Naval denial asset, deployed to the drowned city. Recovery: not attempted.\"&r", "", "Under the sea, in a &6sunken city&r. It's only beatable in the water: it can't be hurt anywhere else."]
 	quest.2B941193786C0561.quest_subtitle: "Under the sea"
 	quest.2B941193786C0561.title: "The Leviathan"
 	quest.2B96A5E794F2F2ED.quest_desc: ["&e&lTo do:&r &eMake all 4 Vigil armour pieces at a smithing table: Vigil Upgrade Template + a Cradlium armour piece + Vigilite Plating, for each piece.&r", "", "The crystal grows where the orange was. What made them, now keeps them off you.", "", "&6At the smithing table: an upgrade, a piece of the Cradle suit, a Vigilite plating. Four times.&r", "{@pagebreak}", "&6Keep it&r: STEWARD's facility is full of a lattice field that only this suit, or better, holds out.", "{@pagebreak}", "&6The full set&r: crouch, and the visor shows the Restless through stone. One that strikes me can't call its pack for a while."]
@@ -469,7 +469,7 @@
 	quest.2E1F82101E8C045F.quest_desc: ["&e&lTo do:&r &eOpen the chests beside the orange flags on the crew's trail and take a Torn notebook page into your inventory.&r", "", "Chests along the trail hold torn pages from a crew notebook. Read them.", "", "The first chest has something else in it too."]
 	quest.2E1F82101E8C045F.quest_subtitle: "Written on the move"
 	quest.2E1F82101E8C045F.title: "Torn Pages"
-	quest.2E4D0D75E529DAB1.quest_desc: ["&e&lTo do:&r &eFind a Lifeboat silo (a stronghold): throw Silo Keys (Eyes of Ender) and follow them. Fill the Lifeboat Silo Frame with Silo Keys and jump in.&r", "", "Project Lifeboat launched from silos like this. The silo keys still point the way.", "", "On the far side: the debris ring, forty years of wreckage in orbit."]
+	quest.2E4D0D75E529DAB1.quest_desc: ["&e&lTo do:&r &eFollow thrown Silo Keys (Eyes of Ender) to a Lifeboat silo (a stronghold). Fill its frame (the End portal) with them and jump in to the debris ring (the End).&r", "", "Project Lifeboat launched from silos like this. The silo keys still point the way.", "", "On the far side: the debris ring (the End), forty years of wreckage in orbit."]
 	quest.2E4D0D75E529DAB1.quest_subtitle: "The way up"
 	quest.2E4D0D75E529DAB1.title: "Lifeboat Silo"
 	quest.2EB7BE6B08B93CC8.quest_desc: ["&e&lTo do:&r &eCraft a Vigilite Lens: 3 Copper Ingots around a Vigilite Shard, with a stick below.&r", "", "Set a shard in copper. Hold it and every Restless within 24 blocks glows, even through stone.", "", "It hums when they're near."]
@@ -580,7 +580,7 @@
 	quest.39EF77E083C76C45.quest_desc: ["&e&lTo do:&r &eOptional. In the Scorch (the Nether), find a Nether fortress: walk into its nether brick halls.&r", "", "Nether brick halls nobody on Earth remembers building. Blazes guard them.", "", "&6Find a fortress.&r Blaze rods make eyes of ender, and the Keystone will want one."]
 	quest.39EF77E083C76C45.quest_subtitle: "What the war left standing"
 	quest.39EF77E083C76C45.title: "Black Brick"
-	quest.3A38D3B62775D60D.quest_desc: ["&e&lTo do:&r &eCollect 4 Vigilite Shards: from chests in holds, or mine Vigilite ore in the Scorch with a Cradlium Pickaxe.&r", "", "A crystal the Truce edit lays down wherever the Restless have gathered for decades. It's in the holds' stores, and sometimes on them. The Scorch has the most, in the netherrack. Diamond won't take it: bring a Cradlium pickaxe."]
+	quest.3A38D3B62775D60D.quest_desc: ["&e&lTo do:&r &eCollect 4 Vigilite Shards: from chests in holds, or mine Vigilite ore in the Scorch (the Nether) with a Cradlium Pickaxe.&r", "", "A crystal the Truce edit lays down wherever the Restless have gathered for decades. It's in the holds' stores, and sometimes on them. The Scorch has the most, in the netherrack. Diamond won't take it: bring a Cradlium pickaxe."]
 	quest.3A38D3B62775D60D.quest_subtitle: "Pale green"
 	quest.3A38D3B62775D60D.title: "Vigilite"
 	quest.3A54A6616EA62A51.quest_desc: ["&e&lTo do:&r &eWalk inside a Bathhouse (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "", "Warm water and quiet. Whatever else they lost, they kept this."]
@@ -736,7 +736,7 @@
 	quest.4703D3051798B7B7.quest_desc: ["&e&lTo do:&r &eOptional. Craft a Concord Ingot: 1 Cradlium Ingot, 4 Vigilite Shards and 1 Source Gem (Ars Nouveau), shapeless in a crafting table.&r", "", "The ground's metal, the Restless's crystal, and the source that binds them to each other. It rings when you strike it.", "", "&6Forge a Concord ingot.&r Forging it once keeps one ending open."]
 	quest.4703D3051798B7B7.quest_subtitle: "Cradlium, Vigilite, source"
 	quest.4703D3051798B7B7.title: "Concord"
-	quest.4731490F74D19054.quest_desc: ["&e&lTo do:&r &eOptional. Find a Cursed Pyramid (desert) (an L_Ender's Cataclysm structure) and kill Ancient Remnant there.&r", "", "&7&o\"Site guardian, desert installation. Buried in place when the site was sealed.\"&r", "", "Under a &6cursed pyramid&r in the desert, buried with what it guarded."]
+	quest.4731490F74D19054.quest_desc: ["&e&lTo do:&r &eOptional. Find a Cursed Pyramid (desert), an L_Ender's Cataclysm structure, and kill Ancient Remnant there.&r", "", "&7&o\"Site guardian, desert installation. Buried in place when the site was sealed.\"&r", "", "Under a &6cursed pyramid&r in the desert, buried with what it guarded."]
 	quest.4731490F74D19054.quest_subtitle: "In the sand"
 	quest.4731490F74D19054.title: "Ancient Remnant"
 	quest.47437F414C96F83B.quest_desc: ["&e&lTo do:&r &eOptional. Craft a Noisemaker (string, 3 copper ingots, iron nugget), place it, right-click to wind it, and let a Restless within earshot hear it rattle.&r", "", "Sound brings them. So give them a sound somewhere else.", "", "Wind a &6noisemaker&r and walk away: three seconds later it rattles for ten, and every Restless in earshot goes to look."]
@@ -836,7 +836,7 @@
 	quest.538274B534462330.quest_desc: ["&e&lTo do:&r &eOptional. Craft a Bucket (3 iron ingots), fill it at any water, and have 1 Water Bucket.&r", "", "Water puts out a fire, breaks a fall, and later turns a wheel. Three iron ingots make a bucket."]
 	quest.538274B534462330.quest_subtitle: "For later"
 	quest.538274B534462330.title: "A Bucket of Water"
-	quest.53C6F1AA165F8296.quest_desc: ["&e&lTo do:&r &eCollect 8 Dimensional Shards (RFTools): mine Dimensional Shard ore deep underground or in the Scorch.&r", "", "Glittering ore deep underground and in the Scorch. The teleporters and the best cells run on it."]
+	quest.53C6F1AA165F8296.quest_desc: ["&e&lTo do:&r &eCollect 8 Dimensional Shards (RFTools): mine Dimensional Shard ore deep underground or in the Scorch (the Nether).&r", "", "Glittering ore deep underground and in the Scorch. The teleporters and the best cells run on it."]
 	quest.53C6F1AA165F8296.title: "Dimensional Shards"
 	quest.540592118DDBDAF0.quest_desc: ["&e&lTo do:&r &eBuild an Assembler Matrix (Extended AE) on your powered network until its frame lights up, then stand within 10 blocks of it. The layout is on page two.&r", "", "Build an Assembler Matrix: a hall of crafters working your patterns all at once.", "", "&6Stand by it once it's powered.&r", "{@pagebreak}", "A box 3 to 7 blocks a side. Assembler Matrix Frame along the edges, Matrix Wall or Matrix Glass on the faces, and the inside filled solid with Matrix cores: at least one Craft Core and one Pattern Core, Speed Cores if you like. Wire it into your network: the frame lights up when the matrix is whole and powered."]
 	quest.540592118DDBDAF0.quest_subtitle: "Extended AE"
@@ -987,7 +987,7 @@
 	quest.63AE360825325CB5.quest_desc: ["&e&lTo do:&r &eFind a Keystone bunker (completing They Used to Be People put its direction in chat) and walk inside it.&r", "", "\"Those old bunkers aren't safe. There's nothing in them you need.\"", "", "Half-buried concrete, a cracked seal, the Keystone mark on the door. Whoever built these had their own radios once, and didn't trust anyone else's.", "", "&6Find one. New Field Manuals are open.&r", "{@pagebreak}", "Opens: Mekanism and the Accord."]
 	quest.63AE360825325CB5.quest_subtitle: "The settlers say not to bother"
 	quest.63AE360825325CB5.title: "Before the War"
-	quest.644CCC4E29F916A3.quest_desc: ["&e&lTo do:&r &eKill the Armistice (the Wither): 4 Soul Sand in a T with 3 Wither Skeleton Skulls on top. Build it far from your base.&r", "", "Three skulls and soul sand: a weapon the war built and nobody could control. Build it somewhere far from anything you love, and put it down.", "", "What it leaves behind, the &6Armistice Star&r, is the heart of the &6Keystone Cell&r. An order STEWARD can't hear changes nothing.", "{@pagebreak}", "The skulls come from the Scorch's black-brick forts. Build it deep underground, or out on open sea: it breaks everything near it."]
+	quest.644CCC4E29F916A3.quest_desc: ["&e&lTo do:&r &eKill the Armistice (the Wither): 4 Soul Sand in a T with 3 Wither Skeleton Skulls on top. Build it far from your base.&r", "", "Three skulls and soul sand: a weapon the war built and nobody could control. Build it somewhere far from anything you love, and put it down.", "", "What it leaves behind, the &6Armistice Star&r, is the heart of the &6Keystone Cell&r. An order STEWARD can't hear changes nothing.", "{@pagebreak}", "The skulls come from the black-brick forts (Nether fortresses) of the Scorch (the Nether). Build it deep underground, or out on open sea: it breaks everything near it."]
 	quest.644CCC4E29F916A3.quest_subtitle: "A pre-war weapon"
 	quest.644CCC4E29F916A3.title: "Armistice"
 	quest.649F129946EB43CF.quest_desc: ["&e&lTo do:&r &eMake 4 Nitro Crystals in the Energizing Orb (Powah) for the Keystone Cell; see JEI. Oritech's Overcharged Crystals work instead.&r", "", "Four nitro crystals from the energizing orb. Either these or Oritech's overcharged crystals: the cell takes either.", "", "It goes into the &6Keystone Cell&r, one of the Keystone's seven parts."]
@@ -1014,10 +1014,10 @@
 	quest.679F2ECA02A0C0D0.quest_desc: ["&e&lTo do:&r &eOptional. Kill a Shell (the bone-white war robot with a bow, like a Skeleton).&r", "", "Bone-white frames left over from the war, a cyan slit for an eye, still carrying bows. Nobody switched them off. The cold ones, Frost Shells, slow what they hit.", "", "They come out at night and shoot from range. &6Close the distance&r or fight from cover; daylight burns them out."]
 	quest.679F2ECA02A0C0D0.quest_subtitle: "The war's robots"
 	quest.679F2ECA02A0C0D0.title: "Shells"
-	quest.67DD7F5975A86D99.quest_desc: ["&e&lTo do:&r &eHave 6 Hexium Shards. The Likeness drops 6; broken STEWARD Hex Nodes sometimes drop one; Hexium Ore is up in the debris ring.&r", "", "It's what STEWARD is made of: in its hex nodes, and in what it builds. Up in the debris ring it grew into the rock, as ore."]
+	quest.67DD7F5975A86D99.quest_desc: ["&e&lTo do:&r &eHave 6 Hexium Shards. The Likeness drops 6; broken STEWARD Hex Nodes sometimes drop one; Hexium Ore is up in the debris ring (the End).&r", "", "It's what STEWARD is made of: in its hex nodes, and in what it builds. Up in the debris ring it grew into the rock, as ore."]
 	quest.67DD7F5975A86D99.quest_subtitle: "STEWARD's lattice"
 	quest.67DD7F5975A86D99.title: "Hexium"
-	quest.6834C23290485F6C.quest_desc: ["&e&lTo do:&r &eHave a Hexium Helmet, Chestplate, Leggings and Boots. Each: Smithing Table with a Sovereign Suit Upgrade, that Vigilite piece and Hexium Plating (2 Hexium Ingots).&r", "", "STEWARD only reads an order from a suit it takes for its own. Its lattice grew into the debris ring's pale stone.", "", "&6At the smithing table: a Sovereign upgrade, a piece of the Vigil suit, a Hexium plating. Four times.&r", "{@pagebreak}", "Hexium lies in the debris ring's pale stone, and only a &6Vigilite pickaxe&r takes it. You can mine it with ARGUS still overhead.", "", "&7The upgrade turns up in hold chests. Or: eight Hexium ingots around a diamond block.", "", "&6You'll need it to give the Keystone order.&r", "{@pagebreak}", "&6The full set&r: once the perimeter is down, STEWARD's watchers and squads take me for one of their own, for a moment longer than they should."]
+	quest.6834C23290485F6C.quest_desc: ["&e&lTo do:&r &eHave a Hexium Helmet, Chestplate, Leggings and Boots. Each: Smithing Table with a Sovereign Suit Upgrade, that Vigilite piece and Hexium Plating (2 Hexium Ingots).&r", "", "STEWARD only reads an order from a suit it takes for its own. Its lattice grew into the pale stone of the debris ring (the End).", "", "&6At the smithing table: a Sovereign upgrade, a piece of the Vigil suit, a Hexium plating. Four times.&r", "{@pagebreak}", "Hexium lies in the pale stone of the debris ring (the End), and only a &6Vigilite pickaxe&r takes it. You can mine it with ARGUS still overhead.", "", "&7The upgrade turns up in hold chests. Or: eight Hexium ingots around a diamond block.", "", "&6You'll need it to give the Keystone order.&r", "{@pagebreak}", "&6The full set&r: once the perimeter is down, STEWARD's watchers and squads take me for one of their own, for a moment longer than they should."]
 	quest.6834C23290485F6C.quest_subtitle: "Earth's oppressor becomes your instrument"
 	quest.6834C23290485F6C.title: "Sovereign Suit"
 	quest.68839721350E0BF5.quest_desc: ["&e&lTo do:&r &eOptional. When the Dig In chapter starts: take the Forged Report STEWARD leaves in its cache by your Survey Beacon.&r", "", "My first call home, with STEWARD's edits written in. Whatever I said, it ends the same way."]
@@ -1078,7 +1078,7 @@
 	quest.6F0E23624BD7A284.quest_desc: ["&e&lTo do:&r &eOptional. To answer it: Walk up to the land hologram in the map room of STEWARD's facility.&r", "", "I don't know yet."]
 	quest.6F0E23624BD7A284.quest_subtitle: "An open question"
 	quest.6F0E23624BD7A284.title: "Why did it leave me in my seat?"
-	quest.6F210AD010DE335D.quest_desc: ["&e&lTo do:&r &eCraft a Cradlium Pickaxe (3 Cradlium Ingots and 2 sticks, like any pickaxe) and have it in your inventory.&r", "", "Vigilite shrugs off diamond. A &6Cradlium pickaxe&r takes it.", "", "The holds keep a little in their stores. The rest is in the Scorch, past a transit gate (an obsidian frame, lit)."]
+	quest.6F210AD010DE335D.quest_desc: ["&e&lTo do:&r &eCraft a Cradlium Pickaxe (3 Cradlium Ingots and 2 sticks, like any pickaxe) and have it in your inventory.&r", "", "Vigilite shrugs off diamond. A &6Cradlium pickaxe&r takes it.", "", "The holds keep a little in their stores. The rest is in the Scorch (the Nether), past a transit gate (a Nether portal)."]
 	quest.6F210AD010DE335D.quest_subtitle: "Cradlium, three ingots"
 	quest.6F210AD010DE335D.title: "A Pick That Bites"
 	quest.6FC1E3DB16126CA8.quest_desc: ["&e&lTo do:&r &eOptional. Kill an Elder, the tougher Restless that lives inside every hold.&r", "", "Every hold has one or two Elders: as tough as a Packleader, without the noise about it.", "", "Kill one, by day if you're wise, before the hold wakes round it."]
@@ -1435,7 +1435,7 @@
 	task.4ED21E7638020A79.title: "Walk inside a Illager Corsair"
 	task.4EFE8F14D28C5D78.title: "Use the working relay and hear Marian Colony answer"
 	task.4F3A74E5191F9FCB.title: "Read this, then click here to complete"
-	task.4F7E6506F201FDC8.title: "Go through a Lifeboat silo to the debris ring"
+	task.4F7E6506F201FDC8.title: "Go through a Lifeboat silo to the debris ring (the End)"
 	task.4FB5FBC66E76B204.title: "Complete a lot on the request board"
 	task.500CAB53D5EB7695.title: "See one of the Forgotten"
 	task.5031E446158E7F3C.title: "Have 2 desh tanks"

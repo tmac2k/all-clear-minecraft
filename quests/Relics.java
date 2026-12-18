@@ -27,11 +27,11 @@ final class Relics {
                 "\"Unit H-1 remains on station. Last order: hold the factory. Awaiting recall.\"",
                 "Deep in an &6ancient factory&r: a war machine, still running its last order.",
                 "Its &6witherite block&r stands in for the four precision mechanisms in the &6Mandate Seal&r.");
-        relic(c, "monstrosity", 4, -2, "Netherite Monstrosity", "cataclysm:lava_power_cell", "cataclysm:netherite_monstrosity", "The forge's guard", "a Soul Black Smith in the Scorch (Nether)", "Its Lava Power Cells replace the Keystone Cell's 4 crystals.",
+        relic(c, "monstrosity", 4, -2, "Netherite Monstrosity", "cataclysm:lava_power_cell", "cataclysm:netherite_monstrosity", "The forge's guard", "a Soul Black Smith in the Scorch (the Nether)", "Its Lava Power Cells replace the Keystone Cell's 4 crystals.",
                 "\"Foundry sentinel. Do not approach while the forge is lit.\"",
                 "In the Scorch, in a &6blacksmith's hall of soul fire&r: what was built to guard the war's forges.",
                 "Its &6lava power cells&r stand in for the four crystals in the &6Keystone Cell&r.");
-        relic(c, "ignis", 6, -2, "Ignis", "cataclysm:ignitium_ingot", "cataclysm:ignis", "The burning knight", "a Burning Arena in the Scorch (Nether)", "Its Ignitium Ingot replaces the Vesper Seal's Polonium Pellet.",
+        relic(c, "ignis", 6, -2, "Ignis", "cataclysm:ignitium_ingot", "cataclysm:ignis", "The burning knight", "a Burning Arena in the Scorch (the Nether)", "Its Ignitium Ingot replaces the Vesper Seal's Polonium Pellet.",
                 "\"Incendiary trial subject. Contained in the arena. Do not release.\"",
                 "In the Scorch, in a &6burning arena&r: a trial that never ended.",
                 "An &6ignitium ingot&r stands in for the polonium pellet in the &6Vesper Seal&r.");
@@ -66,7 +66,7 @@ final class Relics {
                               String subtitle, String site, String extra, String found, String where, String part) {
         var q = c.quest(key, x, y).title(title).icon(icon).shape("gear").size(1.25).optional().after("intro")
                 .subtitle(subtitle)
-                .todo("Optional. Find " + site + " (an L_Ender's Cataclysm structure) and kill " + title + " there."
+                .todo("Optional. Find " + site + ", an L_Ender's Cataclysm structure, and kill " + title + " there."
                         + (extra == null ? "" : " " + extra));
         if (part == null) q.desc("&7&o" + found + "&r", "", where);
         else q.desc("&7&o" + found + "&r", "", where, "", part);
