@@ -11,14 +11,14 @@
 	quests: [
 		{
 			dependencies: ["261AA3E49C81618D"]
-			icon: { id: "ad_astra:steel_ingot" }
+			icon: { id: "alltheores:steel_ingot" }
 			id: "06A9971112C30A2E"
 			rewards: [
 				{ count: 16, id: "6E5B45764978544B", item: { count: 1, id: "minecraft:coal" }, type: "item" }
 				{ id: "6E5B447649785298", type: "xp", xp: 40 }
 			]
 			tasks: [
-				{ count: 8L, id: "6ABA19556E5556B9", item: { count: 1, id: "ad_astra:steel_ingot" }, type: "item" }
+				{ count: 8L, id: "6ABA19556E5556B9", item: { count: 1, id: "alltheores:steel_ingot" }, type: "item" }
 			]
 			x: 0.0d
 			y: 0.0d

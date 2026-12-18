@@ -10,6 +10,20 @@
 	quest_links: [ ]
 	quests: [
 		{
+			icon: { id: "minecraft:writable_book" }
+			id: "2F40C631DCA60D3C"
+			rewards: [
+				{ team_reward: true, id: "4F19F7503FDA51ED", type: "xp", xp: 20 }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ id: "4A7D3D49FD279B07", type: "checkmark" }
+			]
+			x: -2.5d
+			y: 5.0d
+		}
+		{
 			dependencies: ["68C38F8DA40BDED9"]
 			invisible: true
 			invisible_until_tasks: 1

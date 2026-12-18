@@ -12,6 +12,7 @@ final class Ch8Skyward {
 
         c.quest("sky", 0, 0).title("Nothing Leaves").icon("minecraft:firework_rocket").shape("hexagon").size(1.25).after("ch7.built_it").hideLines()
                 .subtitle("Why the Lifeboat was the last")
+                .todo("Read this page, then click the checkmark below to complete it. This opens the Ad Astra and Create Propulsion Field Manuals.")
                 .desc("Forty years, and nothing has gone up. Something in orbit sees to that.",
                         "",
                         "&6Find out what. New Field Manuals are open.&r")
@@ -21,6 +22,7 @@ final class Ch8Skyward {
 
         c.quest("silo", 2, 1.5).title("Lifeboat Silo").icon("minecraft:ender_eye").after("sky")
                 .subtitle("The way up")
+                .todo("Find a Lifeboat silo (a stronghold): throw Silo Keys (Eyes of Ender) and follow them. Fill the Lifeboat Silo Frame with Silo Keys and jump in.")
                 .desc("Project Lifeboat launched from silos like this. The silo keys still point the way.",
                         "",
                         "On the far side: the debris ring, forty years of wreckage in orbit.")
@@ -29,6 +31,7 @@ final class Ch8Skyward {
 
         c.quest("argus", 4, 1.5).title("ARGUS").icon("minecraft:dragon_head").shape("gear").size(1.75).after("silo")
                 .subtitle("The eye over Earth")
+                .todo("Kill ARGUS (the Ender Dragon) on the main island of the debris ring (the End), reached through a Lifeboat silo.")
                 .desc("STEWARD's orbital sentinel. The reason nothing has left Earth since the Lifeboat.",
                         "",
                         "Bring it down and the sky is open, and STEWARD loses the relay it forges your reports through.")
@@ -38,6 +41,7 @@ final class Ch8Skyward {
         // The boss pass (Dec 9): Cataclysm's Ender Guardian as ARGUS's ground station, optional.
         c.quest("guardian", 2, 3.5).title("ARGUS's Keeper").icon("cataclysm:gauntlet_of_guard").shape("gear").optional().after("silo")
                 .subtitle("The ground station")
+                .todo("Optional. Kill the Ender Guardian (an L_Ender's Cataclysm boss) inside the Ruined Citadel, a structure out on the debris ring (the End).")
                 .desc("Out on the debris ring, a ruined citadel: where ARGUS was serviced, and the thing that guarded it still stands.",
                         "",
                         "&6Not needed.&r Its gauntlet is worth having.")
@@ -46,6 +50,7 @@ final class Ch8Skyward {
 
         c.quest("rocket", 6, 0).title("A Way Off the World").icon("ad_astra:tier_1_rocket").shape("hexagon").size(1.25).after("argus")
                 .subtitle("Steel, fuel, a suit")
+                .todo("Build a Tier 1 Rocket (Ad Astra) at a NASA Workbench and have it in your inventory. The Ad Astra Field Manual lists every part.")
                 .desc("ARGUS is gone, and the sky is open for the first time in forty years.",
                         "",
                         "&6Build a rocket.&r")
@@ -55,6 +60,7 @@ final class Ch8Skyward {
 
         c.quest("leave", 8, 0).title("Lift-Off").icon("minecraft:elytra").shape("hexagon").size(1.5).after("rocket")
                 .subtitle("Leave Earth")
+                .todo("Place your Tier 1 Rocket, fuel it, get in and launch. Any trip off Earth counts, and a visit to the debris ring (the End) already did.")
                 .desc("Go up. Anywhere off the world counts.")
                 .event("left_earth", "Fly a rocket off Earth")
                 .give("allclear:cradlium_block", 2).loot("tier4").xp(500);
@@ -62,6 +68,7 @@ final class Ch8Skyward {
         // The Pilgrim refit (docs/lander-flight-analysis.md): optional, on Hexium from the End.
         c.quest("keel", 2, -1.5).title("Lattice Keel").icon("allclear:lattice_keel").optional().after("sky")
                 .subtitle("Its own material")
+                .todo("Optional. Craft a Lattice Keel: 1 Hexium Ingot, 4 Levitite (Create Aeronautics), 4 Dark Pilgrim Hull Plates. Hexium Ingot: blast a Hexium Lattice (4 Hexium Shards).")
                 .desc("Hexium is STEWARD's lattice. Coaxed round a levitite core and fed a signal, it holds up far more than levitite does, and drags far less.",
                         "",
                         "Enough of it could lift something the size of the Pilgrim.")
@@ -71,16 +78,18 @@ final class Ch8Skyward {
 
         c.quest("pilgrim", 4, -1.5).title("The Pilgrim Flies").icon("allclear:flight_console").shape("hexagon").optional().after("keel")
                 .subtitle("Back the way she came")
+                .todo("Optional. Holding Lattice Keels, use a Flight Console in the Pilgrim wreck; it says how many she needs. Then fly her from the flight-deck dash (see the flight card).")
                 .desc("The Pilgrim brought you down. Take a stack of Lattice Keels to one of her flight consoles: it reads her weight and tells you how many she needs.",
                         "",
                         "Give it enough and the lattice straightens her back. Then take her up.")
                 .more("&6Use a flight console in the wreck with the keels in your hand.&r The refit gives you her flight card.")
-                .event("pilgrim_refit", "Refit the Pilgrim on the lattice")
-                .event("pilgrim_flown", "Fly her from the flight-deck dash")
+                .event("pilgrim_refit", "Use a Flight Console in the Pilgrim with enough Lattice Keels")
+                .event("pilgrim_flown", "Fly the Pilgrim from her flight-deck dash")
                 .loot("tier4").xp(800);
 
         c.quest("landing", 0, 2).title("Prepare Landing Sites").icon("minecraft:beacon").optional().after("sky")
                 .subtitle("Mission objective 5: or is it?")
+                .todo("Optional. Sneak and right-click a complete Marian Colony Survey Beacon with an empty hand to send it as a landing site. Do it at 3 different bases.")
                 .desc("Marian Colony's orders said to prepare landing sites. STEWARD's map says the same thing.",
                         "",
                         "&7Optional. Completing it raises Marian Colony's launch readiness by 20. You know where they'll land.&r",
@@ -91,6 +100,7 @@ final class Ch8Skyward {
 
         c.quest("onward", 10, 0).title("The Last Report").icon("allclear:long_range_relay").shape("hexagon").size(1.5).after("leave")
                 .subtitle("The last part")
+                .todo("With ARGUS dead, use your Long-Range Relay (or the Port Intercom on Mars) and send any report. Completing it opens the endings, in the middle of this page.")
                 .desc("You've seen everything. ARGUS is down: what you tell Marian Colony now reaches them as you said it.",
                         "",
                         "Whatever you choose to say, this time nothing rewrites it.",
@@ -104,6 +114,7 @@ final class Ch8Skyward {
         // The third rung of the suit ladder (docs/questline-review.md). Required: the Keystone order takes it (SuitGates).
         c.quest("sovereign", 4, 4).title("Sovereign Suit").icon("allclear:hexium_chestplate").shape("hexagon").size(1.25).after("silo")
                 .subtitle("Earth's oppressor becomes your instrument")
+                .todo("Have a Hexium Helmet, Chestplate, Leggings and Boots. Each: Smithing Table with a Sovereign Suit Upgrade, that Vigilite piece and Hexium Plating (2 Hexium Ingots).")
                 .desc("STEWARD only reads an order from a suit it takes for its own. Its lattice grew into the debris ring's pale stone.",
                         "",
                         "&6At the smithing table: a Sovereign upgrade, a piece of the Vigil suit, a Hexium plating. Four times.&r")

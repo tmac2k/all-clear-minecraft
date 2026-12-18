@@ -13,7 +13,7 @@ final class BookChecks {
 
     /** A regex word boundary and whitespace run, built from a char so no escaping can go wrong. */
     static final String B = (char) 92 + "b", WS = (char) 92 + "s+";
-    static final int MAX_WORDS = 50, MAX_ITEMS = 16, MAX_OPEN = 12, MIN_TASK_WORDS = 3;
+    static final int MAX_WORDS = 50, MAX_ITEMS = 16, MAX_OPEN = 12, MIN_TASK_WORDS = 3, MAX_TODO_WORDS = 30;
     static final String[] MODS = {"Create", "AE2", "Applied Energistics", "Mekanism", "Powah", "Oritech", "Ad Astra",
             "Ars Nouveau", "RFTools", "Aeronautics", "Just Dire Things", "Sable"};
 
@@ -25,6 +25,15 @@ final class BookChecks {
             if (t.title() == null) continue;
             if (t.count() > 1 && !t.title().matches(".*" + B + t.count() + B + ".*"))
                 out.add(q.key + ": task \"" + t.title() + "\" asks for " + t.count() + " but its hover doesn't say " + t.count());
+        }
+        // Quest clarity pass: every quest opens with a plain "To do" line, and every story event's hover says
+        // what to do, in every chapter (the hover is all the player sees of an event).
+        for (BuildQuests.Chapter c : chapters) for (BuildQuests.Quest q : c.quests) {
+            if (q.todo == null || q.todo.isBlank()) out.add(q.key + ": no To do line (say plainly what the player has to do)");
+            else if (q.todo.trim().split(WS).length > MAX_TODO_WORDS) out.add(q.key + ": To do line is over " + MAX_TODO_WORDS + " words");
+            for (BuildQuests.Task t : q.tasks)
+                if (t.type().equals("advancement") && (t.title() == null || t.title().trim().split(WS).length < MIN_TASK_WORDS))
+                    out.add(q.key + ": task \"" + t.title() + "\" is too vague a hover (say what to do, " + MIN_TASK_WORDS + "+ words)");
         }
         for (BuildQuests.Chapter c : chapters) {
             if (c.group != BuildQuests.Group.STORY) continue;
@@ -40,9 +49,6 @@ final class BookChecks {
                     out.add(q.key + ": names " + m + " (mod names go in the Field Manuals)");
                 for (BuildQuests.Task t : q.tasks) {
                     if (t.type().equals("item") && t.count() > MAX_ITEMS) out.add(q.key + ": asks for " + t.count() + " " + t.target());
-                    // A story event's hover is all the player sees of it: it has to read as an instruction, not a caption.
-                    if (t.type().equals("advancement") && t.title() != null && t.title().trim().split(WS).length < MIN_TASK_WORDS)
-                        out.add(q.key + ": task \"" + t.title() + "\" is too vague a hover (say what to do, " + MIN_TASK_WORDS + "+ words)");
                 }
             }
             // A player who skips every optional quest can still finish: nothing required waits on an optional quest.

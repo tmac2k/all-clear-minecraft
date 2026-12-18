@@ -15,6 +15,7 @@ final class Ch3DigIn {
 
         c.quest("goes_on", 0, 0).title("The Mission Goes On").icon("allclear:steward_hex_panel").shape("hexagon").size(1.25).after("ch2.steward", "ch1.pilgrim", "ch1.hunt")
                 .subtitle("Now you know")
+                .todo("Read this page, then click the checkmark below to complete it.")
                 .desc("The settlers are STEWARD's, and so is the only radio that reaches Mars. Your report went home with its words in it.",
                         "",
                         "A radio of your own takes Cradlium and machines. Start with a mast. Somewhere out there, your crew are alive.",
@@ -31,6 +32,7 @@ final class Ch3DigIn {
         // The first rung of the suit ladder (docs/questline-review.md): diamond, Cradlium, the Cradle suit.
         c.quest("edge", 2, 0).title("A Harder Edge").icon("minecraft:diamond_pickaxe").after("goes_on")
                 .subtitle("Diamond, or nothing")
+                .todo("Have 1 Diamond Pickaxe: mine diamonds deep underground and craft one.")
                 .desc("What Marian Colony wants lies in rock that iron only scratches.",
                         "",
                         "Find diamonds and make a &6diamond pickaxe&r. It's loud. Dig fast, and don't linger.")
@@ -40,6 +42,7 @@ final class Ch3DigIn {
         // Breadth (polish plan B4): side quests on mechanics the mod already has.
         c.quest("cradlite", 4, -1.5).title("Orange in the Dark").icon("allclear:raw_cradlium").optional().after("edge")
                 .subtitle("The first glint")
+                .todo("Optional. Mine Cradlite Ore (orange glow, deep in the deepslate) with a diamond pickaxe and pick up the Raw Cradlium.")
                 .desc("Deep down, below the old bedrock line, the stone runs orange.",
                         "",
                         "&6Mine Cradlite with a diamond pickaxe.&r")
@@ -48,6 +51,7 @@ final class Ch3DigIn {
 
         c.quest("deep", 4, 0).title("Deep Rock").icon("allclear:cradlite_ore").after("edge")
                 .subtitle("Below the deepslate line")
+                .todo("Have 1 Raw Cradlium: mine Cradlite Ore, glowing orange deep in the deepslate, with a diamond pickaxe.")
                 .desc("&6Cradlite&r forms only where life, water and moving continents have worked rock for billions of years. Mars has none.",
                         "",
                         "Deep in the deepslate, never where air has touched it. Its veins glow faintly. Iron only scratches it: bring the diamond pickaxe.")
@@ -56,18 +60,21 @@ final class Ch3DigIn {
 
         c.quest("ingot", 6, 0).title("Cradlium").icon("allclear:cradlium_ingot").after("deep")
                 .subtitle("What the recall promised")
+                .todo("Smelt Raw Cradlium in a furnace and have 4 Cradlium Ingots.")
                 .desc("Smelt it. This is what Marian Colony is running out of, and what made them believe the recall.")
                 .item("allclear:cradlium_ingot", 4)
                 .xp(80);
 
         c.quest("mk2", 8, -3).title("Mk II Multi-Tool").icon("allclear:marian_multitool_mk2").after("ingot")
                 .subtitle("A better tool")
+                .todo("Have 1 Marian Colony Multi-Tool Mk II: craft your Multi-Tool with 4 Cradlium Ingots (3 above it, 1 below).")
                 .desc("Reforge the multi-tool with Cradlium: diamond grade, and still silent when you take it slow.")
                 .item("allclear:marian_multitool_mk2", 1)
                 .give("allclear:flare", 4).xp(60);
 
         c.quest("upgrade", 8, -1.5).title("Plate and Pattern").icon("allclear:cradle_upgrade_template").after("ingot")
                 .subtitle("The suit, made to last")
+                .todo("Have 1 Cradle Suit Upgrade (craft 4 Cradlium Ingots round a diamond) and 1 Cradlium Plating (craft 2 Cradlium Ingots, one above the other).")
                 .desc("Your survey suit was built for a walk on a quiet world. Make it more.",
                         "",
                         "Craft a &6Cradle suit upgrade&r (four Cradlium ingots around a diamond) and a &6Cradlium plating&r (two ingots).",
@@ -78,6 +85,7 @@ final class Ch3DigIn {
 
         c.quest("suit", 10, -1.5).title("Cradle Suit").icon("allclear:cradlium_chestplate").shape("hexagon").size(1.25).after("upgrade")
                 .subtitle("Earth sustains you")
+                .todo("At a Smithing Table, combine a Cradle Suit Upgrade, a survey suit piece and Cradlium Plating. Have the Cradlium Helmet, Chestplate, Leggings and Boots.")
                 .desc("At a &6smithing table&r: an upgrade, a piece of your suit, a plating. Four times.",
                         "",
                         "It's still Marian Colony's suit. Now it holds against claws.",
@@ -91,18 +99,21 @@ final class Ch3DigIn {
         // D2: a radio of my own, in three parts.
         c.quest("mast", 6, 1.5).title("A Mast of My Own").icon("allclear:relay_mast").shape("gear").optional().after("ingot")
                 .subtitle("The first part of a radio")
+                .todo("Optional. Have 1 Cradlium Mast: craft 2 lightning rods with 4 Cradlium Ingots.")
                 .desc("A radio that reaches Mars needs a mast that doesn't belong to STEWARD. Start there.")
                 .item("allclear:relay_mast", 1)
                 .give("minecraft:lightning_rod", 4).xp(80);
 
         c.quest("stockpile", 8, 1.5).title("A Stockpile for Marian Colony").icon("allclear:cradlium_block").optional().after("ingot")
                 .subtitle("For later")
+                .todo("Optional. Craft 1 Block of Cradlium from 9 Cradlium Ingots and keep it in your inventory.")
                 .desc("Marian Colony's vault is nearly empty. Put some aside. Later in this chapter your own relay can send it home.")
                 .item("allclear:cradlium_block", 1)
                 .xp(120);
 
         c.quest("listener", 2, 1.5).title("Blind, Not Deaf").icon("allclear:listener_spawn_egg").optional().after("goes_on")
                 .subtitle("Something new in the dark")
+                .todo("Optional. Kill 1 Listener, the eyeless Restless that hunts by sound.")
                 .desc("Some of them have lost their eyes, and grown ears to make up for it. A &6Listener&r can't see you at all, and smells you only up close. It hears you from twice as far, and it never sleeps.",
                         "",
                         "And a warning: loud work carries. Breaking blocks out loud, the hull cutter. Too much in a day and a pack follows the noise home at dusk. You'll feel it coming. Sneaking with the multi-tool is silent, but slow.")
@@ -111,6 +122,7 @@ final class Ch3DigIn {
 
         c.quest("scorch", 2, 3).title("The Scorch").icon("minecraft:obsidian").optional().after("goes_on")
                 .subtitle("Where the war ended")
+                .todo("Optional. Build a Nether portal (obsidian frame, lit with flint and steel) and step through into the Scorch.")
                 .desc("Create's blaze burners need blaze rods, and blazes live on the far side of the pre-war transit gates (an obsidian frame, lit).",
                         "",
                         "On the far side, the war's last battlefield is still burning. Vigilite runs through its rock, and only a Cradlium pickaxe takes it.")
@@ -119,6 +131,7 @@ final class Ch3DigIn {
 
         c.quest("fortress", 4, 3).title("Black Brick").icon("minecraft:nether_bricks").optional().after("scorch")
                 .subtitle("What the war left standing")
+                .todo("Optional. In the Scorch (the Nether), find a Nether fortress: walk into its nether brick halls.")
                 .desc("Nether brick halls nobody on Earth remembers building. Blazes guard them.",
                         "",
                         "&6Find a fortress.&r Blaze rods make eyes of ender, and the Keystone will want one.")
@@ -129,6 +142,7 @@ final class Ch3DigIn {
         c.section("The mining base");
         c.quest("beacon", 0, 0).title("Survey Beacon").icon("allclear:survey_beacon").shape("hexagon").size(1.25).after("ingot")
                 .subtitle("The heart of a mining base")
+                .todo("Craft a Marian Colony Survey Beacon (glass, 4 iron ingots, 1 Cradlium Ingot, redstone) and place it where you'll mine.")
                 .desc("Marian Colony's survey teams set one down wherever they meant to dig. It tells you what a base still lacks.",
                         "",
                         "&6Craft a survey beacon, place it where you'll mine, and use it.&r")
@@ -142,18 +156,21 @@ final class Ch3DigIn {
 
         c.quest("gift", 0, 1.5).title("Another Gift").icon("minecraft:chest").optional().after("beacon")
                 .subtitle("From a friend")
+                .todo("Optional. Place your first survey beacon. About 10 seconds later a chest with a cyan light appears beside it.")
                 .desc("A chest that wasn't there a minute ago, with a cyan light on top. Exactly what you needed.")
                 .event("steward_cache", "Find STEWARD's cache")
                 .xp(20);
 
         c.quest("helpers", 2, 3).title("Helping Hands").icon("allclear:facsimile_spawn_egg").optional().after("beacon")
                 .subtitle("They never tire")
+                .todo("Optional. Place your first survey beacon and wait about 30 seconds: 2 settlers come to your base.")
                 .desc("Two settlers walk up to your base. They don't eat. They don't sleep. They're here to help.")
                 .event("base_settlers", "Wait for 2 settlers to walk to your base")
                 .xp(20);
 
         c.quest("mine", 2, -1.5).title("A Working Mine").icon("create:mechanical_drill").shape("gear").size(1.25).after("beacon")
                 .subtitle("Mission objective 2")
+                .todo("Within 12 blocks of your survey beacon, place a drill (Create Mechanical Drill) and a chest or barrel, then right-click the beacon.")
                 .desc("A drill and somewhere to put what it digs, beside the beacon.",
                         "",
                         "&7Establish mining: Marian Colony's launch readiness +10.")
@@ -162,6 +179,7 @@ final class Ch3DigIn {
 
         c.quest("power", 2, 1.5).title("Smelters and Power").icon("minecraft:blast_furnace").shape("gear").size(1.25).after("beacon")
                 .subtitle("Mission objective 3")
+                .todo("Within 12 blocks of your survey beacon, place a furnace and a power source (Create Water Wheel or a generator), then right-click the beacon.")
                 .desc("Something to smelt with and something to power it, beside the beacon.",
                         "",
                         "&7Resources, power, technology: Marian Colony's launch readiness +10.")
@@ -171,20 +189,23 @@ final class Ch3DigIn {
         // B4: machines make noise.
         c.quest("mill", 4, 3).title("They Can Hear the Mill").icon("allclear:cradlium_baffle").optional().after("mine")
                 .subtitle("Louder than I ever was")
+                .todo("Optional. Keep machines running near you (drills, mills, generators) until they make half a night pack's worth of noise in a day. A thought tells you.")
                 .desc("Running machines are noise. A loud factory brings the night's pack, and it goes for the loudest machine, not for me.",
                         "",
                         "&6Cradlium baffles&r walled round a machine muffle it. &6Flood strips&r, fed with power, keep them back at night.")
-                .event("machine_heat_half", "Let the machines get loud")
+                .event("machine_heat_half", "Run machines until they get loud")
                 .give("allclear:cradlium_baffle", 8).xp(60);
 
         c.quest("flood", 6, 3).title("Lights That Don't Burn Out").icon("allclear:flood_strip").optional().after("mill")
                 .subtitle("A flare that drinks power")
+                .todo("Optional. Have 1 Flood Strip: craft a Cradlium Ingot, 2 glowstone dust, 2 copper ingots and redstone (makes 4).")
                 .desc("Fed with power, a flood strip lights the dark all night. The Restless back away from it, as from a flare, until they get used to it.")
                 .item("allclear:flood_strip", 1)
                 .xp(40);
 
         c.quest("landing", 4, 0).title("Marked for Landing").icon("minecraft:beacon").shape("hexagon").size(1.5).after("mine", "power", "suit")
                 .subtitle("\"Lovely work.\"")
+                .todo("Have a drill, storage, a furnace and power all within 12 blocks of your survey beacon, then right-click it. Opens The Quiet Earth.")
                 .desc("&bI've marked this site for the colony's first landing.&r",
                         "",
                         "That's what you came here to do. Isn't it?",
@@ -197,18 +218,21 @@ final class Ch3DigIn {
         // D1: STEWARD's Offer, the siege of the first mine.
         c.quest("offer", 6, -1.5).title("STEWARD's Offer").icon("allclear:steward_hex_panel").optional().secret().after("landing")
                 .subtitle("A friend in the dark")
+                .todo("Optional. The night after your base is marked, it is attacked. When STEWARD offers help in chat, click either answer.")
                 .desc("It's offering to help. It always is.")
-                .event("offer_answered", "Answer STEWARD")
+                .event("offer_answered", "Answer STEWARD's offer in chat")
                 .xp(80);
 
         c.quest("held", 8, -2.25).title("We Held It").icon("minecraft:shield").optional().secret().after("offer")
                 .subtitle("Nothing of its on my roof")
+                .todo("Optional. When STEWARD offers help during the attack, click [We'll hold] (or don't answer), and keep your survey beacon standing until morning.")
                 .desc("Held the base till morning, without STEWARD's help.")
                 .event("base_held", "Hold the base until dawn")
                 .loot("hold").loot("tier2").xp(250);
 
         c.quest("protected", 8, -0.75).title("Protected").icon("allclear:facsimile_spawn_egg").optional().secret().after("offer")
                 .subtitle("Just keeping an eye on things")
+                .todo("Optional. When STEWARD offers help during the attack on your base, click [Let it post a watcher] in chat.")
                 .desc("One of its people on your roof. Nothing comes for this base now.")
                 .event("steward_offer_accepted", "Let STEWARD post a watcher")
                 .xp(50);

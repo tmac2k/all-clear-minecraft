@@ -16,6 +16,7 @@ final class Ch2Welcome {
 
         c.quest("follow", 0, 0).title("Follow the Voice").icon("minecraft:compass").shape("hexagon").size(1.25).after("ch1.anyone")
                 .subtitle("A bearing and a distance")
+                .todo("Hold the Bearing Compass the radio gave you and walk where it points until you reach the settlement.")
                 .desc("A warm voice on the radio, a bearing and a distance. Survivors, behind walls.",
                         "",
                         "The radio tuned a &6bearing compass&r to them: hold it and walk. Go by day. Take flares.")
@@ -24,6 +25,7 @@ final class Ch2Welcome {
 
         c.quest("gate", 2, 0).title("The Gate").icon("allclear:still_banner").after("follow")
                 .subtitle("They're so glad you came")
+                .todo("Right-click any settler in the settlement to talk to them.")
                 .desc("Smiles at the gate. Someone takes your arm. Someone says your name.",
                         "",
                         "Talk to a settler.")
@@ -32,6 +34,7 @@ final class Ch2Welcome {
 
         c.quest("blueprints", 4, -1.5).title("Blueprints").icon("create:wrench").shape("hexagon").size(1.25).after("gate")
                 .subtitle("Drills, generators, smelters")
+                .todo("Right-click any settler to talk to them. Completes with The Gate, gives Create starter parts, and opens the Create Field Manual.")
                 .desc("They had drawings ready. Parts, too, and a wrench. As if they'd known you were coming.",
                         "",
                         "&6A new Field Manual is open.&r It starts with a water wheel and a drill. That's all the mining base needs.")
@@ -42,6 +45,7 @@ final class Ch2Welcome {
 
         c.quest("gift", 4, 1.5).title("The Gift of the Truce").icon("minecraft:lectern").after("gate")
                 .subtitle("Read the Hall's books")
+                .todo("Take the book The Gift of the Truce from a lectern in the Hall (the big white building at the north end) into your inventory.")
                 .desc("Three lecterns in the Hall, and a book inside every front door. Take the one called &6The Gift of the Truce&r.",
                         "",
                         "Read it carefully.")
@@ -50,37 +54,43 @@ final class Ch2Welcome {
 
         c.quest("clue_patch", 4, -3).title("A Patch on a Shelf").icon("allclear:crew_patch_1").optional().after("gate")
                 .subtitle("Ours")
-                .desc("A MARIAN COLONY shoulder patch, on a shelf, in a settler's house.")
-                .event("patch_found", "Find a crew patch in a settler's house")
+                .todo("Optional. In the Hall, hit the framed crew patch on the shelf right of the dais to take it into your inventory.")
+                .desc("A MARIAN COLONY shoulder patch, in a frame on a shelf in the settlers' Hall.")
+                .event("patch_found", "Take the crew patch from the Hall's shelf")
                 .xp(80);
 
         // The odd details. Optional, rewarded, and each one a thought that doesn't quite add up.
         c.quest("clue_notes", 4, 3).title("Household Notes").icon("minecraft:writable_book").optional().after("gate")
                 .subtitle("Someone else's house")
+                .todo("Optional. Find the one settlement house whose lectern holds the book Household Notes, and take it into your inventory.")
                 .desc("One house, one slip of paper. Instructions for being a household.")
                 .event("household_notes", "Find the Household Notes")
                 .xp(80);
 
         c.quest("clue_blood", 2, 3).title("No Blood").icon("minecraft:iron_sword").optional().after("gate")
                 .subtitle("An accident")
+                .todo("Optional. Hit a settler once.")
                 .desc("Everyone bleeds. A scratch is enough: they won't turn on you for it.")
                 .event("settler_wounded", "Hurt a settler")
                 .xp(30);
 
         c.quest("clue_walk", 0, 3).title("They Walk Past").icon("allclear:restless_spawn_egg").optional().after("follow")
                 .subtitle("At the walls")
+                .todo("Optional. At night, at the settlement, watch until you see a Restless pass within 5 blocks of a settler.")
                 .desc("After dark, watch the Restless near the walls. Watch who they hunt, and who they don't.")
                 .event("walked_past", "See a Restless walk past a settler")
                 .xp(80);
 
         c.quest("report", 6.5, 0).title("The First Report").icon("allclear:short_range_radio").shape("hexagon").size(1.75).after("blueprints", "gift")
                 .subtitle("\"It's going to be okay.\"")
+                .todo("Place your Short-Range Radio in the settlement and right-click it, then stay within 8 blocks and click one of the three replies in chat.")
                 .desc("Marian Colony has waited forty years for this. Bring your radio to the settlement, place it near the settlers, and use it to send the first report home.")
                 .event("first_report", "Place your radio near settlers and use it")
                 .xp(200);
 
         c.quest("confirm", 6.5, 2).title("Verify the All-Clear").icon("allclear:short_range_radio").shape("gear").size(1.25).after("report")
                 .subtitle("Mission objective 1")
+                .todo("Send the first report (The First Report) and stay by the radio until the scene ends. This completes with the reply.")
                 .desc("Report home that Earth is safe, as the recall said.",
                         "",
                         "&7Done when the first report gets its reply. Marian Colony's launch readiness +10.")
@@ -89,6 +99,7 @@ final class Ch2Welcome {
 
         c.quest("steward", 9, 0).title("STEWARD").icon("allclear:steward_hex_panel").shape("gear").size(1.5).after("report")
                 .subtitle("Looking after things")
+                .todo("Send the first report and stay by the radio until STEWARD finishes. Chapter 2: Keystone opens once the Packleader is dead and A Pilgrim That Holds is done.")
                 .desc("&bI added a line to your report: all is well.&r",
                         "",
                         "&bYou are the safest person on Earth.&r",

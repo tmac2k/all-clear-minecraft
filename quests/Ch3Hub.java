@@ -48,6 +48,7 @@ final class Ch3Hub {
         // Concord Seal: Ars Nouveau. Open from the start of the chapter.
         c.quest("source", 0, -7.5).title("A Block of Source").icon("ars_nouveau:source_gem_block").after("ch6.voice").hideLines()
                 .subtitle("Ars Nouveau")
+                .todo("Have 1 Source Gem Block and 4 more Source Gems (Ars Nouveau). Make Source Gems in an Imbuement Chamber from amethyst; craft 4 gems into a block.")
                 .desc("Source gems, and one block of them. The Restless are bound to each other by something no machine measures; this is the nearest thing you can hold.",
                         "",
                         "Open now. Make it whenever you like.")
@@ -55,6 +56,7 @@ final class Ch3Hub {
                 .xp(100);
         c.quest("concord", 0, -5).title("Concord Seal").icon("allclear:concord_seal").shape("hexagon").size(1.5).after("source")
                 .subtitle("The first mark")
+                .todo("Craft a Concord Seal (4 Concord Ingots and 4 Source Gems around a Source Gem Block) and have it in your inventory.")
                 .desc("Four Concord ingots and four source gems around a block of source.",
                         "",
                         "The bond between every Restless, set where STEWARD can read it.")
@@ -64,6 +66,7 @@ final class Ch3Hub {
         // Keystone Cell: Powah or Oritech. Open from the start of the chapter.
         c.quest("nitro", -1.5, 7.5).title("Nitro Crystals").icon("powah:crystal_nitro").after("ch6.voice").hideLines()
                 .subtitle("Powah")
+                .todo("Have 4 Nitro Crystals (Powah, made in an Energizing Orb; check JEI). Either these or 4 Overcharged Crystals: you only need one kind.")
                 .desc("Four nitro crystals from an energizing orb. One way to power the order.",
                         "",
                         "Either this or Oritech's overcharged crystals. You only need one.")
@@ -73,6 +76,7 @@ final class Ch3Hub {
                 .loot("tier3").xp(100);
         c.quest("overcharged", 1.5, 7.5).title("Overcharged Crystals").icon("oritech:overcharged_crystal").after("ch6.voice").hideLines()
                 .subtitle("Oritech")
+                .todo("Have 4 Overcharged Crystals (Oritech; check JEI for how). Either these or 4 Nitro Crystals: you only need one kind.")
                 .desc("Four overcharged crystals. The other way to power the order.",
                         "",
                         "Either this or Powah's nitro crystals. You only need one.")
@@ -80,6 +84,7 @@ final class Ch3Hub {
                 .loot("tier3").xp(100);
         c.quest("cell", 0, 5).title("Keystone Cell").icon("allclear:keystone_cell").shape("hexagon").size(1.5).after("nitro", "overcharged", "relics.monstrosity").anyOf()
                 .subtitle("Power to be heard")
+                .todo("Craft a Keystone Cell: 4 Nitro or Overcharged Crystals, 1 Armistice Star (dropped by the Armistice), 3 Blocks of Cradlium, 1 Vigilite Ingot. Have it in your inventory.")
                 .desc("Four crystals, three blocks of Cradlium and a Vigilite ingot, under the &6Armistice Star&r (put down the Armistice in Our Own Voice). Nitro or overcharged: the recipe takes either.",
                         "",
                         "An order STEWARD can't hear changes nothing. This is enough to reach everywhere it listens.")
@@ -90,6 +95,7 @@ final class Ch3Hub {
         // Marian Colony Uplink: AE2. Needs your own relay first.
         c.quest("singularity", -5.5, -5.8).title("Entangled Pair").icon("ae2:quantum_entangled_singularity").after("ch6.fluix").hideLines()
                 .subtitle("AE2")
+                .todo("Have 2 Quantum Entangled Singularities (AE2): make a Singularity in a Matter Condenser, drop it on the ground with Ender Dust, and blow them up with TNT.")
                 .desc("Two quantum entangled singularities: one thing in two places. See the AE2 manual: a singularity from a condenser, then a controlled explosion.")
                 .desc("", "&7STEWARD may offer a pair. It will cost you.")
                 .item("ae2:quantum_entangled_singularity", 2)
@@ -98,6 +104,7 @@ final class Ch3Hub {
         // not just crafted. The mod spots each one formed near you; a new Uplink only tunes once both are.
         c.quest("quantum_computer", -4.0, -7.6).title("Quantum Computer").icon("advanced_ae:quantum_core").after("ch6.fluix").hideLines()
                 .subtitle("Advanced AE")
+                .todo("Build a Quantum Computer (Advanced AE) until its Quantum Computer Core lights up, then stand within 10 blocks of it. The layout is on page two.")
                 .desc("Build a Quantum Computer and bring it online: STEWARD's own kind of machine, made yours.",
                         "",
                         "&6Stand by it once it's formed.&r",
@@ -109,6 +116,7 @@ final class Ch3Hub {
                 .loot("tier3").xp(250);
         c.quest("assembler_matrix", -2.2, -6.2).title("Assembler Matrix").icon("extendedae:assembler_matrix_crafter").after("ch6.fluix").hideLines()
                 .subtitle("Extended AE")
+                .todo("Build an Assembler Matrix (Extended AE) on your powered network until its frame lights up, then stand within 10 blocks of it. The layout is on page two.")
                 .desc("Build an Assembler Matrix: a hall of crafters working your patterns all at once.",
                         "",
                         "&6Stand by it once it's powered.&r",
@@ -119,16 +127,19 @@ final class Ch3Hub {
         // C3: Voss can tune the Uplink by your relay instead of the Assembler Matrix.
         c.quest("voss_tunes", -2.2, -4.85).title("Tuned by Hand").icon("allclear:long_range_relay").optional().secret().after("quantum_computer")
                 .subtitle("Voss, by the relay")
+                .todo("Optional. Settle freed Voss by your Long-Range Relay, build a Quantum Computer, and put an untuned Marian Colony Uplink in a chest beside him. He tunes it.")
                 .desc("Settled by your relay with the Uplink in a chest, Voss tuned it himself. No hall of crafters.")
                 .event("uplink_tuned_crew", "Let Voss tune the Uplink")
                 .xp(150);
         c.quest("uplink_ready", -2.0, -3.5).title("Ready to Tune").icon("minecraft:compass").after("assembler_matrix", "voss_tunes").anyOf().hideLines()
                 .subtitle("The Matrix, or Voss")
+                .todo("Read this page, then click the checkmark below to complete it. It opens once your Assembler Matrix works or Voss has tuned an Uplink.")
                 .desc("Either a working Assembler Matrix, or Voss with an afternoon.")
                 .check()
                 .xp(10);
         c.quest("uplink", -3.5, -3.5).title("Marian Colony Uplink").icon("allclear:marian_uplink").shape("hexagon").size(1.5).after("ch6.contact", "singularity", "quantum_computer", "uplink_ready")
                 .subtitle("A voice STEWARD doesn't own")
+                .todo("Craft a Marian Colony Uplink: 2 Quantum Entangled Singularities, 2 Quantum Processors, 2 Assembler Matrix Craft Cores, 2 Concurrent Processors around a Block of Cradlium. Keep it.")
                 .desc("The order has to be heard on Mars as it is given, with nothing in between to rewrite it.",
                         "",
                         "&6It comes off the bench untuned.&r Only a tuned Uplink fits the Keystone.",
@@ -142,6 +153,7 @@ final class Ch3Hub {
         // Mandate Seal: Create. Needs the alloy from the Facility.
         c.quest("mechanisms", -6.8, -2.6).title("Four Mechanisms").icon("create:precision_mechanism").after("ch6.voice").hideLines()
                 .subtitle("Create")
+                .todo("Have 4 Precision Mechanisms in your inventory. Make them on a Create sequenced assembly line (check JEI for the steps).")
                 .desc("Four precision mechanisms. Build the sequenced assembly line once and let it run.",
                         "",
                         "Open now. The seal itself waits on Mandate.")
@@ -151,6 +163,7 @@ final class Ch3Hub {
                 .loot("tier3").xp(150);
         c.quest("mandate_seal", -5, -1.2).title("Mandate Seal").icon("allclear:mandate_seal").shape("hexagon").size(1.5).after("ch7.mandate", "mechanisms", "relics.harbinger").anyOf()
                 .subtitle("The second mark")
+                .todo("Craft a Mandate Seal: 4 Mandate Ingots and 4 Precision Mechanisms around a Hexium Ingot. Have it in your inventory.")
                 .desc("Four Mandate ingots and four precision mechanisms around a Hexium ingot.",
                         "",
                         "Authority, cut by machines that never slip.")
@@ -161,6 +174,7 @@ final class Ch3Hub {
         // Vesper Seal: Mekanism. Needs the alloy from the Facility.
         c.quest("polonium", -6.8, 2.6).title("A Pellet of Polonium").icon("mekanism:pellet_polonium").after("ch6.voice").hideLines()
                 .subtitle("Mekanism")
+                .todo("Have 1 Polonium Pellet (Mekanism): run a Fission Reactor and refine its Nuclear Waste in a Solar Neutron Activator; check JEI for the rest.")
                 .desc("One polonium pellet, from the far end of Mekanism: a fission reactor's waste, refined. The hardest thing on this page.",
                         "",
                         "Open now. Start early.")
@@ -170,6 +184,7 @@ final class Ch3Hub {
                 .loot("tier4").xp(300);
         c.quest("vesper_seal", -5, 1.2).title("Vesper Seal").icon("allclear:vesper_seal").shape("hexagon").size(1.5).after("ch7.vesper", "polonium", "relics.ignis").anyOf()
                 .subtitle("The third mark")
+                .todo("Craft a Vesper Seal: 4 Vesper Ingots and 4 Atomic Alloys around a Polonium Pellet. Have it in your inventory.")
                 .desc("Four Vesper ingots and four atomic alloys around a polonium pellet.",
                         "",
                         "An ending, in a language both the Restless and STEWARD understand.")
@@ -180,6 +195,7 @@ final class Ch3Hub {
         // Sky Vane: Ad Astra. Needs the sky open.
         c.quest("desh", -6.5, 7.5).title("Desh").icon("ad_astra:desh_plate").after("ch8.leave")
                 .subtitle("Ad Astra")
+                .todo("Have 6 Desh Plates (Ad Astra): fly a rocket to the Moon, mine Desh Ore, and press the Desh Ingots into plates in a Compressor.")
                 .desc("Six desh plates. Desh is only on the Moon: metal nobody could have while ARGUS was up.")
                 .desc("", "&7Adeyemi knows which tiles of the Pilgrim's heat shield came through. Settle her by the wreck, with a chest.")
                 .item("ad_astra:desh_plate", 6)
@@ -188,22 +204,26 @@ final class Ch3Hub {
         String comb = "productivebees:configurable_honeycomb|productivebees:bee_type=productivebees:";
         c.quest("cradlium_bee", 2.0, -7.5).title("Cradlium Bees").icon("allclear:cradlium_nugget").after("ch6.voice").hideLines()
                 .subtitle("Productive Bees")
+                .todo("Have 4 Cradlium Combs (Productive Bees): breed a Diamond Bee with a Magmatic Bee, then keep the Cradlium Bee's hive next to a Block of Cradlium.")
                 .desc("Bees that work Cradlium. Breed a diamond bee with a magmatic bee, feed them Cradlium ingots, and set a block of Cradlium by their hive.")
                 .more("&7Breeding takes four Cradlium ingots. Combs from an advanced beehive go through a centrifuge: wax, and now and then a Cradlium nugget.")
                 .item(comb + "cradlium", 4)
                 .loot("tier3").xp(100);
         c.quest("vigilite_bee", 3.6, -7.5).title("Vigilite Bees").icon("allclear:vigilite_nugget").after("cradlium_bee").hideLines()
                 .subtitle("Productive Bees")
+                .todo("Have 4 Vigilite Combs: breed a Cradlium Bee with a Zombie Bee, then keep the Vigilite Bee's hive next to a Block of Vigilite.")
                 .desc("Breed a Cradlium bee with a zombie bee. What the Restless grew, these gather. They want a block of Vigilite by the hive.")
                 .item(comb + "vigilite", 4)
                 .loot("tier3").xp(100);
         c.quest("hexium_bee", 5.2, -7.5).title("Hexium Bees").icon("allclear:hexium_nugget").after("vigilite_bee").hideLines()
                 .subtitle("Productive Bees")
+                .todo("Have 4 Hexium Combs: breed a Vigilite Bee with an Ender Bee, then keep the Hexium Bee's hive next to a Block of Hexium.")
                 .desc("Breed a Vigilite bee with an ender bee. They work a block of Hexium: STEWARD's lattice, carried off a grain at a time.")
                 .item(comb + "hexium", 4)
                 .loot("tier3").xp(100);
         c.quest("accord_comb", 2.8, -4.3).title("Accord Comb").icon("allclear:accord_comb").shape("hexagon").size(1.5).after("hexium_bee")
                 .subtitle("Earth, gathered by something alive")
+                .todo("Craft an Accord Comb: 2 each of Cradlium, Vigilite and Hexium Combs, 2 Honey Blocks and a Block of Cradlium. Have it in your inventory.")
                 .desc("Two combs each of Cradlium, Vigilite and Hexium, two honey blocks and a block of Cradlium.",
                         "",
                         "STEWARD remade the world with machines. This part was made by bees.")
@@ -212,7 +232,8 @@ final class Ch3Hub {
 
         c.quest("vane", -2.5, 4.3).title("Sky Vane").icon("allclear:sky_vane").shape("hexagon").size(1.5).after("desh")
                 .subtitle("Proof the sky is open")
-                .desc("Six desh plates and two Hexium ingots around an eye of ender.",
+                .todo("Craft a Sky Vane: 6 Desh Plates and 2 Hexium Ingots around a Silo Key (this pack's Eye of Ender). Have it in your inventory.")
+                .desc("Six desh plates and two Hexium ingots around a Silo Key.",
                         "",
                         "STEWARD's order to Marian Colony was to come home. Yours can say anything, now that something can leave.")
                 .item("allclear:sky_vane", 1)

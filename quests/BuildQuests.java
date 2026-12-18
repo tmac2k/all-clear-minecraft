@@ -228,6 +228,13 @@ public class BuildQuests {
          */
         boolean teamReward;
         Quest teamReward() { teamReward = true; return this; }
+        /**
+         * The plain instruction (quest clarity pass): what the player has to do, in game terms, with counts and
+         * mod names where they help ("Enter 5 different When Dungeons Arise structures"). Written as the first
+         * line of the description, above the story text. Every quest has one (a book check).
+         */
+        String todo;
+        Quest todo(String t) { todo = t; return this; }
         /** Each argument is a paragraph; "" is a blank line. */
         Quest desc(String... lines) { desc.addAll(List.of(lines)); return this; }
         /** A second page (FTB Quests page break): the how-to and reference that would crowd the first page. */
@@ -382,9 +389,15 @@ public class BuildQuests {
                 ids.put(qu.key, qid);
                 if (qu.title != null) lang.put("quest." + qid + ".title", qu.title);
                 if (qu.subtitle != null) lang.put("quest." + qid + ".quest_subtitle", qu.subtitle);
-                if (!qu.desc.isEmpty()) {
+                List<String> body = new ArrayList<>();
+                if (qu.todo != null) {
+                    body.add("&e&lTo do:&r &e" + qu.todo + "&r");
+                    if (!qu.desc.isEmpty() && !qu.desc.get(0).equals("{@pagebreak}")) body.add("");
+                }
+                body.addAll(qu.desc);
+                if (!body.isEmpty()) {
                     StringBuilder ds = new StringBuilder("[");
-                    for (int i = 0; i < qu.desc.size(); i++) ds.append(i == 0 ? "" : ", ").append(q(qu.desc.get(i)));
+                    for (int i = 0; i < body.size(); i++) ds.append(i == 0 ? "" : ", ").append(q(body.get(i)));
                     lang.put("quest." + qid + ".quest_desc", ds.append("]").toString());
                 }
                 sb.append("\t\t{\n");

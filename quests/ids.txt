@@ -87,6 +87,7 @@ atlas.foundry 7089D486BF9279B7
 atlas.heavenly_challenger 055FF49B3471C346
 atlas.heavenly_conqueror 5F64C5205AA316DD
 atlas.heavenly_rider 68E2DC4B9EE23B6D
+atlas.how 2F40C631DCA60D3C
 atlas.illager_campsite 38689DA558CC55F5
 atlas.illager_corsair 201A2A525D45ECF6
 atlas.illager_fort 743FA19E718E3D9E

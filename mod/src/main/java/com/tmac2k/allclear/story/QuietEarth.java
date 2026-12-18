@@ -85,6 +85,12 @@ public final class QuietEarth {
         return true;
     }
 
+    /**
+     * Packet volume for the lead. Above 1 it widens the falloff (16 blocks per unit) without making it louder up
+     * close: at 0.4 the line, twelve blocks off, reached the ear at about 7% and nobody heard it. At 2 it's ~60%.
+     */
+    static final float LEAD_VOLUME = 2F;
+
     /** One far-off line, to this player only, from twelve blocks along the bearing to the hold. */
     static void singFrom(ServerPlayer player, BlockPos hold) {
         var dir = net.minecraft.world.phys.Vec3.atCenterOf(hold).subtract(player.position()).multiply(1, 0, 1);
@@ -92,7 +98,7 @@ public final class QuietEarth {
         var at = player.position().add(dir.normalize().scale(12));
         player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
                 com.tmac2k.allclear.registry.ModSounds.CHOIR_FAR, net.minecraft.sounds.SoundSource.AMBIENT,
-                at.x, player.getEyeY(), at.z, 0.4F, 1F, player.getRandom().nextLong()));
+                at.x, player.getEyeY(), at.z, LEAD_VOLUME, 1F, player.getRandom().nextLong()));
     }
     /** Which hold (if any) the player is standing in. */
     static void holds(ServerPlayer player, ServerLevel level) {

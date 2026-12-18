@@ -12,6 +12,7 @@ final class Ch9AllClear {
 
         c.quest("keystone", 0, 0).title("The Keystone").icon("allclear:keystone").shape("hexagon").size(3).after("ch8.onward", "hub.concord", "hub.mandate_seal", "hub.vesper_seal", "hub.uplink", "hub.cell", "hub.vane", "hub.accord_comb")
                 .subtitle("A genuine order")
+                .todo("Craft The Keystone: top row Hexium Ingot, Mandate Seal, Hexium Ingot; middle Concord Seal, Accord Comb, Vesper Seal; bottom tuned Marian Colony Uplink, Sky Vane, Keystone Cell.")
                 .desc("Clause 9 of the Keystone Protocol: STEWARD's directive may be amended only by a Keystone order, sealed with the three marks. Nobody thought anyone would be left to give one. STEWARD still obeys the Protocol.",
                         "",
                         "&6Make the seven parts around this page, then the Keystone.&r")
@@ -23,27 +24,35 @@ final class Ch9AllClear {
 
         c.quest("order", 3.5, 0).title("Give the Order").icon("allclear:steward_hex_panel").shape("hexagon").size(1.5).after("keystone", "ch8.sovereign")
                 .subtitle("Inside the facility")
+                .todo("Wear all 4 Hexium armor pieces (the Sovereign suit), go inside STEWARD's facility, and right-click with The Keystone in your hand.")
                 .desc("Wear the full &6Sovereign suit&r, take the Keystone into STEWARD's facility and use it. The endings you've earned will be there to choose from; the ones you haven't will say what they need.")
                 .event("keystone_used", "Use the Keystone in the facility, in the Sovereign suit")
                 .xp(300);
 
-        // Each ending: what it is, then its closing line (thought.allclear.ending_<key>_4 in the mod's lang).
+        // Each ending: what it is, then its closing line (thought.allclear.ending_<key>_4 in the mod's lang),
+        // then the chat button that picks it (ending.allclear.choice.<key>), what it needs and what follows the click.
         String[][] endings = {
                 {"leave", "Warn Them, and Never Come Back", "minecraft:red_bed", "Marian Colony stays on Mars.",
-                        "&oEarth belongs to STEWARD and the Restless. Marian Colony is safe. That will have to be enough."},
+                        "&oEarth belongs to STEWARD and the Restless. Marian Colony is safe. That will have to be enough.",
+                        "[Warn Marian Colony, and never come back]", "Needs: a [Tell the truth] report sent, and Earth left once."},
                 {"destroy", "The Lights Go Out", "minecraft:redstone_block", "STEWARD, and every Facsimile with it.",
-                        "&oEarth belongs to the Restless now. Marian Colony can come home, and fight for it."},
+                        "&oEarth belongs to the Restless now. Marian Colony can come home, and fight for it.",
+                        "[Destroy STEWARD]", "Then win STEWARD's last defence. Needs: a Mandate Ingot forged once."},
                 {"fight", "Block by Block", "minecraft:iron_sword", "Earth, taken back.",
-                        "&oEarth is still a fight. At least now it's ours to have."},
+                        "&oEarth is still a fight. At least now it's ours to have.",
+                        "[Stay, and take Earth back]", "Then win STEWARD's last defence. Needs: a Vesper Ingot forged once."},
                 {"cure", "On Your Terms", "allclear:concord_ingot", "A cure, not a new humanity.",
-                        "&oSomewhere out there tonight, a Restless will wake up and remember its name."},
+                        "&oSomewhere out there tonight, a Restless will wake up and remember its name.",
+                        "[Give it what it wants, for a cure]", "Needs: a Concord Ingot forged, the Choir broken, the Restless seen mourning."},
                 {"amend", "One Line", "minecraft:writable_book", "A new directive.",
-                        "&bUnderstood. Earth will be safe for humanity, all of humanity, as it is. I'll start with the ones I hurt.&r"},
+                        "&bUnderstood. Earth will be safe for humanity, all of humanity, as it is. I'll start with the ones I hurt.&r",
+                        "[Change the directive]", "Then answer STEWARD's 3 points. Needs: 5 crew freed, the truth told, the directive memo read."},
         };
         for (int i = 0; i < endings.length; i++) {
             String[] e = endings[i];
             c.quest("ending_" + e[0], 6.5, -4 + i * 2.0).title(e[1]).icon(e[2]).shape("gear").optional().after("order")
                     .subtitle("Ending (one per world)")
+                    .todo("Optional. After using The Keystone, click " + e[5] + " in chat. " + e[6])
                     .desc(e[3], "", e[4])
                     .event("ending_" + e[0], "Pick this ending after giving the Keystone order")
                     .xp(1000);
@@ -53,6 +62,7 @@ final class Ch9AllClear {
         c.quest("night", 9.5, 0).title("The Last Night").icon("minecraft:clock").shape("hexagon").size(1.5).anyOf()
                 .after("ending_leave", "ending_destroy", "ending_fight", "ending_cure", "ending_amend")
                 .subtitle("Hold until first light")
+                .todo("After your ending plays, hold out on Earth until sunrise. It completes at first light, even if you spent the night away.")
                 .desc("Marian Colony has a launch window at first light. Until then no rocket of yours will leave Earth.",
                         "",
                         "What comes tonight depends on what you chose.")
@@ -64,6 +74,7 @@ final class Ch9AllClear {
 
         c.quest("home", 12.5, 0).title("All Clear").icon("ad_astra:mars_globe").shape("gear").size(2).after("night")
                 .subtitle("Helmet off at Lifeboat Field")
+                .todo("After the last night, launch any rocket and pick Mars. Land at Lifeboat Field, follow the lit line to the orange lock and walk through it.")
                 .desc("At first light your rocket is cleared for one flight straight to Mars, whatever its tier. Board it and pick Mars.",
                         "",
                         "Land at the port, follow the lit line to the lock and go through.")
