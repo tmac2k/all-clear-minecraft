@@ -15,6 +15,22 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.0.179 (2026-12-18, beta)
+
+**All Clear 0.0.179: a quest book that says what to do**
+
+- **Every quest opens with a plain "To do" line.** It says exactly what to do, with counts, recipes and the mod
+  to use ("Walk inside any When Dungeons Arise structure"). Hidden Archive and Bestiary entries say what unlocks
+  them, and every task hover reads as an instruction.
+- **The Atlas explains itself.** A new "How the Atlas Works" quest is on the page from the start, and each hold is
+  named after its When Dungeons Arise structure, the same name `/locate` uses.
+- **You can hear the singing.** The far-off choir that points toward a hold at dusk was too quiet to hear (about 7%
+  volume). It now plays at about 60%.
+- **Diamonds need only a lit Blaze Burner.** Two Carbon Cores compact into a diamond over a heated basin; it no
+  longer has to be superheated.
+- **Fixes in the book:** the Ad Astra Steel quest takes the pack's steel ingot (it could never complete before);
+  the crew patch is in the settlers' Hall; the Sky Vane takes a Silo Key.
+
 ## 0.0.178 (2026-12-17, beta)
 
 **All Clear 0.0.178: the survey skiff flies from Chapter 2**
