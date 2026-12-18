@@ -60,6 +60,8 @@ final class ManualPower {
         c.quest("cell", 4, 0).title("Energy Cell").icon("powah:energy_cell_starter").after("furnator", "solar")
                 .todo("Craft an Energy Cell (Starter) and 8 Energy Cable (Starter) (Powah); see their recipes in JEI.")
                 .desc("Stores power for the night.")
+                .more("Powah's Player Transmitter needs a Player Aerial Pearl. Craft an Aerial Pearl, then right-click a Restless with it.",
+                        "That spends the pearl and the Restless. It does nothing to Packleaders or Elders.")
                 .item("powah:energy_cell_starter", 1).item("powah:energy_cable_starter", 8).xp(40);
         c.quest("thermo", 6, 0).title("Thermo Generator").icon("powah:thermo_generator_starter").after("cell")
                 .todo("Craft a Thermo Generator (Starter) (Powah); see its recipe in JEI.")

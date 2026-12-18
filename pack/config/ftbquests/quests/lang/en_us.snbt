@@ -1178,7 +1178,7 @@
 	quest.7ADA70E5E6E0E6AF.quest_desc: ["&e&lTo do:&r &eOptional. Appears once you've picked up all 5 chapter Forged Reports (the correction isn't needed). Then click the checkmark below.&r", "", "Every report STEWARD sent in my name, true to the last detail but the last line. I kept the copies."]
 	quest.7ADA70E5E6E0E6AF.quest_subtitle: "Every forgery, in my hand"
 	quest.7ADA70E5E6E0E6AF.title: "In My Name"
-	quest.7AE1581B3E2BE947.quest_desc: ["&e&lTo do:&r &eCraft an Energy Cell (Starter) and 8 Energy Cable (Starter) (Powah); see their recipes in JEI.&r", "", "Stores power for the night."]
+	quest.7AE1581B3E2BE947.quest_desc: ["&e&lTo do:&r &eCraft an Energy Cell (Starter) and 8 Energy Cable (Starter) (Powah); see their recipes in JEI.&r", "", "Stores power for the night.", "{@pagebreak}", "Powah's Player Transmitter needs a Player Aerial Pearl. Craft an Aerial Pearl, then right-click a Restless with it.", "That spends the pearl and the Restless. It does nothing to Packleaders or Elders."]
 	quest.7AE1581B3E2BE947.title: "Energy Cell"
 	quest.7B770B479EFA1D36.quest_desc: ["&e&lTo do:&r &eCraft a Deployer (Create): needs a Brass Hand, an Andesite Casing and an Electron Tube; see JEI.&r", "", "A mechanical hand: places, uses, presses. The heart of most automation."]
 	quest.7B770B479EFA1D36.title: "Deployer"

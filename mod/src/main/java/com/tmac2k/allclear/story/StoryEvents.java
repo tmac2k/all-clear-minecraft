@@ -79,6 +79,7 @@ public final class StoryEvents {
         Scenes.register(bus);
         Welcome.register(bus);
         Recast.register(bus);
+        AerialPearl.register(bus);   // Powah's Aerial Pearl works on the Restless
         Motif.register(bus);
         Ambience.register(bus);
         MusicCues.register(bus);
