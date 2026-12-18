@@ -15,6 +15,14 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.0.182 (2026-12-18, beta)
+
+**All Clear 0.0.182: Powah's Aerial Pearl works on the Restless**
+
+- **You can get a Player Aerial Pearl.** Powah makes one from a zombie or husk, and All Clear has neither. Right-click
+  any Restless with an Aerial Pearl instead: it spends the pearl and the Restless. Packleaders, Elders and the Seventh
+  are exempt. The Energy Cell quest says how.
+
 ## 0.0.181 (2026-12-18, beta)
 
 **All Clear 0.0.181: the music plays again, and the survey skiff flies from day one**
