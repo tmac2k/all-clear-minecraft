@@ -15,6 +15,15 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.0.181 (2026-12-18, beta)
+
+**All Clear 0.0.181: the music plays again, and the survey skiff flies from day one**
+
+- **Music plays again.** Since 0.0.149 the two quiet minutes after a death were on from launch, so no music played,
+  All Clear's or Minecraft's, until you had died once. Now only a death starts them.
+- **The survey skiff flies from day one.** Her assembly lever, throttles and keyboard no longer wait for Chapter 2, and
+  her hatch and pilot's seat no longer wait for Create. Building your own aircraft still waits for The Facility.
+
 ## 0.0.180 (2026-12-18, beta)
 
 **All Clear 0.0.180: the Scorch is the Nether, and vanilla music is back at night**

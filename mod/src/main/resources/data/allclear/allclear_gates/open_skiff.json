@@ -1,0 +1,4 @@
+{
+  "chapter": 0,
+  "open": ["simulated:physics_assembler", "simulated:throttle_lever", "simulated:linked_typewriter", "create:train_door", "create:orange_seat"]
+}

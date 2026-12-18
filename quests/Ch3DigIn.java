@@ -23,8 +23,6 @@ final class Ch3DigIn {
                         "&6Dig in. New Field Manuals are open.&r")
                 .more("Opens: Oritech and Powah (Powah's reactor waits for the bunker).",
                         "",
-                        "The survey skiff by the Pilgrim flies now, too. Her pre-flight card is on the lectern beside her.",
-                        "",
                         "&7Too many machines? One path: a diamond pickaxe, Cradlium from deep down, the Cradle suit, then a survey beacon, Create's water wheel, a mechanical drill, a chest and a furnace. That finishes the chapter. The rest can wait.")
                 .check()
                 .xp(50);

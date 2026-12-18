@@ -59,6 +59,7 @@ final class Ch1Wake {
                 .desc("Earth. Overgrown, silent, warm. Nobody came to meet you.",
                         "",
                         "Look at the ground round the ship. Something left tracks.")
+                .more("The survey skiff on the deck by the Pilgrim still flies. Her pre-flight card is on the lectern beside her.")
                 .event("step_outside", "Step outside the Pilgrim")
                 .give("allclear:scent_mask", 2);
 

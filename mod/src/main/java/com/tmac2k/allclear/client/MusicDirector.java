@@ -80,9 +80,7 @@ public final class MusicDirector {
     @Nullable private static MusicContext poolContext;
     private static boolean poolOurs, poolWasPlaying;
 
-    /** After a death, two minutes without situational music: silence instead of a sting. */
-    static final int RESPAWN_QUIET = 2 * 60 * 20;
-    private static int respawnQuietUntil = Integer.MIN_VALUE;
+    private static final RespawnQuiet RESPAWN_QUIET = new RespawnQuiet();
 
     public static void register(IEventBus bus) {
         StoryNetwork.setClientMusicHandler(MusicDirector::onCue);
@@ -91,7 +89,7 @@ public final class MusicDirector {
         bus.addListener(MusicDirector::onPlaySound);
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> reset());
         bus.addListener((ClientPlayerNetworkEvent.Clone e) -> {
-            if (e.getOldPlayer().isDeadOrDying()) respawnQuietUntil = ticks + RESPAWN_QUIET;
+            if (e.getOldPlayer().isDeadOrDying()) RESPAWN_QUIET.died(ticks);
         });
     }
 
@@ -195,7 +193,7 @@ public final class MusicDirector {
         }
         if (score != null) stopScore();
         // Two minutes' quiet after a death.
-        if (ticks - respawnQuietUntil < 0) return null;
+        if (RESPAWN_QUIET.on(ticks)) return null;
         if (ctx == MusicContext.DRAGON) return Musics.END_BOSS;
         if (ctx == MusicContext.VANILLA) return event.getOriginalMusic();
         if (ctx.silent()) return null;

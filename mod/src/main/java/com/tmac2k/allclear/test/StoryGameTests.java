@@ -45,10 +45,10 @@ public final class StoryGameTests {
             h.assertTrue(StoryGates.chapterFor(meka) == 5, "Mekanism should open in chapter 5");
             h.assertTrue(StoryGates.chapterFor(ResourceLocation.parse("ars_nouveau:blue_archwood_log")) == 0, "archwood logs stay open");
             h.assertTrue(StoryGates.chapterFor(ResourceLocation.parse("minecraft:furnace")) == 0, "vanilla is never gated");
-            // The survey skiff's controls open at Dig In (the book's chapter 2); the rest of Aeronautics waits for the Facility.
-            for (String id : new String[] {"simulated:physics_assembler", "simulated:throttle_lever", "simulated:linked_typewriter"}) {
+            // The survey skiff flies from day one: her controls, hatch and pilot's seat are open; the rest of Aeronautics waits for the Facility.
+            for (String id : new String[] {"simulated:physics_assembler", "simulated:throttle_lever", "simulated:linked_typewriter", "create:train_door", "create:orange_seat"}) {
                 int got = StoryGates.chapterFor(ResourceLocation.parse(id));
-                h.assertTrue(got == 3, id + " should open in chapter 3, got " + got);
+                h.assertTrue(got == 0, id + " should be open from the start, got chapter " + got);
             }
             h.assertTrue(StoryGates.chapterFor(ResourceLocation.parse("simulated:navigation_table")) == 7, "the rest of Simulated stays in chapter 7");
             h.assertTrue(StoryGates.chapterFor(ResourceLocation.parse("aeronautics:levitite")) == 7, "Aeronautics stays in chapter 7");
