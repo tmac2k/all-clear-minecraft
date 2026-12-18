@@ -278,7 +278,7 @@ hash = "40a6a439a6fb48a70ad1784f64881c2eccc24048af52a07f8dfa6f3d15e7d290"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "2b78b2b8fd5ce32e444705cba8afd2181c9847491d19f7df68525e5f23890f32"
+hash = "6f37540360ba99d5f6efff7429ca3552e67e743825e2848dd2060d71a0e0f13f"
 
 [[files]]
 file = "config/mysticalagriculture-common.toml"
@@ -550,8 +550,8 @@ hash = "95cd0b1f7c1130320e0eb1069a17de194e785cfdbc903abd1237e287c459f031"
 metafile = true
 
 [[files]]
-file = "mods/allclear-0.0.179.jar"
-hash = "d2c94a21fa2fa963a01cce63cad3e5f4b09d9312b20960282aeb834e69c54525"
+file = "mods/allclear-0.0.180.jar"
+hash = "b814b5263d5ead836dd72408e4a73060ab8f99f4b836512005fc557e53f58563"
 
 [[files]]
 file = "mods/allthecompressed.pw.toml"

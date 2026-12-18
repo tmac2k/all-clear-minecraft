@@ -15,6 +15,18 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.0.180 (2026-12-18, beta)
+
+**All Clear 0.0.180: the Scorch is the Nether, and vanilla music is back at night**
+
+- **The quest book names the real places.** Wherever a quest sends you to the Scorch it now says "(the Nether)",
+  and the debris ring says "(the End)". The Lifeboat Silo quest names the End portal frame, and the relic bosses'
+  sites read without stacked brackets. The Vigilite and silo guidance hints say the same.
+- **The Kestrel sounds like rockets only.** Immersive Aircraft's propeller no longer plays under the Kestrel's
+  rocket loop when the engine spins up or down.
+- **Minecraft's own music plays on more nights.** Nights without "What the Dark Keeps" (60% of them) used to be
+  silent; they now play vanilla's music. Night one stays silent.
+
 ## 0.0.179 (2026-12-18, beta)
 
 **All Clear 0.0.179: a quest book that says what to do**
