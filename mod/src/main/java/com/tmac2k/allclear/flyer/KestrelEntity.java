@@ -132,10 +132,14 @@ public class KestrelEntity extends AirplaneEntity {
         return THRUSTER_OFF;
     }
 
-    /** Silent: the rocket loop in {@code KestrelEngineSound} replaces IA's per-cycle engine sound. */
+    /**
+     * Silent: the rocket loop in {@code KestrelEngineSound} replaces IA's per-cycle propeller sound. IA plays it at
+     * {@code min(1, getEngineVolume() + engineSpinUpStrength)}, and the spin-up term rises to full whenever the engine
+     * speeds up or slows down, so a plain 0 here still let the propeller through under the rockets. Cancel it out.
+     */
     @Override
     protected float getEngineVolume() {
-        return 0F;
+        return -engineSpinUpStrength;
     }
 
     @Override

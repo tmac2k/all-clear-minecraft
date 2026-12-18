@@ -32,7 +32,7 @@ public enum MusicContext {
     LAST_NIGHT,
     /** Stingers, one-shot. */
     FIRST_LIGHT, BURN, FIRST_CONTACT,
-    /** Nothing at all (a night without its track, a hold by day, the cinematic, night one, the Custodian awake). */
+    /** Nothing at all (a hold by day, the cinematic, night one, the Custodian awake). */
     SILENCE,
     /** Minecraft's Ender Dragon music: STEWARD's fight with our music off (or without the music jar). */
     DRAGON,
@@ -100,7 +100,7 @@ public enum MusicContext {
             /** This player's night one: the far calls are the score. */
             NIGHT_ONE = 2048;
 
-    /** Share of nights that get "What the Dark Keeps" (the rest are silent). */
+    /** Share of nights that get "What the Dark Keeps" (the rest get vanilla's music). */
     public static final int NIGHT_PERCENT = 40;
     /** Carrier joins the day pool from this chapter (the Accord). */
     public static final int ACCORD_CHAPTER = 5;
@@ -163,7 +163,8 @@ public enum MusicContext {
         }
         if (in.has(HUNT_NIGHT) && in.night()) return HUNT;
         if (in.deep() && in.chapter() >= 3) return DEEP;
-        if (in.night()) return in.has(NIGHT_ONE) || in.nightRoll() >= NIGHT_PERCENT ? SILENCE : NIGHT;
+        // Night one is the far calls alone; the other nights without their track get Minecraft's own music (owner, Dec 18).
+        if (in.night()) return in.has(NIGHT_ONE) ? SILENCE : in.nightRoll() >= NIGHT_PERCENT ? VANILLA : NIGHT;
         if (in.has(POST_GAME)) return POSTGAME;
         return in.chapter() >= ACCORD_CHAPTER ? OVERWORLD_ACCORD : in.chapter() >= 3 ? OVERWORLD_LATE : OVERWORLD_EARLY;
     }

@@ -138,7 +138,7 @@ class MusicContextTest {
     @Test
     void nightsGetTheirTrackFortyPercentOfTheTime() {
         assertEquals(MusicContext.NIGHT, in().night().roll(10).pick());
-        assertEquals(MusicContext.SILENCE, in().night().roll(MusicContext.NIGHT_PERCENT).pick());
+        assertEquals(MusicContext.VANILLA, in().night().roll(MusicContext.NIGHT_PERCENT).pick(), "the other nights play vanilla's music");
         int withMusic = 0;
         for (long day = 0; day < 1000; day++) if (MusicContext.nightRoll(day * 24000 + 15000) < MusicContext.NIGHT_PERCENT) withMusic++;
         assertTrue(withMusic > 330 && withMusic < 470, "nights with music: " + withMusic);
