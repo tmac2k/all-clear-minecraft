@@ -15,6 +15,17 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.0.183 (2026-12-19, beta)
+
+**All Clear 0.0.183: the "too loud" warnings stop once you know them**
+
+- **The repeating noise warnings retire.** "Something out there is listening" and "They'll follow it home tonight" each
+  play on three days at most, once a day, then never again. In a world where a noise pack has already come for you,
+  they are off from the start.
+- **They only play when they're true:** not before noise packs begin, not after tonight's has come, not off Earth, and
+  not at a base STEWARD watches. A day that starts already too loud now warns you too.
+- **Noise no longer blocks your bed once that night's pack has come.** Restless close by and hunt nights still do.
+
 ## 0.0.182 (2026-12-18, beta)
 
 **All Clear 0.0.182: Powah's Aerial Pearl works on the Restless**
