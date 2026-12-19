@@ -100,6 +100,71 @@ public final class WaveTwoGameTests {
         h.succeed();
     }
 
+    private static long heard(ServerPlayer p, String id) {
+        return com.tmac2k.allclear.story.Thoughts.queuedIds(p).stream().filter(id::equals).count();
+    }
+
+    /** One loud day: up through the half line, then over the full one. Forgets which day it was, so the next call is a new day. */
+    private static void loudDay(ServerPlayer p) {
+        p.getPersistentData().putInt("allclear_heat", 0);
+        for (int i = 0; i < 3; i++) com.tmac2k.allclear.story.Noise.add(p, 120);
+        var d = com.tmac2k.allclear.story.StoryEvents.data(p);
+        d.remove("HeatWarnedDay_heat_half");
+        d.remove("HeatWarnedDay_heat_full");
+    }
+
+    private static ServerPlayer pastTheHunt(GameTestHelper h) {
+        ServerPlayer p = FacilityDefensesGameTests.survivor(h);
+        com.tmac2k.allclear.story.Story.award(p, "first_dusk");
+        com.tmac2k.allclear.story.Story.award(p, "first_dawn");
+        com.tmac2k.allclear.story.StoryEvents.data(p).putLong("DuskDay", h.getLevel().getDayTime() / 24000L - 3);
+        return p;
+    }
+
+    /** The "too loud" warnings: once a day, three days, then never again; an old world that has had a pack gets none. */
+    @GameTest(template = PLATFORM, batch = "wave2_heat_warnings")
+    public static void noiseWarningsRetire(GameTestHelper h) {
+        ServerPlayer p = pastTheHunt(h);
+        var d = com.tmac2k.allclear.story.StoryEvents.data(p);
+        for (int i = 0; i < 2; i++) {   // the same day twice over
+            p.getPersistentData().putInt("allclear_heat", 0);
+            for (int k = 0; k < 3; k++) com.tmac2k.allclear.story.Noise.add(p, 120);
+        }
+        h.assertTrue(heard(p, "heat_half") == 1 && heard(p, "heat_full") == 1, "once a day each: "
+                + com.tmac2k.allclear.story.Thoughts.queuedIds(p));
+        d.remove("HeatWarnedDay_heat_half");
+        d.remove("HeatWarnedDay_heat_full");
+        com.tmac2k.allclear.story.Thoughts.mark(p, "heat_pack");   // the first pack comes: a new world still gets all three
+        for (int i = 0; i < 5; i++) loudDay(p);
+        h.assertTrue(heard(p, "heat_half") == 3 && heard(p, "heat_full") == 3, "three each, then quiet: "
+                + com.tmac2k.allclear.story.Thoughts.queuedIds(p));
+        ServerPlayer old = pastTheHunt(h);
+        com.tmac2k.allclear.story.Thoughts.mark(old, "heat_pack");
+        loudDay(old);
+        h.assertTrue(heard(old, "heat_half") == 0 && heard(old, "heat_full") == 0, "an old world that has had a pack still warns");
+        h.succeed();
+    }
+
+    /** The warnings only play when a pack can come, and don't spend a showing otherwise; noise after tonight's pack lets you sleep. */
+    @GameTest(template = PLATFORM, batch = "wave2_heat_truth")
+    public static void noiseWarningsAreTrue(GameTestHelper h) {
+        ServerPlayer p = pastTheHunt(h);
+        var d = com.tmac2k.allclear.story.StoryEvents.data(p);
+        long day = h.getLevel().getDayTime() / 24000L;
+        d.putLong("DuskDay", day - 2);   // the first hunt night: no noise packs yet
+        loudDay(p);
+        d.putLong("DuskDay", day - 3);
+        d.putLong("HeatNight", day);     // tonight's has been
+        loudDay(p);
+        h.assertTrue(heard(p, "heat_half") == 0 && heard(p, "heat_full") == 0, "warned of a pack that can't come");
+        h.assertTrue(!com.tmac2k.allclear.story.Noise.keepsAwake(p), "tonight's pack has come: noise shouldn't keep you up");
+        d.putLong("HeatNight", day - 1);
+        h.assertTrue(com.tmac2k.allclear.story.Noise.keepsAwake(p), "a loud day should keep you up");
+        com.tmac2k.allclear.story.Noise.add(p, 1);   // already over the line: still warns, now that it's true
+        h.assertTrue(heard(p, "heat_full") == 1, "heat carried over the line should warn once a pack can come");
+        h.succeed();
+    }
+
     /** B4: a flood strip lights at night while it has power, and only then. */
     @GameTest(template = PLATFORM, batch = "wave2_flood")
     public static void floodStripLightsAtNight(GameTestHelper h) {

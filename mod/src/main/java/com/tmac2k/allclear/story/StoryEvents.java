@@ -164,8 +164,8 @@ public final class StoryEvents {
             Thoughts.think(player, "cant_sleep_near");
             return;
         }
-        // A loud day: they followed the noise home. Not tonight.
-        if (Noise.heat(player) >= Noise.heatPack(player.level())) {
+        // A loud day: they followed the noise home. Not tonight (unless tonight's pack has already come).
+        if (Noise.keepsAwake(player)) {
             event.setProblem(net.minecraft.world.entity.player.Player.BedSleepingProblem.OTHER_PROBLEM);
             player.displayClientMessage(Component.translatable("message.allclear.cant_sleep_heat").withStyle(ChatFormatting.GOLD), true);
             return;
@@ -450,7 +450,7 @@ public final class StoryEvents {
         }
         // Heat: every night after the first hunt night, a loud day brings a pack to wherever you are.
         // At dusk, before anyone can get to bed.
-        if (day > duskDay + 2 && t >= SUNSET && d.getLong("HeatNight") != day && Noise.heat(player) >= Noise.heatPack(player.level())) {
+        if (Noise.packDay(d, day) && t >= SUNSET && !Noise.packCame(d, day) && Noise.heat(player) >= Noise.heatPack(player.level())) {
             d.putLong("HeatNight", day);
             int n = Math.min(6, 2 + Noise.heat(player) / Noise.heatPack(player.level()));
             // B4: when the machines made at least half the heat, the pack goes for the loudest one, led by a Burrower.
