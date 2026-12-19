@@ -491,6 +491,32 @@ public final class ForgottenGameTests {
         });
     }
 
+    /** Every Restless and every Forgotten leaves rotten flesh, however it dies. */
+    @GameTest(template = PLATFORM, batch = "forgotten")
+    public static void restlessAndForgottenAlwaysDropRottenFlesh(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos base = new BlockPos(23600, 120, 21000);
+        var forced = pad(level, base, 4);
+        var area = new net.minecraft.world.phys.AABB(base).inflate(8);
+        h.runAfterDelay(20, () -> {   // the pad's chunks need a tick or two before entities there can be found
+            String missing = null;
+            for (EntityType<? extends net.minecraft.world.entity.Mob> type : List.of(ModEntities.RESTLESS.get(), ModEntities.FORGOTTEN.get()))
+                for (int i = 0; i < 20 && missing == null; i++) {
+                    var mob = type.create(level);
+                    mob.moveTo(base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, 0F, 0F);
+                    level.addFreshEntity(mob);
+                    mob.kill();
+                    var drops = level.getEntitiesOfClass(ItemEntity.class, area);
+                    if (drops.stream().noneMatch(d -> d.getItem().is(Items.ROTTEN_FLESH))) missing = type + " kill " + i + " dropped " + drops;
+                    drops.forEach(ItemEntity::discard);
+                    mob.discard();
+                }
+            release(level, forced);
+            h.assertTrue(missing == null, "no rotten flesh: " + missing);
+            h.succeed();
+        });
+    }
+
     /** What they take: plain everyday things; never the precious; a scrap of cloth where a stack was emptied. */
     @GameTest(template = PLATFORM, batch = "forgotten")
     public static void theForgottenTakeOnlyEverydayThingsAndLeaveACallingCard(GameTestHelper h) {
