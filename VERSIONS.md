@@ -15,6 +15,13 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.0.184 (2026-12-19, beta)
+
+**All Clear 0.0.184: the Restless and the Forgotten always drop rotten flesh**
+
+- **Every ordinary Restless and every Forgotten leaves one rotten flesh,** however it dies. It used to be an occasional
+  drop from the Restless only. Their other drops are unchanged.
+
 ## 0.0.183 (2026-12-19, beta)
 
 **All Clear 0.0.183: the "too loud" warnings stop once you know them**
