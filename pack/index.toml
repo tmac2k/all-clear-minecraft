@@ -999,6 +999,11 @@ hash = "774a723198a54269ea9ff54d3e8af3a328ff437ad8e314f25723beacd7a65f68"
 metafile = true
 
 [[files]]
+file = "mods/fast-leaf-decay.pw.toml"
+hash = "e5c471aaab9047178ad25e91d28240fefd7b6e48d52af4274bc53239eb1da8c6"
+metafile = true
+
+[[files]]
 file = "mods/fastfurnace.pw.toml"
 hash = "96ade4bcd5f774e6e179a12af9cf67597e7e9ebf4945dd659ee7f1a510c89ca8"
 metafile = true
