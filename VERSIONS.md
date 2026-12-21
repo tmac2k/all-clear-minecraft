@@ -15,6 +15,13 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.0.185 (2026-12-21, beta)
+
+**All Clear 0.0.185: leaves clear quickly once a tree is cut**
+
+- **Fast Leaf Decay is in the pack.** Cut all of a tree's logs and its leaves break down within seconds instead of
+  lingering.
+
 ## 0.0.184 (2026-12-19, beta)
 
 **All Clear 0.0.184: the Restless and the Forgotten always drop rotten flesh**
