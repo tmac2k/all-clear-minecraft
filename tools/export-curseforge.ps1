@@ -44,6 +44,7 @@ $AllClearCoreFiles = @{
     '0.0.176' = 10273519
     '0.0.177' = 10274835
     '0.0.181' = 10407606
+    '0.0.186' = 10499592
 }
 
 function Get-Toml([string] $path, [string] $key) {
