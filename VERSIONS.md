@@ -15,6 +15,14 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.0.186 (2026-12-21, beta)
+
+**All Clear 0.0.186: the ore tools match the pack's tool art**
+
+- **Cradlium, Vigilite and Hexium tools are redrawn.** The sword, pickaxe, axe and shovel of each set now have the same
+  shapes and shading as the rest of the pack's tools, shadows included, in the set's own colours.
+- **The ore swords are a touch bigger** than an ordinary sword: a broader blade and a longer guard.
+
 ## 0.0.185 (2026-12-21, beta)
 
 **All Clear 0.0.185: leaves clear quickly once a tree is cut**

@@ -1,0 +1,51 @@
+# Ore tools against the resource pack's own: a wall of item frames (diamond on the top row, then Cradlium,
+# Vigilite, Hexium), then the hotbar and a held sword. The dev client needs Facu's pack in run/resourcepacks
+# for the diamond row to be the pack's art.
+size 1600 900
+world ore_tools 20261221
+wait 120
+run allclear intro world off
+run gamemode creative
+run time set 6000
+run weather clear
+run gamerule doDaylightCycle false
+run tp @s ~ 120 ~ 0 0
+run fill ~-4 119 ~-2 ~4 119 ~6 minecraft:smooth_stone
+run fill ~-4 120 ~-2 ~4 126 ~6 minecraft:air
+run fill ~-3 120 ~5 ~3 125 ~5 minecraft:gray_concrete
+run summon item_frame ~2 124 ~4 {Facing:2b,Fixed:1b,Item:{id:"minecraft:diamond_sword",count:1}}
+run summon item_frame ~1 124 ~4 {Facing:2b,Fixed:1b,Item:{id:"minecraft:diamond_pickaxe",count:1}}
+run summon item_frame ~ 124 ~4 {Facing:2b,Fixed:1b,Item:{id:"minecraft:diamond_axe",count:1}}
+run summon item_frame ~-1 124 ~4 {Facing:2b,Fixed:1b,Item:{id:"minecraft:diamond_shovel",count:1}}
+run summon item_frame ~2 123 ~4 {Facing:2b,Fixed:1b,Item:{id:"allclear:cradlium_sword",count:1}}
+run summon item_frame ~1 123 ~4 {Facing:2b,Fixed:1b,Item:{id:"allclear:cradlium_pickaxe",count:1}}
+run summon item_frame ~ 123 ~4 {Facing:2b,Fixed:1b,Item:{id:"allclear:cradlium_axe",count:1}}
+run summon item_frame ~-1 123 ~4 {Facing:2b,Fixed:1b,Item:{id:"allclear:cradlium_shovel",count:1}}
+run summon item_frame ~2 122 ~4 {Facing:2b,Fixed:1b,Item:{id:"allclear:vigilite_sword",count:1}}
+run summon item_frame ~1 122 ~4 {Facing:2b,Fixed:1b,Item:{id:"allclear:vigilite_pickaxe",count:1}}
+run summon item_frame ~ 122 ~4 {Facing:2b,Fixed:1b,Item:{id:"allclear:vigilite_axe",count:1}}
+run summon item_frame ~-1 122 ~4 {Facing:2b,Fixed:1b,Item:{id:"allclear:vigilite_shovel",count:1}}
+run summon item_frame ~2 121 ~4 {Facing:2b,Fixed:1b,Item:{id:"allclear:hexium_sword",count:1}}
+run summon item_frame ~1 121 ~4 {Facing:2b,Fixed:1b,Item:{id:"allclear:hexium_pickaxe",count:1}}
+run summon item_frame ~ 121 ~4 {Facing:2b,Fixed:1b,Item:{id:"allclear:hexium_axe",count:1}}
+run summon item_frame ~-1 121 ~4 {Facing:2b,Fixed:1b,Item:{id:"allclear:hexium_shovel",count:1}}
+run item replace entity @s hotbar.0 with allclear:hexium_sword
+run item replace entity @s hotbar.1 with minecraft:diamond_sword
+run item replace entity @s hotbar.2 with allclear:cradlium_sword
+run item replace entity @s hotbar.3 with allclear:vigilite_sword
+run item replace entity @s hotbar.4 with allclear:cradlium_pickaxe
+run item replace entity @s hotbar.5 with minecraft:diamond_pickaxe
+run item replace entity @s hotbar.6 with allclear:vigilite_axe
+run item replace entity @s hotbar.7 with minecraft:diamond_axe
+run item replace entity @s hotbar.8 with allclear:hexium_shovel
+wait 60
+shot tools_01_held
+run gamemode spectator
+run tp @s ~0.5 121.4 ~1.3 0 0
+gui off
+wait 60
+shot tools_02_frames
+run tp @s ~ ~ ~1.6 0 0
+wait 40
+shot tools_03_frames_close
+quit

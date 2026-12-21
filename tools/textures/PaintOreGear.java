@@ -7,7 +7,7 @@ import javax.imageio.ImageIO;
 /**
  * Paints the three ore gear sets (docs/gear-sets.md): item icons, worn armour layers, the refining
  * items (the ingots are PaintStoryItems bars), and the three ores in a traditional ore-spot style. Palettes from the
- * design pass. Shapes are built from simple geometry, then outlined and lit from the upper left.
+ * design pass. Armour and ores are built from simple shapes lit from the upper left; the tools follow the resource pack.
  *
  *   java -cp mod/build/classes/java/main tools/textures/PaintOreGear.java mod/src/main/resources/assets/allclear/textures
  *   (compile the mod first: the armour reads its 3D parts from com.tmac2k.allclear.armor.SuitParts)
@@ -28,10 +28,10 @@ public class PaintOreGear {
     public static void main(String[] args) throws IOException {
         root = new File(args.length > 0 ? args[0] : "mod/src/main/resources/assets/allclear/textures");
         for (Pal p : new Pal[] {CRADLE, VIGIL, SOVEREIGN}) {
-            save("item/" + p.name + "_sword", sword(p));
-            save("item/" + p.name + "_pickaxe", pickaxe(p));
-            save("item/" + p.name + "_axe", axe(p));
-            save("item/" + p.name + "_shovel", shovel(p));
+            save("item/" + p.name + "_sword", tool(p, SWORD));
+            save("item/" + p.name + "_pickaxe", tool(p, PICKAXE));
+            save("item/" + p.name + "_axe", tool(p, AXE));
+            save("item/" + p.name + "_shovel", tool(p, SHOVEL));
             save("item/" + p.name + "_helmet", suitIcon(p, ICON_HELMET));
             save("item/" + p.name + "_chestplate", suitIcon(p, ICON_CHEST));
             save("item/" + p.name + "_leggings", suitIcon(p, ICON_LEGS));
@@ -90,16 +90,6 @@ public class PaintOreGear {
         return img;
     }
 
-    /** A one-pixel diagonal handle from (x0,y0) up to (x1,y1), dark on its lower-right side. */
-    static void handle(int[][] px, Pal p, int x0, int y0, int len) {
-        for (int i = 0; i < len; i++) {
-            int x = x0 + i, y = y0 - i;
-            px[y][x] = p.hl;
-            if (x + 1 < 16) px[y][x + 1] = p.hd;
-            if (y + 1 < 16 && px[y + 1][x] == 0) px[y + 1][x] = p.hd;
-        }
-    }
-
     /** Set-specific detail on a tool head: Cradle hot spots, Vigil facets, Sovereign circuit dots. */
     static void detail(int[][] px, boolean[][] head, Pal p) {
         int k = 0;
@@ -115,99 +105,104 @@ public class PaintOreGear {
         }
     }
 
-    /** The collar: the handle pixels just under the head take the set's collar colour. */
-    static void collar(int[][] px, Pal p, int x, int y) {
-        int c = p == CRADLE ? p.m : p == VIGIL ? p.h : p.a;
-        px[y][x] = c;
-        if (x + 1 < 16) px[y][x + 1] = p.o;
-    }
-
-    static void overlay(int[][] px, int[][] top) {
-        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) if (top[y][x] != 0) px[y][x] = top[y][x];
-    }
-
     // ------------------------------------------------------------------ tools
+    // Drawn to the pack's resource pack (Facu's): the same 16x16 silhouettes and shading as its vanilla tools,
+    // in each set's colours. 'a'-'e' are the set's metal from dark to bright: 'a' is the deep shade that also
+    // makes the drop shadow under the head and along the lower-right edges, 'b' the upper-left rim, 'c' the
+    // body, 'd' the light, 'e' the near-white glint. 'w'-'z' are the grip, dark to light. Keep the 'a' pixels:
+    // they are what makes a tool sit in the slot the way the pack's own tools do.
 
-    static BufferedImage sword(Pal p) {
-        int[][] px = new int[16][16];
-        handle(px, p, 1, 14, 3);
-        px[15][0] = p.o; px[15][1] = p.o; px[14][0] = p.o;                     // pommel
-        boolean[][] blade = mask((x, y) -> x + y >= 13 && x + y <= 17 && x >= 5 && x - y >= -4 && x - y <= 14 && !(x == 15 && y <= 1) && !(x == 14 && y == 0));
-        int[][] b = new int[16][16];
-        shade(b, blade, p);
-        // the blade's spine: light on the upper-left line, shadow on the lower-right line
-        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) if (blade[y][x] && b[y][x] != p.o) b[y][x] = (x + y == 14) ? p.l : (x + y == 15) ? p.m : p.s;
-        detail(b, blade, p);
-        overlay(px, b);
-        boolean[][] guard = mask((x, y) -> (x - y == -5 || x - y == -6) && x >= 1 && x <= 7 && y >= 6 && y <= 13);
-        int[][] g = new int[16][16];
-        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) if (guard[y][x]) g[y][x] = (x - y == -5) ? (p == SOVEREIGN ? p.a : p.s) : p.o;
-        overlay(px, g);
-        return image(px);
-    }
-
-    static BufferedImage pickaxe(Pal p) {
-        int[][] px = new int[16][16];
-        handle(px, p, 1, 14, 10);
-        // the head: a band of a circle centred low-left, from the top edge round to the right edge
-        boolean[][] head = mask((x, y) -> {
-            double d = Math.hypot(x - 3.5, y - 12.5);
-            return d >= 8.6 && d <= 12.4 && y <= 13 && x >= 3 && y >= 1 && x <= 14;
-        });
-        int[][] h = new int[16][16];
-        shade(h, head, p);
-        detail(h, head, p);
-        overlay(px, h);
-        collar(px, p, 9, 6);
-        return image(px);
-    }
-
-    static BufferedImage axe(Pal p) {
-        int[][] px = new int[16][16];
-        handle(px, p, 1, 14, 12);
-        // the bit: on the upper-left side of the handle, widening to a cutting edge
-        boolean[][] head = mask((x, y) -> AXE_HEAD[y].charAt(x) == '#');
-        int[][] h = new int[16][16];
-        shade(h, head, p);
-        // the cutting edge (the side furthest from the handle) is the brightest
-        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++)
-            if (head[y][x] && h[y][x] != p.o && !in(head, x - 2, y) && x <= 5) h[y][x] = p.h;
-        detail(h, head, p);
-        overlay(px, h);
-        collar(px, p, 8, 7);
-        return image(px);
-    }
-
-    static final String[] AXE_HEAD = {
+    /** A touch bigger than the pack's swords (2026-12-21): the blade one pixel broader, the guard one longer each way. */
+    static final String[] SWORD = {
+            "...........bbbbb",
+            "..........beeeda",
+            ".........beecbca",
+            "........bdecbbda",
+            "...bb..cdecbbda.",
+            "...bd..cecbbda..",
+            "...beabecbcdb...",
+            "...bebdcacbb....",
+            "...beacaca......",
+            "...bcaaba.......",
+            "....bcaaa.......",
+            "...yzacdddca....",
+            "..xzx.aaaaaa....",
+            "bbyx............",
+            "bca.............",
+            ".aa............."};
+    static final String[] PICKAXE = {
             "................",
-            ".......####.....",
-            ".....#######....",
-            "....########....",
-            "...#########....",
-            "...########.....",
-            "....######......",
-            ".....###........",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
+            "....bbbbbb......",
+            "....adeedcbbbb..",
+            ".....aaacdbeea..",
+            "........abeeca..",
+            "........adecaa..",
+            "........xacaaba.",
+            ".......yzwaabca.",
+            "......yzw...ada.",
+            ".....yzx....ada.",
+            "....xzx.....aca.",
+            "...xyw.......aa.",
+            ".bbyw...........",
+            ".bca............",
+            "..aa............",
+            "................"};
+    static final String[] AXE = {
+            "........bbbb....",
+            ".......beeda....",
+            "......beeaaa....",
+            ".....bdeabaabb..",
+            ".....bdabaaeea..",
+            ".....bcaaaeeba..",
+            ".....aaaadebab..",
+            "........xababdb.",
+            ".......xywaaceb.",
+            "......yzw...aaa.",
+            ".....yzx........",
+            "....xzx.........",
+            "...xyw..........",
+            ".bbyw...........",
+            ".bca............",
+            "..aa............"};
+    static final String[] SHOVEL = {
+            "...........bb...",
+            "..........bca...",
+            ".........bdaaa..",
+            "........bdaabcaa",
+            ".......bdaabcbdb",
+            ".......bdabcbeb.",
+            ".......adaabea..",
+            ".......xadeea...",
+            "......xywaaa....",
+            ".....yzw........",
+            "....yzx.........",
+            "...xzx..........",
+            ".bbyw...........",
+            ".bca............",
+            "..aa............",
             "................"};
 
-    static BufferedImage shovel(Pal p) {
+    /** The set's five metal tones for a tool, dark to bright, then its four grip tones. */
+    static int[] toolRamp(Pal p) {
+        int[] r = mainRamp(p);
+        int glint = p == CRADLE ? METAL_STROKE : p == VIGIL ? CRYSTAL_GLINT : 0xFFFFFFFF;
+        return new int[] {r[1], r[2], r[p == CRADLE ? 4 : 3], r[p == CRADLE ? 5 : 4], glint,
+                mix(p.hd, 0xFF000000, 0.3), p.hd, mix(p.hd, p.hl, 0.5), p.hl};
+    }
+
+    static int mix(int a, int b, double t) {
+        int o = 0xFF000000;
+        for (int s = 0; s <= 16; s += 8) o |= (int) Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t) << s;
+        return o;
+    }
+
+    static BufferedImage tool(Pal p, String[] rows) {
+        int[] r = toolRamp(p);
         int[][] px = new int[16][16];
-        handle(px, p, 1, 14, 8);
-        boolean[][] head = mask((x, y) -> {
-            int u = x - y, v = x + y;
-            return Math.abs(v - 15) <= 4 && u >= 3 && u <= 12 && !(u == 12 && Math.abs(v - 15) >= 2) && !(u == 11 && Math.abs(v - 15) >= 4) && !(u == 3 && Math.abs(v - 15) >= 3);
-        });
-        int[][] h = new int[16][16];
-        shade(h, head, p);
-        detail(h, head, p);
-        overlay(px, h);
-        collar(px, p, 7, 8);
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            char c = rows[y].charAt(x);
+            px[y][x] = c >= 'a' && c <= 'e' ? r[c - 'a'] : c >= 'w' && c <= 'z' ? r[5 + c - 'w'] : 0;
+        }
         return image(px);
     }
 
