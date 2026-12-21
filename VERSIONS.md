@@ -15,6 +15,19 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.0.187 (2026-12-21, beta)
+
+**All Clear 0.0.187: the Pilgrim starts with a working AE2 stores console**
+
+- **A new game's Pilgrim has ship's storage.** On the flight deck, let into the starboard wall: an AE2 controller, a
+  drive with four 1k storage cells, and a crafting terminal on a smart cable, running from the moment you wake.
+- **It powers itself.** A fluid drawer with three Dripping Upgrades makes lava, a Pipez fluid pipe feeds it to a
+  basic Powah Magmator, and a Pipez energy pipe carries the power through the deck to an Energy Acceptor under
+  the controller.
+- **The cockpit locker moved** to the port wall, clear of the console.
+- New worlds only: a Pilgrim that has already generated is not changed. `/allclear pilgrim station` logs the
+  console block by block (dev).
+
 ## 0.0.186 (2026-12-21, beta)
 
 **All Clear 0.0.186: the ore tools match the pack's tool art**
