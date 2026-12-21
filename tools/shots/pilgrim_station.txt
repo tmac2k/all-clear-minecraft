@@ -1,0 +1,40 @@
+# The Pilgrim's stores console (PilgrimStation): the AE2 network and its lava plant in the flight deck's
+# starboard wall. Ship frame: nose +x, starboard +z; the flight deck floor is at y 7, the wall line at z 6.
+size 1920 1080
+world shots_pilgrim_station3 20261221
+wait 100
+run allclear intro world off
+run gamemode spectator
+run weather clear
+gui off
+find allclear:crash_site
+wait 240
+run time set 6000
+# Square on to the bank.
+look 16.5 9.6 0.6 16.5 9.0 6
+wait 300
+run allclear pilgrim station
+shot station_01_front
+# From the cockpit hatch, as you walk in.
+look 12.6 9.6 0.5 18 8.8 6
+wait 100
+shot station_02_from_hatch
+# From forward, looking aft along the wall.
+look 20.4 9.6 3.5 15 8.6 6
+wait 100
+shot station_03_from_forward
+# The terminal and drive, close.
+look 18.5 9.5 3.6 18.5 8.9 6
+wait 100
+shot station_04_terminal
+# The plant, close: drawer, pipe, magmator, pipe into the deck.
+look 15.5 9.3 3.8 15.8 8.4 6
+wait 100
+shot station_05_plant
+# The whole flight deck, so the bank reads in its room.
+look 13 10.2 -4.5 19 8.5 6
+wait 100
+shot station_06_room
+wait 600
+run allclear pilgrim station
+quit

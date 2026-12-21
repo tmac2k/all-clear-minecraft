@@ -189,6 +189,20 @@ public final class Builder {
         if (t != s) level.setBlock(p, t, FLAGS);
     }
 
+    /**
+     * Sets another mod's block exactly as given: no rotation of the state (not every mod's block turns with
+     * {@link BlockState#rotate}), so the caller aims it with {@link #face}.
+     */
+    public void raw(int x, int y, int z, BlockState state) {
+        BlockPos p = world(x, y, z);
+        if (in(p)) level.setBlock(p, state, FLAGS);
+    }
+
+    /** A local direction in the world, under this builder's rotation. */
+    public Direction face(Direction local) {
+        return rotation.rotate(local);
+    }
+
     /** Sets the block only if the spot is air or replaceable (plants, snow, water). */
     public void soft(int x, int y, int z, BlockState state) {
         BlockPos p = world(x, y, z);
@@ -261,6 +275,23 @@ public final class Builder {
             be.setChanged();
         } catch (RuntimeException e) {
             com.tmac2k.allclear.AllClear.LOGGER.warn("Could not set block entity data at {}", p, e);
+        }
+    }
+
+    /**
+     * Loads {@code tag} into the block entity at (x, y, z) without saving it first: some block entities (Titanium's)
+     * can't be saved while their chunk is still being generated. Keys the tag leaves out keep their defaults.
+     */
+    public void load(int x, int y, int z, net.minecraft.nbt.CompoundTag tag) {
+        BlockPos p = world(x, y, z);
+        if (!in(p)) return;
+        var be = level.getBlockEntity(p);
+        if (be == null) return;
+        try {
+            be.loadWithComponents(tag, level.registryAccess());
+            be.setChanged();
+        } catch (RuntimeException e) {
+            com.tmac2k.allclear.AllClear.LOGGER.warn("Could not load block entity data at {}", p, e);
         }
     }
 

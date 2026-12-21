@@ -1404,10 +1404,12 @@ public class CrashSite implements Design {
                 "Day 213. Beacon acquired on the Keystone channel. Cold white light, steady as a lighthouse. Following it down.",
                 "Day 214. Hard landing. Port side opened up but all six of us walked away. Perimeter lights out at dusk.",
                 "Day 214, night. Movement in the trees. A lot of it. Getting everyone insi"));
-        b.chest(17, y(17, 5, 3), 3, Direction.WEST, AllClear.id("chests/lander_cockpit"));
+        // The cockpit locker stands against the port wall: the starboard wall is the stores console (PilgrimStation).
+        b.chest(15, y(15, 5, -5), -5, Direction.SOUTH, AllClear.id("chests/lander_cockpit"));
         put(b, 19, 8, 0, strip(Direction.DOWN, true));
         interiorLights(b);
         loftAccess(b);
+        PilgrimStation.build(b);
     }
 
     /** The ladder up from the cargo bay into the aft loft (ship frame), bolted to the aft face of the x -7 bulkhead. One in from the hull: beside it the loft is a block tall. */

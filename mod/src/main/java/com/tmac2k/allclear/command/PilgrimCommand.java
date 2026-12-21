@@ -45,6 +45,7 @@ final class PilgrimCommand {
                 .then(Commands.literal("assemble").executes(PilgrimCommand::assemble))
                 .then(Commands.literal("doors").executes(PilgrimCommand::doors))
                 .then(Commands.literal("survey").executes(PilgrimCommand::survey))
+                .then(Commands.literal("station").executes(PilgrimCommand::station))
                 .then(Commands.literal("refit").executes(PilgrimCommand::refit))
                 .then(Commands.literal("place").executes(PilgrimCommand::place))
                 .then(Commands.literal("reset").executes(PilgrimCommand::reset))
@@ -97,6 +98,15 @@ final class PilgrimCommand {
         var s = PilgrimRefit.survey(ctx.getSource().getLevel(), p.origin(), p.rot());
         return say(ctx, String.format(Locale.ROOT, "survey: %d blocks, about %.0f mass with the refit, centre at x %.1f, sy %.1f; %d keels",
                 s.blocks(), s.mass(), s.comX(), s.comSy(), s.keels()));
+    }
+
+    /** Logs the stores console in her flight deck, block by block (PilgrimStation). */
+    private static int station(CommandContext<CommandSourceStack> ctx) {
+        BuildPiece p = piece(ctx);
+        if (p == null) return say(ctx, "no crash site on this world") - 1;
+        String report = com.tmac2k.allclear.worldgen.design.PilgrimStation.report(ctx.getSource().getLevel(), p.origin(), p.rot());
+        com.tmac2k.allclear.AllClear.LOGGER.info(report);
+        return say(ctx, "station logged");
     }
 
     private static int refit(CommandContext<CommandSourceStack> ctx) {
