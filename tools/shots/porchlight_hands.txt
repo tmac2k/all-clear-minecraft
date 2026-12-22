@@ -1,0 +1,28 @@
+# The Porchlight's things that answer a hand (review round 2): the crew board facing the inner hatch, the line
+# on the deck to the ladders, the buttons in the overlook, the refuge's stores. Moves are relative, ship frame in brackets.
+size 1600 900
+world shots_porchlight 20261222
+wait 400
+run gamemode spectator
+run weather clear
+run time set 6000
+gui off
+run allclear goto porchlight_awake
+wait 900
+# [62 14 6] the crew board
+run tp @s ~-70 ~1 ~6 90 0
+wait 80
+shot ph_01_crew_board
+# [63 14 0] out of the inner hatch: the line to the spine and the ladders
+run tp @s ~1 ~ ~-6 90 25
+wait 60
+shot ph_02_deck_line
+# [68 25 6] the overlook: decline, admit
+run tp @s ~5 ~11 ~6 90 0
+wait 60
+shot ph_03_answer
+# [44 15 9] the refuge
+run tp @s ~-24 ~-10 ~3 0 15
+wait 60
+shot ph_04_refuge
+quit

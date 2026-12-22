@@ -163,6 +163,7 @@ public final class Porchlight implements Design {
             for (int i = 0; i < BUNKS.length; i++) if (x == BUNK_X0 + i * BUNK_STEP - 2) return 10 + i;
         }
         if (x == BAYS[4] && y == BOARD_Y + 1 && z >= BOARD_Z0 && z < BOARD_Z0 + BUNKS.length) return 30 + z - BOARD_Z0;   // the crew board
+        if (x == BAYS[4] && y == BOARD_Y + 3 && z >= BOARD_Z0 - 1 && z <= BOARD_Z0 + BUNKS.length && (z - BOARD_Z0) % 2 != 0) return 20;   // the board is always lit
         if (x == INNER_X && y == ANSWER_Y + 2 && z == (DECLINE_Z + ADMIT_Z) / 2) return 40;                                    // a request waits
         if (x > HANGAR_X) {
             if (y == TOP - 1 && Math.floorMod(x, 12) == 6 && Math.floorMod(z, 12) == 6) return Math.min(3, (X1 - x) / 18);
