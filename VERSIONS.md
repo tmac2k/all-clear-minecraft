@@ -18,6 +18,13 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.1.3 (2026-12-22, beta)
+
+**All Clear 0.1.3: the version on screen**
+
+- **The All Clear version now shows on the loading screen and the title screen,** next to the Minecraft and NeoForge
+  versions. It always matches the installed All Clear Core, so you can tell at a glance which version you're playing.
+
 ## 0.1.2 (2026-12-22, beta)
 
 **All Clear 0.1.2: a quiet opening**
