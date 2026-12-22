@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {"type": "minecraft:uniform", "min": 4, "max": 6},
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:sweet_berries", "weight": 8, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 6, "max": 14}}]},
+        {"type": "minecraft:item", "name": "minecraft:glow_berries", "weight": 8, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 4, "max": 10}}]},
+        {"type": "minecraft:item", "name": "minecraft:wheat_seeds", "weight": 6, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 6, "max": 12}}]},
+        {"type": "minecraft:item", "name": "minecraft:bone_meal", "weight": 6, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 6, "max": 16}}]},
+        {"type": "minecraft:item", "name": "minecraft:melon_slice", "weight": 5, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 4, "max": 10}}]},
+        {"type": "minecraft:item", "name": "minecraft:pumpkin_seeds", "weight": 4, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 4}}]},
+        {"type": "minecraft:item", "name": "minecraft:moss_block", "weight": 4, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 4, "max": 8}}]}
+      ]
+    }
+  ]
+}

@@ -42,6 +42,7 @@ public class AllClear {
                     .icon(() -> ModItems.SCENT_MASK.get().getDefaultInstance())
                     .displayItems((params, out) -> {
                         out.accept(ModItems.SCENT_MASK.get());
+                        out.accept(ModItems.DOMEGLASS_VISOR.get());
                         out.accept(ModItems.CREW_POD.get());
                         ModItems.BLOCK_ITEMS.forEach(b -> out.accept(b.get()));
                         ModItems.CREW_PATCHES.forEach(p -> out.accept(p.get()));

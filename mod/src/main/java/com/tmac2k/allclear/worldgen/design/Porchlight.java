@@ -93,6 +93,53 @@ public final class Porchlight implements Design {
     /** The two buttons in the overlook that answer a request to board. */
     public static final int ANSWER_X = INNER_X + 1, ANSWER_Y = DECK2 + 2, DECLINE_Z = 5, ADMIT_Z = 7;
 
+    /**
+     * Slice B. Bits 13-17 of the variant: the decks the five mission objectives have opened. Bit 18: the lighter
+     * is berthed in the hangar.
+     */
+    public static final int DECK_SHIFT = 13, LIGHTER_HERE = 1 << 18;
+    /** A sealed door: the ship swaps these for air when the deck behind it opens. */
+    public static final BlockState SEAL = Blocks.BLACK_CONCRETE.defaultBlockState();
+    private static final BlockState AIR = Blocks.AIR.defaultBlockState();
+    /** The lighter's berth on the hangar deck: a five by five pod, its door toward the centre line. */
+    public static final int LIGHTER_X = 80, LIGHTER_Z = 10;
+
+    /** Which objective (1-5) opens the rooms of this bay on this deck; 0 for the arrival bay (open) and deck 0 (never). */
+    public static int section(int bay, int floor) {
+        if (floor == DECK0 || bay >= 3) return 0;
+        if (bay == 2) return 1;
+        if (bay == 1) return floor == DECK1 ? 2 : 3;
+        return floor == DECK2 ? 4 : 5;
+    }
+
+    public static boolean open(int variant, int section) {
+        return (variant >> (DECK_SHIFT + section - 1) & 1) != 0;
+    }
+
+    /** What a switched cell (a light or a sealed door) should hold now. */
+    public static BlockState state(int zone, int variant) {
+        if (zone >= 60) return open(variant, zone - 60) ? AIR : SEAL;
+        return lit(zone, variant) ? LIT : UNLIT;
+    }
+
+    /** Whether a block is one of the states the ship switches: anything else in such a cell is somebody's. */
+    public static boolean ours(BlockState s) {
+        return s == LIT || s == UNLIT || s == SEAL;
+    }
+
+    /** The lighter: a pad, four walls with a door and two ports, a roof with a lamp in it. Null inside. */
+    @Nullable
+    public static BlockState lighterShell(int dx, int dy, int dz) {
+        if (dy == 0) return ORANGE;
+        boolean wall = dx == 0 || dx == 4 || dz == 0 || dz == 4;
+        if (dy == 4) return DARK;
+        if (!wall) return null;
+        if (dz == 0 && dx == 2 && dy <= 2) return null;                          // the door
+        if ((dx == 0 || dx == 4) && (dz == 0 || dz == 4)) return DARK;
+        if (dy == 2 && (dx == 0 || dx == 4) && dz == 2) return GLASS;
+        return dy == 3 ? ORANGE : WHITE;
+    }
+
     public static int variant(int stage, int lamps) {
         return (stage & STAGE_MASK) | (lamps & 0x3F) << LAMP_SHIFT;
     }
@@ -107,15 +154,8 @@ public final class Porchlight implements Design {
                 for (int y = 0; y <= MAX_Y; y++) {
                     int zone = lightZone(x, y, z);
                     if (zone >= 0) {
-                        BlockState want = lit(zone, b.variant) ? LIT : UNLIT;
-                        if (!lightsOnly) {
-                            BlockState now = b.get(x, y, z);
-                            if (now.isAir() || now == LIT || now == UNLIT) b.set(x, y, z, want);
-                        }
-                        else {
-                            BlockState now = b.get(x, y, z);
-                            if (now != want && (now == LIT || now == UNLIT)) b.set(x, y, z, want);
-                        }
+                        BlockState want = state(zone, b.variant), now = b.get(x, y, z);
+                        if (now != want && (ours(now) || !lightsOnly && now.isAir())) b.set(x, y, z, want);
                         continue;
                     }
                     if (lightsOnly) continue;
@@ -138,6 +178,8 @@ public final class Porchlight implements Design {
      */
     public static boolean lit(int zone, int variant) {
         int stage = variant & STAGE_MASK, lamps = variant >> LAMP_SHIFT & 0x3F;
+        if (zone >= 50) return open(variant, zone - 50);
+        if (zone == 41) return (variant & LIGHTER_HERE) != 0;
         if (zone == 40) return (variant & REQUEST) != 0;
         if (zone == 30) return (variant & SIGNED) != 0;
         if (zone > 30) return (lamps >> (zone - 30) & 1) != 0;
@@ -166,6 +208,8 @@ public final class Porchlight implements Design {
         if (x == BAYS[4] && y == BOARD_Y + 3 && z >= BOARD_Z0 - 1 && z <= BOARD_Z0 + BUNKS.length && (z - BOARD_Z0) % 2 != 0) return 20;   // the board is always lit
         if (x == INNER_X && y == ANSWER_Y + 2 && z == (DECLINE_Z + ADMIT_Z) / 2) return 40;                                    // a request waits
         if (x > HANGAR_X) {
+            if (x == LIGHTER_X + 2 && y == DECK1 + 4 && z == LIGHTER_Z + 2) return 41;                 // the lighter is berthed
+            if (x >= LIGHTER_X && x <= LIGHTER_X + 4 && z >= LIGHTER_Z && z <= LIGHTER_Z + 4 && y <= DECK1 + 4) return -1;
             if (y == TOP - 1 && Math.floorMod(x, 12) == 6 && Math.floorMod(z, 12) == 6) return Math.min(3, (X1 - x) / 18);
             if (y == DECK1 + 5 && (z == Z0 + 1 || z == Z1 - 1) && Math.floorMod(x, 12) == 6) return Math.min(3, (X1 - x) / 18);   // wall lights
             if (y == DECK1 && (z == -3 || z == 2) && Math.floorMod(x, 6) == 0 && x < 140) return Math.min(3, (X1 - x) / 18);       // the approach, in the floor
@@ -182,7 +226,26 @@ public final class Porchlight implements Design {
             boolean top = y == DECK2 - 1 || y == TOP - 1;
             return top && Math.floorMod(z, 8) == 0 && x == 60 ? 5 : -1;
         }
-        if (y != DECK1 + ROOM_H + 1 && y != DECK2 + ROOM_H + 1) return -1;                          // deck 0 sleeps in slice A
+        if (x <= BAYS[3] && x >= BAYS[0]) {
+            // Aft of the arrival bay: every door is sealed (zones 60+) and every light dark (50+) until its objective.
+            int floor = y > DECK2 ? DECK2 : y > DECK1 ? DECK1 : DECK0, h = y - floor;
+            if (floor == DECK0) return -1;
+            boolean doorH = h >= 1 && h <= 3;
+            if (doorH && (z == -1 || z == 0)) {
+                if (x == BAYS[3]) return 61;
+                if (x == BAYS[2]) return floor == DECK1 ? 62 : 63;
+                if (x == BAYS[1]) return floor == DECK2 ? 64 : 65;
+            }
+            if (x == BAYS[0] || x == BAYS[1] || x == BAYS[2] || x == BAYS[3]) return -1;
+            int bay = bay(x), s = section(bay, floor);
+            if (doorH && (z == SPINE_Z0 - 1 || z == SPINE_Z1 + 1) && (x == BAYS[bay] + 24 || x == BAYS[bay] + 25)) return 60 + s;
+            if (h == ROOM_H + 1) {
+                if (z >= SPINE_Z0 && z <= SPINE_Z1) return z == 0 && Math.floorMod(x, 6) == 0 ? 50 + s : -1;
+                return Math.floorMod(x, 8) == 0 && Math.floorMod(z, 8) == 0 ? 50 + s : -1;
+            }
+            return -1;
+        }
+        if (y != DECK1 + ROOM_H + 1 && y != DECK2 + ROOM_H + 1) return -1;                          // deck 0 sleeps
         boolean spine = z >= SPINE_Z0 && z <= SPINE_Z1;
         if (spine) return z == 0 && Math.floorMod(x, 6) == 0 && x > BAYS[3] ? 5 : -1;             // the spine, bow bay only
         // The bunk room has no ceiling lights: one by its door, and after that the lamps by the bunks.
@@ -342,6 +405,7 @@ public final class Porchlight implements Design {
     private static BlockState hangar(int x, int y, int z) {
         if (x == HANGAR_X) return y > DECK1 ? null : y == DECK1 ? PANEL_DARK : DARK;   // the bulkhead itself is at OUTER_X
         if (y < DECK1) return null;
+        if (x >= LIGHTER_X && x <= LIGHTER_X + 4 && z >= LIGHTER_Z && z <= LIGHTER_Z + 4 && y <= DECK1 + 4) return lighterShell(x - LIGHTER_X, y - DECK1, z - LIGHTER_Z);
         boolean inX = x >= CRADLE_X0 && x <= CRADLE_X1, inZ = z >= CRADLE_Z0 && z <= CRADLE_Z1;
         if (y == DECK1) {
             if (inX && inZ && (x == CRADLE_X0 || x == CRADLE_X1 || z == CRADLE_Z0 || z == CRADLE_Z1)) return ORANGE;
@@ -431,7 +495,7 @@ public final class Porchlight implements Design {
         if (z == SPINE_Z0 - 1 || z == SPINE_Z1 + 1) {
             int mid = bay == 3 ? DOOR_X : BAYS[bay] + 24;
             if ((x == mid || x == mid + 1) && h <= 3) return awake(bay, floor, z < 0) ? null : DARK;   // a sealed room: a dark door that doesn't open
-            if ((x == mid || x == mid + 1) && h == 4) return awake(bay, floor, z < 0) ? ORANGE : DARK;
+            if ((x == mid || x == mid + 1) && h == 4) return floor != DECK0 ? ORANGE : DARK;
             if (Math.floorMod(x, 6) == 3) return DARK;                                            // ribs
             return h == 1 ? PANEL_DARK : h == 3 && bay == 3 ? ORANGE : WHITE;
         }
@@ -477,6 +541,193 @@ public final class Porchlight implements Design {
         overlook(b);
         hangarDeck(b);
         wayfinding(b);
+        aft(b);
+    }
+
+    // ---------------------------------------------------------------- slice B: the decks the objectives open
+
+    /** A room off the spine. i runs 0-46 along the hull from the aft bulkhead; j runs 0-22 outward from the spine wall. */
+    private record Room(Builder b, int bay, int floor, boolean port) {
+        int x(int i) { return BAYS[bay] + 1 + i; }
+        int z(int j) { return port ? -5 - j : 4 + j; }
+        int y() { return floor + 1; }
+        /** Facing back toward the spine. */
+        Direction in() { return port ? Direction.SOUTH : Direction.NORTH; }
+        void set(int i, int dy, int j, BlockState s) { b.set(x(i), y() + dy, z(j), s); }
+        void box(int i0, int i1, int dy0, int dy1, int j0, int j1, BlockState s) {
+            for (int i = i0; i <= i1; i++) for (int dy = dy0; dy <= dy1; dy++) for (int j = j0; j <= j1; j++) set(i, dy, j, s);
+        }
+        /** A sign on the hull-side wall, read from inside the room. */
+        void wallSign(int i, String... lines) { sign(b, x(i), y() + 2, z(22), in(), lines); }
+        void chest(int i, int j, String table) { b.chest(x(i), y(), z(j), in(), ResourceLocation.fromNamespaceAndPath("allclear", "chests/porchlight_" + table)); }
+        void stock(int i, int dy, int j, String item, int count) {
+            set(i, dy, j, BARREL);
+            b.data(x(i), y() + dy, z(j), tag -> {
+                CompoundTag stack = new CompoundTag();
+                stack.putByte("Slot", (byte) 13);
+                stack.putString("id", item);
+                stack.putInt("count", count);
+                ListTag items = new ListTag();
+                items.add(stack);
+                tag.put("Items", items);
+            });
+        }
+        /** Rows of stacked cases with an aisle through the middle. */
+        void racks(int[] rows, int tallest, BlockState... kinds) {
+            for (int j : rows) for (int i = 4; i <= 42; i++) {
+                if (i >= 22 && i <= 25) continue;
+                int tall = 1 + Math.floorMod(i * 5 + j * 3 + bay, tallest);
+                for (int dy = 0; dy < tall; dy++) set(i, dy, j, kinds[Math.floorMod(i + j + dy * 2, kinds.length)]);
+            }
+        }
+        /** A console bank along the hull wall, with seats. */
+        void consoles(BlockState screen) {
+            for (int i = 6; i <= 40; i++) {
+                if (i >= 22 && i <= 25) continue;
+                set(i, 0, 21, DARK);
+                set(i, 1, 21, i % 3 == 0 ? screen : i % 3 == 1 ? Blocks.TINTED_GLASS.defaultBlockState() : DARK);
+                if (i % 6 == 0) set(i, 0, 19, chair(port ? Direction.SOUTH : Direction.NORTH));
+            }
+        }
+    }
+
+    private static void aft(Builder b) {
+        BlockState glass = ModBlocks.DOMEGLASS.get().defaultBlockState();
+        // A first issue of domeglass in the refuge, by the door: enough for a visor and a lens.
+        for (int x = 33; x <= 35; x++) for (int z = 6; z <= 7; z++) b.set(x, DECK1 + 1, z, glass);
+        sign(b, 31, DECK1 + 2, 6, Direction.EAST, "DOME SPARES", "SIX ON HAND", "MORE AFT", "WHEN CLEARED");
+
+        // The lighter's button, inside on the far wall, and its plate by the door.
+        b.set(LIGHTER_X + 2, DECK1 + 2, LIGHTER_Z + 3, Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.WALL).setValue(ButtonBlock.FACING, Direction.NORTH));
+        sign(b, LIGHTER_X + 1, DECK1 + 2, LIGHTER_Z - 1, Direction.NORTH, "LIGHTER", "SHIP - GROUND", "LAMP LIT:", "BERTHED");
+
+        // Objective 1 (bay 2, both decks): hydroponics and medical above, galley stores and dome spares below.
+        Room hydro = new Room(b, 2, DECK2, true);
+        for (int j : new int[]{3, 4, 8, 9, 13, 14, 18, 19}) for (int i = 3; i <= 43; i++) {
+            if (i >= 22 && i <= 25) continue;
+            hydro.set(i, 0, j, Blocks.MOSS_BLOCK.defaultBlockState());
+            int k = Math.floorMod(i * 3 + j, 7);
+            hydro.set(i, 1, j, k < 2 ? Blocks.FERN.defaultBlockState() : k == 2 ? Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE, 3)
+                    : k == 3 ? Blocks.FLOWERING_AZALEA.defaultBlockState() : k == 4 ? Blocks.MOSS_CARPET.defaultBlockState() : Blocks.SHORT_GRASS.defaultBlockState());
+            if (i % 5 == 0 && (j == 3 || j == 8 || j == 13 || j == 18))
+                hydro.set(i, 4, j, Blocks.CAVE_VINES.defaultBlockState().setValue(net.minecraft.world.level.block.CaveVines.BERRIES, true));
+        }
+        hydro.set(2, 0, 21, Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3));
+        hydro.set(44, 0, 21, Blocks.COMPOSTER.defaultBlockState());
+        hydro.set(20, 0, 21, Blocks.MELON.defaultBlockState());
+        hydro.set(27, 0, 21, Blocks.PUMPKIN.defaultBlockState());
+        hydro.wallSign(23, "HYDROPONICS", "SLOW BUT", "STEADY");
+        hydro.chest(26, 21, "hydroponics");
+
+        Room medical = new Room(b, 2, DECK2, false);
+        for (int i : new int[]{6, 12, 18, 30, 36, 42}) {
+            medical.box(i, i, 0, 0, 19, 21, Blocks.WHITE_WOOL.defaultBlockState());
+            medical.set(i, 1, 21, Blocks.WHITE_CARPET.defaultBlockState());
+            medical.box(i + 2, i + 2, 0, 2, 18, 21, WHITE);                                   // a screen between cots
+        }
+        medical.box(4, 10, 0, 0, 2, 2, DARK);
+        medical.set(5, 1, 2, Blocks.BREWING_STAND.defaultBlockState());
+        medical.set(8, 1, 2, Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3));
+        medical.wallSign(24, "MEDICAL", "SELF SERVICE", "SIX COTS");
+        medical.chest(26, 21, "medical");
+
+        Room galley = new Room(b, 2, DECK1, true);
+        galley.racks(new int[]{6, 12, 18}, 2, BARREL, DARK, BARREL, WHITE);
+        galley.stock(3, 0, 21, "minecraft:bread", 24);
+        galley.stock(5, 0, 21, "minecraft:cooked_beef", 16);
+        galley.stock(7, 0, 21, "minecraft:golden_carrot", 12);
+        galley.stock(9, 0, 21, "minecraft:honey_bottle", 6);
+        galley.set(12, 0, 21, Blocks.SMOKER.defaultBlockState().setValue(net.minecraft.world.level.block.SmokerBlock.FACING, galley.in()));
+        galley.wallSign(24, "GALLEY STORES", "SIX CREW", "TWO YEARS");
+        galley.chest(26, 21, "galley");
+
+        Room dome = new Room(b, 2, DECK1, false);
+        for (int[] p : new int[][]{{8, 8}, {16, 8}, {30, 8}, {38, 8}, {12, 16}, {34, 16}}) {
+            dome.box(p[0] - 1, p[0] + 2, 0, 0, p[1] - 1, p[1] + 2, DARK);
+            dome.box(p[0], p[0] + 1, 1, 2, p[1], p[1] + 1, glass);
+        }
+        dome.wallSign(24, "DOME SPARES", "COLONY STOCK", "48 ON HAND", "NO MORE COMING");
+
+        // Objective 2 (bay 1, deck 1): receiving, engineering spares.
+        Room receiving = new Room(b, 1, DECK1, true);
+        receiving.racks(new int[]{5, 10, 15, 20}, 3, WHITE, DARK, ORANGE, BARREL);
+        receiving.stock(3, 0, 22, "minecraft:rail", 48);
+        receiving.stock(5, 0, 22, "minecraft:coal", 32);
+        receiving.stock(7, 0, 22, "minecraft:iron_ingot", 24);
+        receiving.wallSign(24, "RECEIVING", "CHECK IN", "WHAT YOU DIG");
+        receiving.chest(26, 22, "receiving");
+
+        Room spares = new Room(b, 1, DECK1, false);
+        spares.racks(new int[]{6, 12, 18}, 3, DARK, Blocks.WAXED_CUT_COPPER.defaultBlockState(), Blocks.IRON_BARS.defaultBlockState(), DARK, Blocks.REDSTONE_LAMP.defaultBlockState());
+        spares.stock(3, 0, 22, "minecraft:redstone", 32);
+        spares.stock(5, 0, 22, "minecraft:copper_ingot", 32);
+        spares.stock(7, 0, 22, "minecraft:piston", 6);
+        spares.wallSign(24, "ENGINEERING", "SPARES", "SIGN OUT", "BY NAME");
+        spares.chest(26, 22, "engineering");
+
+        // Objective 3 (bay 1, deck 2): fabrication, the vehicle workshop.
+        Room fab = new Room(b, 1, DECK2, true);
+        BlockState[] bench = {Blocks.CRAFTING_TABLE.defaultBlockState(), Blocks.SMITHING_TABLE.defaultBlockState(), DARK, Blocks.BLAST_FURNACE.defaultBlockState(),
+                Blocks.FURNACE.defaultBlockState(), DARK, Blocks.STONECUTTER.defaultBlockState(), Blocks.FLETCHING_TABLE.defaultBlockState(), Blocks.CARTOGRAPHY_TABLE.defaultBlockState(), DARK};
+        for (int i = 6; i <= 40; i++) if (i < 22 || i > 25) fab.set(i, 0, 21, bench[i % bench.length]);
+        fab.box(8, 18, 0, 0, 9, 11, DARK);
+        fab.box(28, 38, 0, 0, 9, 11, DARK);
+        fab.set(10, 1, 10, Blocks.ANVIL.defaultBlockState());
+        fab.set(16, 1, 10, Blocks.GRINDSTONE.defaultBlockState());
+        fab.box(30, 31, 1, 2, 9, 10, glass);
+        fab.box(34, 35, 1, 2, 9, 10, glass);
+        fab.wallSign(24, "FABRICATION", "MEASURE TWICE");
+        fab.chest(26, 21, "fabrication");
+
+        Room shop = new Room(b, 1, DECK2, false);
+        for (int i : new int[]{14, 32}) for (int j : new int[]{6, 16}) {
+            shop.box(i, i, 0, 2, j, j, DARK);
+            shop.set(i, 4, j, CHAIN);
+            shop.set(i, 3, j, ORANGE);
+        }
+        for (int i = 15; i <= 31; i++) for (int j : new int[]{6, 16}) shop.set(i, 0, j, Blocks.ORANGE_CARPET.defaultBlockState());
+        for (int j = 7; j <= 15; j++) for (int i : new int[]{14, 32}) shop.set(i, 0, j, Blocks.ORANGE_CARPET.defaultBlockState());
+        shop.racks(new int[]{21}, 2, DARK, BARREL, WHITE);
+        shop.wallSign(24, "VEHICLE BAY", "ONE AIRFRAME", "BRING", "YOUR OWN");
+        shop.chest(26, 20, "workshop");
+
+        // Objective 4 (bay 0, deck 2): communications, command.
+        Room comms = new Room(b, 0, DECK2, true);
+        comms.consoles(Blocks.REDSTONE_LAMP.defaultBlockState());
+        comms.wallSign(23, "LAST CONTACT", "PILGRIM:", "DESCENT", "NO REPORT SINCE");
+        comms.wallSign(25, "CARRIER: NONE", "SOMETHING", "IS LOUDER");
+        comms.set(23, 0, 18, Blocks.LECTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LecternBlock.FACING, comms.in()));
+        comms.chest(26, 19, "comms");
+
+        Room command = new Room(b, 0, DECK2, false);
+        command.box(14, 32, 0, 0, 10, 12, DARK);
+        for (int i : new int[]{17, 23, 29}) {
+            command.set(i, 0, 8, chair(Direction.SOUTH));
+            command.set(i, 0, 14, chair(Direction.NORTH));
+            command.set(i, 1, 11, Blocks.CANDLE.defaultBlockState());
+        }
+        command.box(22, 24, 1, 1, 11, 11, glass);
+        command.wallSign(24, "COMMAND", "HOLD FOR CREW", "SIX SEATS");
+
+        // Objective 5 (bay 0, deck 1): flight operations, and what the Pilgrim would need to leave again.
+        Room flight = new Room(b, 0, DECK1, true);
+        flight.consoles(Blocks.REDSTONE_LAMP.defaultBlockState());
+        flight.wallSign(24, "RETURN WINDOW", "OPEN", "CREW ABOARD:", "SEE BOARD");
+        flight.chest(26, 19, "flight");
+
+        Room refit = new Room(b, 0, DECK1, false);
+        refit.racks(new int[]{6, 12, 18}, 3, ORANGE, DARK, WHITE, DARK);
+        refit.stock(3, 0, 22, "allclear:hull_plate", 48);
+        refit.stock(5, 0, 22, "allclear:hull_plate_orange", 16);
+        refit.wallSign(24, "PILGRIM", "REFIT STORES", "FOR THE", "WAY HOME");
+
+        // A plate on the spine beside every door aft.
+        String[][] names = {{"FLIGHT OPS", "REFIT STORES"}, {"COMMS", "COMMAND"}, {"RECEIVING", "ENGINEERING"}, {"FABRICATION", "VEHICLE BAY"}, {"GALLEY STORES", "DOME SPARES"}, {"HYDROPONICS", "MEDICAL"}};
+        for (int bay = 0; bay < 3; bay++) for (int deck = 0; deck < 2; deck++) {
+            int x = BAYS[bay] + 23, y = (deck == 0 ? DECK1 : DECK2) + 2;
+            sign(b, x, y, SPINE_Z0, Direction.SOUTH, names[bay * 2 + deck][0]);
+            sign(b, x, y, SPINE_Z1, Direction.NORTH, names[bay * 2 + deck][1]);
+        }
     }
 
     /** A chair: a stair whose back is behind whoever sits looking {@code look}. Not a crash seat: those are beds. */

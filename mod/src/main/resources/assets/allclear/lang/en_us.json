@@ -1,4 +1,10 @@
 {
+  "block.allclear.domeglass": "Domeglass",
+  "item.allclear.domeglass_visor": "Domeglass Visor",
+  "tooltip.allclear.domeglass_visor": "Use with the survey helmet on: replaces the cracked visor and seals the suit",
+  "tooltip.allclear.domeglass_fitted": "Visor: domeglass. Sealed for thin air.",
+  "message.allclear.visor_no_helmet": "Put the survey helmet on first",
+  "message.allclear.visor_fitted": "This helmet already has a domeglass visor",
   "message.allclear.blackbox.first_join": "This build keeps a local play log for testing. Nothing leaves your computer. /allclear_blackbox shows it.",
   "command.allclear.blackbox.head": "Black box: %s. %s sessions, %s h %s min played. Folder: %s",
   "command.allclear.blackbox.columns": "Ch  Chapter                  Time     Deaths  Stuck",

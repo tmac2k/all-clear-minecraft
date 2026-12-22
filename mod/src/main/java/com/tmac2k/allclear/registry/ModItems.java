@@ -35,6 +35,10 @@ public final class ModItems {
     public static final DeferredItem<ScentMaskItem> SCENT_MASK = ITEMS.register(
             "scent_mask", () -> new ScentMaskItem(new Item.Properties().stacksTo(16)));
 
+    /** Line of Sight: a visor cut from domeglass. Use it wearing the survey helmet: the cracked one comes out and the suit seals. */
+    public static final DeferredItem<com.tmac2k.allclear.item.DomeglassVisorItem> DOMEGLASS_VISOR = ITEMS.register(
+            "domeglass_visor", () -> new com.tmac2k.allclear.item.DomeglassVisorItem(new Item.Properties().stacksTo(1)));
+
     /** W2: places a pod with a sleeping crew member inside. Creative / structures only. */
     public static final DeferredItem<BlockItem> CREW_POD = ITEMS.registerSimpleBlockItem(ModBlocks.CREW_POD);
 

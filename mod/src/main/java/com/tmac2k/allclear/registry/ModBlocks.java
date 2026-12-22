@@ -83,6 +83,10 @@ public final class ModBlocks {
     /** K4: the Pilgrim lander's hull, white and orange, plain and torn (the torn ones have holes). */
     public static final DeferredBlock<Block> HULL_PLATE = withItem("hull_plate", () -> new Block(hullProps(MapColor.SNOW)));
     public static final DeferredBlock<Block> HULL_PLATE_ORANGE = withItem("hull_plate_orange", () -> new Block(hullProps(MapColor.COLOR_ORANGE)));
+    /** Domeglass (Line of Sight): fused Mars regolith, what Marian Colony's dome is made of. Carried on the Porchlight; always drops itself. */
+    public static final DeferredBlock<net.minecraft.world.level.block.TransparentBlock> DOMEGLASS = withItem("domeglass", () -> new net.minecraft.world.level.block.TransparentBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1.5F, 6.0F).sound(SoundType.GLASS).noOcclusion().lightLevel(s -> 4)
+                    .isValidSpawn((s, l, p, t) -> false).isRedstoneConductor((s, l, p) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
     public static final DeferredBlock<Block> HULL_PLATE_GRIMY = withItem("hull_plate_grimy", () -> new Block(hullProps(MapColor.COLOR_LIGHT_GRAY)));
     public static final DeferredBlock<Block> HULL_PLATE_SCORCHED = withItem("hull_plate_scorched", () -> new Block(hullProps(MapColor.COLOR_GRAY)));
     /** Dark hull plate for the belly, couplings, struts and housings: metal, not stone. */

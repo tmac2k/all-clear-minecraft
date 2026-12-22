@@ -405,7 +405,7 @@ public final class AllClearCommand {
                         })))
                 .then(Commands.literal("goto")
                         .then(Commands.argument("place", StringArgumentType.word())
-                                .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[] {"settlement", "facility", "crash_site", "near_bunker", "porchlight", "porchlight_awake"}, b))
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[] {"settlement", "facility", "crash_site", "near_bunker", "porchlight", "porchlight_awake", "porchlight_open"}, b))
                                 .executes(ctx -> {
                                     ServerPlayer p = ctx.getSource().getPlayerOrException();
                                     String place = StringArgumentType.getString(ctx, "place");
@@ -413,7 +413,8 @@ public final class AllClearCommand {
                                         // The hangar deck, just inside the mouth, facing the airlock.
                                         var ship = com.tmac2k.allclear.sky.Ship.Data.get(p.server).origin();
                                         if (ship == null) return 0;
-                                        com.tmac2k.allclear.sky.Ship.drawNow(p.server.overworld());                                        if (place.equals("porchlight_awake")) com.tmac2k.allclear.sky.Ship.wakeNow(p.server.overworld());
+                                        com.tmac2k.allclear.sky.Ship.drawNow(p.server.overworld());                                        if (!place.equals("porchlight")) com.tmac2k.allclear.sky.Ship.wakeNow(p.server.overworld());
+                                        if (place.equals("porchlight_open")) com.tmac2k.allclear.sky.Ship.openNow(p.server.overworld());
                                         p.teleportTo(p.server.overworld(), ship.getX() + 132.5, ship.getY() + 13, ship.getZ() + 0.5, 90F, 0F);
                                         return 1;
                                     }
