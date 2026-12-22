@@ -37,7 +37,7 @@ public final class Porchlight implements Design {
     /** Hull extent. */
     public static final int X0 = -144, X1 = 143, Z0 = -28, Z1 = 27, TOP = 36;
     /** Everything drawn, pods, engines and mast included. */
-    public static final int MIN_X = -152, MAX_X = 143, MIN_Z = -36, MAX_Z = 35, MAX_Y = 56;
+    public static final int MIN_X = -160, MAX_X = 158, MIN_Z = -46, MAX_Z = 45, MAX_Y = 56;
     /** Deck floors. */
     public static final int DECK0 = 0, DECK1 = 12, DECK2 = 24;
     /** The hangar: its aft bulkhead and its mouth in the bow. */
@@ -59,6 +59,10 @@ public final class Porchlight implements Design {
     /** Bunks along the quarters' outer wall: the player's first, then the five crew. */
     public static final String[] BUNKS = {"SURVEY", "ADEYEMI", "VOSS", "CASTILLO", "MORI", "HADDAD"};
     static final int BUNK_X0 = 13, BUNK_STEP = 7;
+    /** The long edges are cut back at 45 degrees over this many blocks: an eight-sided section, not a brick. */
+    static final int CHAMFER = 5;
+    /** Clear height of a room or the spine; the ceiling plate is the cell above. */
+    static final int ROOM_H = 5;
 
     private static final BlockState WHITE = ModBlocks.HULL_PLATE.get().defaultBlockState();
     private static final BlockState DARK = ModBlocks.HULL_PLATE_DARK.get().defaultBlockState();
@@ -66,6 +70,8 @@ public final class Porchlight implements Design {
     private static final BlockState PANEL = ModBlocks.HULL_PANEL.get().defaultBlockState();
     private static final BlockState PANEL_DARK = ModBlocks.HULL_PANEL_DARK.get().defaultBlockState();
     private static final BlockState GLASS = Blocks.GLASS.defaultBlockState();
+    private static final BlockState BARREL = Blocks.BARREL.defaultBlockState();
+    private static final BlockState CHAIN = Blocks.CHAIN.defaultBlockState();
     /** A light that is on, and the dark fitting that stands in the same cell while its deck sleeps. */
     public static final BlockState LIT = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
     public static final BlockState UNLIT = ModBlocks.HULL_PANEL_DARK.get().defaultBlockState();
@@ -115,6 +121,7 @@ public final class Porchlight implements Design {
     public static int lightZone(int x, int y, int z) {
         // Beacons: the mast head in the bow and the three tower tops. Always on: this is the amber light.
         if (y == MAX_Y && x == 120 && z == 0) return 20;
+        if (y == 15 && x == MAX_X && (z == -22 || z == 21)) return 20;                          // the two guide arms
         if (y == 49 && Math.floorMod(z, 2) == 0 && z >= -1 && z <= 0 && (x == -112 || x == -40 || x == 32)) return 20;
         if (x < X0 || x > X1 || z <= Z0 || z >= Z1 || y <= 0 || y >= TOP) return -1;
         // Bunk lamps, on a pedestal by each bunk's head.
@@ -123,6 +130,7 @@ public final class Porchlight implements Design {
         }
         if (x > HANGAR_X) {
             if (y == TOP - 1 && Math.floorMod(x, 12) == 6 && Math.floorMod(z, 12) == 6) return Math.min(3, (X1 - x) / 18);
+            if (y == DECK1 + 5 && (z == Z0 + 1 || z == Z1 - 1) && Math.floorMod(x, 12) == 6) return Math.min(3, (X1 - x) / 18);   // wall lights
             return -1;
         }
         if (x > INNER_X && x < OUTER_X) {
@@ -131,10 +139,12 @@ public final class Porchlight implements Design {
             return -1;
         }
         if (x >= INNER_X) return -1;
-        boolean ceiling = y == DECK1 - 1 || y == DECK2 - 1 || y == TOP - 1;
-        if (!ceiling || y == DECK1 - 1) return -1;                                                 // deck 0 sleeps in slice A
+        if (x > BAYS[4]) {                                                                         // the cross corridor: full height
+            boolean top = y == DECK2 - 1 || y == TOP - 1;
+            return top && Math.floorMod(z, 8) == 0 && x == 60 ? 5 : -1;
+        }
+        if (y != DECK1 + ROOM_H + 1 && y != DECK2 + ROOM_H + 1) return -1;                          // deck 0 sleeps in slice A
         boolean spine = z >= SPINE_Z0 && z <= SPINE_Z1;
-        if (x > BAYS[4]) return Math.floorMod(z, 8) == 0 && x == 60 ? 5 : -1;                      // the cross corridor
         if (spine) return z == 0 && Math.floorMod(x, 6) == 0 && x > BAYS[3] ? 5 : -1;             // the spine, bow bay only
         if (x > BAYS[3] && x < BAYS[4] && Math.floorMod(x, 8) == 0 && Math.floorMod(z, 8) == 0) return 6;   // the arrival rooms
         return -1;
@@ -142,27 +152,39 @@ public final class Porchlight implements Design {
 
     // ---------------------------------------------------------------- the hull, cell by cell
 
+    /** How far the side wall stands in from the full beam at this height. */
+    static int inset(int y) {
+        return Math.max(0, Math.max(CHAMFER - y, y - (TOP - CHAMFER)));
+    }
+
     /** What stands in this cell, or null for nothing (air is never written). */
     @Nullable
     public static BlockState at(int x, int y, int z) {
         boolean inHull = x >= X0 && x <= X1 && z >= Z0 && z <= Z1 && y >= 0 && y <= TOP;
         if (!inHull) return outside(x, y, z);
-        boolean side = z == Z0 || z == Z1;
-        // The long edges are cut back one block: a bevel, not a brick.
-        if (side && (y == 0 || y == TOP)) return null;
+        int in = inset(y), lo = Z0 + in, hi = Z1 - in;
+        if (z < lo || z > hi) return collar(x) && (z == lo - 1 || z == hi + 1) ? DARK : null;
+        boolean side = z == lo || z == hi;
         if (x == X1) {
             if (z >= MOUTH_Z0 && z <= MOUTH_Z1 && y >= MOUTH_Y0 && y <= MOUTH_Y1) return null;    // the mouth
             boolean frame = z >= MOUTH_Z0 - 1 && z <= MOUTH_Z1 + 1 && y >= MOUTH_Y0 - 1 && y <= MOUTH_Y1 + 1;
-            return frame ? ORANGE : WHITE;
+            return frame ? ORANGE : y < CHAMFER ? DARK : WHITE;
         }
         if (x == X0) return DARK;
         if (y == 0) return DARK;
         if (y == TOP) return collar(x) ? DARK : WHITE;
         if (side) {
-            // Windows: the commons' long window to port, portholes over the bunks to starboard.
-            if (z == Z0 && x >= 14 && x <= 50 && y >= DECK2 + 3 && y <= DECK2 + 7) return GLASS;
-            if (z == Z1 && x >= 10 && x <= 54 && Math.floorMod(x - BUNK_X0, BUNK_STEP) == 3 && y >= DECK2 + 4 && y <= DECK2 + 5) return GLASS;
             if (collar(x)) return DARK;
+            if (y < CHAMFER) return DARK;                                                           // a dark belly
+            if (in == 0) {
+                // Windows: the commons' long window to port, a porthole in each bunk alcove to starboard, and a row
+                // of ports along deck 2 the rest of the way aft.
+                if (z == Z0 && x >= 33 && x <= 53 && y >= DECK2 + 2 && y <= DECK2 + 4) return GLASS;
+                if (z == Z1 && x >= 10 && x <= 54 && Math.floorMod(x - BUNK_X0, BUNK_STEP) == 3 && y >= DECK2 + 4 && y <= DECK2 + 5) return GLASS;
+                if (x > BAYS[0] + 3 && x < BAYS[3] - 3 && Math.floorMod(x, 6) < 2 && y >= DECK2 + 4 && y <= DECK2 + 5) return GLASS;
+                // The name, on both sides of the hangar, read from outside.
+                if (y >= NAME_Y && y < NAME_Y + 7 && x >= NAME_X && x < NAME_X + 60 && letter(z == Z1 ? x - NAME_X : NAME_X + 59 - x, NAME_Y + 6 - y)) return DARK;
+            }
             return y == 18 ? ORANGE : WHITE;
         }
         return x >= HANGAR_X ? hangar(x, y, z) : x >= INNER_X ? lock(x, y, z) : decks(x, y, z);
@@ -173,36 +195,104 @@ public final class Porchlight implements Design {
         return false;
     }
 
-    /** Collars, side pods, towers, the mast and the engine block: the silhouette nobody walks in. */
+    static final int NAME_X = 76, NAME_Y = 5;
+    private static final String[][] FONT = {
+        {"####.", "#...#", "#...#", "####.", "#....", "#....", "#...."},   // P
+        {".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."},   // O
+        {"####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"},   // R
+        {".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."},   // C
+        {"#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"},   // H
+        {"#....", "#....", "#....", "#....", "#....", "#....", "#####"},   // L
+        {"#####", "..#..", "..#..", "..#..", "..#..", "..#..", "#####"},   // I
+        {".###.", "#...#", "#....", "#.###", "#...#", "#...#", ".###."},   // G
+        {"#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."},   // T
+    };
+    /** PORCHLIGHT, as indexes into {@link #FONT}. */
+    private static final int[] NAME_GLYPHS = {0, 1, 2, 3, 4, 5, 6, 7, 4, 8};
+
+    /** Whether the name has a stroke at this column (0-59, left to right as read) and row (0-6, top down). */
+    static boolean letter(int col, int row) {
+        int c = col % 6;
+        return c < 5 && FONT[NAME_GLYPHS[col / 6]][row].charAt(c) == '#';
+    }
+
+    /** 0 outside the box, 1 inside it, 2 on its shell. */
+    private static int box(int x, int y, int z, int x0, int x1, int y0, int y1, int z0, int z1) {
+        if (x < x0 || x > x1 || y < y0 || y > y1 || z < z0 || z > z1) return 0;
+        return x == x0 || x == x1 || y == y0 || y == y1 || z == z0 || z == z1 ? 2 : 1;
+    }
+
+    /** A cargo pod's cell: 26 long with a gap of 6 to the next, 8 deep, its outer corners cut back. */
+    private static boolean pod(int x, int y, int d) {
+        if (d < 1) return true;                                          // the hull behind it
+        if (d > 8 || x < -120 || x > 39 || Math.floorMod(x + 120, 32) > 25) return false;
+        int cut = Math.max(0, d - 5);
+        return y >= 6 + cut && y <= 22 - cut;
+    }
+
+    /** Collars, pods, radiators, the bridge, towers, the mast, the engines and the guide arms: the silhouette. */
     @Nullable
     private static BlockState outside(int x, int y, int z) {
+        boolean overHull = x >= X0 && x <= X1;
         // Collars stand one block proud of the hull.
-        if (x >= X0 && x <= X1 && collar(x)) {
-            if ((z == Z0 - 1 || z == Z1 + 1) && y >= 2 && y <= TOP - 2) return DARK;
-            if (y == TOP + 1 && z >= Z0 + 1 && z <= Z1 - 1) return DARK;
+        if (overHull && collar(x)) {
+            if ((z == Z0 - 1 || z == Z1 + 1) && y >= CHAMFER && y <= TOP - CHAMFER) return DARK;
+            if (y == TOP + 1 && z >= Z0 + CHAMFER && z <= Z1 - CHAMFER) return DARK;
         }
-        // Side pods: sealed shells along the waist.
-        if (x >= -120 && x <= 40 && y >= 8 && y <= 28 && (z <= Z0 - 1 && z >= MIN_Z || z >= Z1 + 1 && z <= MAX_Z)) {
-            boolean shell = x == -120 || x == 40 || y == 8 || y == 28 || z == MIN_Z || z == MAX_Z;
-            if (shell) return Math.floorMod(x, 32) < 2 ? DARK : y == 18 ? ORANGE : WHITE;
+        // Cargo pods along the waist, below the deck 2 windows, and the struts between them.
+        if (overHull && (z < Z0 || z > Z1) && y <= 22) {
+            int d = z < Z0 ? Z0 - z : z - Z1;
+            if (pod(x, y, d)) {
+                boolean shell = !pod(x - 1, y, d) || !pod(x + 1, y, d) || !pod(x, y - 1, d) || !pod(x, y + 1, d) || !pod(x, y, d + 1);
+                if (!shell) return null;
+                int seg = Math.floorMod(x + 120, 32);
+                return seg == 0 || seg == 25 ? DARK : seg == 12 || seg == 13 ? ORANGE : WHITE;
+            }
+            if (d <= 3 && y >= 13 && y <= 15 && x > -120 && x < 39) return DARK;
+        }
+        if (y > TOP) {
+            // The bridge over the arrival rooms: two tiers, a band of glass round the front of each.
+            int lower = box(x, y, z, 14, 50, TOP + 1, TOP + 6, -14, 13);
+            if (lower == 2) return y >= TOP + 3 && y <= TOP + 4 && x >= 30 && (x == 50 ? z > -14 && z < 13 : x < 50 && Math.floorMod(x, 4) != 0) ? GLASS : y == TOP + 6 ? DARK : WHITE;
+            if (lower == 1) return null;
+            int upper = box(x, y, z, 20, 40, TOP + 7, TOP + 10, -8, 7);
+            if (upper == 2) return y >= TOP + 8 && y <= TOP + 9 && x == 40 && z > -8 && z < 7 ? GLASS : y == TOP + 10 ? ORANGE : DARK;
+            if (upper == 1) return null;
+            if (x == 32 && z == 0 && y <= 48) return DARK;                                         // its beacon post
+            // Two sensor towers aft.
+            for (int c : new int[]{-112, -40}) {
+                int t = box(x, y, z, c - 3, c + 2, TOP + 1, 48, -3, 2);
+                if (t == 2) return y == 44 ? ORANGE : DARK;
+                if (t == 1) return null;
+            }
+            // The mast in the bow, with a yard.
+            if (x == 120 && z == 0 && y < MAX_Y) return DARK;
+            if (x == 120 && y == 50 && z >= -4 && z <= 4) return DARK;
+            // Radiators: two long panels rising off the aft shoulders.
+            if (x >= -140 && x <= -100) {
+                int k = z < 0 ? Z0 + CHAMFER - z : z - (Z1 - CHAMFER);
+                if (k >= 0 && k <= 23 && y == TOP + 1 + k / 2)
+                    return k == 23 ? ORANGE : x == -140 || x == -100 || Math.floorMod(x, 8) == 4 ? WHITE : DARK;
+            }
+            // A ridge down the roof's centreline.
+            if (y == TOP + 1 && z >= -2 && z <= 1 && x >= -130 && x <= 130) return DARK;
             return null;
         }
-        // Three towers on the roof.
-        if (y > TOP && y <= 48 && z >= -6 && z <= 5) {
-            for (int c : new int[]{-112, -40, 32})
-                if (x >= c - 6 && x <= c + 5) {
-                    boolean shell = x == c - 6 || x == c + 5 || z == -6 || z == 5 || y == 48;
-                    return shell ? DARK : null;
-                }
+        // Aft: a thrust plate and four engine bells.
+        if (x < X0) {
+            if (x >= X0 - 2) return z >= -19 && z <= 18 && y >= 4 && y <= 32 ? DARK : null;
+            double r = 3.5 + (X0 - 3 - x) * 0.23;
+            double dz = Math.abs(z + 0.5) - 10.5, dy = y + 0.5 - (y < 18 ? 12 : 25);
+            double dist = Math.sqrt(dz * dz + dy * dy);
+            if (dist >= r) return null;
+            if (dist >= r - 1) return x == MIN_X ? ORANGE : DARK;
+            return x == X0 - 3 ? ORANGE : null;                                                     // the throat
         }
-        // The mast in the bow.
-        if (x == 120 && z == 0 && y > TOP && y < MAX_Y) return DARK;
-        // The engine block aft.
-        if (x < X0 && x >= MIN_X && z >= -20 && z <= 19 && y >= 6 && y <= 30) {
-            boolean shell = x == MIN_X || z == -20 || z == 19 || y == 6 || y == 30;
-            if (!shell) return null;
-            boolean nozzle = x == MIN_X && Math.floorMod(z + 20, 10) >= 3 && Math.floorMod(z + 20, 10) <= 6 && Math.floorMod(y - 6, 12) >= 4 && Math.floorMod(y - 6, 12) <= 7;
-            return nozzle ? null : DARK;
+        // Bow: two guide arms flanking the mouth, a light on each tip.
+        if (x > X1) {
+            int dx = x - X1;
+            boolean arm = z >= -24 && z <= -21 || z >= 20 && z <= 23;
+            if (arm && y >= 14 && y <= 20 - dx / 3) return dx == 15 ? ORANGE : y == 14 ? DARK : WHITE;
         }
         return null;
     }
@@ -212,15 +302,42 @@ public final class Porchlight implements Design {
     private static BlockState hangar(int x, int y, int z) {
         if (x == HANGAR_X) return y > DECK1 ? null : y == DECK1 ? PANEL_DARK : DARK;   // the bulkhead itself is at OUTER_X
         if (y < DECK1) return null;
-        if (y > DECK1) {
-            // Clamps at the cradle's corners.
-            boolean cornerX = x == CRADLE_X0 || x == CRADLE_X1, cornerZ = z == CRADLE_Z0 || z == CRADLE_Z1;
-            return cornerX && cornerZ && y <= DECK1 + 2 ? DARK : null;
-        }
         boolean inX = x >= CRADLE_X0 && x <= CRADLE_X1, inZ = z >= CRADLE_Z0 && z <= CRADLE_Z1;
-        if (inX && inZ && (x == CRADLE_X0 || x == CRADLE_X1 || z == CRADLE_Z0 || z == CRADLE_Z1)) return ORANGE;
-        if (x > CRADLE_X1 + 1 && (z == -1 || z == 0) && Math.floorMod(x, 4) < 2) return WHITE;     // the approach line
-        return PANEL_DARK;
+        if (y == DECK1) {
+            if (inX && inZ && (x == CRADLE_X0 || x == CRADLE_X1 || z == CRADLE_Z0 || z == CRADLE_Z1)) return ORANGE;
+            if (x > CRADLE_X1 + 3 && x < 140 && (z == -1 || z == 0) && Math.floorMod(x, 4) < 2) return WHITE;   // the approach line
+            if (x >= 140) return Math.floorMod(z, 4) < 2 ? ORANGE : PANEL_DARK;                 // the sill
+            return PANEL_DARK;
+        }
+        int h = y - DECK1, in = inset(y);
+        // Ribs up the walls and across the roof.
+        if (Math.floorMod(x, 12) == 0 && (z == Z0 + in + 1 || z == Z1 - in - 1 || y == TOP - 1)) return DARK;
+        // The cradle: two rails, four saddles, a clamp arm at each end of every saddle.
+        if (inX) {
+            boolean saddle = Math.floorMod(x - CRADLE_X0, 8) == 4;
+            if (h == 1 && (z == -5 || z == 4)) return WHITE;
+            if (saddle) {
+                if (h == 1 && inZ) return WHITE;
+                if ((z == CRADLE_Z0 || z == CRADLE_Z1) && h <= 5) return DARK;
+                if ((z == CRADLE_Z0 + 1 || z == CRADLE_Z1 - 1) && h == 5) return ORANGE;
+            }
+        }
+        // The gantry over it: two arches, a beam between them, three chains.
+        if (x == 90 || x == 126) {
+            if ((z == -13 || z == 12) && h <= 13) return DARK;
+            if (h == 14 && z >= -13 && z <= 12) return DARK;
+        }
+        if (h == 14 && (z == -1 || z == 0) && x > 90 && x < 126) return DARK;
+        if (z == 0 && (x == 100 || x == 108 || x == 116) && h >= 10 && h <= 13) return CHAIN;
+        // Stores stacked against both walls by the airlock.
+        if (x >= 75 && x <= 89 && (z >= -26 && z <= -21 || z >= 20 && z <= 25) && Math.floorMod(x, 3) != 2 && Math.floorMod(z, 3) != 2) {
+            int stack = Math.floorDiv(x, 3) * 5 + Math.floorDiv(z, 3) * 3;
+            if (h <= Math.floorMod(stack, 4)) {
+                int kind = Math.floorMod(stack + h, 5);
+                return kind == 0 ? ORANGE : kind < 3 ? DARK : BARREL;
+            }
+        }
+        return null;
     }
 
     /** Between the two bulkheads: the airlock chamber on deck 1 and the hangar overlook on deck 2; the rest is solid. */
@@ -247,27 +364,46 @@ public final class Porchlight implements Design {
         return z >= HATCH_Z0 - 1 && z <= HATCH_Z1 + 1 && y >= HATCH_Y0 - 1 && y <= HATCH_Y1 + 1;
     }
 
-    /** The three decks aft of the airlock: floors, the spine, the cross corridor, bay bulkheads and room doors. */
+    /** The three decks aft of the airlock: floors, the spine, the cross corridor, bay bulkheads, room doors and walls. */
     @Nullable
     private static BlockState decks(int x, int y, int z) {
         boolean ladder = x == LADDER_X && (z == LADDER_ZA || z == LADDER_ZB);
         if (ladder) return Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.WEST);
         if (y == DECK1 || y == DECK2) return PANEL;
         if (x < BAYS[0]) return DARK;                                   // aft of the last bay: machinery, sealed
-        if (x > BAYS[4]) return null;                                   // the cross corridor
+        if (x > BAYS[4]) return null;                                   // the cross corridor, open to the deck above
         int floor = y > DECK2 ? DECK2 : y > DECK1 ? DECK1 : DECK0;
+        int h = y - floor;
         boolean spine = z >= SPINE_Z0 && z <= SPINE_Z1;
-        for (int e : BAYS) if (x == e) return spine && e != BAYS[0] ? null : DARK;
+        for (int e : BAYS) if (x == e) return spine && e != BAYS[0] && h <= ROOM_H ? null : DARK;
+        // Rooms and the spine are five high under a ceiling plate; the space above it carries the ship's runs.
+        if (h > ROOM_H + 1) return null;
+        if (h == ROOM_H + 1) return WHITE;
+        int bay = bay(x);
         if (z == SPINE_Z0 - 1 || z == SPINE_Z1 + 1) {
-            int bay = bay(x);
             int mid = BAYS[bay] + 24;
-            if ((x == mid || x == mid + 1) && y >= floor + 1 && y <= floor + 3)
-                return awake(bay, floor, z < 0) ? null : DARK;         // a sealed room: a dark door that doesn't open
-            if ((x == mid || x == mid + 1) && y == floor + 4) return awake(bay, floor, z < 0) ? ORANGE : DARK;
+            if ((x == mid || x == mid + 1) && h <= 3) return awake(bay, floor, z < 0) ? null : DARK;   // a sealed room: a dark door that doesn't open
+            if ((x == mid || x == mid + 1) && h == 4) return awake(bay, floor, z < 0) ? ORANGE : DARK;
             return WHITE;
+        }
+        return bay == 3 && floor != DECK0 ? room(x, h, z, floor) : null;
+    }
+
+    /** Walls inside the arrival bay: each room is the bow half of its quarter; the quarters keep the whole length. */
+    @Nullable
+    private static BlockState room(int x, int h, int z, int floor) {
+        boolean quarters = floor == DECK2 && z > 0;
+        if (x == ROOM_X - 1 && !quarters) return WHITE;
+        if (quarters) {
+            // A locker hall inside the door, then the bunk room: an alcove for each bunk along the hull.
+            if (z == 12) return (x >= 20 && x <= 22 || x >= 41 && x <= 43) && h <= 3 ? null : WHITE;
+            if (z >= 21 && x >= 10 && x <= 52 && Math.floorMod(x - BUNK_X0, BUNK_STEP) == 4) return WHITE;
         }
         return null;
     }
+
+    /** Where the port rooms and the refuge begin; aft of it their bay is shut. */
+    static final int ROOM_X = 31;
 
     private static int bay(int x) {
         for (int i = BAYS.length - 2; i >= 0; i--) if (x > BAYS[i]) return i;
@@ -288,37 +424,65 @@ public final class Porchlight implements Design {
         refuge(b);
     }
 
-    /** Deck 2, port: a table laid for six under the long window. */
+    private static void planter(Builder b, int x, int y, int z) {
+        b.set(x, y, z, Blocks.MOSS_BLOCK.defaultBlockState());
+        b.set(x, y + 1, z, Blocks.FLOWERING_AZALEA.defaultBlockState());
+    }
+
+    private static void locker(Builder b, int x, int y, int z) {
+        b.set(x, y, z, BARREL);
+        b.set(x, y + 1, z, BARREL);
+        b.set(x, y + 2, z, DARK);
+    }
+
+    /** Deck 2, port: a table laid for six, a galley, seats under the long window. */
     private static void commons(Builder b) {
         int y = DECK2 + 1;
         BlockState top = ModBlocks.HULL_PLATE_DARK_SLAB.get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
-        for (int x = 26; x <= 37; x++) for (int z = -17; z <= -16; z++) b.set(x, y, z, top);
-        for (int x : new int[]{27, 31, 35}) {
-            b.set(x, y, -19, CrashSite.seat(Direction.SOUTH));
-            b.set(x, y, -14, CrashSite.seat(Direction.NORTH));
-            b.set(x, y + 1, -17, Blocks.FLOWER_POT.defaultBlockState());
-            b.set(x + 1, y + 1, -16, Blocks.FLOWER_POT.defaultBlockState());
+        for (int x = 37; x <= 48; x++) for (int z = -16; z <= -15; z++) b.set(x, y, z, top);
+        for (int x : new int[]{38, 42, 46}) {
+            b.set(x, y, -18, CrashSite.seat(Direction.SOUTH));
+            b.set(x, y, -13, CrashSite.seat(Direction.NORTH));
+            b.set(x, y + 1, -16, Blocks.FLOWER_POT.defaultBlockState());
+            b.set(x + 1, y + 1, -15, Blocks.FLOWER_POT.defaultBlockState());
         }
-        // The galley counter by the door.
-        for (int x = 46; x <= 53; x++) b.set(x, y, -6, x == 49 ? Blocks.SMOKER.defaultBlockState() : x == 50 ? Blocks.BARREL.defaultBlockState() : DARK);
+        // The galley along the bow bulkhead.
+        for (int z = -24; z <= -8; z++) {
+            BlockState s = z == -20 ? Blocks.SMOKER.defaultBlockState().setValue(net.minecraft.world.level.block.SmokerBlock.FACING, Direction.WEST)
+                    : z == -17 ? Blocks.CAULDRON.defaultBlockState() : z == -13 || z == -12 ? BARREL : DARK;
+            b.set(55, y, z, s);
+            if (z % 4 == 0) b.set(55, y + 2, z, top);
+        }
+        // Shelves on the aft wall.
+        for (int z = -22; z <= -10; z++) for (int dy = 0; dy <= 2; dy++)
+            b.set(ROOM_X, y + dy, z, dy == 2 ? DARK : Math.floorMod(z, 4) == 2 ? DARK : Blocks.BOOKSHELF.defaultBlockState());
+        // Under the window: two pairs of seats looking out, green between them.
+        for (int x : new int[]{33, 43, 53}) planter(b, x, y, Z0 + 1);
+        for (int x : new int[]{37, 39, 47, 49}) b.set(x, y, -25, CrashSite.seat(Direction.NORTH));
+        planter(b, ROOM_X, y, -5);
     }
 
-    /** Deck 2, starboard: six bunks, a name over each, a lamp by each head. */
+    /** Deck 2, starboard: a locker hall, then six bunks in six alcoves, a name over each, a lamp by each head. */
     private static void quarters(Builder b) {
         int y = DECK2 + 1;
         BlockState slab = ModBlocks.HULL_PLATE_SLAB.get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
         for (int i = 0; i < BUNKS.length; i++) {
             int x = BUNK_X0 + i * BUNK_STEP;
-            for (int z = Z1 - 3; z <= Z1 - 1; z++) {
-                b.set(x, y, z, slab);
-                b.set(x, y + 1, z, Blocks.WHITE_CARPET.defaultBlockState());
+            for (int z = Z1 - 3; z <= Z1 - 1; z++) for (int dx = 0; dx <= 1; dx++) {
+                b.set(x + dx, y, z, slab);
+                b.set(x + dx, y + 1, z, (z == Z1 - 1 ? Blocks.WHITE_CARPET : i == 0 ? Blocks.ORANGE_CARPET : Blocks.LIGHT_GRAY_CARPET).defaultBlockState());
             }
             b.set(x - 2, y, Z1 - 1, DARK);                              // the lamp's pedestal (the lamp is a light cell)
-            b.set(x + 2, y, Z1 - 1, Blocks.BARREL.defaultBlockState()); // a locker
+            b.set(x + 3, y, Z1 - 1, BARREL);                            // a footlocker under the porthole
             b.set(x, y + 3, Z1 - 1, Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, Direction.NORTH));
             String name = BUNKS[i];
             b.data(x, y + 3, Z1 - 1, tag -> tag.put("front_text", signText(name)));
         }
+        // The locker hall: lockers on the bunk-room wall, a bench down the middle.
+        for (int x = 12; x <= 52; x += 2) if (x < 19 || x > 23 && x < 40 || x > 44) locker(b, x, y, 11);
+        for (int x : new int[]{26, 28, 36, 38}) b.set(x, y, 7, CrashSite.seat(Direction.SOUTH));
+        planter(b, 9, y, 13);
+        planter(b, 55, y, 13);
     }
 
     private static CompoundTag signText(String line) {
@@ -334,20 +498,26 @@ public final class Porchlight implements Design {
         return text;
     }
 
-    /** Deck 1, port: lockers and cases by the airlock. */
+    /** Deck 1, port: suit lockers, benches and a workbench by the airlock. */
     private static void suitRoom(Builder b) {
         int y = DECK1 + 1;
-        for (int x = 12; x <= 52; x += 4) {
-            b.set(x, y, Z0 + 1, Blocks.BARREL.defaultBlockState());
-            b.set(x, y + 1, Z0 + 1, DARK);
-        }
-        for (int x = 20; x <= 44; x += 12) b.set(x, y, -14, ModBlocks.SUPPLY_CASE.get().defaultBlockState());
+        for (int x = 33; x <= 53; x += 2) locker(b, x, y, Z0 + 1);
+        for (int x : new int[]{36, 40, 46, 50}) b.set(x, y, -22, CrashSite.seat(Direction.NORTH));
+        BlockState[] bench = {DARK, Blocks.CRAFTING_TABLE.defaultBlockState(), DARK, Blocks.SMITHING_TABLE.defaultBlockState(), DARK,
+                Blocks.ANVIL.defaultBlockState(), DARK, BARREL, DARK};
+        for (int i = 0; i < bench.length; i++) b.set(55, y, -20 + i, bench[i]);
+        for (int x = 36; x <= 48; x += 6) b.set(x, y, -10, ModBlocks.SUPPLY_CASE.get().defaultBlockState());
     }
 
-    /** Deck 1, starboard: the refuge, with the ship's first stores. */
+    /** Deck 1, starboard: the refuge, with the ship's first stores on three racks. */
     private static void refuge(Builder b) {
         int y = DECK1 + 1;
-        for (int x = 16; x <= 48; x += 8) b.set(x, y, Z1 - 1, ModBlocks.SUPPLY_CASE.get().defaultBlockState());
-        b.chest(32, y, 14, Direction.NORTH, ResourceLocation.fromNamespaceAndPath("allclear", "chests/porchlight_refuge"));
+        for (int x = 34; x <= 50; x += 4) b.set(x, y, Z1 - 1, ModBlocks.SUPPLY_CASE.get().defaultBlockState());
+        for (int z = 10; z <= 20; z += 5) for (int x = 36; x <= 50; x++) {
+            if (x == 43) continue;                                       // a way through each rack
+            b.set(x, y, z, Math.floorMod(x + z, 3) == 0 ? DARK : BARREL);
+            if (Math.floorMod(x * 3 + z, 4) != 0) b.set(x, y + 1, z, Math.floorMod(x + z, 3) == 1 ? DARK : BARREL);
+        }
+        b.chest(54, y, 15, Direction.WEST, ResourceLocation.fromNamespaceAndPath("allclear", "chests/porchlight_refuge"));
     }
 }
