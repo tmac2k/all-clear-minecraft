@@ -6,6 +6,7 @@
   "totalDurationMs": 218000,
   "completionVersion": 1,
   "audio": {
+    "score": "allclear_music:music.title",
     "music": "allclear:cinematic.act0.ambient",
     "signal": "allclear:cinematic.act0.signal",
     "signalSceneIds": [

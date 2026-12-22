@@ -68,6 +68,9 @@ final class ShippedResources {
 
             @Override
             public boolean soundExists(String id) {
+                // The score's events live in the music jar; MusicJarTest holds MusicTracks to that jar's sounds.json.
+                String score = com.tmac2k.allclear.client.MusicTracks.NAMESPACE + ":";
+                if (id.startsWith(score)) return com.tmac2k.allclear.client.MusicTracks.events().contains(id.substring(score.length()));
                 return id.startsWith("allclear:") && sounds.has(id.substring("allclear:".length()));
             }
         };

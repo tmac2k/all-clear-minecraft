@@ -147,6 +147,9 @@ class CinematicLoaderTest {
         assertEquals(CinematicScene.Planet.MARS, def.scene(def.indexOf("04_marian_colony")).planet());
         assertEquals(CinematicScene.Planet.EARTH, def.scene(def.indexOf("12_earth")).planet());
         assertEquals(java.util.Set.of("05_the_signal", "06_the_recall", "13_all_clear"), def.audio().signalSceneIds());
+        // The Recall plays under the opening; the synthesized bed stays as the fallback.
+        assertEquals(com.tmac2k.allclear.client.MusicTracks.NAMESPACE + ":music.title", def.audio().score());
+        assertEquals("allclear:cinematic.act0.ambient", def.audio().music());
     }
 
     @Test

@@ -174,6 +174,7 @@ public final class CinematicLoader {
             return CinematicDefinition.Audio.NONE;
         }
         JsonObject a = el.getAsJsonObject();
+        String score = soundId(a, "score", c);
         String music = soundId(a, "music", c);
         String signal = soundId(a, "signal", c);
         Set<String> signalScenes = new LinkedHashSet<>();
@@ -184,7 +185,7 @@ public final class CinematicLoader {
                 else c.error("audio.signalSceneIds must hold strings");
             }
         }
-        return new CinematicDefinition.Audio(music, signal, Set.copyOf(signalScenes));
+        return new CinematicDefinition.Audio(score, music, signal, Set.copyOf(signalScenes));
     }
 
     @Nullable

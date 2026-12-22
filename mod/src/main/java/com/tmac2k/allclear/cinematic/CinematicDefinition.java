@@ -22,9 +22,12 @@ public record CinematicDefinition(
         Audio audio,
         List<CinematicScene> scenes) {
 
-    /** Sound event ids (namespace:path), or null for none. */
-    public record Audio(@Nullable String music, @Nullable String signal, Set<String> signalSceneIds) {
-        public static final Audio NONE = new Audio(null, null, Set.of());
+    /**
+     * Sound event ids (namespace:path), or null for none. {@code score} is a track of the game's score played
+     * as the bed; {@code music} is the plain ambient bed used when the score is missing or turned off.
+     */
+    public record Audio(@Nullable String score, @Nullable String music, @Nullable String signal, Set<String> signalSceneIds) {
+        public static final Audio NONE = new Audio(null, null, null, Set.of());
     }
 
     public int sceneCount() {

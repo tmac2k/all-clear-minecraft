@@ -1,6 +1,8 @@
 package com.tmac2k.allclear.client.cinematic;
 
 import com.tmac2k.allclear.cinematic.CinematicDefinition;
+import com.tmac2k.allclear.client.StorySettings;
+import com.tmac2k.allclear.story.MusicContext;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
@@ -14,8 +16,9 @@ import net.minecraft.sounds.SoundSource;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The cinematic's optional sound: a looping ambient bed and a one-shot signal cue on the scenes the
- * JSON lists. Both play in the Music category (so Minecraft's Music slider applies) times the
+ * The cinematic's optional sound: a looping bed and a one-shot signal cue on the scenes the JSON lists.
+ * The bed is the score track the JSON names (The Recall for Act 0), or the plain ambient bed when our
+ * music is off or the track is missing. Both play in the Music category (so Minecraft's Music slider applies) times the
  * cinematic's own volume. Only the instances started here are ever stopped; nothing else is touched.
  * If the sounds are missing the cinematic simply runs silent.
  *
@@ -25,12 +28,15 @@ import org.jetbrains.annotations.Nullable;
  */
 final class CinematicAudio {
     private static final float AMBIENT_LEVEL = 0.55F;
+    /** A score track as the bed: music, so nearly full, with room left for the signal cue over it. */
+    private static final float SCORE_LEVEL = 0.9F;
     private static final float SIGNAL_LEVEL = 0.7F;
     /** Volume change per sound tick (20 per second): a full fade takes about a second. */
     private static final float FADE_STEP = 0.05F;
 
     private final Minecraft mc;
     @Nullable private final SoundEvent ambientEvent;
+    private final float ambientLevel;
     @Nullable private final SoundEvent signalEvent;
     private final Set<String> signalScenes;
     @Nullable private Ambient ambient;
@@ -43,7 +49,10 @@ final class CinematicAudio {
 
     CinematicAudio(Minecraft mc, CinematicDefinition.Audio audio) {
         this.mc = mc;
-        this.ambientEvent = event(audio.music());
+        // The score's track (The Recall) is the bed, unless our music is off or the track isn't there.
+        SoundEvent score = StorySettings.music() == MusicContext.Mode.OFF ? null : event(audio.score());
+        this.ambientEvent = score != null ? score : event(audio.music());
+        this.ambientLevel = score != null ? SCORE_LEVEL : AMBIENT_LEVEL;
         this.signalEvent = event(audio.signal());
         this.signalScenes = audio.signalSceneIds();
     }
@@ -63,7 +72,7 @@ final class CinematicAudio {
 
     void start() {
         if (stopped || ambientEvent == null || ambient != null) return;
-        ambient = new Ambient(ambientEvent);
+        ambient = new Ambient(ambientEvent, ambientLevel);
         mc.getSoundManager().play(ambient);
     }
 
@@ -117,9 +126,11 @@ final class CinematicAudio {
     private static final class Ambient extends AbstractTickableSoundInstance {
         float target = 1F;
         float level = 0F;
+        private final float full;
 
-        Ambient(SoundEvent event) {
+        Ambient(SoundEvent event, float full) {
             super(event, SoundSource.MUSIC, SoundInstance.createUnseededRandom());
+            this.full = full;
             this.looping = true;
             this.delay = 0;
             this.relative = true;
@@ -131,7 +142,7 @@ final class CinematicAudio {
         public void tick() {
             if (level < target) level = Math.min(target, level + FADE_STEP);
             else if (level > target) level = Math.max(target, level - FADE_STEP);
-            this.volume = Math.max(0.0001F, AMBIENT_LEVEL * level * userGain());
+            this.volume = Math.max(0.0001F, full * level * userGain());
         }
 
         @Override
