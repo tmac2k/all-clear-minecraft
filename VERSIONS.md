@@ -1,19 +1,49 @@
 # All Clear versions
 
-All Clear uses one version number, `0.0.X`, for the whole project: the modpack
+All Clear uses one version number, `0.Y.X`, for the whole project: the modpack
 (`pack/pack.toml`) and the All Clear Core mod (`mod/gradle.properties`). Each
-version gets a git tag (`v0.0.X`) and an entry here, newest first.
+version gets a git tag (`v0.Y.X`) and an entry here, newest first.
+
+Local builds bump X. A CurseForge release bumps Y and resets X to 0, and its entry covers everything since the
+previous CurseForge release (before 0.1.0, that was 0.0.186).
 
 When we cut a version:
 
 1. Bump `version` in `pack/pack.toml` and `mod_version` in `mod/gradle.properties`.
 2. Add an entry at the top of this file.
-3. Commit, then tag that commit: `git tag -a v0.0.X -m "All Clear 0.0.X (beta)"`.
+3. Commit, then tag that commit: `git tag -a v0.Y.X -m "All Clear 0.Y.X (beta)"`.
 
-**All Clear is in beta** (from 0.0.177). Versions stay `0.0.X`; each entry below is a beta, and every
+**All Clear is in beta** (from 0.0.177). Versions carry no `-beta` suffix; each entry below is a beta, and every
 CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release Type: Beta.
 
 ---
+
+## 0.1.0 (2026-12-22, beta)
+
+**All Clear 0.1.0: ship's storage, open mods, and safe pipes**
+
+Everything since 0.0.186, the last CurseForge release.
+
+- **The Restless leave your pipes alone.** They no longer break pipes, cables, belts, conveyors or shafts, and Burrowers
+  no longer cut the ones beside your machines. Packs still come for your loudest machine.
+- **A new game's Pilgrim has ship's storage.** On the flight deck: an AE2 controller, a drive with four 1k storage
+  cells, and a crafting terminal, running on its own lava-fed Powah power from the moment you wake. The cockpit locker
+  moved to the port wall. New worlds only.
+- **Every gated mod except Ad Astra opens with Chapter 2** (STEWARD's reveal), including the higher Powah tiers and the
+  MekaSuit. Create still opens at The Welcome. Ad Astra, the End and our story items open where they did.
+- **Ad Astra's doors are open from the start,** with new recipes from iron and other early materials. The Glacian,
+  Aeronos and Strophar doors can be placed, but still need their planet's wood.
+- **The Choir can't be lost.** Every hold (When Dungeons Arise structure) you enter in The Quiet Earth or later grows
+  its own green heart until you've broken one. Before, only the first hold had one. Hearts left behind still count.
+- **The singing at dusk is gone,** along with its two thoughts.
+- **The Custodian stays in its bunker.** It wakes underground in the monitor room, not on open ground outside, and is
+  there on every visit until a player kills it. There is one per world.
+- **Every quest names its mods.** A "Mods:" line sits under each "To do" line, worked out from the quest's items and
+  All Clear's own recipes.
+- **About 35 quests are clearer.** Accord Gems go by the name JEI shows, and Nitro Crystals, Overcharged Crystals and
+  the Polonium Pellet give their real steps. The Long-Range Relay quest explains its parts on page two.
+- **The Explorer's Compass is in the quest book:** how to craft it, and which quests' structures it can point to.
+- Works in existing worlds; quest progress is kept.
 
 ## 0.0.190 (2026-12-22, beta)
 
