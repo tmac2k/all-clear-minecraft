@@ -19,6 +19,8 @@ final class Relics {
                         "",
                         "STEWARD's cleanup took the people and left the machines. They're still out there, still guarding whatever they were last told to guard.",
                         "",
+                        "An Explorer's Compass can point to each of their structures.",
+                        "",
                         "&6None of this is needed.&r Three of them carry something that can stand in for a Keystone part.")
                 .check()
                 .xp(20);

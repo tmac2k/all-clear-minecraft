@@ -83,7 +83,7 @@ final class Ch3DigIn {
 
         c.quest("suit", 10, -1.5).title("Cradle Suit").icon("allclear:cradlium_chestplate").shape("hexagon").size(1.25).after("upgrade")
                 .subtitle("Earth sustains you")
-                .todo("At a Smithing Table, combine a Cradle Suit Upgrade, a survey suit piece and Cradlium Plating. Have the Cradlium Helmet, Chestplate, Leggings and Boots.")
+                .todo("At a Smithing Table, combine a Cradle Suit Upgrade, a Survey Suit, iron or diamond piece, and Cradlium Plating. Make all 4: helmet, chestplate, leggings and boots.")
                 .desc("At a &6smithing table&r: an upgrade, a piece of your suit, a plating. Four times.",
                         "",
                         "It's still Marian Colony's suit. Now it holds against claws.",
@@ -129,7 +129,7 @@ final class Ch3DigIn {
 
         c.quest("fortress", 4, 3).title("Black Brick").icon("minecraft:nether_bricks").optional().after("scorch")
                 .subtitle("What the war left standing")
-                .todo("Optional. In the Scorch (the Nether), find a Nether fortress: walk into its nether brick halls.")
+                .todo("Optional. In the Scorch (the Nether), walk into the halls of a Nether fortress. An Explorer's Compass can point to one.")
                 .desc("Nether brick halls nobody on Earth remembers building. Blazes guard them.",
                         "",
                         "&6Find a fortress.&r Blaze rods make eyes of ender, and the Keystone will want one.")
@@ -168,7 +168,7 @@ final class Ch3DigIn {
 
         c.quest("mine", 2, -1.5).title("A Working Mine").icon("create:mechanical_drill").shape("gear").size(1.25).after("beacon")
                 .subtitle("Mission objective 2")
-                .todo("Within 12 blocks of your survey beacon, place a drill (Create Mechanical Drill) and a chest or barrel, then right-click the beacon.")
+                .todo("Within 12 blocks of your survey beacon, place a drill (Create's Mechanical Drill, or any miner or quarry) and a chest or barrel. Then right-click the beacon.")
                 .desc("A drill and somewhere to put what it digs, beside the beacon.",
                         "",
                         "&7Establish mining: Marian Colony's launch readiness +10.")
@@ -177,7 +177,7 @@ final class Ch3DigIn {
 
         c.quest("power", 2, 1.5).title("Smelters and Power").icon("minecraft:blast_furnace").shape("gear").size(1.25).after("beacon")
                 .subtitle("Mission objective 3")
-                .todo("Within 12 blocks of your survey beacon, place a furnace and a power source (Create Water Wheel or a generator), then right-click the beacon.")
+                .todo("Within 12 blocks of your survey beacon, place a furnace and a power source (Create's Water Wheel, or any generator or solar panel). Then right-click the beacon.")
                 .desc("Something to smelt with and something to power it, beside the beacon.",
                         "",
                         "&7Resources, power, technology: Marian Colony's launch readiness +10.")

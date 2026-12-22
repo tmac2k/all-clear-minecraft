@@ -307,6 +307,8 @@ public class BuildQuests {
         List<String> problems = BookChecks.run(chapters, byKey);
         for (String p : problems) System.err.println("book check: " + p);
         if (!problems.isEmpty() && !"warn".equals(System.getenv("BOOK_CHECKS"))) throw new IllegalStateException(problems.size() + " book check(s) failed");
+        for (String k : Mods.SET.keySet()) if (!byKey.containsKey(k)) throw new IllegalStateException("Mods.SET names unknown quest " + k);
+        Path recipes = out.resolve("../../../../mod/src/main/resources/data/allclear/recipe").normalize();
         Map<String, String> ids = new TreeMap<>();
         Map<String, String> lang = new TreeMap<>();
 
@@ -392,6 +394,8 @@ public class BuildQuests {
                 List<String> body = new ArrayList<>();
                 if (qu.todo != null) {
                     body.add("&e&lTo do:&r &e" + qu.todo + "&r");
+                    String mods = Mods.line(qu, recipes);
+                    if (mods != null) body.add(mods);
                     if (!qu.desc.isEmpty() && !qu.desc.get(0).equals("{@pagebreak}")) body.add("");
                 }
                 body.addAll(qu.desc);

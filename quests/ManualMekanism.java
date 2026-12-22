@@ -54,7 +54,7 @@ final class ManualMekanism {
                         "&7The Keystone Cell has to reach everywhere STEWARD listens. Marian Colony, over the relay: \"Whatever you send, don't let it be the battery that fails.\"&r")
                 .item("mekanism:fusion_reactor_controller", 1).loot("tier4").xp(400);
         Ch3Hub.spoke(c, 12, 2.5, "miner", "mekanism:pellet_polonium", 1, "Vesper Seal", "One polonium pellet: a fission reactor's waste, through a solar neutron activator. The far end of Mekanism; start early.");
-        c.quests.get(c.quests.size() - 1).todo("Make 1 Polonium Pellet (Mekanism) for the Vesper Seal: fission reactor waste through a Solar Neutron Activator, then see JEI for the rest.");
+        c.quests.get(c.quests.size() - 1).todo("Make 1 Polonium Pellet (Mekanism): Fission Reactor waste into a Solar Neutron Activator, then that Polonium, water and Fluorite Dust into a Pressurized Reaction Chamber.");
         return c;
     }
 }

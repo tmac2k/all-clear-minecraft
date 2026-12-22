@@ -41,7 +41,7 @@ final class Ch8Skyward {
         // The boss pass (Dec 9): Cataclysm's Ender Guardian as ARGUS's ground station, optional.
         c.quest("guardian", 2, 3.5).title("ARGUS's Keeper").icon("cataclysm:gauntlet_of_guard").shape("gear").optional().after("silo")
                 .subtitle("The ground station")
-                .todo("Optional. Kill the Ender Guardian (an L_Ender's Cataclysm boss) inside the Ruined Citadel, a structure out on the debris ring (the End).")
+                .todo("Optional. Kill the Ender Guardian (an L_Ender's Cataclysm boss) inside the Ruined Citadel, out in the debris ring (the End). An Explorer's Compass can point to it.")
                 .desc("Out on the debris ring, a ruined citadel: where ARGUS was serviced, and the thing that guarded it still stands.",
                         "",
                         "&6Not needed.&r Its gauntlet is worth having.")
@@ -60,7 +60,7 @@ final class Ch8Skyward {
 
         c.quest("leave", 8, 0).title("Lift-Off").icon("minecraft:elytra").shape("hexagon").size(1.5).after("rocket")
                 .subtitle("Leave Earth")
-                .todo("Place your Tier 1 Rocket, fuel it, get in and launch. Any trip off Earth counts, and a visit to the debris ring (the End) already did.")
+                .todo("Place your Tier 1 Rocket on a Launch Pad (Ad Astra), fuel it, get in and launch. Having been to the debris ring (the End) also counts.")
                 .desc("Go up. Anywhere off the world counts.")
                 .event("left_earth", "Fly a rocket off Earth")
                 .give("allclear:cradlium_block", 2).loot("tier4").xp(500);

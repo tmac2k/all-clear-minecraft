@@ -96,7 +96,7 @@ final class Bounties {
 
         c.quest("keepsakes", 0, 8).title("Keepsakes").icon("allclear:crew_keepsake").optional().hidden().repeatable().teamReward().after("ch7.pods")
                 .subtitle("The crew ask")
-                .todo("Optional, repeatable. Find a Crew Keepsake in a hold's chests and hand it in: click the task below. Resets about two game days after you claim it.")
+                .todo("Optional, repeatable. Find a Crew Keepsake in a When Dungeons Arise structure's chests and hand it in: click the task below. Resets about two game days after you claim it.")
                 .desc("&a\"They took everything off us when they carried us in. If you find any of it...\"&r",
                         "",
                         "&7Their things turn up in the holds' chests now.")

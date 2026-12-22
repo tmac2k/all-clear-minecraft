@@ -63,8 +63,6 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> MARIAN_RADIO = event("story.marian_radio");
     public static final DeferredHolder<SoundEvent, SoundEvent> CREW_RADIO = event("story.crew_radio");
     public static final DeferredHolder<SoundEvent, SoundEvent> PERIMETER_SHOT = event("perimeter.shot");
-    /** Proposal D4: the Choir, far off at dusk (interim: vanilla samples pitched low). */
-    public static final DeferredHolder<SoundEvent, SoundEvent> CHOIR_FAR = event("story.choir_far");
 
     private static DeferredHolder<SoundEvent, SoundEvent> event(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(AllClear.id(name)));

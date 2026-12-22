@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.AABB;
 
@@ -33,73 +34,18 @@ public final class QuietEarth {
     static final int LENS_RANGE = 24;
     /** Kinds of hold in the Atlas. */
     static final int ATLAS_HOLDS = 29;
-    private static final String CHOIR_HEART = "ChoirHeart";
+    /** Every heart grown for a player and, from 0.0.187 and older, the only one they got. */
+    private static final String CHOIR_HEARTS = "ChoirHearts", CHOIR_HEART = "ChoirHeart";
 
     /** Every second, from {@link StoryEvents}. */
     static void tick(ServerPlayer player, ServerLevel level) {
         if (player.tickCount % 100 == 0) holds(player, level);
         if (player.tickCount % 100 == 0) heartGone(player, level);
-        if (player.tickCount % 100 == 40) choirLead(player, level);
         lens(player, level);
         SuitAbilities.oreSense(player, level);   // D7: Cradle
         mourning(player, level);
     }
 
-
-    /** Proposal D4: the hold structures the Choir lead listens toward (a tag: holds in the open, not the sky or sea). */
-    public static final net.minecraft.tags.TagKey<Structure> HOLDS = net.minecraft.tags.TagKey.create(Registries.STRUCTURE, AllClear.id("holds"));
-    /** Story data: dusks the lead has played (at most {@link #LEAD_NIGHTS}), the last day it played, and the hold found. */
-    static final String LEAD_NIGHTS_KEY = "ChoirLeadNights", LEAD_DAY_KEY = "ChoirLeadDay", LEAD_AT_KEY = "ChoirLeadAt";
-    static final int LEAD_NIGHTS = 3, LEAD_SEARCH_CHUNKS = 24, LEAD_WINDOW = 600, LEAD_GAP = 120;
-
-    /**
-     * Follow the singing (proposal D4): for the first three dusks of chapter 4, until the player's Choir has started,
-     * a far-off choral line from the direction of the nearest hold, three times. No marker (holds never get one).
-     * The structure search runs at most once per player (the result is kept), and only above ground. Public for tests.
-     */
-    public static boolean choirLead(ServerPlayer player, ServerLevel level) {
-        if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return false;
-        if (AllClearState.get(level).getChapter() != 4 || Story.has(player, "choir_started")) return false;
-        var data = StoryEvents.data(player);
-        int nights = data.getInt(LEAD_NIGHTS_KEY);
-        long day = level.getDayTime() / 24000L;
-        long t = level.getDayTime() % 24000L;
-        if (nights >= LEAD_NIGHTS || t < StoryEvents.SUNSET || t >= StoryEvents.SUNSET + LEAD_WINDOW) return false;
-        if (data.contains(LEAD_DAY_KEY) && data.getLong(LEAD_DAY_KEY) == day) return false;
-        if (!level.canSeeSky(player.blockPosition().above())) return false;   // underground: the next dusk outside
-        data.putLong(LEAD_DAY_KEY, day);
-        data.putInt(LEAD_NIGHTS_KEY, nights + 1);
-        BlockPos hold;
-        if (data.contains(LEAD_AT_KEY)) hold = BlockPos.of(data.getLong(LEAD_AT_KEY));
-        else {
-            var holds = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getTag(HOLDS);
-            var found = holds.isEmpty() ? null : level.getChunkSource().getGenerator().findNearestMapStructure(level,
-                    holds.get(), player.blockPosition(), LEAD_SEARCH_CHUNKS, false);
-            if (found == null) return true;   // none near: the night still counts
-            hold = found.getFirst();
-            data.putLong(LEAD_AT_KEY, hold.asLong());
-        }
-        if (nights == 0) Thoughts.think(player, "choir_lead_1");
-        else if (nights == 1) Thoughts.think(player, "choir_lead_2");
-        for (int i = 0; i < 3; i++) Scenes.after(player, i * LEAD_GAP, () -> singFrom(player, hold));
-        return true;
-    }
-
-    /**
-     * Packet volume for the lead. Above 1 it widens the falloff (16 blocks per unit) without making it louder up
-     * close: at 0.4 the line, twelve blocks off, reached the ear at about 7% and nobody heard it. At 2 it's ~60%.
-     */
-    static final float LEAD_VOLUME = 2F;
-
-    /** One far-off line, to this player only, from twelve blocks along the bearing to the hold. */
-    static void singFrom(ServerPlayer player, BlockPos hold) {
-        var dir = net.minecraft.world.phys.Vec3.atCenterOf(hold).subtract(player.position()).multiply(1, 0, 1);
-        if (dir.lengthSqr() < 1) return;
-        var at = player.position().add(dir.normalize().scale(12));
-        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-                com.tmac2k.allclear.registry.ModSounds.CHOIR_FAR, net.minecraft.sounds.SoundSource.AMBIENT,
-                at.x, player.getEyeY(), at.z, LEAD_VOLUME, 1F, player.getRandom().nextLong()));
-    }
     /** Which hold (if any) the player is standing in. */
     static void holds(ServerPlayer player, ServerLevel level) {
         var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
@@ -121,7 +67,7 @@ public final class QuietEarth {
                 Thoughts.think(player, "hold");
                 Thoughts.think(player, level.isDay() ? "hold_day" : "hold_night");
             }
-            if (AllClearState.get(level).getChapter() >= 4 && !Story.has(player, "choir_started")) choir(player, level);
+            if (wantsChoir(player, level, start.getBoundingBox())) choir(player, level);
             return;
         }
     }
@@ -163,16 +109,41 @@ public final class QuietEarth {
     // ---------------------------------------------------------------- the Choir
 
     /**
-     * The first hold a player enters in chapter 4: somewhere deeper in, a Vigilite heart with six
-     * Restless round it. While the heart stands they heal and shrug off blows. Break it and the ring
-     * breaks with it.
+     * Any hold a player enters from chapter 4 on, until they've broken a Choir: somewhere deeper in, a Vigilite
+     * heart with six Restless round it. While the heart stands they heal and shrug off blows. Break it and the
+     * ring breaks with it. Hearts left behind stay, and breaking any of them counts, so none can be the one lost.
      */
+    public static boolean wantsChoir(ServerPlayer player, ServerLevel level, BoundingBox hold) {
+        if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return false;
+        if (AllClearState.get(level).getChapter() < 4 || Story.has(player, "choir_broken")) return false;
+        // One per hold. The heart can sit a little outside the hold's own box (openFloor walks up to 18 blocks).
+        BoundingBox near = hold.inflatedBy(HEART_MARGIN);
+        for (long heart : hearts(player)) if (near.isInside(BlockPos.of(heart))) return false;
+        return true;
+    }
+
+    static final int HEART_MARGIN = 20;
+
+    /** Every heart grown for this player, the one from before 0.0.188 included. */
+    static long[] hearts(ServerPlayer player) {
+        var d = StoryEvents.data(player);
+        long[] all = d.getLongArray(CHOIR_HEARTS);
+        return d.contains(CHOIR_HEART) ? java.util.stream.LongStream.concat(java.util.stream.LongStream.of(d.getLong(CHOIR_HEART)),
+                java.util.Arrays.stream(all)).distinct().toArray() : all;
+    }
+
     static void choir(ServerPlayer player, ServerLevel level) {
         BlockPos spot = openFloor(level, player.blockPosition(), 10, 18);
         if (spot == null) return;
+        growChoir(player, level, spot);
+    }
+
+    /** The heart at {@code spot}, remembered as this player's, and its ring. Public for tests. */
+    public static void growChoir(ServerPlayer player, ServerLevel level, BlockPos spot) {
         Story.award(player, "choir_started");
         level.setBlockAndUpdate(spot, StoryItems.VIGILITE_HEART.get().defaultBlockState());
-        StoryEvents.data(player).putLong(CHOIR_HEART, spot.asLong());
+        StoryEvents.data(player).putLongArray(CHOIR_HEARTS, java.util.stream.LongStream.concat(
+                java.util.Arrays.stream(hearts(player)), java.util.stream.LongStream.of(spot.asLong())).distinct().toArray());
         for (int i = 0; i < 6; i++) {
             double a = i * Math.PI / 3;
             BlockPos at = openFloor(level, spot.offset((int) Math.round(Math.cos(a) * 3), 0, (int) Math.round(Math.sin(a) * 3)), 0, 3);
@@ -184,7 +155,10 @@ public final class QuietEarth {
                 r.getPersistentData().putLong("allclear_choir_heart", spot.asLong());
             }
         }
-        Thoughts.think(player, "choir");
+        // The thought plays once ever; a later hold's Choir says so on the action bar.
+        if (!Thoughts.think(player, "choir")) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.allclear.choir_again"), true);
+        }
         AllClear.LOGGER.info("[STORY] the Choir for {} at {}", player.getGameProfile().getName(), spot);
     }
 
@@ -202,8 +176,7 @@ public final class QuietEarth {
         if (breaker != null && Story.award(breaker, "choir_broken")) Thoughts.think(breaker, "choir_broken");
         // Whoever this Choir was raised for gets the credit, however far away the heart was broken from.
         for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
-            var d = StoryEvents.data(p);
-            if (d.contains(CHOIR_HEART) && d.getLong(CHOIR_HEART) == heart.asLong() && Story.award(p, "choir_broken")) {
+            if (java.util.Arrays.stream(hearts(p)).anyMatch(l -> l == heart.asLong()) && Story.award(p, "choir_broken")) {
                 Thoughts.think(p, "choir_broken");
             }
         }
@@ -211,11 +184,13 @@ public final class QuietEarth {
 
     /** A heart that's gone however it went (while offline, an explosion, a drill): the Choir counts as broken. */
     static void heartGone(ServerPlayer player, ServerLevel level) {
-        var d = StoryEvents.data(player);
-        if (!d.contains(CHOIR_HEART) || Story.has(player, "choir_broken")) return;
-        BlockPos heart = BlockPos.of(d.getLong(CHOIR_HEART));
-        if (!level.isLoaded(heart) || level.getBlockState(heart).is(StoryItems.VIGILITE_HEART.get())) return;
-        if (Story.award(player, "choir_broken")) Thoughts.think(player, "choir_broken");
+        if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD || Story.has(player, "choir_broken")) return;
+        for (long l : hearts(player)) {
+            BlockPos heart = BlockPos.of(l);
+            if (!level.isLoaded(heart) || level.getBlockState(heart).is(StoryItems.VIGILITE_HEART.get())) continue;
+            if (Story.award(player, "choir_broken")) Thoughts.think(player, "choir_broken");
+            return;
+        }
     }
 
     /** Within the ring, while the heart stands: healing and toughness (called from the heart's tick). */

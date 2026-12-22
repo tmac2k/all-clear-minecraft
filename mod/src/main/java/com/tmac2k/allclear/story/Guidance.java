@@ -370,8 +370,8 @@ public final class Guidance {
 
     /**
      * Chapter 4, Quiet Earth (proposal D4): the holds have no marker (by rule); the card names the steps, and each is
-     * also done once anything made from its item exists, so using items up never stalls it. The singing at dusk
-     * ({@link QuietEarth#choirLead}) is the lead. They Used to Be People's reward opens chapter 5.
+     * also done once anything made from its item exists, so using items up never stalls it. Any hold
+     * grows a Choir until one is broken ({@link QuietEarth#wantsChoir}). They Used to Be People's reward opens chapter 5.
      */
     static final List<Step> QUIET_EARTH = List.of(
             Step.events("holds", "hold_entered", "choir_started"),

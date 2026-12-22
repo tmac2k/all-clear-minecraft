@@ -6,7 +6,7 @@ final class ManualAE2 {
         var c = new BuildQuests.Chapter("manual_ae2", BuildQuests.Group.MANUALS, "ae2:controller", "Applied Energistics",
                 "Matter into data, and back");
         c.quest("certus", 0, 0).title("Certus Quartz").icon("ae2:certus_quartz_crystal").after("ch6.contact")
-                .todo("Collect 8 Certus Quartz Crystals (Applied Energistics): mine certus quartz in meteorite craters, or harvest grown clusters from Budding Certus Quartz.")
+                .todo("Collect 8 Certus Quartz Crystals (Applied Energistics): mine them in meteorite craters, which a Meteorite Compass points to, or harvest clusters from Budding Certus Quartz.")
                 .desc("Grows in meteorite craters and from budding certus. The start of everything AE2.")
                 .item("ae2:certus_quartz_crystal", 8).give("minecraft:quartz", 16);
         c.quest("fluix", 2, 0).title("Fluix").icon("ae2:fluix_crystal").after("certus")
@@ -18,7 +18,7 @@ final class ManualAE2 {
                 .desc("Charges certus quartz. Needs power.")
                 .item("ae2:charger", 1).xp(30);
         c.quest("inscriber", 4, 0).title("Inscriber").icon("ae2:inscriber").after("fluix")
-                .todo("Craft an Inscriber (Applied Energistics); see its recipe in JEI. The four presses it uses are found in meteorite chests.")
+                .todo("Craft an Inscriber (Applied Energistics); see its recipe in JEI. Its four presses come from breaking the Mysterious Cube inside a meteorite.")
                 .desc("Presses circuits: the processors every AE2 device needs. Meteorites hold the presses.")
                 .item("ae2:inscriber", 1).xp(60);
         c.quest("controller", 6, 0).title("ME Controller").icon("ae2:controller").shape("hexagon").size(1.25).after("inscriber")

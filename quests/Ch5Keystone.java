@@ -35,7 +35,7 @@ final class Ch5Keystone {
 
         c.quest("core", 2, -1.5).title("Built Not to Trust").icon("allclear:keystone_band_core").shape("gear").optional().after("seven")
                 .subtitle("The third part of a radio")
-                .todo("Optional. Get a Keystone-Band Core: right-click the Comms Rack in a bunker's archive, or craft one from a Steel Casing, 2 Cradlium Ingots and 2 Redstone.")
+                .todo("Optional. Get a Keystone-Band Core: right-click the Comms Rack in a bunker's archive, or craft one from a Steel Casing (Mekanism), 2 Cradlium Ingots and 2 Redstone.")
                 .desc("In the archive, a rack of dead pre-war military radios. One of them still works.")
                 .more("&7No rack? A Mekanism steel casing, two Cradlium ingots and two redstone make a rough one.")
                 .item("allclear:keystone_band_core", 1)
@@ -61,7 +61,7 @@ final class Ch5Keystone {
 
         c.quest("concord", 2, 1.5).title("Concord").icon("allclear:concord_ingot").optional().after("bunkers")
                 .subtitle("Cradlium, Vigilite, source")
-                .todo("Optional. Craft a Concord Ingot: 1 Cradlium Ingot, 4 Vigilite Shards and 1 Source Gem (Ars Nouveau), shapeless in a crafting table.")
+                .todo("Optional. Craft a Concord Ingot: 1 Cradlium Ingot, 4 Vigilite Shards and 1 Accord Gem (Ars Nouveau), shapeless in a crafting table.")
                 .desc("The ground's metal, the Restless's crystal, and the source that binds them to each other. It rings when you strike it.",
                         "",
                         "&6Forge a Concord ingot.&r Forging it once keeps one ending open.")
@@ -96,7 +96,7 @@ final class Ch5Keystone {
                 .desc("A footnote in the field log: before the Truce, the war built something to hunt in the dark by sound alone. The Restless hear the way they do because of it.",
                         "",
                         "&6Find a deep city of sculk and put the First Listener down.&r")
-                .more("Deep under mountains, below the deepslate line. Shriekers call it up; every step you take, it hears.",
+                .more("Deep under mountains, below the deepslate line. An Explorer's Compass can point to an Ancient City. Shriekers call it up; every step you take, it hears.",
                         "",
                         "&6Sneak&r. Throw things to pull it off. Wool on the floor muffles you. When it charges its voice, get behind stone.",
                         "",

@@ -13,7 +13,7 @@ final class Ch10LightLeftOn {
 
         c.quest("home", 0, 0).title("Home").icon("ad_astra:mars_globe").shape("hexagon").size(1.5).after("ch8.leave")
                 .subtitle("Land on Mars")
-                .todo("Land on Mars: build a Tier 2 Rocket (it needs desh from the Moon) and fly there. After your ending, any rocket is cleared to fly straight to Mars.")
+                .todo("Land on Mars: build a Tier 2 Rocket (Ad Astra; it needs Desh from the Moon) and fly there. After your ending, any rocket can fly straight to Mars.")
                 .desc("Mars. You were born there. The Pilgrim left from Lifeboat Field, the colony's surface port, and it is still where it was.",
                         "",
                         "The Moon's desh builds a tier 2 rocket, and a tier 2 rocket reaches Mars. The &6Ad Astra field manual&r has the steps. After your ending and the last night, Marian Colony clears you for one flight straight here on any rocket.",

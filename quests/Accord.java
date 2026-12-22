@@ -22,7 +22,7 @@ final class Accord {
 
         c.quest("codex", 2, 0).title("Accord Codex").icon("ars_nouveau:novice_spell_book").after("bond")
                 .subtitle("Vigilite opens it")
-                .todo("Craft an Accord Codex (shapeless): 1 Book, 3 Vigilite Shards and 1 Copper Ingot. Have it in your inventory.")
+                .todo("Craft an Accord Codex (Ars Nouveau's spell book), shapeless: 1 Book, 3 Vigilite Shards and 1 Copper Ingot. Have it in your inventory.")
                 .desc("A book, three Vigilite shards and copper. Each page you learn is a phrase of the bond: a way to ask the world for something.")
                 .item("ars_nouveau:novice_spell_book", 1)
                 .xp(80);
@@ -36,7 +36,7 @@ final class Accord {
 
         c.quest("link", 6, -1).title("Accord Link").icon("ars_nouveau:agronomic_sourcelink").after("jar")
                 .subtitle("From growing things")
-                .todo("Craft an Agronomic Accord Link: Accord Gem above and below, Gold Ingot left and right, Wheat in the middle.")
+                .todo("Craft an Agronomic Accord Link (Ars Nouveau): Accord Gem above and below, Gold Ingot left and right, Wheat in the middle.")
                 .desc("An agronomic link gathers the bond from crops and trees growing nearby. Life makes it.")
                 .item("ars_nouveau:agronomic_sourcelink", 1)
                 .give("minecraft:bone_meal", 16).xp(60);
@@ -59,7 +59,7 @@ final class Accord {
 
         c.quest("concord", 8, 0).title("Concord").icon("allclear:concord_ingot").shape("hexagon").size(1.25).after("imbue", "link")
                 .subtitle("Earth's metal, bound by the bond")
-                .todo("Craft a Concord Ingot (shapeless): 1 Cradlium Ingot, 4 Vigilite Shards and 1 Accord Gem. Have it in your inventory.")
+                .todo("Craft a Concord Ingot (shapeless): 1 Cradlium Ingot, 4 Vigilite Shards and 1 Accord Gem (Ars Nouveau). Have it in your inventory.")
                 .desc("Cradlium, four Vigilite shards and an Accord gem. The first of the three alloys.",
                         "",
                         "Whatever cures the Restless, if anything can, will be made of this.")

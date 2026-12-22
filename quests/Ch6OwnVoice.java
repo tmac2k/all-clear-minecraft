@@ -29,8 +29,13 @@ final class Ch6OwnVoice {
 
         c.quest("relay", 4, 0).title("Long-Range Relay").icon("allclear:long_range_relay").after("fluix")
                 .subtitle("Mast, crystal, core, fluix")
-                .todo("Craft a Long-Range Relay: Cradlium Mast on top; Fluix Crystal, Vigilite Tuning Crystal, Fluix Crystal across the middle; Cradlium Ingot, Keystone-Band Core, Cradlium Ingot below.")
+                .todo("Craft a Long-Range Relay: Cradlium Mast on top; Fluix Crystal (AE2), Vigilite Tuning Crystal, Fluix Crystal across the middle; Cradlium Ingot, Keystone-Band Core, Cradlium Ingot below.")
                 .desc("A transmitter that can reach Mars on its own. Everything you've carried since the mine, tied together.")
+                .more("&6Cradlium Mast:&r 2 lightning rods and 4 Cradlium Ingots.",
+                        "",
+                        "&6Vigilite Tuning Crystal:&r 2 Vigilite Shards, 2 Vigilite Ingots and an Amethyst Shard.",
+                        "",
+                        "&6Keystone-Band Core:&r right-click the Comms Rack in a Keystone bunker's archive, or craft one from a Steel Casing (Mekanism), 2 Cradlium Ingots and 2 Redstone.")
                 .item("allclear:long_range_relay", 1)
                 .give("minecraft:lightning_rod", 6).xp(100);
 

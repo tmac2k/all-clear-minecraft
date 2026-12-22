@@ -27,10 +27,11 @@ final class Ch4QuietEarth {
 
         c.quest("hold", 2, 0).title("The Holds").icon("minecraft:cobblestone_wall").after("quiet")
                 .subtitle("What they built")
-                .todo("Walk inside any When Dungeons Arise structure (a hold): a big tower, fort, keep, monastery or mine out in the wild. Easiest by day.")
+                .todo("Walk inside any When Dungeons Arise structure (a hold): a big tower, fort, keep, monastery or mine in the wild. An Explorer's Compass can point to one.")
                 .desc("The Restless build. Huge, communal, no lights. &6By day they doze inside&r, in the dark: half deaf, and nearly blind unless you're right in front of them. A noise wakes them, and wakes the next. &6By night they're wide awake.&r",
                         "",
                         "Enter a hold.")
+                .more("&6Explorer's Compass&r (its own mod): craft a Compass with 4 Cracked Stone Bricks on its sides and 4 Cobwebs in the corners. Right-click it and pick a Dungeons Arise structure to search for.")
                 .event("hold_entered", "Enter a Restless hold")
                 .xp(80);
 
@@ -63,7 +64,7 @@ final class Ch4QuietEarth {
 
         c.quest("shards", 4, 0).title("Vigilite").icon("allclear:vigilite_shard").after("hold")
                 .subtitle("Pale green")
-                .todo("Collect 4 Vigilite Shards: from chests in holds, or mine Vigilite ore in the Scorch (the Nether) with a Cradlium Pickaxe.")
+                .todo("Collect 4 Vigilite Shards: from chests in When Dungeons Arise structures (holds), or mine Vigilite Ore in the Scorch (the Nether) with a Cradlium Pickaxe.")
                 .desc("A crystal the Truce edit lays down wherever the Restless have gathered for decades. It's in the holds' stores, and sometimes on them. The Scorch has the most, in the netherrack. Diamond won't take it: bring a Cradlium pickaxe.")
                 .item("allclear:vigilite_shard", 4)
                 .xp(60);
@@ -71,7 +72,7 @@ final class Ch4QuietEarth {
         // Game plan 30 (chapter 4 thin): a holds branch, all optional, on events and kills that already exist.
         c.quest("elder", 4, 3).title("Who Keeps a Hold").icon("minecraft:bell").optional().after("hold")
                 .subtitle("The Elder")
-                .todo("Optional. Kill an Elder, the tougher Restless that lives inside every hold.")
+                .todo("Optional. Kill an Elder, the tougher Restless that lives inside every hold (a When Dungeons Arise structure).")
                 .desc("Every hold has one or two Elders: as tough as a Packleader, without the noise about it.",
                         "",
                         "Kill one, by day if you're wise, before the hold wakes round it.")
@@ -87,7 +88,7 @@ final class Ch4QuietEarth {
 
         c.quest("crystal", 6, -4.5).title("Tuned to Them").icon("allclear:tuning_crystal").shape("gear").optional().after("vigil_ingot")
                 .subtitle("The second part of a radio")
-                .todo("Optional. Craft a Tuning Crystal: 2 Vigilite Shards, 2 Vigilite Ingots and an Amethyst Shard.")
+                .todo("Optional. Craft a Vigilite Tuning Crystal: 2 Vigilite Shards, 2 Vigilite Ingots and an Amethyst Shard. You'll need it later for the Long-Range Relay.")
                 .desc("The green crystal grows where the Truce bond is strongest. Whatever carries on that bond, STEWARD doesn't filter.")
                 .item("allclear:tuning_crystal", 1)
                 .xp(100);
@@ -102,12 +103,12 @@ final class Ch4QuietEarth {
                 .xp(100);
 
         c.quest("choir", 6, 1.5).title("The Choir").icon("allclear:vigilite_heart").shape("gear").size(1.5).after("hold")
-                .subtitle("A ring round a green light")
-                .todo("Inside the first hold you entered, find the glowing green heart with Restless circled round it, and break the heart.")
-                .desc("Deeper in the first hold you enter: a green light, and a ring of them round it, moving as one.",
+                .subtitle("Inside a large Dungeons Arise structure")
+                .todo("Go inside a large When Dungeons Arise structure (a hold), like a coliseum or fort. Find the glowing green heart ringed by Restless, and break it.")
+                .desc("It grows 10 to 18 blocks from you once you're inside. Can't find it? &6Try another hold.&r",
                         "",
                         "While the &aheart&r stands they heal and shrug off blows. Break the heart.")
-                .event("choir_broken", "Break the green heart in your first hold")
+                .event("choir_broken", "Break the green heart inside a large When Dungeons Arise structure")
                 .give("minecraft:golden_apple", 2).choice("allclear:vigilite_shard*4", "create:brass_ingot*16", "minecraft:golden_apple*3").xp(300);
 
         c.quest("clear", 6, 3).title("Clear a Hold").icon("minecraft:iron_sword").optional().after("elder")
@@ -121,7 +122,7 @@ final class Ch4QuietEarth {
 
         c.quest("pattern", 8, -3).title("A Pattern in the Holds").icon("allclear:vigil_upgrade_template").after("vigil_ingot")
                 .subtitle("They kept one for you")
-                .todo("Have a Vigil Upgrade Template (from hold chests, or 8 Vigilite Ingots around a Diamond Block) and a Vigilite Plating (2 ingots, stacked).")
+                .todo("Have a Vigil Upgrade Template (from When Dungeons Arise chests, or 8 Vigilite Ingots around a Diamond Block) and a Vigilite Plating (2 ingots, stacked).")
                 .desc("The Restless keep the pattern for this in their stores: a &6Vigil suit upgrade&r, in the chests of any hold.",
                         "",
                         "&7No hold near you? Eight Vigilite ingots around a diamond block make one. Two more ingots copy it.")

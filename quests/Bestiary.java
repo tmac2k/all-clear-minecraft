@@ -96,7 +96,7 @@ final class Bestiary {
 
         c.quest("choir", 8, 0).title("The Choir").icon("allclear:vigilite_heart").optional().secret().after("ch4.hold")
                 .subtitle("All in time")
-                .todo("Optional. In The Quiet Earth chapter or later, walk into any hold (When Dungeons Arise structure). A Choir forms deeper inside it.")
+                .todo("Optional. In The Quiet Earth chapter or later, walk into any hold (When Dungeons Arise structure). Until you've broken a Choir's heart, one forms deeper inside it.")
                 .desc("Deep in a hold: a pale green light, and a ring of them round it, swaying together like they're singing.",
                         "",
                         "While the heart stands they heal and shrug off blows. Fighting the ring is a waste of time.",
