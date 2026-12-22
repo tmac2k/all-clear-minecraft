@@ -206,7 +206,7 @@ hash = "d575c6cbd4bd1f814ae356d30f0e9a0f3fee0c77db7efc78c3eb3b3df4a643ff"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/archive.snbt"
-hash = "7a8c1d924da03c6bab19c478aeef71cb20b152ccacc34bcaeb9068e6dc838d04"
+hash = "35caa56879a791b855e825ab0f1e273a49f2273986943ceed963d42d644258c5"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/atlas.snbt"
@@ -266,7 +266,7 @@ hash = "c77adcb5c42745645ddc1da333a952d543fa54dc41d9f37d219575a6def08994"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/story2.snbt"
-hash = "2be1c69767c2901bfbf7710a5bdbcd42f829da1228d7f852ceeda9a1b09c33de"
+hash = "fb1aeceaf506869e51e8e29737a785c4b121d07497affd6e1e08907c3856e2e5"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/story3.snbt"
@@ -278,7 +278,7 @@ hash = "40a6a439a6fb48a70ad1784f64881c2eccc24048af52a07f8dfa6f3d15e7d290"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "f0dc8e65ca1877e6b1f2e489a58f5c9a8bf0d6408f17ff5bdaa97f464c1bc600"
+hash = "7976e797429deee73cdac6c279a5bf860c129ed5dfec12ceb70853443342e5f3"
 
 [[files]]
 file = "config/mysticalagriculture-common.toml"
@@ -550,8 +550,8 @@ hash = "95cd0b1f7c1130320e0eb1069a17de194e785cfdbc903abd1237e287c459f031"
 metafile = true
 
 [[files]]
-file = "mods/allclear-0.1.4.jar"
-hash = "d10c2cff16773cef684a1f568922c7c76ffd39b10fa9369f933c7e611b4c1c7e"
+file = "mods/allclear-0.1.5.jar"
+hash = "bc0b169d8ad8be7636d9f272dca9a2bbc898cbfa723702f184758f4e9cb41e3f"
 
 [[files]]
 file = "mods/allthecompressed.pw.toml"
