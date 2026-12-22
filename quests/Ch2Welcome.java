@@ -51,7 +51,9 @@ final class Ch2Welcome {
                 .todo("Stand in the lighter on the Porchlight's hangar deck and press its button.")
                 .desc("The first trip up has to be flown. After that there is the lighter: a small pod, starboard side of the hangar by the airlock.",
                         "",
-                        "It sets down by the wreck and waits wherever you left it. If its lamp is dark it is at the other end: press the button to call it.")
+                        "It sets down by the wreck and waits wherever you left it. If its door is shut it is at the other end: press the button outside to call it.",
+                        "",
+                        "Crew who are following you ride with you.")
                 .event("porchlight_lighter", "Ride the lighter")
                 .xp(50);
 

@@ -259,10 +259,10 @@ public final class PorchlightGameTests {
         int door = Porchlight.BAYS[2] + 24;
         h.assertTrue(at(h, o, Porchlight.BAYS[3], Porchlight.DECK1 + 2, 0) == Porchlight.SEAL, "the spine is sealed aft of the arrival bay");
         h.assertTrue(at(h, o, door, Porchlight.DECK1 + 2, -4) == Porchlight.SEAL, "and so is every room behind it");
-        h.assertTrue(at(h, o, 33, Porchlight.DECK1 + 1, 6).is(ModBlocks.DOMEGLASS.get()), "a first issue of domeglass waits in the refuge");
+        h.assertTrue(at(h, o, 34, Porchlight.DECK1 + 1, 4).is(ModBlocks.DOMEGLASS.get()), "a first issue of domeglass waits in the refuge");
         h.assertTrue(at(h, o, Porchlight.BAYS[2] + 9, Porchlight.DECK1 + 2, 12).is(ModBlocks.DOMEGLASS.get()), "the colony stock is behind the seal");
         h.runAfterDelay(10, () -> Ship.openDeck(level, d, 1));
-        h.runAfterDelay(40, () -> {
+        h.runAfterDelay(80, () -> {
             h.assertTrue(at(h, o, Porchlight.BAYS[3], Porchlight.DECK1 + 2, 0).isAir(), "objective one opens the spine door on deck 1");
             h.assertTrue(at(h, o, Porchlight.BAYS[3], Porchlight.DECK2 + 2, 0).isAir(), "and on deck 2");
             h.assertTrue(at(h, o, door, Porchlight.DECK1 + 2, -4).isAir(), "and the rooms off it");
@@ -297,7 +297,7 @@ public final class PorchlightGameTests {
         });
     }
 
-    @GameTest(template = PLATFORM, batch = "porchlight_lighter", timeoutTicks = 400)
+    @GameTest(template = PLATFORM, batch = "porchlight_lighter", timeoutTicks = 600)
     public static void theLighterGoesDownAndWaits(GameTestHelper h) {
         BlockPos o = ship(h);
         ServerLevel level = h.getLevel();
@@ -310,14 +310,17 @@ public final class PorchlightGameTests {
             h.assertTrue(at(h, o, Porchlight.LIGHTER_X + 2, Porchlight.DECK1 + 4, Porchlight.LIGHTER_Z + 2) == Porchlight.LIT, "berthed in the hangar: its lamp is lit");
             Ship.lighter(level, p, d, 0);
         });
-        h.runAfterDelay(90, () -> {
+        h.runAfterDelay(200, () -> {
+            h.assertTrue(at(h, o, 30, Porchlight.DECK1 + 2, 0).isAir(), "the spine runs clear on deck 1");
+            h.assertTrue(level.getBlockState(ground.offset(2, 1, 0)).isAir(), "landed: the door is open");
             h.assertTrue(d.lighterAt() == 1, "it went down");
             h.assertTrue(p.blockPosition().distManhattan(ground.offset(2, 1, 2)) <= 1, "with its passenger");
             h.assertTrue(level.getBlockState(ground.offset(2, 4, 2)) == Porchlight.LIT, "the ground pod's lamp is lit");
             h.assertTrue(at(h, o, Porchlight.LIGHTER_X + 2, Porchlight.DECK1 + 4, Porchlight.LIGHTER_Z + 2) == Porchlight.UNLIT, "and the hangar's is out");
             Ship.lighter(level, p, d, 1);
         });
-        h.runAfterDelay(180, () -> {
+        h.runAfterDelay(400, () -> {
+            h.assertTrue(level.getBlockState(ground.offset(2, 1, 0)) == Porchlight.SEAL, "gone: the ground pod is shut");
             h.assertTrue(d.lighterAt() == 0, "and it comes back up");
             h.assertTrue(Ship.aboard(p), "with its passenger");
             done(h, p);

@@ -98,6 +98,8 @@ public final class Porchlight implements Design {
      * is berthed in the hangar.
      */
     public static final int DECK_SHIFT = 13, LIGHTER_HERE = 1 << 18;
+    /** Bits 19-23: the opened decks whose lights have come on (a moment after their doors). */
+    public static final int LIT_SHIFT = 19;
     /** A sealed door: the ship swaps these for air when the deck behind it opens. */
     public static final BlockState SEAL = Blocks.BLACK_CONCRETE.defaultBlockState();
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
@@ -178,7 +180,7 @@ public final class Porchlight implements Design {
      */
     public static boolean lit(int zone, int variant) {
         int stage = variant & STAGE_MASK, lamps = variant >> LAMP_SHIFT & 0x3F;
-        if (zone >= 50) return open(variant, zone - 50);
+        if (zone >= 50) return (variant >> (LIT_SHIFT + zone - 51) & 1) != 0;
         if (zone == 41) return (variant & LIGHTER_HERE) != 0;
         if (zone == 40) return (variant & REQUEST) != 0;
         if (zone == 30) return (variant & SIGNED) != 0;
@@ -499,7 +501,7 @@ public final class Porchlight implements Design {
             if (Math.floorMod(x, 6) == 3) return DARK;                                            // ribs
             return h == 1 ? PANEL_DARK : h == 3 && bay == 3 ? ORANGE : WHITE;
         }
-        return bay == 3 && floor != DECK0 ? room(x, h, z, floor) : null;
+        return bay == 3 && floor != DECK0 && !spine ? room(x, h, z, floor) : null;   // the spine runs clear through every bay
     }
 
     /** Walls inside the arrival bay: each room is the bow half of its quarter; the quarters keep the whole length. */
@@ -574,11 +576,17 @@ public final class Porchlight implements Design {
         }
         /** Rows of stacked cases with an aisle through the middle. */
         void racks(int[] rows, int tallest, BlockState... kinds) {
+            // One kind and one height to a pallet of three, a gap between pallets: stores, not noise.
             for (int j : rows) for (int i = 4; i <= 42; i++) {
-                if (i >= 22 && i <= 25) continue;
-                int tall = 1 + Math.floorMod(i * 5 + j * 3 + bay, tallest);
-                for (int dy = 0; dy < tall; dy++) set(i, dy, j, kinds[Math.floorMod(i + j + dy * 2, kinds.length)]);
+                if (i >= 22 && i <= 25 || i % 4 == 3) continue;
+                int g = i / 4, tall = 1 + Math.floorMod(g * 5 + j * 3 + bay, tallest);
+                BlockState kind = kinds[Math.floorMod(g * 3 + j, kinds.length)];
+                for (int dy = 0; dy < tall; dy++) set(i, dy, j, kind);
             }
+        }
+        /** A full-height partition across the room at i, with a doorway three wide. */
+        void partition(int i) {
+            for (int j = 0; j <= 22; j++) for (int dy = 0; dy <= 4; dy++) if (!(j >= 10 && j <= 12 && dy <= 2)) set(i, dy, j, WHITE);
         }
         /** A console bank along the hull wall, with seats. */
         void consoles(BlockState screen) {
@@ -594,12 +602,13 @@ public final class Porchlight implements Design {
     private static void aft(Builder b) {
         BlockState glass = ModBlocks.DOMEGLASS.get().defaultBlockState();
         // A first issue of domeglass in the refuge, by the door: enough for a visor and a lens.
-        for (int x = 33; x <= 35; x++) for (int z = 6; z <= 7; z++) b.set(x, DECK1 + 1, z, glass);
-        sign(b, 31, DECK1 + 2, 6, Direction.EAST, "DOME SPARES", "SIX ON HAND", "MORE AFT", "WHEN CLEARED");
+        for (int x = 34; x <= 36; x++) for (int z = 4; z <= 5; z++) b.set(x, DECK1 + 1, z, glass);
+        sign(b, 31, DECK1 + 2, 5, Direction.EAST, "DOME SPARES", "SIX ON HAND", "MORE AFT", "WHEN CLEARED");
 
         // The lighter's button, inside on the far wall, and its plate by the door.
         b.set(LIGHTER_X + 2, DECK1 + 2, LIGHTER_Z + 3, Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.WALL).setValue(ButtonBlock.FACING, Direction.NORTH));
-        sign(b, LIGHTER_X + 1, DECK1 + 2, LIGHTER_Z - 1, Direction.NORTH, "LIGHTER", "SHIP - GROUND", "LAMP LIT:", "BERTHED");
+        sign(b, LIGHTER_X + 1, DECK1 + 2, LIGHTER_Z - 1, Direction.NORTH, "LIGHTER", "SHIP - GROUND", "DOOR SHUT:", "PRESS TO CALL");
+        b.set(LIGHTER_X + 3, DECK1 + 2, LIGHTER_Z - 1, Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.WALL).setValue(ButtonBlock.FACING, Direction.NORTH));
 
         // Objective 1 (bay 2, both decks): hydroponics and medical above, galley stores and dome spares below.
         Room hydro = new Room(b, 2, DECK2, true);
@@ -619,17 +628,30 @@ public final class Porchlight implements Design {
         hydro.wallSign(23, "HYDROPONICS", "SLOW BUT", "STEADY");
         hydro.chest(26, 21, "hydroponics");
 
+        // Medical: a treatment room, a ward of six cots behind screens, a dispensary.
         Room medical = new Room(b, 2, DECK2, false);
-        for (int i : new int[]{6, 12, 18, 30, 36, 42}) {
+        medical.partition(11);
+        medical.partition(35);
+        for (int i : new int[]{13, 17, 21, 26, 30, 34}) {
             medical.box(i, i, 0, 0, 19, 21, Blocks.WHITE_WOOL.defaultBlockState());
             medical.set(i, 1, 21, Blocks.WHITE_CARPET.defaultBlockState());
-            medical.box(i + 2, i + 2, 0, 2, 18, 21, WHITE);                                   // a screen between cots
         }
-        medical.box(4, 10, 0, 0, 2, 2, DARK);
-        medical.set(5, 1, 2, Blocks.BREWING_STAND.defaultBlockState());
-        medical.set(8, 1, 2, Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3));
+        for (int i : new int[]{15, 19, 28, 32}) medical.box(i, i, 0, 2, 18, 21, WHITE);
+        for (int i : new int[]{14, 18, 22, 27, 31}) {
+            medical.set(i, 0, 21, DARK);
+            medical.set(i, 1, 21, Blocks.LANTERN.defaultBlockState());
+        }
+        medical.box(12, 34, 0, 0, 16, 17, Blocks.LIGHT_GRAY_CARPET.defaultBlockState());
+        medical.box(4, 7, 0, 0, 10, 11, DARK);
+        medical.set(5, 4, 10, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        medical.set(6, 4, 11, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        medical.set(2, 0, 10, Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3));
+        medical.stock(38, 0, 21, "minecraft:golden_carrot", 8);
+        medical.stock(40, 0, 21, "minecraft:honey_bottle", 4);
+        medical.stock(42, 0, 21, "minecraft:paper", 16);
+        medical.stock(44, 0, 21, "minecraft:white_wool", 8);
         medical.wallSign(24, "MEDICAL", "SELF SERVICE", "SIX COTS");
-        medical.chest(26, 21, "medical");
+        medical.chest(24, 20, "medical");
 
         Room galley = new Room(b, 2, DECK1, true);
         galley.racks(new int[]{6, 12, 18}, 2, BARREL, DARK, BARREL, WHITE);
@@ -654,6 +676,7 @@ public final class Porchlight implements Design {
         receiving.stock(3, 0, 22, "minecraft:rail", 48);
         receiving.stock(5, 0, 22, "minecraft:coal", 32);
         receiving.stock(7, 0, 22, "minecraft:iron_ingot", 24);
+        receiving.stock(9, 0, 22, "create:item_vault", 6);
         receiving.wallSign(24, "RECEIVING", "CHECK IN", "WHAT YOU DIG");
         receiving.chest(26, 22, "receiving");
 
@@ -666,18 +689,28 @@ public final class Porchlight implements Design {
         spares.chest(26, 22, "engineering");
 
         // Objective 3 (bay 1, deck 2): fabrication, the vehicle workshop.
+        // Fabrication: a line. Plate in at one end, a lane down the middle, a domeglass pane on chains at the other.
         Room fab = new Room(b, 1, DECK2, true);
         BlockState[] bench = {Blocks.CRAFTING_TABLE.defaultBlockState(), Blocks.SMITHING_TABLE.defaultBlockState(), DARK, Blocks.BLAST_FURNACE.defaultBlockState(),
                 Blocks.FURNACE.defaultBlockState(), DARK, Blocks.STONECUTTER.defaultBlockState(), Blocks.FLETCHING_TABLE.defaultBlockState(), Blocks.CARTOGRAPHY_TABLE.defaultBlockState(), DARK};
         for (int i = 6; i <= 40; i++) if (i < 22 || i > 25) fab.set(i, 0, 21, bench[i % bench.length]);
-        fab.box(8, 18, 0, 0, 9, 11, DARK);
-        fab.box(28, 38, 0, 0, 9, 11, DARK);
-        fab.set(10, 1, 10, Blocks.ANVIL.defaultBlockState());
-        fab.set(16, 1, 10, Blocks.GRINDSTONE.defaultBlockState());
-        fab.box(30, 31, 1, 2, 9, 10, glass);
-        fab.box(34, 35, 1, 2, 9, 10, glass);
+        fab.box(4, 41, 0, 0, 13, 13, Blocks.ORANGE_CARPET.defaultBlockState());
+        for (int j : new int[]{6, 16}) {
+            for (int i : new int[]{8, 20, 27, 39}) fab.box(i, i, 0, 3, j, j, DARK);
+            fab.box(8, 20, 4, 4, j, j, ORANGE);
+            fab.box(27, 39, 4, 4, j, j, ORANGE);
+        }
+        fab.box(10, 12, 0, 1, 8, 10, WHITE);
+        fab.box(10, 11, 2, 2, 8, 9, WHITE);
+        fab.box(14, 18, 0, 0, 9, 10, DARK);
+        fab.set(15, 1, 9, Blocks.ANVIL.defaultBlockState());
+        fab.set(17, 1, 10, Blocks.GRINDSTONE.defaultBlockState());
+        fab.box(30, 31, 2, 3, 11, 11, glass);                                   // the pane, hung
+        fab.box(30, 31, 4, 4, 11, 11, CHAIN);
+        fab.box(33, 35, 0, 1, 9, 10, glass);                                    // and twelve more, stacked
+        fab.partition(42);
         fab.wallSign(24, "FABRICATION", "MEASURE TWICE");
-        fab.chest(26, 21, "fabrication");
+        fab.chest(26, 20, "fabrication");
 
         Room shop = new Room(b, 1, DECK2, false);
         for (int i : new int[]{14, 32}) for (int j : new int[]{6, 16}) {
@@ -698,27 +731,44 @@ public final class Porchlight implements Design {
         comms.wallSign(25, "CARRIER: NONE", "SOMETHING", "IS LOUDER");
         comms.set(23, 0, 18, Blocks.LECTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LecternBlock.FACING, comms.in()));
         comms.chest(26, 19, "comms");
+        comms.stock(30, 0, 19, "allclear:domeglass", 3);
+        sign(b, comms.x(30), comms.y(), comms.z(19) + 1, Direction.SOUTH, "FEED LENS", "BLANKS: 3", "NOT FOR", "BUILDING");
 
+        // Command: a library, the table with the landing sites on it and six seats, a stores end.
         Room command = new Room(b, 0, DECK2, false);
-        command.box(14, 32, 0, 0, 10, 12, DARK);
-        for (int i : new int[]{17, 23, 29}) {
-            command.set(i, 0, 8, chair(Direction.SOUTH));
-            command.set(i, 0, 14, chair(Direction.NORTH));
-            command.set(i, 1, 11, Blocks.CANDLE.defaultBlockState());
+        command.partition(9);
+        command.partition(37);
+        command.box(18, 28, 0, 0, 8, 14, DARK);
+        for (int i = 20; i <= 26; i++) for (int j = 10; j <= 12; j++)
+            command.set(i, 0, j, Math.floorMod(i * 7 + j * 3, 5) < 2 ? Blocks.GREEN_CONCRETE.defaultBlockState() : Blocks.BLUE_CONCRETE.defaultBlockState());
+        BlockState candle = Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.LIT, true);
+        command.set(21, 1, 12, candle);                                          // three landing sites
+        command.set(24, 1, 10, candle);
+        command.set(26, 1, 11, candle);
+        command.set(23, 1, 11, glass);
+        for (int i : new int[]{19, 23, 27}) {
+            command.set(i, 0, 6, chair(Direction.SOUTH));
+            command.set(i, 0, 16, chair(Direction.NORTH));
         }
-        command.box(22, 24, 1, 1, 11, 11, glass);
+        command.box(1, 7, 0, 1, 21, 21, Blocks.BOOKSHELF.defaultBlockState());
+        command.set(4, 0, 18, Blocks.LECTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LecternBlock.FACING, command.in()));
+        command.racks(new int[]{21}, 2, DARK, BARREL, WHITE);
+        command.box(0, 8, 0, 1, 21, 21, Blocks.BOOKSHELF.defaultBlockState());
         command.wallSign(24, "COMMAND", "HOLD FOR CREW", "SIX SEATS");
+        command.chest(40, 19, "command");
 
         // Objective 5 (bay 0, deck 1): flight operations, and what the Pilgrim would need to leave again.
         Room flight = new Room(b, 0, DECK1, true);
         flight.consoles(Blocks.REDSTONE_LAMP.defaultBlockState());
         flight.wallSign(24, "RETURN WINDOW", "OPEN", "CREW ABOARD:", "SEE BOARD");
         flight.chest(26, 19, "flight");
+        flight.stock(30, 0, 19, "minecraft:diamond", 8);
 
         Room refit = new Room(b, 0, DECK1, false);
         refit.racks(new int[]{6, 12, 18}, 3, ORANGE, DARK, WHITE, DARK);
-        refit.stock(3, 0, 22, "allclear:hull_plate", 48);
-        refit.stock(5, 0, 22, "allclear:hull_plate_orange", 16);
+        refit.stock(3, 0, 22, "allclear:hull_plate", 64);
+        refit.stock(5, 0, 22, "allclear:hull_plate", 64);
+        refit.stock(7, 0, 22, "allclear:hull_plate_orange", 32);
         refit.wallSign(24, "PILGRIM", "REFIT STORES", "FOR THE", "WAY HOME");
 
         // A plate on the spine beside every door aft.

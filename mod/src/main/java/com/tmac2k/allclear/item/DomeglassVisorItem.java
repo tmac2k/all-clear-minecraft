@@ -55,8 +55,8 @@ public class DomeglassVisorItem extends Item {
         }
         if (!level.isClientSide) {
             CustomData.update(DataComponents.CUSTOM_DATA, helmet, tag -> tag.putBoolean(TAG, true));
-            helmet.set(DataComponents.LORE, new ItemLore(List.of(
-                    Component.translatable("tooltip.allclear.domeglass_fitted").withStyle(s -> s.withColor(ChatFormatting.GOLD).withItalic(false)))));
+            helmet.update(DataComponents.LORE, ItemLore.EMPTY, lore -> lore.withLineAdded(
+                    Component.translatable("tooltip.allclear.domeglass_fitted").withStyle(s -> s.withColor(ChatFormatting.GOLD).withItalic(false))));
             level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 1F, 1.4F);
             level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1F, 0.8F);
             held.consume(1, player);
