@@ -98,6 +98,7 @@ public final class Scenes {
         Ambience.forget(id);
         FacilityLife.forget(id);
         FacilityGuide.forget(id);
+        FirstSettlers.forget(id);
     }
 
     /** The server stopped (or single-player went back to the title screen): drop every scene and its state. */
@@ -121,5 +122,6 @@ public final class Scenes {
         Ambience.clearAll();
         FacilityLife.clearAll();
         FacilityGuide.clearAll();
+        FirstSettlers.clearAll();
     }
 }

@@ -1,0 +1,136 @@
+# The First Settlers (docs/first-settlers-spec.md, V1): the three skins (the middle one with the large nose) between a settlement settler and a vanilla
+# villager, close-ups, a burst of frames for blinks and brows, a hit, and one asleep. With Fresh Animations on, the
+# First Settlers must blink and move as the villager does.
+# Dev client: ./gradlew runClient -Pshots=C:/Users/troyc/Code/all-clear-minecraft/tools/shots/first_settlers.txt
+size 1600 900
+world shots_first_settlers 20261222
+wait 100
+run allclear intro world off
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+run difficulty normal
+run time set 5000
+run weather clear
+gui off
+run gamemode spectator
+run tp @s 0.5 252 7.00 180 10
+wait 80
+run fill -8 249 -6 8 249 6 minecraft:grass_block
+run fill -8 250 -6 8 256 6 minecraft:air
+run fill -8 250 -3 8 254 -3 minecraft:spruce_planks
+run summon allclear:facsimile -3.5 250 0.5 {Variant:"settler",Role:"settler",NoAI:1b,Rotation:[0f,0f],UUID:[I;0,0,0,0]}
+run summon allclear:first_settler -1.5 250 0.5 {Variant:0,NoAI:1b,Rotation:[0f,0f]}
+run summon allclear:first_settler 0.5 250 0.5 {Variant:1,BigNose:1b,NoAI:1b,Rotation:[0f,0f]}
+run summon allclear:first_settler 2.5 250 0.5 {Variant:2,NoAI:1b,Rotation:[0f,0f]}
+run summon minecraft:villager 4.5 250 0.5 {NoAI:1b,Rotation:[0f,0f]}
+wait 240
+run tp @s 0.5 250.4 5.20 180 8
+wait 10
+shot fs_01_lineup
+run tp @s -0.5 250 3.00 180 4
+wait 10
+shot fs_02_close
+run tp @s 3.5 250.35 2.15 180 0
+wait 10
+shot fs_03_burst_01
+wait 4
+shot fs_03_burst_02
+wait 4
+shot fs_03_burst_03
+wait 4
+shot fs_03_burst_04
+wait 4
+shot fs_03_burst_05
+wait 4
+shot fs_03_burst_06
+wait 4
+shot fs_03_burst_07
+wait 4
+shot fs_03_burst_08
+wait 4
+shot fs_03_burst_09
+wait 4
+shot fs_03_burst_10
+wait 4
+shot fs_03_burst_11
+wait 4
+shot fs_03_burst_12
+wait 4
+shot fs_03_burst_13
+wait 4
+shot fs_03_burst_14
+wait 4
+shot fs_03_burst_15
+wait 4
+shot fs_03_burst_16
+wait 4
+shot fs_03_burst_17
+wait 4
+shot fs_03_burst_18
+wait 4
+shot fs_03_burst_19
+wait 4
+shot fs_03_burst_20
+wait 4
+shot fs_03_burst_21
+wait 4
+shot fs_03_burst_22
+wait 4
+shot fs_03_burst_23
+wait 4
+shot fs_03_burst_24
+wait 4
+shot fs_03_burst_25
+wait 4
+shot fs_03_burst_26
+wait 4
+shot fs_03_burst_27
+wait 4
+shot fs_03_burst_28
+wait 4
+shot fs_03_burst_29
+wait 4
+shot fs_03_burst_30
+wait 4
+shot fs_03_burst_31
+wait 4
+shot fs_03_burst_32
+wait 4
+shot fs_03_burst_33
+wait 4
+shot fs_03_burst_34
+wait 4
+shot fs_03_burst_35
+wait 4
+shot fs_03_burst_36
+wait 4
+shot fs_03_burst_37
+wait 4
+shot fs_03_burst_38
+wait 4
+shot fs_03_burst_39
+wait 4
+shot fs_03_burst_40
+wait 4
+run tp @s -2.5 250.2 2.90 180 2
+wait 10
+shot fs_07_beside_settler
+run data merge entity @e[type=allclear:first_settler,limit=1,sort=nearest] {BigNose:1b}
+wait 10
+shot fs_08_same_one_big_nose
+gui on
+run tp @s 2.5 250.1 2.60 180 0
+wait 10
+shot fs_06_name
+gui off
+run damage @e[type=allclear:first_settler,limit=1,sort=nearest] 1 minecraft:generic
+wait 2
+shot fs_04_hit
+run kill @e[type=allclear:first_settler]
+run summon allclear:first_settler -1.5 250 0.5 {Variant:0,NoAI:1b,Rotation:[180f,0f]}
+run summon allclear:first_settler 0.5 250 0.5 {Variant:1,BigNose:1b,NoAI:1b,Rotation:[90f,0f]}
+run summon allclear:first_settler 2.5 250 0.5 {Variant:2,NoAI:1b,Rotation:[50f,0f]}
+run tp @s 0.5 250.2 4.00 180 8
+wait 70
+shot fs_05_round
+quit

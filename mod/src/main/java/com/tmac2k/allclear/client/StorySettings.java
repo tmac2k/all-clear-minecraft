@@ -74,7 +74,7 @@ public final class StorySettings {
     public static String cue(SpeakerCue mode, int voice) {
         if (mode == SpeakerCue.OFF || voice == 0) return "";
         if (mode == SpeakerCue.NAME) return "";   // spoken lines already open with the speaker's name
-        return voice == 1 ? "25C6 " : voice == 2 ? "2248 " : voice == 4 ? "25CB " : voice == 3 || voice > 10 ? "+ " : "";
+        return voice == 1 ? "25C6 " : voice == 2 ? "2248 " : voice == 4 ? "25CB " : voice == 5 ? "~ " : voice == 3 || voice > 10 ? "+ " : "";
     }
 
     public static boolean reduceFlashes() {

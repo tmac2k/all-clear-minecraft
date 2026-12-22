@@ -250,6 +250,9 @@
 	quest.1845EA21F11C904F.quest_desc: ["&e&lTo do:&r &eWear all 4 Hexium armor pieces (the Sovereign suit), go inside STEWARD's facility, and right-click with The Keystone in your hand.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Wear the full &6Sovereign suit&r, take the Keystone into STEWARD's facility and use it. The endings you've earned will be there to choose from; the ones you haven't will say what they need."]
 	quest.1845EA21F11C904F.quest_subtitle: "Inside the facility"
 	quest.1845EA21F11C904F.title: "Give the Order"
+	quest.18B5DE5AA60890CA.quest_desc: ["&e&lTo do:&r &eOptional. Meet the people living in one of the few villages with smoke in its chimneys, from chapter 4 on.&r", "&b&lMod:&r &bAll Clear Core&r", "", "They're alive. STEWARD grew them out of the Restless before my crew came, so there would be settlers to welcome us.", "", "They never quite came right: one face, over and over, and words they'd been told to say. So it left them where they were and built the machines I met at the settlement.", "", "Nobody ever told them they could stop."]
+	quest.18B5DE5AA60890CA.quest_subtitle: "The ones before the machines"
+	quest.18B5DE5AA60890CA.title: "The First Settlers"
 	quest.18BFABAF621E689A.quest_desc: ["&e&lTo do:&r &eSmelt Raw Cradlium in a furnace and have 4 Cradlium Ingots.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Smelt it. This is what Marian Colony is running out of, and what made them believe the recall."]
 	quest.18BFABAF621E689A.quest_subtitle: "What the recall promised"
 	quest.18BFABAF621E689A.title: "Cradlium"
@@ -962,6 +965,9 @@
 	quest.5FC581EE7D95D1A5.quest_desc: ["&e&lTo do:&r &ePlace the Long-Range Relay at y 100 or higher under open sky, stack 6 Lightning Rods (or iron bars or walls) on it, then right-click it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Place the relay at &6y 100 or higher&r, under &6open sky&r, with an &6antenna of six lightning rods&r (or iron bars, or walls) straight above it. Use it to check the site.", "", "A mountain top, or a tower you build.", "", "&7Long-range communications: Marian Colony's launch readiness +10."]
 	quest.5FC581EE7D95D1A5.quest_subtitle: "Mission objective 4"
 	quest.5FC581EE7D95D1A5.title: "Up High"
+	quest.610680E593F6A007.quest_desc: ["&e&lTo do:&r &eOptional. Find a village with people in it (bearing in chat), right-click one of them, and read Instructions for Settlers on the lectern in the middle.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Most of the villages out here are empty. Beds made, nobody home. But one of them has smoke.", "", "&7They won't hurt you. Don't hurt them. Right-click twice to swap: they take food, light and tools.&r"]
+	quest.610680E593F6A007.quest_subtitle: "Smoke from chimneys"
+	quest.610680E593F6A007.title: "The First Settlers"
 	quest.61E7C3AFD97644D5.quest_desc: ["&e&lTo do:&r &eRight-click any settler in the settlement to talk to them.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Smiles at the gate. Someone takes your arm. Someone says your name.", "", "Talk to a settler."]
 	quest.61E7C3AFD97644D5.quest_subtitle: "They're so glad you came"
 	quest.61E7C3AFD97644D5.title: "The Gate"
@@ -984,6 +990,9 @@
 	quest.6312CBB570AF9512.title: "Shafts and Cogs"
 	quest.639B9AFC89A5EAAB.quest_desc: ["&e&lTo do:&r &eCraft 9 Reactor (Starter) blocks (Powah); see the recipe in JEI. Just craft them: building the reactor is optional.&r", "&b&lMod:&r &bPowah&r", "", "A multiblock reactor running on uraninite. A lot of power, and a lot of responsibility."]
 	quest.639B9AFC89A5EAAB.title: "Reactor"
+	quest.63AD506975FB28CC.quest_desc: ["&e&lTo do:&r &eOptional. Read Instructions for Settlers on the lectern in the middle of a village with people in it (or swap a clock for a copy).&r", "&b&lMod:&r &bAll Clear Core&r", "", "\"Wear the apron. Say good morning. Say: we were the lucky ones. If asked about before, smile.\"", "", "The last page, very neat: \"Observation: visitors would not believe them. Discontinue. Build instead.\""]
+	quest.63AD506975FB28CC.quest_subtitle: "Wear the apron"
+	quest.63AD506975FB28CC.title: "Instructions for Settlers"
 	quest.63AE360825325CB5.quest_desc: ["&e&lTo do:&r &eFind a Keystone bunker (completing They Used to Be People put its direction in chat) and walk inside it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "\"Those old bunkers aren't safe. There's nothing in them you need.\"", "", "Half-buried concrete, a cracked seal, the Keystone mark on the door. Whoever built these had their own radios once, and didn't trust anyone else's.", "", "&6Find one. New Field Manuals are open.&r"]
 	quest.63AE360825325CB5.quest_subtitle: "The settlers say not to bother"
 	quest.63AE360825325CB5.title: "Before the War"
@@ -1261,6 +1270,8 @@
 	task.0F4DE4B184DC56F0.title: "Enter 15 different kinds of hold"
 	task.0F87C36756F258A9.title: "Kill a Listener"
 	task.0F934C187351F3FA.title: "Meet Adam in the growth chambers"
+	task.1092BA9A3AB1A026.title: "Right-click someone who lives in a village"
+	task.1092BB9A3AB1A1D9.title: "Read Instructions for Settlers on the village lectern"
 	task.110FAA6207762F40.title: "Complete a base 128 blocks from your others"
 	task.118872ADF804A846.title: "Walk inside a Thornborn Towers"
 	task.11CD87705FD7E795.title: "Use the working relay and hear Marian Colony answer"
@@ -1372,6 +1383,7 @@
 	task.3749632BC728A22E.title: "Kill a Caller before it calls"
 	task.379712F1DE33569A.title: "Kill a Caller"
 	task.3816025847994752.title: "Kill the Likeness"
+	task.3880C06CBAD67DDB.title: "Meet two First Settlers up close"
 	task.3A1F3ECF274D72E3.title: "Walk inside a Abandoned Temple"
 	task.3A5E146A80522413.title: "Stop Netherite Monstrosity"
 	task.3AD090ACC94BDFC8.title: "Walk inside a Heavenly Rider"
@@ -1455,6 +1467,7 @@
 	task.556E7629706F9057.title: "Read this, then click here to complete"
 	task.55731345C39ADD4A.title: "Take the captain's log"
 	task.55967B59F6B134DD.title: "Face STEWARD's last defence"
+	task.5695074B688D56E5.title: "Read Instructions for Settlers"
 	task.56C89132087C2D49.title: "Once you've forged the Concord or entered STEWARD's facility, stand at the first grave and go down the steps that open"
 	task.57531CCB67B5B8B2.title: "Hold the Vigilite lens near a Restless"
 	task.5840C8704ADC6458.title: "Read the Keystone Protocol"

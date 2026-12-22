@@ -79,6 +79,8 @@ public final class StoryEvents {
         Scenes.register(bus);
         Welcome.register(bus);
         Recast.register(bus);
+        FirstSettlers.register(bus);
+        SettlerSwaps.register(bus);
         AerialPearl.register(bus);   // Powah's Aerial Pearl works on the Restless
         Motif.register(bus);
         Ambience.register(bus);
@@ -357,6 +359,7 @@ public final class StoryEvents {
         dayOne(player, level);
         Welcome.tick(player, level);
         QuietEarth.tick(player, level);
+        FirstSettlers.tick(player, level);
         if (player.tickCount % 20 == 7) StewardOffer.tick(player, level);   // D1: the siege of the first mine
         if (player.tickCount % 20 == 3) BlackBox.secondTick(player, BlackBox.clock.getAsLong());   // E S1: objective, idle and stuck clocks
         Keystone.tick(player, level);

@@ -22,6 +22,7 @@ archive.a_where 3D8BDEBAC1759014
 archive.ana 3AC9195D31146CBD
 archive.crash_shelf 36177CAEED245D8B
 archive.field_log 230CC86E2D11FF92
+archive.first_settlers 18B5DE5AA60890CA
 archive.five 0957E8534CD52CDD
 archive.forged_base 5EDC38A1E90F942C
 archive.forged_correction 2D52E71D8C9E42B5
@@ -33,6 +34,7 @@ archive.forged_shelf 7ADA70E5E6E0E6AF
 archive.gift 477DE14D2830A057
 archive.home_shelf 0AC226F853D69F9D
 archive.household 7E5E841DBB649B12
+archive.instructions 63AD506975FB28CC
 archive.intro 65C4DED435CE5A49
 archive.keystone_shelf 4BC15B7236A5BE2A
 archive.letter 12BA16AB179486A5
@@ -241,6 +243,7 @@ ch4.choir 3CA195E2A88BD893
 ch4.clear 77B50FBEE42BF339
 ch4.crystal 3B5768F042362D6E
 ch4.elder 6FC1E3DB16126CA8
+ch4.first_settlers 610680E593F6A007
 ch4.five_holds 5FA551DE051E9745
 ch4.hold 68C38F8DA40BDED9
 ch4.lens 2EB7BE6B08B93CC8

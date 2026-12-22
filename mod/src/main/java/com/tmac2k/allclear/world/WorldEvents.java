@@ -37,6 +37,7 @@ public final class WorldEvents {
     private static void onLevelLoad(LevelEvent.Load event) {
         if (event.getLevel() instanceof ServerLevel level && level.dimension() == ServerLevel.OVERWORLD) {
             Anchors.compute(level);
+            com.tmac2k.allclear.worldgen.SpawnClearing.watch(level);
             Anchors.setNearBunker(level.getSeed(), AllClearState.ofOverworld(level).has(NEAR_BUNKER_KEY));
         }
     }

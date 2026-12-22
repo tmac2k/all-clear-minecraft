@@ -87,6 +87,11 @@ public final class AllClearCommand {
      */
     private static int nearest(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
         String place = StringArgumentType.getString(ctx, "place");
+        // The First Settlers' villages are other people's structures, and only some are lived in: they have their own search.
+        if (place.equals("first_settlers")) {
+            if (ctx.getSource().getEntity() instanceof ServerPlayer p) com.tmac2k.allclear.story.FirstSettlers.ask(p);
+            return 1;
+        }
         var level = ctx.getSource().getLevel();
         var holder = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
                 .getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE,
@@ -154,10 +159,11 @@ public final class AllClearCommand {
                 }))
                 .then(Commands.literal("nearest")
                         .then(Commands.argument("place", StringArgumentType.word())
-                                .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[] {"bunker", "settlement", "facility", "crash_site", "ruins"}, b))
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[] {"bunker", "settlement", "facility", "crash_site", "ruins", "first_settlers"}, b))
                                 .executes(AllClearCommand::nearest)))
                 .then(SkiffCommand.node())
                 .then(PilgrimCommand.node())
+                .then(com.tmac2k.allclear.story.FirstSettlers.node())
                 .then(ShotCraftCommand.node())
                 .then(Commands.literal("noise").then(Commands.literal("scan").executes(c -> {   // B4: what the machine noise scan counts here
                     var src = c.getSource();

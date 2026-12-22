@@ -26,6 +26,8 @@ public final class Thoughts {
     public static final int SELF = 0, STEWARD = 1, MARIAN = 2, CREW = 3;
     /** Adam (8.3): his own pale voice, not the crew's (client colour in StoryHud). */
     public static final int ADAM = 4;
+    /** The First Settlers: a worn blue, like their aprons. They make their own sound, so the caption has none. */
+    public static final int FIRST_SETTLER = 5;
     /** C0: crew member n (1-5: Adeyemi, Voss, Castillo, Mori, Haddad) speaks as voice CREW_BASE + n. Voice 3 stays for old lines. */
     public static final int CREW_BASE = 10;
 
@@ -150,6 +152,12 @@ public final class Thoughts {
         player.getPersistentData().put(TAG, seen);
         StoryNetwork.sendThought(player, "thought.allclear." + p.id(), p.voice(), p.args());
         NEXT.put(player.getUUID(), now + SPACING);
+    }
+
+    /** Shows a line at once, ahead of the queue: an answer to a click, which would be odd a while later. It can come again. */
+    public static void speakNow(ServerPlayer player, String id, int voice) {
+        StoryNetwork.sendThought(player, "thought.allclear." + id, voice);
+        NEXT.put(player.getUUID(), player.level().getGameTime() + SPACING);
     }
 
     /** How many lines are waiting for this player. */

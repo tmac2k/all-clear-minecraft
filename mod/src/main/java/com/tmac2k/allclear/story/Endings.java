@@ -642,6 +642,9 @@ public final class Endings {
         // The masked ones were never on its census; every ending answers for them too (thoughts, but STEWARD's on Amend).
         if (!ending.equals("too_late") && Story.has(player, "forgotten_seen"))
             Thoughts.speak(player, "ending_" + ending + "_forgotten", ending.equals("amend") ? Thoughts.STEWARD : Thoughts.SELF);
+        // And, if you met them, for the people it grew and left waiting in the villages.
+        if (!ending.equals("too_late") && Story.has(player, "first_settlers_seen"))
+            Thoughts.speak(player, "ending_" + ending + "_first_settlers", ending.equals("amend") ? Thoughts.STEWARD : Thoughts.SELF);
         Seventh.afterEnding(player, ending);   // the Seventh calmed: one more line on the cure
         // Stage 16: the story ends at Mars. The Keystone is the decision; Marian's launch window and the last night
         // come next, and the ALL CLEAR title plays at the homecoming (FlightHome.title).

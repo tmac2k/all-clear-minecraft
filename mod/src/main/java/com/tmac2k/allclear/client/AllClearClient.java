@@ -55,6 +55,7 @@ public class AllClearClient {
         event.registerEntityRenderer(ModEntities.CREW.get(), CrewRenderer::new);
         event.registerEntityRenderer(ModEntities.BLANK.get(), BlankRenderer::new);
         event.registerEntityRenderer(ModEntities.FORGOTTEN.get(), com.tmac2k.allclear.client.renderer.ForgottenRenderer::new);
+        event.registerEntityRenderer(ModEntities.FIRST_SETTLER.get(), com.tmac2k.allclear.client.renderer.FirstSettlerRenderer::new);
         event.registerEntityRenderer(ModEntities.NOOR.get(), com.tmac2k.allclear.client.renderer.NoorRenderer::new);
         event.registerEntityRenderer(ModEntities.STEWARD_CORE.get(), com.tmac2k.allclear.client.renderer.StewardCoreRenderer::new);
         event.registerEntityRenderer(ModEntities.ADAM.get(), com.tmac2k.allclear.client.renderer.AdamRenderer::new);

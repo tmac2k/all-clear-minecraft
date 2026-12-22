@@ -175,6 +175,7 @@ public class ForgottenEntity extends PathfinderMob {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Wolf.class, 12F, 1.0, 1.3, w -> ((Wolf) w).isTame()));
         goalSelector.addGoal(1, new AvoidEntityGoal<>(this, RestlessEntity.class, 16F, 1.1, 1.35));
+        goalSelector.addGoal(1, new AvoidEntityGoal<>(this, FirstSettlerEntity.class, 12F, 1.0, 1.2));   // they've learned what blue aprons mean
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6) {
             @Override
             public boolean canUse() {
@@ -455,6 +456,7 @@ public class ForgottenEntity extends PathfinderMob {
         found.sort(Comparator.comparingDouble(Candidate::score).reversed());
         for (int i = 0; i < Math.min(3, found.size()); i++) {
             BlockPos pos = found.get(i).pos();
+            if (com.tmac2k.allclear.story.FirstSettlers.near(this, pos)) continue;
             Path path = getNavigation().createPath(pos, 1);
             if (path == null) continue;          // not on the ground or no route this tick: try again later
             if (path.canReach()) return pos;

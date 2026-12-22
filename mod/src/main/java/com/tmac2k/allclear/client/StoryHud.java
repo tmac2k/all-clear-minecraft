@@ -93,6 +93,7 @@ public final class StoryHud {
 
     private static int colorOf(int voice) {
         return voice == 1 ? CYAN : voice == 2 ? MARIAN : voice == 3 ? CREW : voice == 4 ? 0xE6E2F2   // 4: Adam, pale
+                : voice == 5 ? 0x9DB8D9   // 5: the First Settlers, a washed-out blue
                 : voice > 10 ? CREW_COLOR[Math.min(4, voice - 11)] : ORANGE;
     }
 
@@ -109,7 +110,7 @@ public final class StoryHud {
         thoughtTicks = StorySettings.captionTicks(thought.getString().length());
         // E S6: someone speaking is heard before it's read. STEWARD in the Recall motif (2-4 tones by length), Marian's
         // radio, the crew's helmet radios; Adam keeps his note. Your own thoughts stay quiet.
-        if (t.voice() != 0) {
+        if (t.voice() != 0 && t.voice() != 5) {   // a First Settler is heard where it stands
             int len = thought.getString().length();
             net.minecraft.sounds.SoundEvent ev = t.voice() == 1
                     ? (len <= 40 ? com.tmac2k.allclear.registry.ModSounds.STEWARD_VOICE_2 : len <= 90 ? com.tmac2k.allclear.registry.ModSounds.STEWARD_VOICE_3 : com.tmac2k.allclear.registry.ModSounds.STEWARD_VOICE_4).get()

@@ -84,6 +84,7 @@ public final class CrewTalk {
         var out = new java.util.ArrayList<String>();
         if (n != 5) out.add("crew_" + who + "_freed");
         if (nightUnlocked(player, n)) out.add("crew_" + who + "_night");
+        if (n == 3 && Thoughts.had(player, "first_settlers_near")) out.add("crew_castillo_first_settlers");   // the doctor, on one face
         if (crew.getCrewState() == CrewEntity.State.SETTLED && CrewJobs.open(player.serverLevel(), n)) out.add("crew_" + who + "_job_ask");
         return out;
     }

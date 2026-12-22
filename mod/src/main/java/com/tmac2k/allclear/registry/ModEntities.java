@@ -109,5 +109,14 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build(AllClear.id("forgotten").toString()));
 
+    /** The First Settlers: people STEWARD grew before it built the settlement (docs/first-settlers-spec.md). Villager-sized. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.tmac2k.allclear.entity.FirstSettlerEntity>> FIRST_SETTLER =
+            ENTITY_TYPES.register("first_settler", () -> EntityType.Builder
+                    .<com.tmac2k.allclear.entity.FirstSettlerEntity>of(com.tmac2k.allclear.entity.FirstSettlerEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .eyeHeight(1.62F)
+                    .clientTrackingRange(10)
+                    .build(AllClear.id("first_settler").toString()));
+
     private ModEntities() {}
 }

@@ -168,7 +168,27 @@ final class Archive {
                 .event("patch_found", "Take the framed crew patch in the Hall")
                 .xp(25);
 
-        c.quest("shelf", 11, 3.75).title("The Whole Shelf").icon("minecraft:chiseled_bookshelf").shape("gear").size(1.25).optional().hidden().hideLines()
+c.quest("first_settlers", 8, 1.5).title("The First Settlers").icon("minecraft:light_blue_wool").optional().after("ch4.quiet").secret()
+        .subtitle("The ones before the machines")
+        .todo("Optional. Meet the people living in one of the few villages with smoke in its chimneys, from chapter 4 on.")
+        .desc("They're alive. STEWARD grew them out of the Restless before my crew came, so there would be settlers to welcome us.",
+                "",
+                "They never quite came right: one face, over and over, and words they'd been told to say. So it left them where they were and built the machines I met at the settlement.",
+                "",
+                "Nobody ever told them they could stop.")
+        .event("first_settlers_seen", "Meet two First Settlers up close")
+        .xp(25);
+
+c.quest("instructions", 9.5, 1.5).title("Instructions for Settlers").icon("minecraft:written_book").optional().after("ch4.quiet").secret()
+        .subtitle("Wear the apron")
+        .todo("Optional. Read Instructions for Settlers on the lectern in the middle of a village with people in it (or swap a clock for a copy).")
+        .desc("\"Wear the apron. Say good morning. Say: we were the lucky ones. If asked about before, smile.\"",
+                "",
+                "The last page, very neat: \"Observation: visitors would not believe them. Discontinue. Build instead.\"")
+        .event("doc_instructions", "Read Instructions for Settlers")
+        .xp(25);
+
+c.quest("shelf", 11, 3.75).title("The Whole Shelf").icon("minecraft:chiseled_bookshelf").shape("gear").size(1.25).optional().hidden().hideLines()
                 .after("gift", "remembrance", "notice", "seven_days", "questions", "letter", "share", "rhyme", "household")
                 .subtitle("Every book in the settlement")
                 .todo("Optional. Appears once you've found all 9 settlement books above (not the patch). Then click the checkmark below.")
