@@ -742,6 +742,23 @@ public final class StoryGameTests {
         h.succeed();
     }
 
+    /** Owner, Dec 21: no Restless breaks a pipe, cable, belt or shaft, however soft. The mods are checked when they're loaded. */
+    @GameTest(template = PLATFORM, batch = "claw_rules")
+    public static void pipesAreClawProof(GameTestHelper h) {
+        var level = h.getLevel();
+        var at = h.absolutePos(new net.minecraft.core.BlockPos(3, 2, 3));
+        int checked = 0;
+        for (var block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block);
+            if (!java.util.Set.of("pipez", "oritech", "mekanism", "refinedstorage", "ae2", "powah").contains(id.getNamespace())
+                    || !id.getPath().matches(".*(pipe|cable|_transporter|pressurized_tube).*")) continue;
+            h.assertTrue(!com.tmac2k.allclear.story.Shelter.clawable(level, at, block.defaultBlockState()), id + " can be clawed through");
+            checked++;
+        }
+        AllClear.LOGGER.info("[TEST] {} pipes and cables checked claw-proof", checked);
+        h.succeed();
+    }
+
     /** H13: only a real grave (pot, turned earth, headstone) draws mourners. */
     @GameTest(template = PLATFORM, batch = "grave_rule")
     public static void onlyRealGravesDrawMourners(GameTestHelper h) {

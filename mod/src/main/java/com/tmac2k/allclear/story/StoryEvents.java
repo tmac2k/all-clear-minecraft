@@ -766,16 +766,12 @@ public final class StoryEvents {
                 mob.setPersistenceRequired();
                 if (onLeader != null) onLeader.accept(mob);
             } else mob.getPersistentData().putBoolean("allclear_night_pack", true);
-            mob.getPersistentData().putLong(MACHINE_TARGET_TAG, centre.asLong());
             mob.hearNoise(centre, false);
             spawned++;
         }
         if (spawned > 0) Ledger.pack(player);   // C6
         return spawned;
     }
-
-    /** B4: a Restless sent at a machine (the Burrower's sabotage reads it). */
-    public static final String MACHINE_TARGET_TAG = "allclear_machine_target";
 
     // ---------------------------------------------------------------- the lander's fittings and the radio
 

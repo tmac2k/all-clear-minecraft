@@ -3,6 +3,7 @@
   "values": [
     "allclear:hologram_land", "allclear:hologram_sea", "allclear:crash_seat", "allclear:flight_console",
     "allclear:survey_beacon", "allclear:long_range_relay", "allclear:short_range_radio", "allclear:vigilite_heart",
-    "allclear:noisemaker", "allclear:suit_sensor", "allclear:flare", "allclear:hull_hatch"
+    "allclear:noisemaker", "allclear:suit_sensor", "allclear:flare", "allclear:hull_hatch",
+    "#allclear:machine_links"
   ]
 }

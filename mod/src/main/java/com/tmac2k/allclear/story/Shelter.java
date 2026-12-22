@@ -69,7 +69,7 @@ public final class Shelter {
         return hardness >= 0 && hardness < 0.9F;
     }
 
-    /** Blocks the Restless never claw (story fixtures, holograms, the hatch). */
+    /** Blocks the Restless never claw: story fixtures, holograms, the hatch, and pipes, cables, belts and shafts ({@code machine_links}). */
     public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> CLAW_PROOF =
             net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, com.tmac2k.allclear.AllClear.id("claw_proof"));
 
