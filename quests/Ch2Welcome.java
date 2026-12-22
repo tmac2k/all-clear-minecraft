@@ -23,6 +23,18 @@ final class Ch2Welcome {
                 .event("settlement_reached", "Follow the bearing compass to the settlement")
                 .give("minecraft:bread", 8).xp(80);
 
+        // Line of Sight, slice A: the Porchlight. Optional, open as soon as the radio works; the ship gives its own bearing.
+        c.quest("porchlight", 0, -3).title("Someone Left a Light On").icon("minecraft:ochre_froglight").optional().after("ch1.anyone")
+                .subtitle("An amber light, above the cloud")
+                .todo("Fly up to the amber light and go aboard. Your skiff will get you there; so will anything else that climbs.")
+                .desc("That light isn't a star. It blinks twice, and it has been there every night.",
+                        "",
+                        "Now that your radio works, something up there is answering it: &6PORCHLIGHT&r, holding for crew, six expected. It gave you a bearing.",
+                        "",
+                        "It is high: above the cloud. Nothing hostile has ever been seen near it.")
+                .event("porchlight_aboard", "Go aboard the Porchlight")
+                .xp(100);
+
         c.quest("gate", 2, 0).title("The Gate").icon("allclear:still_banner").after("follow")
                 .subtitle("They're so glad you came")
                 .todo("Right-click any settler in the settlement to talk to them.")

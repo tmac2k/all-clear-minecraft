@@ -1120,6 +1120,9 @@
 	quest.726B1E72EAC0643E.title: "An Accord Jar"
 	quest.7282E3EB1ECE7FFB.quest_desc: ["&e&lTo do:&r &eCraft a Screen and a Screen Controller (RFTools Utility); see their recipes in JEI.&r", "&b&lMod:&r &bRFTools Utility&r", "", "A screen, a controller and a module: your stores, your power and your tanks, read off a wall.", "", "STEWARD's facility is lined with them. Yours tell the truth."]
 	quest.7282E3EB1ECE7FFB.title: "Screens"
+	quest.72DBC6E74F48EE0C.quest_desc: ["&e&lTo do:&r &eFly up to the amber light and go aboard. Your skiff will get you there; so will anything else that climbs.&r", "&b&lMod:&r &bAll Clear Core&r", "", "That light isn't a star. It blinks twice, and it has been there every night.", "", "Now that your radio works, something up there is answering it: &6PORCHLIGHT&r, holding for crew, six expected. It gave you a bearing.", "", "It is high: above the cloud. Nothing hostile has ever been seen near it."]
+	quest.72DBC6E74F48EE0C.quest_subtitle: "An amber light, above the cloud"
+	quest.72DBC6E74F48EE0C.title: "Someone Left a Light On"
 	quest.7352E224AF0BC7E3.quest_desc: ["&e&lTo do:&r &eMake 6 Desh Plates for the Sky Vane: press Desh Ingots in Ad Astra's Compressor; see JEI.&r", "&b&lMod:&r &bAd Astra&r", "", "Six desh plates, pressed from Moon desh.", "", "It goes into the &6Sky Vane&r, one of the Keystone's seven parts."]
 	quest.7352E224AF0BC7E3.quest_subtitle: "Sky Vane"
 	quest.7352E224AF0BC7E3.title: "For the Keystone"
@@ -1456,6 +1459,7 @@
 	task.55731345C39ADD4A.title: "Take the captain's log"
 	task.55967B59F6B134DD.title: "Face STEWARD's last defence"
 	task.56C89132087C2D49.title: "Once you've forged the Concord or entered STEWARD's facility, stand at the first grave and go down the steps that open"
+	task.56D4EE988D51716D.title: "Go aboard the Porchlight"
 	task.57531CCB67B5B8B2.title: "Hold the Vigilite lens near a Restless"
 	task.5840C8704ADC6458.title: "Read the Keystone Protocol"
 	task.58DBD3A0D577269E.title: "Read this, then click here to complete"
