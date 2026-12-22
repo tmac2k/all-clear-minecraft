@@ -203,6 +203,22 @@ public class AllClearState extends SavedData {
         setDirty();
     }
 
+    // ---------------------------------------------------------------- the Custodian
+
+    @Nullable private UUID custodian;
+
+    /** The bunker guard now standing (Keystone.guard), or null before one has woken. */
+    @Nullable
+    public UUID getCustodian() {
+        return custodian;
+    }
+
+    public void setCustodian(@Nullable UUID id) {
+        if (java.util.Objects.equals(custodian, id)) return;
+        custodian = id;
+        setDirty();
+    }
+
     // ---------------------------------------------------------------- crew
 
     /** Crew variants 1–5 in turn, so placing pods one after another gives all five faces. */
@@ -282,6 +298,7 @@ public class AllClearState extends SavedData {
         }
         if (tag.contains("Profile")) state.profile = tag.getString("Profile");
         state.toolbox = tag.getBoolean("Toolbox");
+        if (tag.hasUUID("Custodian")) state.custodian = tag.getUUID("Custodian");
         if (tag.contains("Landing")) state.landing = tag.getString("Landing");
         state.huntMoons = tag.getInt("HuntMoons");
         state.lastHuntMoonDay = tag.contains("LastHuntMoonDay") ? tag.getLong("LastHuntMoonDay") : -1;
@@ -338,6 +355,7 @@ public class AllClearState extends SavedData {
         tag.putString("HuntMode", huntMode.name());
         tag.putString("Profile", profile);
         tag.putBoolean("Toolbox", toolbox);
+        if (custodian != null) tag.putUUID("Custodian", custodian);
         tag.putString("Landing", landing);
         tag.putInt("HuntMoons", huntMoons);
         tag.putLong("LastHuntMoonDay", lastHuntMoonDay);

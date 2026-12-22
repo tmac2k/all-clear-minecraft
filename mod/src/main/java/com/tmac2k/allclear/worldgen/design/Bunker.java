@@ -58,7 +58,8 @@ import net.minecraft.world.level.block.state.properties.SlabType;
  * sealed in the wall behind its screen (the dead seventh shows through its tinted glass).
  */
 public final class Bunker implements Design {
-    static final int FLOOR = -9, CEIL = FLOOR + 4;
+    public static final int FLOOR = -9;
+    static final int CEIL = FLOOR + 4;
     static final BlockState CONCRETE = Blocks.GRAY_CONCRETE.defaultBlockState();
     static final BlockState DEEP = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
     static final BlockState AIR = Blocks.AIR.defaultBlockState();

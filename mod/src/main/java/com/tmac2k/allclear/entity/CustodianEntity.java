@@ -26,6 +26,9 @@ public class CustodianEntity extends IronGolem {
     private final ServerBossEvent bar = new ServerBossEvent(Component.translatable("entity.allclear.custodian"),
             BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.NOTCHED_10);
 
+    /** On the one that guards the bunker (Keystone.guard), not on spawn-egg or elder ones. */
+    public static final String GUARD_TAG = "allclear_guard";
+
     public CustodianEntity(EntityType<? extends IronGolem> type, Level level) {
         super(type, level);
         xpReward = 60;
@@ -57,6 +60,11 @@ public class CustodianEntity extends IronGolem {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        // Replaced while it was off in unloaded country: there is only ever one.
+        if (tickCount % 20 == 0 && getPersistentData().getBoolean(GUARD_TAG)) {
+            var current = com.tmac2k.allclear.world.AllClearState.get(level()).getCustodian();
+            if (current != null && !current.equals(getUUID())) { discard(); return; }
+        }
         bar.setProgress(getHealth() / getMaxHealth());
         slam();
         windupStep();
@@ -165,6 +173,18 @@ public class CustodianEntity extends IronGolem {
             e.setDeltaMovement(away.x * 0.9, 0.5, away.z * 0.9);
             e.hurtMarked = true;
         }
+    }
+
+    /** A player killing the guard ends it for good; dying any other way, it wakes again on the next visit. */
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource source) {
+        super.die(source);
+        if (level().isClientSide || getPersistentData().getBoolean("allclear_elder")) return;
+        if (!(source.getEntity() instanceof Player) && !(getKillCredit() instanceof Player)) return;
+        var state = com.tmac2k.allclear.world.AllClearState.get(level());
+        // A guard from before the tag (no guard remembered yet) counts too.
+        if (getPersistentData().getBoolean(GUARD_TAG) || state.getCustodian() == null)
+            state.firstTime(com.tmac2k.allclear.story.Keystone.CUSTODIAN_DOWN);
     }
 
     /** Shot from the dark: its plating turns half of it, and it comes for the shooter, fast and from farther off. */

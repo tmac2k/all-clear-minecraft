@@ -1,9 +1,12 @@
 package com.tmac2k.allclear.story;
 
 import com.tmac2k.allclear.AllClear;
+import com.tmac2k.allclear.entity.CustodianEntity;
 import com.tmac2k.allclear.registry.ModBlocks;
 import com.tmac2k.allclear.registry.StoryItems;
 import com.tmac2k.allclear.world.AllClearState;
+import com.tmac2k.allclear.worldgen.BuildPiece;
+import com.tmac2k.allclear.worldgen.design.Bunker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -12,7 +15,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Chapter 5, Keystone (game plan stage 6): a Keystone Protocol bunker. Inside: the seven-day monitor
@@ -21,6 +28,8 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  */
 public final class Keystone {
     private Keystone() {}
+
+    public static final String CUSTODIAN_DOWN = "custodian_down";
 
     static final ResourceKey<Structure> BUNKER = ResourceKey.create(Registries.STRUCTURE, AllClear.id("bunker"));
 
@@ -49,7 +58,7 @@ public final class Keystone {
                 }
             }
         }
-        if (AllClearState.get(level).getChapter() >= 5 && Story.award(player, "custodian_woke")) custodian(player, level);
+        if (AllClearState.get(level).getChapter() >= 5) custodian(player, level);
     }
 
     /** Taking the bunker's documents from their lecterns. */
@@ -90,14 +99,75 @@ public final class Keystone {
         }
     }
 
-    /** Somewhere deeper in the bunker, something old starts up. */
+    /**
+     * The Custodian guards the vault until a player kills it: every visit to a bunker makes sure it is
+     * there, waking it again if it has gone and bringing it back if it has strayed outside.
+     */
     static void custodian(ServerPlayer player, ServerLevel level) {
-        BlockPos spot = QuietEarth.openFloor(level, player.blockPosition(), 8, 16);
-        if (spot == null) spot = QuietEarth.openFloor(level, player.blockPosition(), 3, 24);
-        if (spot == null) spot = player.blockPosition();   // never inside a wall
-        var c = StoryItems.CUSTODIAN.get().spawn(level, spot, MobSpawnType.EVENT);
-        if (c != null) c.setTarget(player);
-        Thoughts.think(player, "custodian");
-        AllClear.LOGGER.info("[STORY] the Custodian wakes for {} at {}", player.getGameProfile().getName(), spot);
+        if (Bestiary.kills(player, Bestiary.Kind.CUSTODIAN) > 0) AllClearState.get(level).firstTime(CUSTODIAN_DOWN);
+        var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        var start = level.structureManager().getStructureWithPieceAt(player.blockPosition(), registry.get(BUNKER));
+        if (!start.isValid() || !(start.getPieces().get(0) instanceof BuildPiece piece)) return;
+        var guard = guard(level, home(piece.origin(), piece.rot(), player.blockPosition()), piece.getBoundingBox());
+        // The first time each player meets it: it has heard them, and they know something is awake.
+        if (guard != null && Story.award(player, "custodian_woke")) {
+            guard.setTarget(player);
+            Thoughts.think(player, "custodian");
+        }
+    }
+
+    /**
+     * Where the Custodian stands: the monitor room, deepest in the bunker and well below ground, in
+     * whichever of three places is farthest from the player. Never the trench or the mound above.
+     */
+    public static BlockPos home(BlockPos origin, Rotation rot, BlockPos player) {
+        BlockPos best = null;
+        for (int x : new int[] {0, -9, 9}) {
+            BlockPos p = origin.offset(new BlockPos(x, Bunker.FLOOR, 36).rotate(rot));
+            if (best == null || p.distSqr(player) > best.distSqr(player)) best = p;
+        }
+        return best;
+    }
+
+    /**
+     * The one Custodian of this world, at or brought to {@code home}. Null once a player has killed it,
+     * or while the bunker's entities are still loading.
+     */
+    public static CustodianEntity guard(ServerLevel level, BlockPos home, BoundingBox bunker) {
+        AllClearState state = AllClearState.get(level);
+        if (state.has(CUSTODIAN_DOWN)) return null;
+        // Don't call it missing before the chunks' entities are in.
+        for (int cx = bunker.minX() >> 4; cx <= bunker.maxX() >> 4; cx++)
+            for (int cz = bunker.minZ() >> 4; cz <= bunker.maxZ() >> 4; cz++)
+                if (!level.areEntitiesLoaded(ChunkPos.asLong(cx, cz))) return null;
+        CustodianEntity c = null;
+        if (state.getCustodian() != null && level.getEntity(state.getCustodian()) instanceof CustodianEntity known && known.isAlive()) c = known;
+        if (c == null) {
+            // One already standing about (a world from before it was remembered, or one that wandered off).
+            var near = level.getEntitiesOfClass(CustodianEntity.class, AABB.of(bunker).inflate(96),
+                    e -> e.isAlive() && !e.getPersistentData().getBoolean("allclear_elder"));
+            if (!near.isEmpty()) c = near.get(0);
+        }
+        boolean woke = c == null;
+        if (woke) {
+            BlockPos spot = Shelter.open(level, home) && Shelter.open(level, home.above()) ? home : QuietEarth.openFloor(level, home, 0, 6);
+            c = StoryItems.CUSTODIAN.get().spawn(level, spot == null ? home : spot, MobSpawnType.EVENT);
+            if (c == null) return null;
+            AllClear.LOGGER.info("[STORY] the Custodian wakes at {}", c.blockPosition());
+        } else if (strayed(level, c, home, bunker)) {
+            c.getNavigation().stop();
+            c.setTarget(null);
+            c.teleportTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
+            AllClear.LOGGER.info("[STORY] the Custodian returns to its post at {}", home);
+        }
+        c.getPersistentData().putBoolean(CustodianEntity.GUARD_TAG, true);
+        state.setCustodian(c.getUUID());
+        return c;
+    }
+
+    /** Outside the bunker or up at ground level, with nobody near enough to see it go. */
+    private static boolean strayed(ServerLevel level, CustodianEntity c, BlockPos home, BoundingBox bunker) {
+        boolean out = !bunker.isInside(c.blockPosition()) || c.getY() > home.getY() + 6.5;
+        return out && c.getTarget() == null && level.players().stream().noneMatch(p -> !p.isSpectator() && p.distanceToSqr(c) < 16 * 16);
     }
 }
