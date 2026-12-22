@@ -29,6 +29,7 @@ public final class SkyLights {
 
     public static void register(IEventBus bus) {
         bus.addListener(SkyLights::render);
+        bus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> { Ship.clientOrigin = null; Ship.clientSigned = false; });
     }
 
     /** How bright the hail is at {@code time} ticks: 1 in a flash, a low ember between them. */

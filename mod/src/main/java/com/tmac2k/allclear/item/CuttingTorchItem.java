@@ -44,6 +44,7 @@ public class CuttingTorchItem extends Item {
         BlockState state = level.getBlockState(pos);
         if (!state.is(CUTTABLE)) return InteractionResult.PASS;
         if (level instanceof ServerLevel sl) {
+            if (com.tmac2k.allclear.sky.Ship.isHull(sl, pos)) return InteractionResult.FAIL;   // the Porchlight is not salvage
             boolean torn = state.is(ModBlocks.TORN_HULL_PLATE.get()) || state.is(ModBlocks.TORN_HULL_PLATE_ORANGE.get());
             ItemStack out = torn ? new ItemStack(ModBlocks.HULL_PLATE.get(), 2) : new ItemStack(state.getBlock().asItem());
             level.destroyBlock(pos, false, ctx.getPlayer());

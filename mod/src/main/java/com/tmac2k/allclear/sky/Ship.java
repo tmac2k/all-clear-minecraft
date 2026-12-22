@@ -59,7 +59,7 @@ public final class Ship {
     /** Ship's voice: amber, with its own chime. It reads a checklist; it has no opinions. */
     static final int VOICE = Thoughts.SHIP;
     /** The airlock holds both hatches shut this long while it cycles. */
-    static final int CYCLE_TICKS = 60;
+    static final int CYCLE_TICKS = 60, TURN_TICKS = 100;
     /** The hangar's light banks come on this far apart. */
     static final int BANK_TICKS = 30;
 
@@ -76,6 +76,7 @@ public final class Ship {
         bus.addListener(Ship::onBreak);
         bus.addListener(Ship::onDetonate);
         bus.addListener(Ship::onUse);
+        bus.addListener(Ship::onPiston);
     }
 
     // ---------------------------------------------------------------- saved
@@ -91,7 +92,9 @@ public final class Ship {
         boolean outerOpen, innerOpen;
         /** The airlock's cycle: when it began (0 when idle) and whether it began from the hangar side. */
         transient long cycle;
-        transient boolean cycleInward;
+        transient boolean cycleInward, cycleKnown, turnOuter;
+        transient long openedAt, turnAt;
+        transient int openedCount;
         /** When the bunk lamp will light: someone has walked up to the bunks. */
         transient long lampAt;
         /** The survey pilot has signed the crew board; their bunk lamp is switched off by hand. */
@@ -233,7 +236,8 @@ public final class Ship {
         draw(level, d);
         long now = level.getGameTime();
         // Who is where: the hangar, each side of each hatch, the chamber, the decks.
-        boolean knownInHangar = false, knownAtOuter = false, atInner = false, inChamber = false, knownInChamber = false;
+        boolean knownInHangar = false, knownAtOuter = false, atInner = false, knownInChamber = false;
+        int inChamber = 0;
         boolean knownInside = false, knownPastCorridor = false, knownAtBunks = false;
         int crew = 0, within = 0;
         for (ServerPlayer p : level.players()) {
@@ -245,10 +249,10 @@ public final class Ship {
             }
             Thoughts.think(p, "porchlight_seen");
             boolean known = recognised(p);
-            boolean hangar = inBox(l, Porchlight.OUTER_X + 1, Porchlight.DECK1, Porchlight.Z0, Porchlight.X1, Porchlight.TOP, Porchlight.Z1);
+            boolean hangar = l[0] > Porchlight.OUTER_X && l[1] >= Porchlight.DECK1 && section(l);
             boolean door = inBox(l, Porchlight.OUTER_X, Porchlight.DECK1, -4, Porchlight.OUTER_X + 6, Porchlight.DECK1 + 5, 3);
             boolean chamber = inBox(l, Porchlight.INNER_X + 1, Porchlight.DECK1, Porchlight.LOCK_Z0, Porchlight.OUTER_X - 1, Porchlight.DECK1 + 6, Porchlight.LOCK_Z1);
-            boolean inside = l[0] < Porchlight.INNER_X && aboard(d, p.blockPosition());
+            boolean inside = section(l) && (l[0] < Porchlight.INNER_X || l[0] < Porchlight.OUTER_X && l[1] > Porchlight.DECK1 + 6);   // the overlook sits over the lock
             if (hangar && known) knownInHangar = true;
             if (hangar && known && stewardSpeaks(level)) Thoughts.say(p, "steward_porchlight_apron", Thoughts.STEWARD);
             if (door) {
@@ -256,7 +260,7 @@ public final class Ship {
                 else hail(level, p);
             }
             if (chamber) {
-                inChamber = true;
+                inChamber++;
                 knownInChamber |= known;
             }
             if (inBox(l, Porchlight.INNER_X - 6, Porchlight.DECK1, -4, Porchlight.INNER_X, Porchlight.DECK1 + 5, 3)) atInner = true;   // nobody is ever shut in
@@ -415,46 +419,77 @@ public final class Ship {
      * shut for three seconds while it cycles, then the far one opens. Nobody is shut in: from inside the ship the
      * inner hatch opens for anyone, and a chamber holding nobody the ship knows lets them back out to the hangar.
      */
-    private static void airlock(ServerLevel level, Data d, long now, boolean knownAtOuter, boolean atInner, boolean inChamber, boolean knownInChamber, int crew, int within) {
+    /**
+     * One hatch at a time, and nobody is ever shut in. Empty, the lock opens toward whoever waits (taking turns when
+     * somebody waits at each side). Occupied, it shuts both hatches, holds three seconds, then opens the far one: the
+     * inner hatch only for a cycle a known suit took part in. If that leaves somebody waiting, it turns round.
+     */
+    private static void airlock(ServerLevel level, Data d, long now, boolean knownAtOuter, boolean atInner, int chamber, boolean knownInChamber, int crew, int within) {
         boolean outer, inner;
-        if (!inChamber) {
-            d.cycle = 0;
-            d.cycleSaid = false;
-            outer = knownAtOuter;
+        if (chamber == 0) {
+            d.cycle = d.openedAt = 0;
+            d.cycleSaid = d.cycleKnown = false;
+            if (knownAtOuter && atInner) {
+                if (now - d.turnAt > TURN_TICKS) {
+                    d.turnOuter = !d.turnOuter;
+                    d.turnAt = now;
+                }
+            } else {
+                d.turnOuter = knownAtOuter;
+                d.turnAt = now;
+            }
+            outer = knownAtOuter && d.turnOuter;
             inner = atInner && !outer;
         } else {
             if (d.cycle == 0) {
                 d.cycle = now;
+                d.openedAt = 0;
+                d.cycleKnown = false;
                 d.cycleInward = d.outerOpen || !d.innerOpen;
                 sound(level, d, 67, Porchlight.DECK1 + 2, 0, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, 0.5F, 0.5F);
             }
-            boolean cycling = now - d.cycle < CYCLE_TICKS;
-            boolean toShip = d.cycleInward && knownInChamber;
-            outer = !cycling && !toShip;
-            inner = !cycling && toShip;
-            if (!cycling && toShip)
+            d.cycleKnown |= knownInChamber;
+            // Somebody is waiting at the hatch that stayed shut, or came in after this one opened: turn the lock round.
+            if (d.openedAt != 0 && now - d.openedAt > TURN_TICKS && ((d.cycleInward && d.cycleKnown ? knownAtOuter : atInner) || chamber > d.openedCount)) {
+                d.cycleInward = !(d.cycleInward && d.cycleKnown);
+                if (d.cycleInward) d.cycleKnown = true;   // opened from inside: crew are letting them in
+                d.cycle = now;
+                d.openedAt = 0;
+                d.cycleSaid = false;
+                sound(level, d, 67, Porchlight.DECK1 + 2, 0, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, 0.5F, 0.5F);
+            }
+            boolean toShip = d.cycleInward && d.cycleKnown;
+            if (d.openedAt == 0) {
+                d.outerOpen = hatch(level, d, Porchlight.OUTER_X, false, d.outerOpen);
+                d.innerOpen = hatch(level, d, Porchlight.INNER_X, false, d.innerOpen);
+                if (d.outerOpen || d.innerOpen) d.cycle = now;   // the count starts once both are shut
+                if (d.outerOpen || d.innerOpen || now - d.cycle < CYCLE_TICKS) return;
+                d.openedAt = now;
+                d.openedCount = chamber;
+                boolean lamps = !toShip && !d.cycleInward && !d.cycleSaid && within == 0 && d.stage >= Porchlight.AWAKE;
                 for (ServerPlayer p : level.players()) {
                     int[] l = local(d, p.blockPosition());
-                    if (inBox(l, Porchlight.INNER_X + 1, Porchlight.DECK1, Porchlight.LOCK_Z0, Porchlight.OUTER_X - 1, Porchlight.DECK1 + 6, Porchlight.LOCK_Z1) && recognised(p))
-                        Thoughts.say(p, "porchlight_welcome", VOICE, COUNT[Math.min(crew, COUNT.length - 1)]);
+                    if (!inBox(l, Porchlight.INNER_X + 1, Porchlight.DECK1, Porchlight.LOCK_Z0, Porchlight.OUTER_X - 1, Porchlight.DECK1 + 6, Porchlight.LOCK_Z1) || !recognised(p)) continue;
+                    if (toShip) Thoughts.say(p, "porchlight_welcome", VOICE, COUNT[Math.min(crew, COUNT.length - 1)]);
+                    else if (lamps) Thoughts.speak(p, d.lampOff ? "porchlight_lamps_out" : "porchlight_lamp_on", VOICE);   // nobody left aboard: the ship counts its lamps
                 }
-            // On the way out, with nobody left aboard: the ship counts its lamps.
-            if (!cycling && !toShip && !d.cycleInward && !d.cycleSaid && within == 0 && d.stage >= Porchlight.AWAKE) {
-                d.cycleSaid = true;
-                for (ServerPlayer p : level.players()) {
-                    int[] l = local(d, p.blockPosition());
-                    if (inBox(l, Porchlight.INNER_X + 1, Porchlight.DECK1, Porchlight.LOCK_Z0, Porchlight.OUTER_X - 1, Porchlight.DECK1 + 6, Porchlight.LOCK_Z1) && recognised(p))
-                        Thoughts.speak(p, d.lampOff ? "porchlight_lamps_out" : "porchlight_lamp_on", VOICE);
-                }
-                if (d.lampOff) {
-                    d.lampOff = false;
-                    d.setDirty();
-                    sound(level, d, Porchlight.BUNK_X0 - 2, Porchlight.DECK2 + 2, Porchlight.Z1 - 1, net.minecraft.sounds.SoundEvents.LEVER_CLICK, 0.6F, 1.6F);
+                if (lamps) {
+                    d.cycleSaid = true;
+                    if (d.lampOff) {
+                        d.lampOff = false;
+                        d.setDirty();
+                        sound(level, d, Porchlight.BUNK_X0 - 2, Porchlight.DECK2 + 2, Porchlight.Z1 - 1, net.minecraft.sounds.SoundEvents.LEVER_CLICK, 0.6F, 1.6F);
+                    }
                 }
             }
+            outer = !toShip;
+            inner = toShip;
         }
-        d.outerOpen = hatch(level, d, Porchlight.OUTER_X, outer, d.outerOpen);
-        d.innerOpen = hatch(level, d, Porchlight.INNER_X, inner, d.innerOpen);
+        // Shut first; a hatch opens only once the other one really is shut.
+        if (!outer) d.outerOpen = hatch(level, d, Porchlight.OUTER_X, false, d.outerOpen);
+        if (!inner) d.innerOpen = hatch(level, d, Porchlight.INNER_X, false, d.innerOpen);
+        if (outer && !d.innerOpen) d.outerOpen = hatch(level, d, Porchlight.OUTER_X, true, d.outerOpen);
+        if (inner && !d.outerOpen) d.innerOpen = hatch(level, d, Porchlight.INNER_X, true, d.innerOpen);
     }
 
     private static final String[] COUNT = {"none", "one", "two", "three", "four", "five", "six", "more than six"};
@@ -466,7 +501,7 @@ public final class Ship {
     private static boolean hatch(ServerLevel level, Data d, int x, boolean open, boolean wasOpen) {
         if (open == wasOpen) return wasOpen;
         BlockPos lo = d.origin.offset(x, Porchlight.HATCH_Y0, Porchlight.HATCH_Z0), hi = d.origin.offset(x, Porchlight.HATCH_Y1, Porchlight.HATCH_Z1);
-        if (!level.isLoaded(lo)) return wasOpen;
+        if (!level.isLoaded(lo) || !level.isLoaded(hi)) return wasOpen;
         if (!open && !level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, net.minecraft.world.phys.AABB.encapsulatingFullBlocks(lo, hi).inflate(0.3, 0, 0.3)).isEmpty()) return true;
         for (BlockPos at : BlockPos.betweenClosed(lo, hi)) {
             BlockState now = level.getBlockState(at);
@@ -541,7 +576,7 @@ public final class Ship {
      * suit answers for itself; a crewmate can still walk a stranger through the lock.
      */
     public static boolean recognised(ServerPlayer p) {
-        return Story.has(p, ABOARD) || Story.has(p, "radio_called") || p.getInventory().contains(new ItemStack(ModBlocks.RADIO.get()));
+        return Story.has(p, ABOARD) || Story.has(p, "radio_called") || p.getInventory().hasAnyMatching(s -> s.is(ModBlocks.RADIO.get().asItem()));
     }
 
     /** Supper is held for six: each morning a place whose plate is gone is laid again. Only into empty cells. */
@@ -559,11 +594,28 @@ public final class Ship {
 
     /** A bunk is a bunk: use one and you wake there. */
     private static void onUse(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer p) || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
         if (!(p.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         Data d = Data.get(level.getServer());
         if (d.origin == null) return;
         int[] l = local(d, event.getPos());
+        if (!inBox(l, Porchlight.X0, 0, Porchlight.Z0, Porchlight.X1, Porchlight.TOP, Porchlight.Z1)) return;
+        boolean bunk = l[1] >= Porchlight.DECK2 + 1 && l[1] <= Porchlight.DECK2 + 2 && l[2] >= Porchlight.Z1 - 3 && l[2] <= Porchlight.Z1 - 1
+                && Math.floorMod(l[0] - Porchlight.BUNK_X0, Porchlight.BUNK_STEP) <= 1 && Math.floorDiv(l[0] - Porchlight.BUNK_X0, Porchlight.BUNK_STEP) >= 0
+                && Math.floorDiv(l[0] - Porchlight.BUNK_X0, Porchlight.BUNK_STEP) < Porchlight.BUNKS.length && level.getBlockEntity(event.getPos()) == null;
+        boolean ours = bunk || isControl(l);
+        if (!ours) return;
+        // One answer a second, from one hand: a held button must not queue a page of replies.
+        Long last = CLICKED.get(p.getUUID());
+        long tick = level.getGameTime();
+        if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND || last != null && tick - last < 20) {
+            if (bunk || !(level.getBlockState(event.getPos()).getBlock() instanceof net.minecraft.world.level.block.ButtonBlock)) {
+                event.setCanceled(true);
+                event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            }
+            return;
+        }
+        CLICKED.put(p.getUUID(), tick);
         if (controls(level, p, d, l, event.getPos())) {
             // A button still clicks; a sign must not open for editing.
             if (!(level.getBlockState(event.getPos()).getBlock() instanceof net.minecraft.world.level.block.ButtonBlock)) {
@@ -572,9 +624,8 @@ public final class Ship {
             }
             return;
         }
-        if (l[1] < Porchlight.DECK2 + 1 || l[1] > Porchlight.DECK2 + 2 || l[2] < Porchlight.Z1 - 3 || l[2] > Porchlight.Z1 - 1) return;
-        int i = Math.floorDiv(l[0] - Porchlight.BUNK_X0, Porchlight.BUNK_STEP), dx = Math.floorMod(l[0] - Porchlight.BUNK_X0, Porchlight.BUNK_STEP);
-        if (i < 0 || i >= Porchlight.BUNKS.length || dx > 1) return;
+        if (!bunk) return;
+        int i = Math.floorDiv(l[0] - Porchlight.BUNK_X0, Porchlight.BUNK_STEP);
         if (i > 0 && level.getServer().getPlayerCount() <= 1) {
             // Alone, the other bunks are somebody else's.
             String name = Porchlight.BUNKS[i];
@@ -595,6 +646,14 @@ public final class Ship {
      * The three things aboard that answer a hand: the crew board (sign by your name), the two buttons that answer a
      * request to board, and your own bunk lamp. True when the click was one of them.
      */
+    private static final java.util.Map<java.util.UUID, Long> CLICKED = new java.util.HashMap<>();
+
+    private static boolean isControl(int[] l) {
+        return l[0] == Porchlight.BOARD_X && l[2] == Porchlight.BOARD_Z0 && (l[1] == Porchlight.BOARD_Y || l[1] == Porchlight.BOARD_Y - 1)
+                || l[0] == Porchlight.ANSWER_X && l[1] == Porchlight.ANSWER_Y && (l[2] == Porchlight.DECLINE_Z || l[2] == Porchlight.ADMIT_Z)
+                || l[0] == Porchlight.BUNK_X0 - 2 && l[1] == Porchlight.DECK2 + 2 && l[2] == Porchlight.Z1 - 1;
+    }
+
     private static boolean controls(ServerLevel level, ServerPlayer p, Data d, int[] l, BlockPos pos) {
         if (l[0] == Porchlight.BOARD_X && l[2] == Porchlight.BOARD_Z0 && (l[1] == Porchlight.BOARD_Y || l[1] == Porchlight.BOARD_Y - 1)) {
             sign(level, p, d);
@@ -652,8 +711,15 @@ public final class Ship {
         return l[0] >= x0 && l[0] <= x1 && l[1] >= y0 && l[1] <= y1 && l[2] >= z0 && l[2] <= z1;
     }
 
+    /** Within the eight-sided hull itself: standing on its roof or its shoulders is not aboard. */
+    private static boolean section(int[] l) {
+        if (l[0] < Porchlight.X0 || l[0] > Porchlight.X1 || l[1] <= 0 || l[1] >= Porchlight.TOP) return false;
+        int in = Porchlight.inset(l[1]);
+        return l[2] > Porchlight.Z0 + in && l[2] < Porchlight.Z1 - in;
+    }
+
     private static boolean aboard(Data d, BlockPos p) {
-        return d.origin != null && inBox(local(d, p), Porchlight.X0, 0, Porchlight.Z0, Porchlight.X1, Porchlight.TOP, Porchlight.Z1);
+        return d.origin != null && section(local(d, p));
     }
 
     /** Anywhere in the hull, the open hangar included. */
@@ -688,6 +754,7 @@ public final class Ship {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         if (!(event.getEntity() instanceof Enemy)) return;
         Entity e = event.getEntity();
+        if (e.hasCustomName() || e instanceof net.minecraft.world.entity.boss.wither.WitherBoss) return;   // somebody's, or somebody's materials
         if (onShip(Data.get(level.getServer()), e.getX(), e.getY(), e.getZ())) event.setCanceled(true);
     }
 
@@ -695,8 +762,7 @@ public final class Ship {
     private static void sweep(ServerLevel level, Data d) {
         var box = new net.minecraft.world.phys.AABB(d.origin.getX() + Porchlight.MIN_X - 4, d.origin.getY() - 8, d.origin.getZ() + Porchlight.MIN_Z - 4,
                 d.origin.getX() + Porchlight.MAX_X + 5, d.origin.getY() + Porchlight.MAX_Y + 24, d.origin.getZ() + Porchlight.MAX_Z + 5);
-        if (!level.isLoaded(d.origin)) return;
-        for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box, m -> m instanceof Enemy && !m.hasCustomName())) {
+        for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box, m -> m instanceof Enemy && !m.hasCustomName() && !(m instanceof net.minecraft.world.entity.boss.wither.WitherBoss))) {
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, mob.getX(), mob.getY() + 1, mob.getZ(), 12, 0.3, 0.5, 0.3, 0.02);
             mob.discard();
         }
@@ -711,6 +777,7 @@ public final class Ship {
         Data d = Data.get(level.getServer());
         if (d.origin == null) return;
         int lx = (int) Math.floor(event.getX()) - d.origin.getX(), lz = (int) Math.floor(event.getZ()) - d.origin.getZ();
+        if (event.getY() < level.getSeaLevel() - 3) return;   // caves and the deep are not in its shade
         if (lx >= Porchlight.MIN_X && lx <= Porchlight.MAX_X && lz >= Porchlight.MIN_Z && lz <= Porchlight.MAX_Z) {
             event.setSpawnCancelled(true);
             event.setCanceled(true);
@@ -746,6 +813,17 @@ public final class Ship {
         Data d = Data.get(level.getServer());
         if (d.origin == null) return;
         event.getAffectedBlocks().removeIf(pos -> hull(level, d, pos));
+    }
+
+    /** No piston pushes or pulls the hull. */
+    private static void onPiston(net.neoforged.neoforge.event.level.PistonEvent.Pre event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
+        Data d = Data.get(level.getServer());
+        if (d.origin == null || !inBox(local(d, event.getPos()), Porchlight.MIN_X - 16, -16, Porchlight.MIN_Z - 16, Porchlight.MAX_X + 16, Porchlight.MAX_Y + 16, Porchlight.MAX_Z + 16)) return;
+        var helper = event.getStructureHelper();
+        if (helper == null || !helper.resolve()) return;
+        for (BlockPos p : helper.getToPush()) if (hull(level, d, p)) { event.setCanceled(true); return; }
+        for (BlockPos p : helper.getToDestroy()) if (hull(level, d, p)) { event.setCanceled(true); return; }
     }
 
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {

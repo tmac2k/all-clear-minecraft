@@ -193,7 +193,7 @@ public final class Porchlight implements Design {
     // ---------------------------------------------------------------- the hull, cell by cell
 
     /** How far the side wall stands in from the full beam at this height. */
-    static int inset(int y) {
+    public static int inset(int y) {
         return Math.max(0, Math.max(CHAMFER - y, y - (TOP - CHAMFER)));
     }
 

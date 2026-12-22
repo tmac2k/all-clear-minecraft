@@ -231,4 +231,22 @@ public final class PorchlightGameTests {
             done(h, p);
         });
     }
+
+    @GameTest(template = PLATFORM, batch = "porchlight_roof", timeoutTicks = 200)
+    public static void standingOnTheHullIsNotAboard(GameTestHelper h) {
+        BlockPos o = ship(h);
+        ServerLevel level = h.getLevel();
+        // A stranger on the chamfered shoulder, outside the plating, and another on the roof.
+        ServerPlayer shoulder = crew(h, o, 0, 32, Porchlight.Z0, false);
+        ServerPlayer roof = crew(h, o, 0, Porchlight.TOP + 1, 0, false);
+        h.runAfterDelay(60, () -> {
+            h.assertFalse(Ship.aboard(shoulder), "the shoulder is outside");
+            h.assertFalse(Ship.aboard(roof), "so is the roof");
+            h.assertFalse(com.tmac2k.allclear.story.Story.has(shoulder, "porchlight_aboard"), "nobody boards by landing on it");
+            h.assertTrue(Ship.Data.get(level.getServer()).stage() == 0, "and the ship sleeps on");
+            h.assertTrue(at(h, o, Porchlight.OUTER_X, Porchlight.HATCH_Y0, 0) == Porchlight.HATCH && at(h, o, Porchlight.INNER_X, Porchlight.HATCH_Y0, 0) == Porchlight.HATCH, "both hatches shut");
+            done(h, shoulder);
+            done(h, roof);
+        });
+    }
 }
