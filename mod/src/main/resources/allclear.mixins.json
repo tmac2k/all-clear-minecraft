@@ -19,7 +19,8 @@
     "client.PanoramaRendererMixin",
     "client.ScreenMixin",
     "client.LevelLoadingScreenMixin",
-    "client.ParticleEngineMixin"
+    "client.ParticleEngineMixin",
+    "client.SoundEngineMixin"
   ],
   "injectors": {
     "defaultRequire": 1

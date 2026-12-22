@@ -439,7 +439,8 @@ public final class ShotDirector {
             }
             case "fps" -> AllClear.LOGGER.info("[SHOTS] fps {} ({})", mc.getFps(), arg);   // the frame rate, labelled
             // The sound channels in use, as F3 shows them: static/max + streaming/max (8 streams for the whole game).
-            case "sounds" -> AllClear.LOGGER.info("[SHOTS] sounds {} ({})", mc.getSoundManager().getDebugString(), arg);
+            case "sounds" -> AllClear.LOGGER.info("[SHOTS] sounds {} world gain {} ({})", mc.getSoundManager().getDebugString(),
+                    com.tmac2k.allclear.client.cinematic.ClientCinematics.worldSoundGain(), arg);
             case "state" -> AllClear.LOGGER.info("[SHOTS] state: screen={} window={}x{} gui={}x{} {}",
                     mc.screen == null ? "none" : mc.screen.getClass().getSimpleName(),
                     mc.getWindow().getWidth(), mc.getWindow().getHeight(),

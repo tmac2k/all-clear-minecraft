@@ -246,6 +246,19 @@ public final class ClientCinematics {
 
     // ---------------------------------------------------------------- while it plays
 
+    /**
+     * How loud the world may be, 0-1 (see SoundEngineMixin): silent from the moment the server asks for the
+     * opening until it hands off, then up with the picture fade. Worked out from what is on screen, never
+     * stored, so no way out of the cinematic can leave the game muted.
+     */
+    public static float worldSoundGain() {
+        if (pending != null || Minecraft.getInstance().screen instanceof CinematicScreen) return 0F;
+        long start = handoffFadeStart;
+        if (start < 0) return 1F;
+        float t = Math.min(1F, (Util.getMillis() - start) / (float) HANDOFF_FADE_MS);
+        return t * t;
+    }
+
     /** No game or menu music under the cinematic. */
     private static void onSelectMusic(SelectMusicEvent event) {
         if (Minecraft.getInstance().screen instanceof CinematicScreen) event.setMusic(null);

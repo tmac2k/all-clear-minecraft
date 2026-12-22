@@ -18,6 +18,13 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.1.2 (2026-12-22, beta)
+
+**All Clear 0.1.2: a quiet opening**
+
+- **The opening cinematic plays without the game's noise behind it.** The world is silent while it runs, and its sound
+  fades in with the picture as you wake in the lander. Your volume settings aren't changed.
+
 ## 0.1.1 (2026-12-22, beta)
 
 **All Clear 0.1.1: Ancient Cities are back**
