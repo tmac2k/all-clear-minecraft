@@ -18,6 +18,14 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.1.4 (2026-12-22, beta)
+
+**All Clear 0.1.4: The Recall under the opening**
+
+- **The opening cinematic now plays The Recall,** the title theme, in place of its quiet drone. The world stays
+  silent under it as before, and the signal cue still sounds on its three scenes.
+- With the story music setting Off, the cinematic keeps its old ambient bed.
+
 ## 0.1.3 (2026-12-22, beta)
 
 **All Clear 0.1.3: the version on screen**
