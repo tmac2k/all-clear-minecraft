@@ -28,8 +28,8 @@ import org.jetbrains.annotations.Nullable;
  */
 final class CinematicAudio {
     private static final float AMBIENT_LEVEL = 0.55F;
-    /** A score track as the bed: music, so nearly full, with room left for the signal cue over it. */
-    private static final float SCORE_LEVEL = 0.9F;
+    /** A score track as the bed: its own mix level (the music jar sets 0.4), so it is as loud as on the title screen. */
+    private static final float SCORE_LEVEL = 1.0F;
     private static final float SIGNAL_LEVEL = 0.7F;
     /** Volume change per sound tick (20 per second): a full fade takes about a second. */
     private static final float FADE_STEP = 0.05F;
