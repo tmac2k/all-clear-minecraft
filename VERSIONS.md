@@ -18,6 +18,14 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.1.1 (2026-12-22, beta)
+
+**All Clear 0.1.1: Ancient Cities are back**
+
+- **Ancient Cities generate again,** so the First Listener quest in Chapter 5 has a place to send you, and the
+  Explorer's Compass can point to one.
+- In an existing world they only appear in chunks nobody has explored yet, so expect to travel.
+
 ## 0.1.0 (2026-12-22, beta)
 
 **All Clear 0.1.0: ship's storage, open mods, and safe pipes**
