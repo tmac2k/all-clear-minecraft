@@ -29,20 +29,20 @@ shot pb_04_dome_spares
 run tp @s ~ ~12 ~-12 112 12
 wait 60
 shot pb_05_hydroponics
-# [4 28 6] medical
-run tp @s ~ ~ ~12 72 12
+# [-9 28 6] medical: the ward from the middle
+run tp @s ~-13 ~ ~12 45 15
 wait 60
 shot pb_06_medical
-# [-44 28 -6] fabrication
-run tp @s ~-48 ~ ~-12 112 12
+# [-57 28 -7] fabrication: down the line
+run tp @s ~-48 ~ ~-13 122 15
 wait 60
 shot pb_07_fabrication
-# [-92 28 6] command
-run tp @s ~-48 ~ ~12 72 12
+# [-105 28 6] command: the table
+run tp @s ~-48 ~ ~13 45 15
 wait 60
 shot pb_08_command
 # [-44 16 6] engineering spares
-run tp @s ~48 ~-12 ~ 72 12
+run tp @s ~61 ~-12 ~ 72 12
 wait 60
 shot pb_09_engineering
 quit
