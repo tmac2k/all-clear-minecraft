@@ -289,7 +289,6 @@ public final class AllClearGameTests {
                 net.minecraft.world.level.levelgen.structure.BuiltinStructures.VILLAGE_TAIGA,
                 net.minecraft.world.level.levelgen.structure.BuiltinStructures.PILLAGER_OUTPOST,
                 net.minecraft.world.level.levelgen.structure.BuiltinStructures.WOODLAND_MANSION,
-                net.minecraft.world.level.levelgen.structure.BuiltinStructures.ANCIENT_CITY,
                 net.minecraft.world.level.levelgen.structure.BuiltinStructures.RUINED_PORTAL_STANDARD,
                 net.minecraft.world.level.levelgen.structure.BuiltinStructures.RUINED_PORTAL_DESERT,
                 net.minecraft.world.level.levelgen.structure.BuiltinStructures.RUINED_PORTAL_JUNGLE,
@@ -305,6 +304,11 @@ public final class AllClearGameTests {
         int wrecks = structures.getHolderOrThrow(
                 net.minecraft.world.level.levelgen.structure.BuiltinStructures.SHIPWRECK).value().biomes().size();
         h.assertTrue(wrecks > 0, "shipwrecks were removed too");
+        // Chapter 5 sends players to an ancient city for the First Listener, so those have to generate.
+        var city = structures.getHolderOrThrow(
+                net.minecraft.world.level.levelgen.structure.BuiltinStructures.ANCIENT_CITY).value();
+        h.assertTrue(city.biomes().stream().anyMatch(b -> b.is(net.minecraft.world.level.biome.Biomes.DEEP_DARK)),
+                "ancient cities can't generate in the deep dark");
         h.succeed();
     }
 

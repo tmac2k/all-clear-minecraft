@@ -37,7 +37,7 @@ through a `Builder` clipped to the chunk being generated), so they fit the terra
 | Keystone bunker | `allclear:bunker` | Rare random spread (~3–5 within 2,000 blocks) |
 | STEWARD's facility | `allclear:facility` | ~3,000 blocks from spawn (`Anchors`); hidden from Explorer's Compass |
 
-New worlds also drop villages, outposts, mansions, ancient cities, ruined portals and trial chambers,
+New worlds also drop villages, outposts, mansions, ruined portals and trial chambers (ancient cities stay, for the First Listener),
 and turn off wandering traders and patrols. `/allclear nearest <place>` gives bearing and distance (for
 quest rewards); the radio gives the settlement's.
 
