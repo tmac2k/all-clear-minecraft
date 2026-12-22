@@ -9,6 +9,8 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
@@ -84,6 +86,13 @@ public final class Porchlight implements Design {
     /** A shut hatch (the airlock swaps these for air). */
     public static final BlockState HATCH = Blocks.ORANGE_CONCRETE.defaultBlockState();
 
+    /** More of the variant: the survey pilot has signed the crew board; their bunk lamp is switched off; a request to board waits. */
+    public static final int SIGNED = 1 << 10, LAMP_OFF = 1 << 11, REQUEST = 1 << 12;
+    /** The crew board on the bulkhead facing the inner hatch: six names along z from here, a lamp over each. */
+    public static final int BOARD_X = 57, BOARD_Z0 = 4, BOARD_Y = DECK1 + 2;
+    /** The two buttons in the overlook that answer a request to board. */
+    public static final int ANSWER_X = INNER_X + 1, ANSWER_Y = DECK2 + 2, DECLINE_Z = 5, ADMIT_Z = 7;
+
     public static int variant(int stage, int lamps) {
         return (stage & STAGE_MASK) | (lamps & 0x3F) << LAMP_SHIFT;
     }
@@ -98,7 +107,7 @@ public final class Porchlight implements Design {
                 for (int y = 0; y <= MAX_Y; y++) {
                     int zone = lightZone(x, y, z);
                     if (zone >= 0) {
-                        BlockState want = lit(zone, stage, lamps) ? LIT : UNLIT;
+                        BlockState want = lit(zone, b.variant) ? LIT : UNLIT;
                         if (!lightsOnly) {
                             BlockState now = b.get(x, y, z);
                             if (now.isAir() || now == LIT || now == UNLIT) b.set(x, y, z, want);
@@ -123,10 +132,18 @@ public final class Porchlight implements Design {
 
     // ---------------------------------------------------------------- lights
 
-    /** Zones: 0-3 the hangar from the mouth inward, 4 the airlock, 5 the corridors, 6 the arrival rooms, 10+ the bunk lamps, 20 the beacons. */
-    public static boolean lit(int zone, int stage, int lamps) {
+    /**
+     * Zones: 0-3 the hangar from the mouth inward, 4 the airlock, 5 the corridors, 6 the arrival rooms, 10+ the bunk
+     * lamps, 20 the beacons, 30+ the crew board's lamps, 40 the lamp that says a request to board is waiting.
+     */
+    public static boolean lit(int zone, int variant) {
+        int stage = variant & STAGE_MASK, lamps = variant >> LAMP_SHIFT & 0x3F;
+        if (zone == 40) return (variant & REQUEST) != 0;
+        if (zone == 30) return (variant & SIGNED) != 0;
+        if (zone > 30) return (lamps >> (zone - 30) & 1) != 0;
         if (zone == 20) return true;
-        if (zone >= 10) return zone == 10 ? stage >= AWAKE : (lamps >> (zone - 10) & 1) != 0;
+        if (zone == 10) return stage >= AWAKE && (variant & LAMP_OFF) == 0;
+        if (zone > 10) return (lamps >> (zone - 10) & 1) != 0;
         return stage >= zone + 1;
     }
 
@@ -145,6 +162,8 @@ public final class Porchlight implements Design {
         if (y == DECK2 + 2 && z == Z1 - 1) {
             for (int i = 0; i < BUNKS.length; i++) if (x == BUNK_X0 + i * BUNK_STEP - 2) return 10 + i;
         }
+        if (x == BAYS[4] && y == BOARD_Y + 1 && z >= BOARD_Z0 && z < BOARD_Z0 + BUNKS.length) return 30 + z - BOARD_Z0;   // the crew board
+        if (x == INNER_X && y == ANSWER_Y + 2 && z == (DECLINE_Z + ADMIT_Z) / 2) return 40;                                    // a request waits
         if (x > HANGAR_X) {
             if (y == TOP - 1 && Math.floorMod(x, 12) == 6 && Math.floorMod(z, 12) == 6) return Math.min(3, (X1 - x) / 18);
             if (y == DECK1 + 5 && (z == Z0 + 1 || z == Z1 - 1) && Math.floorMod(x, 12) == 6) return Math.min(3, (X1 - x) / 18);   // wall lights
@@ -395,6 +414,8 @@ public final class Porchlight implements Design {
     private static BlockState decks(int x, int y, int z) {
         boolean ladder = x == LADDER_X && (z == LADDER_ZA || z == LADDER_ZB);
         if (ladder) return Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.WEST);
+        // Out of the airlock, an orange line on the deck: straight on to the spine, and across to both ladders.
+        if (y == DECK1 && x > BAYS[4] && (z == -1 || z == 0 || x == LADDER_X - 1 && z >= LADDER_ZA && z <= LADDER_ZB)) return ORANGE;
         if (y == DECK1 || y == DECK2) return PANEL;
         if (x < BAYS[0]) return DARK;                                   // aft of the last bay: machinery, sealed
         if (x > BAYS[4]) return null;                                   // the cross corridor, open to the deck above
@@ -613,7 +634,28 @@ public final class Porchlight implements Design {
         for (int z = 10; z <= 20; z += 5) for (int x = 38; x <= 50; x++) {
             if (x == 44) continue;                                       // a way through each rack
             int tall = 1 + Math.floorMod(x * 5 + z * 3, 3);
-            for (int dy = 0; dy < tall; dy++) b.set(x, y + dy, z, Math.floorMod(x + z + dy, 3) == 0 ? DARK : BARREL);
+            for (int dy = 0; dy < tall; dy++) {
+                int kind = Math.floorMod(x + z + dy * 2, 4);
+                b.set(x, y + dy, z, kind == 0 ? DARK : kind == 1 ? ORANGE : WHITE);
+            }
+        }
+        // The sign means it: the barrel at each end of each rack is full.
+        String[][] stores = {{"minecraft:bread", "12"}, {"minecraft:torch", "24"}, {"minecraft:iron_ingot", "8"},
+                {"minecraft:cooked_cod", "8"}, {"minecraft:copper_ingot", "12"}, {"minecraft:glass", "12"}};
+        for (int i = 0; i < stores.length; i++) {
+            int x = i % 2 == 0 ? 37 : 51, z = 10 + i / 2 * 5;
+            String id = stores[i][0];
+            int count = Integer.parseInt(stores[i][1]);
+            b.set(x, y, z, BARREL);
+            b.data(x, y, z, tag -> {
+                CompoundTag stack = new CompoundTag();
+                stack.putByte("Slot", (byte) 13);
+                stack.putString("id", id);
+                stack.putInt("count", count);
+                ListTag items = new ListTag();
+                items.add(stack);
+                tag.put("Items", items);
+            });
         }
         for (int z = 7; z <= 19; z += 6) for (int dz = 0; dz <= 1; dz++) for (int x = ROOM_X; x <= ROOM_X + 2; x++) {
             b.set(x, y, z + dz, slab);
@@ -629,7 +671,12 @@ public final class Porchlight implements Design {
         b.set(67, y, -2, chair(Direction.EAST));
         b.set(67, y, 1, chair(Direction.EAST));
         b.set(69, y, -7, Blocks.LANTERN.defaultBlockState());
-        sign(b, INNER_X + 1, y + 1, 3, Direction.EAST, "BOARDING", "REQUESTS", "UNSIGNED:", "DECLINED");
+        sign(b, ANSWER_X, y + 1, 3, Direction.EAST, "BOARDING", "REQUESTS", "CREW MAY", "ANSWER");
+        BlockState button = Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.WALL).setValue(ButtonBlock.FACING, Direction.EAST);
+        b.set(ANSWER_X, ANSWER_Y, DECLINE_Z, button);
+        b.set(ANSWER_X, ANSWER_Y, ADMIT_Z, button);
+        sign(b, ANSWER_X, ANSWER_Y + 1, DECLINE_Z, Direction.EAST, "DECLINE");
+        sign(b, ANSWER_X, ANSWER_Y + 1, ADMIT_Z, Direction.EAST, "ADMIT");
     }
 
     /** The hangar's own words: who may come in, and whose berth that is. */
@@ -644,8 +691,11 @@ public final class Porchlight implements Design {
         sign(b, 129, y + 1, 3, Direction.EAST, "PILGRIM", "DOCK HERE", "WE'LL HOLD");
     }
 
-    /** Signs at every door off the spine and at both ladders. */
+    /** Signs at every door off the spine and at both ladders, and the crew board facing the inner hatch. */
     private static void wayfinding(Builder b) {
+        for (int i = 0; i < BUNKS.length; i++) sign(b, BOARD_X, BOARD_Y, BOARD_Z0 + i, Direction.EAST, BUNKS[i]);
+        sign(b, BOARD_X, BOARD_Y, BOARD_Z0 + BUNKS.length, Direction.EAST, "CREW ABOARD", "SIGN BY NAME");
+        b.set(BOARD_X, BOARD_Y - 1, BOARD_Z0, Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.WALL).setValue(ButtonBlock.FACING, Direction.EAST));
         int x = DOOR_X + 3;
         sign(b, x, DECK1 + 2, SPINE_Z0, Direction.SOUTH, "SUIT ROOM");
         sign(b, x, DECK1 + 2, SPINE_Z1, Direction.NORTH, "REFUGE");

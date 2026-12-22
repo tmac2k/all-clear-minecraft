@@ -142,7 +142,7 @@ public final class Thoughts {
         long now = player.level().getGameTime();
         // A fight line waits only a short beat after the last line, not the full spacing (Monolith review r4).
         long next = NEXT.getOrDefault(player.getUUID(), 0L);
-        if (q.peekFirst().id().startsWith(URGENT)) next -= SPACING - URGENT_SPACING;
+        if (q.peekFirst().id().startsWith(URGENT) || q.peekFirst().voice() == SHIP) next -= SPACING - URGENT_SPACING;   // the ship answers a hand at once
         if (now < next) return;
         Pending p = next(player, q);
         if (p == null) return;

@@ -53,7 +53,7 @@ public final class Ship {
     static final int NEAR = 480, FAR = 1280, STEP = 80;
     static final int KEEP_FROM_SETTLEMENT = 400, KEEP_FROM_FACILITY = 900;
     static final int FULL_DRAWS_PER_PASS = 6;
-    static final String HAIL_TAG = "allclear_porchlight_hail";
+    static final String HAIL_TAG = "allclear_porchlight_hail", ANSWERED_TAG = "allclear_porchlight_answered";
     /** The story event that says this player has been inside. It outlives death, unlike a tag on the body. */
     static final String ABOARD = "porchlight_aboard";
     /** Ship's voice: amber, with its own chime. It reads a checklist; it has no opinions. */
@@ -65,6 +65,8 @@ public final class Ship {
 
     /** Where the ship is, as the client last heard (for the light in the sky). Null until told. */
     @Nullable public static volatile BlockPos clientOrigin;
+    /** Whether the survey pilot has signed aboard, as the client last heard: the light blinks three times. */
+    public static volatile boolean clientSigned;
 
     public static void register(IEventBus bus) {
         bus.addListener(Ship::onServerTick);
@@ -92,6 +94,13 @@ public final class Ship {
         transient boolean cycleInward;
         /** When the bunk lamp will light: someone has walked up to the bunks. */
         transient long lampAt;
+        /** The survey pilot has signed the crew board; their bunk lamp is switched off by hand. */
+        boolean signed, lampOff;
+        /** The last day whose request to board was answered, and whether one waits now; the last day supper was laid. */
+        long answeredDay = -1, supperDay = -1;
+        transient boolean request;
+        /** The ship has had its say on this trip through the lock. */
+        transient boolean cycleSaid;
 
         public static Data get(MinecraftServer server) {
             return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load), NAME);
@@ -104,6 +113,10 @@ public final class Ship {
             d.lamps = tag.getInt("Lamps");
             d.outerOpen = tag.getBoolean("OuterOpen");
             d.innerOpen = tag.getBoolean("InnerOpen");
+            d.signed = tag.getBoolean("Signed");
+            d.lampOff = tag.getBoolean("LampOff");
+            d.answeredDay = tag.contains("AnsweredDay") ? tag.getLong("AnsweredDay") : -1;
+            d.supperDay = tag.contains("SupperDay") ? tag.getLong("SupperDay") : -1;
             long[] keys = tag.getLongArray("Chunks");
             int[] values = tag.getIntArray("Applied");
             for (int i = 0; i < keys.length && i < values.length; i++) d.applied.put(keys[i], values[i]);
@@ -117,6 +130,10 @@ public final class Ship {
             tag.putInt("Lamps", lamps);
             tag.putBoolean("OuterOpen", outerOpen);
             tag.putBoolean("InnerOpen", innerOpen);
+            tag.putBoolean("Signed", signed);
+            tag.putBoolean("LampOff", lampOff);
+            tag.putLong("AnsweredDay", answeredDay);
+            tag.putLong("SupperDay", supperDay);
             tag.putLongArray("Chunks", applied.keySet().toLongArray());
             tag.putIntArray("Applied", applied.values().toIntArray());
             return tag;
@@ -125,7 +142,12 @@ public final class Ship {
         @Nullable public BlockPos origin() { return origin; }
         public int stage() { return stage; }
         public int lamps() { return lamps; }
-        public int variant() { return Porchlight.variant(stage, lamps); }
+        public boolean signed() { return signed; }
+        public boolean lampOff() { return lampOff; }
+        public long answeredDay() { return answeredDay; }
+        public int variant() {
+            return Porchlight.variant(stage, lamps) | (signed ? Porchlight.SIGNED : 0) | (lampOff ? Porchlight.LAMP_OFF : 0) | (request ? Porchlight.REQUEST : 0);
+        }
     }
 
     // ---------------------------------------------------------------- where
@@ -139,8 +161,14 @@ public final class Ship {
         d.lamps = 0;
         d.outerOpen = d.innerOpen = false;
         d.cycle = d.lampAt = 0;
+        d.signed = d.lampOff = d.request = d.cycleSaid = false;
+        d.answeredDay = d.supperDay = -1;
         d.setDirty();
-        for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) StoryNetwork.sendSky(p, d.origin);
+        tellSky(level, d);
+    }
+
+    private static void tellSky(ServerLevel level, Data d) {
+        for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) StoryNetwork.sendSky(p, d.origin, d.signed);
     }
 
     /**
@@ -200,12 +228,14 @@ public final class Ship {
             if (crash.isEmpty()) return;
             place(level, findSite(level, crash.get()));
         }
+        long day = level.getDayTime() / 24000L;
+        d.request = day > d.answeredDay;
         draw(level, d);
         long now = level.getGameTime();
         // Who is where: the hangar, each side of each hatch, the chamber, the decks.
         boolean knownInHangar = false, knownAtOuter = false, atInner = false, inChamber = false, knownInChamber = false;
         boolean knownInside = false, knownPastCorridor = false, knownAtBunks = false;
-        int crew = 0;
+        int crew = 0, within = 0;
         for (ServerPlayer p : level.players()) {
             if (p.isSpectator()) continue;
             int[] l = local(d, p.blockPosition());
@@ -232,18 +262,19 @@ public final class Ship {
             if (inBox(l, Porchlight.INNER_X - 6, Porchlight.DECK1, -4, Porchlight.INNER_X, Porchlight.DECK1 + 5, 3)) atInner = true;   // nobody is ever shut in
             if (chamber || inside) crew++;
             if (inside) {
+                within++;
                 knownInside = true;
                 if (l[0] <= Porchlight.BAYS[4] || l[1] > Porchlight.DECK2) knownPastCorridor = true;
-                if (l[1] > Porchlight.DECK2 && l[2] >= 13 && Math.abs(l[0] - Porchlight.BUNK_X0) <= 10) knownAtBunks = true;
+                if (l[1] > Porchlight.DECK2 && l[2] >= 13 && l[0] <= Porchlight.BAYS[4]) knownAtBunks = true;   // the lamp at the far end draws you down the aisle
                 if (Story.award(p, ABOARD)) p.getPersistentData().putLong(HAIL_TAG, now);
                 rooms(level, p, d, l);
             }
         }
-        airlock(level, d, now, knownAtOuter, atInner, inChamber, knownInChamber, crew);
+        airlock(level, d, now, knownAtOuter, atInner, inChamber, knownInChamber, crew, within);
         wake(level, d, now, knownInHangar, knownInChamber, knownInside, knownPastCorridor, knownAtBunks);
         if (t % 100 == 0) {
             sweep(level, d);
-            if (level.getDayTime() % 24000L < 100) laySupper(level, d);
+            if (day > d.supperDay) laySupper(level, d, day);
         }
     }
 
@@ -306,7 +337,7 @@ public final class Ship {
     private static void relight(ServerLevel level, Data d, @Nullable java.util.List<int[]> cells) {
         if (cells == null) return;
         for (int[] c : cells) {
-            BlockState want = Porchlight.lit(c[3], d.stage, d.lamps) ? Porchlight.LIT : Porchlight.UNLIT;
+            BlockState want = Porchlight.lit(c[3], d.variant()) ? Porchlight.LIT : Porchlight.UNLIT;
             BlockPos at = d.origin.offset(c[0], c[1], c[2]);
             BlockState have = level.getBlockState(at);
             if (have != want && (have == Porchlight.LIT || have == Porchlight.UNLIT)) level.setBlock(at, want, 2);
@@ -384,10 +415,11 @@ public final class Ship {
      * shut for three seconds while it cycles, then the far one opens. Nobody is shut in: from inside the ship the
      * inner hatch opens for anyone, and a chamber holding nobody the ship knows lets them back out to the hangar.
      */
-    private static void airlock(ServerLevel level, Data d, long now, boolean knownAtOuter, boolean atInner, boolean inChamber, boolean knownInChamber, int crew) {
+    private static void airlock(ServerLevel level, Data d, long now, boolean knownAtOuter, boolean atInner, boolean inChamber, boolean knownInChamber, int crew, int within) {
         boolean outer, inner;
         if (!inChamber) {
             d.cycle = 0;
+            d.cycleSaid = false;
             outer = knownAtOuter;
             inner = atInner && !outer;
         } else {
@@ -406,6 +438,20 @@ public final class Ship {
                     if (inBox(l, Porchlight.INNER_X + 1, Porchlight.DECK1, Porchlight.LOCK_Z0, Porchlight.OUTER_X - 1, Porchlight.DECK1 + 6, Porchlight.LOCK_Z1) && recognised(p))
                         Thoughts.say(p, "porchlight_welcome", VOICE, COUNT[Math.min(crew, COUNT.length - 1)]);
                 }
+            // On the way out, with nobody left aboard: the ship counts its lamps.
+            if (!cycling && !toShip && !d.cycleInward && !d.cycleSaid && within == 0 && d.stage >= Porchlight.AWAKE) {
+                d.cycleSaid = true;
+                for (ServerPlayer p : level.players()) {
+                    int[] l = local(d, p.blockPosition());
+                    if (inBox(l, Porchlight.INNER_X + 1, Porchlight.DECK1, Porchlight.LOCK_Z0, Porchlight.OUTER_X - 1, Porchlight.DECK1 + 6, Porchlight.LOCK_Z1) && recognised(p))
+                        Thoughts.speak(p, d.lampOff ? "porchlight_lamps_out" : "porchlight_lamp_on", VOICE);
+                }
+                if (d.lampOff) {
+                    d.lampOff = false;
+                    d.setDirty();
+                    sound(level, d, Porchlight.BUNK_X0 - 2, Porchlight.DECK2 + 2, Porchlight.Z1 - 1, net.minecraft.sounds.SoundEvents.LEVER_CLICK, 0.6F, 1.6F);
+                }
+            }
         }
         d.outerOpen = hatch(level, d, Porchlight.OUTER_X, outer, d.outerOpen);
         d.innerOpen = hatch(level, d, Porchlight.INNER_X, inner, d.innerOpen);
@@ -448,8 +494,7 @@ public final class Ship {
         boolean deck2 = l[1] > Porchlight.DECK2 && l[1] < Porchlight.TOP;
         if (d.stage >= 7 && deck2 && l[0] >= Porchlight.ROOM_X && l[0] < 56 && l[2] < -4) Thoughts.say(p, "porchlight_supper", VOICE);
         if (d.stage >= Porchlight.AWAKE && deck2 && l[0] > 8 && l[0] < 56 && l[2] >= 13) Thoughts.think(p, "porchlight_bunks");
-        if (deck2 && l[0] > Porchlight.INNER_X && l[0] < Porchlight.OUTER_X)
-            Thoughts.say(p, "porchlight_requests", VOICE, String.valueOf(Math.max(1, level.getDayTime() / 24000L)));
+        if (deck2 && l[0] > Porchlight.INNER_X && l[0] < Porchlight.OUTER_X && d.request) Thoughts.say(p, "porchlight_requests", VOICE);
         if (AllClearState.get(level).getChapter() >= 3 && p.tickCount % 200 < 5) Thoughts.think(p, "porchlight_quiet");
     }
 
@@ -472,15 +517,23 @@ public final class Ship {
             if (Story.has(p, "radio_called")) {
                 int octant = Math.floorMod((int) Math.round(Math.atan2(dx, -dz) / (Math.PI / 4)), 8);
                 Thoughts.say(p, "porchlight_hail", VOICE, BEARINGS[octant], String.valueOf(Math.round(flat / 50) * 50));
-            } else if (flat < 2000 && level.isNight() && !level.isRaining() && level.canSeeSky(p.blockPosition().above())) {
-                var to = new net.minecraft.world.phys.Vec3(dx, dy, dz).normalize();
-                if (p.getLookAngle().dot(to) > 0.978) Thoughts.think(p, "porchlight_star");   // within about twelve degrees
-            }
+            } else if (lookingAt(level, p, d)) Thoughts.think(p, "porchlight_star");
             return;
         }
         if (p.getY() > 200) return;
         Thoughts.think(p, "porchlight_leaving");
-        if (stewardSpeaks(level)) Thoughts.say(p, "steward_porchlight", Thoughts.STEWARD);
+        if (d.signed && lookingAt(level, p, d)) Thoughts.think(p, "porchlight_three");
+        if (stewardSpeaks(level)) {
+            Thoughts.say(p, "steward_porchlight", Thoughts.STEWARD);
+            if (p.getPersistentData().getBoolean(ANSWERED_TAG)) Thoughts.say(p, "steward_porchlight_answered", Thoughts.STEWARD);
+        }
+    }
+
+    /** Out under a clear night sky, within sight of it, and looking within about twelve degrees of the light. */
+    private static boolean lookingAt(ServerLevel level, ServerPlayer p, Data d) {
+        double dx = d.origin.getX() + 120.5 - p.getX(), dy = d.origin.getY() + Porchlight.MAX_Y - p.getEyeY(), dz = d.origin.getZ() + 0.5 - p.getZ();
+        if (dx * dx + dz * dz > 2000.0 * 2000.0 || !level.isNight() || level.isRaining() || !level.canSeeSky(p.blockPosition().above())) return false;
+        return p.getLookAngle().dot(new net.minecraft.world.phys.Vec3(dx, dy, dz).normalize()) > 0.978;
     }
 
     /**
@@ -492,13 +545,16 @@ public final class Ship {
     }
 
     /** Supper is held for six: each morning a place whose plate is gone is laid again. Only into empty cells. */
-    private static void laySupper(ServerLevel level, Data d) {
+    private static void laySupper(ServerLevel level, Data d, long day) {
+        if (!level.isLoaded(d.origin.offset(42, Porchlight.DECK2 + 2, -16))) return;   // tomorrow, or whenever somebody next comes
         for (int x : new int[]{38, 42, 46})
             for (int z = -16; z <= -15; z++) {
                 BlockPos at = d.origin.offset(x, Porchlight.DECK2 + 2, z);
-                if (level.isLoaded(at) && level.getBlockState(at).isAir() && !level.getBlockState(at.below()).isAir())
-                    level.setBlock(at, Blocks.CAKE.defaultBlockState(), 3);
+                BlockState have = level.getBlockState(at);
+                if ((have.isAir() || have.is(Blocks.CAKE)) && !level.getBlockState(at.below()).isAir()) level.setBlock(at, Blocks.CAKE.defaultBlockState(), 3);
             }
+        d.supperDay = day;
+        d.setDirty();
     }
 
     /** A bunk is a bunk: use one and you wake there. */
@@ -508,15 +564,82 @@ public final class Ship {
         Data d = Data.get(level.getServer());
         if (d.origin == null) return;
         int[] l = local(d, event.getPos());
+        if (controls(level, p, d, l, event.getPos())) {
+            // A button still clicks; a sign must not open for editing.
+            if (!(level.getBlockState(event.getPos()).getBlock() instanceof net.minecraft.world.level.block.ButtonBlock)) {
+                event.setCanceled(true);
+                event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            }
+            return;
+        }
         if (l[1] < Porchlight.DECK2 + 1 || l[1] > Porchlight.DECK2 + 2 || l[2] < Porchlight.Z1 - 3 || l[2] > Porchlight.Z1 - 1) return;
         int i = Math.floorDiv(l[0] - Porchlight.BUNK_X0, Porchlight.BUNK_STEP), dx = Math.floorMod(l[0] - Porchlight.BUNK_X0, Porchlight.BUNK_STEP);
         if (i < 0 || i >= Porchlight.BUNKS.length || dx > 1) return;
+        if (i > 0 && level.getServer().getPlayerCount() <= 1) {
+            // Alone, the other bunks are somebody else's.
+            String name = Porchlight.BUNKS[i];
+            Thoughts.speak(p, "porchlight_bunk_other", VOICE, name.charAt(0) + name.substring(1).toLowerCase(java.util.Locale.ROOT));
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            return;
+        }
         BlockPos wake = d.origin.offset(Porchlight.BUNK_X0 + i * Porchlight.BUNK_STEP, Porchlight.DECK2 + 1, Porchlight.Z1 - 5);
         p.setRespawnPosition(Level.OVERWORLD, wake, 0F, true, false);
         Thoughts.speak(p, "porchlight_bunk", VOICE);
         level.playSound(null, event.getPos(), net.minecraft.sounds.SoundEvents.WOOL_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1F, 0.8F);
         event.setCanceled(true);
         event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+    }
+
+    /**
+     * The three things aboard that answer a hand: the crew board (sign by your name), the two buttons that answer a
+     * request to board, and your own bunk lamp. True when the click was one of them.
+     */
+    private static boolean controls(ServerLevel level, ServerPlayer p, Data d, int[] l, BlockPos pos) {
+        if (l[0] == Porchlight.BOARD_X && l[2] == Porchlight.BOARD_Z0 && (l[1] == Porchlight.BOARD_Y || l[1] == Porchlight.BOARD_Y - 1)) {
+            sign(level, p, d);
+            return true;
+        }
+        if (l[0] == Porchlight.ANSWER_X && l[1] == Porchlight.ANSWER_Y && (l[2] == Porchlight.DECLINE_Z || l[2] == Porchlight.ADMIT_Z)) {
+            answer(level, p, d, l[2] == Porchlight.ADMIT_Z);
+            return true;
+        }
+        if (l[0] == Porchlight.BUNK_X0 - 2 && l[1] == Porchlight.DECK2 + 2 && l[2] == Porchlight.Z1 - 1 && d.stage >= Porchlight.AWAKE) {
+            d.lampOff = !d.lampOff;
+            d.setDirty();
+            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.LEVER_CLICK, net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, d.lampOff ? 1.2F : 1.6F);
+            return true;
+        }
+        return false;
+    }
+
+    /** Signed aboard: your lamp on the crew board, and from now on the light in the sky blinks three times. */
+    public static void sign(ServerLevel level, ServerPlayer p, Data d) {
+        if (d.signed) return;
+        d.signed = true;
+        d.setDirty();
+        tellSky(level, d);
+        sound(level, d, Porchlight.BOARD_X, Porchlight.BOARD_Y + 1, Porchlight.BOARD_Z0, net.minecraft.sounds.SoundEvents.LEVER_CLICK, 0.8F, 1.6F);
+        for (ServerPlayer each : level.players()) if (inside(each)) Thoughts.say(each, "porchlight_signed", VOICE);
+    }
+
+    /**
+     * Each morning something unsigned asks to come aboard, and the ship declines. Crew may answer instead: decline
+     * by hand, or try to admit it and find that one signature of six is not enough.
+     */
+    public static void answer(ServerLevel level, ServerPlayer p, Data d, boolean admit) {
+        long day = level.getDayTime() / 24000L;
+        if (day <= d.answeredDay) {
+            Thoughts.speak(p, "porchlight_no_request", VOICE);
+            return;
+        }
+        d.answeredDay = day;
+        d.setDirty();
+        p.getPersistentData().putBoolean(ANSWERED_TAG, true);
+        if (admit) {
+            Thoughts.speak(p, "porchlight_admit", VOICE);
+            Thoughts.think(p, "porchlight_good");
+        } else Thoughts.speak(p, "porchlight_declined", VOICE, String.valueOf(Math.max(1, day)));
     }
 
     // ---------------------------------------------------------------- aboard
@@ -628,6 +751,6 @@ public final class Ship {
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         Data d = Data.get(p.server);
-        if (d.origin != null) StoryNetwork.sendSky(p, d.origin);
+        if (d.origin != null) StoryNetwork.sendSky(p, d.origin, d.signed);
     }
 }

@@ -34,7 +34,7 @@ public final class SkyLights {
     /** How bright the hail is at {@code time} ticks: 1 in a flash, a low ember between them. */
     static float hail(float time) {
         float t = time % PERIOD;
-        boolean flash = t < 4 || t >= 8 && t < 12;
+        boolean flash = t < 4 || t >= 8 && t < 12 || Ship.clientSigned && t >= 16 && t < 20;   // a third blink once somebody has signed aboard
         return flash ? 1F : 0.18F;
     }
 

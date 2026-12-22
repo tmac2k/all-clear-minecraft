@@ -206,4 +206,29 @@ public final class PorchlightGameTests {
         level.setBlock(hatch, Porchlight.HATCH, 3);
         done(h, p);
     }
+
+    @GameTest(template = PLATFORM, batch = "porchlight_hands", timeoutTicks = 200)
+    public static void theShipAnswersAHand(GameTestHelper h) {
+        BlockPos o = ship(h);
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = crew(h, o, 60, Porchlight.DECK1 + 1, 0, true);
+        Ship.Data d = Ship.Data.get(level.getServer());
+        int requestZ = (Porchlight.DECLINE_Z + Porchlight.ADMIT_Z) / 2;
+        h.assertTrue(at(h, o, Porchlight.BOARD_X, Porchlight.BOARD_Y, Porchlight.BOARD_Z0).is(Blocks.OAK_WALL_SIGN), "the crew board faces the inner hatch");
+        h.assertTrue(at(h, o, Porchlight.BOARD_X, Porchlight.BOARD_Y - 1, Porchlight.BOARD_Z0).is(Blocks.STONE_BUTTON), "with a button by SURVEY");
+        h.runAfterDelay(15, () -> {
+            h.assertTrue(at(h, o, Porchlight.BAYS[4], Porchlight.BOARD_Y + 1, Porchlight.BOARD_Z0) == Porchlight.UNLIT, "nobody has signed: the board is dark");
+            h.assertTrue(at(h, o, Porchlight.INNER_X, Porchlight.ANSWER_Y + 2, requestZ) == Porchlight.LIT, "a request to board is waiting");
+            Ship.sign(level, p, d);
+            Ship.answer(level, p, d, true);
+        });
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(d.signed(), "signed aboard");
+            h.assertTrue(at(h, o, Porchlight.BAYS[4], Porchlight.BOARD_Y + 1, Porchlight.BOARD_Z0) == Porchlight.LIT, "your lamp on the board is lit");
+            h.assertTrue(at(h, o, Porchlight.BAYS[4], Porchlight.BOARD_Y + 1, Porchlight.BOARD_Z0 + 1) == Porchlight.UNLIT, "the other five are not");
+            h.assertTrue(d.answeredDay() == level.getDayTime() / 24000L, "trying to admit it is still an answer: declined");
+            h.assertTrue(at(h, o, Porchlight.INNER_X, Porchlight.ANSWER_Y + 2, requestZ) == Porchlight.UNLIT, "the request lamp goes out until tomorrow");
+            done(h, p);
+        });
+    }
 }

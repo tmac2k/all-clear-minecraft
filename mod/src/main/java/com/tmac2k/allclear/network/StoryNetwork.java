@@ -166,9 +166,9 @@ public final class StoryNetwork {
     }
 
     /** Line of Sight: where the Porchlight holds, so the client can draw its light in the sky from the ground. */
-    public record Sky(long porchlight) implements CustomPacketPayload {
+    public record Sky(long porchlight, boolean signed) implements CustomPacketPayload {
         public static final Type<Sky> TYPE = new Type<>(AllClear.id("story_sky"));
-        public static final StreamCodec<ByteBuf, Sky> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_LONG, Sky::porchlight, Sky::new);
+        public static final StreamCodec<ByteBuf, Sky> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_LONG, Sky::porchlight, ByteBufCodecs.BOOL, Sky::signed, Sky::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -176,8 +176,8 @@ public final class StoryNetwork {
         }
     }
 
-    public static void sendSky(ServerPlayer player, net.minecraft.core.BlockPos porchlight) {
-        send(player, new Sky(porchlight.asLong()));
+    public static void sendSky(ServerPlayer player, net.minecraft.core.BlockPos porchlight, boolean signed) {
+        send(player, new Sky(porchlight.asLong(), signed));
     }
 
     /**
@@ -284,7 +284,10 @@ public final class StoryNetwork {
         registrar.playToClient(Objective.TYPE, Objective.CODEC, (p, ctx) -> clientObjectiveHandler.accept(p));
         registrar.playToClient(Beam.TYPE, Beam.CODEC, (p, ctx) -> clientBeamHandler.accept(p));
         registrar.playToClient(Clearance.TYPE, Clearance.CODEC, (p, ctx) -> com.tmac2k.allclear.story.FlightHome.clientCleared = p.cleared());
-        registrar.playToClient(Sky.TYPE, Sky.CODEC, (p, ctx) -> com.tmac2k.allclear.sky.Ship.clientOrigin = net.minecraft.core.BlockPos.of(p.porchlight()));
+        registrar.playToClient(Sky.TYPE, Sky.CODEC, (p, ctx) -> {
+            com.tmac2k.allclear.sky.Ship.clientOrigin = net.minecraft.core.BlockPos.of(p.porchlight());
+            com.tmac2k.allclear.sky.Ship.clientSigned = p.signed();
+        });
         registrar.playToClient(Readiness.TYPE, Readiness.CODEC, (p, ctx) -> clientReadinessHandler.accept(p));
     }
 
