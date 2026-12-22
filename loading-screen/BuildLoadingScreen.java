@@ -1059,8 +1059,9 @@ public class BuildLoadingScreen {
         s.append(text("allclear_loading_messages", "{\"placeholder\":\"allclear_loading_messages\",\"values\":{\"lines\":\"3\"}}",
                 ax(BAR_X), ay(LOG_Y), aw(BAR_W), ah(LOG_H), scale, MUTED, 
                 new Reqs("allclear_loading_messages_reqs").inst("fancymenu_loading_requirement_is_mod_loaded", "if", "allclear")));
+        // Versions are read live from the installed mods, so a release needs no change here.
         s.append(text("allclear_loading_footer",
-                "MINECRAFT {\"placeholder\":\"mcversion\"}  /  NEOFORGE {\"placeholder\":\"loaderver\"}  /  {\"placeholder\":\"totalmods\"} MODS",
+                "ALL CLEAR {\"placeholder\":\"modversion\",\"values\":{\"modid\":\"allclear\"}}  /  MINECRAFT {\"placeholder\":\"mcversion\"}  /  NEOFORGE {\"placeholder\":\"loaderver\"}  /  {\"placeholder\":\"totalmods\"} MODS",
                 ax(BAR_X), ay(FOOT_Y), aw(BAR_W), ah(0.05), scale, 0xFF5E6568, null));
 
         // Drippy's vanilla logo and bar are replaced by the elements above.

@@ -1955,7 +1955,7 @@ element {
 
 element {
   interactable = false
-  source = MINECRAFT {"placeholder":"mcversion"}  /  NEOFORGE {"placeholder":"loaderver"}  /  {"placeholder":"totalmods"} MODS
+  source = ALL CLEAR {"placeholder":"modversion","values":{"modid":"allclear"}}  /  MINECRAFT {"placeholder":"mcversion"}  /  NEOFORGE {"placeholder":"loaderver"}  /  {"placeholder":"totalmods"} MODS
   source_mode = direct
   shadow = true
   enable_scrolling = false

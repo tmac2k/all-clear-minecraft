@@ -143,7 +143,9 @@ fitted inside the screen, exactly like the title screen, with the same backdrop 
   combined.
 - **Messages**: `allclear_loading_messages` (bridge): NeoForge's current progress meter when it has
   steps, then the newest startup messages, verbatim. Minecraft's default font (custom fonts are not
-  loaded yet), muted grey, no effects. Footer: FancyMenu's `mcversion`, `loaderver`, `totalmods`.
+  loaded yet), muted grey, no effects. Footer: FancyMenu's `modversion` (of `allclear`),
+  `mcversion`, `loaderver`, `totalmods`. All are read live, so the All Clear version follows `mod_version` with
+  every release and nothing here needs a bump.
 - Drippy's own logo and bar are hidden. `early_fade_out_elements = false` keeps the confirmation
   visible during the 1 s fade into the title screen; nothing waits for the animation.
 

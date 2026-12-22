@@ -16,6 +16,7 @@
     "AdAstraRocketMixin"
   ],
   "client": [
+    "client.BrandingControlMixin",
     "client.PanoramaRendererMixin",
     "client.ScreenMixin",
     "client.LevelLoadingScreenMixin",

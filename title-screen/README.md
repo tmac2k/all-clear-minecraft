@@ -90,7 +90,8 @@ instead, served from `pack/kubejs/assets`, which works in every setup.
   (`376388` and `604388`). If a Minecraft or NeoForge update moves them, see Troubleshooting.
 - Hidden: the Minecraft logo and edition subtitle, the splash text, the Realms button and Realms
   notifications. The panorama is replaced. The version/loader text (bottom left) and the copyright
-  notice (bottom right) stay where vanilla puts them.
+  notice (bottom right) stay where vanilla puts them. All Clear Core adds an "All Clear <version>" line on
+  top of the version text (`BrandingControlMixin`), read from the installed mod, so releases need no change here.
 
 ### Button states
 
