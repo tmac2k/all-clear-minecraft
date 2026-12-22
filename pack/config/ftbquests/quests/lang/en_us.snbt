@@ -406,6 +406,9 @@
 	quest.2932C0666B2DFCF2.title: "Nitro Crystals"
 	quest.293B4F81CD3C4A27.quest_desc: ["&e&lTo do:&r &eCraft an Encased Fan (Create): needs a Shaft, an Andesite Casing and a Propeller; see JEI.&r", "&b&lMod:&r &bCreate&r", "", "Blow air through water to wash, through fire to smelt, through lava to blast. Bulk processing without a furnace in sight."]
 	quest.293B4F81CD3C4A27.title: "Encased Fan"
+	quest.2978A67542AB8FF7.quest_desc: ["&e&lTo do:&r &eTake a block of domeglass from the refuge on the Porchlight. Three of them and two iron ingots make a visor.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Fused Mars regolith, rust-orange. There are six blocks in the refuge and the colony's stock further aft, behind doors that open as the mission's objectives are met.", "", "A &6Domeglass Visor&r replaces the cracked one in your helmet: use it with the helmet on. The suit seals.", "", "&7It always drops itself when broken. There is no more coming."]
+	quest.2978A67542AB8FF7.quest_subtitle: "What the dome at home is made of"
+	quest.2978A67542AB8FF7.title: "Domeglass"
 	quest.298AB100EFC0B2F6.quest_desc: ["&e&lTo do:&r &eOptional. After using The Keystone, click [Warn Marian Colony, and never come back] in chat. Needs: a [Tell the truth] report sent, and Earth left once.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Marian Colony stays on Mars.", "", "&oEarth belongs to STEWARD and the Restless. Marian Colony is safe. That will have to be enough."]
 	quest.298AB100EFC0B2F6.quest_subtitle: "Ending (one per world)"
 	quest.298AB100EFC0B2F6.title: "Warn Them, and Never Come Back"
@@ -1142,6 +1145,9 @@
 	quest.75F89FBAAA6E7B9D.quest_desc: ["&e&lTo do:&r &eOptional. To answer it: Choose an ending at the end of the story and see it through.&r", "&b&lMod:&r &bAll Clear Core&r", "", "I don't know yet."]
 	quest.75F89FBAAA6E7B9D.quest_subtitle: "An open question"
 	quest.75F89FBAAA6E7B9D.title: "Will Marian Colony be safe?"
+	quest.76402AA056709F15.quest_desc: ["&e&lTo do:&r &eBring a freed crew member aboard the Porchlight.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The crew board by the inner hatch has six names. Yours is lit if you signed.", "", "Anyone else on that board who comes aboard lights their own."]
+	quest.76402AA056709F15.quest_subtitle: "Six bunks, six names, one lamp lit"
+	quest.76402AA056709F15.title: "Six Lamps"
 	quest.76560B56D8E7FDF7.quest_desc: ["&e&lTo do:&r &eOptional. Craft 8 ME Quantum Rings (Applied Energistics), enough for one end of a quantum bridge; see the recipe in JEI.&r", "&b&lMod:&r &bApplied Energistics 2 (AE2)&r", "", "A network that spans any distance. Your bases, joined.", "", "&7The Marian Colony Uplink runs on the same entangled pair: one thing in two places, and nothing in between for STEWARD to rewrite.&r"]
 	quest.76560B56D8E7FDF7.quest_subtitle: "The Uplink's trick, twice"
 	quest.76560B56D8E7FDF7.title: "Quantum Link"
@@ -1164,6 +1170,9 @@
 	quest.78A280344C8B2FC4.quest_desc: ["&e&lTo do:&r &eLand on Mars: build a Tier 2 Rocket (Ad Astra; it needs Desh from the Moon) and fly there. After your ending, any rocket can fly straight to Mars.&r", "&b&lMods:&r &bAd Astra, All Clear Core&r", "", "Mars. You were born there. The Pilgrim left from Lifeboat Field, the colony's surface port, and it is still where it was.", "", "The Moon's desh builds a tier 2 rocket, and a tier 2 rocket reaches Mars. The &6Ad Astra field manual&r has the steps. After your ending and the last night, Marian Colony clears you for one flight straight here on any rocket.", "", "&7Your first landing on Mars is brought down at the port, wherever you launched from. Bring fuel for the trip back if you can; if you can't, the port has some. The colony is short of living things: a few saplings and a stack of bread will not go to waste.&r"]
 	quest.78A280344C8B2FC4.quest_subtitle: "Land on Mars"
 	quest.78A280344C8B2FC4.title: "Home"
+	quest.78AF965EF086D369.quest_desc: ["&e&lTo do:&r &eStand in the lighter on the Porchlight's hangar deck and press its button.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The first trip up has to be flown. After that there is the lighter: a small pod, starboard side of the hangar by the airlock.", "", "It sets down by the wreck and waits wherever you left it. If its lamp is dark it is at the other end: press the button to call it."]
+	quest.78AF965EF086D369.quest_subtitle: "Ship to ground, and back"
+	quest.78AF965EF086D369.title: "The Lighter"
 	quest.79C5939C47F5FA9D.quest_desc: ["&e&lTo do:&r &eOptional. Read this page, then click the checkmark below to complete it.&r", "", "The story comes one chapter at a time. Each chapter opens when you finish the one before it.", "", "Some tools are &6locked until their chapter&r. You can pick them up and craft them, but they won't work yet, and their tooltip says which chapter opens them.", "", "The &6Field Manuals&r teach each big machine mod once it opens. &6The World&r tracks what you find out there.", "{@pagebreak}", "&7While All Clear is in testing, it keeps a local play log: story steps, chapters, deaths, where you got stuck, and any notes you add with /allclear_note. It holds player names and positions, no chat. Nothing leaves your computer.", "", "&7It's in allclear-blackbox in your game folder; /allclear_blackbox shows a summary. Turn it off in config/allclear-blackbox.toml."]
 	quest.79C5939C47F5FA9D.quest_subtitle: "How the story moves"
 	quest.79C5939C47F5FA9D.title: "This Book"
@@ -1253,6 +1262,7 @@
 	task.0BCADCE0B2D923DC.title: "Read this, then click here to complete"
 	task.0C85AE32FFDBC5EE.title: "Fly the Pilgrim from her flight-deck dash"
 	task.0C85AF32FFDBC7A1.title: "Use a Flight Console in the Pilgrim with enough Lattice Keels"
+	task.0CE0AC95051F5292.title: "Bring a crew member aboard"
 	task.0D191BCEBF19FC86.title: "Read this, then click here to complete"
 	task.0D2CCA55A18525B2.title: "Read the directive memo"
 	task.0D612D7C50DBEAF2.title: "Read this, then click here to complete"
@@ -1518,6 +1528,7 @@
 	task.70D59BA3BC8684E2.title: "Place the radio and use it"
 	task.70E27C6A84117396.title: "Kill 12 Restless"
 	task.7114B6E6628A1980.title: "Read this, then click here to complete"
+	task.72C8346A00024C56.title: "Ride the lighter"
 	task.7394EB721DDC67AD.title: "Hold the base until dawn"
 	task.73E34466FD1EEF63.title: "Find Why We Share"
 	task.7505006A1BAD5CB0.title: "Find the Public Notice"

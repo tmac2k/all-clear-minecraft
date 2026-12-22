@@ -18,9 +18,9 @@
 		{ height: 0.5d, id: "1ABD1666CF29F7DB", image: "allclear:textures/gui/quests/labels/story1_ch1_4.png", order: 1, rotation: 0.0d, width: 4.107142857142857d, x: 32.34642857142857d, y: -5.75d }
 		{ height: 11.25d, id: "1038C152EB2C4523", image: "allclear:textures/gui/quests/band_amber.png", order: -2, rotation: 0.0d, width: 8.25d, x: 39.725d, y: -0.125d }
 		{ height: 0.5d, id: "1ABD1566CF29F628", image: "allclear:textures/gui/quests/labels/story1_ch1_5.png", order: 1, rotation: 0.0d, width: 6.928571428571429d, x: 39.51428571428572d, y: -5.75d }
-		{ height: 11.25d, id: "1AED7D52F1D0BC97", image: "allclear:textures/gui/quests/band_amber.png", order: -2, rotation: 0.0d, width: 11.375d, x: 50.2875d, y: -0.125d }
+		{ height: 11.25d, id: "1AED7D52F1D0BC97", image: "allclear:textures/gui/quests/band_amber.png", order: -2, rotation: 0.0d, width: 13.25d, x: 51.225d, y: -0.125d }
 		{ height: 0.5d, id: "340F8166DD5169AC", image: "allclear:textures/gui/quests/labels/story1_ch2_6.png", order: 1, rotation: 0.0d, width: 5.571428571428571d, x: 47.83571428571429d, y: -5.75d }
-		{ height: 1.1d, id: "2B650A79F6E8D11F", image: "allclear:textures/gui/quests/labels/banner_story1.png", order: -1, rotation: 0.0d, width: 9.053846153846154d, x: 26.55d, y: -6.95d }
+		{ height: 1.1d, id: "2B650A79F6E8D11F", image: "allclear:textures/gui/quests/labels/banner_story1.png", order: -1, rotation: 0.0d, width: 9.053846153846154d, x: 27.4875d, y: -6.95d }
 	]
 	order_index: 0
 	quest_links: [ ]
@@ -530,7 +530,7 @@
 			tasks: [
 				{ advancement: "allclear:story/settlement_reached", criterion: "", icon: { id: "minecraft:compass" }, id: "4E22FD0C67EA0DB2", type: "advancement" }
 			]
-			x: 45.725d
+			x: 47.6d
 			y: 0.0d
 		}
 		{
@@ -544,8 +544,52 @@
 			tasks: [
 				{ advancement: "allclear:story/porchlight_aboard", criterion: "", icon: { id: "minecraft:ochre_froglight" }, id: "56D4EE988D51716D", type: "advancement" }
 			]
-			x: 45.725d
+			x: 47.6d
 			y: -3.0d
+		}
+		{
+			dependencies: ["72DBC6E74F48EE0C"]
+			icon: { id: "allclear:domeglass" }
+			id: "2978A67542AB8FF7"
+			optional: true
+			rewards: [
+				{ auto: "enabled", id: "0D5735F06D3DF47E", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ id: "0C4A8E85DA61F23C", item: { count: 1, id: "allclear:domeglass" }, type: "item" }
+			]
+			x: 45.6d
+			y: -3.0d
+		}
+		{
+			dependencies: ["72DBC6E74F48EE0C"]
+			icon: { id: "minecraft:stone_button" }
+			id: "78AF965EF086D369"
+			optional: true
+			rewards: [
+				{ auto: "enabled", id: "41B65D2C56BB93E8", type: "xp", xp: 50 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/porchlight_lighter", criterion: "", icon: { id: "minecraft:stone_button" }, id: "72C8346A00024C56", type: "advancement" }
+			]
+			x: 47.6d
+			y: -4.5d
+		}
+		{
+			dependencies: ["72DBC6E74F48EE0C"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:lantern" }
+			id: "76402AA056709F15"
+			optional: true
+			rewards: [
+				{ auto: "enabled", id: "00B62F4243791430", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/porchlight_lamp", criterion: "", icon: { id: "minecraft:lantern" }, id: "0CE0AC95051F5292", type: "advancement" }
+			]
+			x: 45.6d
+			y: -4.5d
 		}
 		{
 			dependencies: ["7A057C95DCD3CFC7"]
@@ -557,7 +601,7 @@
 			tasks: [
 				{ advancement: "allclear:story/settler_talked", criterion: "", icon: { id: "allclear:still_banner" }, id: "49777F3F64283C88", type: "advancement" }
 			]
-			x: 47.725d
+			x: 49.6d
 			y: 0.0d
 		}
 		{
@@ -577,7 +621,7 @@
 			tasks: [
 				{ advancement: "allclear:story/settler_talked", criterion: "", icon: { id: "create:wrench" }, id: "5168E118E8D2CA2B", type: "advancement" }
 			]
-			x: 49.725d
+			x: 51.6d
 			y: -1.5d
 		}
 		{
@@ -590,7 +634,7 @@
 			tasks: [
 				{ advancement: "allclear:story/truce_book", criterion: "", icon: { id: "minecraft:lectern" }, id: "43B1EA124D7B3015", type: "advancement" }
 			]
-			x: 49.725d
+			x: 51.6d
 			y: 1.5d
 		}
 		{
@@ -604,7 +648,7 @@
 			tasks: [
 				{ advancement: "allclear:story/patch_found", criterion: "", icon: { id: "allclear:crew_patch_1" }, id: "25EEC841A56FDA4B", type: "advancement" }
 			]
-			x: 49.725d
+			x: 51.6d
 			y: -3.0d
 		}
 		{
@@ -618,7 +662,7 @@
 			tasks: [
 				{ advancement: "allclear:story/household_notes", criterion: "", icon: { id: "minecraft:writable_book" }, id: "13671A16F8738548", type: "advancement" }
 			]
-			x: 49.725d
+			x: 51.6d
 			y: 3.0d
 		}
 		{
@@ -632,7 +676,7 @@
 			tasks: [
 				{ advancement: "allclear:story/settler_wounded", criterion: "", icon: { id: "minecraft:iron_sword" }, id: "3B60F6B297AE4865", type: "advancement" }
 			]
-			x: 47.725d
+			x: 49.6d
 			y: 3.0d
 		}
 		{
@@ -646,7 +690,7 @@
 			tasks: [
 				{ advancement: "allclear:story/walked_past", criterion: "", icon: { id: "allclear:restless_spawn_egg" }, id: "0EF46332EF4E517A", type: "advancement" }
 			]
-			x: 45.725d
+			x: 47.6d
 			y: 3.0d
 		}
 		{
@@ -661,7 +705,7 @@
 			tasks: [
 				{ advancement: "allclear:story/first_report", criterion: "", icon: { id: "allclear:short_range_radio" }, id: "75EDB0546715A049", type: "advancement" }
 			]
-			x: 52.225d
+			x: 54.1d
 			y: 0.0d
 		}
 		{
@@ -676,7 +720,7 @@
 			tasks: [
 				{ advancement: "allclear:story/mission_confirm", criterion: "", icon: { id: "allclear:short_range_radio" }, id: "30A37BDDEE87E2C5", type: "advancement" }
 			]
-			x: 52.225d
+			x: 54.1d
 			y: 2.0d
 		}
 		{
@@ -694,7 +738,7 @@
 			tasks: [
 				{ advancement: "allclear:story/the_reveal", criterion: "", icon: { id: "allclear:steward_hex_panel" }, id: "4460D12FF032B1B1", type: "advancement" }
 			]
-			x: 54.725d
+			x: 56.6d
 			y: 0.0d
 		}
 	]

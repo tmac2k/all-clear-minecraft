@@ -35,6 +35,35 @@ final class Ch2Welcome {
                 .event("porchlight_aboard", "Go aboard the Porchlight")
                 .xp(100);
 
+        c.quest("domeglass", -2, -3).title("Domeglass").icon("allclear:domeglass").optional().after("porchlight")
+                .subtitle("What the dome at home is made of")
+                .todo("Take a block of domeglass from the refuge on the Porchlight. Three of them and two iron ingots make a visor.")
+                .desc("Fused Mars regolith, rust-orange. There are six blocks in the refuge and the colony's stock further aft, behind doors that open as the mission's objectives are met.",
+                        "",
+                        "A &6Domeglass Visor&r replaces the cracked one in your helmet: use it with the helmet on. The suit seals.",
+                        "",
+                        "&7It always drops itself when broken. There is no more coming.")
+                .item("allclear:domeglass", 1)
+                .xp(50);
+
+        c.quest("lighter", 0, -4.5).title("The Lighter").icon("minecraft:stone_button").optional().after("porchlight")
+                .subtitle("Ship to ground, and back")
+                .todo("Stand in the lighter on the Porchlight's hangar deck and press its button.")
+                .desc("The first trip up has to be flown. After that there is the lighter: a small pod, starboard side of the hangar by the airlock.",
+                        "",
+                        "It sets down by the wreck and waits wherever you left it. If its lamp is dark it is at the other end: press the button to call it.")
+                .event("porchlight_lighter", "Ride the lighter")
+                .xp(50);
+
+        c.quest("lamps", -2, -4.5).title("Six Lamps").icon("minecraft:lantern").optional().after("porchlight").secret()
+                .subtitle("Six bunks, six names, one lamp lit")
+                .todo("Bring a freed crew member aboard the Porchlight.")
+                .desc("The crew board by the inner hatch has six names. Yours is lit if you signed.",
+                        "",
+                        "Anyone else on that board who comes aboard lights their own.")
+                .event("porchlight_lamp", "Bring a crew member aboard")
+                .xp(150);
+
         c.quest("gate", 2, 0).title("The Gate").icon("allclear:still_banner").after("follow")
                 .subtitle("They're so glad you came")
                 .todo("Right-click any settler in the settlement to talk to them.")
