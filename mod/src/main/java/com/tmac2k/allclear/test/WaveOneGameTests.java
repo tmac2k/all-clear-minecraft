@@ -43,15 +43,15 @@ public final class WaveOneGameTests {
         }
     }
 
-    /** The mods added on Dec 4 open with the chapter the proposals give them; story mobs can't be captured. */
+    /** The mods added on Dec 4 are gated until chapter 3 at least (Create add-ons 2); story mobs can't be captured. */
     @GameTest(template = PLATFORM, batch = "wave1_gates")
     public static void decemberModsAreGated(GameTestHelper h) {
         String[][] expect = {
                 {"wirelesschargers:charger", "3"}, {"create_aquatic_ambitions:anything", "2"},
-                {"mysticalagriculture:inferium_essence", "5"}, {"productivebees:advanced_oak_beehive", "5"}, {"cataclysm:ignitium_ingot", "5"},
-                {"hostilenetworks:sim_chamber", "5"}, {"industrialforegoing:mob_crusher", "5"}, {"mob_grinding_utils:fan", "5"},
-                {"mffs:projector", "6"}, {"pylons:expulsion_pylon", "6"}, {"arseng:source_cell", "6"},
-                {"aether:skyroot_planks", "8"}};
+                {"mysticalagriculture:inferium_essence", "3"}, {"productivebees:advanced_oak_beehive", "3"}, {"cataclysm:ignitium_ingot", "3"},
+                {"hostilenetworks:sim_chamber", "3"}, {"industrialforegoing:mob_crusher", "3"}, {"mob_grinding_utils:fan", "3"},
+                {"mffs:projector", "3"}, {"pylons:expulsion_pylon", "3"}, {"arseng:source_cell", "3"},
+                {"aether:skyroot_planks", "3"}};
         for (String[] e : expect) {
             int got = StoryGates.chapterFor(ResourceLocation.parse(e[0]));
             h.assertTrue(got >= Integer.parseInt(e[1]), e[0] + " opens at chapter " + got + ", expected " + e[1]);

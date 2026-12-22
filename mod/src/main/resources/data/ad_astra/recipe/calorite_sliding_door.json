@@ -1,0 +1,12 @@
+{
+  "neoforge:conditions": [{ "type": "neoforge:mod_loaded", "modid": "ad_astra" }],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "P": { "item": "minecraft:glass_pane" },
+    "C": { "item": "minecraft:redstone" }
+  },
+  "pattern": ["III", "PCP", "III"],
+  "result": { "count": 1, "id": "ad_astra:calorite_sliding_door" }
+}

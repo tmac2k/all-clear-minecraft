@@ -21,7 +21,6 @@ final class Ch5Keystone {
                         "Half-buried concrete, a cracked seal, the Keystone mark on the door. Whoever built these had their own radios once, and didn't trust anyone else's.",
                         "",
                         "&6Find one. New Field Manuals are open.&r")
-                .more("Opens: Mekanism and the Accord.")
                 .event("bunker_found", "Walk inside a Keystone bunker")
                 .loot("tier2").xp(100);
 

@@ -16,7 +16,7 @@ final class Ch8Skyward {
                 .desc("Forty years, and nothing has gone up. Something in orbit sees to that.",
                         "",
                         "&6Find out what. New Field Manuals are open.&r")
-                .more("Opens: Ad Astra and Create Propulsion.")
+                .more("Opens: Ad Astra.")
                 .check()
                 .loot("tier3").xp(100);
 

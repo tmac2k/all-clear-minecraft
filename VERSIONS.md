@@ -15,6 +15,16 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.0.189 (2026-12-22, beta)
+
+**All Clear 0.0.189: every mod but Ad Astra opens with Chapter 2**
+
+- Every gated mod except Ad Astra now unlocks at Chapter 2 (STEWARD's reveal), including the higher
+  Powah tiers and the MekaSuit. Create still opens at The Welcome.
+- Ad Astra's doors are open from the start, with new recipes from iron and other early materials.
+  The Glacian, Aeronos and Strophar doors can be placed, but still need their planet's wood.
+- Ad Astra, the End and our story items open where they did.
+
 ## 0.0.188 (2026-12-22, beta)
 
 **All Clear 0.0.188: a green heart in every hold, and quests that name their mods**

@@ -21,7 +21,7 @@ final class Ch3DigIn {
                         "A radio of your own takes Cradlium and machines. Start with a mast. Somewhere out there, your crew are alive.",
                         "",
                         "&6Dig in. New Field Manuals are open.&r")
-                .more("Opens: Oritech and Powah (Powah's reactor waits for the bunker).",
+                .more("Opens: every mod except Ad Astra.",
                         "",
                         "&7Too many machines? One path: a diamond pickaxe, Cradlium from deep down, the Cradle suit, then a survey beacon, Create's water wheel, a mechanical drill, a chest and a furnace. That finishes the chapter. The rest can wait.")
                 .check()

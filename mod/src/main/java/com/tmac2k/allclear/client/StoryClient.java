@@ -12,9 +12,9 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 public final class StoryClient {
     private StoryClient() {}
 
-    /** Ars Nouveau's mana bar: the Accord, which opens in chapter 5. Until then there's no mana to show. */
+    /** Ars Nouveau's mana bar: the Accord, which opens in chapter 3. Until then there's no mana to show. */
     private static final ResourceLocation ARS_MANA = ResourceLocation.fromNamespaceAndPath("ars_nouveau", "mana_hud");
-    private static final int ACCORD_CHAPTER = 5;
+    private static final int ACCORD_CHAPTER = 3;
 
     public static void register(IEventBus modBus, IEventBus gameBus) {
         gameBus.addListener(StoryClient::onTooltip);

@@ -32,7 +32,7 @@ public final class StoryGameTests {
         h.getLevel().getServer().getPlayerList().remove(p);
     }
 
-    /** 0.6: Create opens in chapter 2, Mekanism in 5; archwood logs stay open; creative is never gated. */
+    /** 0.6: Create opens in chapter 2, everything else in 3 but Ad Astra; archwood logs stay open; creative is never gated. */
     @GameTest(template = PLATFORM, batch = "chapter")
     public static void modGatesOpenWithTheirChapter(GameTestHelper h) {
         AllClearState state = AllClearState.get(h.getLevel());
@@ -42,22 +42,24 @@ public final class StoryGameTests {
             ResourceLocation cog = ResourceLocation.parse("create:cogwheel");
             ResourceLocation meka = ResourceLocation.parse("mekanism:digital_miner");
             h.assertTrue(StoryGates.chapterFor(cog) == 2, "Create should open in chapter 2, got " + StoryGates.chapterFor(cog));
-            h.assertTrue(StoryGates.chapterFor(meka) == 5, "Mekanism should open in chapter 5");
+            h.assertTrue(StoryGates.chapterFor(meka) == 3, "Mekanism should open in chapter 3");
             h.assertTrue(StoryGates.chapterFor(ResourceLocation.parse("ars_nouveau:blue_archwood_log")) == 0, "archwood logs stay open");
             h.assertTrue(StoryGates.chapterFor(ResourceLocation.parse("minecraft:furnace")) == 0, "vanilla is never gated");
-            // The survey skiff flies from day one: her controls, hatch and pilot's seat are open; the rest of Aeronautics waits for the Facility.
+            h.assertTrue(StoryGates.chapterFor(ResourceLocation.parse("ad_astra:iron_sliding_door")) == 0, "Ad Astra doors are open from day one");
+            h.assertTrue(StoryGates.chapterFor(ResourceLocation.parse("ad_astra:tier_1_rocket")) == 8, "the rest of Ad Astra stays in chapter 8");
+            // The survey skiff flies from day one: her controls, hatch and pilot's seat are open; the rest of Aeronautics waits for chapter 3.
             for (String id : new String[] {"simulated:physics_assembler", "simulated:throttle_lever", "simulated:linked_typewriter", "create:train_door", "create:orange_seat"}) {
                 int got = StoryGates.chapterFor(ResourceLocation.parse(id));
                 h.assertTrue(got == 0, id + " should be open from the start, got chapter " + got);
             }
-            h.assertTrue(StoryGates.chapterFor(ResourceLocation.parse("simulated:navigation_table")) == 7, "the rest of Simulated stays in chapter 7");
-            h.assertTrue(StoryGates.chapterFor(ResourceLocation.parse("aeronautics:levitite")) == 7, "Aeronautics stays in chapter 7");
+            h.assertTrue(StoryGates.chapterFor(ResourceLocation.parse("simulated:navigation_table")) == 3, "the rest of Simulated opens in chapter 3");
+            h.assertTrue(StoryGates.chapterFor(ResourceLocation.parse("aeronautics:levitite")) == 3, "Aeronautics opens in chapter 3");
 
             state.setChapter(1);
             h.assertTrue(StoryGates.locked(p, 2), "chapter 2 tools should be locked in chapter 1");
             state.setChapter(2);
             h.assertTrue(!StoryGates.locked(p, 2), "chapter 2 tools should open in chapter 2");
-            h.assertTrue(StoryGates.locked(p, 5), "chapter 5 tools stay locked in chapter 2");
+            h.assertTrue(StoryGates.locked(p, 3), "chapter 3 tools stay locked in chapter 2");
             h.assertTrue(state.getAct() >= 2, "chapter 2 should raise the act to 2");
             p.setGameMode(GameType.CREATIVE);
             h.assertTrue(!StoryGates.locked(p, 9), "creative players are never gated");

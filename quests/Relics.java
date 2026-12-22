@@ -3,7 +3,7 @@
  * pre-war weapons STEWARD never cleaned up. One optional quest per boss, each opening with a found-document line.
  * Three of them drop what an alternative recipe takes in place of one Keystone part's hard input (ATM10's
  * either-or): the Harbinger for the Mandate Seal, the Netherite Monstrosity for the Keystone Cell, Ignis for the
- * Vesper Seal. Cataclysm opens at chapter 5, so the page does too. The Ender Guardian is on Skyward's page.
+ * Vesper Seal. The page opens with the bunkers. The Ender Guardian is on Skyward's page.
  */
 final class Relics {
     private Relics() {}

@@ -68,8 +68,8 @@ final class ManualPower {
                 .desc("Heat and coolant make power: lava or magma underneath, water on top.")
                 .item("powah:thermo_generator_starter", 1).xp(60);
         c.quest("reactor", 8, 0).title("Reactor").icon("powah:reactor_starter").shape("gear").size(1.5).after("thermo")
-                .todo("Craft 9 Reactor (Starter) blocks (Powah); see the recipe in JEI. Just craft them: building the reactor comes later.")
-                .desc("A multiblock reactor running on uraninite. A lot of power, and a lot of responsibility.", "", "&7Craft the parts now. Building it waits for Powah's higher tiers: the tooltip says when.")
+                .todo("Craft 9 Reactor (Starter) blocks (Powah); see the recipe in JEI. Just craft them: building the reactor is optional.")
+                .desc("A multiblock reactor running on uraninite. A lot of power, and a lot of responsibility.")
                 .item("powah:reactor_starter", 9).loot("tier3").xp(200);
         c.quest("nitro", 10, 0).title("Nitro").icon("powah:reactor_nitro").optional().after("reactor")
                 .subtitle("The top tier")

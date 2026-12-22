@@ -15,7 +15,7 @@ final class Ch6OwnVoice {
                 .desc("Every report sent in your name went through STEWARD's relay, and arrived saying \"all is well\".",
                         "",
                         "&6Build your own. New Field Manuals are open.&r")
-                .more("Opens: RFTools. The AE2 manual opens once Marian Colony answers.")
+                .more("The RFTools manual is open. The AE2 manual opens once Marian Colony answers.")
                 .check()
                 .xp(80);
 
