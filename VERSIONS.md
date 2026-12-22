@@ -15,6 +15,14 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.0.190 (2026-12-22, beta)
+
+**All Clear 0.0.190: the Custodian stays in its bunker**
+
+- The Custodian now wakes underground in the monitor room, not on open ground outside.
+- It is there on every visit until a player kills it: it wakes again if it has gone, and comes back if it
+  has wandered out. There is one per world.
+
 ## 0.0.189 (2026-12-22, beta)
 
 **All Clear 0.0.189: every mod but Ad Astra opens with Chapter 2**
