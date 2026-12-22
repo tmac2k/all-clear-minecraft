@@ -195,6 +195,7 @@ public final class ForgottenSpawner {
     /** Dry, solid ground under open sky, with room to stand. */
     static BlockPos spot(Level level, int x, int z) {
         if (!level.hasChunk(x >> 4, z >> 4)) return null;
+        if (com.tmac2k.allclear.sky.Ship.overShip(level, x, z)) return null;   // the Porchlight's roof is not ground
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         BlockPos pos = new BlockPos(x, y, z);
         BlockState below = level.getBlockState(pos.below());

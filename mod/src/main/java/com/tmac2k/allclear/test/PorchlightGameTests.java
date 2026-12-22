@@ -74,64 +74,98 @@ public final class PorchlightGameTests {
     @GameTest(template = PLATFORM, batch = "porchlight_hull", timeoutTicks = 400)
     public static void hullIsSealedAndAsleep(GameTestHelper h) {
         BlockPos o = ship(h);
+        ServerLevel level = h.getLevel();
         h.assertTrue(!at(h, o, 0, 0, 0).isAir(), "the keel is plated");
         h.assertTrue(!at(h, o, 0, Porchlight.TOP, 0).isAir(), "the roof is plated");
+        h.assertTrue(at(h, o, 0, 2, Porchlight.Z0).isAir() && !at(h, o, 0, 2, Porchlight.Z0 + 3).isAir(), "the long edges are cut back");
         h.assertTrue(at(h, o, Porchlight.X1, 20, 0).isAir(), "the hangar mouth is open");
         h.assertTrue(!at(h, o, Porchlight.X1, 20, Porchlight.MOUTH_Z1 + 3).isAir(), "the bow is plated beside the mouth");
         h.assertTrue(at(h, o, 100, 20, 0).isAir(), "the hangar is one open room");
-        h.assertTrue(at(h, o, Porchlight.OUTER_X, Porchlight.HATCH_Y0, 0) == Porchlight.HATCH, "the outer hatch is shut");
-        h.assertTrue(at(h, o, Porchlight.INNER_X, Porchlight.HATCH_Y0, 0) == Porchlight.HATCH, "the inner hatch is shut");
+        for (int x : new int[]{Porchlight.OUTER_X, Porchlight.INNER_X}) {
+            BlockPos hatch = o.offset(x, Porchlight.HATCH_Y0, 0);
+            h.assertTrue(level.getBlockState(hatch) == Porchlight.HATCH, "the hatch at " + x + " is shut");
+            h.assertTrue(level.getBlockState(hatch).isCollisionShapeFullBlock(level, hatch), "a shut hatch is a whole block: nothing crawls through");
+        }
+        BlockPos deck = o.offset(40, Porchlight.DECK2, -10);
+        h.assertTrue(level.getBlockState(deck).isCollisionShapeFullBlock(level, deck), "decks are whole blocks: the furniture stands on them");
         h.assertTrue(at(h, o, 67, Porchlight.DECK1 + 2, 0).isAir(), "the airlock chamber is hollow");
         h.assertTrue(at(h, o, 60, Porchlight.DECK2 - 1, 0) == Porchlight.UNLIT, "the corridor lights are dark before anyone comes");
         h.assertTrue(at(h, o, 120, Porchlight.MAX_Y, 0) == Porchlight.LIT, "the mast beacon is always lit");
+        h.assertTrue(at(h, o, 75, Porchlight.DECK1 + 5, 0) == Porchlight.LIT, "and so is the lamp over the airlock door");
         h.assertTrue(at(h, o, 63, 6, -6).is(Blocks.LADDER), "a ladder joins the decks");
         h.assertTrue(at(h, o, 13, Porchlight.DECK2 + 4, Porchlight.Z1 - 1).is(Blocks.OAK_WALL_SIGN), "each bunk has a name over it");
-        // A sealed room: the door of the bay aft of the arrival rooms is a dark plate, not an opening.
+        h.assertTrue(at(h, o, 38, Porchlight.DECK2 + 2, -16).is(Blocks.CAKE), "supper is laid");
         h.assertTrue(!at(h, o, -16, Porchlight.DECK2 + 2, -4).isAir(), "rooms whose deck sleeps are shut");
-        h.assertTrue(at(h, o, 32, Porchlight.DECK2 + 2, -4).isAir(), "the commons door stands open, was " + at(h, o, 32, Porchlight.DECK2 + 2, -4));
+        h.assertTrue(!at(h, o, 8, Porchlight.DECK2 + 2, 0).isAir(), "the spine is shut aft of the arrival bay");
+        h.assertTrue(at(h, o, 43, Porchlight.DECK2 + 2, -4).isAir(), "the commons door stands open");
+        h.assertTrue(at(h, o, 43, Porchlight.DECK2 + 2, 12).isAir(), "and the way from the vestibule to the bunks");
         done(h);
     }
 
     @GameTest(template = PLATFORM, batch = "porchlight_wake", timeoutTicks = 600)
-    public static void aKnownSuitWakesTheShip(GameTestHelper h) {
+    public static void theShipWakesWhereYouWalk(GameTestHelper h) {
         BlockPos o = ship(h);
+        ServerLevel level = h.getLevel();
         ServerPlayer p = crew(h, o, 130, Porchlight.DECK1 + 1, 0, true);
-        Ship.Data d = Ship.Data.get(h.getLevel().getServer());
-        h.runAfterDelay(30, () -> {
+        Ship.Data d = Ship.Data.get(level.getServer());
+        int lampX = Porchlight.BUNK_X0 - 2, lampY = Porchlight.DECK2 + 2, lampZ = Porchlight.Z1 - 1;
+        h.runAfterDelay(40, () -> {
             h.assertTrue(d.stage() >= 1, "landing in the hangar starts the wake");
             h.assertTrue(at(h, o, 138, Porchlight.TOP - 1, 6) == Porchlight.LIT, "the lights by the mouth come on first");
         });
-        h.runAfterDelay(260, () -> {
-            h.assertTrue(d.stage() == Porchlight.AWAKE, "the wake runs to the end, was " + d.stage());
+        h.runAfterDelay(150, () -> {
+            h.assertTrue(d.stage() == 4, "the hangar lights, and then the ship waits for you: stage " + d.stage());
             h.assertTrue(at(h, o, 78, Porchlight.TOP - 1, 6) == Porchlight.LIT, "the hangar is lit to the back");
-            h.assertTrue(at(h, o, 60, Porchlight.DECK2 - 1, 0) == Porchlight.LIT, "the corridor is lit");
-            h.assertTrue(at(h, o, 11, Porchlight.DECK2 + 2, Porchlight.Z1 - 1) == Porchlight.LIT, "the first bunk's lamp is lit");
-            h.assertTrue(at(h, o, 18, Porchlight.DECK2 + 2, Porchlight.Z1 - 1) == Porchlight.UNLIT, "the crew's lamps wait for the crew");
-            // Walk to the airlock: the outer hatch opens for a known suit.
-            p.teleportTo(h.getLevel(), o.getX() + 74.5, o.getY() + Porchlight.DECK1 + 1, o.getZ() + 0.5, 0F, 0F);
+            h.assertTrue(at(h, o, 60, Porchlight.DECK2 - 1, 0) == Porchlight.UNLIT, "nothing past the airlock has come on");
+            p.teleportTo(level, o.getX() + 74.5, o.getY() + Porchlight.DECK1 + 1, o.getZ() + 0.5, 0F, 0F);
         });
-        h.runAfterDelay(280, () -> {
-            h.assertTrue(at(h, o, Porchlight.OUTER_X, Porchlight.HATCH_Y0, 0).isAir(), "the outer hatch opens");
+        h.runAfterDelay(165, () -> {
+            h.assertTrue(at(h, o, Porchlight.OUTER_X, Porchlight.HATCH_Y0, 0).isAir(), "the outer hatch opens for a known suit");
             h.assertTrue(at(h, o, Porchlight.INNER_X, Porchlight.HATCH_Y0, 0) == Porchlight.HATCH, "the inner hatch stays shut");
-            p.teleportTo(h.getLevel(), o.getX() + 66.5, o.getY() + Porchlight.DECK1 + 1, o.getZ() + 0.5, 0F, 0F);
+            p.teleportTo(level, o.getX() + 67.5, o.getY() + Porchlight.DECK1 + 1, o.getZ() + 0.5, 0F, 0F);
+        });
+        h.runAfterDelay(185, () -> {
+            h.assertTrue(at(h, o, Porchlight.OUTER_X, Porchlight.HATCH_Y0, 0) == Porchlight.HATCH, "the lock cycles: the outer hatch shuts behind");
+            h.assertTrue(at(h, o, Porchlight.INNER_X, Porchlight.HATCH_Y0, 0) == Porchlight.HATCH, "and the inner one has not opened yet");
+            h.assertTrue(d.stage() == 5, "the chamber's light is on: stage " + d.stage());
+        });
+        h.runAfterDelay(260, () -> {
+            h.assertTrue(at(h, o, Porchlight.INNER_X, Porchlight.HATCH_Y0, 0).isAir(), "then the inner hatch opens");
+            h.assertTrue(at(h, o, Porchlight.OUTER_X, Porchlight.HATCH_Y0, 0) == Porchlight.HATCH, "with the outer one shut");
+            p.teleportTo(level, o.getX() + 60.5, o.getY() + Porchlight.DECK1 + 1, o.getZ() + 0.5, 0F, 0F);
+        });
+        h.runAfterDelay(275, () -> {
+            h.assertTrue(d.stage() >= 6, "stepping through lights the corridor: stage " + d.stage());
+            h.assertTrue(at(h, o, 60, Porchlight.DECK2 - 1, 0) == Porchlight.LIT, "the corridor is lit");
+            h.assertTrue(com.tmac2k.allclear.story.Story.has(p, "porchlight_aboard"), "and you have been aboard");
+            p.teleportTo(level, o.getX() + 14.5, o.getY() + Porchlight.DECK2 + 1, o.getZ() + 20.5, 0F, 0F);
         });
         h.runAfterDelay(300, () -> {
-            h.assertTrue(at(h, o, Porchlight.OUTER_X, Porchlight.HATCH_Y0, 0) == Porchlight.HATCH, "the outer hatch shuts behind");
-            h.assertTrue(at(h, o, Porchlight.INNER_X, Porchlight.HATCH_Y0, 0).isAir(), "the inner hatch opens");
+            h.assertTrue(d.stage() == 7, "the rooms are on, the lamp is not: stage " + d.stage());
+            h.assertTrue(at(h, o, lampX, lampY, lampZ) == Porchlight.UNLIT, "your lamp waits until you have stood there a moment");
+        });
+        h.runAfterDelay(360, () -> {
+            h.assertTrue(d.stage() == Porchlight.AWAKE, "the wake ends at your bunk: stage " + d.stage());
+            h.assertTrue(at(h, o, lampX, lampY, lampZ) == Porchlight.LIT, "your lamp is lit");
+            h.assertTrue(at(h, o, lampX + Porchlight.BUNK_STEP, lampY, lampZ) == Porchlight.UNLIT, "the crew's lamps wait for the crew");
             done(h, p);
         });
     }
 
-    @GameTest(template = PLATFORM, batch = "porchlight_stranger", timeoutTicks = 200)
-    public static void anUnknownSuitStaysOutside(GameTestHelper h) {
+    @GameTest(template = PLATFORM, batch = "porchlight_stranger", timeoutTicks = 300)
+    public static void anUnknownSuitStaysOutsideButIsNeverShutIn(GameTestHelper h) {
         BlockPos o = ship(h);
-        com.tmac2k.allclear.world.AllClearState state = com.tmac2k.allclear.world.AllClearState.get(h.getLevel());
-        int chapter = state.getChapter();
-        if (chapter >= 2) { h.succeed(); return; }   // a world past Wake knows every suit
+        ServerLevel level = h.getLevel();
         ServerPlayer p = crew(h, o, 74, Porchlight.DECK1 + 1, 0, false);
         h.runAfterDelay(40, () -> {
-            h.assertTrue(Ship.Data.get(h.getLevel().getServer()).stage() == 0, "no radio: the ship stays asleep");
+            h.assertTrue(Ship.Data.get(level.getServer()).stage() == 0, "no radio: the ship stays asleep");
             h.assertTrue(at(h, o, Porchlight.OUTER_X, Porchlight.HATCH_Y0, 0) == Porchlight.HATCH, "no radio: the hatch stays shut");
+            // However a stranger got into the chamber (walked in behind a crewmate), the way back out opens.
+            p.teleportTo(level, o.getX() + 67.5, o.getY() + Porchlight.DECK1 + 1, o.getZ() + 0.5, 0F, 0F);
+        });
+        h.runAfterDelay(130, () -> {
+            h.assertTrue(at(h, o, Porchlight.OUTER_X, Porchlight.HATCH_Y0, 0).isAir(), "a stranger in the chamber is let back out to the hangar");
+            h.assertTrue(at(h, o, Porchlight.INNER_X, Porchlight.HATCH_Y0, 0) == Porchlight.HATCH, "and not into the ship");
             done(h, p);
         });
     }
@@ -140,14 +174,36 @@ public final class PorchlightGameTests {
     public static void nothingHostileComesAboard(GameTestHelper h) {
         BlockPos o = ship(h);
         ServerLevel level = h.getLevel();
-        BlockPos deck = o.offset(100, Porchlight.DECK1 + 1, 0);
+        BlockPos deck = o.offset(100, Porchlight.DECK1 + 1, 20);
         Zombie z = EntityType.ZOMBIE.create(level);
         z.moveTo(deck.getX() + 0.5, deck.getY(), deck.getZ() + 0.5);
         level.addFreshEntity(z);
         h.assertTrue(level.getEntitiesOfClass(Zombie.class, new net.minecraft.world.phys.AABB(deck).inflate(6)).isEmpty(), "a monster can't be put aboard");
-        BlockPos roof = o.offset(0, Porchlight.TOP + 1, 0);
+        BlockPos roof = o.offset(0, Porchlight.TOP + 3, 20);
         h.assertTrue(EntityType.ZOMBIE.spawn(level, roof, MobSpawnType.EVENT) == null
                 || level.getEntitiesOfClass(Zombie.class, new net.minecraft.world.phys.AABB(roof).inflate(6)).isEmpty(), "nor on its roof");
         done(h);
+    }
+
+    @GameTest(template = PLATFORM, batch = "porchlight_hull_holds", timeoutTicks = 200)
+    public static void theHullCannotBeQuarriedButTheFurnitureIsYours(GameTestHelper h) {
+        BlockPos o = ship(h);
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = crew(h, o, 40, Porchlight.DECK2 + 1, -10, true);
+        BlockPos wall = o.offset(40, Porchlight.DECK2 + 2, Porchlight.Z0), hatch = o.offset(Porchlight.OUTER_X, Porchlight.HATCH_Y0, 0);
+        BlockPos cake = o.offset(38, Porchlight.DECK2 + 2, -16), light = o.offset(60, Porchlight.DECK2 - 1, 0);
+        // Mock players are creative whatever their game mode says, so the rule is asked directly.
+        h.assertTrue(Ship.isHull(level, wall), "the hull does not break");
+        h.assertTrue(Ship.isHull(level, hatch), "nor a hatch");
+        h.assertTrue(Ship.isHull(level, light), "nor a light fitting");
+        h.assertTrue(!Ship.isHull(level, cake), "what is on the table is yours to take");
+        BlockPos built = o.offset(40, Porchlight.DECK2 + 1, -8);
+        level.setBlock(built, Blocks.COBBLESTONE.defaultBlockState(), 3);
+        h.assertTrue(!Ship.isHull(level, built), "and what you build aboard you can take down");
+        // A hatch cell somebody has filled with their own block is no longer the ship's.
+        level.setBlock(hatch, Blocks.COBBLESTONE.defaultBlockState(), 3);
+        h.assertTrue(!Ship.isHull(level, hatch), "a block you put in the doorway is yours");
+        level.setBlock(hatch, Porchlight.HATCH, 3);
+        done(h, p);
     }
 }

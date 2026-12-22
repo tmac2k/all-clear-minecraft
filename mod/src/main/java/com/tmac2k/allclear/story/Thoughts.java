@@ -26,6 +26,8 @@ public final class Thoughts {
     public static final int SELF = 0, STEWARD = 1, MARIAN = 2, CREW = 3;
     /** Adam (8.3): his own pale voice, not the crew's (client colour in StoryHud). */
     public static final int ADAM = 4;
+    /** The Porchlight: a ship reading its checklist. Amber, with a chime of its own. */
+    public static final int SHIP = 5;
     /** C0: crew member n (1-5: Adeyemi, Voss, Castillo, Mori, Haddad) speaks as voice CREW_BASE + n. Voice 3 stays for old lines. */
     public static final int CREW_BASE = 10;
 
@@ -158,7 +160,7 @@ public final class Thoughts {
      * line in any other voice goes ahead of them, and nothing is lost.
      */
     private static Pending next(ServerPlayer player, Deque<Pending> q) {
-        if (q.peekFirst().voice() != STEWARD || !com.tmac2k.allclear.sky.Ship.aboard(player)) return q.poll();
+        if (q.peekFirst().voice() != STEWARD || !com.tmac2k.allclear.sky.Ship.inside(player)) return q.poll();
         for (var it = q.iterator(); it.hasNext(); ) {
             Pending p = it.next();
             if (p.voice() != STEWARD) { it.remove(); return p; }
