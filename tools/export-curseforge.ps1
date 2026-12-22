@@ -45,6 +45,7 @@ $AllClearCoreFiles = @{
     '0.0.177' = 10274835
     '0.0.181' = 10407606
     '0.0.186' = 10499592
+    '0.1.0'   = 10529000
 }
 
 function Get-Toml([string] $path, [string] $key) {
@@ -122,5 +123,5 @@ try {
 }
 finally { $zip.Dispose() }
 Write-Host "CurseForge pack: $zipPath"
-# All Clear is in beta (owner, Dec 13): versions stay 0.0.X, and every upload is marked Beta on CurseForge.
+# All Clear is in beta (owner, Dec 13): versions carry no -beta suffix, and every upload is marked Beta on CurseForge.
 Write-Host "Upload it with Release Type: Beta (the All Clear Core jar too)." -ForegroundColor Yellow
