@@ -1,0 +1,47 @@
+# The Porchlight (Line of Sight, slice A): asleep, waking, the arrival rooms, the hull from outside,
+# and the amber light from the ground. Ship frame: x along the hull, bow (the hangar mouth) at +x, keel y 0.
+# "goto porchlight" lands at (132, 13, 0) facing aft; every move after it is relative to the last.
+size 1600 900
+world shots_porchlight 20261222
+wait 200
+run gamemode spectator
+run weather clear
+run time set 6000
+gui off
+run allclear goto porchlight
+wait 120
+shot pl_01_hangar_asleep
+# A suit the ship knows: the wake runs a stage a second.
+run allclear chapter force 2
+wait 60
+shot pl_02_hangar_waking
+wait 240
+shot pl_03_hangar_awake
+# Up under the roof, looking down at the cradle.
+run tp @s ~-2 ~16 ~ 90 35
+wait 60
+shot pl_04_cradle
+# The commons: a table laid for six under the long window.  (130,29,0) -> (46,27,-10)
+run tp @s ~-84 ~-2 ~-10 115 12
+wait 80
+shot pl_05_commons
+# The quarters: six bunks, one lamp.  -> (10,27,12)
+run tp @s ~-36 ~0 ~22 -72 8
+wait 80
+shot pl_06_quarters
+# The spine, looking aft from the cross corridor.  -> (58,26,0)
+run tp @s ~48 ~-1 ~-12 90 0
+wait 80
+shot pl_07_spine
+# Outside, off the port bow.  -> (190,40,-70)
+run tp @s ~132 ~14 ~-70 62 8
+wait 160
+shot pl_08_bow
+# From the sea, at night: the amber light.  -> (420,-176,0)
+run time set 18000
+run tp @s ~230 ~-216 ~70 90 -28
+wait 200
+shot pl_09_light_from_the_sea
+wait 7
+shot pl_10_light_from_the_sea_b
+quit

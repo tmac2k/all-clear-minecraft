@@ -54,7 +54,7 @@ public final class SkyLights {
         Vec3 at = to.scale(reach / dist);
         float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
         float bright = hail(mc.level.getGameTime() + partial) * fade;
-        float size = (float) (reach * 0.006);
+        float size = (float) (reach * 0.012);
 
         // A billboard facing the camera: two axes at right angles to the line of sight.
         Vec3 fwd = at.normalize();
@@ -68,8 +68,8 @@ public final class SkyLights {
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         VertexConsumer vc = buffers.getBuffer(PerimeterBeamType.BEAM);
         // A hot core in two wider, fainter shells: Marian orange.
-        quad(vc, m, at, right, up, size * 3.2F, 1F, 0.52F, 0.10F, 0.10F * bright);
-        quad(vc, m, at, right, up, size * 1.7F, 1F, 0.62F, 0.18F, 0.35F * bright);
+        quad(vc, m, at, right, up, size * 3.2F, 1F, 0.52F, 0.10F, 0.22F * bright);
+        quad(vc, m, at, right, up, size * 1.7F, 1F, 0.62F, 0.18F, 0.55F * bright);
         quad(vc, m, at, right, up, size, 1F, 0.86F, 0.55F, 0.95F * bright);
         buffers.endBatch(PerimeterBeamType.BEAM);
     }

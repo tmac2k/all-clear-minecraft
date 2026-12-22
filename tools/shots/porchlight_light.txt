@@ -1,0 +1,20 @@
+# The Porchlight's amber light from below the clouds at night, 300 blocks off the bow (past render distance,
+# so the hull itself is not drawn). Two frames 7 ticks apart catch the double-flash hail.
+size 1600 900
+world shots_porchlight_light 20261222
+wait 400
+run gamemode spectator
+run weather clear
+gui off
+run allclear goto porchlight
+wait 100
+run time set 18000
+run tp @s ~290 140 ~ 90 -28
+wait 200
+shot pl_11_light_night
+wait 7
+shot pl_12_light_night_b
+run time set 6000
+wait 100
+shot pl_13_light_day
+quit
