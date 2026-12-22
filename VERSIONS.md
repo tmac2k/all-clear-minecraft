@@ -15,6 +15,20 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.0.188 (2026-12-22, beta)
+
+**All Clear 0.0.188: a green heart in every hold, and quests that name their mods**
+
+- **The Choir can't be lost.** Every hold (When Dungeons Arise structure) you enter in The Quiet Earth or later grows
+  its own green heart until you've broken one. Before, only the first hold had one. Hearts left behind still count.
+- **The singing at dusk is gone**, along with its two thoughts.
+- **Every quest names its mods.** A "Mods:" line sits under each "To do" line, worked out from the quest's items and
+  All Clear's own recipes.
+- **About 35 quests are clearer.** Accord Gems go by the name JEI shows, and Nitro Crystals, Overcharged Crystals and
+  the Polonium Pellet give their real steps. The Long-Range Relay quest explains its parts on page two.
+- **The Explorer's Compass is in the quest book:** how to craft it, and which quests' structures it can point to.
+- Works in existing worlds; quest progress is kept.
+
 ## 0.0.187 (2026-12-21, beta)
 
 **All Clear 0.0.187: the Pilgrim starts with a working AE2 stores console**
