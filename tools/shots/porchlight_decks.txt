@@ -1,0 +1,48 @@
+# The Porchlight, slice B: the lighter, the first domeglass, and the decks the objectives open, all open at once
+# ("goto porchlight_open"). Moves are relative; ship-frame position in brackets.
+size 1600 900
+world shots_porchlight 20261222
+wait 400
+run gamemode spectator
+run weather clear
+run time set 6000
+gui off
+run allclear goto porchlight_open
+wait 900
+# [90 16 4] the lighter's berth
+run tp @s ~-42 ~3 ~4 45 10
+wait 80
+shot pb_01_lighter
+# [40 15 8] the first issue of domeglass, in the refuge
+run tp @s ~-50 ~-1 ~4 104 15
+wait 60
+shot pb_02_domeglass
+# [6 14 0] the spine, open aft
+run tp @s ~-34 ~-1 ~-8 90 0
+wait 60
+shot pb_03_spine_aft
+# [4 16 6] dome spares
+run tp @s ~-2 ~2 ~6 72 12
+wait 60
+shot pb_04_dome_spares
+# [4 28 -6] hydroponics
+run tp @s ~ ~12 ~-12 112 12
+wait 60
+shot pb_05_hydroponics
+# [4 28 6] medical
+run tp @s ~ ~ ~12 72 12
+wait 60
+shot pb_06_medical
+# [-44 28 -6] fabrication
+run tp @s ~-48 ~ ~-12 112 12
+wait 60
+shot pb_07_fabrication
+# [-92 28 6] command
+run tp @s ~-48 ~ ~12 72 12
+wait 60
+shot pb_08_command
+# [-44 16 6] engineering spares
+run tp @s ~48 ~-12 ~ 72 12
+wait 60
+shot pb_09_engineering
+quit
