@@ -1,6 +1,7 @@
 # The Porchlight (Line of Sight, slice A): the hangar asleep and awake, the arrival rooms, and the hull from
 # outside. Ship frame: x along the hull, bow (the hangar mouth) at +x, keel y 0. "goto porchlight" lands at
 # (132, 13, 0) facing aft; every move after it is relative to the last (ship-frame position in brackets).
+# The dev command draws the whole hull at once, which stalls the server for half a minute: the waits cover it.
 size 1600 900
 world shots_porchlight 20261222
 wait 400
@@ -8,58 +9,62 @@ run gamemode spectator
 run weather clear
 run time set 6000
 gui off
-# The dev command draws the whole hull at once, which stalls the server for half a minute: wait it out.
 run allclear goto porchlight
 wait 900
 run tp @s ~ ~4 ~ 90 5
 wait 100
 shot pl_01_hangar_asleep
-# A suit the ship knows: the wake runs a stage a second.
-run allclear chapter force 2
-wait 300
+run allclear goto porchlight_awake
+wait 900
+run tp @s ~ ~4 ~ 90 5
+wait 100
 shot pl_02_hangar_awake
 # [130 30 -14] the cradle from under the roof
 run tp @s ~-2 ~13 ~-14 57 31
 wait 60
 shot pl_03_cradle
+# [86 16 6] the porch at the airlock
+run tp @s ~-44 ~-14 ~20 113 3
+wait 60
+shot pl_04_porch
 # [53 28 -6] the commons
-run tp @s ~-77 ~-2 ~8 133 6
+run tp @s ~-33 ~12 ~-12 133 6
 wait 80
-shot pl_04_commons
-# [54 28 15] the bunk room
-run tp @s ~1 ~ ~21 78 4
+shot pl_05_commons
+# [50 27 -21] supper
+run tp @s ~-3 ~-1 ~-15 59 8
+wait 60
+shot pl_06_supper
+# [54 27 15] the bunk room
+run tp @s ~4 ~ ~36 78 4
 wait 80
-shot pl_05_bunks
-# [54 28 5] the locker hall
-run tp @s ~ ~ ~-10 84 4
-wait 80
-shot pl_06_locker_hall
+shot pl_07_bunks
+# [15 27 20] the SURVEY alcove
+run tp @s ~-39 ~ ~5 0 12
+wait 60
+shot pl_08_alcove
 # [53 16 -6] the suit room
-run tp @s ~-1 ~-12 ~-11 133 6
+run tp @s ~38 ~-11 ~-26 133 6
 wait 80
-shot pl_07_suit_room
-# [33 16 6] the refuge
-run tp @s ~-20 ~ ~12 -50 6
+shot pl_09_suit_room
+# [53 16 6] the refuge
+run tp @s ~ ~ ~12 50.5 6
 wait 80
-shot pl_08_refuge
+shot pl_10_refuge
 # [58 27 0] the spine, looking aft
-run tp @s ~25 ~11 ~-6 90 0
+run tp @s ~5 ~11 ~-6 90 0
 wait 80
-shot pl_09_spine
-# [230 60 -90] off the port bow
+shot pl_11_spine
+# [230 60 -90] off the port bow, by day and by night
 run tp @s ~172 ~33 ~-90 64.6 10.8
 wait 300
-shot pl_10_bow
-# [-230 50 100] off the starboard quarter
-run tp @s ~-460 ~-10 ~190 -120.5 8.7
-wait 400
-shot pl_11_quarter
+shot pl_12_bow
+run time set 18000
+wait 100
+shot pl_13_bow_night
+run time set 6000
 # [0 30 -170] the port side
-run tp @s ~230 ~-20 ~-270 0 2
+run tp @s ~-230 ~-30 ~-80 0 2
 wait 400
-shot pl_12_profile
-# [105 12 -60] the name
-run tp @s ~105 ~-18 ~110 0 0
-wait 200
-shot pl_13_name
+shot pl_14_profile
 quit
