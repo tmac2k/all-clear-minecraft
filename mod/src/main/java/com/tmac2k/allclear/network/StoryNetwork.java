@@ -165,6 +165,21 @@ public final class StoryNetwork {
         send(player, new Clearance(cleared));
     }
 
+    /** Line of Sight: where the Porchlight holds, so the client can draw its light in the sky from the ground. */
+    public record Sky(long porchlight) implements CustomPacketPayload {
+        public static final Type<Sky> TYPE = new Type<>(AllClear.id("story_sky"));
+        public static final StreamCodec<ByteBuf, Sky> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_LONG, Sky::porchlight, Sky::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public static void sendSky(ServerPlayer player, net.minecraft.core.BlockPos porchlight) {
+        send(player, new Sky(porchlight.asLong()));
+    }
+
     /**
      * Proposal D3: Marian Colony's launch readiness on the visor. {@code mode} 0 STEWARD's (cyan), 1 Marian's (you
      * speak to them yourself), 2 launched, 3 hidden. {@code delta} the last move (0 on login or the reveal).
@@ -269,6 +284,7 @@ public final class StoryNetwork {
         registrar.playToClient(Objective.TYPE, Objective.CODEC, (p, ctx) -> clientObjectiveHandler.accept(p));
         registrar.playToClient(Beam.TYPE, Beam.CODEC, (p, ctx) -> clientBeamHandler.accept(p));
         registrar.playToClient(Clearance.TYPE, Clearance.CODEC, (p, ctx) -> com.tmac2k.allclear.story.FlightHome.clientCleared = p.cleared());
+        registrar.playToClient(Sky.TYPE, Sky.CODEC, (p, ctx) -> com.tmac2k.allclear.sky.Ship.clientOrigin = net.minecraft.core.BlockPos.of(p.porchlight()));
         registrar.playToClient(Readiness.TYPE, Readiness.CODEC, (p, ctx) -> clientReadinessHandler.accept(p));
     }
 

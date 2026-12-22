@@ -405,10 +405,18 @@ public final class AllClearCommand {
                         })))
                 .then(Commands.literal("goto")
                         .then(Commands.argument("place", StringArgumentType.word())
-                                .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[] {"settlement", "facility", "crash_site", "near_bunker"}, b))
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[] {"settlement", "facility", "crash_site", "near_bunker", "porchlight"}, b))
                                 .executes(ctx -> {
                                     ServerPlayer p = ctx.getSource().getPlayerOrException();
                                     String place = StringArgumentType.getString(ctx, "place");
+                                    if (place.equals("porchlight")) {
+                                        // The hangar deck, just inside the mouth, facing the airlock.
+                                        var ship = com.tmac2k.allclear.sky.Ship.Data.get(p.server).origin();
+                                        if (ship == null) return 0;
+                                        com.tmac2k.allclear.sky.Ship.drawNow(p.server.overworld());
+                                        p.teleportTo(p.server.overworld(), ship.getX() + 132.5, ship.getY() + 13, ship.getZ() + 0.5, 90F, 0F);
+                                        return 1;
+                                    }
                                     var at = com.tmac2k.allclear.worldgen.Anchors.block(p.serverLevel().getSeed(), place);
                                     if (at.isEmpty()) return 0;
                                     // Just outside, so you walk in: 40 blocks short, toward spawn.

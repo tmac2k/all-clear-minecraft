@@ -142,7 +142,8 @@ public final class Thoughts {
         long next = NEXT.getOrDefault(player.getUUID(), 0L);
         if (q.peekFirst().id().startsWith(URGENT)) next -= SPACING - URGENT_SPACING;
         if (now < next) return;
-        Pending p = q.poll();
+        Pending p = next(player, q);
+        if (p == null) return;
         // Moved on: skip it, unseen, so it can play the next time the player is there.
         if (p.where() != null && !player.blockPosition().closerThan(p.where(), STALE)) return;
         CompoundTag seen = player.getPersistentData().getCompound(TAG);
@@ -150,6 +151,19 @@ public final class Thoughts {
         player.getPersistentData().put(TAG, seen);
         StoryNetwork.sendThought(player, "thought.allclear." + p.id(), p.voice(), p.args());
         NEXT.put(player.getUUID(), now + SPACING);
+    }
+
+    /**
+     * The next line to show. Aboard the Porchlight STEWARD has no authority, so its lines wait at the airlock: the first
+     * line in any other voice goes ahead of them, and nothing is lost.
+     */
+    private static Pending next(ServerPlayer player, Deque<Pending> q) {
+        if (q.peekFirst().voice() != STEWARD || !com.tmac2k.allclear.sky.Ship.aboard(player)) return q.poll();
+        for (var it = q.iterator(); it.hasNext(); ) {
+            Pending p = it.next();
+            if (p.voice() != STEWARD) { it.remove(); return p; }
+        }
+        return null;
     }
 
     /** How many lines are waiting for this player. */

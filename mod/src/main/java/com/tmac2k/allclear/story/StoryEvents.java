@@ -713,7 +713,7 @@ public final class StoryEvents {
         var kinds = RestlessKinds.packKinds(level, count, rnd, player.position());
         BlockPos feet = player.blockPosition();
         boolean tunnels = !level.canSeeSky(feet.above()) && !com.tmac2k.allclear.world.WorldEvents.inWreck(level, feet)
-                && !QuietEarth.sealedIn(level, feet);
+                && !QuietEarth.sealedIn(level, feet) && !com.tmac2k.allclear.sky.Ship.aboard(player);
         for (int i = 0; i < kinds.size() + (withLeader ? 1 : 0); i++) {
             double a = angle + (rnd.nextDouble() - 0.5) * 0.6, r = 36 + rnd.nextInt(9);
             int x = player.getBlockX() + (int) Math.round(Math.cos(a) * r), z = player.getBlockZ() + (int) Math.round(Math.sin(a) * r);
