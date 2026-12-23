@@ -1,0 +1,82 @@
+# CANOPY, slice E stage 2: the Archive, the rooms after the lighting pass, and the hold from its start to the dark ring.
+size 1600 900
+world shots_canopy_hold 20261223
+wait 400
+run gamemode creative
+run weather clear
+run time set 6000
+gui off
+run allclear goto canopy
+wait 1200
+run allclear canopy room archive
+wait 100
+shot ch_01_archive
+run allclear canopy room core
+wait 100
+shot ch_02_core
+run allclear canopy room core_south
+wait 100
+shot ch_03_core_south
+run allclear canopy room concourse
+wait 100
+shot ch_04_concourse
+run allclear canopy room timing
+wait 100
+shot ch_05_timing
+run allclear canopy room power
+wait 100
+shot ch_06_power
+run allclear canopy room commons
+wait 100
+shot ch_07_commons
+run allclear canopy room quarters
+wait 100
+shot ch_08_quarters
+run allclear canopy room control
+wait 100
+shot ch_09_control
+run allclear canopy room outside
+wait 100
+shot ch_10_outside
+run allclear canopy room breakers
+wait 100
+run allclear canopy story power
+wait 60
+shot ch_11_breakers_dark
+run allclear canopy room concourse
+wait 100
+shot ch_12_concourse_dark
+run allclear canopy room core
+wait 100
+run allclear canopy story offer
+run allclear canopy story refuse
+wait 60
+shot ch_13_hold_start
+run allclear canopy story pull
+run allclear canopy story wave
+wait 1300
+shot ch_14_hold_wave
+run allclear canopy room core_south
+wait 60
+shot ch_15_hold_south
+run allclear canopy story breach
+wait 60
+shot ch_16_breach
+run allclear canopy room core
+wait 40
+shot ch_17_breach_core
+run allclear canopy story win
+wait 120
+shot ch_18_core_after
+run allclear canopy room archive
+wait 100
+shot ch_19_archive_after
+run gamemode spectator
+run time set 18000
+run allclear canopy room outside
+wait 100
+shot ch_20_outside_after
+run allclear canopy room ground
+wait 200
+shot ch_21_ground_after
+quit

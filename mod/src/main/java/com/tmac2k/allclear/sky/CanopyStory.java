@@ -49,7 +49,7 @@ public final class CanopyStory {
     /** Every event of the chapter, in order. Each is a story advancement and a world key of the same name. */
     public static final String[] EVENTS = {"canopy_aboard", "canopy_staff", "canopy_archive", "canopy_route", "canopy_route_power",
             "canopy_route_timing", "canopy_offer", "canopy_offer_accept", "canopy_offer_refuse", "carrier_cut"};
-    static final String[] STEPS = {"power", "timing", "offer", "accept", "refuse", "win", "fail", "skip_wait", "phase3", "wave", "spools", "reset"};
+    static final String[] STEPS = {"power", "timing", "offer", "accept", "refuse", "win", "fail", "skip_wait", "phase3", "breach", "wave", "pull", "spools", "reset"};
 
     public static final String ROUTE = "Route", OFFER = "Offer", HOLD = "Hold", WAIT = "Wait";
     public static final int POWER = 1, TIMING = 2;
@@ -603,6 +603,20 @@ public final class CanopyStory {
             case "skip_wait" -> s.putInt(WAIT, 5);
             case "phase3" -> s.putInt("Prog", CanopyHold.TOTAL * 2 / 3 + 1);
             case "wave" -> s.putInt("NextWave", 0);
+            case "pull" -> {
+                d.bits &= ~CanopyStation.SPLICED;
+                d.setDirty();
+                Canopy.refresh(level);
+            }
+            case "breach" -> {
+                s.putInt("Prog", Math.max(s.getInt("Prog"), CanopyHold.TOTAL * 2 / 3 + 1));
+                s.putInt("Phase", 2);
+                s.putInt("Breach", 2);
+                s.putInt("BreachAt", s.getInt("Elapsed") - 160);
+                d.bits |= 3L << CanopyStation.OUTER_BIT;
+                d.setDirty();
+                Canopy.refresh(level);
+            }
             case "spools" -> { for (int i = 0; i < 3; i++) toggle(level, d, p, i); }
             case "reset" -> {
                 reset();

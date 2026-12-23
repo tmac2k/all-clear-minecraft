@@ -388,7 +388,7 @@ public final class Canopy {
         for (int i = 0; i < Math.min(FULL_DRAWS_PER_PASS, todo.size()); i++) {
             int cx = (int) todo.get(i)[1], cz = (int) todo.get(i)[2];
             CanopyStation.draw(level, o, cx, cz, bits);
-            d.applied.put(ChunkPos.asLong(cx, cz), bits);
+            if (relight(level, d, cells().get(ChunkPos.asLong(cx - ox, cz - oz)))) d.applied.put(ChunkPos.asLong(cx, cz), bits);
             d.setDirty();
         }
     }
@@ -428,7 +428,7 @@ public final class Canopy {
                 if (d.applied.containsKey(ChunkPos.asLong(cx, cz))) continue;
                 level.getChunk(cx, cz);
                 CanopyStation.draw(level, o, cx, cz, d.bits);
-                if (relight(level, d, cells().get(ChunkPos.asLong(cx, cz)))) d.applied.put(ChunkPos.asLong(cx, cz), d.bits);
+                if (relight(level, d, cells().get(ChunkPos.asLong(cx - (o.getX() >> 4), cz - (o.getZ() >> 4))))) d.applied.put(ChunkPos.asLong(cx, cz), d.bits);
             }
         d.setDirty();
     }
@@ -443,7 +443,7 @@ public final class Canopy {
                 if (d.applied.containsKey(ChunkPos.asLong(cx, cz))) continue;
                 level.getChunk(cx, cz);
                 CanopyStation.draw(level, o, cx, cz, d.bits);
-                if (relight(level, d, cells().get(ChunkPos.asLong(cx, cz)))) d.applied.put(ChunkPos.asLong(cx, cz), d.bits);
+                if (relight(level, d, cells().get(ChunkPos.asLong(cx - (o.getX() >> 4), cz - (o.getZ() >> 4))))) d.applied.put(ChunkPos.asLong(cx, cz), d.bits);
             }
         d.setDirty();
     }

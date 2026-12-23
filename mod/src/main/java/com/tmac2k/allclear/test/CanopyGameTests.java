@@ -5,6 +5,7 @@ import com.tmac2k.allclear.registry.SurveySuit;
 import com.tmac2k.allclear.sky.Canopy;
 import com.tmac2k.allclear.sky.CanopyHold;
 import com.tmac2k.allclear.sky.CanopyStory;
+import com.tmac2k.allclear.sky.CanopyTram;
 import com.tmac2k.allclear.story.Thoughts;
 import com.tmac2k.allclear.worldgen.design.CanopyStation;
 import net.minecraft.core.BlockPos;
@@ -35,6 +36,16 @@ public final class CanopyGameTests {
     private CanopyGameTests() {}
 
     private static BlockPos site;
+
+    /** The station given its test site and nothing drawn: for tests of the story that touch no blocks (and so stall nothing). */
+    static BlockPos placed(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos at = h.absolutePos(BlockPos.ZERO);
+        if (site == null) site = new BlockPos(at.getX() & ~15, Canopy.baseY(level), (at.getZ() - 6000) & ~15);
+        Canopy.place(level, site);
+        for (String key : new String[]{"carrier_cut", "horizon_known", "canopy_archive"}) com.tmac2k.allclear.world.AllClearState.get(level.getServer()).forgetOnce(key);
+        return site;
+    }
 
     /** The station at its test site, the hub drawn (or all of it). */
     static BlockPos station(GameTestHelper h, boolean whole) {
@@ -257,7 +268,7 @@ public final class CanopyGameTests {
     /** The ring in the sky is the state of the world. */
     @GameTest(template = PLATFORM, batch = "canopy_sky", timeoutTicks = 200)
     public static void skyFollowsTheWorld(GameTestHelper h) {
-        station(h, false);
+        placed(h);
         ServerLevel level = h.getLevel();
         var server = level.getServer();
         ServerPlayer p = h.makeMockServerPlayerInLevel();
@@ -511,7 +522,7 @@ public final class CanopyGameTests {
     /** Old saves: somebody with Marian already on the line is past every gate and holds every event. */
     @GameTest(template = PLATFORM, batch = "canopy_old", timeoutTicks = 100)
     public static void oldSavesArePastIt(GameTestHelper h) {
-        station(h, false);
+        placed(h);
         ServerLevel level = h.getLevel();
         ServerPlayer fresh = h.makeMockServerPlayerInLevel(), old = h.makeMockServerPlayerInLevel();
         com.tmac2k.allclear.story.Story.award(old, "marian_contact");
@@ -531,7 +542,7 @@ public final class CanopyGameTests {
     /** The relay on the ground: spoken over while the carrier is up, a real person once it is cut. */
     @GameTest(template = PLATFORM, batch = "canopy_relay", timeoutTicks = 100)
     public static void relayIsSpokenOverUntilTheCarrierIsCut(GameTestHelper h) {
-        station(h, false);
+        placed(h);
         ServerLevel level = h.getLevel();
         var d = data(h);
         var state = com.tmac2k.allclear.world.AllClearState.get(level.getServer());
@@ -599,5 +610,42 @@ public final class CanopyGameTests {
         CanopyStory.coreCut(level, d, core);
         h.assertTrue(CanopyStation.relit(d.bits()) < 0 && (d.bits() >> (CanopyStation.PYLON_BIT + pylon) & 1) == 0, "cut: the pylon is dark again");
         done(h, p);
+    }
+
+    /** The tram's lane is clear the whole way, and on the timing way a wave comes in by it. */
+    @GameTest(template = PLATFORM, batch = "canopy_tram", timeoutTicks = 400)
+    public static void tramLaneIsClearAndBringsAWave(GameTestHelper h) {
+        BlockPos o = station(h, false);
+        ServerLevel level = h.getLevel();
+        var d = data(h);
+        StringBuilder blocked = new StringBuilder();
+        for (int q = 0; q < 4; q++) {
+            for (int u = 16; u <= 114; u++)
+                for (int y = 1; y <= 3; y++) {
+                    int x = CanopyStation.frameX(q, u, -5), z = CanopyStation.frameZ(q, u, -5);
+                    if (blocks(level, x, y, z) && blocked.length() < 300) blocked.append(" spoke ").append(q).append(" u ").append(u).append(" y ").append(y);
+                }
+            for (int step = 0; step <= 18; step++) {
+                double a = Math.toRadians(q * 90 + step * 5);
+                int x = (int) Math.floor(0.5 + Math.cos(a) * 115), z = (int) Math.floor(0.5 + Math.sin(a) * 115);
+                for (int y = 1; y <= 3; y++)
+                    if (blocks(level, x, y, z) && blocked.length() < 300) blocked.append(" arc ").append(q).append(" step ").append(step).append(" y ").append(y);
+            }
+        }
+        h.assertTrue(blocked.length() == 0, "the tram lane is blocked at" + blocked);
+        ServerPlayer p = atConsole(h, o);
+        route(h, p, false);
+        CanopyStory.console(level, d, p);
+        CanopyStory.answer(p, false);
+        d.story().putInt("NextWave", 0);
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(CanopyTram.waveOnItsWay(), "a car is on its way in");
+            h.assertTrue(CanopyHold.squad(level, d).isEmpty(), "and nobody has stepped off yet");
+        });
+        h.runAfterDelay(170, () -> {
+            h.assertTrue(!CanopyHold.squad(level, d).isEmpty(), "the car's people step off at the hub");
+            h.assertTrue(!CanopyTram.waveOnItsWay(), "and the car is gone");
+            done(h, p);
+        });
     }
 }
