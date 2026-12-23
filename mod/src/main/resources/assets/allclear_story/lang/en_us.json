@@ -1,4 +1,12 @@
 {
+  "thought.allclear.porchlight_adam": "ADAM: It opened. ...Is it allowed to do that?",
+  "thought.allclear.porchlight_adam_ship": "PORCHLIGHT: One aboard, not on the manifest. Supper is held for seven.",
+  "thought.allclear.porchlight_cradle": "PORCHLIGHT: Craft on the cradle. Holding.",
+  "thought.allclear.porchlight_cradle_pilgrim": "PORCHLIGHT: Pilgrim, welcome back. You are two years late and exactly on time.",
+  "thought.allclear.porchlight_cradle_other": "PORCHLIGHT: Not on the register. Held all the same.",
+  "thought.allclear.porchlight_window": "PORCHLIGHT: Return window: open. It has been open since day one.",
+  "thought.allclear.porchlight_launch": "PORCHLIGHT: Launch. Crew aboard: %s. Lights stay on.",
+  "thought.allclear.porchlight_launch_2": "PORCHLIGHT: Supper will be held.",
   "thought.allclear.porchlight_ready_1": "PORCHLIGHT: Objective one, confirmed. Both decks, aft: ready.",
   "thought.allclear.porchlight_ready_2": "PORCHLIGHT: Objective two, confirmed. Deck one, aft: ready.",
   "thought.allclear.porchlight_ready_3": "PORCHLIGHT: Objective three, confirmed. Deck two, aft: ready.",

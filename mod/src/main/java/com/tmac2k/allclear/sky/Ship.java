@@ -288,6 +288,7 @@ public final class Ship {
             if (hangar && known) knownInHangar = true;
             if (hangar && known && com.tmac2k.allclear.item.DomeglassVisorItem.sealed(p)) Thoughts.say(p, "porchlight_seal", VOICE);
             if (hangar && known && stewardSpeaks(level)) Thoughts.say(p, "steward_porchlight_apron", Thoughts.STEWARD);
+            if (known && t % 20 == 0) payoffs(level, p, d, l, hangar, door || chamber);
             if (door) {
                 if (known) knownAtOuter = true;
                 else hail(level, p);
@@ -563,6 +564,37 @@ public final class Ship {
     }
 
     /** A suit the ship doesn't know: it says so, now and then, and stays shut. */
+    /** The late payoffs: Adam at the gate, a craft on the cradle, the flight home leaving from here. Each is said once. */
+    private static void payoffs(ServerLevel level, ServerPlayer p, Data d, int[] l, boolean hangar, boolean gate) {
+        if (gate && !Thoughts.had(p, "porchlight_adam")) {
+            var adams = level.getEntitiesOfClass(com.tmac2k.allclear.entity.AdamEntity.class, p.getBoundingBox().inflate(10), a -> a.isAlive() && a.isFollowing(p));
+            if (!adams.isEmpty()) {
+                // The ship was told to keep STEWARD's people out. It reads him, and opens.
+                Thoughts.say(p, "porchlight_adam", Thoughts.ADAM);
+                com.tmac2k.allclear.story.Scenes.after(p, 70, () -> Thoughts.say(p, "porchlight_adam_ship", VOICE));
+                level.playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME.value(), net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 1.2F);
+            }
+        }
+        if (!hangar) return;
+        boolean cradle = inBox(l, Porchlight.CRADLE_X0 - 2, Porchlight.DECK1, Porchlight.CRADLE_Z0 - 2, Porchlight.CRADLE_X1 + 2, Porchlight.DECK1 + 14, Porchlight.CRADLE_Z1 + 2);
+        Entity ride = p.getVehicle();
+        if (cradle && ride != null && !Thoughts.had(p, "porchlight_cradle")) {
+            boolean pilgrim = Story.has(p, "pilgrim_refit");
+            Thoughts.say(p, "porchlight_cradle", VOICE);
+            com.tmac2k.allclear.story.Scenes.after(p, 60, () -> Thoughts.say(p, pilgrim ? "porchlight_cradle_pilgrim" : "porchlight_cradle_other", VOICE));
+            sound(level, d, Porchlight.CRADLE_X0 + 16, Porchlight.DECK1 + 2, 0, net.minecraft.sounds.SoundEvents.IRON_DOOR_CLOSE, 1.5F, 0.5F);
+            sound(level, d, Porchlight.CRADLE_X0 + 16, Porchlight.DECK1 + 2, 0, net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE, 0.8F, 1.4F);
+        }
+        if (com.tmac2k.allclear.story.FlightHome.cleared(p)) {
+            // The way home can leave from here: the ship counts who is aboard and keeps the lights on.
+            Thoughts.say(p, "porchlight_window", VOICE);
+            if (ride != null && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(ride.getType()).getPath().contains("rocket") && !Thoughts.had(p, "porchlight_launch")) {
+                Thoughts.say(p, "porchlight_launch", VOICE, String.valueOf(Integer.bitCount(d.lamps & 63)));
+                com.tmac2k.allclear.story.Scenes.after(p, 80, () -> Thoughts.say(p, "porchlight_launch_2", VOICE));
+            }
+        }
+    }
+
     private static void hail(ServerLevel level, ServerPlayer p) {
         long now = level.getGameTime();
         if (now - p.getPersistentData().getLong(HAIL_TAG) < 600) return;
