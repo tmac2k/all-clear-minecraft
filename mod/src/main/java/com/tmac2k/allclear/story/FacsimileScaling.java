@@ -17,7 +17,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 public final class FacsimileScaling {
     private FacsimileScaling() {}
 
-    static final net.minecraft.resources.ResourceLocation ID = AllClear.id("facsimile_scaling");
+    public static final net.minecraft.resources.ResourceLocation ID = AllClear.id("facsimile_scaling");
     /** Persistent data: the milestone a figure was scaled at (its melee and bolts read it). */
     public static final String SCALED_TAG = "allclear_scaled";
 

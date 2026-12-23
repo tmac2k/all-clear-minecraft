@@ -121,7 +121,7 @@ public final class AdamGameTests {
     }
 
     /** A kept Adam left far behind is brought to his leader; one whose chunk never loads is carried on, never doubled. */
-    @GameTest(template = PLATFORM, batch = "adam_kept_far", timeoutTicks = 200)
+    @GameTest(template = PLATFORM, batch = "adam_kept_far", timeoutTicks = 600)
     public static void keptAdamFollowsAcrossDistanceAndIsNeverDoubled(GameTestHelper h) {
         var level = h.getLevel();
         ServerPlayer p = h.makeMockServerPlayerInLevel();
@@ -138,7 +138,8 @@ public final class AdamGameTests {
             level.getChunk((far.getX() >> 4) + cx, (far.getZ() >> 4) + cz);   // generated now, not in a few ticks
             level.setChunkForced((far.getX() >> 4) + cx, (far.getZ() >> 4) + cz, true);
         }
-        h.runAfterDelay(20, () -> {
+        // However long the tickets take: until then an entity put there is hidden from searches.
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(level.isPositionEntityTicking(far), "the far chunk never started ticking")).thenExecute(() -> {
         p.moveTo(far.getX() + 0.5, far.getY(), far.getZ() + 0.5, 0F, 0F);
         Adam.keepUp(p);
         h.assertTrue(!adam.isRemoved() && adam.distanceToSqr(p) < 8 * 8, "Adam was left " + (int) Math.sqrt(adam.distanceToSqr(p)) + " blocks behind");

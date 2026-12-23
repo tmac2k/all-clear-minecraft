@@ -163,7 +163,8 @@ final class Ch6OwnVoice {
                 .event("canopy_staff", "Meet the people who work on the ring")
                 .xp(150);
 
-        c.quest("archive", 4, 0).hidden().title("The Undelivered").icon("minecraft:music_disc_13").after("staff")
+        // Optional: a case is sealed when the carrier comes down, and eight spools do not go round a full crew. Nothing waits on it.
+        c.quest("archive", 4, 1.5).hidden().title("The Undelivered").icon("minecraft:music_disc_13").optional().after("staff")
                 .subtitle("Received, filed, kept")
                 .todo("Find the Message Archive on level 2 of the hub. Listen to the spools. Load three into the case.")
                 .desc("Somewhere aboard is everything Mars has sent you since you landed.",
@@ -172,7 +173,7 @@ final class Ch6OwnVoice {
                 .event("canopy_archive", "Load three spools into the case in the Message Archive")
                 .give("minecraft:amethyst_shard", 6).xp(200);
 
-        c.quest("route", 6, 0).hidden().title("Two Ways to Break It").icon("minecraft:tripwire_hook").shape("gear").after("archive")
+        c.quest("route", 6, 0).hidden().title("Two Ways to Break It").icon("minecraft:tripwire_hook").shape("gear").after("staff")
                 .subtitle("Power, or timing")
                 .todo("Break the carrier one of 2 ways: trip the sector breakers in Power Distribution, or drift the clocks in the Timing Laboratory. Choosing one closes the other.")
                 .desc("The carrier is laid by pylons all round the ring, kept in step by three clocks at the top of the hub and fed from the ring's own power.",

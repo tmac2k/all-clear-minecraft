@@ -219,6 +219,7 @@
 			hide_until_deps_complete: true
 			icon: { id: "minecraft:music_disc_13" }
 			id: "4CC5A2C6177777A4"
+			optional: true
 			rewards: [
 				{ count: 6, id: "78946D573A6AE3B9", item: { count: 1, id: "minecraft:amethyst_shard" }, type: "item" }
 				{ id: "78946C573A6AE206", type: "xp", xp: 200 }
@@ -227,10 +228,10 @@
 				{ advancement: "allclear:story/canopy_archive", criterion: "", icon: { id: "minecraft:music_disc_13" }, id: "31B43B32959BF6E3", type: "advancement" }
 			]
 			x: 24.125d
-			y: 0.0d
+			y: 1.5d
 		}
 		{
-			dependencies: ["4CC5A2C6177777A4"]
+			dependencies: ["6806F9E0D640048C"]
 			hide_until_deps_complete: true
 			icon: { id: "minecraft:tripwire_hook" }
 			id: "26A82029D3DEBCAF"

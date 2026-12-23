@@ -157,7 +157,7 @@ public final class CanopyStation {
         if (zone <= 11) return bit(s, zone) ? LIT : UNLIT;
         if (zone <= 13) return bit(s, zone) ? AIR : OUTER;
         if (zone <= 17) return bit(s, zone) ? DOOR : AIR;
-        if (zone <= 20) return bit(s, zone) ? SPLICE_IN : SPLICE_OUT;
+        if (zone <= 20) return bit(s, zone) && !bit(s, 57) ? SPLICE_IN : SPLICE_OUT;
         if (zone == 21) return bit(s, 21) || bit(s, 38) ? AMBER_LIGHT : bit(s, 22) ? LIT : UNLIT;
         if (zone == 22) return bit(s, 38) ? AMBER_LIGHT : bit(s, 22) ? LIT : UNLIT;
         if (zone == 23) return bit(s, 23) ? ALARM_ON : ALARM_OFF;
@@ -308,7 +308,7 @@ public final class CanopyStation {
     @Nullable
     private static BlockState shaft(int a, int b, int y, boolean mirrored) {
         int h = y & 7;
-        if (a == -1 || a == 6 || b == -1 || b == 6) return a == -1 && (b == 0 || b == 1) && h >= 1 && h <= 3 ? null : HULL;
+        if (a == -1 || a == 6 || b == -1 || b == 6) return a == -1 && (b == 0 || b == 1) && h >= 1 && h <= 3 ? null : PALE;
         if (a >= 2 && a <= 3 && b >= 2 && b <= 3) return HULL;                     // the newel
         if (y == 0) return FLOOR;
         if (y > 32) return null;
@@ -444,15 +444,38 @@ public final class CanopyStation {
         double rr = Math.sqrt((double) x * x + (double) z * z);
         if (rr <= HUB || rr >= 108 && rr < 136) return true;
         int[] f = frame(x, z);
-        if (rr < 108) return Math.abs(f[2]) <= (f[0] == 0 && f[1] <= DECK_U1 ? DECK_V : 7);
+        if (rr < 108) return Math.abs(f[2]) <= (f[0] == 0 && f[1] <= DECK_U1 ? DECK_V : 8);
         return f[1] <= ROOM_U1 + 2 && Math.abs(f[2]) <= ROOM_V + 2;
     }
 
-    /** What stands in this cell, or null for nothing. Switched cells are {@link #zone}'s and are not answered here. */
+    /**
+     * What stands in this cell, or null for nothing. Switched cells are {@link #zone}'s and are not answered here.
+     * The ring, the spokes and the rooms are pale inside like the hub, and wear a black skin one block thick over every
+     * pale face, so the station is still black against the sky. Windows and lights are left open in the skin.
+     */
     @Nullable
     public static BlockState at(int x, int y, int z) {
         double rr = Math.sqrt((double) x * x + (double) z * z);
         if (rr <= HUB) return hub(x, y, z, rr);
+        BlockState s = frameAt(x, y, z, rr);
+        if (lined(x, y, z, rr, s)) return PALE;
+        if (s != null || y < 1 || y > ROOM_TOP + 1 || inside(x, y, z)) return s;
+        return linedAt(x, y - 1, z) || linedAt(x + 1, y, z) || linedAt(x - 1, y, z) || linedAt(x, y, z + 1) || linedAt(x, y, z - 1) ? HULL : null;
+    }
+
+    /** A wall or a ceiling of the ring, a spoke, a bay or a room: black in the frame, pale to the people inside. */
+    private static boolean lined(int x, int y, int z, double rr, @Nullable BlockState s) {
+        return s == HULL && y >= 1 && inside(x, y, z) && !(rr > 108 && rr < 136 && pylon(pylonOf(x, z), x, y, z) == 1);
+    }
+
+    private static boolean linedAt(int x, int y, int z) {
+        double rr = Math.sqrt((double) x * x + (double) z * z);
+        return rr > HUB && lined(x, y, z, rr, frameAt(x, y, z, rr)) && zone(x, y, z) < 0;
+    }
+
+    /** The frame outside the hub, before it is lined. */
+    @Nullable
+    private static BlockState frameAt(int x, int y, int z, double rr) {
         if (y < -15 || y > 31) return null;
         int[] f = frame(x, z);
         int q = f[0], u = f[1], v = f[2];
@@ -536,7 +559,7 @@ public final class CanopyStation {
     private static BlockState hub(int x, int y, int z, double rr) {
         if (y > ROOF) {
             // The cap and the mast.
-            if (y == 41) return rr <= 12.5 ? HULL : null;
+            if (y == 41) return rr <= 17.5 ? HULL : null;
             if (y == 42) return rr <= 7.5 ? DARK : null;
             if (y <= 54) return Math.abs(x) <= 1 && Math.abs(z) <= 1 ? HULL
                     : y == 48 && (z == 0 && Math.abs(x) <= 6 || x == 0 && Math.abs(z) <= 6) ? DARK : null;
@@ -555,7 +578,7 @@ public final class CanopyStation {
         if (sh != null && y < ROOF) return shaft(sh[0], sh[1], y, sh[2] == 1);
         int h = y & 7, level = y >> 3;
         boolean wall = rr > HUB_WALL;
-        if (y == ROOF) return rr > 16.5 && rr <= 21.5 && Math.floorMod(arc(x, z) / 2, 5) != 0 ? GLASS : HULL;
+        if (y == ROOF) return rr > 16.5 && rr <= 21.5 && Math.floorMod(arc(x, z) / 2, 5) != 0 ? GLASS : rr <= 16.5 ? PALE : HULL;
         int[] f = frame(x, z);
         int q = f[0], u = f[1], v = f[2];
         if (h == 0) {
@@ -595,8 +618,8 @@ public final class CanopyStation {
             if (Math.abs(z) == 8 && x >= 5) return HULL;
         }
         if (level == 3 && z == 0 && Math.abs(x) >= 4) {
-            if (Math.abs(x) <= 17) return h >= 2 && h <= 4 && Math.floorMod(x, 4) == 2 ? TINTED : HULL;
-            return h >= 5 ? HULL : null;
+            if (Math.abs(x) <= 17) return h >= 2 && h <= 4 && Math.floorMod(x, 4) == 2 ? TINTED : PALE;
+            return h >= 5 ? PALE : null;
         }
         return null;
     }
@@ -937,7 +960,7 @@ public final class CanopyStation {
         // A dead-letter office: six boxes for six of the crew, all of them full.
         for (int x = -3; x <= 2; x++) f.fix(x, 2, 21, "create:white_postbox", Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, N), N);
         for (int x = -3; x <= 2; x++) f.set(x, 1, 21, HULL);
-        f.sign(0, 3, 21, N, "OUTBOUND TO CREW", "HELD", "6 BOXES", "6 FULL");
+        f.sign(0, 3, 21, N, "MAIL TO CREW", "HELD", "6 BOXES", "6 FULL");
         f.set(0, 3, 22, HULL);
     }
 
@@ -1255,9 +1278,9 @@ public final class CanopyStation {
             for (int side = -1; side <= 1; side += 2) {
                 int u0 = 128 + i * 5, wall = 5 * side;
                 Direction in = side < 0 ? S : N, outward = in.getOpposite();
-                for (int v = 5; v <= 14; v++) for (int dy = 1; dy <= 7; dy++) f.set(u0 + 4, dy, v * side, HULL);
+                for (int v = 5; v <= 14; v++) for (int dy = 1; dy <= 7; dy++) f.set(u0 + 4, dy, v * side, PALE);
                 for (int u = u0; u <= u0 + 3; u++) for (int dy = 1; dy <= 7; dy++)
-                    if (!(u == u0 + 1 && dy <= 2)) f.set(u, dy, wall, dy == 3 && u == u0 + 2 ? TINTED : HULL);
+                    if (!(u == u0 + 1 && dy <= 2)) f.set(u, dy, wall, dy == 3 && u == u0 + 2 ? TINTED : PALE);
                 f.sign(u0 + 2, 2, wall - side, in, NAMES[i * 2 + (side < 0 ? 0 : 1)]);
                 // A bed made and never slept in, one shelf with one book, one flower, one picture of the same hill.
                 for (int u = u0 + 2; u <= u0 + 3; u++) {
@@ -1273,7 +1296,7 @@ public final class CanopyStation {
                 f.fix(u0 + 1, 1, 12 * side, "mekanism:chargepad", Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE.defaultBlockState(), in);   // a bed never slept in, a pad worn by standing
                 f.sign(u0 + 3, 3, 11 * side, W, "HOME", "IS WHERE", "YOU ARE", "NEEDED");
             }
-        f.box(130, 154, 0, 0, -1, 1, CYAN);
+        for (int u = 130; u <= 154; u++) for (int v = -1; v <= 1; v++) if (v != 0 || u % 3 != 0) f.set(u, 0, v, CYAN);   // the light tiles show through it
         f.sign(128, 3, 4, E, "STAFF QUARTERS", "REST IS OPTIONAL", "WE KEEP THE", "BEDS MADE");
         f.lectern(156, 1, 0, E, "Roster", "Ten rooms. Fourteen staff. Fourteen names.\n\nNobody sleeps, so nobody has been short of a bed. The names were free. Nobody was using them.",
                 "Rest period: none required.\nRooms cleaned: daily.\nRooms slept in: 0.\n\nThey like having a door of their own. I think they do.");
@@ -1369,7 +1392,7 @@ public final class CanopyStation {
                 "The Mars band, as received. The staff sit here when they are not needed. I have not asked them to.", "Calibration. The beam is checked against the hour. Neither has been wrong.", "Cleaning: daily.\n\nNothing was dirty.",
                 "Emitter cores held in reserve: 8. One for each. I can relight any pylon within the hour.", "From here you can see the place you came down. I have marked it. It is a very small mark."};
         BlockPos core = core(k);
-        f.sign(core.getX() - in.getStepX(), 3, core.getZ() - in.getStepZ(), in.getOpposite(), "PYLON " + (k + 1), "EMITTER", "IN STEP", "PLEASE STAND CLEAR");
+        f.sign(core.getX() - in.getStepX(), 3, core.getZ() - in.getStepZ(), in.getOpposite(), "PYLON " + (k + 1), "EMITTER", "IN STEP", "STAND CLEAR");
         int[] l = at.apply(7.0, -3.0);
         f.lectern(l[0], 1, l[1], in, "Pylon " + (k + 1), "Emitter " + (k + 1) + " of 8.\nBand: Mars.\nDuty: continuous.\n\nIt makes a sound a little below hearing. The staff say it is restful.",
                 "Service: none due.\nFaults: none.\n\nIf the core were removed this pylon would fall silent. Please do not remove the core.", note[k]);

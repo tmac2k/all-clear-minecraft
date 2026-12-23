@@ -376,6 +376,7 @@ public final class Canopy {
         if (t % 20 == 0) attend(level, d);
         if (t % 100 == 0) {
             staff(level, d, now);
+            spares(level, d);
             sweep(level, d);
             CanopyHold.sweep(level, d);
             CanopyStory.oldSaves(server, d);
@@ -620,6 +621,15 @@ public final class Canopy {
         }
     }
 
+    /** One figure to a post: somebody seated out of reach when their post was filled again does not stay on as a second. */
+    private static void spares(ServerLevel level, Data d) {
+        for (var f : level.getEntitiesOfClass(com.tmac2k.allclear.entity.FacsimileEntity.class, new AABB(d.origin).inflate(170, 60, 170), Canopy::isStaff)) {
+            int post = f.getPersistentData().getInt(POST_TAG);
+            if (post < 0 || post >= d.staff.length || d.staff[post] == null || d.staff[post].equals(f.getUUID())) continue;
+            if (level.getEntity(d.staff[post]) != null) f.discard();
+        }
+    }
+
     /** One of the station's own staff (a settler at a post), not one of the figures a hold sends. */
     public static boolean isStaff(Entity e) {
         return e instanceof com.tmac2k.allclear.entity.FacsimileEntity f && f.getPersistentData().contains(POST_TAG);
@@ -740,8 +750,8 @@ public final class Canopy {
         BlockState have = level.getBlockState(pos);
         if (have.isAir()) return false;
         int zone = CanopyStation.zone(l[0], l[1], l[2]);
-        if (zone >= 0) return have != CanopyStation.JAMMER && CanopyStation.ours(zone, have);   // a relit core is there to be cut out
         var fitting = CanopyStation.fitting(level, l[0], l[1], l[2]);
+        if (zone >= 0) return have != CanopyStation.JAMMER && (CanopyStation.ours(zone, have) || fitting != null && have.is(fitting));   // a relit core is there to be cut out
         if (fitting != null) return have.is(fitting);
         BlockState design = CanopyStation.at(l[0], l[1], l[2]);
         return design != null && have.is(design.getBlock());

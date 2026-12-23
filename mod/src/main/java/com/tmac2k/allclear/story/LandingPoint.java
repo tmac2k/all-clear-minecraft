@@ -98,6 +98,8 @@ public final class LandingPoint {
         st.editIntro(intro -> intro.setWorldEligible(false));   // no cinematic
         long day = level.getDayTime() / 24000L;
         if (day < point.day - 1) level.setDayTime((point.day - 1) * 24000L + 1000);
+        // Marian has already answered in this world: the ring over it is past its chapter too.
+        if (point == Point.FACILITY) com.tmac2k.allclear.sky.CanopyStory.skipWorld(level.getServer());
         StoryGates.syncAll(level.getServer());
     }
 

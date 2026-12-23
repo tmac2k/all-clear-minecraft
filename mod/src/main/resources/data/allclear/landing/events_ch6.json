@@ -1,4 +1,4 @@
 {
-  "events": ["relay_online", "horizon_cleared", "horizon_power", "horizon_lens", "horizon_linked", "canopy_found", "canopy_aboard", "canopy_staff", "canopy_archive", "canopy_route", "canopy_offer", "carrier_cut", "marian_contact", "report_sent"],
-  "quests": ["5B523D5FD6EDC764", "0AE800DB85E22FCE", "24DA31FE338D3133", "37451FD4257EF951", "15A7D1271C61E6CF", "5C44695159E7CF06", "4CD7AA5B1171C543", "720216C36CF790BE", "7BF1E8BA60242D15", "1B7B6CC33BFC6D1D", "1F368821B755E593", "6B6C62DF82D3E3C8", "633779A38E54EA08", "183E095166D1D4D3", "2C4BB49E117979A4", "29824FA42E9E7C6B", "78D8953CE836F2FA", "2DA911CED73C49C8"]
+  "events": ["relay_online", "horizon_cleared", "horizon_power", "horizon_lens", "horizon_linked", "canopy_found", "canopy_aboard", "canopy_staff", "canopy_route", "canopy_offer", "carrier_cut", "marian_contact", "report_sent"],
+  "quests": ["5B523D5FD6EDC764", "0AE800DB85E22FCE", "24DA31FE338D3133", "37451FD4257EF951", "15A7D1271C61E6CF", "5C44695159E7CF06", "4CD7AA5B1171C543", "720216C36CF790BE", "7BF1E8BA60242D15", "1B7B6CC33BFC6D1D", "1F368821B755E593", "6B6C62DF82D3E3C8", "183E095166D1D4D3", "2C4BB49E117979A4", "29824FA42E9E7C6B", "78D8953CE836F2FA", "2DA911CED73C49C8"]
 }

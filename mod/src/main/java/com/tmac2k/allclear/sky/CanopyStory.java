@@ -173,7 +173,7 @@ public final class CanopyStory {
         AllClearState.get(p.server).firstTime("horizon_known");
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1F, 0.6F);
         Thoughts.think(p, "canopy_spoken_over");
-        Thoughts.think(p, "canopy_look_up");
+        if (Story.has(p, "canopy_found")) Thoughts.think(p, "canopy_look_up");   // before the dish, nobody knows where it comes from
     }
 
     /** The carrier console, for the first report offered aboard. */
@@ -206,7 +206,13 @@ public final class CanopyStory {
      * started its story; a world where others are playing the chapter is left exactly as it is.
      */
     static void oldSaves(MinecraftServer server, Canopy.Data d) {
-        boolean veteran = false;
+        if (server.getPlayerList().getPlayers().isEmpty()) return;
+        // Whether the world itself is past it is decided once, by who is there the first time anybody is.
+        boolean veteran = false, judged = d.story.getBoolean("Judged");
+        if (!judged) {
+            d.story.putBoolean("Judged", true);
+            d.setDirty();
+        }
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (d.origin != null && CanopyHold.tookPart(d, p)) catchUp(p, d, false);
             if (!Story.has(p, "marian_contact")) continue;
@@ -222,7 +228,12 @@ public final class CanopyStory {
             pair(p, false, false, "canopy_route_power", "canopy_route_timing");
             pair(p, false, false, "canopy_offer_accept", "canopy_offer_refuse");
         }
-        if (!veteran) return;
+        if (veteran && !judged) skipWorld(server);
+    }
+
+    /** The world is past the chapter: the carrier is down and the ring shows it. Only if nobody here has started it. */
+    public static void skipWorld(MinecraftServer server) {
+        Canopy.Data d = Canopy.Data.get(server);
         CompoundTag s = d.story;
         AllClearState state = AllClearState.get(server);
         if (s.getInt(ROUTE) != 0 || s.getInt(OFFER) != 0 || s.getInt(HOLD) != CanopyHold.IDLE || s.getInt(WAIT) != 0 || state.has("canopy_aboard")) return;
@@ -322,7 +333,12 @@ public final class CanopyStory {
     public static final BlockPos SEND = new BlockPos(-2, 26, -7);
     /** After the carrier: the rooms say so too. The signs are rewritten where they hang; nothing redraws them. */
     static void afterSigns(ServerLevel level, Canopy.Data d, boolean accepted) {
-        if (d.origin == null) return;
+        if (d.origin == null || d.story.getBoolean("Signs")) return;
+        // All three or not yet: tried again until somebody has the hub loaded.
+        for (BlockPos l : new BlockPos[]{new BlockPos(-8, 11, 4), new BlockPos(0, 25, -8), new BlockPos(-4, 25, -8)})
+            if (!level.isLoaded(d.origin.offset(l)) || !(level.getBlockEntity(d.origin.offset(l)) instanceof net.minecraft.world.level.block.entity.SignBlockEntity)) return;
+        d.story.putBoolean("Signs", true);
+        d.setDirty();
         sign(level, d.origin.offset(-8, 11, 4), "MARS BAND", accepted ? "SHARED" : "CLEAR", accepted ? "1 OF 8 SECTORS" : "SINCE TODAY");
         sign(level, d.origin.offset(0, 25, -8), "CARRIER", accepted ? "STILL UP" : "DOWN", accepted ? "ONE VOICE ADDED" : "SINCE TODAY");
         sign(level, d.origin.offset(-4, 25, -8), "SWITCHING CORE", accepted ? "8 PYLONS" : "0 PYLONS", accepted ? "1 CARRIER" : "0 CARRIER", "1 VOICE");
@@ -521,6 +537,12 @@ public final class CanopyStory {
     private static boolean notYet(ServerLevel level, Canopy.Data d, ServerPlayer p) {
         CompoundTag s = d.story;
         if (s.getInt(HOLD) == CanopyHold.DONE) {
+            // Somebody who won it and was gone before she spoke: the console still has her.
+            if (StoryEvents.data(p).getBoolean(SEALED_TAG) && !Story.has(p, "marian_contact") && level.getGameTime() > s.getLong("BarUntil") + 400) {
+                Story.award(p, "mission_link");
+                com.tmac2k.allclear.story.OwnVoice.answered(p, d.origin.offset(CanopyStation.CONSOLE), "canopy_marian_go");
+                return true;
+            }
             Thoughts.think(p, s.getInt(OFFER) == ACCEPTED ? "canopy_console_sent" : "canopy_console_dead");
             return true;
         }

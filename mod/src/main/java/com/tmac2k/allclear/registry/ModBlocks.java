@@ -66,7 +66,7 @@ public final class ModBlocks {
     /** K3: STEWARD's glowing hex wall. Its texture runs on across a 6x6-block pattern (CTM). */
     public static final DeferredBlock<Block> STEWARD_HEX_PANEL = withItem("steward_hex_panel",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(25F, 1200F)
-                    .requiresCorrectToolForDrops().sound(SoundType.METAL).lightLevel(s -> 15)));
+                    .requiresCorrectToolForDrops().sound(SoundType.METAL).lightLevel(s -> 12)));
 
     /** The Lattice Keel: Hexium lift for a Create Aeronautics craft, lifting only while powered (the Pilgrim refit). */
     public static final DeferredBlock<com.tmac2k.allclear.block.LatticeKeelBlock> LATTICE_KEEL = withItem("lattice_keel",

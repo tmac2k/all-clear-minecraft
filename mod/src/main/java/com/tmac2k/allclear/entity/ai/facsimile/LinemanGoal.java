@@ -17,6 +17,10 @@ import net.minecraft.world.phys.Vec3;
 public class LinemanGoal extends Goal {
     /** Persistent data: the breaker it was sent to. */
     public static final String BREAKER_TAG = "allclear_breaker";
+    /** Persistent data: a place to walk through first, when the way there is longer than one path can see. */
+    public static final String VIA_TAG = "allclear_breaker_via";
+    /** Persistent data: sent somewhere only to stand (nothing to mend): no sparks, nothing said. */
+    public static final String IDLE_TAG = "allclear_breaker_idle";
     /** How close counts as working at the cradle. */
     public static final double WORK_RANGE = 2.0;
 
@@ -47,16 +51,31 @@ public class LinemanGoal extends Goal {
     public void tick() {
         BlockPos b = breaker();
         if (b == null) return;
+        var pd = mob.getPersistentData();
+        if (pd.contains(VIA_TAG)) {
+            BlockPos via = BlockPos.of(pd.getLong(VIA_TAG));
+            Vec3 to = Vec3.atBottomCenterOf(via);
+            if (mob.position().distanceToSqr(to) > 1.5 * 1.5) {
+                mob.getLookControl().setLookAt(to.x, to.y + 1.5, to.z);
+                if (--repath <= 0) {
+                    repath = 20;
+                    mob.getNavigation().moveTo(to.x, to.y, to.z, 1.0);
+                }
+                return;
+            }
+            pd.remove(VIA_TAG);
+            repath = 0;
+        }
         Vec3 at = Vec3.atCenterOf(b);
         mob.getLookControl().setLookAt(at.x, at.y, at.z);
         if (mob.position().distanceToSqr(at) <= (WORK_RANGE + 0.5) * (WORK_RANGE + 0.5)) {
             mob.getNavigation().stop();
-            if (mob.tickCount % 10 == 0 && mob.level() instanceof ServerLevel sl) {
+            if (mob.tickCount % 10 == 0 && !pd.getBoolean(IDLE_TAG) && mob.level() instanceof ServerLevel sl) {
                 sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 0.5, at.z, 5, 0.3, 0.3, 0.3, 0.08);
                 mob.playShootAnimation();
                 if (mob.tickCount % 40 == 0)
                     for (ServerPlayer p : sl.getEntitiesOfClass(ServerPlayer.class, mob.getBoundingBox().inflate(32)))
-                        com.tmac2k.allclear.story.Thoughts.think(p, "lineman_first");
+                        com.tmac2k.allclear.story.Thoughts.think(p, com.tmac2k.allclear.sky.Canopy.isOurs(mob) ? "canopy_lineman_first" : "lineman_first");
             }
             return;
         }

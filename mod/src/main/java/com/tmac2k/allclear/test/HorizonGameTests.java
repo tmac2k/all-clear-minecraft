@@ -341,6 +341,7 @@ public final class HorizonGameTests {
         AllClearState state = AllClearState.get(level);
         boolean had = state.has(Horizon.CANOPY_KEY);
         state.forgetOnce(Horizon.CANOPY_KEY);
+        state.forgetOnce(Horizon.SEEN_KEY);   // another batch may have seen the ring already
         long day = level.getDayTime();
         ServerPlayer p = visitor(h, o, 55, 0, 1);
         Horizon.stage(level, "linked", p);
@@ -360,7 +361,8 @@ public final class HorizonGameTests {
         h.assertTrue(!Story.has(p, Horizon.CANOPY_FOUND) && !state.has(Horizon.CANOPY_KEY), "turning alone found the ring");
         night(level, false);
         Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
-        h.assertTrue(!d.locked() && !state.has(Horizon.SEEN_KEY), "the relay held by day");
+        h.assertTrue(!d.locked(), "the relay held by day");
+        h.assertTrue(!state.has(Horizon.SEEN_KEY), "the ring was on the chart before anybody saw it");
         night(level, true);
         Horizon.settle(level);
         Horizon.use(level, p, Horizon01.LOCK_RELAY, false);

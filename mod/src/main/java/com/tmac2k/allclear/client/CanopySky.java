@@ -28,12 +28,18 @@ public final class CanopySky {
     static final int SEGMENTS = 96;
     static final double HANDOVER_NEAR = 170, HANDOVER_FAR = 290;
     /** How much of the sound is left in thin air, and in the breached core. */
-    static final float[] GAIN = {1F, 0.5F, 0.12F};
+    static final float[] GAIN = {1F, 0.5F, 1F};
     private static float gain = 1F;
+    /** In the breached core the fight goes silent: only these carry, with the player's own breath and heartbeat. */
+    private static final java.util.Set<String> CARRIES = java.util.Set.of("block.bell.use", "block.note_block.bit", "block.note_block.chime", "block.iron_door.close",
+            "block.iron_door.open", "entity.generic.explode", "item.elytra.flying", "block.respawn_anchor.deplete", "block.beacon.power_select", "block.copper_bulb.turn_on",
+            "block.chain.place", "block.chain.step");
+    private static int breath;
 
     public static void register(IEventBus bus) {
         bus.addListener(CanopySky::render);
         bus.addListener(CanopySky::tick);
+        bus.addListener(CanopySky::sound);
         bus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
             Canopy.clientOrigin = null;
             Canopy.clientMode = 0;
@@ -148,12 +154,24 @@ public final class CanopySky {
         vc.addVertex(m, (float) p.x, (float) p.y, (float) p.z).setColor(c[0], c[1], c[2], a);
     }
 
+    private static void sound(net.neoforged.neoforge.client.event.sound.PlaySoundEvent e) {
+        if (Canopy.clientAir != 2 || e.getSound() == null) return;
+        SoundSource source = e.getSound().getSource();
+        if (source != SoundSource.MASTER && source != SoundSource.VOICE && !CARRIES.contains(e.getName())) e.setSound(null);
+    }
+
     /** Sound thins with the air: the whole mix eases down, and back when a hull is round you again. */
     private static void tick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {
             if (gain != 1F) restore();
             return;
+        }
+        if (Canopy.clientAir != 2) breath = 0;
+        else {
+            if (breath == 0) mc.getSoundManager().stop(null, SoundSource.MUSIC);
+            if (breath++ % 50 == 10 && !mc.isPaused())
+                mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.PLAYER_BREATH, 0.6F, 0.9F));
         }
         float want = GAIN[Math.max(0, Math.min(2, Canopy.clientAir))];
         if (Math.abs(want - gain) < 0.005F) {

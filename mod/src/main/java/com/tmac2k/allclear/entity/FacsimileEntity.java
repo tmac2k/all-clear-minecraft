@@ -375,6 +375,12 @@ public class FacsimileEntity extends PathfinderMob implements GeoEntity {
     }
 
     /** Reacts to the act (settlers turn into the squad at act 5) and to STEWARD's fate. */
+    /** CANOPY's people do not sit in a boat somebody left in their way. */
+    @Override
+    public boolean startRiding(net.minecraft.world.entity.Entity vehicle, boolean force) {
+        return (force || !com.tmac2k.allclear.sky.Canopy.isOurs(this)) && super.startRiding(vehicle, force);
+    }
+
     protected void followStory(AllClearState state) {
         setDark(state.isStewardDestroyed());
         {

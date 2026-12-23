@@ -31,6 +31,11 @@ public final class Scenes {
         bus.addListener(Scenes::onRespawn);
     }
 
+    /** Tests: what a server stop does to every scene in hand. */
+    public static void clearForTests() {
+        STEPS.clear();
+    }
+
     /** Runs {@code action} on the server thread {@code delay} ticks from now. */
     public static void after(int delay, Runnable action) {
         STEPS.add(new Step(now + Math.max(1, delay), action, null));
