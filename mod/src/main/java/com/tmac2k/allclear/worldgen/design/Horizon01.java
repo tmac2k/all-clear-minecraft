@@ -319,7 +319,8 @@ public final class Horizon01 implements Design {
                 int g = b.ground(x, z);
                 BlockPos w = b.world(x, 0, z);
                 int top = b.level().getHeight(Heightmap.Types.WORLD_SURFACE, w.getX(), w.getZ()) - w.getY();
-                int target = d <= 0 ? 0 : (int) Math.round(g * (d / BLEND));
+                // The slope round the pad runs up to the land as it was made, so drawing a chunk twice grades it once.
+                int target = d <= 0 ? 0 : (int) Math.round(generatedGround(b, x, z) * (d / BLEND));
                 double r = Math.hypot(x, z);
                 // Cut what stands above the new ground (hillside, trees), fill what lies below it.
                 int clearTo = Math.max(top, d <= 0 && r <= 46 ? 76 : target);

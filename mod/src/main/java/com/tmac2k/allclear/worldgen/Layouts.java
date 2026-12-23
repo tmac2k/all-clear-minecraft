@@ -524,9 +524,9 @@ public final class Layouts {
 
     /** Ruins keep clear of the story set pieces: the crash site, the settlement, the facility and the nearby bunker. */
     static boolean nearSetPiece(long seed, int x, int z) {
-        int[][] keepOut = {{0, 90}, {1, 110}, {2, 140}, {3, 80}};
+        int[][] keepOut = {{0, 90}, {1, 110}, {2, 140}, {3, 80}, {4, 170}};
         String[] names = {com.tmac2k.allclear.worldgen.Anchors.CRASH_SITE, com.tmac2k.allclear.worldgen.Anchors.SETTLEMENT,
-                com.tmac2k.allclear.worldgen.Anchors.FACILITY, com.tmac2k.allclear.worldgen.Anchors.NEAR_BUNKER};
+                com.tmac2k.allclear.worldgen.Anchors.FACILITY, com.tmac2k.allclear.worldgen.Anchors.NEAR_BUNKER, com.tmac2k.allclear.story.Horizon.ANCHOR};
         for (int[] k : keepOut) {
             var p = com.tmac2k.allclear.worldgen.Anchors.block(seed, names[k[0]]);
             if (p.isPresent() && Math.hypot(p.get().getX() - x, p.get().getZ() - z) < k[1]) return true;

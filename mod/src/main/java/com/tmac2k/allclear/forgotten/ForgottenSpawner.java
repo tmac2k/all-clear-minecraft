@@ -149,6 +149,7 @@ public final class ForgottenSpawner {
      */
     public static boolean canSpawnNear(ServerLevel level, ServerPlayer p) {
         if (!timeAllows(level.getDayTime())) return false;
+        if (com.tmac2k.allclear.story.Horizon.near(level, p.blockPosition(), 150)) return false;   // the ear is the Restless's
         if (!com.tmac2k.allclear.story.Story.has(p, "radio_called") && level.getDayTime() / 24000L < STORY_FALLBACK_DAY) return false;
         var settlement = Anchors.block(level.getSeed(), Anchors.SETTLEMENT);
         if (settlement.isPresent()) {

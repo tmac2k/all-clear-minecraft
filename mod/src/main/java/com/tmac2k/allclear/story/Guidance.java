@@ -196,7 +196,7 @@ public final class Guidance {
      * three checks live (height, open sky, the antenna) and marks it. Marian's answer follows by itself;
      * then the first report, and What They Hear's reward, which opens chapter 7.
      */
-    static final List<Step> OWN_VOICE = List.of(
+    static final List<Step> OWN_VOICE = Horizon.splice(List.of(
             // A relay placed means the fluix went into it.
             new Step("fluix", p -> Story.has(p, "relay_online") || recall(p, RELAY_KEY) != null || count(p, item("ae2:fluix_crystal")) >= 2,
                     p -> 2, p -> Math.min(2, count(p, item("ae2:fluix_crystal"))), null, null),
@@ -204,7 +204,7 @@ public final class Guidance {
             Step.event("site", "relay_online").at(p -> recall(p, RELAY_KEY)).ticking(Guidance::siteChecks, 3),
             Step.event("contact", "marian_contact"),
             Step.event("first_word", "report_sent"),
-            Step.when("heard", p -> false));
+            Step.when("heard", p -> false)));
 
     /**
      * Chapter 7, the Facility (13.7). The walk: once the player has been told where the facility is
