@@ -46,6 +46,8 @@ public final class NetGameTests {
         ServerLevel level = h.getLevel();
         Net.autoRaise = false;
         Net.holdTicks = 1800;
+        Net.inOrder = false;
+        Net.BOOT = 4;
         Net.reset(level);
         return raise(h, slot, 0);
     }
@@ -80,7 +82,19 @@ public final class NetGameTests {
         return s.getBlock() instanceof CopperBulbBlock && s.getValue(CopperBulbBlock.LIT);
     }
 
+    /** Whether one of {@code item} lies on the ground within a few blocks of a station cell. */
+    private static boolean dropped(GameTestHelper h, BlockPos site, int[] cell, net.minecraft.world.item.Item item) {
+        return !h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(site.offset(cell[0], cell[1], cell[2])).inflate(6),
+                e -> e.getItem().is(item)).isEmpty();
+    }
+
+    private static void sweep(GameTestHelper h, BlockPos site) {
+        for (var e : h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(site).inflate(60))) e.discard();
+        for (var e : h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, new AABB(site).inflate(60))) e.discard();
+    }
+
     private static void done(GameTestHelper h, ServerPlayer... players) {
+        for (BlockPos s : Net.Data.get(h.getLevel()).site) if (s != null) sweep(h, s);
         ServerLevel level = h.getLevel();
         Net.Data d = Net.Data.get(level);
         for (BlockPos site : d.site)
@@ -91,6 +105,8 @@ public final class NetGameTests {
         for (ServerPlayer p : players) level.getServer().getPlayerList().remove(p);
         Net.reset(level);
         Net.holdTicks = 1800;
+        Net.inOrder = false;
+        Net.BOOT = 4;
         h.succeed();
     }
 
@@ -131,13 +147,21 @@ public final class NetGameTests {
         ServerPlayer p = player(h, site, sw[0], sw[1] - 1, sw[2] + 1);
         h.assertTrue(at(h, site, sw).is(Blocks.LEVER), "the breaker is on the roof");
         // The climb is there to be made: a ladder on each of the two upper flights, and a gap in floor 2.
-        h.assertTrue(level.getBlockState(site.offset(2, 7, -5)).is(Blocks.LADDER) && level.getBlockState(site.offset(-2, 12, -5)).is(Blocks.LADDER), "the ladder runs stand");
-        h.assertTrue(level.getBlockState(site.offset(0, 9, 3)).isAir(), "floor 2 has its gap");
+        h.assertTrue(level.getBlockState(site.offset(3, 7, -5)).is(Blocks.LADDER) && level.getBlockState(site.offset(-3, 12, -5)).is(Blocks.LADDER), "the ladder runs stand");
+        for (int x = -2; x <= 1; x++) h.assertTrue(level.getBlockState(site.offset(x, 9, 1)).isAir(), "floor 2 has its gap, four wide past the one plank");
+        h.assertTrue(level.getBlockState(site.offset(2, 9, 1)).is(Blocks.SPRUCE_PLANKS), "somebody laid a plank");
+        // The leg outside: through the east wall at floors 3, 4 and 5, with something to climb between.
+        for (int y = 15; y <= 25; y += 5) h.assertTrue(level.getBlockState(site.offset(6, y, -3)).isAir() && level.getBlockState(site.offset(6, y + 1, -3)).isAir(), "the wall is open at " + y);
+        for (int y = 15; y <= 24; y++) h.assertTrue(level.getBlockState(site.offset(7, y, -4)).is(Blocks.LADDER), "the scaffold stands at " + y);
+        for (int y = 25; y <= 29; y++) h.assertTrue(level.getBlockState(site.offset(-2, y, 5)).is(Blocks.LADDER), "the last ladder reaches the hatch");
+        h.assertTrue(level.getBlockEntity(site.offset(NetStations.Rooftop.LOG[0], NetStations.Rooftop.LOG[1], NetStations.Rooftop.LOG[2])) instanceof net.minecraft.world.level.block.entity.LecternBlockEntity,
+                "the watch log is in the watch room");
+        h.assertTrue(Net.guarded(d, site.offset(NetStations.Rooftop.LOG[0], NetStations.Rooftop.LOG[1], NetStations.Rooftop.LOG[2])), "and it is kept");
         h.assertTrue(Net.landing(level).isEmpty(), "no landing site before the relay is back");
         Net.use(level, p, d, 3);
         h.assertTrue(Net.isRestored(level, 2) && Story.has(p, "net_station_2"), "the breaker restores the relay and awards the event");
         h.assertTrue(at(h, site, sw).getValue(BlockStateProperties.POWERED), "the breaker stays thrown");
-        h.assertTrue(Net.landing(level).isPresent(), "the pad is marked for a landing");
+        h.assertTrue(Net.landing(level).isPresent() && Net.landings(level).size() == 1, "the pad is marked for a landing");
         h.assertTrue(d.found(2) && d.found(3), "the sweep lists the tower and the hop");
         h.assertTrue(lit(h, site, NetStations.Rooftop.TOP), "the roof beacon is lit");
         done(h, p);
@@ -152,15 +176,76 @@ public final class NetGameTests {
         int[] e = NetStations.Tower.ENGINE;
         ServerPlayer p = player(h, site, e[0] - 2, 0, e[2] + 2);
         p.getInventory().add(new ItemStack(RelayParts.MAST.get()));
+        int[] cage = NetStations.Tower.CAGE, frame = NetStations.Tower.FRAME;
+        h.assertTrue(at(h, site, cage).is(Blocks.IRON_BARS), "the spare mast is behind bars");
+        h.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, new AABB(site.offset(frame[0], frame[1], frame[2])))
+                .stream().anyMatch(f -> f.getItem().is(RelayParts.MAST.get())), "and can be seen there");
         Net.use(level, p, d, 4);
         h.assertTrue(Net.generatorRunning(), "the lever starts the generator");
         h.assertTrue(at(h, site, e).getValue(BlockStateProperties.LIT), "the engine is alight");
+        int[] coughs = {0};
+        h.onEachTick(() -> {
+            if (!Net.generatorCoughing()) return;
+            // She coughs at each third: lever off, engine dark, the bank's lamps for that third lit. Somebody throws it again.
+            coughs[0]++;
+            h.assertTrue(!at(h, site, e).getValue(BlockStateProperties.LIT), "a cough puts the engine out");
+            h.assertTrue(!at(h, site, NetStations.Tower.LEVER).getValue(BlockStateProperties.POWERED), "and the lever off");
+            h.assertTrue(lit(h, site, NetStations.Tower.BANK[0][0]), "the first platform is lit by the first third");
+            Net.use(level, p, d, 4);
+            h.assertTrue(!Net.generatorCoughing() && at(h, site, e).getValue(BlockStateProperties.LIT), "the lever catches her again");
+        });
         h.succeedWhen(() -> {
             h.assertTrue(Net.isRestored(level, 3), "the bank charges and the tower comes back");
+            h.assertTrue(coughs[0] == 2, "she coughed at each third (" + coughs[0] + ")");
             h.assertTrue(!Net.generatorRunning(), "the hold is over");
+            h.assertTrue(!at(h, site, e).getValue(BlockStateProperties.LIT), "and she is shut down: quiet");
             h.assertTrue(Story.has(p, "net_station_3"), "the event is awarded");
-            h.assertTrue(p.getInventory().countItem(RelayParts.MAST.get()) == 2, "the tower's mast is a spare for a player who has one");
+            h.assertTrue(at(h, site, cage).isAir(), "the bars let go");
+            h.assertTrue(dropped(h, site, cage, RelayParts.MAST.get()), "the mast comes out of its rack");
+            h.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, new AABB(site.offset(frame[0], frame[1], frame[2])))
+                    .stream().allMatch(f -> f.getItem().isEmpty()), "and the frame is empty");
             h.assertTrue(lit(h, site, NetStations.Tower.TOP), "the tower beacon is lit");
+            h.assertTrue(Net.landings(level).size() == 1, "the tower's own pad is lit for a landing");
+            done(h, p);
+        });
+    }
+
+    @GameTest(template = PLATFORM, batch = "net_tower_cough", timeoutTicks = 400)
+    public static void aCoughLeftAloneStallsHer(GameTestHelper h) {
+        BlockPos site = station(h, 2);
+        ServerLevel level = h.getLevel();
+        Net.Data d = Net.Data.get(level);
+        Net.holdTicks = 90;
+        int[] e = NetStations.Tower.ENGINE;
+        ServerPlayer p = player(h, site, e[0] - 2, 0, e[2] + 2);
+        Net.use(level, p, d, 4);
+        h.runAfterDelay(45, () -> h.assertTrue(Net.generatorCoughing() && d.charge == 30, "she coughs at the first third and waits (charge " + d.charge + ")"));
+        h.runAfterDelay(45 + Net.HOLD_AWAY + 20, () -> {
+            h.assertTrue(!Net.generatorRunning() && d.charge == 30, "nobody throws the lever: she stalls, and the bank keeps its third");
+            h.assertTrue(!d.hold, "and the hold is not left standing");
+            done(h, p);
+        });
+    }
+
+    @GameTest(template = PLATFORM, batch = "net_restart", timeoutTicks = 200)
+    public static void aRestartMidHoldLeavesAStalledEngine(GameTestHelper h) {
+        BlockPos site = station(h, 2);
+        ServerLevel level = h.getLevel();
+        Net.Data d = Net.Data.get(level);
+        Net.holdTicks = 300;
+        int[] e = NetStations.Tower.ENGINE;
+        ServerPlayer p = player(h, site, e[0] - 2, 0, e[2] + 2);
+        Net.use(level, p, d, 4);
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(d.hold, "a running hold is saved as running");
+            Net.serverStopped();                                  // the server goes down on it
+            h.assertTrue(!Net.generatorRunning(), "nothing runs across a restart");
+            h.assertTrue(at(h, site, e).getValue(BlockStateProperties.LIT), "but the world was saved with the engine alight");
+            Net.catchUp(level);
+            h.assertTrue(!d.hold && !at(h, site, e).getValue(BlockStateProperties.LIT), "on the way back up she is found stalled, not looking alive");
+            h.assertTrue(!at(h, site, NetStations.Tower.LEVER).getValue(BlockStateProperties.POWERED), "with the lever off, ready to throw");
+            Net.use(level, p, d, 4);
+            h.assertTrue(Net.generatorRunning(), "and she starts again");
             done(h, p);
         });
     }
@@ -174,6 +259,7 @@ public final class NetGameTests {
         int[] e = NetStations.Tower.ENGINE;
         ServerPlayer p = player(h, site, e[0] - 2, 0, e[2] + 2);
         Net.use(level, p, d, 4);
+        h.onEachTick(() -> { if (Net.generatorCoughing() && p.distanceToSqr(site.getX() + e[0], site.getY(), site.getZ() + e[2]) < 400) Net.use(level, p, d, 4); });
         h.runAfterDelay(130, () -> {
             h.assertTrue(d.charge >= 100 && d.charge < 200, "past the first third, short of the second (charge " + d.charge + ")");
             p.teleportTo(level, site.getX() + 120.5, site.getY(), site.getZ() + 0.5, 0F, 0F);   // walks off
@@ -187,9 +273,9 @@ public final class NetGameTests {
             Net.use(level, p, d, 5);
             h.assertTrue(Net.generatorRunning(), "the lever starts her again");
         });
-        h.runAfterDelay(130 + Net.HOLD_AWAY + 20 + 215, () -> {
+        h.runAfterDelay(130 + Net.HOLD_AWAY + 20 + 230, () -> {
             h.assertTrue(Net.isRestored(level, 3), "the second run finishes from where the bank stood");
-            h.assertTrue(p.getInventory().countItem(RelayParts.MAST.get()) == 1, "the tower gives its mast");
+            h.assertTrue(dropped(h, site, NetStations.Tower.CAGE, RelayParts.MAST.get()), "the tower gives its mast");
             done(h, p);
         });
     }
@@ -199,17 +285,27 @@ public final class NetGameTests {
         BlockPos far = station(h, 5).east(0);
         ServerLevel level = h.getLevel();
         Net.Data d = Net.Data.get(level);
-        // The near end 200 blocks west of the far end: the far end bears due east, step 4 of 16.
+        // The near end 200 blocks west of the far end: the far end bears due east, step 8 of 32.
         BlockPos site = new BlockPos(far.getX() - 200, far.getY(), far.getZ());
         force(level, site, true);
         Net.place(level, 3, site);
-        h.assertTrue(d.target == 4, "the far end bears east (step " + d.target + ")");
-        h.assertTrue(d.step == 4 + NetStations.Dish.LEFT_OFF, "the near dish was left off its mark");
+        int east = NetKit.DISH_STEPS / 4;
+        h.assertTrue(d.target == east, "the far end bears east (step " + d.target + ")");
+        h.assertTrue(d.step == east + NetStations.Dish.LEFT_OFF, "the near dish was left off its mark");
         int[] w = NetStations.Dish.WHEEL;
-        ServerPlayer p = player(h, site, w[0], 0, w[2] + 1);
-        h.assertTrue(at(h, site, w).is(Blocks.GRINDSTONE), "the hand wheel is on the pedestal");
+        ServerPlayer p = player(h, site, w[0], NetStations.Dish.DECK, w[2] + 1);
+        h.assertTrue(at(h, site, w).is(Blocks.GRINDSTONE), "the hand wheel is up on the deck");
+        h.assertTrue(!level.getBlockState(site.offset(w[0], NetStations.Dish.DECK - 1, w[2] + 1)).isAir(), "with a deck to stand on");
+        for (int y = 0; y < NetStations.Dish.DECK; y++) h.assertTrue(level.getBlockState(site.offset(-3, y, 0)).is(Blocks.LADDER), "and a ladder up to it");
+        h.assertTrue(Net.guarded(d, Net.support(d, 6)), "what the wheel hangs on is kept");
+        // Knock the wheel off: the next look at the station puts it back.
+        level.setBlock(site.offset(w[0], w[1], w[2]), Blocks.AIR.defaultBlockState(), 3);
+        Net.mend(level, d, 3);
+        h.assertTrue(at(h, site, w).is(Blocks.GRINDSTONE), "a lost wheel is mended");
+        d.find(3);
+        h.assertTrue(Net.entries(p).stream().anyMatch(en -> en.kind() == Net.FAR_FAINT && en.name().equals("far_0")), "the far end is sent faint, with no signal yet");
         Net.use(level, p, d, 6);
-        h.assertTrue(d.step == 4 + NetStations.Dish.LEFT_OFF + 1, "the wheel steps the azimuth on");
+        h.assertTrue(d.step == east + NetStations.Dish.LEFT_OFF + 1, "the wheel steps the azimuth on");
         h.assertTrue(dishDrawn(level, site, d.step), "the dish stands where the wheel put it");
         h.assertTrue(!dishDrawn(level, site, d.step - 1), "and not where it was");
         p.setShiftKeyDown(true);
@@ -217,15 +313,17 @@ public final class NetGameTests {
             h.assertTrue(!Net.isRestored(level, 4), "off the mark the hop is down");
             Net.use(level, p, d, 6);
         }
-        h.assertTrue(!Net.isRestored(level, 4) && d.step == 5, "one step off: still down");
+        h.assertTrue(!Net.isRestored(level, 4) && d.step == east + 1, "one step off: still down");
+        h.assertTrue(Net.entries(p).stream().anyMatch(en -> en.kind() == Net.FAR_FAINT && en.name().equals("far_4")), "but the far lamp has come up with the signal");
         Net.use(level, p, d, 6);
-        h.assertTrue(d.step == 4 && Net.isRestored(level, 4), "on the mark the hop comes up");
+        h.assertTrue(d.step == east && Net.isRestored(level, 4), "on the mark the hop comes up");
         h.assertTrue(Story.has(p, "net_station_4"), "the event is awarded");
-        h.assertTrue(p.getInventory().countItem(RelayParts.CRYSTAL.get()) == 1, "the oven gives up the tuning crystal");
-        h.assertTrue(feedLit(level, far, Math.floorMod(4 + NetKit.DISH_STEPS / 2, NetKit.DISH_STEPS)), "the far dish's lamp is lit");
-        h.assertTrue(feedLit(level, site, 4), "the near dish's lamp is lit");
+        h.assertTrue(dropped(h, site, NetStations.Dish.OVEN, RelayParts.CRYSTAL.get()), "the oven gives up the tuning crystal");
+        h.assertTrue(lit(h, site, NetStations.Dish.OVEN_LAMP), "and its lamp is lit");
+        h.assertTrue(feedLit(level, far, Math.floorMod(east + NetKit.DISH_STEPS / 2, NetKit.DISH_STEPS)), "the far dish's lamp is lit");
+        h.assertTrue(feedLit(level, site, east), "the near dish's lamp is lit");
         Net.use(level, p, d, 6);
-        h.assertTrue(d.step == 4, "a dish on its mark is locked");
+        h.assertTrue(d.step == east, "a dish on its mark is locked");
         h.assertTrue(Net.entries(p).stream().anyMatch(en -> en.kind() == Net.FAR_END), "the far end's light is sent to the client");
         force(level, site, false);
         done(h, p);
@@ -256,23 +354,144 @@ public final class NetGameTests {
         int[] r = NetStations.Exchange.RACK;
         ServerPlayer p = player(h, site, r[0], r[1] - 1, r[2] + 2);
         h.assertTrue(at(h, site, r).is(com.tmac2k.allclear.registry.ModBlocks.COMMS_RACK.get()), "Set 5 is on the north wall");
-        h.assertTrue(level.getBlockState(site.offset(0, -10, -11)).isAir() && level.getBlockState(site.offset(0, -10, -18)).isAir(), "the stair opens on the guard room, and that on the exchange");
+        int[] door = NetStations.Exchange.DOOR;
+        h.assertTrue(level.getBlockState(site.offset(0, -10, -11)).isAir(), "the stair opens on the guard room");
+        h.assertTrue(at(h, site, door).is(Blocks.IRON_DOOR) && !at(h, site, door).getValue(net.minecraft.world.level.block.DoorBlock.OPEN), "the exchange is behind a shut iron door");
         h.assertTrue(level.getBlockEntity(site.offset(0, -10, -20)) instanceof net.minecraft.world.level.block.entity.LecternBlockEntity l && !l.getBook().isEmpty(), "the traffic log is on the long desk");
-        h.assertTrue(!level.getEntitiesOfClass(RestlessEntity.class, new AABB(site.offset(0, -10, -22)).inflate(20)).isEmpty(), "it is not empty down there");
+        h.assertTrue(level.getEntitiesOfClass(RestlessEntity.class, new AABB(site.offset(0, -10, -22)).inflate(20)).size() == 1, "one of them was left down there (" + level.getEntitiesOfClass(RestlessEntity.class, new AABB(site).inflate(80)).stream().map(q -> q.blockPosition().subtract(site).toShortString()).toList() + " diff " + level.getDifficulty() + ")");
         h.assertTrue(!AllClearState.get(level).has(Net.HORIZON_KEY), "the big dish isn't known yet");
+        // Room by room: the door first.
+        Net.use(level, p, d, 11);
+        h.assertTrue(!d.door, "the door does not open by hand");
         Net.use(level, p, d, 8);
-        h.assertTrue(Net.isRestored(level, 5) && Story.has(p, "net_station_5"), "waking the set restores the exchange and awards the event");
-        h.assertTrue(p.getInventory().countItem(RelayParts.CORE.get()) == 1, "the set gives up its core");
-        h.assertTrue(AllClearState.get(level).has(Net.HORIZON_KEY), "HORIZON-01 is known to the world");
-        h.assertTrue(lit(h, site, NetStations.Exchange.TOP), "the stub mast's beacon is lit");
-        done(h, p);
+        h.assertTrue(!Net.isRestored(level, 5), "Set 5 is dark without its feed");
+        Net.use(level, p, d, 9);
+        h.assertTrue(d.door && at(h, site, door).getValue(net.minecraft.world.level.block.DoorBlock.OPEN), "the release at the guard desk opens it for good");
+        h.assertTrue(at(h, site, NetStations.Exchange.DOOR_LEVER).getValue(BlockStateProperties.POWERED), "and the lever stays over");
+        Net.use(level, p, d, 10);
+        h.assertTrue(d.feed && at(h, site, NetStations.Exchange.CHANGEOVER).getValue(BlockStateProperties.POWERED), "the changeover is thrown");
+        int[] lamp = {0, NetStations.Exchange.LOW + 2, -27};
+        h.assertTrue(!lit(h, site, lamp), "the feed takes a moment to reach the set");
+        h.runAfterDelay(70, () -> {
+            h.assertTrue(lit(h, site, lamp), "the lamp over Set 5 comes on");
+            h.assertTrue(level.getBlockState(site.offset(-3, NetStations.Exchange.LOW + 3, -24)).is(com.tmac2k.allclear.registry.ModBlocks.LIGHT_STRIPS.get("orange").get()), "along an amber cable to follow");
+            h.assertTrue(!lit(h, site, new int[] {-3, NetStations.Exchange.LOW + 3, -13}), "and nothing else: the guard room stays dark");
+            h.assertTrue(level.getEntitiesOfClass(RestlessEntity.class, new AABB(site).inflate(12)).size() >= 2, "something up top heard the relays: two come down the stair");
+            Net.use(level, p, d, 8);
+            h.assertTrue(!Net.isRestored(level, 5), "the set takes its time coming up");
+        });
+        h.runAfterDelay(100, () -> {
+            h.assertTrue(Net.isRestored(level, 5) && Story.has(p, "net_station_5"), "waking the set restores the exchange and awards the event");
+            h.assertTrue(dropped(h, site, NetStations.Exchange.RACK_FRONT, RelayParts.CORE.get()), "the set gives up its core");
+            h.assertTrue(AllClearState.get(level).has(Net.HORIZON_KEY), "HORIZON-01 is known to the world");
+            h.assertTrue(lit(h, site, NetStations.Exchange.TOP), "the stub mast's beacon is lit");
+            h.assertTrue(level.getBlockState(site.offset(0, NetStations.Exchange.LOW + 3, -23)).is(Blocks.REDSTONE_LAMP)
+                    && !level.getBlockState(site.offset(0, NetStations.Exchange.LOW + 3, -23)).getValue(BlockStateProperties.LIT), "the exchange room keeps its dark: the screens and one amber set");
+            done(h, p);
+        });
+    }
+
+    @GameTest(template = PLATFORM, batch = "net_order", timeoutTicks = 300)
+    public static void powerTravelsAndTheBeaconComesLast(GameTestHelper h) {
+        BlockPos site = station(h, 1);
+        ServerLevel level = h.getLevel();
+        Net.Data d = Net.Data.get(level);
+        Net.inOrder = true;
+        int[] sw = NetStations.Rooftop.SWITCH, cabinet = {0, sw[1] + 1, -5}, pad = {NetStations.Rooftop.LANDING[0] - 3, -1, -3};
+        ServerPlayer p = player(h, site, sw[0], sw[1] - 1, sw[2] + 1);
+        Net.use(level, p, d, 3);
+        h.assertTrue(Net.isRestored(level, 2) && Net.lighting(2), "thrown once: the relay is back, and its lamps are on their way");
+        h.assertTrue(!lit(h, site, cabinet) && !lit(h, site, NetStations.Rooftop.TOP), "a second of nothing first");
+        h.runAfterDelay(26, () -> {
+            h.assertTrue(lit(h, site, cabinet), "the cabinet lamp, nearest the breaker, comes on first");
+            h.assertTrue(!lit(h, site, pad) && !lit(h, site, NetStations.Rooftop.TOP), "the pad and the beacon are still to come");
+        });
+        h.runAfterDelay(80, () -> {
+            h.assertTrue(lit(h, site, pad) && lit(h, site, NetStations.Rooftop.TOP) && !Net.lighting(2), "then down the riser to the pad, and the beacon last");
+            // A lost map is printed again at any station that is back.
+            p.getInventory().clearContent();
+            Net.use(level, p, d, 3);
+            h.assertTrue(p.getInventory().contains(new ItemStack(Net.MAP.get())), "a restored station prints another chart for a player who lost theirs");
+            Net.inOrder = false;
+            done(h, p);
+        });
+    }
+
+    @GameTest(template = PLATFORM, batch = "net_radio", timeoutTicks = 100)
+    public static void theRadioLeadsToEveryDeadStation(GameTestHelper h) {
+        BlockPos site = station(h, 0);
+        ServerLevel level = h.getLevel();
+        Net.Data d = Net.Data.get(level);
+        ServerPlayer p = player(h, site, 200, 0, 0), other = player(h, site, 220, 0, 0);
+        d.find(0);                                                // somebody walked past it once
+        int chapter = AllClearState.get(level).getChapter();
+        AllClearState.get(level).setChapter(Math.max(1, chapter));
+        h.assertTrue(Net.dead(p).contains(1) && Net.dead(other).contains(1), "a station found and still dead is still pointed at, for everyone");
+        h.assertTrue(Net.entries(p).stream().anyMatch(e -> e.name().equals("station_1") && e.kind() == Net.FOUND), "and is on the chart grey");
+        long roll = Net.entries(p).stream().filter(e -> e.name().startsWith("station_") && e.name().length() == 9).count();
+        h.assertTrue(roll == Net.COUNT, "the chart lists all five, heard or not (" + roll + ")");
+        h.assertTrue(Net.hint(p), "the radio gives a bearing to it");
+        Net.restore(level, 1, null);
+        h.assertTrue(!Net.dead(p).contains(1), "once it answers the radio stops pointing at it");
+        // The chart goes down the wire whole.
+        var sent = new Net.NetMap(true, Net.entries(p));
+        io.netty.buffer.ByteBuf buf = io.netty.buffer.Unpooled.buffer();
+        Net.NetMap.CODEC.encode(buf, sent);
+        var back = Net.NetMap.CODEC.decode(buf);
+        h.assertTrue(back.open() && back.entries().equals(sent.entries()), "the map payload round-trips");
+        AllClearState.get(level).setChapter(chapter);
+        done(h, p, other);
+    }
+
+    @GameTest(template = PLATFORM, batch = "net_site", timeoutTicks = 200)
+    public static void aStationNeverLandsOnSomebodysGround(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Net.autoRaise = false;
+        Net.reset(level);
+        Net.Data d = Net.Data.get(level);
+        BlockPos at = h.absolutePos(BlockPos.ZERO);
+        int cx = (at.getX() & ~15) + 8, cz = ((at.getZ() - 9000) & ~15) + 8;
+        for (int x = (cx - 112) >> 4; x <= (cx + 112) >> 4; x++) for (int z = (cz - 112) >> 4; z <= (cz + 112) >> 4; z++) level.setChunkForced(x, z, true);
+        BlockPos centre = Net.ground(level, cx, cz);
+        h.assertTrue(Net.free(level, centre, 2) && Net.site(level, centre, 2, 16) != null, "open ground takes a station");
+        // A base: a chest and a bed on the spot.
+        level.setBlock(centre, Blocks.CHEST.defaultBlockState(), 3);
+        level.setBlock(centre.east(2), Blocks.RED_BED.defaultBlockState(), 3);
+        h.assertTrue(!Net.free(level, centre, 2) && !Net.free(level, centre.north(10), 2), "ground with somebody's chest on it is refused");
+        for (int i = 0; i < 12 && d.site[2] == null; i++) Net.tryRaise(level, 2, centre, centre);
+        h.assertTrue(level.getBlockState(centre).is(Blocks.CHEST) && level.getBlockState(centre.east(2)).is(Blocks.RED_BED), "however often it is tried, the base is never built over");
+        if (d.site[2] != null)
+            h.assertTrue(Math.max(Math.abs(d.site[2].getX() - centre.getX()), Math.abs(d.site[2].getZ() - centre.getZ())) > NetStations.Tower.RADIUS, "the tower went up clear of it (" + d.site[2] + ")");
+        level.setBlock(centre, Blocks.AIR.defaultBlockState(), 3);
+        level.setBlock(centre.east(2), Blocks.AIR.defaultBlockState(), 3);
+        if (d.site[2] != null) sweep(h, d.site[2]);
+        // Water.
+        BlockPos pond = Net.ground(level, cx - 80, cz - 80);
+        h.assertTrue(Net.free(level, pond, 0), "dry ground is free");
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) level.setBlock(pond.below().offset(dx, 0, dz), Blocks.WATER.defaultBlockState(), 3);
+        h.assertTrue(!Net.free(level, pond, 0) && Net.site(level, pond, 0, 0) == null, "a station is never stood in water (free " + Net.free(level, pond, 0) + ", site " + Net.site(level, pond, 0, 0) + ", ground " + Net.ground(level, pond.getX(), pond.getZ()) + " pond " + pond + " " + level.getBlockState(pond.below()) + ")");
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) level.setBlock(pond.below().offset(dx, 0, dz), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+        // Lived-in chunks, everywhere the search can reach: it gives up on this ground and moves, and raises nothing meanwhile.
+        Net.reset(level);
+        for (int x = (cx - 112) >> 4; x <= (cx + 112) >> 4; x++) for (int z = (cz - 112) >> 4; z <= (cz + 112) >> 4; z++) level.getChunk(x, z).setInhabitedTime(1_000_000L);
+        for (int i = 0; i < 6; i++) h.assertTrue(!Net.tryRaise(level, 0, centre, centre), "lived-in ground is refused, try " + i);
+        Net.Data now = Net.Data.get(level);
+        h.assertTrue(now.site[0] == null, "nothing was raised on it");
+        h.assertTrue(now.moved[0] != null && !now.moved[0].equals(centre), "after six refusals the search moves somewhere else");
+        h.assertTrue(Math.hypot(now.moved[0].getX() - centre.getX(), now.moved[0].getZ() - centre.getZ()) >= 90, "a good way off (" + now.moved[0] + ")");
+        for (int x = (cx - 112) >> 4; x <= (cx + 112) >> 4; x++) for (int z = (cz - 112) >> 4; z <= (cz + 112) >> 4; z++) {
+            level.getChunk(x, z).setInhabitedTime(0L);
+            level.setChunkForced(x, z, false);
+        }
+        Net.reset(level);
+        h.succeed();
     }
 
     @GameTest(template = PLATFORM, batch = "net_late", timeoutTicks = 300)
     public static void aPlayerWhoWalksUpLaterIsCountedIn(GameTestHelper h) {
         BlockPos site = station(h, 1);
         ServerLevel level = h.getLevel();
-        ServerPlayer first = player(h, site, 0, 21, 0), late = player(h, site, 300, 0, 0);
+        ServerPlayer first = player(h, site, 0, NetStations.Rooftop.SWITCH[1] - 1, 0), late = player(h, site, 300, 0, 0);
         Net.restore(level, 2, first);
         h.assertTrue(Story.has(first, "net_station_2") && !Story.has(late, "net_station_2"), "only who was there is counted");
         late.teleportTo(level, site.getX() + 10.5, site.getY(), site.getZ() + 0.5, 0F, 0F);
@@ -291,6 +510,10 @@ public final class NetGameTests {
         ServerLevel level = h.getLevel();
         Net.Data d = Net.Data.get(level);
         d.battery = true;
+        d.find(0);
+        d.find(3);
+        d.door = true;
+        d.hold = true;
         d.charge = 640;
         d.step = 7;
         d.target = 11;
@@ -298,7 +521,8 @@ public final class NetGameTests {
         Net.Data back = Net.Data.load(d.save(new net.minecraft.nbt.CompoundTag(), registries), registries);
         h.assertTrue(site.equals(back.site[0]) && back.site[1] == null, "the sites come back");
         h.assertTrue(back.battery && !back.board && back.charge == 640 && back.step == 7 && back.target == 11, "and the repairs half done");
-        h.assertTrue(back.found(0) == d.found(0), "and what has been found");
+        h.assertTrue(back.found(0) && back.found(3) && !back.found(1), "and what has been found");
+        h.assertTrue(back.door && !back.feed && back.hold, "and the exchange's door, and a hold that was running");
         done(h);
     }
 
@@ -320,10 +544,11 @@ public final class NetGameTests {
             h.assertTrue(c != null, "station " + n + " has an anchor");
             h.assertTrue(c.equals(again.get(Net.anchor(n))), "station " + n + " lands on the same chunk every time");
             double dist = Math.hypot(c.getMiddleBlockX() - crash.getX(), c.getMiddleBlockZ() - crash.getZ());
-            h.assertTrue(Math.abs(dist - Net.DISTANCE[n - 1]) < 300, "station " + n + " is about " + Net.DISTANCE[n - 1] + " out (" + (int) dist + ")");
+            h.assertTrue(Math.abs(dist - Net.DISTANCE[n - 1]) < 150, "station " + n + " is about " + Net.DISTANCE[n - 1] + " out (" + (int) dist + ")");
         }
         ChunkPos one = old.get(Net.anchor(1));
-        h.assertTrue(one.getMiddleBlockX() < crash.getX() + 200, "station 1 is not out toward the settlement");
+        BlockPos settlement = new ChunkPos(35, 10).getMiddleBlockPosition(0);
+        h.assertTrue(Math.hypot(one.getMiddleBlockX() - settlement.getX(), one.getMiddleBlockZ() - settlement.getZ()) > 400, "station 1 is further from the settlement than the crash is");
         ChunkPos near = old.get(Net.anchor(4)), far = old.get(Net.FAR_ANCHOR);
         double hop = Math.hypot(near.getMiddleBlockX() - far.getMiddleBlockX(), near.getMiddleBlockZ() - far.getMiddleBlockZ());
         h.assertTrue(hop >= 150 && hop <= 250, "the hop is 150 to 250 blocks long (" + (int) hop + ")");
