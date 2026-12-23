@@ -1,0 +1,72 @@
+# HORIZON-01, second pass: the rooms that were dressed after the first look, and the valley lit with its extra lamps.
+# Moves are relative; site-frame position in brackets (origin = dish centre).
+size 1600 900
+world shots_horizon2 20261222
+wait 400
+run gamemode spectator
+run weather clear
+run gamerule doMobSpawning false
+run time set 6000
+gui off
+run allclear goto horizon
+wait 900
+run allclear horizon power
+# [65 2 5] the battery room from its door
+run tp @s ~20 ~2 ~5 -135 10
+wait 200
+shot hd_01_battery
+# [72 2 8] and back the other way
+run tp @s ~7 ~ ~3 135 10
+wait 60
+shot hd_02_battery_back
+# [96 2 4] the workshop
+run tp @s ~24 ~ ~-4 125 5
+wait 80
+shot hd_03_workshop
+# [86 2 -6] the workshop from the bench
+run tp @s ~-10 ~ ~-10 -45 5
+wait 60
+shot hd_04_workshop_back
+# [72 2 -22] the bunkhouse
+run tp @s ~-14 ~ ~-16 115 5
+wait 80
+shot hd_05_bunkhouse
+# [62 2 -28] the window and the words over it
+run tp @s ~-10 ~ ~-6 90 -8
+wait 60
+shot hd_06_window
+# [56 2 -22] the bunkhouse from the door end
+run tp @s ~-6 ~ ~6 -135 5
+wait 60
+shot hd_07_bunkhouse_back
+# [53 3 28] the generator hall from the vehicle door
+run tp @s ~-3 ~1 ~50 20 10
+wait 80
+shot hd_08_hall
+# [56 3 44] the hall from under the catwalk
+run tp @s ~3 ~ ~16 -150 5
+wait 60
+shot hd_09_hall_east
+# [101 2 17] the gatehouse signs
+run tp @s ~45 ~-1 ~-27 0 0
+wait 60
+shot hd_10_gate
+# [150 55 90] the valley lit
+run time set 18000
+run allclear horizon lock
+run tp @s ~49 ~53 ~73 121 6
+wait 400
+shot hd_11_valley_lit
+# [170 90 130] and from higher
+run tp @s ~20 ~35 ~40 127 25
+wait 200
+shot hd_12_valley_high
+# [40 2 30] the dish at lock, floods on
+run tp @s ~-130 ~-88 ~-100 127 -37
+wait 80
+shot hd_13_dish_locked
+# [58 2 -28] from the bunkhouse chairs
+run tp @s ~18 ~ ~-58 90 -12
+wait 80
+shot hd_14_from_the_chairs
+quit
