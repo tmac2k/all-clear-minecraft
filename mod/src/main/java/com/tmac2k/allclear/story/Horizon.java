@@ -91,6 +91,7 @@ public final class Horizon {
         bus.addListener(Horizon::onUse);
         bus.addListener(Horizon::onBreak);
         bus.addListener(Horizon::onExplosion);
+        bus.addListener(Horizon::onPiston);
         bus.addListener(Horizon::onSpawn);
         bus.addListener(Horizon::onCommands);
     }
@@ -111,12 +112,17 @@ public final class Horizon {
         boolean fuel, gen, yard, bus, console, cleared, lens, linked, locked;
         /** The old cracked lens is out of the socket; the target has been taken from the ring itself; the lock has played out. */
         boolean socketOpen, targetFixed, sequenceDone;
+        /** The console has held the target by day long enough: the relay will close in daylight. */
+        boolean integrated;
         /** After the lock: 0 nothing yet, 1 the dish is lit, 2 to 5 the four waves of the valley. */
         int pulls, breakers, glow;
         int az, el, targetAz, targetEl;
         transient long busyUntil, lockAt, lastUse, doneAt;
         transient int sequenceStep, waited;
-        transient long replayed;
+        transient long replayed, rollAt, litAt;
+        /** Ticks the console has been integrating on the target by day (0: not running). */
+        transient int integration;
+        transient boolean dishLit;
         transient Search search;
         /** Why the drive last refused to move, or null if it moved (tests). */
          public transient String stopped;
@@ -155,6 +161,7 @@ public final class Horizon {
             d.targetFixed = (flags & 512) != 0;
             d.socketOpen = (flags & 1024) != 0;
             d.sequenceDone = (flags & 2048) != 0;
+            d.integrated = (flags & 4096) != 0;
             d.pulls = tag.getInt("Pulls");
             d.breakers = tag.getInt("Breakers");
             d.glow = tag.contains("Glow") ? tag.getInt("Glow") : tag.getInt("Valley") > 0 ? tag.getInt("Valley") + 1 : 0;
@@ -196,7 +203,7 @@ public final class Horizon {
             tag.putInt("HeartsDead", heartsDead);
             tag.putInt("Woken", woken);
             tag.putInt("Flags", (fuel ? 1 : 0) | (gen ? 2 : 0) | (yard ? 4 : 0) | (bus ? 8 : 0) | (console ? 16 : 0) | (cleared ? 32 : 0) | (lens ? 64 : 0)
-                    | (linked ? 128 : 0) | (locked ? 256 : 0) | (targetFixed ? 512 : 0) | (socketOpen ? 1024 : 0) | (sequenceDone ? 2048 : 0));
+                    | (linked ? 128 : 0) | (locked ? 256 : 0) | (targetFixed ? 512 : 0) | (socketOpen ? 1024 : 0) | (sequenceDone ? 2048 : 0) | (integrated ? 4096 : 0));
             tag.putInt("Pulls", pulls);
             tag.putInt("Breakers", breakers);
             tag.putInt("Glow", glow);
@@ -234,7 +241,10 @@ public final class Horizon {
 
         /** Lamps lit on the console's signal meter, of eight: the eighth only at lock. */
         public int meter() {
-            return locked ? 8 : Math.min(7, signal() * 8 / 100);
+            if (locked) return 8;
+            // Integrating by day: the lamps climb again from one as the console builds its fix.
+            if (integration > 0) return Math.min(7, 1 + 6 * integration / Math.max(1, integrateTicks));
+            return Math.min(7, signal() * 8 / 100);
         }
 
         int mask() {
@@ -275,7 +285,9 @@ public final class Horizon {
         java.util.Arrays.fill(d.hearts, NONE);
         d.heartsDead = d.woken = 0;
         d.fuel = d.gen = d.yard = d.bus = d.console = d.cleared = d.lens = d.linked = d.locked = false;
-        d.socketOpen = d.targetFixed = d.sequenceDone = false;
+        d.socketOpen = d.targetFixed = d.sequenceDone = d.integrated = d.dishLit = false;
+        d.integration = 0;
+        d.rollAt = d.litAt = d.replayed = 0;
         d.pulls = d.breakers = d.glow = 0;
         d.busyUntil = d.lockAt = d.lastUse = d.doneAt = 0;
         d.sequenceStep = d.waited = 0;
@@ -376,6 +388,7 @@ public final class Horizon {
         // The survey of one candidate.
         int sample, lo, hi, wetOuter;
         @Nullable List<java.util.concurrent.CompletableFuture<java.util.Optional<CompoundTag>>> reads;
+        @Nullable List<ChunkPos> pending;
     }
 
     /** The candidates for a site: rings round the lander, further out each time the search has come up empty. */
@@ -383,11 +396,22 @@ public final class Horizon {
         long seed = level.getSeed();
         double start = new java.util.Random(seed ^ 0x45415221L).nextDouble() * Math.PI * 2;
         List<int[]> out = new ArrayList<>();
-        int wider = d.attempt * WIDER;
+        // The second pass looks over the first rings again with easier rules; after that they widen, up to the last pass, and then only turn.
+        int wider = Math.max(0, Math.min(d.attempt, LAST) - 1) * WIDER;
+        var border = level.getWorldBorder();
+        int margin = Horizon01.RADIUS + 16;
         for (int dist = NEAR + wider; dist <= FAR + wider; dist += STEP)
             for (int k = 0; k < 24; k++) {
-                double a = start + k * Math.PI / 12 + dist * 0.0007;
-                out.add(new int[]{(crash.getX() + (int) Math.round(Math.cos(a) * dist) & ~15) + 8, (crash.getZ() + (int) Math.round(Math.sin(a) * dist) & ~15) + 8});
+                double a = start + k * Math.PI / 12 + dist * 0.0007 + Math.max(0, d.attempt - LAST) * 0.13;
+                // Inside the world border, whatever the rings say: pulled in toward the lander until the whole site fits.
+                double reach = dist;
+                int x = 0, z = 0;
+                for (int n = 0; n < 24; n++, reach *= 0.85) {
+                    x = (crash.getX() + (int) Math.round(Math.cos(a) * reach) & ~15) + 8;
+                    z = (crash.getZ() + (int) Math.round(Math.sin(a) * reach) & ~15) + 8;
+                    if (border.isWithinBounds(x - margin, z - margin) && border.isWithinBounds(x + margin, z + margin)) break;
+                }
+                out.add(new int[]{x, z});
             }
         return out;
     }
@@ -410,7 +434,7 @@ public final class Horizon {
         if (!far(x, z, Anchors.block(seed, Anchors.SETTLEMENT).orElse(null), KEEP_FROM_SETTLEMENT)) return false;
         if (!far(x, z, Anchors.block(seed, Anchors.FACILITY).orElse(null), KEEP_FROM_FACILITY)) return false;
         if (!far(x, z, Anchors.block(seed, Anchors.NEAR_BUNKER).orElse(null), CLEARANCE + 100)) return false;
-        if (com.tmac2k.allclear.world.Net.near(seed, x, z, CLEARANCE)) return false;
+        if (com.tmac2k.allclear.world.Net.near(seed, x, z, CLEARANCE) || com.tmac2k.allclear.world.Net.nearStation(level, x, z, CLEARANCE)) return false;
         for (BlockPos pylon : com.tmac2k.allclear.world.Waypoints.targets(seed)) if (!far(x, z, pylon, CLEARANCE)) return false;
         try {
             var sets = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET);
@@ -440,14 +464,21 @@ public final class Horizon {
         OUTER = outer.toArray(new int[0][]);
     }
 
-    /** How uneven the ground may be under the pad. It eases a little each time the search comes up empty; wet ground is never allowed. */
+    /**
+     * The search has an end. The first pass wants a real valley; passes after it take any dry, level ground; from pass
+     * {@link #EASED} any dry ground at all is taken and graded into a pad; from pass {@link #LAST} the best ground
+     * left is taken even if it is wet, raised clear of the water. The rings stop widening there.
+     */
+    static final int PICKY = 1, EASED = 5, LAST = 8;
+
+    /** How uneven the ground may be under the pad. It eases a little each time the search comes up empty, and stops mattering at {@link #EASED}. */
     static int slopeLimit(int attempt) {
-        return 20 + 2 * Math.min(10, attempt);
+        return attempt >= EASED ? 4096 : 20 + 2 * Math.min(10, attempt);
     }
 
-    /** Whether ground like this can carry the site: dry everywhere under the pad, and no more uneven than the limit. */
+    /** Whether ground like this can carry the site: dry everywhere under the pad (until the last passes), and no more uneven than the limit. */
     static boolean buildable(int wet, int range, int attempt) {
-        return wet == 0 && range <= slopeLimit(attempt);
+        return (wet == 0 || attempt >= LAST) && range <= slopeLimit(attempt);
     }
 
     /** The floor's height at a column from the terrain generator, and whether water stands over it. */
@@ -482,21 +513,40 @@ public final class Horizon {
         int[] sorted = h.clone();
         java.util.Arrays.sort(sorted);
         int pad = sorted[sorted.length / 2];
-        if (!buildable(wet, hi - lo, attempt) || pad > 180) return null;
+        if (!buildable(wet, hi - lo, attempt) || pad > 180 && attempt < EASED) return null;
+        if (wet > 0) pad = Math.max(pad, level.getSeaLevel() + 1);
         double rim = 0;
-        int sides = 0;
+        int sides = 0, sea = 0;
         for (int i = 0; i < RIM.length; i++) {
             int y = gen.getBaseHeight(x + RIM[i][0], z + RIM[i][1], Heightmap.Types.OCEAN_FLOOR_WG, level, state);
+            if (y < level.getSeaLevel() - 1) sea++;
             rim += y;
             if (i < 4 && Math.max(y, gen.getBaseHeight(x + RIM[i + 4][0], z + RIM[i + 4][1], Heightmap.Types.OCEAN_FLOOR_WG, level, state)) >= pad + 12) sides++;
         }
+        // The first pass wants a valley and no shore: higher ground on two sides at least, and no open water within 200 blocks.
+        if (attempt < PICKY && (sides < 2 || sea > 0)) return null;
         double valley = Math.max(-10, Math.min(40, rim / RIM.length - pad));
-        return new double[]{2.5 * valley + (sides >= 3 ? 30 : 0) - 3.0 * (hi - lo), pad};
+        return new double[]{2.5 * valley + (sides >= 3 ? 30 : 0) - 12.0 * sea - 3.0 * Math.min(40, hi - lo), pad};
     }
 
-    private static boolean natural(String id, boolean loot) {
-        return loot || id.equals("minecraft:mob_spawner") || id.equals("minecraft:trial_spawner") || id.equals("minecraft:vault") || id.equals("minecraft:bee_nest")
-                || id.equals("minecraft:brushable_block") || id.startsWith("minecraft:sculk") || id.equals("minecraft:calibrated_sculk_sensor");
+    /** Block entities only a person leaves: a chest somebody filled, a furnace, a bed, a sign. Bee nests, spawners, pots, sculk and loot chests are the world's own. */
+    private static final java.util.Set<String> HAND = java.util.Set.of("chest", "trapped_chest", "barrel", "furnace", "blast_furnace", "smoker", "hopper", "dropper",
+            "dispenser", "crafter", "shulker_box", "ender_chest", "brewing_stand", "beacon", "bed", "sign", "hanging_sign", "lectern", "banner", "jukebox",
+            "enchanting_table", "campfire", "comparator", "chiseled_bookshelf", "conduit");
+    /** A modded block entity may be a machine or may be a wild nest: it takes this many in one chunk to call it a base. */
+    static final int MACHINES = 3;
+
+    /**
+     * What one block entity says about who put it there: 2 for a person's (a vanilla thing only people place, with no
+     * loot table), 1 for a modded thing that might be a machine, 0 for the world's own.
+     */
+    static int hand(String id, boolean loot) {
+        if (loot) return 0;
+        int colon = id.indexOf(':');
+        String space = colon < 0 ? "minecraft" : id.substring(0, colon), path = id.substring(colon + 1);
+        if (space.equals("minecraft")) return HAND.contains(path) ? 2 : 0;
+        if (space.equals(AllClear.MODID)) return 2;
+        return path.contains("nest") || path.contains("hive") || path.contains("spawner") || path.contains("ore") || path.contains("geode") ? 0 : 1;
     }
 
     /** Structures that lie under the ground and are not cut by a pad laid on top of it. */
@@ -508,9 +558,11 @@ public final class Horizon {
     /** Whether a chunk as saved on disk is somebody's: lived in, built in, or holding a structure that stands on the surface. */
     static boolean taken(CompoundTag chunk) {
         if (chunk.getLong("InhabitedTime") > LIVED_IN) return true;
+        int machines = 0;
         for (net.minecraft.nbt.Tag t : chunk.getList("block_entities", 10)) {
             CompoundTag be = (CompoundTag) t;
-            if (!natural(be.getString("id"), be.contains("LootTable"))) return true;
+            int h = hand(be.getString("id"), be.contains("LootTable"));
+            if (h == 2 || h == 1 && ++machines >= MACHINES) return true;
         }
         CompoundTag starts = chunk.getCompound("structures").getCompound("starts");
         for (String key : starts.getAllKeys()) {
@@ -521,23 +573,24 @@ public final class Horizon {
     }
 
     /**
-     * The same question of a loaded chunk. Once part of the site is drawn ({@code started}) a structure the world has
-     * only just raised there is built over like the rest of the ground, and what stands in it is not taken for
-     * somebody's furniture: only time lived there, or things built on bare ground, still stop the draw.
+     * The same question of a loaded chunk. Once part of the site is drawn ({@code started}) only time lived there
+     * counts: whatever the world has raised or grown in a chunk since the survey (a tree with a nest in it, a ruin)
+     * is built over like the rest of the ground, and nothing the site needs is ever left out for it.
      */
     static boolean taken(ServerLevel level, net.minecraft.world.level.chunk.LevelChunk chunk, boolean started) {
         if (chunk.getInhabitedTime() > LIVED_IN) return true;
-        boolean structure = false;
+        if (started) return false;
         var structures = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
         for (var e : chunk.getAllStarts().entrySet()) {
             var key = structures.getKey(e.getKey());
-            if (e.getValue().isValid() && key != null && !buried(key.toString())) structure = true;
+            if (e.getValue().isValid() && key != null && !buried(key.toString())) return true;
         }
-        if (structure || started && !chunk.getAllReferences().isEmpty()) return !started;
+        int machines = 0;
         for (var be : chunk.getBlockEntities().values()) {
             var key = net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType());
             boolean loot = be instanceof net.minecraft.world.RandomizableContainer c && c.getLootTable() != null;
-            if (key != null && !natural(key.toString(), loot)) return true;
+            int h = key == null ? 0 : hand(key.toString(), loot);
+            if (h == 2 || h == 1 && ++machines >= MACHINES) return true;
         }
         return false;
     }
@@ -558,6 +611,15 @@ public final class Horizon {
 
     public static boolean leftAlone(ServerLevel level, int cx, int cz) {
         return data(level).skipped.contains(ChunkPos.asLong(cx, cz));
+    }
+
+    /** Tests: a chunk marked as somebody's, as the draw would; and whether a loaded chunk reads as somebody's before or after the draw has begun. */
+    public static void leaveAlone(ServerLevel level, int cx, int cz) {
+        data(level).skipped.add(ChunkPos.asLong(cx, cz));
+    }
+
+    public static boolean somebodys(ServerLevel level, int cx, int cz, boolean started) {
+        return taken(level, level.getChunk(cx, cz), started);
     }
 
     /** Tests: the target taken from the ring now, if it has a place. */
@@ -622,6 +684,7 @@ public final class Horizon {
             s.hi = Integer.MIN_VALUE;
             s.wetOuter = 0;
             s.reads = null;
+            s.pending = null;
         }
         int total = GRID.length + OUTER.length;
         for (int n = 0; (wait || n < 12) && s.sample < total; n++, s.sample++) {
@@ -629,7 +692,7 @@ public final class Horizon {
             int[] p = pad ? GRID[s.sample] : OUTER[s.sample - GRID.length];
             int[] col = column(level, x + p[0], z + p[1]);
             if (!pad) s.wetOuter += col[1];
-            else if (col[1] != 0 || Math.max(s.hi, col[0]) - Math.min(s.lo, col[0]) > slopeLimit(d.attempt) + 4) {
+            else if (col[1] != 0 && d.attempt < LAST || Math.max(s.hi, col[0]) - Math.min(s.lo, col[0]) > slopeLimit(d.attempt) + 4) {
                 reject(s);
                 return;
             } else {
@@ -638,33 +701,23 @@ public final class Horizon {
             }
         }
         if (s.sample < total) return;
-        if (s.wetOuter > 4 || takenLoaded(level, x, z)) {
+        if (s.wetOuter > 4 && d.attempt < LAST || takenLoaded(level, x, z)) {
             reject(s);
             return;
         }
-        // Every chunk of the footprint that exists on disk and is not loaded: is it anybody's?
-        if (s.reads == null) {
+        // Every chunk of the footprint that exists on disk and is not loaded: is it anybody's? Read a few dozen at a time.
+        if (s.pending == null) {
+            s.pending = new ArrayList<>();
             s.reads = new ArrayList<>();
             int reach = Horizon01.RADIUS + 12;
             for (int cx = x - reach >> 4; cx <= x + reach >> 4; cx++)
                 for (int cz = z - reach >> 4; cz <= z + reach >> 4; cz++)
-                    if (level.getChunkSource().getChunkNow(cx, cz) == null) s.reads.add(level.getChunkSource().chunkMap.read(new ChunkPos(cx, cz)));
+                    if (level.getChunkSource().getChunkNow(cx, cz) == null) s.pending.add(new ChunkPos(cx, cz));
         }
-        for (var f : s.reads) {
-            if (!f.isDone()) {
-                if (!wait) return;
-                try {
-                    f.get(20, java.util.concurrent.TimeUnit.SECONDS);
-                } catch (Exception e) {
-                    reject(s);
-                    return;
-                }
-            }
-            java.util.Optional<CompoundTag> tag = f.isCompletedExceptionally() ? java.util.Optional.empty() : f.getNow(java.util.Optional.empty());
-            if (tag.isPresent() && taken(tag.get())) {
-                reject(s);
-                return;
-            }
+        while (true) {
+            if (!batch(level, s, wait)) return;
+            if (s.pending.isEmpty()) break;
+            if (!wait) return;
         }
         BlockPos site = new BlockPos(x, (int) cand[3], z);
         AllClear.LOGGER.info("HORIZON-01: sited at {} (score {}, attempt {}, {} blocks from the lander)", site, cand[0], d.attempt,
@@ -674,10 +727,37 @@ public final class Horizon {
         d.attempt = attempt;
     }
 
+    /**
+     * One batch of the disk survey. False while reads are still out, or when the candidate has just been rejected (a
+     * chunk that is somebody's, or one that could not be read: ground nobody can vouch for is not free ground).
+     */
+    private static boolean batch(ServerLevel level, Search s, boolean wait) {
+        if (s.reads.isEmpty())
+            for (int n = 0; n < 32 && !s.pending.isEmpty(); n++) s.reads.add(level.getChunkSource().chunkMap.read(s.pending.remove(s.pending.size() - 1)));
+        for (var f : s.reads) {
+            if (!f.isDone()) {
+                if (!wait) return false;
+                try {
+                    f.get(20, java.util.concurrent.TimeUnit.SECONDS);
+                } catch (Exception e) {
+                    reject(s);
+                    return false;
+                }
+            }
+            if (f.isCompletedExceptionally() || f.getNow(java.util.Optional.empty()).map(Horizon::taken).orElse(false)) {
+                reject(s);
+                return false;
+            }
+        }
+        s.reads.clear();
+        return true;
+    }
+
     private static void reject(Search s) {
         s.next++;
         s.sample = 0;
         s.reads = null;
+        s.pending = null;
     }
 
     // ---------------------------------------------------------------- tick
@@ -689,6 +769,12 @@ public final class Horizon {
         long t = server.getTickCount();
         if (d.origin == null) {
             search(level, d, false);
+            // The relay is up and the ear has no place yet: say so, and say nothing about a mark.
+            if (t % 100 == 0 && d.origin == null)
+                for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+                    retro(p);
+                    if (Story.has(p, "relay_online") && !Story.has(p, CANOPY_FOUND)) Thoughts.think(p, "horizon_unsited");
+                }
             return;
         }
         if (d.locked && !d.sequenceDone) sequence(level, d);
@@ -699,6 +785,7 @@ public final class Horizon {
         if (t % 10 == 0) {
             fitLens(level, d);
             hearts(level, d);
+            valley(level, d);
             for (ServerPlayer p : level.players()) {
                 if (p.isSpectator()) continue;
                 if (near(level, p.blockPosition(), ON_SITE)) onSite(level, d, p, t);
@@ -706,14 +793,16 @@ public final class Horizon {
                         && Story.award(p, FOUND)) Thoughts.think(p, "horizon_arrive");
             }
         }
-        if (t % 20 == 0) waitForDark(level, d);
+        if (t % 20 == 0) integrate(level, d);
         if (t % 40 == 0) {
+            lightDish(level, d);
             relight(level, d);
             mend(level, d);
         }
         if (t % 100 == 0) {
             for (ServerPlayer p : server.getPlayerList().getPlayers()) offSite(level, d, p);
             mark(level, d);
+            recheck(level, d);
         }
     }
 
@@ -723,7 +812,7 @@ public final class Horizon {
         // Somebody who logged out up in the dish may come back to find it has turned: put them at the tower door.
         ServerLevel level = p.serverLevel();
         Data d = data(level);
-        if (d.origin == null || level.dimension() != Level.OVERWORLD || p.isSpectator()) return;
+        if (d.origin == null || level.dimension() != Level.OVERWORLD || p.isSpectator() || p.isPassenger() || p.isFallFlying() || p.getAbilities().flying) return;
         int[] l = local(d, p.blockPosition());
         if (l[1] < HorizonDish.DECK_Y || l[1] > HorizonDish.P + HorizonDish.REACH + 8 || l[0] * l[0] + l[2] * l[2] > (HorizonDish.REACH + 2) * (HorizonDish.REACH + 2)) return;
         for (int dy = 0; dy <= 3; dy++) if (!level.getBlockState(p.blockPosition().below(dy)).isAir()) return;
@@ -746,10 +835,34 @@ public final class Horizon {
         }
     }
 
-    /** Once the dish has locked, what it found is on the net map, in cyan. The map's list is not saved, so it is put back after a restart. */
+    /** World key: somebody has looked up and seen what the dish found. Only then is it on the net map. */
+    public static final String SEEN_KEY = "horizon_ring_seen";
+
+    /**
+     * What the dish found goes on the net map, in cyan, only once somebody has looked up and found it for themselves:
+     * "The ring" until someone has been aboard, then by its name. The map's list is not saved, so it is put back
+     * after a restart.
+     */
     private static void mark(ServerLevel level, Data d) {
-        BlockPos ring = d.locked ? target(level) : null;
-        if (ring != null) com.tmac2k.allclear.world.Net.steward("CANOPY", ring);
+        BlockPos ring = d.locked && AllClearState.get(level).has(SEEN_KEY) ? target(level) : null;
+        if (ring == null) return;
+        boolean aboard = false;
+        for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) aboard |= Story.has(p, "canopy_aboard");
+        if (aboard) AllClearState.get(level).firstTime(SEEN_KEY + "_named");
+        boolean named = AllClearState.get(level).has(SEEN_KEY + "_named");
+        com.tmac2k.allclear.world.Net.unsteward(named ? "ring" : "CANOPY");
+        com.tmac2k.allclear.world.Net.steward(named ? "CANOPY" : "ring", ring);
+    }
+
+    /** A chunk left alone because somebody lived in it is looked at again: if they have gone, it is drawn like the rest. */
+    private static void recheck(ServerLevel level, Data d) {
+        if (d.skipped.isEmpty()) return;
+        for (long key : d.skipped.toLongArray()) {
+            var chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(key), ChunkPos.getZ(key));
+            if (chunk == null || taken(level, chunk, true)) continue;
+            d.skipped.remove(key);
+            d.setDirty();
+        }
     }
 
     /** Everywhere: the retroactive award, and the moment the site becomes known. */
@@ -818,6 +931,8 @@ public final class Horizon {
         }
         boolean waited = now - tag.getLong(SEEN_TAG) > REVEAL_AFTER;
         if (!waited) {
+            // The order is always: the whisper, the walk out, the valley rolling away, and only then the look up.
+            if (d.glow < 5 || now - d.litAt < 60) return;
             if (!level.canSeeSky(p.blockPosition().above())) return;
             double[] to = HorizonDish.axis(d.az, d.el);
             BlockPos ring = target(level);
@@ -831,45 +946,14 @@ public final class Horizon {
         Thoughts.think(p, "horizon_ring");
         for (String e : EVENTS) Story.award(p, e);
         Thoughts.think(p, "horizon_bearing_" + d.az);
+        // Now it is on the chart, with every station that helped find it.
+        AllClearState.get(level).firstTime(SEEN_KEY);
+        mark(level, d);
+        Scenes.after(p, 60, () -> com.tmac2k.allclear.world.Net.sync(p, true));
         if (!AllClearState.get(level).isStewardDestroyed())
             Scenes.after(p, 200, () -> {
                 if (p.serverLevel().canSeeSky(p.blockPosition().above())) Thoughts.say(p, "steward_horizon_lock", Thoughts.STEWARD);
             });
-    }
-
-    /**
-     * On seven lamps by day the relay will not hold. The crew listened at night, sitting at the desk: a player who
-     * sits where they sat, with everyone else on the site seated too, is taken to dusk.
-     */
-    private static void waitForDark(ServerLevel level, Data d) {
-        if (d.locked || !d.onTarget() || night(level)) {
-            d.waited = 0;
-            return;
-        }
-        List<ServerPlayer> here = crowd(level);
-        boolean any = false;
-        for (ServerPlayer p : here) {
-            if (!p.isPassenger()) {
-                d.waited = 0;
-                return;
-            }
-            any |= in(local(d, p.blockPosition()), 51, -11, 62, 9);
-        }
-        if (!any) {
-            d.waited = 0;
-            return;
-        }
-        d.waited += 20;
-        if (d.waited < 100) return;
-        d.waited = 0;
-        long day = level.getDayTime();
-        level.setDayTime(day - Math.floorMod(day, 24000L) + 13000);
-        for (ServerPlayer p : here) Thoughts.think(p, "horizon_waited");
-    }
-
-    static boolean night(ServerLevel level) {
-        long time = Math.floorMod(level.getDayTime(), 24000L);
-        return time >= 13000 && time <= 23000;
     }
 
     private static List<ServerPlayer> crowd(ServerLevel level) {
@@ -936,6 +1020,21 @@ public final class Horizon {
             Horizon01.REC = null;
         }
         absorb(d, rec);
+        // A lamp under leaves lights nothing: open the canopy over every lamp of the valley.
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < rec.lamps.size(); i++) {
+            int zone = Horizon01.zone(rec.lampMeta.getInt(i));
+            if (zone < Horizon01.VALLEY || zone > Horizon01.VALLEY + 3) continue;
+            BlockPos lamp = BlockPos.of(rec.lamps.getLong(i));
+            for (int dx = -3; dx <= 3; dx++)
+                for (int dz = -3; dz <= 3; dz++) {
+                    if (dx * dx + dz * dz > 10 || !level.hasChunk(lamp.getX() + dx >> 4, lamp.getZ() + dz >> 4)) continue;
+                    for (int dy = 0; dy <= 14; dy++) {
+                        at.set(lamp.getX() + dx, lamp.getY() + dy, lamp.getZ() + dz);
+                        if (level.getBlockState(at).is(net.minecraft.tags.BlockTags.LEAVES)) level.setBlock(at, Blocks.AIR.defaultBlockState(), 2 | 16);
+                    }
+                }
+        }
         d.drawn.add(ChunkPos.asLong(cx, cz));
         d.setDirty();
     }
@@ -1053,6 +1152,12 @@ public final class Horizon {
     private static void hearts(ServerLevel level, Data d) {
         if (d.cleared) return;
         for (int i = 0; i < 3; i++) {
+            if ((d.heartsDead >> i & 1) == 0 && d.hearts[i] == NONE && !d.skipped.isEmpty()
+                    && d.skipped.contains(ChunkPos.asLong(d.origin.getX() + Horizon01.NESTS[i][0] >> 4, d.origin.getZ() + Horizon01.NESTS[i][1] >> 4))) {
+                // A nest that could never be built, in a chunk left to somebody else, is not one the bowl waits on.
+                d.heartsDead |= 1 << i;
+                d.setDirty();
+            }
             if ((d.heartsDead >> i & 1) != 0 || d.hearts[i] == NONE) continue;
             BlockPos heart = BlockPos.of(d.hearts[i]);
             if (!level.hasChunk(heart.getX() >> 4, heart.getZ() >> 4) || level.getBlockState(heart) == Horizon01.HEART) continue;
@@ -1149,7 +1254,11 @@ public final class Horizon {
         Data d = data(level);
         if (d.origin == null) return;
         if (kept(d, event.getPos())) {
+            // An operator in creative may clear what stands beside a control; nobody takes the control or the lens.
+            boolean own = d.controls.containsKey(event.getPos().asLong()) || d.lens && event.getPos().equals(lensAt(d));
+            if (!own && event.getPlayer() != null && event.getPlayer().isCreative() && event.getPlayer().hasPermissions(2)) return;
             event.setCanceled(true);
+            if (event.getPlayer() instanceof ServerPlayer sp) say(sp, "bolted");
             return;
         }
         // The cracked lens comes out of the horn in one piece, more or less: something to keep.
@@ -1163,6 +1272,21 @@ public final class Horizon {
                     Component.translatable("item.allclear_horizon.cracked_lens.lore").withStyle(net.minecraft.ChatFormatting.GRAY))));
             Block.popResource(level, event.getPos(), kept);
         }
+    }
+
+    /** No piston moves or breaks what the site keeps, or any of the dish: a lens pushed out and put back by the keeper would be Domeglass for ever. */
+    private static void onPiston(net.neoforged.neoforge.event.level.PistonEvent.Pre event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
+        Data d = data(level);
+        if (d.origin == null || !near(level, event.getPos(), ON_SITE)) return;
+        if (protectedFromBlast(d, event.getFaceOffsetPos())) {
+            event.setCanceled(true);
+            return;
+        }
+        var helper = event.getStructureHelper();
+        if (helper == null || !helper.resolve()) return;
+        for (BlockPos p : helper.getToPush()) if (protectedFromBlast(d, p) || protectedFromBlast(d, p.relative(event.getDirection()))) { event.setCanceled(true); return; }
+        for (BlockPos p : helper.getToDestroy()) if (protectedFromBlast(d, p)) { event.setCanceled(true); return; }
     }
 
     /** Explosions take nothing the site keeps, and nothing of the dish. */
@@ -1209,11 +1333,15 @@ public final class Horizon {
         });
     }
 
-    /** The net's stations that are still dark, by number, for the console to name. */
+    private static boolean up5(ServerLevel level) {
+        return com.tmac2k.allclear.world.Net.restored(level) >= com.tmac2k.allclear.world.Net.COUNT;
+    }
+
+    /** The net's stations that are still dark, by name, for the console to list. */
     private static String dark(ServerLevel level) {
         StringBuilder out = new StringBuilder();
         for (int n = 1; n <= com.tmac2k.allclear.world.Net.COUNT; n++)
-            if (!com.tmac2k.allclear.world.Net.isRestored(level, n)) out.append(out.length() == 0 ? "" : ", ").append(n);
+            if (!com.tmac2k.allclear.world.Net.isRestored(level, n)) out.append(out.length() == 0 ? "" : ", ").append(STATIONS[n - 1]);
         return out.length() == 0 ? "-" : out.toString();
     }
 
@@ -1234,8 +1362,8 @@ public final class Horizon {
         d.lastUse = level.getGameTime();
         switch (id) {
             case Horizon01.FUEL -> {
-                if (d.gen) {
-                    say(p, "fuel_running");
+                if (d.gen || d.fuel && d.pulls > 0) {
+                    say(p, d.gen ? "fuel_running" : "fuel_leave");
                     return;
                 }
                 d.fuel = !d.fuel;
@@ -1251,7 +1379,7 @@ public final class Horizon {
                     spring(level, d, id);
                     sound(level, at, SoundEvents.FIRE_EXTINGUISH, 0.6F, d.fuel ? 0.5F + d.pulls * 0.15F : 0.4F);
                     if (at != null && d.fuel) level.sendParticles(ParticleTypes.LARGE_SMOKE, at.getX() - 6.5, at.getY() + 1.5, at.getZ() + 0.5, 8, 1.2, 0.3, 0.6, 0.01);
-                    if (p != null) Thoughts.think(p, "horizon_gen_dies");
+                    if (p != null) Thoughts.think(p, d.fuel ? "horizon_gen_cold" : "horizon_gen_dies");
                     d.setDirty();
                     return;
                 }
@@ -1361,8 +1489,13 @@ public final class Horizon {
                         var stop = new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(SoundEvents.BEACON_AMBIENT.getLocation(), SoundSource.AMBIENT);
                         for (ServerPlayer q : crowd(level)) q.connection.send(stop);
                     });
+                    // With the whole net listening there is more to hear, a different scrap each night.
+                    String scrap = up5(level) ? new String[]{"horizon_whisper", "horizon_whisper_2", "horizon_whisper_3"}[(int) Math.floorMod(tonight, 3L)] : "horizon_whisper";
                     Scenes.after(180, () -> {
-                        for (ServerPlayer q : crowd(level)) Thoughts.speak(q, "horizon_whisper", Thoughts.MARIAN);
+                        for (ServerPlayer q : crowd(level)) {
+                            q.playNotifySound(WHISPER, SoundSource.VOICE, 0.7F, 1F);
+                            Thoughts.speak(q, scrap, Thoughts.MARIAN);
+                        }
                     });
                     return;
                 }
@@ -1372,7 +1505,7 @@ public final class Horizon {
                 say(p, "net_polling");
                 for (int i = 0; i < 3; i++) Scenes.after(4 + i * 12, () -> sound(level, at, SoundEvents.NOTE_BLOCK_HAT.value(), 0.8F, 1.2F));
                 for (int i = 0; i < up.size(); i++) {
-                    String name = up.get(i).substring(NET_PREFIX.length()).replace('_', ' ').toUpperCase(java.util.Locale.ROOT);
+                    String name = station(up.get(i));
                     Scenes.after(40 + i * 20, () -> {
                         line(level, "net_answers", name);
                         sound(level, at, SoundEvents.NOTE_BLOCK_CHIME.value(), 1F, 1.0F);
@@ -1381,7 +1514,7 @@ public final class Horizon {
                 int count = up.size();
                 String dark = dark(level);
                 Scenes.after(40 + count * 20, () -> {
-                    if (enough) line(level, "net_enough", count);
+                    if (enough) line(level, count >= 5 ? "net_whole" : count >= 3 ? "net_good" : "net_enough", count);
                     else line(level, "net_need", count, NET_NEEDED, dark);
                     sound(level, at, enough ? SoundEvents.BEACON_POWER_SELECT : SoundEvents.NOTE_BLOCK_BASS.value(), 1.2F, enough ? 1.4F : 0.6F);
                 });
@@ -1413,10 +1546,13 @@ public final class Horizon {
                     say(p, "relay_drops");
                     return;
                 }
-                if (!night(level)) {
+                if (!night(level) && !d.integrated) {
+                    // The sun is in the band. The console starts to integrate on the target; the relay holds when it has.
                     spring(level, d, id);
-                    say(p, "relay_sun");
+                    if (d.integration == 0) d.integration = 1;
+                    line(level, "relay_sun");
                     if (p != null) Thoughts.think(p, "horizon_sun");
+                    relight(level, d);
                     return;
                 }
                 lock(level, d);
@@ -1449,7 +1585,7 @@ public final class Horizon {
         for (int cx = o.getX() - r >> 4; cx <= o.getX() + r >> 4; cx++)
             for (int cz = o.getZ() - r >> 4; cz <= o.getZ() + r >> 4; cz++) {
                 long key = ChunkPos.asLong(cx, cz);
-                if (d.skipped.contains(key)) return false;
+                if (d.skipped.contains(key)) continue;                        // the dish turns round what it may not touch
                 level.getChunk(cx, cz);
                 if (!d.drawn.contains(key)) drawChunk(level, d, cx, cz);
             }
@@ -1485,18 +1621,20 @@ public final class Horizon {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         BlockState air = Blocks.AIR.defaultBlockState();
         int lens = lensState(d);
-        boolean lit = d.locked && d.glow >= 1;
+        boolean lit = d.locked && d.glow >= 1, holes = !d.skipped.isEmpty();
         if (old != now)
             for (var e : old.long2ByteEntrySet()) {
                 long c = e.getLongKey();
                 if (now.containsKey(c)) continue;
                 at.set(o.getX() + BlockPos.getX(c), o.getY() + BlockPos.getY(c), o.getZ() + BlockPos.getZ(c));
+                if (holes && d.skipped.contains(ChunkPos.asLong(at.getX() >> 4, at.getZ() >> 4))) continue;
                 if (!level.getBlockState(at).isAir()) level.setBlock(at, air, 2 | 16);
             }
         List<BlockPos> bars = new ArrayList<>();
         for (var e : now.long2ByteEntrySet()) {
             long c = e.getLongKey();
             at.set(o.getX() + BlockPos.getX(c), o.getY() + BlockPos.getY(c), o.getZ() + BlockPos.getZ(c));
+            if (holes && d.skipped.contains(ChunkPos.asLong(at.getX() >> 4, at.getZ() >> 4))) continue;
             BlockState want = HorizonDish.state(e.getByteValue(), lens, lit);
             if (e.getByteValue() == HorizonDish.PARAPET) {
                 bars.add(at.immutable());
@@ -1533,7 +1671,8 @@ public final class Horizon {
         BlockPos wheel = control(d, dAz != 0 ? Horizon01.WHEEL_AZ : Horizon01.WHEEL_EL);
         String stop = d.locked ? "tracking" : !d.console ? "dead" : !d.cleared ? "bowl" : !d.lens ? "feed" : !d.linked ? "baseline"
                 : now < d.busyUntil ? "busy" : d.el + dEl < 0 || d.el + dEl >= HorizonDish.EL_STEPS ? "limit"
-                : occupied(level, d, d.az + dAz & 15, d.el + dEl) ? "occupied" : !dishReady(level, d) ? "blocked" : null;
+                : occupied(level, d, d.az + dAz & 15, d.el + dEl) ? "occupied" : null;
+        if (stop == null) dishReady(level, d);
         d.stopped = stop;
         if (stop != null) {
             if (!stop.equals("busy")) sound(level, wheel, SoundEvents.CHAIN_PLACE, 1F, 0.5F);
@@ -1583,10 +1722,11 @@ public final class Horizon {
         d.glow = 0;
         d.sequenceDone = false;
         d.sequenceStep = 0;
+        d.rollAt = d.litAt = 0;
+        d.integration = 0;
         d.lockAt = level.getGameTime();
         d.setDirty();
         AllClearState.get(level).firstTime(CANOPY_KEY);
-        mark(level, d);
         lever(level, d, Horizon01.LOCK_RELAY, true);
         sound(level, control(d, Horizon01.LOCK_RELAY), SoundEvents.ANVIL_LAND, 0.7F, 0.5F);
         // Nothing already waiting to be said talks over what follows.
@@ -1594,16 +1734,20 @@ public final class Horizon {
     }
 
     /** Ticks after the relay closes at which each beat of the lock falls. */
-    static final int[] BEATS = {40, 80, 110, 140, 170, 230, 250, 270, 300, 340, 380, 420, 460, 560, 680};
-    /** How long the whole of it runs, and how long a player may stand on a locked site before the discovery is simply given. */
-    public static final int SEQUENCE_TICKS = 700, REVEAL_AFTER = 1800;
+    static final int[] BEATS = {40, 80, 200, 230, 250, 270, 300, 340, 380, 420, 460, 560, 680};
+    /** From when somebody may walk out and have the valley light round them; how long the whole of it runs; how long the valley waits for somebody to come out; how long a player may stand on a locked site before the discovery is simply given. */
+    public static final int WHISPER_AT = 460, SEQUENCE_TICKS = 700, VALLEY_WAITS = 1200, REVEAL_AFTER = 1800;
     static final int FIRST_SIGHT = 300;
+    /** The whisper: a designed cue, synthesised (shaped noise, no recorded voice). */
+    static final SoundEvent WHISPER = SoundEvent.createVariableRangeEvent(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("allclear_horizon", "horizon.whisper"));
 
     /**
-     * The lock, beat by beat: the dish lights, the valley lights outward in four waves, the console reads out what
-     * it has, the carrier is heard and then stopped, and into two seconds of nothing comes one whisper with nothing
-     * before or after it. Then the player is left to go and look. Not saved: a world stopped part way through comes
-     * back with the valley lit and the sequence over, and whoever is there is told as a late arrival would be.
+     * The lock, beat by beat: the dish lights, the pad and the compound light under the window, the net is heard
+     * holding, the console reads out what it has, the carrier is heard and then stopped, and into two seconds of
+     * nothing comes one whisper with nothing before or after it. Then the player is left to go and look, and the
+     * rest of the valley lights when they walk out into it ({@link #valley}). Not saved: a world stopped part way
+     * through comes back with the valley lit and the sequence over, and whoever is there is told as a late arrival
+     * would be.
      */
     private static void sequence(ServerLevel level, Data d) {
         if (d.lockAt == 0) {
@@ -1619,11 +1763,39 @@ public final class Horizon {
         }
     }
 
+    /**
+     * The valley's later waves wait for somebody to be outside to see them: from the whisper on, the first player
+     * under open sky sets them rolling away from the dish, 40 ticks apart, the bunkhouse last. If nobody comes out
+     * they go by themselves a minute after the sequence ends.
+     */
+    private static void valley(ServerLevel level, Data d) {
+        if (!d.locked || d.glow < 2 || d.glow >= 5) return;
+        long now = level.getGameTime();
+        if (d.lockAt == 0) {
+            if (d.sequenceDone) finish(level, d);
+            return;
+        }
+        if (d.rollAt == 0) {
+            if (now - d.lockAt < WHISPER_AT + 40) return;
+            boolean out = now - d.lockAt >= SEQUENCE_TICKS + VALLEY_WAITS;
+            for (ServerPlayer q : crowd(level)) out |= level.canSeeSky(q.blockPosition().above());
+            if (!out) return;
+            d.rollAt = now;
+        }
+        int want = (int) Math.min(5, 3 + (now - d.rollAt) / 40);
+        while (d.glow < want) {
+            d.glow++;
+            relight(level, d);
+            for (ServerPlayer q : crowd(level)) q.playNotifySound(SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 1F, 1.1F - (d.glow - 2) * 0.1F);
+            if (d.glow == 5) d.litAt = now;
+        }
+        d.setDirty();
+    }
+
     private static void finish(ServerLevel level, Data d) {
         d.glow = 5;
         d.sequenceDone = true;
         d.setDirty();
-        if (dishDrawn(level, d)) redish(level, d, d.az, d.el);
         relight(level, d);
     }
 
@@ -1631,9 +1803,39 @@ public final class Horizon {
         BlockPos o = d.origin;
         int r = HorizonDish.REACH + 1;
         for (int cx = o.getX() - r >> 4; cx <= o.getX() + r >> 4; cx++)
-            for (int cz = o.getZ() - r >> 4; cz <= o.getZ() + r >> 4; cz++)
-                if (!level.hasChunk(cx, cz) || !d.drawn.contains(ChunkPos.asLong(cx, cz))) return false;
+            for (int cz = o.getZ() - r >> 4; cz <= o.getZ() + r >> 4; cz++) {
+                long key = ChunkPos.asLong(cx, cz);
+                if (d.skipped.contains(key)) continue;
+                if (!level.hasChunk(cx, cz) || !d.drawn.contains(key)) return false;
+            }
         return true;
+    }
+
+    /** The dish's own lamps come on as soon as its chunks are there to light, however the lock was left. */
+    private static void lightDish(ServerLevel level, Data d) {
+        if (!d.locked || d.glow < 1 || d.dishLit || !dishDrawn(level, d)) return;
+        redish(level, d, d.az, d.el);
+        d.dishLit = true;
+    }
+
+    /** The net's stations that answer, by the names the player knows them by. */
+    static final String[] STATIONS = {"REPEATER 7", "COUNTY RELAY", "TOWER 3", "HOP 4", "REGIONAL EXCHANGE"};
+
+    private static String station(String key) {
+        String n = key.substring(NET_PREFIX.length());
+        try {
+            int i = Integer.parseInt(n);
+            if (i >= 1 && i <= STATIONS.length) return STATIONS[i - 1];
+        } catch (NumberFormatException e) {
+            // A station with a name of its own.
+        }
+        return n.replace('_', ' ').toUpperCase(java.util.Locale.ROOT);
+    }
+
+    private static String answering(ServerLevel level) {
+        StringBuilder out = new StringBuilder();
+        for (String key : AllClearState.get(level).keysStarting(NET_PREFIX)) out.append(out.length() == 0 ? "" : ", ").append(station(key));
+        return out.toString();
     }
 
     private static void beat(ServerLevel level, Data d, int step) {
@@ -1642,32 +1844,41 @@ public final class Horizon {
         switch (step) {
             case 0 -> {
                 d.glow = 1;
-                if (dishDrawn(level, d)) redish(level, d, d.az, d.el);
+                d.dishLit = false;
+                lightDish(level, d);
                 relight(level, d);
                 sound(level, hub, SoundEvents.BEACON_ACTIVATE, 8F, 0.5F);
             }
-            case 1, 2, 3, 4 -> {
-                d.glow = step + 1;
+            case 1 -> {
+                // The pad and the compound: what the window shows. The rest waits for somebody to walk out into it.
+                d.glow = 2;
                 relight(level, d);
-                for (ServerPlayer q : here) q.playNotifySound(SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 1F, 1.0F - step * 0.1F);
+                for (ServerPlayer q : here) q.playNotifySound(SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 1F, 0.9F);
             }
-            case 5 -> line(level, "lock_1", String.format(java.util.Locale.ROOT, "%05.1f", d.az * 22.5), (int) HorizonDish.EL[d.el]);
-            case 6 -> line(level, "lock_2");
-            case 7 -> line(level, "lock_3");
-            case 8, 9, 10 -> {
+            case 2 -> {
+                String names = answering(level);
+                if (!names.isEmpty()) line(level, "lock_net", names);
+            }
+            case 3 -> line(level, "lock_1", String.format(java.util.Locale.ROOT, "%05.1f", d.az * 22.5), (int) HorizonDish.EL[d.el]);
+            case 4 -> line(level, "lock_2");
+            case 5 -> line(level, "lock_3");
+            case 6, 7, 8 -> {
                 for (ServerPlayer q : here) {
                     q.playNotifySound(SoundEvents.BEACON_AMBIENT, SoundSource.AMBIENT, 1.5F, 0.5F);
-                    if (step == 8) said(q, "horizon_carrier", Thoughts.SELF);
+                    if (step == 6) said(q, "horizon_carrier", Thoughts.SELF);
                 }
             }
-            case 11 -> {
+            case 9 -> {
                 var stop = new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(SoundEvents.BEACON_AMBIENT.getLocation(), SoundSource.AMBIENT);
                 for (ServerPlayer q : here) q.connection.send(stop);
             }
-            case 12 -> {
-                for (ServerPlayer q : here) said(q, "horizon_whisper", Thoughts.MARIAN);
+            case 10 -> {
+                for (ServerPlayer q : here) {
+                    q.playNotifySound(WHISPER, SoundSource.VOICE, 0.7F, 1F);
+                    said(q, "horizon_whisper", Thoughts.MARIAN);
+                }
             }
-            case 13 -> {
+            case 11 -> {
                 for (ServerPlayer q : here) said(q, "horizon_after", Thoughts.SELF);
             }
             default -> {
@@ -1681,6 +1892,79 @@ public final class Horizon {
     private static void said(ServerPlayer q, String id, int voice) {
         Thoughts.now(q, id, voice);
         Thoughts.hold(q, SEQUENCE_TICKS - (int) Math.min(SEQUENCE_TICKS, q.level().getGameTime() - data(q.serverLevel()).lockAt) + 20);
+    }
+
+    // ---------------------------------------------------------------- waiting for the dark
+
+    /** How long the console must hold the target by day before the relay will close on it (tests shorten this). */
+    public static int integrateTicks = 2400;
+
+    /** The next dusk at or after a day time: never earlier than now. */
+    public static long nextDusk(long dayTime) {
+        return dayTime + Math.floorMod(13000 - dayTime, 24000L);
+    }
+
+    /**
+     * By day the sun is in the band and the relay drops out. Two ways through, and neither needs the night to come by
+     * itself: the console integrates on the target for two minutes, lamps climbing, and then holds by day; or, if
+     * every player in the world is here and sitting where the crew sat, they wait for the dark together and the clock
+     * goes forward to dusk. It never goes back, and never moves for anyone who is somewhere else.
+     */
+    private static void integrate(ServerLevel level, Data d) {
+        if (d.locked || d.integrated || d.integration == 0) return;
+        if (!d.onTarget()) {
+            d.integration = d.waited = 0;
+            relight(level, d);
+            return;
+        }
+        if (night(level)) {
+            d.integration = d.waited = 0;
+            for (ServerPlayer q : crowd(level)) say(q, "relay_dark");
+            relight(level, d);
+            return;
+        }
+        d.integration += 20;
+        List<ServerPlayer> here = crowd(level);
+        int online = level.getServer().getPlayerList().getPlayerCount(), seated = 0;
+        boolean desk = false;
+        for (ServerPlayer q : here) {
+            if (!q.isPassenger()) continue;
+            seated++;
+            desk |= in(local(d, q.blockPosition()), 51, -11, 62, 9);
+        }
+        boolean together = here.size() >= online && level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DAYLIGHT);
+        int percent = Math.min(99, d.integration * 100 / Math.max(1, integrateTicks));
+        for (ServerPlayer q : here) {
+            if (!q.isPassenger() || !together) say(q, "integrating", percent);
+            else if (online > 1) say(q, "waiting_seated", seated, online);
+            else say(q, "waiting");
+        }
+        if (together && desk && seated >= online) {
+            d.waited += 20;
+            if (d.waited >= 100) {
+                d.integration = d.waited = 0;
+                for (ServerPlayer q : here) {
+                    q.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, 50, 0, false, false, false));
+                    Thoughts.think(q, "horizon_waited");
+                }
+                level.setDayTime(nextDusk(level.getDayTime()));
+                relight(level, d);
+                return;
+            }
+        } else d.waited = 0;
+        if (d.integration >= integrateTicks) {
+            d.integrated = true;
+            d.integration = 0;
+            d.setDirty();
+            line(level, "integrated");
+            sound(level, control(d, Horizon01.LOCK_RELAY), SoundEvents.BEACON_POWER_SELECT, 1.5F, 1.2F);
+        }
+        relight(level, d);
+    }
+
+    static boolean night(ServerLevel level) {
+        long time = Math.floorMod(level.getDayTime(), 24000L);
+        return time >= 13000 && time <= 23000;
     }
 
     /** Dev and tests: the lock's sequence is over, as if it had played. */

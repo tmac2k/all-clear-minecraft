@@ -123,6 +123,18 @@ public final class NetMapScreen extends Screen {
         }
         g.fill(mxc, y0, mxc + 1, y0 + side, 0x18FFFFFF);
         g.fill(x0, myc, x0 + side, myc + 1, 0x18FFFFFF);
+        // The fix: once what the big dish found is on the chart, a baseline from every restored station to the dish, and the dish's own line to it.
+        Net.Entry dish = null, fix = null;
+        for (Net.Entry e : entries) {
+            if (e.kind() == Net.HORIZON) dish = e;
+            if (e.kind() == Net.STEWARD && (e.name().equals("ring") || e.name().equals("CANOPY"))) fix = e;
+        }
+        if (dish != null && fix != null) {
+            int dx = mxc + (int) Math.round((dish.x() - cx) * scale), dy = myc + (int) Math.round((dish.z() - cz) * scale);
+            for (Net.Entry e : entries)
+                if (station(e) && e.kind() == Net.RESTORED) line(g, mxc + (int) Math.round((e.x() - cx) * scale), myc + (int) Math.round((e.z() - cz) * scale), dx, dy, 0x60FFB25A, 1);
+            line(g, dx, dy, mxc + (int) Math.round((fix.x() - cx) * scale), myc + (int) Math.round((fix.z() - cz) * scale), 0xC08FF4FF, 1);
+        }
         // The net itself: an amber line from each restored station to the next, starting at the first of them.
         int lx = Integer.MIN_VALUE, ly = 0, hopX = Integer.MIN_VALUE, hopY = 0;
         for (Net.Entry e : entries) {

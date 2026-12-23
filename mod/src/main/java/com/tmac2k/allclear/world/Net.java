@@ -205,6 +205,11 @@ public final class Net {
         STEWARD_SITES.put(name, pos.immutable());
     }
 
+    /** Takes a site off STEWARD's list (it is going back on under another name). */
+    public static void unsteward(String name) {
+        STEWARD_SITES.remove(name);
+    }
+
     /** Whether (x, z) is within {@code r} blocks of a station's anchor: nothing else should be put there. */
     public static boolean near(long seed, int x, int z, int r) {
         for (int slot = 0; slot < SLOTS; slot++) {

@@ -331,7 +331,7 @@ public final class HorizonGameTests {
      * and nothing locks until the player closes the relay, after dark. Then the valley lights in its own time, and the
      * ring is found by going out and looking.
      */
-    @GameTest(template = PLATFORM, batch = "horizon_lock", timeoutTicks = 900)
+    @GameTest(template = PLATFORM, batch = "horizon_lock", timeoutTicks = 1200)
     public static void lockFindsTheRing(GameTestHelper h) {
         var ringWas = Horizon.RING;
         Horizon.RING = l -> null;
@@ -360,7 +360,7 @@ public final class HorizonGameTests {
         h.assertTrue(!Story.has(p, Horizon.CANOPY_FOUND) && !state.has(Horizon.CANOPY_KEY), "turning alone found the ring");
         night(level, false);
         Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
-        h.assertTrue(!d.locked(), "the relay held by day");
+        h.assertTrue(!d.locked() && !state.has(Horizon.SEEN_KEY), "the relay held by day");
         night(level, true);
         Horizon.settle(level);
         Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
@@ -374,7 +374,7 @@ public final class HorizonGameTests {
         }
         h.runAfterDelay(100, () -> h.assertTrue(d.valley() >= 1 && d.valley() < 4, "the valley lights a wave at a time: " + d.valley()));
         h.runAfterDelay(200, () -> {
-            h.assertTrue(d.valley() == 4 && lit(h, Horizon01.VALLEY) && lit(h, Horizon01.VALLEY + 3) && lit(h, Horizon01.LOCK), "the valley is lit");
+            h.assertTrue(d.valley() == 1 && lit(h, Horizon01.VALLEY) && !lit(h, Horizon01.VALLEY + 3) && lit(h, Horizon01.LOCK), "the pad is lit; the valley waits for somebody to walk out: " + d.valley());
             h.assertTrue(!Story.has(p, Horizon.CANOPY_FOUND), "the reward came before the whisper");
         });
         h.runAfterDelay(Horizon.SEQUENCE_TICKS + 30, () -> {
@@ -384,8 +384,11 @@ public final class HorizonGameTests {
             p.teleportTo(level, o.getX() + 45.5, o.getY(), o.getZ() + 0.5, 0F, 0F);
             look(p, HorizonDish.axis(d.az(), d.el()));
         });
-        h.runAfterDelay(Horizon.SEQUENCE_TICKS + 60, () -> {
+        h.runAfterDelay(Horizon.SEQUENCE_TICKS + 60, () -> h.assertTrue(d.valley() >= 2 && !Story.has(p, Horizon.CANOPY_FOUND), "the valley rolls out before the look up counts: " + d.valley()));
+        h.runAfterDelay(Horizon.SEQUENCE_TICKS + 240, () -> {
+            h.assertTrue(d.valley() == 4 && lit(h, Horizon01.VALLEY + 3), "the whole valley is lit once somebody is out in it");
             h.assertTrue(Story.has(p, Horizon.CANOPY_FOUND) && told(p, "horizon_ring"), "looking up where the dish looks finds the ring");
+            h.assertTrue(state.has(Horizon.SEEN_KEY), "the ring goes on the chart once it has been seen");
             Horizon.RING = ringWas;
             if (!had) state.forgetOnce(Horizon.CANOPY_KEY);
             level.setDayTime(day);
@@ -410,7 +413,7 @@ public final class HorizonGameTests {
         night(level, true);
         Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
         h.assertTrue(d.locked(), "the relay did not close");
-        h.runAfterDelay(60, () -> {
+        h.runAfterDelay(20, () -> {
             h.assertTrue(d.valley() < 4, "the wave had already finished");
             // Saved and loaded as it stands: nothing of the lock is lost, and nothing depends on a block id.
             net.minecraft.nbt.CompoundTag junk = new net.minecraft.nbt.CompoundTag();
@@ -421,8 +424,12 @@ public final class HorizonGameTests {
             h.getLevel().getServer().getPlayerList().remove(p);
             Horizon.restart(level);
         });
-        h.runAfterDelay(80, () -> {
+        h.runAfterDelay(110, () -> {
             h.assertTrue(d.valley() == 4 && lit(h, Horizon01.VALLEY) && lit(h, Horizon01.VALLEY + 3) && lit(h, Horizon01.LOCK), "after a restart the valley is lit");
+            boolean beacons = false;
+            for (var e : HorizonDish.cells(d.az(), d.el()).long2ByteEntrySet())
+                if (e.getByteValue() == HorizonDish.BEACON) beacons |= level.getBlockState(o.offset(BlockPos.of(e.getLongKey()))) == HorizonDish.BEACON_LIT;
+            h.assertTrue(beacons, "after a restart the dish's own lamps are lit");
             h.assertTrue(level.getBlockState(Horizon.control(level, Horizon01.LOCK_RELAY)).getValue(LeverBlock.POWERED), "the relay is still closed");
             ServerPlayer late = visitor(h, o, 45, 0, 0);
             look(late, HorizonDish.axis(d.az(), d.el()));
@@ -507,15 +514,41 @@ public final class HorizonGameTests {
         h.assertTrue(level.getBlockState(socket) == lens, "a blast took the lens out of the horn");
         for (var e : HorizonDish.cells(Horizon.data(level).az(), 0).long2ByteEntrySet())
             if (e.getByteValue() == HorizonDish.HORN) h.assertTrue(!level.getBlockState(o.offset(BlockPos.of(e.getLongKey()))).isAir(), "a blast holed the feed horn");
-        done(h);
+        // A piston set to shove the wall out from behind the breaker does nothing.
+        BlockPos piston = bus.south().south(), power = piston.south();
+        BlockState pistonWas = level.getBlockState(piston), powerWas = level.getBlockState(power);
+        level.setBlock(piston, Blocks.STICKY_PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, net.minecraft.core.Direction.NORTH), 3);
+        level.setBlock(power, Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(level.getBlockState(bus) == lever && level.getBlockState(bus.south()) == behind, "a piston moved the breaker's wall");
+            level.setBlock(power, powerWas, 3);
+            level.setBlock(piston, pistonWas, 3);
+            done(h);
+        });
     }
 
     /** Ground the site may not stand on, chunks that are somebody's, and a home found in the far half of the footprint after the draw began. */
-    @GameTest(template = PLATFORM, batch = "horizon_siting", timeoutTicks = 400)
+    @GameTest(template = PLATFORM, batch = "horizon_siting", timeoutTicks = 600)
     public static void sitingLeavesHomesAlone(GameTestHelper h) {
-        h.assertTrue(!Horizon.buildableGround(1, 0, 0) && !Horizon.buildableGround(1, 0, 500), "wet ground is never taken, however long the search");
+        h.assertTrue(!Horizon.buildableGround(1, 0, 0) && !Horizon.buildableGround(1, 0, 7) && Horizon.buildableGround(1, 0, 8), "wet ground is the last resort, and the search does end");
         h.assertTrue(Horizon.buildableGround(0, 20, 0) && !Horizon.buildableGround(0, 21, 0) && Horizon.buildableGround(0, 21, 1), "the slope limit eases as the search widens");
-        h.assertTrue(!Horizon.buildableGround(0, 41, 500), "a cliff is never taken");
+        h.assertTrue(!Horizon.buildableGround(0, 41, 4) && Horizon.buildableGround(0, 200, 5), "steep ground is graded once level ground has been looked for");
+        h.assertTrue(Horizon.nextDusk(6000) == 13000 && Horizon.nextDusk(13000) == 13000 && Horizon.nextDusk(23500) == 37000 && Horizon.nextDusk(48100) == 61000, "dusk is never earlier than now");
+        // The world's own block entities are nobody's: nests and hives, wild modded nests, a couple of stray machines.
+        net.minecraft.nbt.CompoundTag wild = new net.minecraft.nbt.CompoundTag();
+        net.minecraft.nbt.ListTag wildBes = new net.minecraft.nbt.ListTag();
+        for (String id : new String[]{"minecraft:beehive", "minecraft:decorated_pot", "minecraft:brushable_block", "minecraft:sculk_sensor", "productivebees:sugarbag_nest",
+                "productivebees:sugarbag_nest", "productivebees:sugarbag_nest", "productivebees:sugarbag_nest", "mekanism:machine", "mekanism:machine"}) {
+            net.minecraft.nbt.CompoundTag be = new net.minecraft.nbt.CompoundTag();
+            be.putString("id", id);
+            wildBes.add(be);
+        }
+        wild.put("block_entities", wildBes);
+        h.assertTrue(!Horizon.somebodys(wild), "wilderness read as somebody's");
+        net.minecraft.nbt.CompoundTag third = new net.minecraft.nbt.CompoundTag();
+        third.putString("id", "mekanism:machine");
+        wildBes.add(third);
+        h.assertTrue(Horizon.somebodys(wild), "three machines in a chunk are a base");
         net.minecraft.nbt.CompoundTag chunk = new net.minecraft.nbt.CompoundTag();
         h.assertTrue(!Horizon.somebodys(chunk), "an empty chunk is nobody's");
         chunk.putLong("InhabitedTime", 20L * 60 * 30);
@@ -552,13 +585,68 @@ public final class HorizonGameTests {
         int cx = home.getX() >> 4, cz = home.getZ() >> 4;
         level.setChunkForced(cx, cz, true);
         BlockState ground = level.getBlockState(home.below());
+        level.setBlock(home, Blocks.BEE_NEST.defaultBlockState(), 3);
+        h.assertTrue(!Horizon.somebodys(level, cx, cz, false), "a bee nest made a chunk somebody's");
         level.setBlock(home, Blocks.CHEST.defaultBlockState(), 3);
+        h.assertTrue(Horizon.somebodys(level, cx, cz, false) && !Horizon.somebodys(level, cx, cz, true), "a chest stops a site that has not begun, and never one that has");
+        level.getChunk(cx, cz).setInhabitedTime(20L * 60 * 30);
+        // And a chunk of the dish's own sweep left alone: the dish still turns, round it.
+        int sx = o.getX() - 30 >> 4, sz = o.getZ() - 30 >> 4;
+        ServerPlayer p = visitor(h, o, 55, 0, 1);
+        Horizon.stage(level, "linked", p);
+        Horizon.leaveAlone(level, sx, sz);
+        Horizon.settle(level);
+        Horizon.turn(level, p, 0, 1);
+        h.assertTrue(Horizon.data(level).el() == 1, "a chunk left alone in the sweep stopped the dish: " + Horizon.data(level).stopped);
         h.runAfterDelay(40, () -> {
-            h.assertTrue(Horizon.leftAlone(level, cx, cz), "a chunk with somebody's chest in it was drawn over");
+            h.assertTrue(Horizon.leftAlone(level, cx, cz), "a chunk somebody lives in was drawn over");
             h.assertTrue(level.getBlockState(home).is(Blocks.CHEST) && level.getBlockState(home.below()) == ground, "the chest or the ground under it was touched");
+            level.getChunk(cx, cz).setInhabitedTime(0);
+        });
+        h.runAfterDelay(260, () -> {
+            h.assertTrue(!Horizon.leftAlone(level, cx, cz) && !Horizon.leftAlone(level, sx, sz), "a chunk nobody lives in any more stayed left alone");
             level.setBlock(home, Blocks.AIR.defaultBlockState(), 3);
             level.setChunkForced(cx, cz, false);
-            done(h);
+            done(h, p);
+        });
+    }
+
+    /** A world where night never comes can still finish: by day the console integrates on the target, and then the relay holds. The clock is never touched for it. */
+    @GameTest(template = PLATFORM, batch = "horizon_daylight", timeoutTicks = 600)
+    public static void daylightNeverLocksTheChapter(GameTestHelper h) {
+        BlockPos o = site(h);
+        ServerLevel level = h.getLevel();
+        var d = Horizon.data(level);
+        AllClearState state = AllClearState.get(level);
+        boolean had = state.has(Horizon.CANOPY_KEY);
+        long day = level.getDayTime();
+        int ticks = Horizon.integrateTicks;
+        var cycle = level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT);
+        boolean cycled = cycle.get();
+        Horizon.integrateTicks = 60;
+        cycle.set(false, level.getServer());
+        ServerPlayer p = visitor(h, o, 55, 0, 1);
+        Horizon.stage(level, "linked", p);
+        onto(h, p);
+        night(level, false);
+        long noon = level.getDayTime();
+        Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
+        h.assertTrue(!d.locked() && d.meter() < 7, "the relay drops out by day, and the lamps start again from one: " + d.meter());
+        h.runAfterDelay(30, () -> {
+            Horizon.settle(level);
+            Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
+            h.assertTrue(!d.locked(), "the relay held before the console had integrated");
+        });
+        h.runAfterDelay(120, () -> {
+            h.assertTrue(level.getDayTime() == noon, "waiting moved the clock with the daylight cycle off: " + level.getDayTime());
+            Horizon.settle(level);
+            Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
+            h.assertTrue(d.locked() && state.has(Horizon.CANOPY_KEY), "after integrating, the relay holds by day");
+            Horizon.integrateTicks = ticks;
+            cycle.set(cycled, level.getServer());
+            level.setDayTime(day);
+            if (!had) state.forgetOnce(Horizon.CANOPY_KEY);
+            done(h, p);
         });
     }
 
