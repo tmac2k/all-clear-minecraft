@@ -1,0 +1,90 @@
+# CANOPY, slice E stage 1: the station from outside and every dressed room.
+size 1600 900
+world shots_canopy 20261222
+wait 400
+run gamemode spectator
+run weather clear
+run time set 6000
+gui off
+run allclear goto canopy
+wait 1200
+run allclear canopy room deck
+wait 100
+shot cn_01_deck
+run allclear canopy room outside
+wait 100
+shot cn_02_outside
+run allclear canopy room above
+wait 100
+shot cn_03_above
+run allclear canopy room mast
+wait 100
+shot cn_04_mast
+run allclear canopy room under
+wait 100
+shot cn_05_under
+run allclear canopy room lockers
+wait 100
+shot cn_06_lockers
+run allclear canopy room concourse
+wait 100
+shot cn_07_concourse
+run allclear canopy room control
+wait 100
+shot cn_08_control
+run allclear canopy room archive
+wait 100
+shot cn_09_archive
+run allclear canopy room core
+wait 100
+shot cn_10_core
+run allclear canopy room core_south
+wait 100
+shot cn_11_core_south
+run allclear canopy room timing
+wait 100
+shot cn_12_timing
+run allclear canopy room spoke
+wait 100
+shot cn_13_spoke
+run allclear canopy room stop
+wait 100
+shot cn_14_stop
+run allclear canopy room ring
+wait 100
+shot cn_15_ring
+run allclear canopy room power
+wait 100
+shot cn_16_power
+run allclear canopy room breakers
+wait 100
+shot cn_17_breakers
+run allclear canopy room commons
+wait 100
+shot cn_18_commons
+run allclear canopy room quarters
+wait 100
+shot cn_19_quarters
+run allclear canopy room bunk
+wait 100
+shot cn_20_bunk
+run allclear canopy room garden
+wait 100
+shot cn_21_garden
+run allclear canopy room bay
+wait 100
+shot cn_22_bay
+run allclear canopy room stairs
+wait 100
+shot cn_23_stairs
+run time set 18000
+run allclear canopy room ground
+wait 200
+shot cn_24_ground_night
+run allclear canopy refused
+wait 60
+shot cn_25_ground_refused
+run allclear canopy cure
+wait 60
+shot cn_26_ground_cure
+quit
