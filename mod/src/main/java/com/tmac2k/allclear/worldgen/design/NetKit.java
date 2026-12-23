@@ -218,29 +218,33 @@ public final class NetKit {
 
     // ---------------------------------------------------------------- the dish
 
-    /** One cell of a dish head, relative to its pivot. {@code kind}: 0 face, 1 rim, 2 strut, 3 the feed's lamp. */
+    /** One cell of a dish head, relative to its pivot. {@code kind}: 0 face, 1 rim, 2 strut, 3 the feed's lamp, 4 a back rib. */
     public record DishCell(int x, int y, int z, int kind) {}
 
     /** How many steps the hand wheel has round the compass. */
     public static final int DISH_STEPS = 16;
+    /** How far a dish head reaches from its pivot, in blocks, each way. */
+    public static final int DISH_R = 6;
 
     /**
-     * The cells of a dish 7 across looking along azimuth step {@code step} (0 north, clockwise, {@link #DISH_STEPS}
+     * The cells of a dish 11 across looking along azimuth step {@code step} (0 north, clockwise, {@link #DISH_STEPS}
      * to the turn), tipped up a little. A paraboloid cut into blocks: the face, a darker rim, a feed arm to the lamp.
      */
     public static List<DishCell> dish(int step) {
         double a = Math.toRadians(step * 360.0 / DISH_STEPS);
         double dx = Math.sin(a), dz = -Math.cos(a);
         List<DishCell> out = new ArrayList<>();
-        for (int x = -5; x <= 5; x++)
-            for (int y = -4; y <= 4; y++)
-                for (int z = -5; z <= 5; z++) {
+        for (int x = -DISH_R; x <= DISH_R; x++)
+            for (int y = -DISH_R; y <= DISH_R; y++)
+                for (int z = -DISH_R; z <= DISH_R; z++) {
                     if (x == 0 && z == 0 && y < 0) continue;                 // the yoke stands there
                     double u = x * dx + z * dz, v = -x * dz + z * dx, w = y;
                     double r = Math.sqrt(v * v + w * w);
-                    double face = 0.11 * r * r - 1.2;
-                    if (r <= 3.75 && Math.abs(u - face) <= 0.55) out.add(new DishCell(x, y, z, r > 2.9 ? 1 : 0));
-                    else if (r < 0.55 && u > face + 0.55 && u <= 2.6) out.add(new DishCell(x, y, z, u > 1.9 ? 3 : 2));
+                    double face = 0.07 * r * r - 1.4;
+                    if (r <= 5.6 && Math.abs(u - face) <= 0.55) out.add(new DishCell(x, y, z, r > 4.7 ? 1 : 0));
+                    // Four ribs behind the face, and the hub they meet at.
+                    else if (r <= 4.2 && u < face - 0.55 && u >= face - 1.55 && (Math.abs(v) < 0.5 || Math.abs(w) < 0.5)) out.add(new DishCell(x, y, z, 4));
+                    else if (r < 0.55 && u > face + 0.55 && u <= 3.6) out.add(new DishCell(x, y, z, u > 2.9 ? 3 : 2));
                 }
         return out;
     }
@@ -252,6 +256,7 @@ public final class NetKit {
             case 0 -> h < 3 ? Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState() : h == 3 ? Blocks.SMOOTH_QUARTZ.defaultBlockState() : Blocks.WHITE_CONCRETE.defaultBlockState();
             case 1 -> h < 4 ? Blocks.CYAN_TERRACOTTA.defaultBlockState() : Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
             case 2 -> BARS;
+            case 4 -> DARK;
             default -> BEACON.setValue(CopperBulbBlock.LIT, lit);
         };
     }

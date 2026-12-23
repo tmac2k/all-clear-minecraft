@@ -84,7 +84,7 @@ public final class NetMapScreen extends Screen {
         double span = 300;
         for (Net.Entry e : entries) if (e.kind() != Net.FAR_END) span = Math.max(span, Math.max(Math.abs(e.x() - cx), Math.abs(e.z() - cz)));
         span = Math.max(span, Math.max(Math.abs(px - cx), Math.abs(pz - cz)));
-        span *= 1.12;
+        span *= 1.2;
         double scale = (side / 2.0) / span;
         int mxc = x0 + side / 2, myc = y0 + side / 2;
         g.fill(x0, y0, x0 + side, y0 + side, 0xFF0B1014);
@@ -95,7 +95,7 @@ public final class NetMapScreen extends Screen {
         for (int r = ringStep; r < span * 1.5; r += ringStep) {
             ring(g, mxc, myc, r * scale, 0x30FFB25A);
             String label = r >= 1000 && r % 1000 == 0 ? (r / 1000) + " km" : r + " m";
-            g.drawString(font, label, mxc + 3, (int) (myc - r * scale) + 2, DIM | 0xFF000000, false);
+            g.drawString(font, label, mxc + 3, (int) (myc + r * scale) - 10, DIM | 0xFF000000, false);
         }
         g.fill(mxc, y0, mxc + 1, y0 + side, 0x18FFFFFF);
         g.fill(x0, myc, x0 + side, myc + 1, 0x18FFFFFF);
@@ -109,6 +109,7 @@ public final class NetMapScreen extends Screen {
             lx = ex;
             ly = ey;
         }
+        List<int[]> taken = new ArrayList<>();
         for (Net.Entry e : entries) {
             if (e.kind() == Net.FAR_END) continue;
             int ex = mxc + (int) Math.round((e.x() - cx) * scale), ey = myc + (int) Math.round((e.z() - cz) * scale);
@@ -133,7 +134,19 @@ public final class NetMapScreen extends Screen {
                 case Net.LANDING -> frame(g, ex - 1, ey - 1, ex + 2, ey + 2, c);
                 default -> g.fill(ex - 2, ey - 2, ex + 3, ey + 3, c);
             }
-            if (e.kind() != Net.LANDING) g.drawString(font, name(e), ex + 6, ey - 4, c, false);
+            if (e.kind() == Net.LANDING) continue;
+            // The name goes beside its mark wherever it fits: right, left, below, above; never over another name.
+            String name = name(e);
+            int w = font.width(name);
+            int[][] spots = {{ex + 7, ey - 4}, {ex - 7 - w, ey - 4}, {ex - w / 2, ey + 7}, {ex - w / 2, ey - 15}, {ex + 7, ey + 6}, {ex - 7 - w, ey + 6}, {ex + 7, ey - 14}, {ex - 7 - w, ey - 14}};
+            int[] best = spots[0];
+            for (int[] s : spots) {
+                boolean ok = s[0] >= x0 + 2 && s[0] + w <= x0 + side - 2 && s[1] >= y0 + 2 && s[1] + 9 <= y0 + side - 2;
+                for (int[] t : taken) if (s[0] < t[2] && s[0] + w > t[0] && s[1] < t[3] && s[1] + 9 > t[1]) ok = false;
+                if (ok) { best = s; break; }
+            }
+            taken.add(new int[] {best[0], best[1], best[0] + w, best[1] + 9});
+            g.drawString(font, name, best[0], best[1], c, false);
         }
         // You: a white chevron along your heading.
         int ux = mxc + (int) Math.round((px - cx) * scale), uy = myc + (int) Math.round((pz - cz) * scale);

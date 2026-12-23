@@ -639,9 +639,9 @@ public final class Net {
         java.util.Set<BlockPos> keep = new java.util.HashSet<>();
         List<NetKit.DishCell> cells = NetKit.dish(step);
         for (NetKit.DishCell c : cells) keep.add(pivot.offset(c.x(), c.y(), c.z()));
-        for (int x = -5; x <= 5; x++)
-            for (int y = -4; y <= 4; y++)
-                for (int z = -5; z <= 5; z++) {
+        for (int x = -NetKit.DISH_R; x <= NetKit.DISH_R; x++)
+            for (int y = -NetKit.DISH_R; y <= NetKit.DISH_R; y++)
+                for (int z = -NetKit.DISH_R; z <= NetKit.DISH_R; z++) {
                     if (x == 0 && z == 0 && y < 0) continue;
                     BlockPos at = pivot.offset(x, y, z);
                     if (!keep.contains(at) && !level.getBlockState(at).isAir()) level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
@@ -1063,7 +1063,7 @@ public final class Net {
             setDirty();
         }
 
-        static Data load(CompoundTag tag, HolderLookup.Provider registries) {
+        public static Data load(CompoundTag tag, HolderLookup.Provider registries) {
             Data d = new Data();
             for (int i = 0; i < SLOTS; i++) {
                 d.site[i] = NbtUtils.readBlockPos(tag, "Site" + i).orElse(null);

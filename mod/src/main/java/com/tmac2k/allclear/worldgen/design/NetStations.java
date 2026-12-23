@@ -538,7 +538,7 @@ public final class NetStations {
         public static final String NAME = "net_dish";
         public static final int RADIUS = 12;
         /** The dish's pivot, the hand wheel, the readout plate, the lamp on top of the yoke. */
-        public static final int[] PIVOT = {0, 12, 0}, WHEEL = {0, 1, 2}, READOUT = {1, 1, 2}, TOP = {0, 17, 0};
+        public static final int[] PIVOT = {0, 16, 0}, WHEEL = {0, 1, 2}, READOUT = {1, 1, 2}, TOP = {0, 23, 0};
         /** How far off its mark the near dish was left. */
         public static final int LEFT_OFF = 5;
 
@@ -555,7 +555,8 @@ public final class NetStations {
             for (int x = -6; x <= 9; x++)
                 for (int z = -6; z <= 6; z++) {
                     if (!b.columnInChunk(x, z)) continue;
-                    NetKit.clearGrowth(b, x, -3, z, 24);
+                    NetKit.clearGrowth(b, x, -3, z, 30);
+                    if (Math.abs(x) <= NetKit.DISH_R) b.clearAbove(x, 9, z, 14);
                     if (Math.abs(x) <= 3 && Math.abs(z) <= 3) {
                         b.clearAbove(x, 0, z, 18);
                         b.set(x, -1, z, NetKit.paving(b, x, -1, z));
@@ -637,7 +638,7 @@ public final class NetStations {
         /** Standing level below, the floor block under it, and the ceiling block. */
         static final int LOW = -10, FLOOR = -11, CEIL = -6;
         /** The working set on the exchange's north wall; the stub mast's beacon on the blockhouse. */
-        public static final int[] RACK = {0, LOW + 1, -27}, TOP = {2, 8, -2};
+        public static final int[] RACK = {0, LOW + 1, -27}, TOP = {2, 15, -2};
 
         private static void room(Builder b, int x0, int z0, int x1, int z1) {
             for (int x = x0 - 1; x <= x1 + 1; x++)
@@ -676,10 +677,10 @@ public final class NetStations {
         }
 
         private static void blockhouse(Builder b) {
-            for (int x = -3; x <= 3; x++)
-                for (int z = -3; z <= 4; z++) {
+            for (int x = -8; x <= 8; x++)
+                for (int z = -8; z <= 9; z++) {
                     if (!b.columnInChunk(x, z)) continue;
-                    NetKit.clearGrowth(b, x, -2, z, 16);
+                    NetKit.clearGrowth(b, x, -3, z, 22);
                     if (Math.abs(x) > 2 || z > 2) continue;
                     b.clearAbove(x, 0, z, 12);
                     b.set(x, -1, z, NetKit.paving(b, x, -1, z));
@@ -692,7 +693,36 @@ public final class NetStations {
             sign(b, 1, 1, 3, Direction.SOUTH, "REGIONAL", "EXCHANGE", "AUTHORISED", "STAFF ONLY");
             for (int x : new int[] {-2, 2}) for (int y = 1; y <= 2; y++) b.set(x, y, 0, BARS);   // slits
             // The stub mast and a vent cowl on the roof.
-            for (int y = 5; y <= 7; y++) b.set(TOP[0], y, TOP[2], NetKit.girder());
+            for (int y = 5; y < TOP[1]; y++) b.set(TOP[0], y, TOP[2], NetKit.girder());
+            for (int y : new int[] {9, 12}) for (int[] c : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) b.set(TOP[0] + c[0], y, TOP[2] + c[1], BARS);
+            b.set(TOP[0] - 1, 13, TOP[2], Blocks.WHITE_CONCRETE.defaultBlockState());   // a drum aerial, looking west
+            b.set(TOP[0], 10, TOP[2] + 1, Blocks.WHITE_CONCRETE.defaultBlockState());
+            // The compound: what is left of the wire, two whip aerials, the fuel bund, a blast wall before the door.
+            NetKit.fence(b, -7, -7, 7, 8, 0, 8);
+            for (int[] c : new int[][] {{-5, -5}, {5, -5}}) {
+                int g = b.ground(c[0], c[1]);
+                if (Math.abs(g) > 3) continue;
+                b.set(c[0], g, c[1], DARK);
+                for (int y = 1; y <= 6; y++) b.set(c[0], g + y, c[1], y < 4 ? POST : ROD);
+            }
+            for (int x = -1; x <= 1; x++) {
+                int g = b.ground(x, 6);
+                if (Math.abs(g) > 2) continue;
+                b.set(x, g, 6, DARK);
+                b.set(x, g + 1, 6, x == 0 ? DARK : Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState());
+            }
+            for (int z = -1; z <= 0; z++) {
+                int g = b.ground(5, z);
+                if (Math.abs(g) > 2) continue;
+                b.set(5, g, z, mod("mekanism:basic_fluid_tank", Blocks.WAXED_WEATHERED_COPPER.defaultBlockState()));
+                b.set(5, g + 1, z, Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB.defaultBlockState());
+            }
+            for (int x = -3; x <= 3; x += 6) for (int z = -2; z <= 2; z += 4) {      // buttresses
+                int g = b.ground(x, z);
+                if (Math.abs(g) > 2) continue;
+                for (int y = g; y <= 0; y++) b.set(x, y, z, DARK);
+                b.set(x, 1, z, NetKit.stairs(Blocks.DEEPSLATE_BRICK_STAIRS.defaultBlockState(), x < 0 ? Direction.EAST : Direction.WEST));
+            }
             b.set(TOP[0], TOP[1], TOP[2], BEACON);
             b.set(TOP[0], TOP[1] + 1, TOP[2], ROD);
             b.set(-1, 5, 1, mod("factory_blocks:vent", Blocks.WAXED_WEATHERED_COPPER_GRATE.defaultBlockState()));

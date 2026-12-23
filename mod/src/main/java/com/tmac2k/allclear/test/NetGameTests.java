@@ -285,6 +285,23 @@ public final class NetGameTests {
         });
     }
 
+    @GameTest(template = PLATFORM, batch = "net_saved", timeoutTicks = 100)
+    public static void theNetSurvivesASaveAndALoad(GameTestHelper h) {
+        BlockPos site = station(h, 0);
+        ServerLevel level = h.getLevel();
+        Net.Data d = Net.Data.get(level);
+        d.battery = true;
+        d.charge = 640;
+        d.step = 7;
+        d.target = 11;
+        var registries = level.registryAccess();
+        Net.Data back = Net.Data.load(d.save(new net.minecraft.nbt.CompoundTag(), registries), registries);
+        h.assertTrue(site.equals(back.site[0]) && back.site[1] == null, "the sites come back");
+        h.assertTrue(back.battery && !back.board && back.charge == 640 && back.step == 7 && back.target == 11, "and the repairs half done");
+        h.assertTrue(back.found(0) == d.found(0), "and what has been found");
+        done(h);
+    }
+
     @GameTest(template = PLATFORM, batch = "net_anchors", timeoutTicks = 300)
     public static void anchorsAreBackFilledForAnOldWorld(GameTestHelper h) {
         ServerLevel level = h.getLevel().getServer().overworld();

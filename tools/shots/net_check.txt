@@ -1,0 +1,37 @@
+# The net, slice C: a short re-check of the far light, the aligned dish from its front, and the net map.
+size 1600 900
+world shots_net2 20261222
+wait 300
+run gamemode spectator
+run weather clear
+run time set 6000
+run gamerule doDaylightCycle false
+gui off
+run allclear goto station_4
+wait 700
+run allclear net view 6 0 0 0 0 0
+wait 500
+run allclear net 4
+wait 40
+run allclear net view 4 -14 8 22 -147 -18
+wait 100
+shot net_d4_dish_front
+run time set 18000
+run allclear goto station_3
+wait 700
+run allclear net 3
+wait 40
+run allclear net view 3 -150 24 130 -131 -4
+wait 160
+shot net_n3_tower_far
+run allclear goto station_1
+wait 700
+run allclear net 1
+wait 40
+run allclear net view 1 40 30 46 139 14
+wait 100
+shot net_n1_repeater_far
+run allclear net map
+wait 40
+shot net_map_screen
+quit

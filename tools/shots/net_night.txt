@@ -1,0 +1,84 @@
+# The net, slice C: restored stations at night (lamps, cable runs, the mast lights from far off), and the net map.
+size 1600 900
+world shots_net2 20261222
+wait 300
+run gamemode spectator
+run weather clear
+run time set 18000
+run gamerule doDaylightCycle false
+gui off
+# by day first: the hop and the exchange compound as found
+run time set 6000
+run allclear goto station_4
+wait 700
+run allclear net view 4 -17 6 19 -139 -24
+wait 100
+shot net_d4_dish_wide
+run allclear net view 4 0 1 6 180 -4
+wait 60
+shot net_d4_dish_wheel
+run allclear goto station_5
+wait 700
+run allclear net view 5 10 5 15 147 2
+wait 100
+shot net_d5_bunker_top
+run time set 18000
+# 1. the field repeater, restored
+run allclear goto station_1
+wait 700
+run allclear net 1
+wait 40
+run allclear net view 1 9 4 10 137 14
+wait 100
+shot net_n1_repeater_lit
+run allclear net view 1 60 14 70 139 2
+wait 100
+shot net_n1_repeater_far
+# 3. the tower, restored: close, and from 200 blocks
+run allclear goto station_3
+wait 700
+run allclear net 3
+wait 40
+run allclear net view 3 -18 4 26 -140 -28
+wait 100
+shot net_n3_tower_lit
+run allclear net view 3 8 1 0 -70 8
+wait 60
+shot net_n3_tower_hut_lit
+run allclear net view 3 -150 24 130 -131 -4
+wait 160
+shot net_n3_tower_far
+# 2. the rooftop relay, restored
+run allclear goto station_2
+wait 700
+run allclear net 2
+wait 40
+run allclear net view 2 -30 10 20 -124 -8
+wait 100
+shot net_n2_rooftop_lit
+# 4. the hop, aligned: the near dish, and the beam to the far hill
+run allclear goto station_4
+wait 700
+run allclear net view 6 0 0 0 0 0
+wait 700
+run allclear net 4
+wait 40
+run allclear net view 4 -17 6 19 -139 -24
+wait 100
+shot net_n4_dish_lit
+# 5. the exchange, lit
+run allclear goto station_5
+wait 700
+run allclear net 5
+wait 40
+run allclear net view 5 0 -10 -19 180 4
+wait 80
+shot net_n5_exchange_lit
+run allclear net view 5 10 5 15 147 2
+wait 60
+shot net_n5_bunker_top_lit
+# the net map
+run allclear net map
+wait 40
+shot net_map_screen
+quit

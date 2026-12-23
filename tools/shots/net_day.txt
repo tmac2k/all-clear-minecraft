@@ -1,6 +1,6 @@
 # The net, slice C: the five stations by day, as found (dead). Camera offsets are from each station's origin.
 size 1600 900
-world shots_net 20261222
+world shots_net2 20261222
 wait 300
 run gamemode spectator
 run weather clear
@@ -13,7 +13,7 @@ wait 700
 run allclear net view 1 9 4 10 137 14
 wait 100
 shot net_d1_repeater_wide
-run allclear net view 1 0 1 1 180 8
+run allclear net view 1 1 1 0 170 6
 wait 60
 shot net_d1_repeater_cabinet
 run allclear net view 1 -9 7 -8 -48 22
@@ -58,7 +58,7 @@ shot net_d3_tower_hut_engine
 # 4. the microwave station
 run allclear goto station_4
 wait 700
-run allclear net view 4 -13 4 15 -139 -22
+run allclear net view 4 -17 6 19 -139 -24
 wait 100
 shot net_d4_dish_wide
 run allclear net view 4 0 1 6 180 -4
@@ -69,13 +69,13 @@ wait 60
 shot net_d4_dish_shelter
 run allclear net view 6 0 0 0 0 0
 wait 700
-run allclear net view 6 -13 4 15 -139 -22
+run allclear net view 6 -17 6 19 -139 -24
 wait 100
 shot net_d4_dish_far
 # 5. the regional exchange
 run allclear goto station_5
 wait 700
-run allclear net view 5 7 3 11 147 8
+run allclear net view 5 10 5 15 147 2
 wait 100
 shot net_d5_bunker_top
 run effect give @s minecraft:night_vision 600 1 true

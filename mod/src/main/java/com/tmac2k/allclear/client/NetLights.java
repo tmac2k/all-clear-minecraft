@@ -73,11 +73,14 @@ public final class NetLights {
             if (right.lengthSqr() < 1e-6) right = new Vec3(1, 0, 0);
             right = right.normalize();
             Vec3 up = right.cross(fwd).normalize();
-            quad(vc, m, at, right, up, size * 3.4F, 1F, 0.55F, 0.10F, 0.20F * bright);
-            quad(vc, m, at, right, up, size * 1.8F, 1F, 0.66F, 0.18F, 0.5F * bright);
-            quad(vc, m, at, right, up, size, 1F, 0.88F, 0.55F, 0.95F * bright);
+            // A soft round glow, a hot core, and a four-point flare: a lamp seen through air, not a square.
+            glow(vc, m, at, right, up, size * 4.2F, 1F, 0.55F, 0.10F, 0.34F * bright);
+            glow(vc, m, at, right, up, size * 1.7F, 1F, 0.72F, 0.25F, 0.8F * bright);
+            glow(vc, m, at, right, up, size * 0.7F, 1F, 0.92F, 0.70F, bright);
+            lozenge(vc, m, at, right, up, size * 7F, size * 0.22F, 1F, 0.66F, 0.2F, 0.5F * bright);
+            lozenge(vc, m, at, up, right, size * 5F, size * 0.22F, 1F, 0.66F, 0.2F, 0.4F * bright);
         }
-        if (hopA != null && hopB != null) beam(vc, m, cam, hopA.add(0, -5, 0), hopB.add(0, -5, 0), view, 0.10F + 0.14F * night * pulse(time, 3));
+        if (hopA != null && hopB != null) beam(vc, m, cam, hopA.add(0, -7, 0), hopB.add(0, -7, 0), view, 0.10F + 0.14F * night * pulse(time, 3));
         buffers.endBatch(PerimeterBeamType.BEAM);
     }
 
@@ -93,6 +96,28 @@ public final class NetLights {
             vertex(vc, m, p1.subtract(side), 1F, 0.7F, 0.25F, alpha);
             vertex(vc, m, p1.add(side), 1F, 0.7F, 0.25F, alpha);
             vertex(vc, m, p0.add(side), 1F, 0.7F, 0.25F, alpha);
+        }
+    }
+
+    /** A round glow: bright at the middle, nothing at the rim. */
+    private static void glow(VertexConsumer vc, Matrix4f m, Vec3 c, Vec3 right, Vec3 up, float s, float r, float g, float b, float a) {
+        int n = 8;
+        for (int i = 0; i < n; i++) {
+            double a0 = Math.PI * 2 * i / n, a1 = Math.PI * 2 * (i + 0.5) / n, a2 = Math.PI * 2 * (i + 1) / n;
+            vertex(vc, m, c, r, g, b, a);
+            vertex(vc, m, c.add(right.scale(Math.cos(a0) * s)).add(up.scale(Math.sin(a0) * s)), r, g, b, 0F);
+            vertex(vc, m, c.add(right.scale(Math.cos(a1) * s)).add(up.scale(Math.sin(a1) * s)), r, g, b, 0F);
+            vertex(vc, m, c.add(right.scale(Math.cos(a2) * s)).add(up.scale(Math.sin(a2) * s)), r, g, b, 0F);
+        }
+    }
+
+    /** A long thin diamond along {@code along}: one arm pair of the flare. */
+    private static void lozenge(VertexConsumer vc, Matrix4f m, Vec3 c, Vec3 along, Vec3 across, float len, float thick, float r, float g, float b, float a) {
+        for (int side = -1; side <= 1; side += 2) {
+            vertex(vc, m, c.subtract(across.scale(thick)), r, g, b, a);
+            vertex(vc, m, c.add(along.scale(len * side)), r, g, b, 0F);
+            vertex(vc, m, c.add(along.scale(len * side)), r, g, b, 0F);
+            vertex(vc, m, c.add(across.scale(thick)), r, g, b, a);
         }
     }
 
