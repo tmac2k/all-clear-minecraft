@@ -148,7 +148,7 @@ final class Ch3DigIn {
 
         c.quest("tower", 8, 3).title("Stay With Her").icon("minecraft:blast_furnace").shape("gear").optional().after("rooftop")
                 .subtitle("Ninety seconds of noise")
-                .todo("Optional. At the lattice tower, throw the generator's starter lever and stay within 20 m for 90 seconds while the Restless come to the noise. She coughs at each third: throw the lever again.")
+                .todo("Optional. At the lattice tower, throw the starter lever and stay within 20 m for 90 seconds. She coughs at each third: throw the lever again.")
                 .desc("A lattice tower about 1,100 m out, and a generator in its hut. The engine charges the tower's bank in ninety seconds, and it is very loud.",
                         "",
                         "Walk away and she stalls; the bank keeps each third it reached. Hold on and the tower gives up its spare &6Cradlium Mast&r.")
