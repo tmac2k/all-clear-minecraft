@@ -295,7 +295,7 @@ final class Ch1Wake {
                 .todo("Optional. Use your radio for a bearing, find the field repeater, and fit a Signal Board and a battery (a Block of Redstone) into its two cradles.")
                 .desc("Under the hiss, the radio finds an old carrier: a field repeater people built, about 350 m out, away from the settlement.",
                         "",
-                        "It wants a &6signal board&r and a battery. Put it right and it prints its chart of the county net: grey where a station stands dead, &6amber&r where it answers.")
+                        "It wants a &6signal board&r and a battery: a block of redstone. There is a board, and some dust, in its spares crate. Put it right and it prints its chart of the county net: grey where a station stands dead, &6amber&r where it answers.")
                 .event("net_station_1", "Fit a battery and a signal board to the field repeater")
                 .give("minecraft:copper_ingot", 6).xp(80);
 

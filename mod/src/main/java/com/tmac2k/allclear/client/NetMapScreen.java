@@ -21,7 +21,7 @@ public final class NetMapScreen extends Screen {
 
     NetMapScreen(List<Net.Entry> entries) {
         super(Component.translatable("net.allclear.map.title"));
-        this.entries = entries;
+        this.entries = entries.stream().filter(e -> e.kind() != Net.LISTED).toList();
     }
 
     public static void register(IEventBus bus) {
@@ -152,8 +152,30 @@ public final class NetMapScreen extends Screen {
         }
         List<int[]> taken = new ArrayList<>();
         List<Net.Entry> off = new ArrayList<>();
+        // The one live carrier: a bearing and no distance, so a ray from the repeater that heard it out to the edge of the sheet, and its name there.
         for (Net.Entry e : entries) {
-            if (e.kind() == Net.UNHEARD) continue;
+            if (e.kind() != Net.AMBER) continue;
+            double ox = cx, oz = cz;
+            for (Net.Entry s : entries) if (s.name().equals("station_1") && s.kind() != Net.UNHEARD) { ox = s.x(); oz = s.z(); }
+            double dx = e.x() - ox, dz = e.z() - oz, un = Math.max(1, Math.hypot(dx, dz));
+            int sx = mxc + (int) Math.round((ox - cx) * scale), sy = myc + (int) Math.round((oz - cz) * scale);
+            int reach = side * 2;
+            float beat = 0.55F + 0.45F * (float) Math.sin(age * 3.2);
+            int alpha = (int) (0xE0 * (fresh.contains(e.name()) && age < 12F ? beat : 0.6F));
+            dashed(g, sx, sy, sx + (int) Math.round(dx / un * reach), sy + (int) Math.round(dz / un * reach), (alpha << 24) | AMBER);
+            // Its name where the ray leaves the sheet.
+            double edge = Double.MAX_VALUE;
+            if (dx != 0) edge = Math.min(edge, ((dx > 0 ? x0 + side - 8 : x0 + 8) - sx) / (dx / un));
+            if (dz != 0) edge = Math.min(edge, ((dz > 0 ? y0 + side - 8 : y0 + 8) - sy) / (dz / un));
+            String label = I18n.get("net.allclear.map.bearing", name(e));
+            int w = font.width(label);
+            int lx0 = Math.max(x0 + 3, Math.min(x0 + side - 3 - w, sx + (int) Math.round(dx / un * (edge - 10)) - w / 2));
+            int ly0 = Math.max(y0 + 3, Math.min(y0 + side - 12, sy + (int) Math.round(dz / un * (edge - 10)) - 12));
+            taken.add(new int[] {lx0, ly0, lx0 + w, ly0 + 9});
+            g.drawString(font, label, lx0, ly0, AMBER | 0xFF000000, false);
+        }
+        for (Net.Entry e : entries) {
+            if (e.kind() == Net.UNHEARD || e.kind() == Net.AMBER) continue;
             int ex = mxc + (int) Math.round((e.x() - cx) * scale), ey = myc + (int) Math.round((e.z() - cz) * scale);
             if (ex < x0 + 4 || ex > x0 + side - 5 || ey < y0 + 4 || ey > y0 + side - 5) {
                 if (e.kind() != Net.LANDING && e.kind() != Net.FAR_END && e.kind() != Net.FAR_FAINT) off.add(e);
@@ -208,12 +230,14 @@ public final class NetMapScreen extends Screen {
             String name = name(e);
             int w = font.width(name);
             int[][] spots = {{ex + 7, ey - 4}, {ex - 7 - w, ey - 4}, {ex - w / 2, ey + 7}, {ex - w / 2, ey - 15}, {ex + 7, ey + 6}, {ex - 7 - w, ey + 6}, {ex + 7, ey - 14}, {ex - 7 - w, ey - 14}};
-            int[] best = spots[0];
+            int[] best = null;
             for (int[] s : spots) {
                 boolean ok = s[0] >= x0 + 2 && s[0] + w <= x0 + side - 2 && s[1] >= y0 + 2 && s[1] + 9 <= y0 + side - 2;
                 for (int[] t : taken) if (s[0] < t[2] && s[0] + w > t[0] && s[1] < t[3] && s[1] + 9 > t[1]) ok = false;
                 if (ok) { best = s; break; }
             }
+            // Nowhere clear of the other names: the roll beside the sheet names it. Better no label than two printed over each other.
+            if (best == null) continue;
             taken.add(new int[] {best[0], best[1], best[0] + w, best[1] + 9});
             g.drawString(font, name, best[0], best[1], c, false);
         }
@@ -246,7 +270,8 @@ public final class NetMapScreen extends Screen {
         g.fill(ux - 1, uy - 1, ux + 2, uy + 2, 0xFFFFFFFF);
         g.disableScissor();
         g.drawString(font, "N", mxc - 2, y0 + 3, PAPER | 0xFF000000, false);
-        String sheet = I18n.get("net.allclear.map.sheet");
+        // Printed forty years ago; revised the day anything on it last came back.
+        String sheet = restored == 0 || mc.level == null ? I18n.get("net.allclear.map.sheet") : I18n.get("net.allclear.map.revised", mc.level.getDayTime() / 24000 + 1);
         g.drawString(font, sheet, x0 + panelW - font.width(sheet), y0 + side - 9, DIM | 0xFF000000, false);
 
         // The roll: all five, in the order the net lists them, answered or not. Then whatever else is on the sheet, nearest first.
@@ -271,7 +296,8 @@ public final class NetMapScreen extends Screen {
             if (!unheard) {
                 double dist = Math.hypot(e.x() - px, e.z() - pz);
                 int b = bearing(e.x() - px, e.z() - pz);
-                String where = dist < 12 ? I18n.get("net.allclear.map.here") : String.format("%03d° %s   %d m", b, compass(b), (int) Math.round(dist / 10) * 10);
+                String where = dist < 12 ? I18n.get("net.allclear.map.here") : e.kind() == Net.AMBER ? String.format("%03d° %s", b, compass(b))
+                        : String.format("%03d° %s   %d m", b, compass(b), (int) Math.round(dist / 10) * 10);
                 g.drawString(font, where, tx + 6, ty + 10, (e.kind() == Net.HEARD ? GREY : PAPER) | 0xFF000000, false);
             }
             String state = I18n.get("net.allclear.map.kind." + e.kind());

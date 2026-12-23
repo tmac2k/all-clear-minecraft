@@ -119,7 +119,7 @@ final class Ch6OwnVoice {
                         "The old net's ground stations are the other ears. &6Two of them answering is enough.&r The console says how many it can hear.",
                         "",
                         "Press NET LINK any time the console is up to hear who answers.")
-                .more("The stations are in the Net chapter. Your radio gives a bearing to the nearest one, and the net map marks each as you find it.")
+                .more("The stations are optional quests in chapters 1, 3, 4 and 5. Your radio gives a bearing to every dead station it can hear, and the net map marks each one.")
                 .event("horizon_linked", "Press NET LINK with 2 ground stations answering")
                 .give("minecraft:copper_ingot", 16).xp(250);
 

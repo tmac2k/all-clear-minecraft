@@ -36,7 +36,7 @@ public final class NetStations {
     private static final BlockState SPRUCE_SLAB = Blocks.SPRUCE_SLAB.defaultBlockState();
 
     /** Where each slot's part comes out of its machine when the station comes back (local), or null where there is no part. */
-    public static final int[][] HATCH = {null, null, Tower.CAGE, Dish.OVEN, Exchange.RACK_FRONT, null};
+    public static final int[][] HATCH = {null, null, Tower.CAGE, Dish.WHEEL, Exchange.RACK_FRONT, null};
 
     /** A white rag on a gate post: a dead station still catches the eye by day. */
     static void rag(Builder b, int x, int z) {
@@ -168,8 +168,8 @@ public final class NetStations {
             // What the technician left by the gate.
             NetKit.campKettle(b, -3, 0, 2);
             b.set(-1, 0, 2, NetKit.stairs(SPRUCE_STAIRS, Direction.EAST));
-            NetKit.crate(b, -3, 0, 3, Direction.UP, "allclear:signal_board", "minecraft:paper*3", "minecraft:copper_ingot*2", "minecraft:bread*2");
-            sign(b, -2, 0, 3, Direction.EAST, "SPARES", "ONE BOARD", "NO BATTERY");
+            NetKit.crate(b, -3, 0, 3, Direction.UP, "allclear:signal_board", "minecraft:redstone*3", "minecraft:paper*3", "minecraft:copper_ingot*2", "minecraft:bread*2");
+            sign(b, -2, 0, 3, Direction.EAST, "SPARES", "ONE BOARD", "BATTERY:", "MAKE YOUR OWN");
             b.set(-3, 0, 0, Blocks.FLOWER_POT.defaultBlockState());
             b.lectern(-3, 0, 1, Direction.EAST, NetBooks.repeater());
         }
@@ -714,7 +714,7 @@ public final class NetStations {
         /** The alignment log's lectern in the shelter (near end only). */
         public static final int[] LOG = {6, 0, 1};
         /** How far off its mark the near dish was left. */
-        public static final int LEFT_OFF = 11;
+        public static final int LEFT_OFF = 6;
 
         /** The hand wheel: a valve handle in the pack, a grindstone without it. */
         public static BlockState wheel() {
@@ -776,7 +776,7 @@ public final class NetStations {
             }
             b.set(WHEEL[0], WHEEL[1], WHEEL[2], wheel());
             readout(b, step, 0);
-            sign(b, 0, 1, 2, Direction.SOUTH, "TRAVERSE", "WHEEL ON DECK", "SNEAK: BACK", "UNTIL FAR LAMP");
+            sign(b, 0, 1, 2, Direction.SOUTH, "TRAVERSE", "WHEEL ON DECK", "TURN BY EAR", "THEN LOOK FAR");
             b.set(0, 0, 2, cable(Direction.UP, false));
             shelter(b, target);
         }
@@ -809,7 +809,7 @@ public final class NetStations {
             NetKit.rack(b, 8, 0, -1, 1, Direction.SOUTH, 3);
             b.set(8, 1, -1, mod("create:stressometer", Blocks.WAXED_EXPOSED_COPPER_GRATE.defaultBlockState()));   // the level meter
             for (int x = 6; x <= 8; x += 2) b.set(x, 2, -1, mod("create:nixie_tube", Blocks.REDSTONE_LAMP.defaultBlockState()));
-            sign(b, 7, 2, -1, Direction.SOUTH, "OSCILLATOR", "CRYSTAL OVEN", "DO NOT OPEN", "WHEN WARM");
+            sign(b, 7, 2, -1, Direction.SOUTH, "OSCILLATOR", "OVEN", "DO NOT OPEN", "WHEN WARM");
             b.lectern(LOG[0], LOG[1], LOG[2], Direction.SOUTH, NetBooks.dish(target * 360 / NetKit.DISH_STEPS));
             NetKit.campKettle(b, 8, 0, 0);
             b.set(8, 0, 1, NetKit.stairs(SPRUCE_STAIRS, Direction.NORTH));
@@ -886,10 +886,11 @@ public final class NetStations {
         }
 
         private static void blockhouse(Builder b) {
-            for (int x = -8; x <= 8; x++)
-                for (int z = -8; z <= 9; z++) {
+            // Nothing grows within ten blocks of the blockhouse: it is low, and a tree in front of it hides it whole.
+            for (int x = -12; x <= 12; x++)
+                for (int z = -12; z <= 13; z++) {
                     if (!b.columnInChunk(x, z)) continue;
-                    NetKit.clearGrowth(b, x, -3, z, 22);
+                    NetKit.clearGrowth(b, x, -3, z, 26);
                     if (Math.abs(x) > 2 || z > 2) continue;
                     b.clearAbove(x, 0, z, 12);
                     b.set(x, -1, z, NetKit.paving(b, x, -1, z));
@@ -910,6 +911,17 @@ public final class NetStations {
             NetKit.fence(b, -7, -7, 7, 8, 0, 8);
             rag(b, -1, 8);
             rag(b, 1, 8);
+            // And one rag flown high, on a pole by the gate: this station has no mast to see it by.
+            if (b.columnInChunk(3, 9)) {
+                int g = b.ground(3, 9);
+                if (Math.abs(g) <= 3) {
+                    b.set(3, g, 9, DARK);
+                    for (int y = 1; y <= 6; y++) b.set(3, g + y, 9, POST);
+                    b.set(3, g + 7, 9, mod("supplementaries:flag_white", Blocks.WHITE_BANNER.defaultBlockState()));
+                    b.set(2, g + 6, 9, Blocks.WHITE_WOOL.defaultBlockState());
+                    b.set(2, g + 5, 9, Blocks.WHITE_CARPET.defaultBlockState());
+                }
+            }
             for (int[] c : new int[][] {{-5, -5}, {5, -5}}) {
                 int g = b.ground(c[0], c[1]);
                 if (Math.abs(g) > 3) continue;
