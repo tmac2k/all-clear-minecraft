@@ -6,7 +6,7 @@
 	icon: { id: "ars_nouveau:novice_spell_book" }
 	id: "7C8641BDD5170400"
 	images: []
-	order_index: 4
+	order_index: 5
 	quest_links: [ ]
 	quests: [
 		{

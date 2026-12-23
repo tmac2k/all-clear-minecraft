@@ -6,7 +6,7 @@
 	icon: { id: "ad_astra:tier_1_rocket" }
 	id: "18D5E5C233F521AC"
 	images: []
-	order_index: 12
+	order_index: 13
 	quest_links: [ ]
 	quests: [
 		{

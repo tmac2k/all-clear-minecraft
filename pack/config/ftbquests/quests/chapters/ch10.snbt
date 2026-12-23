@@ -6,7 +6,7 @@
 	icon: { id: "allclear:port_transponder" }
 	id: "686EC7DDC974CD56"
 	images: []
-	order_index: 3
+	order_index: 4
 	quest_links: [ ]
 	quests: [
 		{

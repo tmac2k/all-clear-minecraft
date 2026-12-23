@@ -213,6 +213,37 @@
 			y: 3.0d
 		}
 		{
+			dependencies: ["515A9FE1403D8C83"]
+			icon: { id: "minecraft:ladder" }
+			id: "12794BEFF77FEE40"
+			optional: true
+			rewards: [
+				{ count: 8, id: "0B68829E6DE9F3D1", item: { count: 1, id: "minecraft:ladder" }, type: "item" }
+				{ id: "0B68819E6DE9F21E", type: "xp", xp: 120 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/net_station_2", criterion: "", icon: { id: "minecraft:ladder" }, id: "543210441E3B8C9B", type: "advancement" }
+			]
+			x: 6.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["12794BEFF77FEE40"]
+			icon: { id: "minecraft:blast_furnace" }
+			id: "270DC236C8950D04"
+			optional: true
+			rewards: [
+				{ count: 6, id: "35D3C122B4F4AD5D", item: { count: 1, id: "minecraft:golden_carrot" }, type: "item" }
+				{ id: "35D3C022B4F4ABAA", type: "xp", xp: 200 }
+			]
+			shape: "gear"
+			tasks: [
+				{ advancement: "allclear:story/net_station_3", criterion: "", icon: { id: "minecraft:blast_furnace" }, id: "41AD3E415F35934F", type: "advancement" }
+			]
+			x: 8.0d
+			y: 3.0d
+		}
+		{
 			dependencies: ["18BFABAF621E689A"]
 			icon: { id: "allclear:survey_beacon" }
 			id: "7A66090A882B9B83"
@@ -643,6 +674,22 @@
 			y: 0.0d
 		}
 		{
+			dependencies: ["35E61C247D6CC03C"]
+			icon: { id: "minecraft:grindstone" }
+			id: "14959A0635EE2F93"
+			optional: true
+			rewards: [
+				{ count: 1, id: "12D9DB4EABD56FEE", item: { count: 1, id: "minecraft:spyglass" }, type: "item" }
+				{ id: "12D9DC4EABD571A1", type: "xp", xp: 200 }
+			]
+			shape: "gear"
+			tasks: [
+				{ advancement: "allclear:story/net_station_4", criterion: "", icon: { id: "minecraft:grindstone" }, id: "7AD5285E0696F62C", type: "advancement" }
+			]
+			x: 23.875d
+			y: 1.5d
+		}
+		{
 			dependencies: ["40C7B85B3AFA53E9"]
 			icon: { id: "minecraft:iron_door" }
 			id: "63AE360825325CB5"
@@ -812,6 +859,22 @@
 			]
 			x: 46.125d
 			y: 0.0d
+		}
+		{
+			dependencies: ["63AE360825325CB5"]
+			icon: { id: "allclear:comms_rack" }
+			id: "614EDE5E8F577EAC"
+			optional: true
+			rewards: [
+				{ count: 16, id: "260D08745A50EE2B", item: { count: 1, id: "minecraft:torch" }, type: "item" }
+				{ id: "260D07745A50EC78", type: "xp", xp: 250 }
+			]
+			shape: "gear"
+			tasks: [
+				{ advancement: "allclear:story/net_station_5", criterion: "", icon: { id: "allclear:comms_rack" }, id: "3A58A68FFD145BED", type: "advancement" }
+			]
+			x: 39.125d
+			y: -1.5d
 		}
 	]
 }

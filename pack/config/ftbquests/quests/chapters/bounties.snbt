@@ -6,7 +6,7 @@
 	icon: { id: "minecraft:iron_sword" }
 	id: "7A7734924F6E693F"
 	images: []
-	order_index: 16
+	order_index: 17
 	quest_links: [ ]
 	quests: [
 		{

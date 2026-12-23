@@ -6,7 +6,7 @@
 	icon: { id: "rftoolsbase:machine_frame" }
 	id: "64A23D319FF32272"
 	images: []
-	order_index: 10
+	order_index: 11
 	quest_links: [ ]
 	quests: [
 		{

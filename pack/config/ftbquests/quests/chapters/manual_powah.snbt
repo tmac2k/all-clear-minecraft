@@ -6,7 +6,7 @@
 	icon: { id: "powah:energy_cell_basic" }
 	id: "7EF1CF7DD2B1EA42"
 	images: []
-	order_index: 7
+	order_index: 8
 	quest_links: [ ]
 	quests: [
 		{

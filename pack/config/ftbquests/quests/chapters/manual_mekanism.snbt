@@ -6,7 +6,7 @@
 	icon: { id: "mekanism:steel_casing" }
 	id: "35512DC0951E086C"
 	images: []
-	order_index: 8
+	order_index: 9
 	quest_links: [ ]
 	quests: [
 		{

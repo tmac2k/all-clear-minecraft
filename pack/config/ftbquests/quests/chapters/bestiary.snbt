@@ -6,7 +6,7 @@
 	icon: { id: "allclear:restless_spawn_egg" }
 	id: "13C8661551A0D4ED"
 	images: []
-	order_index: 14
+	order_index: 15
 	quest_links: [ ]
 	quests: [
 		{

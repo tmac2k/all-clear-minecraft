@@ -6,7 +6,7 @@
 	icon: { id: "oritech:pulverizer_block" }
 	id: "79E62DAA519CF791"
 	images: []
-	order_index: 6
+	order_index: 7
 	quest_links: [ ]
 	quests: [
 		{

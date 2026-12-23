@@ -6,7 +6,7 @@
 	icon: { id: "minecraft:filled_map" }
 	id: "0E0B5392DACB7703"
 	images: []
-	order_index: 13
+	order_index: 14
 	quest_links: [ ]
 	quests: [
 		{

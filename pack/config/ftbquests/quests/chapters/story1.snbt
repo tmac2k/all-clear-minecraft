@@ -518,6 +518,21 @@
 			y: 0.0d
 		}
 		{
+			dependencies: ["07CC7B7A82CB44D4"]
+			icon: { id: "allclear:signal_board" }
+			id: "23647293646941DD"
+			optional: true
+			rewards: [
+				{ auto: "enabled", count: 4, id: "137A51669D6B39CE", item: { count: 1, id: "minecraft:redstone" }, type: "item" }
+				{ auto: "enabled", id: "137A52669D6B3B81", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/net_station_1", criterion: "", icon: { id: "allclear:signal_board" }, id: "2A29795C4B56BF1C", type: "advancement" }
+			]
+			x: 42.6d
+			y: 1.5d
+		}
+		{
 			dependencies: ["62414B71CB303B87"]
 			icon: { id: "minecraft:compass" }
 			id: "7A057C95DCD3CFC7"
