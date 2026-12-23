@@ -36,6 +36,31 @@ public final class NetStations {
     private static final BlockState SPRUCE_STAIRS = Blocks.SPRUCE_STAIRS.defaultBlockState();
     private static final BlockState SPRUCE_SLAB = Blocks.SPRUCE_SLAB.defaultBlockState();
 
+    /** Where each slot's part comes out of its machine when the station comes back (local), or null where there is no part. */
+    public static final int[][] HATCH = {null, null, Tower.CAGE, Dish.OVEN, Exchange.RACK_FRONT, null};
+
+    /** A white rag on a gate post: a dead station still catches the eye by day. */
+    static void rag(Builder b, int x, int z) {
+        if (!b.columnInChunk(x, z)) return;
+        int g = b.ground(x, z);
+        if (Math.abs(g) > 3 || !b.get(x, g + 2, z).is(POST.getBlock())) return;
+        b.soft(x, g + 3, z, mod("supplementaries:flag_white", Blocks.WHITE_BANNER.defaultBlockState()));
+    }
+
+    /** A lighter's pad: seven by seven, corner lamps set flush, a yellow cross. */
+    static void landingPad(Builder b, int cx, int cz) {
+        for (int x = cx - 3; x <= cx + 3; x++)
+            for (int z = cz - 3; z <= cz + 3; z++) {
+                if (!b.columnInChunk(x, z)) continue;
+                b.clearAbove(x, 0, z, 16);
+                boolean corner = Math.abs(x - cx) == 3 && Math.abs(z - cz) == 3;
+                boolean mark = (x == cx && Math.abs(z - cz) <= 1 || z == cz && Math.abs(x - cx) <= 1)
+                        || (Math.abs(x - cx) == 3 || Math.abs(z - cz) == 3) && (x + z & 1) == 0 && !corner;
+                b.set(x, -1, z, corner ? LAMP : mark ? Blocks.YELLOW_CONCRETE.defaultBlockState() : NetKit.paving(b, x, -1, z));
+                b.foundation(x, -1, z, Blocks.COBBLESTONE.defaultBlockState());
+            }
+    }
+
     // ================================================================= 1. the field repeater
 
     /**
@@ -47,8 +72,14 @@ public final class NetStations {
         public static final int RADIUS = 8;
         /** The battery cradle, the board rack and the speaker between them; the beacon on the mast. */
         public static final int[] BATTERY = {-1, 0, -3}, BOARD = {1, 0, -3}, SPEAKER = {0, 0, -3}, TOP = {0, 16, 0};
-        public static final BlockState BATTERY_EMPTY = Blocks.WAXED_EXPOSED_COPPER_GRATE.defaultBlockState();
-        public static final BlockState BATTERY_FITTED = Blocks.REDSTONE_BLOCK.defaultBlockState();
+        /** The cradle is a charger's empty clamp in the pack; fitted, a cell sits in it. */
+        public static BlockState batteryEmpty() {
+            return mod("ae2:charger", Blocks.WAXED_EXPOSED_COPPER_GRATE.defaultBlockState());
+        }
+
+        public static BlockState batteryFitted() {
+            return mod("ae2:energy_cell", Blocks.REDSTONE_BLOCK.defaultBlockState());
+        }
         public static final BlockState BOARD_EMPTY = Blocks.CHISELED_BOOKSHELF.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH);
 
         public static BlockState speaker() {
@@ -78,14 +109,16 @@ public final class NetStations {
                 }
             NetKit.fence(b, -5, -5, 5, 5, 0, 5);
             sign(b, 1, 1, 6, Direction.SOUTH, "REPEATER 7", "COUNTY NET", "UNATTENDED", "KEEP GATE SHUT");
+            rag(b, -1, 5);
+            rag(b, 1, 5);
 
             // The mast: a girder on a footing, braced, two sector plates on a cross-arm, the beacon and the whip.
             for (int[] f : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
                 b.set(f[0], 0, f[1], NetKit.stairs(Blocks.STONE_BRICK_STAIRS.defaultBlockState(), f[0] > 0 ? Direction.WEST : f[0] < 0 ? Direction.EAST : f[1] > 0 ? Direction.NORTH : Direction.SOUTH));
             for (int y = 0; y < TOP[1]; y++) b.set(0, y, 0, NetKit.girder());
-            // A second cross-arm higher up, a link drum on it looking the way the net runs, and a climbing ring.
+            // A second cross-arm higher up, a sector plate at each end of it, and a climbing ring.
             for (int x = -2; x <= 2; x++) if (x != 0) b.set(x, 12, 0, BARS);
-            b.set(2, 13, 0, Blocks.WHITE_CONCRETE.defaultBlockState());
+            b.set(2, 13, 0, NetKit.plate(Direction.EAST));
             b.set(-2, 13, 0, NetKit.plate(Direction.WEST));
             for (int[] f : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) b.set(f[0], 10, f[1], BARS);
             for (int y : new int[] {3, 6}) {
@@ -100,10 +133,10 @@ public final class NetStations {
             }
             b.set(TOP[0], TOP[1], TOP[2], BEACON);
             b.set(0, TOP[1] + 1, 0, ROD);
-            b.set(0, TOP[1] + 2, 0, ROD);
+            b.set(0, TOP[1] + 2, 0, mod("supplementaries:wind_vane", ROD));
 
             // The cabinet on the north edge: cradle, speaker, rack; a status lamp over the speaker; a rain hood.
-            b.set(BATTERY[0], BATTERY[1], BATTERY[2], BATTERY_EMPTY);
+            b.set(BATTERY[0], BATTERY[1], BATTERY[2], batteryEmpty());
             b.set(SPEAKER[0], SPEAKER[1], SPEAKER[2], speaker());
             b.set(BOARD[0], BOARD[1], BOARD[2], BOARD_EMPTY);
             b.set(-1, 1, -3, mod("factory_blocks:old_vents", Blocks.WAXED_WEATHERED_COPPER_GRATE.defaultBlockState()));
@@ -153,14 +186,16 @@ public final class NetStations {
     public static final class Rooftop implements Design {
         public static final String NAME = "net_rooftop";
         public static final int RADIUS = 22;
-        static final int H = 6, ROOF = 19;
-        /** The relay's breaker on the roof; the beacon; the middle of the landing pad. */
-        public static final int[] SWITCH = {0, ROOF + 2, -4}, TOP = {-3, ROOF + 10, -3}, LANDING = {-14, 0, 0};
+        static final int H = 6, ROOF = 29;
+        /** The relay's breaker on the roof; the beacon; the middle of the landing pad; the watch room's log. */
+        public static final int[] SWITCH = {0, ROOF + 2, -4}, TOP = {-3, ROOF + 10, -3}, LANDING = {-14, 0, 0}, LOG = {-4, 25, -1};
+        /** The plant floor, where the gap is. */
+        public static final int PLANT = 10;
 
         /** The bite out of the south-east corner: deeper nearer the corner. */
         static boolean gone(Builder b, int x, int y, int z) {
             double dc = Math.max(0, 7.5 - Math.hypot(x - 6, z - 6));
-            return dc > 0 && y > 20 - dc * 2.0 - b.noise(x, y / 2, z, 78) * 2.5;
+            return dc > 0 && y > ROOF + 1 - dc * 3.0 - b.noise(x, y / 2, z, 78) * 2.5;
         }
 
         @Override
@@ -175,7 +210,7 @@ public final class NetStations {
                     boolean column = (Math.abs(x) == H || Math.abs(x) == 2) && Math.abs(z) == H || (Math.abs(z) == H || Math.abs(z) == 2) && Math.abs(x) == H;
                     for (int y = -1; y <= ROOF + 1; y++) {
                         if (y >= 0 && gone(b, x, y, z)) continue;
-                        boolean slabLevel = (y + 1) % 5 == 0;                       // -1, 4, 9, 14, 19
+                        boolean slabLevel = (y + 1) % 5 == 0;                       // -1, 4, 9, 14, 19, 24, 29
                         if (y == ROOF + 1) {                                         // the parapet
                             if (edge && !b.chance(x, y, z, 79, 0.12)) b.set(x, y, z, column ? frame : Blocks.STONE_BRICK_WALL.defaultBlockState());
                             continue;
@@ -213,10 +248,114 @@ public final class NetStations {
             ground(b);
             first(b);
             second(b);
+            records(b);
+            battery(b);
             third(b);
+            scaffold(b);
             roof(b);
             riser(b);
             pad(b);
+            worn(b);
+        }
+
+        /** A ladder cell with something sound behind it, whatever the windows did to the wall. */
+        private static void rung(Builder b, int x, int y, int z, Direction away) {
+            b.set(x - away.getStepX(), y, z - away.getStepZ(), DARK);
+            b.set(x, y, z, NetKit.ladder(away));
+        }
+
+        /** Forty years with a corner open to the weather: moss creeping in from the bite, a slab down here and there. */
+        private static void worn(Builder b) {
+            for (int y = 5; y <= 25; y += 5)
+                for (int x = -H + 1; x <= H - 1; x++)
+                    for (int z = -H + 1; z <= H - 1; z++) {
+                        double d = Math.hypot(x - 6, z - 6);
+                        if (d > 11 || !b.get(x, y, z).isAir() || !b.get(x, y - 1, z).isSolid()) continue;
+                        if (b.chance(x, y, z, 86, 0.3 - d * 0.02)) b.set(x, y, z, Blocks.MOSS_CARPET.defaultBlockState());
+                        else if (d < 8 && b.chance(x, y, z, 87, 0.08)) b.set(x, y, z, b.chance(x, y, z, 88, 0.5) ? Blocks.COBBLESTONE_SLAB.defaultBlockState() : Blocks.STONE_BRICK_SLAB.defaultBlockState());
+                    }
+        }
+
+        /** Floor 3, records: the stacks, a reading desk, and the ladder up buried under the ceiling that came down. */
+        private static void records(Builder b) {
+            int y = 15;
+            for (int z = -2; z <= 1; z += 3)
+                for (int x = -4; x <= -1; x++)
+                    for (int dy = 0; dy <= 1; dy++) {
+                        if (z == 1 && x == -1 && dy == 1) continue;                    // a shelf's top has come down
+                        b.set(x, y + dy, z, b.chance(x, y + dy, z, 89, 0.3) ? Blocks.CHISELED_BOOKSHELF.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH)
+                                : Blocks.BOOKSHELF.defaultBlockState());
+                    }
+            b.set(0, y, 2, Blocks.BOOKSHELF.defaultBlockState());                      // and lies where it fell
+            b.set(1, y, 2, Blocks.SPRUCE_SLAB.defaultBlockState());
+            desk(b, 1, y, -2);
+            for (int z = 3; z <= 5; z++) NetKit.crate(b, -5, y, z, Direction.EAST, z == 4 ? new String[] {"minecraft:book*3", "minecraft:paper*9", "minecraft:feather"} : new String[0]);
+            NetKit.crate(b, -5, y + 1, 5, Direction.EAST, "minecraft:name_tag");
+            sign(b, -4, y + 1, -5, Direction.SOUTH, "RECORDS", "RETURN FILES", "TO THE STACK");
+            // The inside ladder went with the ceiling: its foot, and the heap on it.
+            b.set(0, y, -5, NetKit.ladder(Direction.SOUTH));
+            b.set(0, y, -6, DARK);
+            b.set(0, y, -4, Blocks.COBBLESTONE.defaultBlockState());
+            b.set(1, y, -5, Blocks.STONE_BRICKS.defaultBlockState());
+            b.set(1, y + 1, -5, Blocks.COBBLESTONE_SLAB.defaultBlockState());
+            b.set(1, y, -4, Blocks.STONE_BRICK_SLAB.defaultBlockState());
+            b.set(0, y + 1, -4, SLAB);
+            sign(b, 2, y + 1, -5, Direction.SOUTH, "LADDER DOWN", "USE SCAFFOLD", "EAST WALL");
+            b.set(-5, y + 3, -5, COBWEB);
+        }
+
+        /** Floor 4, the battery room: the relay's own bank in two rows, cable between them, dead forty years. */
+        private static void battery(Builder b) {
+            int y = 20;
+            BlockState cube = mod("mekanism:basic_energy_cube", Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState());
+            BlockState cell = mod("powah:energy_cell_starter", Blocks.WAXED_EXPOSED_COPPER_GRATE.defaultBlockState());
+            for (int x = -4; x <= 0; x++) {
+                b.set(x, y, -4, cube);
+                b.set(x, y + 1, -4, x % 2 == 0 ? cell : cube);
+                b.set(x, y, -1, x == -2 ? AIR : cube);                                 // one was carried off
+                if (x != -2) b.set(x, y + 1, -1, x % 2 == 0 ? cube : cell);
+                b.set(x, y, -3, cable(Direction.UP, true));
+            }
+            b.set(-5, y, -3, mod("factory_blocks:metalbox", Blocks.WAXED_WEATHERED_COPPER.defaultBlockState()));
+            b.set(-5, y + 2, -3, LAMP);
+            b.set(-5, y + 1, -3, mod("create:nixie_tube", Blocks.REDSTONE_LAMP.defaultBlockState()));
+            sign(b, -3, y + 1, -5, Direction.SOUTH, "BATTERY ROOM", "NO FLAME", "NO KETTLE");
+            NetKit.crate(b, -5, y, 2, Direction.EAST, "minecraft:redstone*8", "minecraft:copper_ingot*4");
+            NetKit.crate(b, -5, y, 3, Direction.EAST);
+            NetKit.crate(b, -5, y + 1, 3, Direction.EAST, "minecraft:glowstone_dust*3");
+            NetKit.campKettle(b, -3, y, 4);                                            // somebody ignored the sign
+            b.set(-2, y, 4, NetKit.stairs(SPRUCE_STAIRS, Direction.WEST));
+            b.set(-5, y + 3, 5, COBWEB);
+        }
+
+        /**
+         * The one leg outside: scaffold up the east face from the records floor past the battery room to the watch
+         * room, a catwalk landing at each, in the open with the drop below.
+         */
+        private static void scaffold(Builder b) {
+            int x = H + 1, z = -4;
+            for (int xx = x; xx <= x + 1; xx++) for (int zz = -5; zz <= -1; zz++) if (b.columnInChunk(xx, zz)) NetKit.clearGrowth(b, xx, 0, zz, 34);
+            BlockState scaffold = mod("create:andesite_scaffolding", NetKit.ladder(Direction.EAST));
+            for (int y = 15; y <= 24; y++) {
+                b.set(H, y, z, DARK);
+                b.set(x, y, z, scaffold);
+            }
+            for (int level = 15; level <= 25; level += 5) {
+                b.air(H, level, -3, H, level + 1, -3);                                 // the way through the wall
+                b.set(x, level - 1, -3, NetKit.grating());
+                b.set(x, level - 1, -2, NetKit.grating());
+                if (level == 15) b.set(x, level - 1, z, NetKit.grating());
+                b.set(x + 1, level, -3, BARS);
+                b.set(x + 1, level, -2, BARS);
+                b.set(x, level, -1, BARS);
+            }
+            // What holds it up: two poles from the ground and a tie into the wall at each landing.
+            int g = b.ground(x, -2);
+            if (Math.abs(g) <= 4) for (int y = g; y <= 13; y++) b.set(x, y, -2, POST);
+            g = b.ground(x + 1, z);
+            if (Math.abs(g) <= 4) for (int y = g; y <= 24; y++) b.set(x + 1, y, z, POST);
+            sign(b, 5, 16, -2, Direction.WEST, "SCAFFOLD", "TO FLOORS", "4 AND 5");
+            b.set(H, 16, -2, DARK);
         }
 
         /** The lobby: a counter, a board of names, the one flight of stairs that still stands. */
@@ -232,7 +371,7 @@ public final class NetStations {
             for (int x = 1; x <= 4; x++) b.set(x, 0, 1, Blocks.POLISHED_ANDESITE.defaultBlockState());
             b.set(3, 1, 1, Blocks.FLOWER_POT.defaultBlockState());
             b.set(2, 0, -1, NetKit.stairs(SPRUCE_STAIRS, Direction.NORTH));
-            sign(b, 0, 1, -5, Direction.SOUTH, "FLOOR 1 OFFICE", "FLOOR 2 PLANT", "FLOOR 3 WATCH", "ROOF: RELAY");
+            sign(b, 0, 1, -5, Direction.SOUTH, "1 OFFICE", "2 PLANT  3 FILES", "4 BATTERY", "5 WATCH  ROOF");
             sign(b, 1, 1, -5, Direction.SOUTH, "STAIRS CLOSED", "ABOVE FLOOR 1", "USE LADDERS");
             NetKit.crate(b, 5, 0, -5, Direction.UP, "minecraft:paper*6", "minecraft:glass_bottle*2");
             NetKit.crate(b, 4, 0, -5, Direction.UP);
@@ -248,8 +387,8 @@ public final class NetStations {
             int y = 5;
             for (int[] d : new int[][] {{-3, 2}, {0, 2}, {3, 0}}) desk(b, d[0], y, d[1]);
             for (int z = -5; z <= -3; z++) NetKit.crate(b, -5, y, z, Direction.EAST, z == -4 ? new String[] {"minecraft:paper*8", "minecraft:book*2", "minecraft:ink_sac"} : new String[0]);
-            NetKit.crate(b, -5, y + 1, -5, Direction.EAST, "minecraft:iron_ingot*3", "minecraft:redstone*4");
-            b.set(-5, y + 1, -4, Blocks.BOOKSHELF.defaultBlockState());
+            NetKit.crate(b, -5, y + 1, -5, Direction.EAST, "minecraft:spruce_planks*4", "minecraft:iron_ingot*3", "minecraft:redstone*4");
+            b.set(-5, y + 1, -4, mod("farmersdelight:spruce_cabinet", Blocks.BOOKSHELF.defaultBlockState()));
             NetKit.kettle(b, 5, y, -5);
             b.set(4, y, -5, Blocks.POLISHED_ANDESITE.defaultBlockState());
             sign(b, 4, y + 1, -5, Direction.SOUTH, "KETTLE", "OFF AT NIGHT", "- MGMT");
@@ -261,44 +400,50 @@ public final class NetStations {
             b.set(4, y, 1, Blocks.COBBLESTONE_SLAB.defaultBlockState());
             b.set(5, y, 0, Blocks.STONE_BRICK_SLAB.defaultBlockState());
             // The ladder run, bolted to the north wall, through the floor above.
-            for (int yy = y; yy <= y + 4; yy++) b.set(2, yy, -5, NetKit.ladder(Direction.SOUTH));
-            sign(b, 3, y + 1, -5, Direction.SOUTH, "LADDER", "ONE AT A TIME");
+            for (int yy = y; yy <= y + 4; yy++) rung(b, 3, yy, -5, Direction.SOUTH);
+            sign(b, 2, y + 1, -5, Direction.SOUTH, "LADDER", "ONE AT A TIME");
             b.set(-5, y + 3, 5, COBWEB);
         }
 
         /** Floor 2, the plant: racks and a battery bank, and the gap where the floor went. */
         private static void second(Builder b) {
-            int y = 10;
-            for (int z = -5; z <= 5; z++) for (int x = -1; x <= 1; x++) b.set(x, y - 1, z, AIR);
-            b.set(1, y - 1, 1, Blocks.SPRUCE_PLANKS.defaultBlockState());                 // a plank somebody laid; not enough of one
-            b.set(-2, y - 1, 1, Blocks.SPRUCE_PLANKS.defaultBlockState());
-            b.set(1, y - 1, -5, SLAB);                                                    // the ladder's landing
-            for (int z = -4; z <= -2; z++) NetKit.rack(b, 5, y, z, z == -3 ? 2 : 3, Direction.WEST, z + 6);
-            for (int x = -5; x <= -3; x++) NetKit.rack(b, x, y, 5, x == -4 ? 3 : 2, Direction.NORTH, x + 9);
+            int y = PLANT;
+            // The floor went, wall to wall, five wide. Somebody laid one plank out over it and stopped.
+            for (int z = -5; z <= 5; z++) for (int x = -2; x <= 2; x++) b.set(x, y - 1, z, AIR);
+            b.set(2, y - 1, 1, Blocks.SPRUCE_PLANKS.defaultBlockState());
+            // The plant: drives in rows down the east wall, the store along the south.
+            for (int z = -4; z <= -1; z++) for (int dy = 0; dy <= (z == -2 ? 1 : 2); dy++)
+                b.set(5, y + dy, z, Porchlight.turned(mod(dy == 1 ? "ae2:drive" : "refinedstorage:disk_drive", Blocks.CHISELED_BOOKSHELF.defaultBlockState()), Direction.WEST));
+            for (int x = -5; x <= -3; x++) for (int dy = 0; dy <= (x == -4 ? 2 : 1); dy++)
+                b.set(x, y + dy, 5, Porchlight.turned(mod(dy == 0 ? "ae2:drive" : "refinedstorage:disk_drive", Blocks.CHISELED_BOOKSHELF.defaultBlockState()), Direction.NORTH));
             for (int z = -3; z <= 3; z += 2) NetKit.rack(b, -5, y, z, 2, Direction.EAST, z + 3);
             b.set(-5, y + 2, -1, LAMP);
             b.set(-5, y + 2, 1, LAMP);
-            sign(b, 3, y + 1, -5, Direction.SOUTH, "MIND THE", "FLOOR");
+            sign(b, 4, y + 1, -5, Direction.SOUTH, "MIND THE", "FLOOR");
             // The second ladder, on the far side of the gap.
-            for (int yy = y; yy <= y + 4; yy++) b.set(-2, yy, -5, NetKit.ladder(Direction.SOUTH));
-            b.set(-2, y - 1, -5, SLAB);
+            for (int yy = y; yy <= y + 4; yy++) rung(b, -3, yy, -5, Direction.SOUTH);
             b.set(3, y, 5, COBWEB);
             NetKit.crate(b, -5, y, -5, Direction.UP, "minecraft:copper_ingot*4", "minecraft:iron_nugget*7");
         }
 
-        /** Floor 3, the watch room: a cot, a desk at the window, the log, and the ladder to the hatch. */
+        /** Floor 5, the watch room: a cot, a desk at the window, the log, and the ladder to the hatch. */
         private static void third(Builder b) {
-            int y = 15;
+            int y = 25;
             NetKit.cot(b, -5, y, 2, Direction.SOUTH, Blocks.GRAY_BED.defaultBlockState());
             desk(b, 1, y, -4);
-            b.lectern(-4, y, -1, Direction.EAST, NetBooks.rooftop());
+            desk(b, -1, y, 1);
+            b.set(2, y, 0, Blocks.GRAY_CARPET.defaultBlockState());
+            sign(b, -1, y + 1, -5, Direction.SOUTH, "WATCH BILL", "DAYS: R. LUND", "NIGHTS: K. OSEI", "RELIEF: NONE");
+            b.set(-5, y, -4, mod("supplementaries:globe", Blocks.FLOWER_POT.defaultBlockState()));
+            b.set(-5, y, -3, Blocks.BOOKSHELF.defaultBlockState());
+            b.lectern(LOG[0], LOG[1], LOG[2], Direction.EAST, NetBooks.rooftop());
             b.set(-5, y, -1, Blocks.BOOKSHELF.defaultBlockState());
-            b.set(-5, y + 1, -1, mod("supplementaries:globe", Blocks.FLOWER_POT.defaultBlockState()));
+            b.set(-5, y + 1, -1, Blocks.CANDLE.defaultBlockState());
             NetKit.campKettle(b, -5, y, 0);
-            NetKit.crate(b, -5, y, 4, Direction.UP, "minecraft:spyglass", "minecraft:bread*3", "minecraft:candle*2");
+            NetKit.crate(b, -5, y, 4, Direction.UP, "minecraft:golden_carrot*2", "minecraft:bread*3", "minecraft:candle*2");
             b.set(-4, y, 3, Blocks.GRAY_CARPET.defaultBlockState());
             b.set(-4, y, 2, Blocks.GRAY_CARPET.defaultBlockState());
-            for (int yy = y; yy <= y + 4; yy++) b.set(-2, yy, 5, NetKit.ladder(Direction.NORTH));
+            for (int yy = y; yy <= y + 4; yy++) rung(b, -2, yy, 5, Direction.NORTH);
             sign(b, -3, y + 1, 5, Direction.NORTH, "ROOF", "RELAY POWER", "AT THE CABINET");
         }
 
@@ -317,8 +462,11 @@ public final class NetStations {
             b.set(-2, y + 3, -3, BARS);
             // The microwave drum on the mast, looking north-west.
             b.set(-3, y + 6, -4, BARS);
-            for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++)
+            for (int dx = -2; dx <= 2; dx++) for (int dy = -2; dy <= 2; dy++) {
+                if (Math.abs(dx) == 2 && Math.abs(dy) == 2) continue;                  // a disc, not a box
                 b.set(-3 + dx, y + 6 + dy, -5, dx == 0 && dy == 0 ? Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState() : Blocks.WHITE_CONCRETE.defaultBlockState());
+            }
+            b.set(1, y + 3, -5, mod("mekanism:industrial_alarm", Blocks.LIGHTNING_ROD.defaultBlockState()));
             b.set(-4, y + 1, -3, NetKit.plate(Direction.WEST));
             // The cabinet along the north parapet, breaker in the middle.
             NetKit.rack(b, -1, y, -5, 2, Direction.SOUTH, 1);
@@ -352,18 +500,10 @@ public final class NetStations {
             b.foundation(-H - 1, 0, -4, Blocks.COBBLESTONE.defaultBlockState());
         }
 
-        /** The lighter's pad, west of the building: seven by seven, corner lamps set flush, a yellow cross. */
+        /** The lighter's pad, west of the building. */
         private static void pad(Builder b) {
             int cx = LANDING[0];
-            for (int x = cx - 3; x <= cx + 3; x++)
-                for (int z = -3; z <= 3; z++) {
-                    if (!b.columnInChunk(x, z)) continue;
-                    b.clearAbove(x, 0, z, 16);
-                    boolean corner = Math.abs(x - cx) == 3 && Math.abs(z) == 3;
-                    boolean mark = (x == cx && Math.abs(z) <= 1 || z == 0 && Math.abs(x - cx) <= 1) || (Math.abs(x - cx) == 3 || Math.abs(z) == 3) && (x + z & 1) == 0 && !corner;
-                    b.set(x, -1, z, corner ? LAMP : mark ? Blocks.YELLOW_CONCRETE.defaultBlockState() : NetKit.paving(b, x, -1, z));
-                    b.foundation(x, -1, z, Blocks.COBBLESTONE.defaultBlockState());
-                }
+            landingPad(b, cx, 0);
             b.set(cx + 4, 0, -3, POST);
             b.set(cx + 4, 1, -3, POST);
             sign(b, cx + 4, 1, -2, Direction.SOUTH, "LANDING", "KEEP CLEAR", "LAMPS ON RELAY");
@@ -388,6 +528,10 @@ public final class NetStations {
         public static final int RADIUS = 18;
         /** The starter lever, the engine it starts, the top of the stack, the beacon. */
         public static final int[] LEVER = {10, 1, -2}, ENGINE = {11, 0, -2}, STACK = {11, 6, -2}, TOP = {0, 34, 0};
+        /** The bars over the racked mast section (and the cell under them), the frame it hangs in, the middle of the tower's own pad. */
+        public static final int[] CAGE = {11, 1, 1}, FRAME = {12, 1, 1}, LANDING = {-12, 0, 0};
+        /** The lamps that come on as the bank fills, a set per third: up the tower, and along the hut's west wall. */
+        public static final int[][][] BANK = {{{1, 10, -2}, {-1, 10, 2}, {7, 2, -1}}, {{2, 19, -1}, {7, 2, 0}}, {{7, 2, 1}}};
 
         public static BlockState engine(boolean running) {
             return Blocks.BLAST_FURNACE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)
@@ -405,6 +549,12 @@ public final class NetStations {
             sign(b, 5, 1, 8, Direction.SOUTH, "TOWER 3", "COUNTY NET", "DANGER", "LIVE WHEN LIT");
             tower(b);
             hut(b);
+            landingPad(b, LANDING[0], LANDING[2]);
+            sign(b, LANDING[0] + 4, 1, -2, Direction.SOUTH, "LANDING", "KEEP CLEAR", "LAMPS ON BANK");
+            b.set(LANDING[0] + 4, 0, -3, POST);
+            b.set(LANDING[0] + 4, 1, -3, POST);
+            rag(b, 3, 7);
+            rag(b, 5, 7);
         }
 
         private static void tower(Builder b) {
@@ -422,13 +572,19 @@ public final class NetStations {
                 b.set(0, y, 0, DARK);
                 b.set(0, y, 1, NetKit.ladder(Direction.SOUTH));
             }
-            // Three sections of legs, each a block in from the last; a ring of bars at every fourth level, and a zigzag between.
+            // Three sections of legs, each a block in from the last; a ring of bars at every fourth level, and a girder diagonal up two faces of each.
             for (int y = 0; y <= 26; y++) {
                 int w = 3 - y / 9;
                 for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) b.set(sx * w, y, sz * w, NetKit.girder());
                 boolean ring = y % 9 == 8 || y % 9 == 4;
+                if (w > 1 && !ring) {
+                    int run = 2 * w - 1, k = Math.floorMod(y % 9, 2 * run - 2);
+                    int i = -w + 1 + (k < run ? k : 2 * run - 2 - k);
+                    b.set(i, y, -w, NetKit.girder());
+                    b.set(w, y, -i, NetKit.girder());
+                }
                 for (int i = -w + 1; i <= w - 1; i++) {
-                    boolean brace = ring || Math.floorMod(i + y, 4) == 0 && w > 1;
+                    boolean brace = ring;
                     if (!brace) continue;
                     b.set(i, y, -w, BARS);
                     if (w > 1 || i != 0) b.set(i, y, w, BARS);
@@ -455,14 +611,13 @@ public final class NetStations {
             }
             b.set(1, 10, -2, LAMP);
             b.set(-1, 10, 2, LAMP);
-            // Sector plates round the upper section, and a drum on the lower one.
+            // Sector plates round the upper section, and a pair on the lower one.
             for (int y = 20; y <= 22; y++) {
                 b.set(2, y, 0, NetKit.plate(Direction.EAST));
                 b.set(-2, y, 0, NetKit.plate(Direction.WEST));
                 b.set(0, y, -2, NetKit.plate(Direction.NORTH));
             }
-            for (int dy = 0; dy <= 1; dy++) for (int dz = 0; dz <= 1; dz++) b.set(-4, 13 + dy, -1 + dz, Blocks.WHITE_CONCRETE.defaultBlockState());
-            b.set(-3, 13, 0, BARS);
+            for (int dy = 0; dy <= 1; dy++) for (int dz = 0; dz <= 1; dz++) b.set(-3, 13 + dy, -1 + dz, NetKit.plate(Direction.WEST));
             // The top: a thinner mast, the beacon, the whip. A cache for whoever climbs.
             for (int y = 27; y <= 33; y++) b.set(0, y, 0, POST);
             b.set(1, 30, 0, BARS);
@@ -472,7 +627,7 @@ public final class NetStations {
             b.set(0, 35, 0, ROD);
             b.set(0, 36, 0, ROD);
             b.set(2, 19, -1, LAMP);
-            NetKit.crate(b, 0, 19, -2, Direction.UP, "minecraft:spyglass", "minecraft:golden_carrot*4", "minecraft:paper");
+            NetKit.crate(b, 0, 19, -2, Direction.UP, "minecraft:golden_apple", "minecraft:golden_carrot*4", "minecraft:paper");
             // The riser: cable from the hut to the spine.
             for (int x = 1; x <= 6; x++) {
                 if (!b.columnInChunk(x, 0)) continue;
@@ -496,31 +651,37 @@ public final class NetStations {
                 }
             for (int x = 6; x <= 14; x++) for (int z = -4; z <= 3; z++) b.set(x, 4, z, roof);
             b.air(7, 0, 0, 7, 1, 0);                                              // the door, facing the tower
-            b.set(7, 2, -1, LAMP);
+            for (int z = -1; z <= 1; z++) b.set(7, 2, z, LAMP);                   // the bank's three lamps, one a third
             for (int x = 9; x <= 11; x++) b.set(x, 2, 2, BARS);                   // the window
             sign(b, 6, 1, 1, Direction.WEST, "GENERATOR", "HUT", "EAR DEFENCE", "WHEN RUNNING");
             b.set(7, 1, 1, wall);
-            // The engine against the north wall: tank, engine, control desk; the stack through the roof.
+            // One machine, read from the east wall round: tank, engine, flywheel over it, the alternator under the starter, and the bank.
             b.set(ENGINE[0], ENGINE[1], ENGINE[2], engine(false));
             BlockState tank = mod("create:fluid_tank", Blocks.WAXED_EXPOSED_COPPER.defaultBlockState());
             b.set(12, 0, -2, tank);
             b.set(12, 1, -2, tank);
             b.set(12, 2, -2, mod("create:copper_valve_handle", Blocks.LIGHTNING_ROD.defaultBlockState()));
-            b.set(11, 1, -2, mod("create:gearbox", Blocks.WAXED_WEATHERED_COPPER_GRATE.defaultBlockState()));
-            for (int y = 2; y <= STACK[1]; y++) b.set(11, y, -2, mod("factory_blocks:exhaust", POST));
+            b.set(11, 1, -2, mod("create:flywheel", Blocks.WAXED_WEATHERED_COPPER_GRATE.defaultBlockState()));
+            for (int y = 2; y < STACK[1]; y++) b.set(11, y, -2, mod("factory_blocks:exhaust", POST));
             b.set(11, 4, -2, mod("factory_blocks:exhaust", DARK));
-            b.set(10, 0, -2, mod("factory_blocks:engineer", Blocks.WAXED_EXPOSED_CHISELED_COPPER.defaultBlockState()));
+            b.set(11, STACK[1], -2, mod("create:steam_whistle", POST));
+            b.set(10, 0, -2, mod("createaddition:alternator", Blocks.WAXED_EXPOSED_CHISELED_COPPER.defaultBlockState()));
             b.set(LEVER[0], LEVER[1], LEVER[2], NetKit.floorLever(Direction.SOUTH, false));
-            sign(b, 10, 2, -2, Direction.SOUTH, "STARTER", "THROW LEVER", "STAY IN REACH", "90 S TO CHARGE");
+            sign(b, 10, 2, -2, Direction.SOUTH, "STARTER", "THROW LEVER", "IF SHE COUGHS", "THROW AGAIN");
             // The battery bank on the east wall, its lamp over it; cable to the door.
-            for (int z = -1; z <= 0; z++) NetKit.rack(b, 12, 0, z, 2, Direction.WEST, 1 + z);
+            BlockState bank = mod("createaddition:modular_accumulator", Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState());
+            for (int z = -1; z <= 0; z++) for (int y = 0; y <= 1; y++) b.set(12, y, z, bank);
             b.set(12, 2, 0, LAMP);
+            // The spare mast section, racked for the relay crews behind bars that let go when the bank is up.
+            b.set(12, 0, 1, DARK);
+            b.set(CAGE[0], CAGE[1], CAGE[2], BARS);
+            b.set(CAGE[0], CAGE[1] - 1, CAGE[2], BARS);
+            sign(b, 12, 2, 1, Direction.WEST, "RELAY CREWS", "SPARE MAST", "LOCKED TILL", "BANK IS UP");
             for (int x = 8; x <= 11; x++) b.set(x, 0, 0, cable(Direction.UP, true));
             // The cot, the kettle, the log, a parts crate.
             NetKit.cot(b, 8, 0, 1, Direction.EAST, Blocks.GRAY_BED.defaultBlockState());
             NetKit.kettle(b, 8, 0, -2);
             b.lectern(9, 0, -2, Direction.SOUTH, NetBooks.tower());
-            NetKit.crate(b, 12, 0, 1, Direction.WEST);
             b.set(12, 3, -2, COBWEB);
             b.set(8, 3, 1, COBWEB);
             // Fuel drums outside the north wall, one on its side; a workbench under the eave.
@@ -546,16 +707,20 @@ public final class NetStations {
     public static final class Dish implements Design {
         public static final String NAME = "net_dish";
         public static final int RADIUS = 12;
-        /** The dish's pivot, the hand wheel, the readout plate, the lamp on top of the yoke. */
-        public static final int[] PIVOT = {0, 16, 0}, WHEEL = {0, 1, 2}, READOUT = {1, 1, 2}, TOP = {0, 22, 0};
+        /** The dish's pivot, the hand wheel and the readout plate up on the deck under it, the lamp on top of the yoke. */
+        public static final int[] PIVOT = {0, 16, 0}, WHEEL = {0, 10, 1}, READOUT = {0, 9, 1}, TOP = {0, 22, 0};
+        /** The deck's standing level; where the oscillator's oven lets go of its crystal, and the oven's own lamp. */
+        public static final int DECK = 9;
+        public static final int[] OVEN = {7, 0, 0}, OVEN_LAMP = {7, 1, -1};
         /** The alignment log's lectern in the shelter (near end only). */
         public static final int[] LOG = {6, 0, 1};
         /** How far off its mark the near dish was left. */
-        public static final int LEFT_OFF = 5;
+        public static final int LEFT_OFF = 11;
 
+        /** The hand wheel: a valve handle in the pack, a grindstone without it. */
         public static BlockState wheel() {
-            return Blocks.GRINDSTONE.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL)
-                    .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
+            return Porchlight.turned(mod("create:copper_valve_handle", Blocks.GRINDSTONE.defaultBlockState()
+                    .setValue(BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL)), Direction.SOUTH);
         }
 
         @Override
@@ -574,15 +739,28 @@ public final class NetStations {
                         b.foundation(x, -1, z, Blocks.COBBLESTONE.defaultBlockState());
                     }
                 }
-            // The drum, the lattice, the deck, the yoke.
+            // The drum, the lattice (carried up past the deck, so the head sits on a pedestal and not a stalk), the deck, the yoke.
             for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
                 b.set(x, 0, z, DARK);
                 b.set(x, 1, z, NetKit.concrete(b, x, 1, z));
-                b.set(x, 8, z, x == 0 && z == 0 ? DARK : NetKit.grating());
             }
-            for (int y = 2; y <= 7; y++) {
+            for (int y = 2; y <= DECK + 1; y++) {
                 for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) b.set(sx, y, sz, NetKit.girder());
                 if (y == 4 || y == 7) for (int[] c : new int[][] {{0, 1}, {0, -1}, {1, 0}, {-1, 0}}) b.set(c[0], y, c[1], BARS);
+            }
+            // The deck: five by five under the dish, a rail outboard of it, and the ladder up the west face.
+            for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
+                boolean rail = Math.abs(x) == 3 || Math.abs(z) == 3;
+                if (!rail) {
+                    if (Math.abs(x) != 1 || Math.abs(z) != 1) b.set(x, DECK - 1, z, x == 0 && z == 0 ? DARK : NetKit.grating());
+                } else if (!(x == -3 && z == 0)) {
+                    b.set(x, DECK - 1, z, BARS);
+                    b.set(x, DECK, z, BARS);
+                }
+            }
+            for (int y = 0; y <= DECK - 1; y++) {
+                b.set(-2, y, 0, DARK);
+                b.set(-3, y, 0, NetKit.ladder(Direction.WEST));
             }
             for (int y = 2; y <= PIVOT[1] - 1; y++) b.set(0, y, 0, DARK);
             for (NetKit.DishCell c : NetKit.dish(step)) b.set(c.x(), PIVOT[1] + c.y(), c.z(), NetKit.dishBlock(c, false));
@@ -599,7 +777,7 @@ public final class NetStations {
             }
             b.set(WHEEL[0], WHEEL[1], WHEEL[2], wheel());
             readout(b, step, 0);
-            sign(b, -1, 1, 2, Direction.SOUTH, "TRAVERSE", "TURN WHEEL", "SNEAK: BACK", "UNTIL FAR LAMP");
+            sign(b, 0, 1, 2, Direction.SOUTH, "TRAVERSE", "WHEEL ON DECK", "SNEAK: BACK", "UNTIL FAR LAMP");
             b.set(0, 0, 2, cable(Direction.UP, false));
             shelter(b, target);
         }
@@ -629,7 +807,9 @@ public final class NetStations {
             NetKit.rack(b, 6, 0, -1, 2, Direction.SOUTH, 0);
             b.set(7, 0, -1, mod("ae2:crystal_resonance_generator", Blocks.WAXED_EXPOSED_CHISELED_COPPER.defaultBlockState()));
             b.set(7, 1, -1, LAMP);
-            NetKit.rack(b, 8, 0, -1, 2, Direction.SOUTH, 3);
+            NetKit.rack(b, 8, 0, -1, 1, Direction.SOUTH, 3);
+            b.set(8, 1, -1, mod("create:stressometer", Blocks.WAXED_EXPOSED_COPPER_GRATE.defaultBlockState()));   // the level meter
+            for (int x = 6; x <= 8; x += 2) b.set(x, 2, -1, mod("create:nixie_tube", Blocks.REDSTONE_LAMP.defaultBlockState()));
             sign(b, 7, 2, -1, Direction.SOUTH, "OSCILLATOR", "CRYSTAL OVEN", "DO NOT OPEN", "WHEN WARM");
             b.lectern(LOG[0], LOG[1], LOG[2], Direction.SOUTH, NetBooks.dish(target * 360 / NetKit.DISH_STEPS));
             NetKit.campKettle(b, 8, 0, 0);
@@ -654,7 +834,18 @@ public final class NetStations {
             return Porchlight.turned(ModBlocks.COMMS_RACK.get().defaultBlockState(), Direction.SOUTH);
         }
         /** The working set on the exchange's north wall; the stub mast's beacon on the blockhouse. */
-        public static final int[] RACK = {0, LOW + 1, -27}, TOP = {2, 15, -2};
+        public static final int[] RACK = {0, LOW + 1, -27}, TOP = {2, 11, -2};
+        /** Where the set gives up its core; the door release at the guard desk; the changeover in the power room; the exchange's door (its lower half). */
+        public static final int[] RACK_FRONT = {0, LOW + 1, -26}, DOOR_LEVER = {-3, LOW + 1, -15}, CHANGEOVER = {-13, LOW + 1, -22}, DOOR = {0, LOW, -18};
+        /** What the changeover feeds: the ceiling cable from the power room to Set 5 and the lamp over it, as a box of two corners. */
+        public static final int[][] FEED = {{-13, LOW + 2, -27}, {0, LOW + 3, -24}};
+
+        public static BlockState door(boolean upper, boolean open) {
+            return Blocks.IRON_DOOR.defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.FACING, Direction.NORTH)
+                    .setValue(net.minecraft.world.level.block.DoorBlock.OPEN, open)
+                    .setValue(net.minecraft.world.level.block.DoorBlock.HALF, upper ? net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER
+                            : net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER);
+        }
 
         private static void room(Builder b, int x0, int z0, int x1, int z1) {
             for (int x = x0 - 1; x <= x1 + 1; x++)
@@ -681,7 +872,8 @@ public final class NetStations {
             room(b, -5, -27, 5, -19);
             room(b, -13, -26, -7, -20);
             room(b, 7, -26, 13, -20);
-            doorway(b, 0, -18);
+            b.set(DOOR[0], DOOR[1], DOOR[2], door(false, false));
+            b.set(DOOR[0], DOOR[1] + 1, DOOR[2], door(true, false));
             doorway(b, -6, -23);
             doorway(b, 6, -23);
             blockhouse(b);
@@ -708,18 +900,23 @@ public final class NetStations {
             b.air(0, 0, 2, 0, 1, 2);                                                  // the door: the plate hangs open
             sign(b, 1, 1, 3, Direction.SOUTH, "REGIONAL", "EXCHANGE", "AUTHORISED", "STAFF ONLY");
             for (int x : new int[] {-2, 2}) for (int y = 1; y <= 2; y++) b.set(x, y, 0, BARS);   // slits
-            // The stub mast and a vent cowl on the roof.
+            // A short stub mast with a sector plate each side, and a vent cowl: nothing on this roof stands tall.
             for (int y = 5; y < TOP[1]; y++) b.set(TOP[0], y, TOP[2], NetKit.girder());
-            for (int y : new int[] {9, 12}) for (int[] c : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) b.set(TOP[0] + c[0], y, TOP[2] + c[1], BARS);
-            b.set(TOP[0] - 1, 13, TOP[2], Blocks.WHITE_CONCRETE.defaultBlockState());   // a drum aerial, looking west
-            b.set(TOP[0], 10, TOP[2] + 1, Blocks.WHITE_CONCRETE.defaultBlockState());
-            // The compound: what is left of the wire, two whip aerials, the fuel bund, a blast wall before the door.
+            for (int[] c : new int[][] {{1, 0}, {-1, 0}}) b.set(TOP[0] + c[0], 8, TOP[2] + c[1], BARS);
+            b.set(TOP[0] - 1, 9, TOP[2], NetKit.plate(Direction.WEST));
+            b.set(TOP[0] + 1, 9, TOP[2], NetKit.plate(Direction.EAST));
+            // The compound: what is left of the wire, two whip aerials leaning in with a low wire slung between them, the fuel bund, a blast wall.
             NetKit.fence(b, -7, -7, 7, 8, 0, 8);
+            rag(b, -1, 8);
+            rag(b, 1, 8);
             for (int[] c : new int[][] {{-5, -5}, {5, -5}}) {
                 int g = b.ground(c[0], c[1]);
                 if (Math.abs(g) > 3) continue;
+                int in = c[0] < 0 ? 1 : -1;
                 b.set(c[0], g, c[1], DARK);
-                for (int y = 1; y <= 6; y++) b.set(c[0], g + y, c[1], y < 4 ? POST : ROD);
+                for (int y = 1; y <= 7; y++) b.set(c[0] + in * (y / 3), g + y, c[1], y < 4 ? POST : ROD);
+                if (c[0] < 0) for (int x = -3; x <= 3; x++)
+                    b.set(x, g + 6, c[1], Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.X));
             }
             for (int x = -1; x <= 1; x++) {
                 int g = b.ground(x, 6);
@@ -772,6 +969,9 @@ public final class NetStations {
         private static void guard(Builder b) {
             for (int x = -3; x <= -1; x++) b.set(x, LOW, -14, x == -1 ? POST : Blocks.POLISHED_ANDESITE.defaultBlockState());
             for (int x = -3; x <= -2; x++) b.set(x, LOW + 1, -14, BARS);
+            // The door release, behind the barred desk where the guard could reach it and a visitor could not.
+            b.set(DOOR_LEVER[0], DOOR_LEVER[1], DOOR_LEVER[2], NetKit.lever(Direction.EAST, false));
+            sign(b, -3, LOW + 2, -15, Direction.EAST, "DOOR RELEASE", "EXCHANGE");
             b.set(-3, LOW, -16, NetKit.stairs(SPRUCE_STAIRS, Direction.NORTH));
             b.lectern(-2, LOW, -15, Direction.EAST, NetBooks.signIn());
             for (int z = -16; z <= -14; z++) {
@@ -811,31 +1011,35 @@ public final class NetStations {
             b.set(2, LOW, -20, NetKit.topSlab(SPRUCE_SLAB));
             b.set(-2, LOW + 1, -20, Blocks.FLOWER_POT.defaultBlockState());
             b.set(0, LOW, -19, AIR);
-            for (int x = -4; x <= 4; x += 4) b.set(x, LOW + 3, -23, LAMP);
-            for (int x = -5; x <= 5; x++) b.set(x, LOW + 3, -24, cable(Direction.DOWN, true));
+            // The room's own lamps are dead for good: it stays the colour of the screens, and one amber set.
+            for (int x = -4; x <= 4; x += 4) b.set(x, LOW + 3, -23, Blocks.REDSTONE_LAMP.defaultBlockState());
+            // The feed from the power room: along the ceiling and down the wall to Set 5.
+            for (int x = -5; x <= 0; x++) b.set(x, LOW + 3, -24, cable(Direction.DOWN, true));
+            for (int z = -26; z <= -25; z++) b.set(0, LOW + 3, z, cable(Direction.DOWN, false));
+            for (int x = -3; x <= 3; x += 6) b.set(x, LOW, -23, mod("ae2:controller", Blocks.WAXED_OXIDIZED_CHISELED_COPPER.defaultBlockState()));
             b.set(-5, LOW + 3, -19, COBWEB);
             b.set(5, LOW + 3, -27, COBWEB);
-            b.entity(-1.5, LOW, -23.5, lvl -> ModEntities.RESTLESS.get().create(lvl), e -> {});
         }
 
         /** The power room: a bank of cells that ran flat, the changeover board, drums. */
         private static void power(Builder b) {
             BlockState cell = mod("mekanism:basic_energy_cube", Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState());
+            BlockState flat = mod("mekanism:basic_induction_cell", Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState());
             for (int x = -12; x <= -9; x++) {
-                b.set(x, LOW, -26, cell);
+                b.set(x, LOW, -26, flat);
                 b.set(x, LOW + 1, -26, x % 2 == 0 ? cell : mod("powah:energy_cell_starter", Blocks.WAXED_EXPOSED_COPPER_GRATE.defaultBlockState()));
                 b.set(x, LOW, -25, cable(Direction.UP, false));
             }
             b.set(-13, LOW, -23, mod("factory_blocks:engineer2", Blocks.WAXED_EXPOSED_CHISELED_COPPER.defaultBlockState()));
             b.set(-13, LOW + 1, -23, mod("create:nixie_tube", Blocks.REDSTONE_LAMP.defaultBlockState()));
-            sign(b, -12, LOW + 1, -23, Direction.EAST, "CHANGEOVER", "MAINS: DEAD", "CELLS: DEAD", "SET 5: OWN CELL");
+            sign(b, -12, LOW + 1, -23, Direction.EAST, "CHANGEOVER", "MAINS: DEAD", "BANK: 2%", "FEED: SET 5 ONLY");
+            b.set(CHANGEOVER[0], CHANGEOVER[1], CHANGEOVER[2], NetKit.lever(Direction.EAST, false));
             NetKit.crate(b, -13, LOW, -20, Direction.UP, "minecraft:redstone*6", "minecraft:copper_ingot*5");
             NetKit.crate(b, -12, LOW, -20, Direction.UP);
             NetKit.crate(b, -13, LOW + 1, -20, Direction.EAST, "minecraft:iron_ingot*4");
             b.set(-10, LOW + 3, -23, LAMP);
             for (int x = -13; x <= -7; x++) b.set(x, LOW + 3, -24, cable(Direction.DOWN, true));
             b.set(-13, LOW + 3, -26, COBWEB);
-            b.entity(-9.5, LOW, -22.5, lvl -> ModEntities.RESTLESS.get().create(lvl), e -> {});
         }
 
         /** The mess: three cots, a table laid for one, the kettle, a shelf of tins. */
@@ -848,8 +1052,8 @@ public final class NetStations {
             b.set(9, LOW, -22, NetKit.stairs(SPRUCE_STAIRS, Direction.NORTH));
             NetKit.kettle(b, 7, LOW, -26);
             NetKit.crate(b, 8, LOW, -26, Direction.UP, "minecraft:golden_carrot*6", "minecraft:honey_bottle*2", "minecraft:bread*6");
-            b.set(8, LOW + 1, -26, Blocks.BOOKSHELF.defaultBlockState());
-            sign(b, 9, LOW + 1, -26, Direction.SOUTH, "TEA ROTA", "MON WED: K.", "TUE THU: R.", "FRI: WHOEVER");
+            b.set(8, LOW + 1, -26, mod("farmersdelight:spruce_cabinet", Blocks.BOOKSHELF.defaultBlockState()));
+            sign(b, 9, LOW + 1, -26, Direction.SOUTH, "TEA ROTA", "MON WED: K.", "TUE THU: R.", "FRI: D. IF BACK");
             b.set(9, LOW + 1, -27, CONCRETE);
             b.set(10, LOW + 3, -23, LAMP);
             b.set(13, LOW + 3, -20, COBWEB);

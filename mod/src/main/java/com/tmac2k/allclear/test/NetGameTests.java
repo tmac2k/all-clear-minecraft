@@ -46,6 +46,8 @@ public final class NetGameTests {
         ServerLevel level = h.getLevel();
         Net.autoRaise = false;
         Net.holdTicks = 1800;
+        Net.inOrder = false;
+        Net.BOOT = 4;
         Net.reset(level);
         return raise(h, slot, 0);
     }
@@ -91,6 +93,8 @@ public final class NetGameTests {
         for (ServerPlayer p : players) level.getServer().getPlayerList().remove(p);
         Net.reset(level);
         Net.holdTicks = 1800;
+        Net.inOrder = false;
+        Net.BOOT = 4;
         h.succeed();
     }
 
