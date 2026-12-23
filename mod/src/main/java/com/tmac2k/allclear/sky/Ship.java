@@ -1213,6 +1213,8 @@ public final class Ship {
         int zone = Porchlight.lightZone(l[0], l[1], l[2]);
         if (zone >= 60) return have == Porchlight.SEAL;
         if (zone >= 0) return have == Porchlight.LIT || have == Porchlight.UNLIT;
+        var plant = Porchlight.plant(level, l[0], l[1], l[2]);
+        if (plant != null) return have.is(plant);                                 // ship's plant: it runs where it stands
         BlockState design = Porchlight.at(l[0], l[1], l[2]);
         return design != null && have.is(design.getBlock());
     }

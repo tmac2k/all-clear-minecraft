@@ -535,6 +535,36 @@ public final class Porchlight implements Design {
 
     // ---------------------------------------------------------------- dressing
 
+    // ---------------------------------------------------------------- ship's plant: machines from the pack
+
+    /** Where the ship's own machines stand (ship frame), and what stands there. They run where they are; they don't come out. */
+    private static final java.util.Map<Long, net.minecraft.world.level.block.Block> PLANT = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile boolean planned;
+
+    /** The machine designed for this cell, or null: the hull rule protects it like a plate. */
+    public static net.minecraft.world.level.block.Block plant(net.minecraft.server.level.ServerLevel level, int x, int y, int z) {
+        if (!planned) {
+            // A dry run of the dressing into a builder that can write nowhere fills the map.
+            dress(Builder.live(level, new net.minecraft.world.level.levelgen.structure.BoundingBox(0, -4000, 0, 0, -4000, 0), net.minecraft.core.BlockPos.ZERO, net.minecraft.world.level.block.Rotation.NONE));
+            planned = true;
+        }
+        return PLANT.get(net.minecraft.core.BlockPos.asLong(x, y, z));
+    }
+
+    /** A block from another mod in the pack, or the stand-in where that mod is not installed. */
+    public static BlockState mod(String id, BlockState or) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(id)).map(net.minecraft.world.level.block.Block::defaultBlockState).orElse(or);
+    }
+
+    /** Turns a machine to face a way, whatever its mod calls the property. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static BlockState turned(BlockState s, Direction face) {
+        for (var p : s.getProperties())
+            if (p.getValueClass() == Direction.class && ((java.util.Collection) p.getPossibleValues()).contains(face))
+                return s.setValue((net.minecraft.world.level.block.state.properties.Property) p, face);
+        return s;
+    }
+
     private static void dress(Builder b) {
         commons(b);
         quarters(b);
@@ -560,6 +590,20 @@ public final class Porchlight implements Design {
             for (int i = i0; i <= i1; i++) for (int dy = dy0; dy <= dy1; dy++) for (int j = j0; j <= j1; j++) set(i, dy, j, s);
         }
         /** A sign on the hull-side wall, read from inside the room. */
+        Direction out() { return in().getOpposite(); }
+        /** One of the ship's machines, facing a way. */
+        void plant(int i, int dy, int j, String id, BlockState or, Direction face) {
+            BlockState s = turned(mod(id, or), face);
+            set(i, dy, j, s);
+            PLANT.put(net.minecraft.core.BlockPos.asLong(x(i), y() + dy, z(j)), s.getBlock());
+        }
+        /** A run of machines on the hull wall, facing the room: every other cell from i. */
+        void line(int i, int j, Direction face, String... ids) {
+            for (int k = 0; k < ids.length; k++) if (!ids[k].isEmpty()) plant(i + k, 0, j, ids[k], DARK, face);
+        }
+        void plantBox(int i0, int i1, int dy0, int dy1, int j0, int j1, String id, BlockState or, Direction face) {
+            for (int i = i0; i <= i1; i++) for (int dy = dy0; dy <= dy1; dy++) for (int j = j0; j <= j1; j++) plant(i, dy, j, id, or, face);
+        }
         void wallSign(int i, String... lines) { sign(b, x(i), y() + 2, z(22), in(), lines); }
         void chest(int i, int j, String table) { b.chest(x(i), y(), z(j), in(), ResourceLocation.fromNamespaceAndPath("allclear", "chests/porchlight_" + table)); }
         void stock(int i, int dy, int j, String item, int count) {
@@ -625,6 +669,16 @@ public final class Porchlight implements Design {
         hydro.set(44, 0, 21, Blocks.COMPOSTER.defaultBlockState());
         hydro.set(20, 0, 21, Blocks.MELON.defaultBlockState());
         hydro.set(27, 0, 21, Blocks.PUMPKIN.defaultBlockState());
+        hydro.line(5, 21, hydro.in(), "industrialforegoing:plant_sower", "", "industrialforegoing:plant_gatherer", "", "industrialforegoing:plant_fertilizer", "",
+                "industrialforegoing:hydroponic_bed", "industrialforegoing:hydroponic_bed", "industrialforegoing:hydroponic_bed", "", "industrialforegoing:simulated_hydroponic_bed");
+        hydro.line(30, 21, hydro.in(), "industrialforegoing:water_condensator", "", "industrialforegoing:sewage_composter", "", "industrialforegoing:sewer", "", "industrialforegoing:fluid_sieving_machine");
+        hydro.plantBox(38, 39, 0, 2, 21, 21, "create:fluid_tank", Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), hydro.in());
+        hydro.plantBox(41, 42, 0, 2, 21, 21, "create:fluid_tank", Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), hydro.in());
+        for (int j : new int[]{3, 8, 13, 18}) {                                  // a feed main at the head of each bed
+            hydro.plant(2, 0, j, "mekanism:basic_fluid_tank", Blocks.IRON_BLOCK.defaultBlockState(), hydro.in());
+            hydro.plant(44, 0, j, "mekanism:electric_pump", DARK, hydro.in());
+        }
+        sign(b, hydro.x(36), hydro.y() + 1, hydro.z(21), hydro.in(), "FEED WATER", "RECLAIMED", "AND AGAIN");
         hydro.wallSign(23, "HYDROPONICS", "SLOW BUT", "STEADY");
         hydro.chest(26, 21, "hydroponics");
 
@@ -650,6 +704,23 @@ public final class Porchlight implements Design {
         medical.stock(40, 0, 21, "minecraft:honey_bottle", 4);
         medical.stock(42, 0, 21, "minecraft:paper", 16);
         medical.stock(44, 0, 21, "minecraft:white_wool", 8);
+        medical.plant(8, 0, 4, "industrialforegoing:stasis_chamber", Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), medical.out());
+        medical.plant(2, 0, 4, "mekanism:nutritional_liquifier", DARK, medical.out());
+        medical.plant(2, 0, 16, "mekanism:chemical_washer", DARK, Direction.EAST);
+        medical.plant(2, 0, 18, "mekanism:basic_chemical_tank", Blocks.IRON_BLOCK.defaultBlockState(), Direction.EAST);
+        sign(b, medical.x(8), medical.y() + 1, medical.z(3), medical.out(), "STASIS", "ONE BERTH", "NEVER USED");
+        medical.line(37, 1, medical.out(), "industrialforegoing:potion_brewer", "", "mekanism:chemical_infuser", "", "mekanism:rotary_condensentrator", "", "mekanism:basic_chemical_tank", "mekanism:basic_chemical_tank");
+        medical.plant(45, 0, 10, "functionalstorage:oak_4", BARREL, Direction.WEST);
+        medical.plant(45, 1, 10, "functionalstorage:oak_4", BARREL, Direction.WEST);
+        medical.plant(45, 0, 11, "functionalstorage:oak_4", BARREL, Direction.WEST);
+        medical.plant(45, 1, 11, "functionalstorage:oak_2", BARREL, Direction.WEST);
+        medical.box(13, 33, 0, 0, 4, 4, Blocks.LIGHT_GRAY_CARPET.defaultBlockState());
+        for (int i : new int[]{14, 20, 28, 33}) {                               // a waiting bench along the spine wall
+            medical.set(i, 0, 1, chair(medical.out()));
+            medical.set(i + 1, 0, 1, chair(medical.out()));
+        }
+        medical.set(17, 0, 1, Blocks.FLOWERING_AZALEA.defaultBlockState());
+        medical.set(31, 0, 1, Blocks.FLOWERING_AZALEA.defaultBlockState());
         medical.wallSign(24, "MEDICAL", "SELF SERVICE", "SIX COTS");
         medical.chest(24, 20, "medical");
 
@@ -660,6 +731,13 @@ public final class Porchlight implements Design {
         galley.stock(7, 0, 21, "minecraft:golden_carrot", 12);
         galley.stock(9, 0, 21, "minecraft:honey_bottle", 6);
         galley.set(12, 0, 21, Blocks.SMOKER.defaultBlockState().setValue(net.minecraft.world.level.block.SmokerBlock.FACING, galley.in()));
+        galley.plant(14, 0, 21, "farmersdelight:stove", Blocks.FURNACE.defaultBlockState(), galley.in());
+        galley.plant(14, 1, 21, "farmersdelight:cooking_pot", Blocks.CAULDRON.defaultBlockState(), galley.in());
+        galley.plant(15, 0, 21, "farmersdelight:stove", Blocks.FURNACE.defaultBlockState(), galley.in());
+        galley.plant(17, 0, 21, "mekanism:nutritional_liquifier", DARK, galley.in());
+        galley.plant(19, 0, 21, "industrialforegoing:fermentation_station", DARK, galley.in());
+        for (int i = 30; i <= 37; i++) for (int dy = 0; dy <= 2; dy++)
+            galley.plant(i, dy, 21, i == 34 && dy == 1 ? "functionalstorage:storage_controller" : (i + dy) % 3 == 0 ? "functionalstorage:oak_2" : "functionalstorage:oak_4", BARREL, galley.in());
         galley.wallSign(24, "GALLEY STORES", "SIX CREW", "TWO YEARS");
         galley.chest(26, 21, "galley");
 
@@ -668,6 +746,13 @@ public final class Porchlight implements Design {
             dome.box(p[0] - 1, p[0] + 2, 0, 0, p[1] - 1, p[1] + 2, DARK);
             dome.box(p[0], p[0] + 1, 1, 2, p[1], p[1] + 1, glass);
         }
+        dome.box(21, 25, 0, 0, 3, 4, DARK);                                       // the cutting bench
+        dome.plant(22, 1, 3, "create:mechanical_saw", Blocks.STONECUTTER.defaultBlockState(), Direction.UP);
+        dome.plant(24, 1, 3, "mekanism:laser", Blocks.END_ROD.defaultBlockState(), Direction.UP);
+        dome.set(23, 1, 4, glass);
+        dome.plant(4, 0, 21, "create:rope_pulley", DARK, dome.in());
+        dome.plant(42, 0, 21, "create:rope_pulley", DARK, dome.in());
+        dome.chest(26, 21, "command");
         dome.wallSign(24, "DOME SPARES", "COLONY STOCK", "48 ON HAND", "NO MORE COMING");
 
         // Objective 2 (bay 1, deck 1): receiving, engineering spares.
@@ -677,6 +762,13 @@ public final class Porchlight implements Design {
         receiving.stock(5, 0, 22, "minecraft:coal", 32);
         receiving.stock(7, 0, 22, "minecraft:iron_ingot", 24);
         receiving.stock(9, 0, 22, "create:item_vault", 6);
+        receiving.line(30, 0, receiving.out(), "ae2:interface", "ae2:io_port", "", "mekanism:logistical_sorter", "", "functionalstorage:storage_controller", "functionalstorage:compacting_drawer", "", "ae2:condenser");
+        receiving.plantBox(4, 5, 0, 2, 0, 1, "create:item_vault", BARREL, Direction.EAST);
+        receiving.plantBox(8, 9, 0, 2, 0, 1, "create:item_vault", BARREL, Direction.EAST);
+        receiving.plant(12, 0, 0, "mekanism:basic_bin", BARREL, receiving.out());
+        receiving.plant(13, 0, 0, "mekanism:basic_bin", BARREL, receiving.out());
+        receiving.plant(12, 1, 0, "mekanism:basic_bin", BARREL, receiving.out());
+        sign(b, receiving.x(33), receiving.y() + 1, receiving.z(0), receiving.out(), "SORT", "COUNT", "STOW");
         receiving.wallSign(24, "RECEIVING", "CHECK IN", "WHAT YOU DIG");
         receiving.chest(26, 22, "receiving");
 
@@ -685,6 +777,17 @@ public final class Porchlight implements Design {
         spares.stock(3, 0, 22, "minecraft:redstone", 32);
         spares.stock(5, 0, 22, "minecraft:copper_ingot", 32);
         spares.stock(7, 0, 22, "minecraft:piston", 6);
+        for (int j : new int[]{8, 10, 14, 16}) spares.plant(1, 0, j, "mekanism:basic_energy_cube", Blocks.REDSTONE_BLOCK.defaultBlockState(), Direction.EAST);
+        spares.plant(1, 0, 12, "mekanism:basic_induction_cell", Blocks.REDSTONE_BLOCK.defaultBlockState(), Direction.EAST);
+        spares.plantBox(44, 45, 0, 1, 8, 9, "mekanismgenerators:turbine_casing", DARK, Direction.WEST);
+        spares.plant(44, 2, 8, "mekanismgenerators:turbine_rotor", Blocks.LIGHTNING_ROD.defaultBlockState(), Direction.UP);
+        spares.plant(45, 2, 9, "mekanismgenerators:electromagnetic_coil", Blocks.COPPER_BLOCK.defaultBlockState(), Direction.UP);
+        spares.plant(44, 0, 14, "powah:energy_cell_basic", Blocks.REDSTONE_BLOCK.defaultBlockState(), Direction.WEST);
+        spares.plant(45, 0, 14, "powah:thermo_generator_basic", DARK, Direction.WEST);
+        spares.plant(44, 0, 16, "mekanismgenerators:heat_generator", DARK, Direction.WEST);
+        spares.plant(45, 0, 16, "mekanismgenerators:gas_burning_generator", DARK, Direction.WEST);
+        spares.line(30, 0, spares.out(), "create:gearbox", "create:flywheel", "", "create:mechanical_pump", "create:fluid_tank", "", "create:stressometer", "create:speedometer");
+        sign(b, spares.x(2), spares.y() + 1, spares.z(12), Direction.EAST, "SHIP'S CELLS", "CHARGE HELD", "TWO YEARS");
         spares.wallSign(24, "ENGINEERING", "SPARES", "SIGN OUT", "BY NAME");
         spares.chest(26, 22, "engineering");
 
@@ -708,6 +811,18 @@ public final class Porchlight implements Design {
         fab.box(30, 31, 2, 3, 11, 11, glass);                                   // the pane, hung
         fab.box(30, 31, 4, 4, 11, 11, CHAIN);
         fab.box(33, 35, 0, 1, 9, 10, glass);                                    // and twelve more, stacked
+        fab.line(9, 18, fab.in(), "mekanism:crusher", "", "mekanism:enrichment_chamber", "", "mekanism:energized_smelter", "", "mekanism:metallurgic_infuser", "", "mekanism:osmium_compressor");
+        fab.plant(19, 0, 18, "create:depot", DARK, fab.in());
+        fab.plant(19, 2, 18, "create:mechanical_press", Blocks.PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, Direction.DOWN), fab.in());
+        fab.line(28, 18, fab.in(), "ae2:inscriber", "", "ae2:charger", "", "ae2:molecular_assembler", "ae2:pattern_provider", "ae2:molecular_assembler", "", "industrialforegoing:dissolution_chamber", "", "industrialforegoing:material_stonework_factory");
+        fab.plant(36, 0, 9, "create:mechanical_arm", Blocks.LIGHTNING_ROD.defaultBlockState(), Direction.UP);
+        fab.plant(29, 0, 9, "create:mechanical_arm", Blocks.LIGHTNING_ROD.defaultBlockState(), Direction.UP);
+        // Behind the partition: what the line runs on.
+        for (int j : new int[]{4, 6, 8}) fab.plant(45, 0, j, "mekanism:basic_energy_cube", Blocks.REDSTONE_BLOCK.defaultBlockState(), Direction.WEST);
+        fab.plant(45, 0, 14, "mekanismgenerators:heat_generator", DARK, Direction.WEST);
+        fab.plant(45, 0, 16, "mekanismgenerators:heat_generator", DARK, Direction.WEST);
+        fab.plant(45, 0, 18, "powah:energy_cell_basic", Blocks.REDSTONE_BLOCK.defaultBlockState(), Direction.WEST);
+        sign(b, fab.x(44), fab.y() + 1, fab.z(11), Direction.WEST, "LINE POWER", "COLD", "FEED IT AND", "IT RUNS");
         fab.partition(42);
         fab.wallSign(24, "FABRICATION", "MEASURE TWICE");
         fab.chest(26, 20, "fabrication");
@@ -721,6 +836,16 @@ public final class Porchlight implements Design {
         for (int i = 15; i <= 31; i++) for (int j : new int[]{6, 16}) shop.set(i, 0, j, Blocks.ORANGE_CARPET.defaultBlockState());
         for (int j = 7; j <= 15; j++) for (int i : new int[]{14, 32}) shop.set(i, 0, j, Blocks.ORANGE_CARPET.defaultBlockState());
         shop.racks(new int[]{21}, 2, DARK, BARREL, WHITE);
+        shop.plant(23, 0, 11, "mekanism:chargepad", Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE.defaultBlockState(), Direction.EAST);
+        shop.plantBox(7, 9, 0, 2, 0, 0, "create:mechanical_crafter", Blocks.CRAFTER.defaultBlockState(), shop.out());
+        shop.plant(5, 0, 0, "mekanism:painting_machine", DARK, shop.out());
+        shop.plant(12, 0, 0, "industrialforegoing:infinity_charger", DARK, shop.out());
+        shop.plant(14, 0, 0, "mekanism:formulaic_assemblicator", Blocks.CRAFTING_TABLE.defaultBlockState(), shop.out());
+        shop.plantBox(40, 41, 0, 2, 1, 2, "create:fluid_tank", Blocks.ORANGE_STAINED_GLASS.defaultBlockState(), shop.out());
+        shop.plant(38, 0, 1, "create:hose_pulley", DARK, Direction.EAST);
+        sign(b, shop.x(39), shop.y() + 1, shop.z(1), shop.out(), "FUEL", "BRING IT UP", "IN THE LIGHTER");
+        shop.plant(14, 3, 11, "create:rope_pulley", DARK, Direction.EAST);
+        shop.plant(32, 3, 11, "create:rope_pulley", DARK, Direction.EAST);
         shop.wallSign(24, "VEHICLE BAY", "ONE AIRFRAME", "BRING", "YOUR OWN");
         shop.chest(26, 20, "workshop");
 
@@ -731,6 +856,18 @@ public final class Porchlight implements Design {
         comms.wallSign(25, "CARRIER: NONE", "SOMETHING", "IS LOUDER");
         comms.set(23, 0, 18, Blocks.LECTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LecternBlock.FACING, comms.in()));
         comms.chest(26, 19, "comms");
+        // The ship's memory, racked along the spine wall, and a link whose far end is on Mars.
+        String[][] rack = {{"ae2:energy_acceptor", "ae2:dense_energy_cell", "ae2:dense_energy_cell"}, {"ae2:drive", "ae2:drive", "ae2:drive"}, {"ae2:drive", "ae2:drive", "ae2:drive"},
+                {"ae2:controller", "ae2:controller", "ae2:controller"}, {"ae2:drive", "ae2:drive", "ae2:drive"}, {"ae2:drive", "ae2:drive", "ae2:drive"},
+                {"ae2:crafting_unit", "ae2:crafting_monitor", "ae2:crafting_unit"}, {"ae2:1k_crafting_storage", "ae2:4k_crafting_storage", "ae2:1k_crafting_storage"}, {"ae2:crafting_accelerator", "ae2:crafting_unit", "ae2:crafting_accelerator"}};
+        for (int k = 0; k < rack.length; k++) for (int dy = 0; dy < 3; dy++) comms.plant(5 + k, dy, 0, rack[k][dy], dy == 1 ? Blocks.REDSTONE_LAMP.defaultBlockState() : DARK, comms.out());
+        comms.plant(16, 0, 0, "mekanism:qio_drive_array", DARK, comms.out());
+        comms.plant(18, 0, 0, "ae2:wireless_access_point", Blocks.END_ROD.defaultBlockState(), Direction.UP);
+        sign(b, comms.x(9), comms.y() + 3, comms.z(0), comms.out(), "SHIP'S MEMORY", "TWO YEARS", "OF LISTENING");
+        for (int i = 33; i <= 35; i++) for (int dy = 0; dy <= 2; dy++)
+            comms.plant(i, dy, 0, i == 34 && dy == 1 ? "ae2:quantum_link" : "ae2:quantum_ring", i == 34 && dy == 1 ? Blocks.TINTED_GLASS.defaultBlockState() : DARK, comms.out());
+        sign(b, comms.x(37), comms.y() + 1, comms.z(0), comms.out(), "BRIDGE", "NEAR END: HERE", "FAR END:", "NO ANSWER");
+        comms.plant(40, 0, 0, "mekanism:quantum_entangloporter", DARK, comms.out());
         comms.stock(30, 0, 19, "allclear:domeglass", 3);
         sign(b, comms.x(30), comms.y(), comms.z(19) + 1, Direction.SOUTH, "FEED LENS", "BLANKS: 3", "NOT FOR", "BUILDING");
 
@@ -762,6 +899,14 @@ public final class Porchlight implements Design {
         flight.consoles(Blocks.REDSTONE_LAMP.defaultBlockState());
         flight.wallSign(24, "RETURN WINDOW", "OPEN", "CREW ABOARD:", "SEE BOARD");
         flight.chest(26, 19, "flight");
+        for (int i = 6; i <= 18; i += 4) flight.plantBox(i, i, 0, 3, 2, 2, "ae2:spatial_pylon", Blocks.IRON_BARS.defaultBlockState(), Direction.UP);
+        flight.plant(12, 0, 0, "ae2:spatial_io_port", DARK, flight.out());
+        flight.plant(23, 0, 17, "create:controls", Blocks.LECTERN.defaultBlockState(), flight.in());
+        for (int i = 32; i <= 37; i++) flight.plant(i, 1, 0, "create:nixie_tube", Blocks.REDSTONE_LAMP.defaultBlockState(), flight.out());
+        flight.box(32, 37, 0, 0, 0, 0, DARK);
+        sign(b, flight.x(39), flight.y() + 1, flight.z(0), flight.out(), "WINDOW", "COUNTING", "SINCE DAY ONE");
+        flight.plant(42, 0, 0, "mekanism:laser_amplifier", DARK, flight.out());
+        flight.plant(4, 4, 11, "mekanism:industrial_alarm", Blocks.REDSTONE_LAMP.defaultBlockState(), Direction.DOWN);
         flight.stock(30, 0, 19, "minecraft:diamond", 8);
 
         Room refit = new Room(b, 0, DECK1, false);
@@ -769,6 +914,11 @@ public final class Porchlight implements Design {
         refit.stock(3, 0, 22, "allclear:hull_plate", 64);
         refit.stock(5, 0, 22, "allclear:hull_plate", 64);
         refit.stock(7, 0, 22, "allclear:hull_plate_orange", 32);
+        refit.plantBox(44, 45, 0, 2, 14, 15, "create:fluid_tank", Blocks.ORANGE_STAINED_GLASS.defaultBlockState(), Direction.WEST);
+        for (int j : new int[]{7, 9}) for (int i : new int[]{44, 45}) refit.plant(i, 0, j, "mekanismgenerators:gas_burning_generator", DARK, Direction.WEST);
+        refit.line(30, 0, refit.out(), "mekanism:basic_fluid_tank", "mekanism:basic_fluid_tank", "", "mekanism:electrolytic_separator", "", "mekanism:rotary_condensentrator", "", "mekanism:basic_chemical_tank", "mekanism:basic_chemical_tank");
+        sign(b, refit.x(34), refit.y() + 1, refit.z(0), refit.out(), "PROPELLANT", "PLANT", "WATER IN", "FUEL OUT");
+        refit.chest(26, 22, "flight");
         refit.wallSign(24, "PILGRIM", "REFIT STORES", "FOR THE", "WAY HOME");
 
         // A plate on the spine beside every door aft.
