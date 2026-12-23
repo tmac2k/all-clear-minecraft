@@ -352,7 +352,7 @@ public class CrewEntity extends PathfinderMob implements GeoEntity {
             if (!player.isShiftKeyDown() && player instanceof net.minecraft.server.level.ServerPlayer sp) {
                 if (player.getMainHandItem().getItem() instanceof com.tmac2k.allclear.item.CrewPatchItem patch
                         && com.tmac2k.allclear.story.CrewTalk.patch(sp, this, patch.crew())) return InteractionResult.SUCCESS;
-                if (com.tmac2k.allclear.story.CrewTalk.letter(sp, this, player.getMainHandItem())) return InteractionResult.SUCCESS;
+                if (com.tmac2k.allclear.story.CrewTalk.letter(sp, this)) return InteractionResult.SUCCESS;
                 com.tmac2k.allclear.story.CrewTalk.talk(sp, this);
             } else if (getCrewState() == State.FOLLOWING) {
                 settle(blockPosition(), null);

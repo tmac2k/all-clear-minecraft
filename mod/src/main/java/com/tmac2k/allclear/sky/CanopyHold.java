@@ -1,7 +1,6 @@
 package com.tmac2k.allclear.sky;
 
 import com.tmac2k.allclear.entity.FacsimileEntity;
-import com.tmac2k.allclear.entity.ai.facsimile.LinemanGoal;
 import com.tmac2k.allclear.registry.ModEntities;
 import com.tmac2k.allclear.story.FacsimileScaling;
 import com.tmac2k.allclear.story.OwnVoice;
@@ -14,7 +13,6 @@ import com.tmac2k.allclear.world.AllClearState;
 import com.tmac2k.allclear.worldgen.design.CanopyStation;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -33,7 +31,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -53,13 +50,11 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
- * The hold (Line of Sight, slice E): the player has refused STEWARD's offer and is taking the carrier down by hand.
- * Three links round the Switching Core carry it. Pull one and it stays out; STEWARD sends its people, who hold the
- * others in; stop them and the next comes free. The third ends it.
+ * The hold (Line of Sight, slice E): the player has pulled the carrier lever. STEWARD sends its people up the stairs,
+ * once. When the last of them is down the carrier goes with them, and it is over. One lever, one fight.
  *
- * <p>There is no clock in it anywhere, shown or hidden. Nothing happens until the first link is pulled, nothing is
- * lost by standing still or walking away, and it cannot be failed: every step waits for the player to take it. One
- * bar says the one thing to do next, in words.
+ * <p>There is no clock in it anywhere, shown or hidden: nobody comes until there is somebody to meet, nothing is lost
+ * by walking away, and it cannot be failed.
  *
  * <p>Nobody dies of it: whoever falls is carried back to the lockers and loses nothing. A restart in the middle picks
  * up where it was.
@@ -70,9 +65,9 @@ public final class CanopyHold {
     /** (2 was a try that had failed, in worlds from before a hold could not be: it is taken up again as ACTIVE.) */
     public static final int IDLE = 0, ACTIVE = 1, DONE = 3;
     static final int STEP = 5;
-    /** From a link coming out to STEWARD's people stepping onto the floor: the stair doors are heard first. */
+    /** From the lever to STEWARD's people stepping onto the floor: the stair doors are heard first. */
     static final int ARRIVE_TICKS = 60;
-    public static final int LINEMAN_HEALTH = 36, FREEZE_TICKS = 100;
+    public static final int FREEZE_TICKS = 100;
     public static final String SQUAD_TAG = "allclear_canopy_hold", SERIAL_TAG = "allclear_canopy_hold_n";
     /** Per player: the hold (its serial) they stood aboard for. Only they are caught when they fall, and kept from dying. */
     public static final String IN_HOLD_TAG = "CanopyInHold";
@@ -80,13 +75,10 @@ public final class CanopyHold {
     static final double[][] SHAFT = {{10.5, 25, -10.5}, {-9.5, 25, 10.5}};
     static final int[][] SHAFT_DOOR = {{9, 25, -10}, {-9, 25, 10}};
 
-    private record Held(UUID holder, long until) {}
-    private record Reach(UUID player, long at) {}
-
+    /** How long nobody of STEWARD's has been left standing, in ticks. Not saved. */
+    private static int quiet;
     private static ServerBossEvent bar;
-    private static final Map<UUID, Held> HELD = new HashMap<>();
-    private static final Map<UUID, Long> GRAB_AFTER = new HashMap<>(), TOLD = new HashMap<>();
-    private static final Map<UUID, Reach> REACH = new HashMap<>();
+    private static final Map<UUID, Long> TOLD = new HashMap<>();
 
     static void init(IEventBus bus) {
         bus.addListener(CanopyHold::onDamage);
@@ -98,26 +90,15 @@ public final class CanopyHold {
     static void clear() {
         if (bar != null) bar.removeAllPlayers();
         bar = null;
-        HELD.clear();
-        GRAB_AFTER.clear();
+        quiet = 0;
         TOLD.clear();
-        REACH.clear();
     }
 
     public static boolean active(Canopy.Data d) {
         return d.story.getInt(CanopyStory.HOLD) == ACTIVE;
     }
 
-    /** How many of the three links are out. */
-    public static int out(Canopy.Data d) {
-        return 3 - Long.bitCount(d.bits & CanopyStation.SPLICED);
-    }
-
-    static boolean in(Canopy.Data d, int link) {
-        return (d.bits >> (CanopyStation.SPLICE_BIT + link) & 1) != 0;
-    }
-
-    /** STEWARD's people are here, or on the stairs: no link comes out until they are stopped. */
+    /** STEWARD's people are here, or on the stairs. */
     public static boolean busy(ServerLevel level, Canopy.Data d) {
         return d.story.getInt("Due") > 0 || !squad(level, d).isEmpty();
     }
@@ -172,6 +153,7 @@ public final class CanopyHold {
 
     // ---------------------------------------------------------------- start, finish
 
+    /** The lever is pulled: STEWARD sends its people, once. */
     public static void start(ServerLevel level, Canopy.Data d, ServerPlayer by) {
         CompoundTag s = d.story;
         clear();
@@ -179,26 +161,32 @@ public final class CanopyHold {
         s.putInt("Serial", s.getInt("Serial") + 1);
         s.putInt("Elapsed", 0);
         s.putInt("LoopAt", 0);
-        s.putInt("Due", 0);
-        s.putBoolean("Fighting", false);
-        s.remove("FreezeUntil");
-        s.remove("ThawLine");
-        d.bits = (d.bits | CanopyStation.ALARM | CanopyStation.SPLICED) & ~(CanopyStation.CONTACT | CanopyStation.DIMS | CanopyStation.MENDS);
-        d.setDirty();
+        s.putInt("Falls", 0);
         for (FacsimileEntity f : squad(level, d)) f.discard();
         for (FacsimileEntity f : hubStaff(level, d)) f.setNoAi(false);
+        s.remove("FreezeUntil");
+        s.remove("ThawLine");
         tidy(level, d);
         sound(level, d, 0, 26, -7, SoundEvents.BEACON_POWER_SELECT, 2F, 0.5F);
         for (ServerPlayer p : CanopyStory.aboard(level, d)) {
             if (Canopy.aboard(p)) StoryEvents.data(p).putInt(IN_HOLD_TAG, s.getInt("Serial"));
             took(d, p);
             Thoughts.drop(p, "canopy_");                                 // whatever was still waiting to be said is not what matters now
-            urgent(p, "canopy_link_0", Thoughts.SELF);
+            urgent(p, "canopy_fight", Thoughts.STEWARD);
         }
+        send(level, d);
         Canopy.refresh(level);
     }
 
-    /** Clears what somebody left anywhere in the core: nothing placed may shield a splice, a stair or a player. */
+    /** They are on the stairs: heard first, and stepping out only once there is somebody in the hub to meet. */
+    private static void send(ServerLevel level, Canopy.Data d) {
+        d.story.putInt("Due", ARRIVE_TICKS);
+        d.story.putBoolean("Fighting", true);
+        d.setDirty();
+        for (int[] door : SHAFT_DOOR) for (int k = 0; k < 3; k++) Scenes.after(1 + k * 8, () -> sound(level, d, door[0], door[1], door[2], SoundEvents.IRON_GOLEM_STEP, 3F, 0.7F));
+    }
+
+    /** Clears what somebody left anywhere in the core: nothing placed may shield a stair or a player. */
     private static void tidy(ServerLevel level, Canopy.Data d) {
         for (BlockPos at : BlockPos.betweenClosed(d.origin.offset(-22, 25, -22), d.origin.offset(22, 30, 22))) {
             int x = at.getX() - d.origin.getX(), z = at.getZ() - d.origin.getZ();
@@ -218,7 +206,7 @@ public final class CanopyHold {
     }
 
     /** What a hold says while it runs. Dropped when it stops: everything else waiting to be said still has its turn. */
-    private static final String[] HOLD_LINES = {"canopy_hold", "canopy_loop", "canopy_link", "canopy_back", "canopy_offer_", "canopy_accept", "canopy_wait_"};
+    private static final String[] HOLD_LINES = {"canopy_fight", "canopy_loop", "canopy_back", "canopy_offer_"};
 
     private static void hush(ServerPlayer p) {
         for (String line : HOLD_LINES) Thoughts.drop(p, line);
@@ -243,7 +231,6 @@ public final class CanopyHold {
         if (s.getInt(CanopyStory.HOLD) == DONE) return;
         long now = level.getGameTime();
         s.putInt(CanopyStory.HOLD, DONE);
-        s.putInt(CanopyStory.WAIT, 0);
         s.putLong("BarUntil", now + FREEZE_TICKS);
         d.bits &= ~(3L << CanopyStation.OUTER_BIT | 15L << CanopyStation.DOOR_BIT | CanopyStation.ALARM | CanopyStation.BRAKED | CanopyStation.DIMS | CanopyStation.MENDS | CanopyStation.HUB_POWER);
         d.bits |= CanopyStation.CONTACT | CanopyStation.BLACKOUT;                   // real darkness, and one amber lamp
@@ -302,7 +289,6 @@ public final class CanopyHold {
         for (FacsimileEntity f : squad(level, d)) {
             f.setTarget(null);
             f.getNavigation().stop();
-            f.getPersistentData().remove(LinemanGoal.BREAKER_TAG);
             f.removeEffect(MobEffects.GLOWING);
             f.setNoAi(true);
         }
@@ -362,64 +348,72 @@ public final class CanopyHold {
                 took(d, p);
             }
         if (now % 20 < STEP) vehicles(level, d);
-        int elapsed = s.getInt("Elapsed") + STEP, out = out(d);
+        int elapsed = s.getInt("Elapsed") + STEP;
         s.putInt("Elapsed", elapsed);
         d.setDirty();
-        if (out == 3) {
-            finish(level, d, false);
-            return;
-        }
+        List<FacsimileEntity> squad = new ArrayList<>(squad(level, d));
+        // Only the people sent for this fight count: any left from another go, so that beating or losing them ends nothing.
+        squad.removeIf(f -> {
+            if (f.getPersistentData().getInt(SERIAL_TAG) == serial) return false;
+            f.discard();
+            return true;
+        });
+        // A hold saved between two links, from when there were links to pull: they come up once, and that is the end of it.
+        if (!s.getBoolean("Fighting") && squad.isEmpty() && s.getInt("Due") == 0) send(level, d);
+        s.putBoolean("Fighting", true);
         // They come up the stairs only while there is somebody to meet.
         if (s.getInt("Due") > 0 && !here.isEmpty()) {
             s.putInt("Due", Math.max(0, s.getInt("Due") - STEP));
-            if (s.getInt("Due") == 0) round(level, d, out, here.size());
-        }
-        List<FacsimileEntity> squad = squad(level, d);
-        boolean busy = s.getInt("Due") > 0 || !squad.isEmpty();
-        if (!busy && !here.isEmpty() && s.getBoolean("Fighting")) {
-            s.putBoolean("Fighting", false);
-            sound(level, d, 0, 26, 0, SoundEvents.BEACON_ACTIVATE, 2F, 1.2F);
-            for (ServerPlayer p : here) {
-                letGo(p);
-                urgent(p, "canopy_link_free", Thoughts.SELF);
+            if (s.getInt("Due") == 0) {
+                int of = squadOf(here.size(), s.getInt("Falls"));
+                arrive(level, d, 0, (of + 1) / 2);
+                arrive(level, d, 1, of / 2);
+                squad = squad(level, d);
             }
         }
-        // The room shows how far it has got: a third of the light goes with each link. No door in it is shut.
-        long want = d.bits & ~(CanopyStation.DIMS | CanopyStation.MENDS | CanopyStation.BRAKED | 3L << CanopyStation.OUTER_BIT | 15L << CanopyStation.DOOR_BIT) | CanopyStation.ALARM;
-        for (int k = 0; k < out; k++) want |= 1L << (CanopyStation.DIM_BIT + k);
-        d.bits = want;
-        if (busy) {
-            restrain(level, d, here, squad, now);
-            if (now % 40 < STEP) assign(d, here, squad);
-            for (FacsimileEntity f : squad) {
-                f.addEffect(new MobEffectInstance(MobEffects.GLOWING, 40, 0, false, false));      // where they are, through any wall
-                climb(d, f);
-            }
-        } else if (now % 10 < STEP) beams(level, d);
+        // All of them down, with somebody there to have done it: it is over. (Two seconds of it, so that people not yet loaded are not taken for beaten.)
+        quiet = s.getInt("Due") == 0 && squad.isEmpty() && !here.isEmpty() && loaded(level, d) ? quiet + STEP : 0;
+        if (quiet >= 40) {
+            finish(level, d, false);
+            return;
+        }
+        // The lights are down for it. No door in the room is shut.
+        d.bits = d.bits & ~(CanopyStation.DIMS | CanopyStation.MENDS | CanopyStation.BRAKED | 3L << CanopyStation.OUTER_BIT | 15L << CanopyStation.DOOR_BIT) | CanopyStation.ALARM | 1L << CanopyStation.DIM_BIT;
+        for (FacsimileEntity f : squad) {
+            f.addEffect(new MobEffectInstance(MobEffects.GLOWING, 40, 0, false, false));      // where they are, through any wall
+            climb(d, f);
+        }
         // A participant who goes over the side is brought back in. Nobody is ever pulled out of the sky on their way here.
         for (ServerPlayer p : CanopyStory.aboard(level, d))
             if (p.isAlive() && p.getY() < d.origin.getY() - 24 && participant(d, p) && p.getVehicle() == null && !p.isFallFlying()
                     && !p.gameMode.isCreative() && !p.isSpectator() && p.fallDistance > 4F) back(level, d, p);
         if (elapsed - s.getInt("LoopAt") >= 800) {
             s.putInt("LoopAt", elapsed);
-            for (ServerPlayer p : here) if (!Story.has(p, "marian_contact")) flavour(p, "canopy_loop_" + (1 + out), Thoughts.MARIAN);
+            for (ServerPlayer p : here) if (!Story.has(p, "marian_contact")) flavour(p, "canopy_loop_" + (1 + elapsed / 800 % 3), Thoughts.MARIAN);
         }
-        bars(level, d, out, squad.size());
+        bars(level, d, squad.size());
     }
 
-    /** A pillar of light on every link that can be pulled now: what to use, seen from anywhere in the room. */
-    private static void beams(ServerLevel level, Canopy.Data d) {
-        for (int i = 0; i < 3; i++) {
-            if (!in(d, i)) continue;
-            Vec3 at = Vec3.atCenterOf(d.origin.offset(CanopyStation.SPLICES[i]));
-            for (double y = 0.7; y <= 4; y += 0.5) level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + y, at.z, 1, 0.05, 0.1, 0.05, 0);
-            level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 4, 0.5, 0.5, 0.5, 0.01);
-        }
+    /** Whether everybody who might be standing in the hub has been loaded with it. */
+    private static boolean loaded(ServerLevel level, Canopy.Data d) {
+        for (int cx = d.origin.getX() - 26 >> 4; cx <= d.origin.getX() + 26 >> 4; cx++)
+            for (int cz = d.origin.getZ() - 26 >> 4; cz <= d.origin.getZ() + 26 >> 4; cz++)
+                if (!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(cx, cz))) return false;
+        return true;
+    }
+
+    /** A pillar of light on the carrier lever until it is pulled: what to use, seen from anywhere in the room. */
+    private static void beam(ServerLevel level, Canopy.Data d) {
+        if (inHub(level, d).stream().noneMatch(p -> inCore(d, p))) return;
+        Vec3 at = Vec3.atCenterOf(d.origin.offset(CanopyStation.CONSOLE));
+        for (double y = 0.7; y <= 4; y += 0.5) level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + y, at.z, 1, 0.05, 0.1, 0.05, 0);
+        level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 3, 0.4, 0.4, 0.4, 0.01);
     }
 
     /** When it is over the bar says so for a moment, and STEWARD's people stand, then go. */
     private static void idle(ServerLevel level, Canopy.Data d) {
         CompoundTag s = d.story;
+        if (s.getInt(CanopyStory.HOLD) == IDLE && level.getGameTime() % 10 < STEP) beam(level, d);
         long now = level.getGameTime(), thaw = s.getLong("FreezeUntil");
         if (thaw != 0 && now >= thaw) {
             if (s.contains("ThawLine")) {
@@ -462,169 +456,39 @@ public final class CanopyHold {
         for (ServerPlayer p : watching) bar.addPlayer(p);
     }
 
-    /** The one bar: how much of the carrier is left, a third a link, and in words the one thing to do next. */
-    static Component task(Canopy.Data d, int out, int left) {
-        if (left > 0) return Component.translatable("bossbar.allclear.canopy_stop", out, left);
-        if (d.story.getInt("Due") > 0) return Component.translatable("bossbar.allclear.canopy_coming", out);
-        return out == 0 ? Component.translatable("bossbar.allclear.canopy_pull_first") : Component.translatable("bossbar.allclear.canopy_pull_next", out);
+    /** The one bar: in words, the one thing to do. */
+    static Component task(int left) {
+        return left > 0 ? Component.translatable("bossbar.allclear.canopy_stop", left) : Component.translatable("bossbar.allclear.canopy_coming");
     }
 
-    private static void bars(ServerLevel level, Canopy.Data d, int out, int left) {
-        if (bar == null) bar = new ServerBossEvent(Component.empty(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
-        bar.setName(task(d, out, left));
-        bar.setProgress((3 - out) / 3F);
-        bar.setColor(left > 0 || d.story.getInt("Due") > 0 ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.BLUE);
+    private static void bars(ServerLevel level, Canopy.Data d, int left) {
+        if (bar == null) bar = new ServerBossEvent(Component.empty(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
+        bar.setName(task(left));
+        bar.setProgress(left == 0 ? 1F : Math.min(1F, left / (float) Math.max(1, d.story.getInt("Sent"))));
+        bar.setColor(BossEvent.BossBarColor.RED);
         watch(bar, CanopyStory.aboard(level, d));
-    }
-
-    // ---------------------------------------------------------------- the links
-
-    /** Pulls a link: at once, and for good. While STEWARD's people are about they hold the rest in. */
-    public static void pull(ServerLevel level, Canopy.Data d, ServerPlayer p, int i) {
-        CompoundTag s = d.story;
-        int hold = s.getInt(CanopyStory.HOLD);
-        if (hold != ACTIVE) {
-            Thoughts.think(p, hold == DONE ? "canopy_console_dead" : "canopy_splice_locked");
-            CanopyStory.bar(p, hold == DONE ? "message.allclear.canopy.splice_done" : "message.allclear.canopy.splice_locked");
-            return;
-        }
-        if (!in(d, i)) {
-            CanopyStory.bar(p, "message.allclear.canopy.splice_is_out");
-            return;
-        }
-        BlockPos at = d.origin.offset(CanopyStation.SPLICES[i]);
-        if (busy(level, d)) {
-            level.playSound(null, at, SoundEvents.CHAIN_HIT, SoundSource.BLOCKS, 1.5F, 0.6F);
-            CanopyStory.bar(p, "message.allclear.canopy.link_held");
-            return;
-        }
-        d.bits &= ~(1L << (CanopyStation.SPLICE_BIT + i));
-        d.setDirty();
-        level.playSound(null, at, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.BLOCKS, 2F, 1.2F);
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 40, 0.4, 0.4, 0.4, 0.2);
-        int out = out(d);
-        if (out == 3) {
-            finish(level, d, false);
-            return;
-        }
-        s.putInt("Due", ARRIVE_TICKS);
-        s.putBoolean("Fighting", true);
-        for (int[] door : SHAFT_DOOR) for (int k = 0; k < 3; k++) Scenes.after(1 + k * 8, () -> sound(level, d, door[0], door[1], door[2], SoundEvents.IRON_GOLEM_STEP, 3F, 0.7F));
-        boolean dark = out == 2 && s.getInt(CanopyStory.ROUTE) == CanopyStory.POWER;
-        if (dark) sound(level, d, 0, 26, 0, SoundEvents.BEACON_DEACTIVATE, 3F, 0.5F);
-        for (ServerPlayer q : inHub(level, d)) {
-            if (dark && inCore(d, q)) q.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 120, 0, false, false, true));
-            urgent(q, out == 1 ? "canopy_link_1" : dark ? "canopy_link_2_dark" : "canopy_link_2", Thoughts.STEWARD);
-        }
-        Canopy.refresh(level);
-    }
-
-    /** Each Lineman goes to a link that is still in and stands holding it: the one with the fewest on it, and of those the farthest from any player. */
-    static void assign(Canopy.Data d, List<ServerPlayer> here, List<FacsimileEntity> squad) {
-        int[] count = new int[3];
-        List<FacsimileEntity> free = new ArrayList<>();
-        for (FacsimileEntity f : squad) {
-            if (f.getKind() != FacsimileEntity.SquadKind.LINEMAN || f.isNoAi()) continue;
-            int mine = assigned(d, f);
-            if (mine >= 0 && in(d, mine) && count[mine] == 0) count[mine]++;
-            else free.add(f);
-        }
-        for (FacsimileEntity f : free) {
-            int best = -1;
-            double bestFar = -1;
-            for (int i = 0; i < 3; i++) {
-                if (!in(d, i)) continue;
-                Vec3 at = Vec3.atCenterOf(d.origin.offset(CanopyStation.SPLICES[i]));
-                double far = Double.MAX_VALUE;
-                for (ServerPlayer p : here) far = Math.min(far, p.distanceToSqr(at));
-                if (best < 0 || count[i] < count[best] || count[i] == count[best] && far > bestFar) {
-                    best = i;
-                    bestFar = far;
-                }
-            }
-            if (best < 0) continue;
-            count[best]++;
-            f.getPersistentData().putLong(LinemanGoal.BREAKER_TAG, d.origin.offset(CanopyStation.SPLICES[best]).asLong());
-            f.getPersistentData().putBoolean(LinemanGoal.IDLE_TAG, false);
-        }
-        for (FacsimileEntity f : squad) if (f.getKind() == FacsimileEntity.SquadKind.LINEMAN) via(d, f);
-    }
-
-    /**
-     * The core is two halves joined at the rim, and the way round is longer than one path can see: a Lineman whose
-     * splice is in the other half walks to the gap first, by whichever of the two stands open and is shorter.
-     */
-    private static void via(Canopy.Data d, FacsimileEntity f) {
-        CompoundTag pd = f.getPersistentData();
-        BlockPos to = BlockPos.of(pd.getLong(LinemanGoal.BREAKER_TAG)).subtract(d.origin);
-        int[] l = local(d, f);
-        int side = to.getZ() > 0 ? 1 : -1, best = 0;
-        double bestWay = Double.MAX_VALUE;
-        if (l[2] * side <= 0 && inCore(d, f))
-            for (int gap = 0; gap < 2; gap++) {
-                if ((d.bits >> (CanopyStation.DOOR_BIT + 2 + gap) & 1) != 0) continue;
-                int x = gap == 0 ? 20 : -20;
-                double way = Math.hypot(l[0] - x, l[2]) + Math.hypot(to.getX() - x, to.getZ());
-                if (way < bestWay) {
-                    bestWay = way;
-                    best = x;
-                }
-            }
-        if (best == 0) pd.remove(LinemanGoal.VIA_TAG);
-        else pd.putLong(LinemanGoal.VIA_TAG, d.origin.offset(best, 25, 2 * side).asLong());
-    }
-
-    /** The splice a Lineman has been sent to, or -1. */
-    public static int assigned(Canopy.Data d, FacsimileEntity f) {
-        if (!f.getPersistentData().contains(LinemanGoal.BREAKER_TAG)) return -1;
-        long to = f.getPersistentData().getLong(LinemanGoal.BREAKER_TAG);
-        for (int i = 0; i < 3; i++) if (to == d.origin.offset(CanopyStation.SPLICES[i]).asLong()) return i;
-        return -1;
     }
 
     // ---------------------------------------------------------------- STEWARD's people
 
-    /** Who comes after link {@code out} (1 or 2) is pulled: {linemen, sentries}. More of each in company; a sentry fewer after three falls. */
-    public static int[] roundOf(int out, int players, int falls) {
-        int extra = Math.max(0, Math.min(3, players - 1));
-        return new int[]{2 + extra, Math.max(1, (out <= 1 ? 1 : 2) + extra - (falls >= 3 ? 1 : 0))};
-    }
-
-    private static void round(ServerLevel level, Canopy.Data d, int out, int players) {
-        int[] of = roundOf(out, players, d.story.getInt("Falls"));
-        // Half by each stair, and never two sentries by the same one while there is another.
-        arrive(level, d, 0, (of[0] + 1) / 2, of[1] / 2);
-        arrive(level, d, 1, of[0] / 2, (of[1] + 1) / 2);
+    /** How many come: three for one player, one more for each player more, and one fewer after three falls. */
+    public static int squadOf(int players, int falls) {
+        return 3 + Math.max(0, Math.min(3, players - 1)) - (falls >= 3 ? 1 : 0);
     }
 
     /** STEWARD's people step out of a stair shaft on the core's landing. */
-    public static void arrive(ServerLevel level, Canopy.Data d, int shaft, int linemen, int sentries) {
+    public static void arrive(ServerLevel level, Canopy.Data d, int shaft, int count) {
         List<ServerPlayer> here = inHub(level, d);
         Vec3 at = shaft(d, shaft);
-        for (int k = 0; k < linemen + sentries; k++) {
+        for (int k = 0; k < count; k++) {
             FacsimileEntity f = ModEntities.FACSIMILE.get().spawn(level, BlockPos.containing(at), MobSpawnType.EVENT);
             if (f == null) continue;
-            boolean lineman = k < linemen;
             f.setRole(FacsimileEntity.Role.SQUAD);
-            f.setKind(lineman ? FacsimileEntity.SquadKind.LINEMAN : FacsimileEntity.SquadKind.BRAWLER);
+            f.setKind(FacsimileEntity.SquadKind.BRAWLER);
             FacsimileScaling.apply(f, RestlessScaling.milestone(level));
-            if (lineman) {
-                // Killing one should cost less than the splice it would have put back.
-                var health = f.getAttribute(Attributes.MAX_HEALTH);
-                if (health != null) {
-                    health.removeModifier(FacsimileScaling.ID);
-                    health.setBaseValue(LINEMAN_HEALTH);
-                }
-                f.setHealth(f.getMaxHealth());
-                f.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.LIGHTNING_ROD));
-                ItemStack cap = new ItemStack(Items.LEATHER_HELMET);
-                cap.set(net.minecraft.core.component.DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(0xF2C21A, false));
-                f.setItemSlot(EquipmentSlot.HEAD, cap);
-            } else {
-                f.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
-                f.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-                if (!here.isEmpty()) f.setTarget(here.get(k % here.size()));
-            }
+            f.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+            f.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+            if (!here.isEmpty()) f.setTarget(here.get(k % here.size()));
             for (EquipmentSlot slot : EquipmentSlot.values()) f.setDropChance(slot, 0F);
             // The way round to somebody in the other half is fifty blocks and more.
             var range = f.getAttribute(Attributes.FOLLOW_RANGE);
@@ -635,7 +499,8 @@ public final class CanopyHold {
             f.getPersistentData().putInt(SERIAL_TAG, d.story.getInt("Serial"));
         }
         sound(level, d, SHAFT_DOOR[shaft][0], SHAFT_DOOR[shaft][1], SHAFT_DOOR[shaft][2], SoundEvents.IRON_DOOR_OPEN, 2F, 0.7F);
-        assign(d, here, squad(level, d));
+        d.story.putInt("Sent", squad(level, d).size());
+        d.setDirty();
     }
 
     /** The safety net: one of the hold's figures that has ended up anywhere but the core is brought back by the stairs, so none is ever out of reach. */
@@ -655,106 +520,11 @@ public final class CanopyHold {
 
     // ---------------------------------------------------------------- the staff
 
-    private static void letGo(ServerPlayer p) {
-        if (HELD.remove(p.getUUID()) != null) p.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
-    }
-
-    /** During a hold the staff cannot be hurt. Struck, one lets go and stands off for twenty seconds. */
+    /** During a hold the staff cannot be hurt: they are not in it. */
     private static void onDamage(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof FacsimileEntity f) || !(f.level() instanceof ServerLevel level) || !Canopy.isStaff(f)) return;
         Canopy.Data d = Canopy.Data.get(level.getServer());
-        if (d.origin == null || !active(d)) return;
-        event.setCanceled(true);
-        if (!(event.getSource().getEntity() instanceof ServerPlayer p)) return;
-        long now = level.getGameTime();
-        if (GRAB_AFTER.getOrDefault(f.getUUID(), 0L) < now + 200)
-            CanopyStory.bar(p, "message.allclear.canopy.staff_says", com.tmac2k.allclear.entity.SettlerTalk.nameOf(f), Component.translatable("dialogue.allclear.settler.canopy_hold.let_go"));
-        GRAB_AFTER.put(f.getUUID(), now + 400);
-        REACH.remove(f.getUUID());
-        HELD.entrySet().removeIf(e -> {
-            if (!e.getValue().holder().equals(f.getUUID())) return false;
-            ServerPlayer held = level.getServer().getPlayerList().getPlayer(e.getKey());
-            if (held != null) held.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
-            return true;
-        });
-    }
-
-    /**
-     * The staff do not hit. One that reaches a player stops, says "Excuse me." and reaches for a second; anyone still
-     * within arm's length is taken by the arm: slowed, drawn back, apologised to, and unable to pull a splice until
-     * they step away from it or make it let go.
-     */
-    private static void restrain(ServerLevel level, Canopy.Data d, List<ServerPlayer> here, List<FacsimileEntity> squad, long now) {
-        for (Iterator<Map.Entry<UUID, Held>> it = HELD.entrySet().iterator(); it.hasNext(); ) {
-            Map.Entry<UUID, Held> e = it.next();
-            ServerPlayer p = level.getServer().getPlayerList().getPlayer(e.getKey());
-            Entity holder = level.getEntity(e.getValue().holder());
-            if (p != null && holder != null && now < e.getValue().until() && p.distanceToSqr(holder) <= 3.5 * 3.5) continue;
-            if (p != null) p.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
-            it.remove();
-        }
-        List<ServerPlayer> targets = new ArrayList<>();
-        for (ServerPlayer p : here) {
-            if (!inCore(d, p) || p.gameMode.isCreative()) continue;
-            boolean sentry = false;
-            for (FacsimileEntity f : squad) if (f.getKind() != FacsimileEntity.SquadKind.LINEMAN && f.distanceToSqr(p) <= 16) sentry = true;
-            if (!sentry) targets.add(p);                                                                         // never with a sentry on them
-        }
-        List<FacsimileEntity> all = hubStaff(level, d), staff = new ArrayList<>();
-        for (FacsimileEntity f : all) if (inCore(d, f) && f.getRole() == FacsimileEntity.Role.SETTLER && !f.isDark()) staff.add(f);
-        // One more of the staff for each player more, brought up from the floors below.
-        int wanted = Math.min(5, 2 + Math.min(3, here.size() - 1));
-        if (staff.size() < wanted && staff.size() >= 2 && now % 100 < STEP)
-            for (FacsimileEntity f : all) {
-                int ly = f.getBlockY() - d.origin.getY();
-                if (ly < 8 || ly >= 24 || f.getRole() != FacsimileEntity.Role.SETTLER) continue;
-                int door = staff.size() % 2;
-                Vec3 to = shaft(d, door);
-                f.teleportTo(to.x, to.y, to.z);
-                sound(level, d, SHAFT_DOOR[door][0], 25, SHAFT_DOOR[door][2], SoundEvents.IRON_DOOR_OPEN, 1.5F, 0.9F);
-                break;
-            }
-        for (FacsimileEntity f : staff) {
-            if (GRAB_AFTER.getOrDefault(f.getUUID(), 0L) > now) continue;
-            String name = com.tmac2k.allclear.entity.SettlerTalk.nameOf(f);
-            Reach reach = REACH.get(f.getUUID());
-            if (reach != null) {
-                ServerPlayer p = level.getServer().getPlayerList().getPlayer(reach.player());
-                f.getNavigation().stop();
-                if (p != null) f.getLookControl().setLookAt(p, 30F, 30F);
-                if (now - reach.at() < 20) continue;
-                REACH.remove(f.getUUID());
-                if (p == null || !targets.contains(p) || f.distanceToSqr(p) > 3 * 3 || HELD.containsKey(p.getUUID())) {
-                    GRAB_AFTER.put(f.getUUID(), now + 60);
-                    continue;
-                }
-                GRAB_AFTER.put(f.getUUID(), now + 240);
-                HELD.put(p.getUUID(), new Held(f.getUUID(), now + 60));
-                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1, false, false, true));
-                Vec3 away = f.position().subtract(p.position()).multiply(1, 0, 1);
-                if (away.lengthSqr() > 1e-4) {
-                    p.setDeltaMovement(p.getDeltaMovement().add(away.normalize().scale(0.3)));
-                    p.hurtMarked = true;
-                }
-                f.swing(InteractionHand.MAIN_HAND, true);
-                level.playSound(null, p.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1F, 0.8F);
-                CanopyStory.bar(p, "message.allclear.canopy.staff_says", name, Component.translatable("dialogue.allclear.settler.canopy_hold." + (1 + f.getRandom().nextInt(CanopyStory.STAFF_HOLD_LINES))));
-                continue;
-            }
-            ServerPlayer near = null;
-            for (ServerPlayer p : targets) if (!HELD.containsKey(p.getUUID()) && (near == null || p.distanceToSqr(f) < near.distanceToSqr(f))) near = p;
-            if (near == null) continue;
-            if (f.distanceToSqr(near) > 2.4 * 2.4) {
-                if (now % 20 < STEP) f.getNavigation().moveTo(near, 1.15);
-                continue;
-            }
-            REACH.put(f.getUUID(), new Reach(near.getUUID(), now));
-            f.getNavigation().stop();
-            f.getLookControl().setLookAt(near, 30F, 30F);
-            f.swing(InteractionHand.MAIN_HAND, true);
-            level.playSound(null, f.blockPosition(), SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.NEUTRAL, 1F, 1.2F);
-            CanopyStory.bar(near, "message.allclear.canopy.staff_says", name, Component.translatable("dialogue.allclear.settler.canopy_hold.excuse"));
-        }
+        if (d.origin != null && active(d)) event.setCanceled(true);
     }
 
     // ---------------------------------------------------------------- nothing left in the core
@@ -786,7 +556,7 @@ public final class CanopyHold {
         refuse(event.getEntity());
     }
 
-    /** Until the carrier is down nothing is put down in the core (nor, during a hold, in the hub): no walls round a splice, no box to sit in. */
+    /** Until the carrier is down nothing is put down in the core (nor, during a hold, in the hub): no walls round the lever, no box to sit in. */
     private static void onPlace(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getLevel() instanceof Level level) || !guarded(level, event.getPos())) return;
         if (event.getEntity() instanceof ServerPlayer p && p.gameMode.isCreative() && p.hasPermissions(2)) return;
@@ -816,7 +586,6 @@ public final class CanopyHold {
         p.clearFire();
         p.getPersistentData().putInt(Canopy.EXPOSURE_TAG, 0);
         p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 4, false, false, true));
-        letGo(p);
         if (active(d)) {
             d.story.putInt("Falls", d.story.getInt("Falls") + 1);
             d.setDirty();

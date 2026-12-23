@@ -8,13 +8,13 @@
 	images: [
 		{ height: 5.0d, id: "37A506FAFFD1B20B", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 8.25d, x: 3.0d, y: 0.5d }
 		{ height: 0.5d, id: "1B4BB9DF9C23D434", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_0.png", order: 1, rotation: 0.0d, width: 2.75d, x: 0.7d, y: -2.0d }
-		{ height: 5.0d, id: "37A505FAFFD1B058", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 10.375d, x: 13.0625d, y: 0.5d }
+		{ height: 5.0d, id: "37A505FAFFD1B058", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 4.375d, x: 10.0625d, y: 0.5d }
 		{ height: 0.5d, id: "1B4BBADF9C23D5E7", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_1.png", order: 1, rotation: 0.0d, width: 1.6428571428571428d, x: 9.14642857142857d, y: -2.0d }
-		{ height: 5.0d, id: "37A508FAFFD1B571", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 12.375d, x: 25.1875d, y: 0.5d }
-		{ height: 0.5d, id: "1B4BBBDF9C23D79A", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_2.png", order: 1, rotation: 0.0d, width: 3.6785714285714284d, x: 21.289285714285715d, y: -2.0d }
-		{ height: 5.0d, id: "37A507FAFFD1B3BE", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 6.25d, x: 35.25d, y: 0.5d }
-		{ height: 0.5d, id: "1B4BBCDF9C23D94D", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_3.png", order: 1, rotation: 0.0d, width: 2.5d, x: 33.825d, y: -2.0d }
-		{ height: 1.1d, id: "1B48EC8F4E180DFD", image: "allclear:textures/gui/quests/labels/banner_line_of_sight.png", order: -1, rotation: 0.0d, width: 10.915384615384616d, x: 18.625d, y: -3.2d }
+		{ height: 5.0d, id: "37A508FAFFD1B571", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 4.578571428571429d, x: 15.289285714285715d, y: 0.5d }
+		{ height: 0.5d, id: "1B4BBBDF9C23D79A", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_2.png", order: 1, rotation: 0.0d, width: 3.6785714285714284d, x: 15.289285714285713d, y: -2.0d }
+		{ height: 5.0d, id: "37A507FAFFD1B3BE", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 6.25d, x: 21.45357142857143d, y: 0.5d }
+		{ height: 0.5d, id: "1B4BBCDF9C23D94D", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_3.png", order: 1, rotation: 0.0d, width: 2.5d, x: 20.02857142857143d, y: -2.0d }
+		{ height: 1.1d, id: "1B48EC8F4E180DFD", image: "allclear:textures/gui/quests/labels/banner_line_of_sight.png", order: -1, rotation: 0.0d, width: 10.915384615384616d, x: 11.726785714285715d, y: -3.2d }
 	]
 	order_index: 2
 	quest_links: [ ]
@@ -112,59 +112,17 @@
 		}
 		{
 			dependencies: ["4052B36B8B77E902"]
-			icon: { id: "minecraft:lever" }
-			id: "588E21E414F82827"
-			rewards: [
-				{ count: 16, id: "53CB40D0DB2E92FE", item: { count: 1, id: "minecraft:redstone" }, type: "item" }
-				{ id: "53CB41D0DB2E94B1", type: "xp", xp: 200 }
-			]
-			tasks: [
-				{ advancement: "allclear:story/horizon_power", criterion: "", icon: { id: "minecraft:lever" }, id: "58AEFA92E53A5628", type: "advancement" }
-			]
-			x: 11.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["588E21E414F82827"]
-			icon: { id: "allclear:domeglass" }
-			id: "5E7C289B395CD3FA"
-			rewards: [
-				{ count: 4, id: "2C832C440342D391", item: { count: 1, id: "minecraft:amethyst_shard" }, type: "item" }
-				{ id: "2C832B440342D1DE", type: "xp", xp: 200 }
-			]
-			tasks: [
-				{ advancement: "allclear:story/horizon_lens", criterion: "", icon: { id: "allclear:domeglass" }, id: "5D326D6DEC48F2DB", type: "advancement" }
-			]
-			x: 13.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["5E7C289B395CD3FA"]
-			icon: { id: "minecraft:calibrated_sculk_sensor" }
-			id: "1D44310927A79C59"
-			rewards: [
-				{ count: 16, id: "5CEFA3483C843F4C", item: { count: 1, id: "minecraft:copper_ingot" }, type: "item" }
-				{ id: "5CEFA4483C8440FF", type: "xp", xp: 250 }
-			]
-			tasks: [
-				{ advancement: "allclear:story/horizon_linked", criterion: "", icon: { id: "minecraft:calibrated_sculk_sensor" }, id: "6CB97B379D9F1066", type: "advancement" }
-			]
-			x: 15.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["1D44310927A79C59"]
 			icon: { id: "minecraft:ochre_froglight" }
 			id: "07A38E9B081BC161"
 			rewards: [
-				{ id: "6CFEBADD94F51BB6", type: "xp", xp: 400 }
+				{ id: "6CFEBADD94F51BB6", type: "xp", xp: 600 }
 			]
 			shape: "hexagon"
 			size: 1.5d
 			tasks: [
 				{ advancement: "allclear:story/canopy_found", criterion: "", icon: { id: "minecraft:ochre_froglight" }, id: "0727D412A0BB426C", type: "advancement" }
 			]
-			x: 17.0d
+			x: 11.0d
 			y: 0.0d
 		}
 		{
@@ -179,7 +137,7 @@
 			tasks: [
 				{ id: "15E7C1820BD3DAEE", type: "checkmark" }
 			]
-			x: 11.0d
+			x: 9.0d
 			y: 2.0d
 		}
 		{
@@ -197,7 +155,24 @@
 			tasks: [
 				{ advancement: "allclear:story/canopy_aboard", criterion: "", icon: { id: "allclear:domeglass_visor" }, id: "7242B7AA7019E064", type: "advancement" }
 			]
-			x: 20.125d
+			x: 14.226785714285715d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6E8336A3C820B6BF"]
+			hide_until_deps_complete: true
+			icon: { id: "minecraft:lever" }
+			id: "1FC6B9BEFAA7A7E7"
+			rewards: [
+				{ count: 2, id: "10EA94903D3B71F8", item: { count: 1, id: "minecraft:golden_apple" }, type: "item" }
+				{ id: "10EA95903D3B73AB", type: "xp", xp: 900 }
+			]
+			shape: "hexagon"
+			size: 1.5d
+			tasks: [
+				{ advancement: "allclear:story/carrier_cut", criterion: "", icon: { id: "minecraft:lever" }, id: "70C63D94D6AEEA06", type: "advancement" }
+			]
+			x: 16.226785714285715d
 			y: 0.0d
 		}
 		{
@@ -205,17 +180,18 @@
 			hide_until_deps_complete: true
 			icon: { id: "allclear:still_banner" }
 			id: "6806F9E0D640048C"
+			optional: true
 			rewards: [
 				{ id: "4BF016581667B38D", type: "xp", xp: 150 }
 			]
 			tasks: [
 				{ advancement: "allclear:story/canopy_staff", criterion: "", icon: { id: "allclear:still_banner" }, id: "5B38F4DCFCC6D8F7", type: "advancement" }
 			]
-			x: 22.125d
-			y: 0.0d
+			x: 14.226785714285715d
+			y: 2.0d
 		}
 		{
-			dependencies: ["6806F9E0D640048C"]
+			dependencies: ["6E8336A3C820B6BF"]
 			hide_until_deps_complete: true
 			icon: { id: "minecraft:music_disc_13" }
 			id: "4CC5A2C6177777A4"
@@ -227,54 +203,8 @@
 			tasks: [
 				{ advancement: "allclear:story/canopy_archive", criterion: "", icon: { id: "minecraft:music_disc_13" }, id: "31B43B32959BF6E3", type: "advancement" }
 			]
-			x: 24.125d
-			y: 1.5d
-		}
-		{
-			dependencies: ["6806F9E0D640048C"]
-			hide_until_deps_complete: true
-			icon: { id: "minecraft:tripwire_hook" }
-			id: "26A82029D3DEBCAF"
-			rewards: [
-				{ id: "26A91247D1DA2EEA", type: "xp", xp: 250 }
-			]
-			shape: "gear"
-			tasks: [
-				{ advancement: "allclear:story/canopy_route", criterion: "", icon: { id: "minecraft:tripwire_hook" }, id: "4BE0EF8100778DD0", type: "advancement" }
-			]
-			x: 26.125d
-			y: 0.0d
-		}
-		{
-			dependencies: ["26A82029D3DEBCAF"]
-			hide_until_deps_complete: true
-			icon: { id: "allclear:monitor" }
-			id: "782474ED9DC7C390"
-			rewards: [
-				{ id: "4A2E6184D70554CD", type: "xp", xp: 200 }
-			]
-			tasks: [
-				{ advancement: "allclear:story/canopy_offer", criterion: "", icon: { id: "allclear:monitor" }, id: "3E02CF4B3B0969CB", type: "advancement" }
-			]
-			x: 28.125d
-			y: 0.0d
-		}
-		{
-			dependencies: ["782474ED9DC7C390"]
-			hide_until_deps_complete: true
-			icon: { id: "minecraft:lightning_rod" }
-			id: "1FC6B9BEFAA7A7E7"
-			rewards: [
-				{ count: 2, id: "10EA94903D3B71F8", item: { count: 1, id: "minecraft:golden_apple" }, type: "item" }
-				{ id: "10EA95903D3B73AB", type: "xp", xp: 500 }
-			]
-			shape: "hexagon"
-			size: 1.5d
-			tasks: [
-				{ advancement: "allclear:story/carrier_cut", criterion: "", icon: { id: "minecraft:lightning_rod" }, id: "70C63D94D6AEEA06", type: "advancement" }
-			]
-			x: 30.125d
-			y: 0.0d
+			x: 16.226785714285715d
+			y: 2.0d
 		}
 		{
 			dependencies: ["1FC6B9BEFAA7A7E7"]
@@ -290,7 +220,7 @@
 			tasks: [
 				{ advancement: "allclear:story/marian_contact", criterion: "", icon: { id: "allclear:crew_patch_1" }, id: "11CD87705FD7E795", type: "advancement" }
 			]
-			x: 33.375d
+			x: 19.57857142857143d
 			y: 0.0d
 		}
 		{
@@ -308,7 +238,7 @@
 			tasks: [
 				{ advancement: "allclear:story/report_sent", criterion: "", icon: { id: "minecraft:writable_book" }, id: "34BC59A7455BDECD", type: "advancement" }
 			]
-			x: 35.375d
+			x: 21.57857142857143d
 			y: 0.0d
 		}
 		{
@@ -323,7 +253,7 @@
 			tasks: [
 				{ advancement: "allclear:story/report_warned", criterion: "", icon: { id: "minecraft:redstone_torch" }, id: "0D98352369500190", type: "advancement" }
 			]
-			x: 35.375d
+			x: 21.57857142857143d
 			y: 2.0d
 		}
 		{
@@ -339,7 +269,7 @@
 			tasks: [
 				{ advancement: "allclear:story/shipment_sent", criterion: "", icon: { id: "allclear:cradlium_block" }, id: "2E30E33242478B6E", type: "advancement" }
 			]
-			x: 33.375d
+			x: 19.57857142857143d
 			y: 2.0d
 		}
 		{
@@ -354,7 +284,7 @@
 			tasks: [
 				{ advancement: "allclear:story/ending_too_late", criterion: "", icon: { id: "minecraft:wither_rose" }, id: "09A356229227AE08", type: "advancement" }
 			]
-			x: 37.375d
+			x: 23.57857142857143d
 			y: 0.0d
 		}
 	]

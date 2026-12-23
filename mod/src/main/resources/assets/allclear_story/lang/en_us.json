@@ -491,11 +491,6 @@ Readiness +15.",
   "thought.allclear.crew_castillo_letter": "CASTILLO: Her hands are worse. I knew they would be. ...The smoky tea. He didn't even charge her.",
   "thought.allclear.crew_mori_letter": "MORI: A white stripe all the way round. It is only quartz. I'm going to tell her it isn't.",
   "thought.allclear.crew_haddad_letter": "HADDAD: She waited for me to check it. Berth fourteen. A window. ...I'll need to borrow a pen.",
-  "thought.allclear.crew_adeyemi_unread": "ADEYEMI: He wrote? ...Every day? Don't tell me what it said. I'll ask him.",
-  "thought.allclear.crew_voss_unread": "VOSS: So there's one from Emil and it's still up there. It's all right. He'll say it again, louder.",
-  "thought.allclear.crew_castillo_unread": "CASTILLO: Still on a shelf. Then somebody knows where it is. That's better than most of what I've lost.",
-  "thought.allclear.crew_mori_unread": "MORI: She'll have written about a rock. She always does. I'd have liked to know which one.",
-  "thought.allclear.crew_haddad_unread": "HADDAD: You had room for three. I'd have made the same count. Give me a minute.",
   "thought.allclear.steward_unkind": "STEWARD: That wasn't kind. They'll worry. I'll send them something reassuring.",
   "thought.allclear.steward_thanks": "STEWARD: Thank you. That was the right thing to tell them.",
   "entity.minecraft.wither": "Armistice",
@@ -1638,5 +1633,4 @@ Readiness +15.",
   "item.productivebees.honeycomb_cradlium": "Cradlium Comb",
   "item.productivebees.honeycomb_vigilite": "Vigilite Comb",
   "item.productivebees.honeycomb_hexium": "Hexium Comb"
-
 }

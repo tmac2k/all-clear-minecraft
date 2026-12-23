@@ -313,8 +313,7 @@ public final class StoryGameTests {
             for (String e : new String[]{"horizon_found", "horizon_cleared", "horizon_power", "horizon_lens", "horizon_linked", "canopy_found"}) Story.award(p, e);
             o = Guidance.current(p);
             h.assertTrue(o.id().equals("ring_aboard"), "the ear done: up to what it found, got " + o.id());
-            String[][] beats = {{"canopy_aboard", "ring_staff"}, {"canopy_staff", "ring_archive"}, {"canopy_archive", "ring_route"}, {"canopy_route", "ring_offer"},
-                    {"canopy_offer", "ring_cut"}, {"carrier_cut", "contact"}};
+            String[][] beats = {{"canopy_aboard", "ring_offer"}, {"canopy_offer", "ring_cut"}, {"carrier_cut", "contact"}};
             for (String[] b : beats) {
                 Story.award(p, b[0]);
                 o = Guidance.current(p);

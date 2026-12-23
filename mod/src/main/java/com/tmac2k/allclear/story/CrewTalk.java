@@ -100,13 +100,11 @@ public final class CrewTalk {
         return true;
     }
 
-    /** The spool case, held out: they hear their letter from home, or hear that it was left on the rack. Once each way. */
-    public static boolean letter(ServerPlayer player, CrewEntity crew, net.minecraft.world.item.ItemStack held) {
-        if (!held.is(com.tmac2k.allclear.registry.CanopyItems.SPOOL_CASE.get())) return false;
-        int n = Math.max(1, Math.min(5, crew.getVariant())), mask = com.tmac2k.allclear.registry.CanopyItems.mask(held);
-        if (mask == 0) return false;
-        String line = "crew_" + name(n) + ((mask >> n - 1 & 1) != 0 ? "_letter" : n == 5 && mask == 1 << 5 && com.tmac2k.allclear.sky.CanopyStory.accepted(player.server) ? "_unread_accept" : "_unread");
-        if (Thoughts.had(player, line)) return false;
+    /** Their letter from home, if you read it in CANOPY's Archive: you tell them, once. Nothing has to be carried. */
+    public static boolean letter(ServerPlayer player, CrewEntity crew) {
+        int n = Math.max(1, Math.min(5, crew.getVariant()));
+        String line = "crew_" + name(n) + "_letter";
+        if (!com.tmac2k.allclear.sky.CanopyStory.hasRead(player, n - 1) || Thoughts.had(player, line)) return false;
         Thoughts.say(player, line, voice(n));
         return true;
     }

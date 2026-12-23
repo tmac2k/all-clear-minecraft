@@ -108,11 +108,6 @@ public final class CanopyCommands {
         event.getDispatcher().register(Commands.literal("canopyanswer")
                 .then(Commands.literal("accept").executes(ctx -> CanopyStory.answer(ctx.getSource().getPlayerOrException(), true) ? 1 : 0))
                 .then(Commands.literal("refuse").executes(ctx -> CanopyStory.answer(ctx.getSource().getPlayerOrException(), false) ? 1 : 0)));
-        event.getDispatcher().register(Commands.literal("canopyspool")
-                .then(Commands.argument("spool", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 8)).executes(ctx -> {
-                    ServerPlayer p = ctx.getSource().getPlayerOrException();
-                    return CanopyStory.toggle(p.server.overworld(), Canopy.Data.get(p.server), p, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "spool") - 1) ? 1 : 0;
-                })));
     }
 
     static int state(ServerLevel level, ServerPlayer p, String state) {

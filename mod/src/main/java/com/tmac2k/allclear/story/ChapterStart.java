@@ -45,10 +45,7 @@ public final class ChapterStart {
             begin(p, canopy);
             ServerLevel level = p.server.overworld();
             if (canopy) CanopyCommands.go(p, "deck");
-            else {
-                Horizon.visit(p);
-                Horizon.answerNet(level);
-            }
+            else Horizon.visit(p);
             p.setRespawnPosition(level.dimension(), p.blockPosition(), p.getYRot(), true, false);
             p.sendSystemMessage(Component.literal("Follow the card in the top left corner.").withStyle(ChatFormatting.GOLD));
         });

@@ -1,9 +1,8 @@
 /**
  * Milestone 6 as its own page, "Chapter 3: Line of Sight": a radio STEWARD does not own, and what it takes to be
- * heard on it. Ten beats: the voice (build the long-range relay; nothing hears it), the ear (HORIZON-01: clear the
- * bowl, restore power, fit the lens, link the net, turn the dish by hand until it finds the ring), the ring (board
- * it, meet its staff, find the archive, break the carrier, hear the offer, hold the channel), then a real person
- * and the first report. Mission objective 4. Opens chapter 7.
+ * heard on it. The voice (build the long-range relay; nothing hears it), the ear (HORIZON-01: clear the nests, pull
+ * the lever on the desk), the ring (fly up, pull the lever in the Switching Core, beat whoever STEWARD sends), then a
+ * real person and the first report. Mission objective 4. Opens chapter 7.
  *
  * The part key stays "ch6" and every quest that existed keeps its key, so saved progress carries over.
  */
@@ -80,60 +79,26 @@ final class Ch6OwnVoice {
                         "",
                         "The Restless have nested in the bowl. Nothing turns until they are gone.",
                         "",
-                        "&6Pack a weapon, and a block of Domeglass.&r")
+                        "&6Pack a weapon.&r")
                 .more("The tower door faces the control building. The ladder inside runs the whole way: through the tower, the deck and the dish's own hub.",
                         "",
                         "Each nest wakes when you come close, and once more when its heart breaks. There is room to fight in the bowl and nowhere to fall but in.")
                 .event("horizon_cleared", "Break the hearts of the 3 nests in the dish")
                 .give("minecraft:golden_carrot", 8).xp(250);
 
-        c.quest("power", 2, 0).title("Lights On").icon("minecraft:lever").after("bowl")
-                .subtitle("Generator, yard, console")
-                .todo("Bring the console up: start a generator in the hall, close the yard's breakers, then the station bus, then the console.")
-                .desc("Three generator sets, and one they kept alive. A yard of breakers whose closing order has worn off the placard.",
+        c.quest("lock", 2, 0).title("Line of Sight").icon("minecraft:ochre_froglight").shape("hexagon").size(1.5).after("bowl")
+                .subtitle("One lever")
+                .todo("Go to the control room beside the dish and right-click the glowing lever on the desk. Then stay close: the dish turns by itself.")
+                .desc("Nobody has pointed this dish at anything in forty years. It still knows how.",
                         "",
-                        "&6Somebody on nights wrote the order down.&r Look where they kept their tools.")
-                .more("The station bus breaker and the console's start lever are in the control building: the bus in the battery room at the back, the lever on the desk under the window.",
+                        "&6Pull the lever, and listen.&r")
+                .more("The dish will not move with anyone standing on it.",
                         "",
-                        "Close a breaker out of order and the yard trips. Nothing is harmed but your eyebrows. Start again.")
-                .event("horizon_power", "Bring the console up: generator, yard, bus, console")
-                .give("minecraft:redstone", 16).xp(200);
+                        "Lamps in the two pillars beside the window show how close it is. When all of them are lit, it has found something.")
+                .event("canopy_found", "Pull the lever and hear what the dish finds")
+                .xp(600);
 
-        c.quest("lens", 4, 0).title("The Lens").icon("allclear:domeglass").after("power")
-                .subtitle("No glass left on Earth is cut for it")
-                .todo("Carry Domeglass up the tower ladder to the platform under the feed horn. Break out the cracked lens and place the Domeglass there.")
-                .desc("The feed horn's lens cracked in a frost, long ago, and there was never a spare.",
-                        "",
-                        "The dome at home is made of glass that passes their band. &6The Porchlight carries it&r, in the refuge and further aft.")
-                .more("The ladder only reaches the feed while the dish is stowed, pointing straight up. Fit the lens before you turn anything.",
-                        "",
-                        "There is only so much Domeglass aboard. Keep one block back for the horn before you cut the rest into visors.")
-                .event("horizon_lens", "Set Domeglass in the feed horn")
-                .give("minecraft:amethyst_shard", 4).xp(200);
-
-        c.quest("net", 6, 0).title("Three Ears").icon("minecraft:calibrated_sculk_sensor").after("lens")
-                .subtitle("One hears. Three know where")
-                .todo("Bring 2 of the net's ground stations back up, then press NET LINK on the console in HORIZON-01's control room.")
-                .desc("One dish hears a sound. It takes three to say where the sound is.",
-                        "",
-                        "The old net's ground stations are the other ears. &6Two of them answering is enough.&r The console says how many it can hear.",
-                        "",
-                        "Press NET LINK any time the console is up to hear who answers.")
-                .more("Each station has its own quest in the earlier chapters. Your radio lists every dead station you have heard of, and the net map marks each as you find it.")
-                .event("horizon_linked", "Press NET LINK with 2 ground stations answering")
-                .give("minecraft:copper_ingot", 16).xp(250);
-
-        c.quest("lock", 8, 0).title("Line of Sight").icon("minecraft:ochre_froglight").shape("hexagon").size(1.5).after("net")
-                .subtitle("By hand, until it hears something")
-                .todo("At the console, turn the AZIMUTH and ELEVATION wheels (sneak to turn back). Sweep until lamps light by the window, then follow them. On seven, close the LOCK RELAY.")
-                .desc("Nobody has pointed this dish at anything in forty years. It turns by hand: one wheel swings it round, the other tips it down from the zenith.",
-                        "",
-                        "The lamps in the two pillars beside the window are the signal. &6More lamps, closer.&r")
-                .more("The drive will not move with anyone standing on the dish, and it takes a moment to settle between steps.")
-                .event("canopy_found", "Lock the dish, then go and see what it found")
-                .xp(400);
-
-        c.quest("night_log", 2, 2).title("Night 1 126").icon("minecraft:writable_book").optional().after("bowl")
+        c.quest("night_log", 0, 2).title("Night 1 126").icon("minecraft:writable_book").optional().after("bowl")
                 .subtitle("Write what you hear")
                 .todo("Optional. Read the night log on the lectern in HORIZON-01's bunkhouse, and the chief's log in the control room. Then click the checkmark below.")
                 .desc("Six people stayed on at HORIZON-01 after the Lifeboat left, and listened every night for it to call.",
@@ -142,61 +107,47 @@ final class Ch6OwnVoice {
                 .check("Read both logs, then click here")
                 .give("minecraft:candle", 4).xp(80);
 
-        // ---------------------------------------------------------------- Beats 3 to 8: the ring (CANOPY)
+        // ---------------------------------------------------------------- Beat 3: the ring (CANOPY)
         c.section("Above the weather");
 
         c.quest("climb", 0, 0).hidden().title("The Climb").icon("allclear:domeglass_visor").shape("hexagon").size(1.25).after("lock")
                 .subtitle("Up through the weather")
-                .todo("Fit a Domeglass Visor to your helmet, then fly up to the ring on the bearing the dish gave and go aboard.")
+                .todo("Fly up to the ring and land on the deck. Wear a helmet with a Domeglass Visor: the air is thin up there.")
                 .desc("The dish found what is sitting on the channel. It is not on the ground.",
                         "",
                         "The sky deepens on the way up and the air goes thin. &6A cracked visor will not hold.&r")
                 .event("canopy_aboard", "Fly up to the ring and go aboard")
                 .give("allclear:cradlium_ingot", 6).give("minecraft:cooked_beef", 8).xp(250);
 
-        c.quest("staff", 2, 0).hidden().title("Good Morning").icon("allclear:still_banner").after("climb")
+        c.quest("hold", 2, 0).hidden().title("The Hold").icon("minecraft:lever").shape("hexagon").size(1.5).after("climb")
+                .subtitle("One lever, one fight")
+                .todo("Take the stairs to the Switching Core on hub level 3 and right-click the glowing lever. Then beat the people STEWARD sends.")
+                .desc("Something up here is drowning every word you send. It has a lever.",
+                        "",
+                        "&6Pull it, and STEWARD's people come for you. Beat them and it is over.&r")
+                .more("If you fall you are carried to the lockers, and nothing is lost. They will still be waiting upstairs.",
+                        "",
+                        "There is a button beside the lever. Press it to hear what STEWARD offers instead.")
+                .event("carrier_cut", "Clear the channel in the Switching Core")
+                .give("minecraft:golden_apple", 2).xp(900);
+
+        c.quest("staff", 0, 2).hidden().title("Good Morning").icon("allclear:still_banner").optional().after("climb")
                 .subtitle("Somebody works here")
-                .todo("Walk the ring and meet the people who work aboard it. One of them is at the door.")
+                .todo("Optional. Talk to 4 of the people who work on the ring, or walk out to their dining hall.")
                 .desc("The station is staffed. They are polite, and they are busy.")
                 .event("canopy_staff", "Meet the people who work on the ring")
                 .xp(150);
 
-        // Optional: a case is sealed when the carrier comes down. Nothing waits on it.
-        c.quest("archive", 4, 1.5).hidden().title("The Undelivered").icon("minecraft:music_disc_13").optional().after("staff")
+        c.quest("archive", 2, 2).hidden().title("The Undelivered").icon("minecraft:music_disc_13").optional().after("climb")
                 .subtitle("Received, filed, kept")
-                .todo("Find the Message Archive on hub level 2. Load three spools into the case. Do it before you settle things at the Switching Core: the case seals after.")
-                .desc("Somewhere aboard is everything Mars has sent you since you launched.")
-                .event("canopy_archive", "Load three spools into the case in the Message Archive")
+                .todo("Optional. Go to the Message Archive on hub level 2 and right-click a spool to read it.")
+                .desc("Somewhere aboard is everything Mars has sent you since you launched.",
+                        "",
+                        "Five of the letters are for your crew. Read one, and you can tell them.")
+                .event("canopy_archive", "Read a letter in the Message Archive")
                 .give("minecraft:amethyst_shard", 6).xp(200);
 
-        c.quest("route", 6, 0).hidden().title("Two Ways to Break It").icon("minecraft:tripwire_hook").shape("gear").after("staff")
-                .subtitle("Power, or timing")
-                .todo("Break the carrier one of 2 ways: pull all 3 sector links in Power Distribution, or drift the clocks in the Timing Laboratory. Choosing one closes the other.")
-                .desc("The carrier is laid by pylons all round the ring, kept in step by three clocks at the top of the hub and fed from the ring's own power.",
-                        "",
-                        "&6Take away either and it falls apart.&r What comes afterwards depends on which.")
-                .event("canopy_route", "Break the carrier's power or its timing")
-                .xp(250);
-
-        c.quest("offer", 8, 0).hidden().title("The Offer").icon("allclear:monitor").after("route")
-                .subtitle("It keeps its word")
-                .todo("Go to the Switching Core at the hub and hear STEWARD out. Answer it, either way.")
-                .desc("The console answers now. So does the thing that runs it.",
-                        "",
-                        "Hear it out. Nothing it offers is free.")
-                .event("canopy_offer", "Answer STEWARD's offer at the Switching Core")
-                .xp(200);
-
-        c.quest("hold", 10, 0).hidden().title("The Hold").icon("minecraft:lightning_rod").shape("hexagon").size(1.5).after("offer")
-                .subtitle("Keep the channel open")
-                .todo("See your answer through. If you took the carrier down: pull out the 3 glowing links round the Switching Core. After each one, stop the people STEWARD sends.")
-                .desc("Your hail is already out. While the carrier is up, any reply is drowned.",
-                        "",
-                        "&6There is no clock.&r A link you pull stays out. If you fall you are carried to the lockers, and nothing is lost.")
-                .event("carrier_cut", "See your answer through at the Switching Core")
-                .give("minecraft:golden_apple", 2).xp(500);
-
-        // ---------------------------------------------------------------- Beats 9 and 10: a real person
+        // ---------------------------------------------------------------- Beat 4: a real person
         c.section("The channel");
 
         c.quest("contact", 0, 0).hidden().title("Marian Colony Control").icon("allclear:crew_patch_1").shape("hexagon").size(1.5).after("hold")

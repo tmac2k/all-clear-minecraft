@@ -607,16 +607,16 @@ public final class Horizon01 implements Design {
         for (int z : new int[]{-8, -7, -6, 7, 8}) k.lamp(52, 1, z, SCREEN, CTRL, Direction.EAST);
         k.plant(52, 1, -4, "create:speedometer", s(Blocks.DAYLIGHT_DETECTOR), Direction.EAST);
         k.control(52, 1, -3, controlState(CONSOLE, up), CONSOLE);
-        k.sign(53, 0, -3, Direction.EAST, "CONSOLE", "START");
+        k.sign(53, 0, -3, Direction.EAST, "PULL TO START", "THE DISH DOES", "THE REST");
         k.control(52, 1, 0, controlState(WHEEL_AZ, false), WHEEL_AZ);
-        k.sign(53, 0, 0, Direction.EAST, "AZIMUTH", "USE: CLOCKWISE", "SNEAK: BACK");
+        k.sign(53, 0, 0, Direction.EAST, "AZIMUTH", "SELF-DRIVEN");
         k.control(52, 1, 2, controlState(WHEEL_EL, false), WHEEL_EL);
-        k.sign(53, 0, 2, Direction.EAST, "ELEVATION", "USE: LOWER", "SNEAK: RAISE");
+        k.sign(53, 0, 2, Direction.EAST, "ELEVATION", "SELF-DRIVEN");
         k.control(52, 1, 1, controlState(LOCK_RELAY, on(LOCK, k.v)), LOCK_RELAY);
-        k.sign(53, 0, 1, Direction.EAST, "LOCK RELAY", "CLOSE ON", "SEVEN LAMPS");
+        k.sign(53, 0, 1, Direction.EAST, "LOCK RELAY", "CLOSES ITSELF", "ON SEVEN LAMPS");
         k.plant(52, 1, 5, "ae2:crafting_monitor", s(Blocks.LODESTONE), Direction.EAST);
         k.control(53, 1, 5, controlState(NET, false), NET);
-        k.sign(53, 0, 5, Direction.EAST, "NET LINK", "PRESS", "TO POLL");
+        k.sign(53, 0, 5, Direction.EAST, "NET LINK", "PRESS", "TO LISTEN");
         for (int z : new int[]{-7, -2, 1, 4}) k.set(54, 0, z, mod("create:gray_seat", chair(Direction.WEST)));
         k.set(55, 0, 7, chair(Direction.NORTH));                             // one chair pushed back, as it was left
         // The status board on the north wall: five lamps for what the dish needs, eight for what it hears.

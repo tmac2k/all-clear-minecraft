@@ -1,7 +1,6 @@
 package com.tmac2k.allclear.test;
 
 import com.tmac2k.allclear.AllClear;
-import com.tmac2k.allclear.registry.ModBlocks;
 import com.tmac2k.allclear.story.Horizon;
 import com.tmac2k.allclear.story.Story;
 import com.tmac2k.allclear.story.Thoughts;
@@ -172,7 +171,7 @@ public final class HorizonGameTests {
         ServerPlayer p = visitor(h, o, 45, 0, 0);
         h.runAfterDelay(30, () -> {
             h.assertTrue(Story.has(p, Horizon.FOUND), "standing on the site finds it");
-            h.assertTrue(!Horizon.turn(level, p, 1, 0), "the dish turned on a dead site");
+            h.assertTrue(!Horizon.turn(level, 1, 0), "the dish turned on a dead site");
             // The gate's book: opened twice, signed once.
             BlockPos book = o.offset(100, 0, 25);
             var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(book), net.minecraft.core.Direction.UP, book, false);
@@ -212,104 +211,43 @@ public final class HorizonGameTests {
         });
     }
 
-    /** Power by hand, in order: fuel then three pulls, the yard's breakers in the order the note gives, the bus, the console. */
-    @GameTest(template = PLATFORM, batch = "horizon_power", timeoutTicks = 400)
-    public static void powerComesUpInOrder(GameTestHelper h) {
-        BlockPos o = site(h);
-        ServerLevel level = h.getLevel();
-        var d = Horizon.data(level);
-        ServerPlayer p = visitor(h, o, 56, 0, 30);
-        Horizon.use(level, p, Horizon01.START, false);
-        h.assertTrue(d.power() == 0, "it started with the fuel cock shut");
-        Horizon.use(level, p, Horizon01.BREAKER_INCOMER, false);
-        h.assertTrue(d.power() == 0 && !lit(h, Horizon01.YARD), "a breaker closed on a dead generator");
-        Horizon.use(level, p, Horizon01.FUEL, false);
-        Horizon.use(level, p, Horizon01.START, false);
-        Horizon.use(level, p, Horizon01.START, false);
-        h.assertTrue(d.power() == 0 && !lit(h, Horizon01.GEN), "it caught before the third pull");
-        Horizon.use(level, p, Horizon01.START, false);
-        h.assertTrue(d.power() == 1 && lit(h, Horizon01.GEN), "third pull: the generator runs and the hall lights");
-        h.assertTrue(level.getBlockState(Horizon.control(level, Horizon01.START)).getValue(LeverBlock.POWERED), "the start lever stays over");
-        h.assertTrue(!lit(h, Horizon01.YARD) && !lit(h, Horizon01.CTRL), "only the hall is lit");
-        // Feeder first: everything trips.
-        Horizon.use(level, p, Horizon01.BREAKER_INCOMER, false);
-        Horizon.use(level, p, Horizon01.BREAKER_FEEDER, false);
-        h.assertTrue(d.power() == 1, "the yard closed out of order");
-        Horizon.use(level, p, Horizon01.BREAKER_T1, false);
-        h.assertTrue(d.power() == 1, "the trip left the incomer closed");
-        Horizon.use(level, p, Horizon01.BUS, false);
-        Horizon.use(level, p, Horizon01.CONSOLE, false);
-        h.assertTrue(d.power() == 1 && !Story.has(p, Horizon.POWER), "the console came up without the yard");
-        Horizon.use(level, p, Horizon01.BREAKER_INCOMER, false);
-        Horizon.use(level, p, Horizon01.BREAKER_T1, false);
-        Horizon.use(level, p, Horizon01.BREAKER_FEEDER, false);
-        h.assertTrue(d.power() == 2 && lit(h, Horizon01.YARD) && !lit(h, Horizon01.CTRL), "the yard is live and the road lamps are on");
-        Horizon.use(level, p, Horizon01.CONSOLE, false);
-        h.assertTrue(d.power() == 2, "the console came up without the bus");
-        Horizon.use(level, p, Horizon01.BUS, false);
-        Horizon.use(level, p, Horizon01.CONSOLE, false);
-        h.assertTrue(d.power() == 3 && lit(h, Horizon01.CTRL) && Story.has(p, Horizon.POWER), "the console is up");
-        h.assertTrue(!lit(h, Horizon01.VALLEY) && !lit(h, Horizon01.LINK), "the valley stays dark until the dish finds something");
-        // A lever somebody knocks back is put right, and a control cannot be taken away.
-        BlockPos bus = Horizon.control(level, Horizon01.BUS);
-        level.setBlock(bus, Blocks.AIR.defaultBlockState(), 3);
-        h.runAfterDelay(60, () -> {
-            h.assertTrue(level.getBlockState(bus).is(Blocks.LEVER) && level.getBlockState(bus).getValue(LeverBlock.POWERED), "the bus breaker was not put back");
-            done(h, p);
-        });
-    }
-
-    /** Domeglass in the feed horn's mouth is the lens. */
-    @GameTest(template = PLATFORM, batch = "horizon_lens", timeoutTicks = 400)
-    public static void lensSeats(GameTestHelper h) {
-        BlockPos o = site(h);
-        ServerLevel level = h.getLevel();
-        var d = Horizon.data(level);
-        ServerPlayer p = visitor(h, o, 45, 0, 0);
-        level.setBlock(o.offset(HorizonDish.SOCKET), Blocks.GLASS.defaultBlockState(), 3);
-        h.runAfterDelay(15, () -> {
-            h.assertTrue(!d.lens(), "any glass will not do");
-            level.setBlock(o.offset(HorizonDish.SOCKET), ModBlocks.DOMEGLASS.get().defaultBlockState(), 3);
-        });
-        h.runAfterDelay(35, () -> {
-            h.assertTrue(d.lens() && Story.has(p, Horizon.LENS), "domeglass in the socket is the lens");
-            done(h, p);
-        });
-    }
-
-    /** The link needs two of the net's ground stations, and the console says how many answer. */
-    @GameTest(template = PLATFORM, batch = "horizon_link", timeoutTicks = 400)
-    public static void linkNeedsTwoStations(GameTestHelper h) {
+    /** One lever: not before the nests are gone; then everything comes up at once, and the dish finds the ring by itself. */
+    @GameTest(template = PLATFORM, batch = "horizon_power", timeoutTicks = 1600)
+    public static void oneLeverDoesTheRest(GameTestHelper h) {
+        var ringWas = Horizon.RING;
+        Horizon.RING = l -> null;
         BlockPos o = site(h);
         ServerLevel level = h.getLevel();
         var d = Horizon.data(level);
         AllClearState state = AllClearState.get(level);
+        boolean had = state.has(Horizon.CANOPY_KEY);
         List<String> theirs = List.copyOf(state.keysStarting(Horizon.NET_PREFIX));
         for (String k : theirs) state.forgetOnce(k);
-        ServerPlayer p = visitor(h, o, 55, 0, 4);
-        Horizon.use(level, p, Horizon01.NET, false);
-        h.assertTrue(!d.linked(), "a dead console linked the net");
-        Horizon.stage(level, "lens", p);
-        h.assertTrue(d.power() == 3 && d.lens() && !d.linked(), "the dev stage did not stop before the link");
-        Horizon.use(level, p, Horizon01.NET, false);
-        h.assertTrue(!d.linked() && !Story.has(p, Horizon.LINKED), "linked with no stations");
-        state.firstTime(Horizon.NET_PREFIX + "test_one");
-        Horizon.use(level, p, Horizon01.NET, false);
-        h.assertTrue(!d.linked(), "linked with one station");
-        Horizon.settle(level);
-        h.assertTrue(!Horizon.turn(level, p, 1, 0), "the dish turned without a baseline");
-        state.firstTime(Horizon.NET_PREFIX + "test_two");
-        Horizon.use(level, p, Horizon01.NET, false);
-        h.assertTrue(d.linked() && Story.has(p, Horizon.LINKED) && lit(h, Horizon01.LINK), "two stations link the net");
-        state.forgetOnce(Horizon.NET_PREFIX + "test_one");
-        state.forgetOnce(Horizon.NET_PREFIX + "test_two");
-        for (String k : theirs) state.firstTime(k);
-        done(h, p);
-    }
-
-    private static void look(ServerPlayer p, double[] to) {
-        p.setYRot((float) Math.toDegrees(Math.atan2(-to[0], to[2])));
-        p.setXRot((float) -Math.toDegrees(Math.asin(to[1])));
+        ServerPlayer p = visitor(h, o, 55, 0, 1);
+        Horizon.use(level, p, Horizon01.CONSOLE);
+        h.assertTrue(!d.linked() && !Story.has(p, Horizon.LINKED), "the bowl comes first");
+        Horizon.stage(level, "cleared", p);
+        for (int id : new int[]{Horizon01.FUEL, Horizon01.START, Horizon01.BREAKER_FEEDER, Horizon01.BUS}) Horizon.use(level, p, id);
+        h.assertTrue(d.power() == 0, "nothing out in the yard has to be touched, or does anything");
+        var card = com.tmac2k.allclear.story.Guidance.current(p);
+        h.assertTrue(card.id().equals("ear_start") && card.target().pos().equals(Horizon.control(level, Horizon01.CONSOLE)), "the card points at the lever, got " + card);
+        Horizon.use(level, p, Horizon01.CONSOLE);
+        h.assertTrue(d.power() == 3 && d.linked() && lit(h, Horizon01.GEN) && lit(h, Horizon01.YARD) && lit(h, Horizon01.CTRL), "one pull: the whole site is up, with no station of the net answering");
+        for (String e : new String[]{Horizon.POWER, Horizon.LENS, Horizon.LINKED}) h.assertTrue(Story.has(p, e), "and " + e + " is theirs");
+        h.assertTrue(level.getBlockState(Horizon.control(level, Horizon01.CONSOLE)).getValue(LeverBlock.POWERED), "the lever stays over");
+        h.assertTrue(!d.locked() && !d.onTarget(), "the dish has yet to turn");
+        BlockPos bus = Horizon.control(level, Horizon01.BUS);
+        level.setBlock(bus, Blocks.AIR.defaultBlockState(), 3);
+        h.runAfterDelay(60, () -> h.assertTrue(level.getBlockState(bus).is(Blocks.LEVER), "a control taken away is put back"));
+        h.runAfterDelay(620, () -> h.assertTrue(d.locked() && d.az() == d.targetAz() && d.el() == d.targetEl(), "it has brought itself round and locked: " + d.stopped));
+        h.runAfterDelay(620 + Horizon.SEQUENCE_TICKS + 40, () -> {
+            h.assertTrue(Thoughts.had(p, "horizon_whisper"), "the whisper was heard");
+            h.assertTrue(Story.has(p, Horizon.CANOPY_FOUND) && told(p, "horizon_ring"), "and the ring is found, from where they stand");
+            Horizon.RING = ringWas;
+            for (String k : theirs) state.firstTime(k);
+            if (!had) state.forgetOnce(Horizon.CANOPY_KEY);
+            done(h, p);
+        });
     }
 
     /** A line the player has had, or that is waiting its turn to be shown. */
@@ -321,18 +259,18 @@ public final class HorizonGameTests {
         level.setDayTime(level.getDayTime() - Math.floorMod(level.getDayTime(), 24000L) + (night ? 14000 : 6000));
     }
 
-    /** Turns the dish onto its target by hand, checking each step, and returns with seven lamps standing. */
-    private static void onto(GameTestHelper h, ServerPlayer p) {
+    /** Turns the dish onto its target a step at a time, checking each, and returns with seven lamps standing. */
+    private static void onto(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         var d = Horizon.data(level);
         while (d.el() < d.targetEl()) {
             Horizon.settle(level);
-            h.assertTrue(Horizon.turn(level, p, 0, 1), "the elevation wheel did not move the dish");
+            h.assertTrue(Horizon.turn(level, 0, 1), "the dish did not tip");
         }
         int step = (d.targetAz() - d.az() & 15) <= 8 ? 1 : -1, last = d.signal();
         while (d.az() != d.targetAz()) {
             Horizon.settle(level);
-            h.assertTrue(Horizon.turn(level, p, step, 0), "the azimuth wheel did not move the dish");
+            h.assertTrue(Horizon.turn(level, step, 0), "the dish did not turn");
             h.assertTrue(d.signal() >= last, "the signal fell as the dish came round");
             last = d.signal();
         }
@@ -340,9 +278,8 @@ public final class HorizonGameTests {
     }
 
     /**
-     * The dish is turned by hand, a step at a time; the signal rises as it comes round; on the target seven lamps stand
-     * and nothing locks until the player closes the relay. Then the valley lights in its own time, and the
-     * ring is found by going out and looking.
+     * The dish turns a step at a time; the signal rises as it comes round; on the target seven lamps stand, and then it
+     * locks. The valley lights in its own time, and the ring is found when the lock has played out.
      */
     @GameTest(template = PLATFORM, batch = "horizon_lock", timeoutTicks = 1200)
     public static void lockFindsTheRing(GameTestHelper h) {
@@ -359,27 +296,26 @@ public final class HorizonGameTests {
         ServerPlayer p = visitor(h, o, 55, 0, 1);
         Horizon.stage(level, "linked", p);
         h.assertTrue(d.signal() < 100 && !d.locked() && !d.onTarget(), "ready to turn, and not yet on it: " + d.signal());
-        h.assertTrue(at(h, o, HorizonDish.SOCKET.getX(), HorizonDish.SOCKET.getY(), HorizonDish.SOCKET.getZ()).is(ModBlocks.DOMEGLASS.get()), "the lens is in the stowed dish");
         int az0 = d.az(), el0 = d.el();
         Horizon.settle(level);
-        h.assertTrue(Horizon.turn(level, p, 0, 1), "the elevation wheel did not move the dish");
-        h.assertTrue(!Horizon.turn(level, p, 0, 1), "the drive moved again before it had stopped");
-        h.assertTrue(level.getBlockState(o.offset(BlockPos.of(HorizonDish.lensCell(d.az(), d.el())))).is(ModBlocks.DOMEGLASS.get()), "the lens went with the dish");
+        h.assertTrue(Horizon.turn(level, 0, 1), "the elevation wheel did not move the dish");
+        h.assertTrue(!Horizon.turn(level, 0, 1), "the drive moved again before it had stopped");
+        h.assertTrue(level.getBlockState(o.offset(BlockPos.of(HorizonDish.lensCell(d.az(), d.el())))) == HorizonDish.OLD_LENS, "the lens went with the dish");
         // Nothing of the old pose is left hanging where the dish was.
         var now = HorizonDish.cells(d.az(), d.el());
         for (var e : HorizonDish.cells(az0, el0).long2ByteEntrySet())
             if (!now.containsKey(e.getLongKey())) h.assertTrue(level.getBlockState(o.offset(BlockPos.of(e.getLongKey()))).isAir(), "a block of the old pose was left behind");
-        onto(h, p);
-        h.assertTrue(d.onTarget() && !d.locked() && d.signal() == 100 && d.meter() == 7, "on the target: seven lamps, and no lock until the relay is closed");
+        onto(h);
+        h.assertTrue(d.onTarget() && !d.locked() && d.signal() == 100 && d.meter() == 7, "on the target: seven lamps, and and not locked yet");
         h.assertTrue(!Story.has(p, Horizon.CANOPY_FOUND) && !state.has(Horizon.CANOPY_KEY), "turning alone found the ring");
         h.assertTrue(!state.has(Horizon.SEEN_KEY), "the ring was on the chart before anybody saw it");
         night(level, true);
         Horizon.settle(level);
-        Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
+        Horizon.driveNow(level);
         h.assertTrue(d.locked() && d.meter() == 8 && state.has(Horizon.CANOPY_KEY), "the relay closes: the world knows the ring is found");
         h.assertTrue(d.valley() == 0 && !lit(h, Horizon01.VALLEY) && !Story.has(p, Horizon.CANOPY_FOUND), "the valley waits for the dish to light");
         Horizon.settle(level);
-        h.assertTrue(!Horizon.turn(level, p, 1, 0), "a locked dish was turned away");
+        h.assertTrue(!Horizon.turn(level, 1, 0), "a locked dish was turned away");
         for (var e : HorizonDish.cells(d.az(), d.el()).long2ByteEntrySet()) {
             BlockPos c = o.offset(BlockPos.of(e.getLongKey()));
             if (e.getByteValue() == HorizonDish.PANEL) h.assertTrue(!level.getBlockState(c).isAir(), "a hole in the dish at " + c);
@@ -391,16 +327,14 @@ public final class HorizonGameTests {
         });
         h.runAfterDelay(Horizon.SEQUENCE_TICKS + 30, () -> {
             h.assertTrue(Thoughts.had(p, "horizon_whisper"), "the whisper was never heard");
-            h.assertTrue(!Story.has(p, Horizon.CANOPY_FOUND), "the ring was found from under a roof, without looking");
-            // Out under the sky, looking where the dish looks.
+            // Out under the sky, for the valley.
             p.teleportTo(level, o.getX() + 45.5, o.getY(), o.getZ() + 0.5, 0F, 0F);
-            look(p, HorizonDish.axis(d.az(), d.el()));
         });
-        h.runAfterDelay(Horizon.SEQUENCE_TICKS + 60, () -> h.assertTrue(d.valley() >= 2 && !Story.has(p, Horizon.CANOPY_FOUND), "the valley rolls out before the look up counts: " + d.valley()));
+        h.runAfterDelay(Horizon.SEQUENCE_TICKS + 60, () -> h.assertTrue(d.valley() >= 2 && Story.has(p, Horizon.CANOPY_FOUND), "the ring is found, and the valley rolls out: " + d.valley()));
         h.runAfterDelay(Horizon.SEQUENCE_TICKS + 240, () -> {
             h.assertTrue(d.valley() == 4 && lit(h, Horizon01.VALLEY + 3), "the whole valley is lit once somebody is out in it");
-            h.assertTrue(Story.has(p, Horizon.CANOPY_FOUND) && told(p, "horizon_ring"), "looking up where the dish looks finds the ring");
-            h.assertTrue(state.has(Horizon.SEEN_KEY), "the ring goes on the chart once it has been seen");
+            h.assertTrue(Story.has(p, Horizon.CANOPY_FOUND) && told(p, "horizon_ring"), "the ring is found when the lock has played out");
+            h.assertTrue(state.has(Horizon.SEEN_KEY), "the ring goes on the chart once it is found");
             Horizon.RING = ringWas;
             if (!had) state.forgetOnce(Horizon.CANOPY_KEY);
             level.setDayTime(day);
@@ -421,9 +355,9 @@ public final class HorizonGameTests {
         long day = level.getDayTime();
         ServerPlayer p = visitor(h, o, 55, 0, 1);
         Horizon.stage(level, "linked", p);
-        onto(h, p);
+        onto(h);
         night(level, true);
-        Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
+        Horizon.driveNow(level);
         h.assertTrue(d.locked(), "the relay did not close");
         h.runAfterDelay(20, () -> {
             h.assertTrue(d.valley() < 4, "the wave had already finished");
@@ -431,7 +365,7 @@ public final class HorizonGameTests {
             net.minecraft.nbt.CompoundTag junk = new net.minecraft.nbt.CompoundTag();
             junk.putLongArray("ControlBlocks", new long[]{1, 2, 3, 4});
             var r = Horizon.reloaded(level, junk);
-            h.assertTrue(r.locked() && r.power() == 3 && r.lens() && r.linked() && r.cleared() && r.az() == d.az() && r.el() == d.el()
+            h.assertTrue(r.locked() && r.power() == 3 && r.linked() && r.cleared() && r.az() == d.az() && r.el() == d.el()
                     && r.targetAz() == d.targetAz() && r.targetEl() == d.targetEl() && r.valley() == d.valley() && o.equals(r.origin()), "the site did not come back as it was saved");
             h.getLevel().getServer().getPlayerList().remove(p);
             Horizon.restart(level);
@@ -444,7 +378,6 @@ public final class HorizonGameTests {
             h.assertTrue(beacons, "after a restart the dish's own lamps are lit");
             h.assertTrue(level.getBlockState(Horizon.control(level, Horizon01.LOCK_RELAY)).getValue(LeverBlock.POWERED), "the relay is still closed");
             ServerPlayer late = visitor(h, o, 45, 0, 0);
-            look(late, HorizonDish.axis(d.az(), d.el()));
             h.runAfterDelay(40, () -> {
                 for (String e : new String[]{Horizon.FOUND, Horizon.CLEARED, Horizon.POWER, Horizon.LENS, Horizon.LINKED, Horizon.CANOPY_FOUND})
                     h.assertTrue(Story.has(late, e), "a late arrival is missing " + e);
@@ -496,16 +429,16 @@ public final class HorizonGameTests {
         ServerPlayer p = visitor(h, o, 55, 0, 1), above = visitor(h, o, 0, HorizonDish.P + HorizonDish.REACH + 40, 0);
         Horizon.stage(level, "linked", p);
         Horizon.settle(level);
-        h.assertTrue(Horizon.turn(level, p, 1, 0), "somebody flying over the dish stopped it for ever");
+        h.assertTrue(Horizon.turn(level, 1, 0), "somebody flying over the dish stopped it for ever");
         above.teleportTo(level, o.getX() + 60.5, o.getY() + 90, o.getZ() + 0.5, 0F, 0F);
         Horizon.settle(level);
-        h.assertTrue(Horizon.turn(level, p, 1, 0), "somebody on a tower beside the dish stopped it");
+        h.assertTrue(Horizon.turn(level, 1, 0), "somebody on a tower beside the dish stopped it");
         above.teleportTo(level, o.getX() + 0.5, o.getY() + HorizonDish.P + HorizonDish.V0 + 1, o.getZ() + 3.5, 0F, 0F);
         Horizon.settle(level);
         int az = d.az();
-        h.assertTrue(!Horizon.turn(level, p, 1, 0) && d.az() == az && "occupied".equals(d.stopped), "the dish turned with somebody standing in the bowl: " + d.stopped);
+        h.assertTrue(!Horizon.turn(level, 1, 0) && d.az() == az && "occupied".equals(d.stopped), "the dish turned with somebody standing in the bowl: " + d.stopped);
         above.teleportTo(level, o.getX() + 45.5, o.getY(), o.getZ() + 0.5, 0F, 0F);
-        h.assertTrue(Horizon.turn(level, p, 1, 0), "the dish stayed stopped after they climbed down: " + d.stopped);
+        h.assertTrue(Horizon.turn(level, 1, 0), "the dish stayed stopped after they climbed down: " + d.stopped);
         done(h, p, above);
     }
 
@@ -607,7 +540,7 @@ public final class HorizonGameTests {
         Horizon.stage(level, "linked", p);
         Horizon.leaveAlone(level, sx, sz);
         Horizon.settle(level);
-        Horizon.turn(level, p, 0, 1);
+        Horizon.turn(level, 0, 1);
         h.assertTrue(Horizon.data(level).el() == 1, "a chunk left alone in the sweep stopped the dish: " + Horizon.data(level).stopped);
         h.runAfterDelay(40, () -> {
             h.assertTrue(Horizon.leftAlone(level, cx, cz), "a chunk somebody lives in was drawn over");
@@ -620,26 +553,6 @@ public final class HorizonGameTests {
             level.setChunkForced(cx, cz, false);
             done(h, p);
         });
-    }
-
-    /** The dish locks when it is on target, whatever the hour: nobody waits for the dark, or for a console to count. */
-    @GameTest(template = PLATFORM, batch = "horizon_daylight", timeoutTicks = 200)
-    public static void theDishLocksByDay(GameTestHelper h) {
-        BlockPos o = site(h);
-        ServerLevel level = h.getLevel();
-        var d = Horizon.data(level);
-        AllClearState state = AllClearState.get(level);
-        boolean had = state.has(Horizon.CANOPY_KEY);
-        long day = level.getDayTime();
-        ServerPlayer p = visitor(h, o, 55, 0, 1);
-        Horizon.stage(level, "linked", p);
-        onto(h, p);
-        night(level, false);
-        Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
-        h.assertTrue(d.locked() && state.has(Horizon.CANOPY_KEY), "on target at noon, the relay holds at once");
-        level.setDayTime(day);
-        if (!had) state.forgetOnce(Horizon.CANOPY_KEY);
-        done(h, p);
     }
 
     /** Somebody who spoke to Marian Colony before there was an ear is given all of it, quietly, and nothing waits on the dish. */

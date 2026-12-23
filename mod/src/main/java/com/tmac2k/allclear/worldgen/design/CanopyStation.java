@@ -1012,7 +1012,7 @@ public final class CanopyStation {
                 "A spool case holds three. The racks will copy any three you choose.\n\nThe originals stay filed. I am careful with them.",
                 "Received: 14,612.\nDelivered: 0.\nLost: 0.\n\nNothing has ever been lost here.");
         f.sign(0, 3, -4, N, "MESSAGE ARCHIVE", "RECEIVED 14,612", "DELIVERED 0", "LOST 0");
-        f.sign(0, 3, 4, S, "A CASE HOLDS", "THREE", "CHOOSE WITH", "CARE");
+        f.sign(0, 3, 4, S, "USE A SPOOL", "TO READ IT", "PLEASE LEAVE", "IT HERE");
         f.set(-2, 1, -9, f.chair(N));
         f.set(2, 1, -9, f.chair(N));
         for (int[] p : new int[][]{{-9, -3}, {-9, 3}, {9, -3}, {9, 3}}) {
