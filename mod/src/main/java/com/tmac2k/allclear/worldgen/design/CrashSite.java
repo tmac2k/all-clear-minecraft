@@ -575,6 +575,10 @@ public class CrashSite implements Design {
     /** Where the pilot stands in the canopy, at the console under the windscreen (local, before rotation). */
     public static final BlockPos COCKPIT = new BlockPos(28, CrashSite.BASE + 12 + dy(28, 0), 0);
 
+    /** The flight console and the crash seat of the port navigator's station, in the cockpit (local, before rotation): the first day's arrows. */
+    public static final BlockPos LOG_CONSOLE = new BlockPos(23, CrashSite.BASE + 5 + dy(23, 3), 3);
+    public static final BlockPos COCKPIT_SEAT = new BlockPos(21, CrashSite.BASE + 5 + dy(21, 4), 4);
+
     /**
      * Roof row of a hull column. The nose stands tallest, flat to sx 29, rakes down one in two, then at 45 degrees
      * down to the glowing slit at the tip (sy 6): the slit is the nose's furthest-forward edge, light plating

@@ -136,14 +136,28 @@ public final class Guidance {
      */
     static final List<Step> WAKE = List.of(
             Step.events("seats", "seats_seen", "read_log", "shelter_sealed", "first_dawn"),
-            Step.events("log", "read_log", "shelter_sealed", "first_dawn"),
-            Step.items("cut_free", ModBlocks.HULL_PLATE, 12, "shelter_sealed", "first_dawn"),
-            Step.events("shelter", "shelter_sealed", "first_dawn"),
-            Step.event("dawn", "first_dawn"),
-            Step.events("trail", "trail_found", "trail_page", "radio_called"),
-            Step.events("pages", "trail_page", "radio_called"),
+            Step.events("log", "read_log", "shelter_sealed", "first_dawn").at(p -> wreck(p, com.tmac2k.allclear.worldgen.design.CrashSite.LOG_CONSOLE)),
+            Step.items("cut_free", ModBlocks.HULL_PLATE, 12, "shelter_sealed", "first_dawn").at(p -> wreck(p, com.tmac2k.allclear.worldgen.design.CrashSite.WAKE)),
+            Step.events("shelter", "shelter_sealed", "first_dawn").at(p -> wreck(p, com.tmac2k.allclear.worldgen.design.CrashSite.COCKPIT_SEAT)),
+            Step.event("dawn", "first_dawn").at(p -> wreck(p, com.tmac2k.allclear.worldgen.design.CrashSite.COCKPIT_SEAT)),
+            Step.events("trail", "trail_found", "trail_page", "radio_called").at(p -> flag(p, false)),
+            Step.events("pages", "trail_page", "radio_called").at(p -> flag(p, true)),
             Step.items("radio", ModBlocks.RADIO, 1, "radio_called"),
             Step.event("anyone", "radio_called"));
+
+    /** A spot in the wreck (its own frame), or null in a world without one. */
+    @Nullable
+    static GlobalPos wreck(ServerPlayer p, BlockPos local) {
+        var piece = com.tmac2k.allclear.world.WorldEvents.crashPiece(p.server.overworld());
+        return piece == null ? null : GlobalPos.of(Level.OVERWORLD, piece.origin().offset(local.rotate(piece.rot())));
+    }
+
+    /** The nearest flag of the crew's trail, or the nearest with a page. Its ground is not known until it is drawn, so only the heading counts. */
+    @Nullable
+    static GlobalPos flag(ServerPlayer p, boolean pages) {
+        var m = com.tmac2k.allclear.worldgen.CrewTrailFeature.nearest(p.server.overworld().getSeed(), p.getX(), p.getZ(), pages);
+        return m == null ? null : GlobalPos.of(Level.OVERWORLD, new BlockPos(m.x(), 0, m.z()));
+    }
 
     /**
      * Chapter 2, The Welcome (13.4): the walk to the settlement, with the marker once the radio has tuned
@@ -319,6 +333,11 @@ public final class Guidance {
         }
         Objective berth = berth(p);
         if (berth != null) return berth;
+        // Where you stand comes before the chapter: aboard CANOPY or at HORIZON-01 with something still to do there,
+        // the card is about that place, however early you came.
+        List<Step> here = Horizon.stepsAt(p);
+        Objective place = here.isEmpty() ? null : first(p, here);
+        if (place != null) return place;
         int chapter = AllClearState.get(p.server).getChapter();
         List<Step> steps = switch (chapter) {
             case 0, 1 -> WAKE;

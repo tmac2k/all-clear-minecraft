@@ -83,6 +83,8 @@ public final class StoryGameTests {
             h.assertTrue(Guidance.current(p).id().equals("seats"), "a new player should be told to look round, got " + Guidance.current(p).id());
             Story.award(p, "seats_seen");
             h.assertTrue(Guidance.current(p).id().equals("log"), "then the captain's log, got " + Guidance.current(p).id());
+            boolean wreck = com.tmac2k.allclear.world.WorldEvents.crashPiece(p.server.overworld()) != null;
+            h.assertTrue(!wreck || Guidance.current(p).target() != null, "in a world with the wreck, an arrow points to the log");
             Story.award(p, "read_log");
             Guidance.Objective plate = Guidance.current(p);
             h.assertTrue(plate.id().equals("cut_free") && plate.have() == 0 && plate.need() == 12, "then hull plate 0/12, got " + plate);

@@ -1948,13 +1948,21 @@ public final class Horizon {
                     .counting(NET_NEEDED, p -> Math.min(NET_NEEDED, AllClearState.get(p.server).keysStarting(NET_PREFIX).size())),
             Guidance.Step.event("ear_turn", CANOPY_FOUND).at(p -> spot(p, 54, 1, 1)).counting(7, p -> Math.min(7, Data.get(p.server).meter())),
             // What the dish found, beat by beat, with the marker on the station itself.
-            Guidance.Step.event("ring_aboard", "canopy_aboard").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "aboard")),
-            Guidance.Step.event("ring_staff", "canopy_staff").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "staff")),
+            Guidance.Step.events("ring_aboard", "canopy_aboard", "canopy_route", "canopy_offer", "carrier_cut").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "aboard")),
+            Guidance.Step.events("ring_staff", "canopy_staff", "canopy_route", "canopy_offer", "carrier_cut").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "staff")),
             // The archive can be left for later: whoever has gone on to the carrier is past it.
-            Guidance.Step.when("ring_archive", p -> Story.has(p, "canopy_archive") || Story.has(p, "canopy_route")).at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "archive")),
-            Guidance.Step.event("ring_route", "canopy_route").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "route")),
-            Guidance.Step.event("ring_offer", "canopy_offer").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "offer")),
+            Guidance.Step.events("ring_archive", "canopy_archive", "canopy_route", "canopy_offer", "carrier_cut").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "archive")),
+            Guidance.Step.events("ring_route", "canopy_route", "canopy_offer", "carrier_cut").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "route")),
+            Guidance.Step.events("ring_offer", "canopy_offer", "carrier_cut").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "offer")),
             Guidance.Step.event("ring_cut", "carrier_cut").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "cut")));
+
+    private static final List<Guidance.Step> DISH_STEPS = STEPS.subList(1, 6), RING_STEPS = STEPS.subList(6, STEPS.size());
+
+    /** The steps of the place a player stands in, whatever chapter they are in: the dish's site, or the station. Empty anywhere else. */
+    static List<Guidance.Step> stepsAt(ServerPlayer p) {
+        if (com.tmac2k.allclear.sky.Canopy.aboard(p)) return RING_STEPS;
+        return near(p.serverLevel(), p.blockPosition(), 96) ? DISH_STEPS : List.of();
+    }
 
     /** The chapter's card with the ear's steps put in after the relay's site check. */
     static List<Guidance.Step> splice(List<Guidance.Step> chapter) {

@@ -158,7 +158,7 @@ public final class StoryHud {
     private static final int CARD_TICKS = 160, CARD_FADE = 10;
     private static final int HINT = 0xA9B4BC, MET = 0x9CFF7A, NOTE = 0x6F7A82;
     /** Within this many blocks of a target you're there: the marker steps aside. */
-    private static final int MARKER_HIDE = 8;
+    private static final int MARKER_HIDE = 3;
 
     private static StoryNetwork.Objective objective;
     private static int cardAge = -1;
@@ -323,10 +323,14 @@ public final class StoryHud {
         var pos = net.minecraft.core.BlockPos.of(o.target());
         double dx = pos.getX() + 0.5 - mc.player.getX(), dz = pos.getZ() + 0.5 - mc.player.getZ();
         double dist = Math.sqrt(dx * dx + dz * dz);
-        if (dist < MARKER_HIDE) return;
+        // A floor up or down matters once you are close. A place whose height is not known is sent at 0 or 64.
+        double dy = pos.getY() - mc.player.getY();
+        boolean level = pos.getY() == 0 || pos.getY() == 64 || dist > 48 || Math.abs(dy) < 3;
+        if (dist < MARKER_HIDE && level) return;
         double rel = Mth.wrapDegrees(Math.toDegrees(Math.atan2(-dx, dz)) - mc.player.getYRot());
         String arrow = ARROWS[Math.floorMod((int) Math.round(rel / 45.0), 8)];
         String far = dist >= 1000 ? String.format("%.1f km", dist / 1000) : (int) dist + " m";
+        if (!level) far += "  " + Component.translatable(dy > 0 ? "hud.allclear.marker.up" : "hud.allclear.marker.down", (int) Math.abs(dy)).getString();
         int w = 12 + 4 + font.width(far) + 10;
         g.fill(x, y, x + w, y + 14, 0x88000000);
         g.fill(x, y + 14, x + w, y + 15, ORANGE | 0xAA000000);
@@ -374,6 +378,8 @@ public final class StoryHud {
         var lines = font.split(thought, maxLine);
         // Above the chat area, so a two-line caption never runs into chat.
         int y = (int) (g.guiHeight() * 0.62 / s) - (lines.size() - 1) * 10;
+        // On a small window or a big interface, clear of the hearts and armour.
+        y = Math.min(y, (int) ((g.guiHeight() - 64) / s) - lines.size() * 10);
         int a = (int) (alpha * 255) << 24;
         g.pose().pushPose();
         g.pose().scale(s, s, 1F);

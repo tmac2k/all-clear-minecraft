@@ -510,6 +510,11 @@ public final class CanopyGameTests {
         var d = data(h);
         ServerPlayer p = atConsole(h, o);
         refuse(h, p, true);
+        // The card is about where you stand, in any chapter: here the links, with the arrow on the nearest one still in.
+        var card = com.tmac2k.allclear.story.Guidance.current(p);
+        h.assertTrue(card.id().equals("ring_cut") && card.target() != null, "in the hold the card is the hold's, got " + card);
+        h.assertTrue(java.util.Arrays.stream(CanopyStation.SPLICES).anyMatch(l -> o.offset(l).equals(card.target().pos())), "and the arrow is on a link: " + card.target());
+
         h.runAfterDelay(1400, () -> {
             h.assertTrue(CanopyHold.active(d) && CanopyHold.out(d) == 0 && !CanopyHold.busy(level, d), "more than a minute of standing there: nobody has come and nothing has changed");
             p.teleportTo(level, o.getX() + 0.5, o.getY() + 25, o.getZ() + 9.5, 0F, 0F);

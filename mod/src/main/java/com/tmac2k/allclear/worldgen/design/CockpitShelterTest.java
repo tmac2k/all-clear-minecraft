@@ -73,6 +73,9 @@ public final class CockpitShelterTest {
         BlockPos origin = piece.origin();
         BlockPos cockpit = origin.offset(CrashSite.COCKPIT.rotate(rot));
 
+        // The first day's arrows end on the real console and the real seat.
+        h.assertTrue(level.getBlockState(origin.offset(CrashSite.LOG_CONSOLE.rotate(rot))).is(ModBlocks.FLIGHT_CONSOLE.get()), "no console where the log's arrow points");
+        h.assertTrue(level.getBlockState(origin.offset(CrashSite.COCKPIT_SEAT.rotate(rot))).is(ModBlocks.CRASH_SEAT.get()), "no crash seat where the shelter's arrow points");
         var before = Shelter.check(level, cockpit);
         h.assertTrue(!before.sealed(), "the cockpit shouldn't be sealed before the doorway is closed");
 

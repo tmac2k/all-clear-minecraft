@@ -207,8 +207,8 @@ public final class CanopyStory {
     public static GlobalPos step(ServerPlayer p, String step) {
         Canopy.Data d = Canopy.Data.get(p.server);
         BlockPos o = d.origin;
-        if (o == null || !Story.has(p, "canopy_found")) return null;
-        BlockPos l = !Story.has(p, "canopy_aboard") ? new BlockPos(40, 9, 0) : switch (step) {
+        if (o == null || !Story.has(p, "canopy_found") && !Canopy.aboard(p)) return null;
+        BlockPos l = !Story.has(p, "canopy_aboard") && !Canopy.aboard(p) ? new BlockPos(40, 9, 0) : switch (step) {
             case "staff" -> new BlockPos(0, 1, 136);
             case "archive" -> new BlockPos(0, 17, -7);
             case "route" -> {

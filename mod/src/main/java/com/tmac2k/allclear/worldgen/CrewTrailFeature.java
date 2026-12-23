@@ -118,6 +118,22 @@ public class CrewTrailFeature extends Feature<NoneFeatureConfiguration> {
         return t == null ? List.of() : t.markers;
     }
 
+    /** The nearest flag of the trail to a spot, past the one at the wreck: any of them, or only those with a page chest. Null with no trail. */
+    @org.jetbrains.annotations.Nullable
+    public static Marker nearest(long seed, double x, double z, boolean pages) {
+        Marker best = null;
+        double bestD = 0;
+        for (Marker m : markers(seed)) {
+            if (m.index() == 0 || pages && m.page() == 0 || onDeck(seed, m.x(), m.z())) continue;
+            double d = (m.x() + 0.5 - x) * (m.x() + 0.5 - x) + (m.z() + 0.5 - z) * (m.z() + 0.5 - z);
+            if (best == null || d < bestD) {
+                best = m;
+                bestD = d;
+            }
+        }
+        return best;
+    }
+
     static Trail trail(long seed) {
         Trail t = TRAILS.get(seed);
         if (t != null) return t;
