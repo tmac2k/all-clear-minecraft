@@ -1530,7 +1530,7 @@ public final class Horizon {
                     String scrap = up5(level) ? new String[]{"horizon_whisper", "horizon_whisper_2", "horizon_whisper_3"}[(int) Math.floorMod(tonight, 3L)] : "horizon_whisper";
                     Scenes.after(180, () -> {
                         for (ServerPlayer q : crowd(level)) {
-                            q.playNotifySound(WHISPER, SoundSource.VOICE, 0.7F, 1F);
+                            if (scrap.equals("horizon_whisper")) q.playNotifySound(WHISPER, SoundSource.VOICE, 0.7F, 1F);   // the voice says one word; the other scraps are only read
                             Thoughts.speak(q, scrap, Thoughts.MARIAN);
                         }
                     });
@@ -1775,7 +1775,7 @@ public final class Horizon {
     /** From when somebody may walk out and have the valley light round them; how long the whole of it runs; how long the valley waits for somebody to come out; how long a player may stand on a locked site before the discovery is simply given. */
     public static final int WHISPER_AT = 460, SEQUENCE_TICKS = 700, VALLEY_WAITS = 1200, REVEAL_AFTER = 1800;
     static final int FIRST_SIGHT = 300;
-    /** The whisper: a designed cue, synthesised (shaped noise, no recorded voice). */
+    /** The whisper: "Pilgrim?", once, in a synthetic voice (tools/make-whisper.sh says whose). */
     static final SoundEvent WHISPER = SoundEvent.createVariableRangeEvent(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("allclear_horizon", "horizon.whisper"));
 
     /**
