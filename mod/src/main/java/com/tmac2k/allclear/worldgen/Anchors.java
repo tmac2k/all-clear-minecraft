@@ -85,6 +85,7 @@ public final class Anchors {
         var state = com.tmac2k.allclear.world.AllClearState.ofOverworld(overworld);
         var saved = state.getAnchors(seed);
         if (saved.containsKey(CRASH_SITE)) {
+            if (com.tmac2k.allclear.world.Net.anchors(overworld, saved)) state.setAnchors(seed, saved);   // the net's stations, back-filled
             BY_SEED.computeIfAbsent(seed, k -> new ConcurrentHashMap<>()).putAll(saved);
             AllClear.LOGGER.info("All Clear anchors for seed {} (saved): {}", seed, saved);
             return;
@@ -114,6 +115,7 @@ public final class Anchors {
         m.put(SETTLEMENT, new ChunkPos(settlement));
         m.put(FACILITY, new ChunkPos(facility));
         m.put(NEAR_BUNKER, new ChunkPos(bunker));
+        com.tmac2k.allclear.world.Net.anchors(overworld, m);   // the net's five stations
         BY_SEED.computeIfAbsent(seed, k -> new ConcurrentHashMap<>()).putAll(m);
         state.setAnchors(seed, m);
         GenTimings.record("anchors: bunker search", System.nanoTime() - t2);
