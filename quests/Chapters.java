@@ -25,6 +25,11 @@ final class Chapters {
                         .row(BAND + "vigil.png", Ch4QuietEarth.build())
                         .row(BAND + "slate.png", Ch5Keystone.build())
                         .banner("Chapter 2: Keystone", 0xFFA766),
+                // Line of Sight: milestone 6 grown into a page of its own, between Keystone and the hub (which becomes chapter 4).
+                new BuildQuests.Chapter("line_of_sight", BuildQuests.Group.STORY, "allclear:long_range_relay", "Chapter 3: Line of Sight",
+                        "A voice of your own, an ear to hear with, and what is sitting on the channel")
+                        .row(BAND + "cyan.png", Ch6OwnVoice.build())
+                        .banner("Chapter 3: Line of Sight", 0xBFE3FF),
                 Ch3Hub.build(),
                 // Mars: the colony port. Its own chapter, after the story.
                 Ch10LightLeftOn.build(),

@@ -105,12 +105,12 @@ final class Ch5Keystone {
 
         c.quest("signed", 7, 0).title("Signed").icon("minecraft:paper").shape("hexagon").size(1.5).after("protocol", "field_log", "listener")
                 .subtitle("Full authority")
-                .todo("Open or take both The Keystone Protocol and Project Truce: Field Log in a bunker. Completing this opens Chapter 3: All Clear.")
+                .todo("Open or take both The Keystone Protocol and Project Truce: Field Log in a bunker. Completing this opens Chapter 3: Line of Sight.")
                 .desc("Your own government gave STEWARD the authority. On day three STEWARD saw what the Truce was doing, wrote \"Continue\", and let day seven happen.",
                         "",
                         "And STEWARD called Marian Colony home anyway. You need a radio that doesn't go through it.",
                         "",
-                        "&6Chapter 3: All Clear&r is open.")
+                        "&6Chapter 3: Line of Sight&r is open.")
                 .event("keystone_signed", "Open or take both the Protocol and the field log")
                 .loot("tier2").xp(250)
                 .command("/allclear chapter 6");
