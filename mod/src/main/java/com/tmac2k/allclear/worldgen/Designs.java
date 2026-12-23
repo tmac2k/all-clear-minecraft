@@ -29,6 +29,7 @@ public final class Designs {
         DESIGNS.put("facility_wing", new com.tmac2k.allclear.worldgen.design.Facility.Wing());
         DESIGNS.put("facility_halls", new com.tmac2k.allclear.worldgen.design.Facility.Halls());
         DESIGNS.put(com.tmac2k.allclear.worldgen.design.Porchlight.NAME, new com.tmac2k.allclear.worldgen.design.Porchlight());
+        DESIGNS.put(com.tmac2k.allclear.worldgen.design.Horizon01.NAME, new com.tmac2k.allclear.worldgen.design.Horizon01());
     }
 
     private Designs() {}
