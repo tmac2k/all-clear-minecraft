@@ -14,7 +14,6 @@ import static com.tmac2k.allclear.worldgen.design.NetKit.mod;
 import static com.tmac2k.allclear.worldgen.design.NetKit.sign;
 
 import com.tmac2k.allclear.registry.ModBlocks;
-import com.tmac2k.allclear.registry.ModEntities;
 import com.tmac2k.allclear.worldgen.Builder;
 import com.tmac2k.allclear.worldgen.Design;
 import net.minecraft.core.Direction;
@@ -839,6 +838,8 @@ public final class NetStations {
         public static final int[] RACK_FRONT = {0, LOW + 1, -26}, DOOR_LEVER = {-3, LOW + 1, -15}, CHANGEOVER = {-13, LOW + 1, -22}, DOOR = {0, LOW, -18};
         /** What the changeover feeds: the ceiling cable from the power room to Set 5 and the lamp over it, as a box of two corners. */
         public static final int[][] FEED = {{-13, LOW + 2, -27}, {0, LOW + 3, -24}};
+        /** Where the one Restless left down here stands, in the mess. */
+        public static final int[] MESS = {10, LOW, -24};
 
         public static BlockState door(boolean upper, boolean open) {
             return Blocks.IRON_DOOR.defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.FACING, Direction.NORTH)
@@ -1057,7 +1058,6 @@ public final class NetStations {
             b.set(9, LOW + 1, -27, CONCRETE);
             b.set(10, LOW + 3, -23, LAMP);
             b.set(13, LOW + 3, -20, COBWEB);
-            b.entity(10.5, LOW, -24.5, lvl -> ModEntities.RESTLESS.get().create(lvl), e -> {});
         }
     }
 }

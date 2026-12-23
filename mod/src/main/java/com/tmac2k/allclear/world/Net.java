@@ -183,6 +183,11 @@ public final class Net {
         return Optional.of(site.offset(l[0], l[1], l[2]));
     }
 
+    /** The first free block over the ground at a column, as the stations measure it. */
+    public static BlockPos ground(ServerLevel level, int x, int z) {
+        return Waypoints.ground(level, x, z);
+    }
+
     /** Every pad the net has lit for a landing: the relay office's once the relay is back, the tower's once its bank is up. */
     public static List<BlockPos> landings(ServerLevel level) {
         List<BlockPos> out = new ArrayList<>();
@@ -578,6 +583,18 @@ public final class Net {
         d.setDirty();
         Builder.buildNow(level, DESIGN[slot], site, Rotation.NONE, site.asLong(), variant, RADIUS[slot]);
         if (slot == 2 && !isRestored(level, 3)) rackMast(level, site);
+        if (slot == 4 && !isRestored(level, 5)) {
+            // One of them was left in the mess, where the last watch lived.
+            int[] m = NetStations.Exchange.MESS;
+            var r = com.tmac2k.allclear.registry.ModEntities.RESTLESS.get().create(level);
+            if (r != null) {
+                r.moveTo(site.getX() + m[0] + 0.5, site.getY() + m[1], site.getZ() + m[2] + 0.5, 270F, 0F);
+                r.setPersistenceRequired();
+                r.finalizeSpawn(level, level.getCurrentDifficultyAt(site), net.minecraft.world.entity.MobSpawnType.STRUCTURE, null);
+                boolean in = level.addFreshEntity(r);
+                AllClear.LOGGER.info("Net exchange: one Restless left in the mess ({})", in);
+            }
+        }
         AllClear.LOGGER.info("Net station {} raised at {}", anchorOf(slot), site);
         int n = slot == FAR ? 4 : slot + 1;
         if (isRestored(level, n)) light(level, slot);
@@ -746,7 +763,7 @@ public final class Net {
     }
 
     /** Once a second: lamps still owed to a restored station, and a generator the server went down on. */
-    static void catchUp(ServerLevel level) {
+    public static void catchUp(ServerLevel level) {
         Data d = Data.get(level);
         if (d.unlit != 0) for (int slot = 0; slot < SLOTS; slot++) if ((d.unlit & (1 << slot)) != 0 && (sparking & (1 << slot)) == 0) lightWhenLoaded(level, slot);
         if (d.hold && !running) {
@@ -793,7 +810,7 @@ public final class Net {
     // ---------------------------------------------------------------- finding them
 
     /** A player near a station: it is found, and anything knocked off it is put back; if it is already restored, they are counted in. Hints wait their turn. */
-    static void visit(ServerPlayer p) {
+    public static void visit(ServerPlayer p) {
         if (p.isSpectator() || !p.isAlive() || p.serverLevel().dimension() != ServerLevel.OVERWORLD) return;
         ServerLevel level = p.serverLevel();
         Data d = Data.get(level);
@@ -949,7 +966,7 @@ public final class Net {
 
     /** The block a working cell hangs on or stands on (a lever, the wheel, the readout plate), or null. */
     @Nullable
-    static BlockPos support(Data d, int which) {
+    public static BlockPos support(Data d, int which) {
         BlockPos at = cellPos(d, which);
         if (at == null) return null;
         return switch (which) {
@@ -1057,7 +1074,7 @@ public final class Net {
      * can wash a lever off, and things happen that no guard catches. Run when a player is at the station, so a
      * station never stays dead for want of a block.
      */
-    static void mend(ServerLevel level, Data d, int slot) {
+    public static void mend(ServerLevel level, Data d, int slot) {
         for (int which = 0; which < CELLS; which++) {
             if (slotOf(which) != slot) continue;
             BlockPos at = cellPos(d, which);
@@ -1843,7 +1860,7 @@ public final class Net {
             return (found & (1 << slot)) != 0;
         }
 
-        void find(int slot) {
+        public void find(int slot) {
             if (!found(slot)) {
                 found |= 1 << slot;
                 setDirty();
