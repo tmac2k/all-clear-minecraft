@@ -102,6 +102,26 @@ public final class StoryHud {
                 .withStyle(Style.EMPTY.withItalic(true).withColor(TextColor.fromRgb(colorOf(t.voice()))));
     }
 
+    /** The recorded line being spoken, if any: a new one takes over from it. */
+    private static net.minecraft.client.resources.sounds.SoundInstance speaking;
+
+    /**
+     * Plays a line's own recording in place of the bare crackle, if it has one: {@code thought.allclear.canopy_x} is
+     * the sound {@code allclear_canopy:voice.canopy_x}. On the voice slider. False when the line is only read.
+     */
+    private static boolean spoken(Minecraft mc, String key) {
+        String id = key.substring(key.lastIndexOf('.') + 1);
+        if (!id.startsWith("canopy_")) return false;
+        var at = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("allclear_canopy", "voice." + id);
+        if (mc.getSoundManager().getSoundEvent(at) == null) return false;
+        if (speaking != null) mc.getSoundManager().stop(speaking);
+        speaking = new net.minecraft.client.resources.sounds.SimpleSoundInstance(at, net.minecraft.sounds.SoundSource.VOICE, 0.9F, 1F,
+                net.minecraft.client.resources.sounds.SoundInstance.createUnseededRandom(), false, 0,
+                net.minecraft.client.resources.sounds.SoundInstance.Attenuation.NONE, 0, 0, 0, true);
+        mc.getSoundManager().play(speaking);
+        return true;
+    }
+
     private static void show(StoryNetwork.Thought t) {
         Minecraft mc = Minecraft.getInstance();
         thoughtColor = colorOf(t.voice());
@@ -109,7 +129,7 @@ public final class StoryHud {
         thoughtTicks = StorySettings.captionTicks(thought.getString().length());
         // E S6: someone speaking is heard before it's read. STEWARD in the Recall motif (2-4 tones by length), Marian's
         // radio, the crew's helmet radios; Adam keeps his note. Your own thoughts stay quiet.
-        if (t.voice() != 0) {
+        if (t.voice() != 0 && !spoken(mc, t.key())) {
             int len = thought.getString().length();
             net.minecraft.sounds.SoundEvent ev = t.voice() == 1
                     ? (len <= 40 ? com.tmac2k.allclear.registry.ModSounds.STEWARD_VOICE_2 : len <= 90 ? com.tmac2k.allclear.registry.ModSounds.STEWARD_VOICE_3 : com.tmac2k.allclear.registry.ModSounds.STEWARD_VOICE_4).get()

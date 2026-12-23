@@ -1,0 +1,6 @@
+{
+  "voice.canopy_loop_1": {"sounds": [{"name": "allclear_canopy:voice/canopy_loop_1"}]},
+  "voice.canopy_loop_2": {"sounds": [{"name": "allclear_canopy:voice/canopy_loop_2"}]},
+  "voice.canopy_loop_3": {"sounds": [{"name": "allclear_canopy:voice/canopy_loop_3"}]},
+  "voice.canopy_loop_cut": {"sounds": [{"name": "allclear_canopy:voice/canopy_loop_cut"}]}
+}

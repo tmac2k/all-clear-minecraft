@@ -275,8 +275,9 @@ public final class CanopyHold {
             p.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
             p.removeEffect(MobEffects.DARKNESS);
             boolean met = Story.has(p, "marian_contact");                       // on Mars already, or on the line some other way
-            if (!accepted && !met) Thoughts.again(p, "canopy_loop_cut", Thoughts.MARIAN);      // while STEWARD sent it there was no loop to cut
             p.connection.send(new ClientboundStopSoundPacket(null, null));
+            // After the hush, or it would silence her too.
+            if (!accepted && !met) Thoughts.again(p, "canopy_loop_cut", Thoughts.MARIAN);      // while STEWARD sent it there was no loop to cut
             if (!Story.has(p, "marian_contact")) Story.award(p, "mission_link");
             Scenes.after(p, 80, () -> Thoughts.again(p, "canopy_marian_clear", Thoughts.MARIAN));
             if (!met) Scenes.after(p, 150, () -> Thoughts.think(p, "marian_human"));
