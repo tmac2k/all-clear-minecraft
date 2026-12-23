@@ -15,7 +15,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * Dev commands for CANOPY, merged into the mod's own {@code /allclear} root: {@code /allclear goto canopy},
  * {@code /allclear canopy room <name>} and {@code /allclear canopy <state>}.
  */
-final class CanopyCommands {
+public final class CanopyCommands {
     private CanopyCommands() {}
 
     /** Where to stand to look at each room: x, y, z (station frame), yaw, pitch. */
@@ -93,7 +93,7 @@ final class CanopyCommands {
                                 .executes(ctx -> state(ctx.getSource().getLevel().getServer().overworld(), ctx.getSource().getPlayer(), StringArgumentType.getString(ctx, "state"))))));
     }
 
-    private static int go(ServerPlayer p, String room) {
+    public static int go(ServerPlayer p, String room) {
         ServerLevel level = p.server.overworld();
         BlockPos o = Canopy.origin(p.server);
         float[] at = ROOMS.get(room);

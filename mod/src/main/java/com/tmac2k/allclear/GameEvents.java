@@ -29,6 +29,7 @@ public final class GameEvents {
         com.tmac2k.allclear.story.Hearing.registerCommand(event.getDispatcher());   // C10
         com.tmac2k.allclear.story.FlightLog.registerCommand(event.getDispatcher());   // E S4
         com.tmac2k.allclear.story.LandingPoint.registerCommand(event.getDispatcher());   // E S8
+        com.tmac2k.allclear.story.ChapterStart.register(event);
         com.tmac2k.allclear.story.BlackBox.registerCommand(event.getDispatcher());
         com.tmac2k.allclear.story.Endings.registerCommand(event.getDispatcher());
     }

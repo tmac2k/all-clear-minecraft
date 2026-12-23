@@ -502,6 +502,34 @@ public final class CanopyGameTests {
         });
     }
 
+    /** {@code /allclear play canopy}: a fresh player, at the station's door with the chapters before it done and nothing left over from them. */
+    @GameTest(template = PLATFORM, batch = "canopy_start", timeoutTicks = 200)
+    public static void playCanopyStartsAtItsDoor(GameTestHelper h) {
+        BlockPos o = station(h, false);
+        ServerLevel level = h.getLevel();
+        var state = com.tmac2k.allclear.world.AllClearState.get(level.getServer());
+        int chapter = state.getChapter();
+        boolean found = state.has("canopy_found");
+        long time = level.getDayTime();
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        com.tmac2k.allclear.story.Thoughts.think(p, "wake");
+        com.tmac2k.allclear.story.ChapterStart.begin(p, true);
+        com.tmac2k.allclear.sky.CanopyCommands.go(p, "deck");
+        h.assertTrue(state.getChapter() == 6 && p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL, "chapter 6, in survival");
+        h.assertTrue(com.tmac2k.allclear.item.DomeglassVisorItem.sealed(p) && !p.getItemBySlot(EquipmentSlot.CHEST).isEmpty(), "suited, and sealed for the deck");
+        h.assertTrue(com.tmac2k.allclear.story.Guidance.current(p).id().equals("ring_aboard"), "the card says to go aboard, got " + com.tmac2k.allclear.story.Guidance.current(p).id());
+        h.assertTrue(com.tmac2k.allclear.story.Guidance.current(p).target() != null, "with an arrow");
+        h.assertTrue(com.tmac2k.allclear.story.Thoughts.queuedIds(p).stream().noneMatch(t -> t.equals("wake")), "nothing left over from the first day");
+        h.assertTrue(!com.tmac2k.allclear.story.Story.has(p, "canopy_aboard") && data(h).story().getInt(CanopyStory.HOLD) == CanopyHold.IDLE, "and nothing aboard has been done for them");
+        int packed = p.getInventory().items.stream().mapToInt(ItemStack::getCount).sum();
+        com.tmac2k.allclear.story.ChapterStart.begin(p, true);
+        h.assertTrue(p.getInventory().items.stream().mapToInt(ItemStack::getCount).sum() == packed, "run twice, it hands out no second kit");
+        state.setChapter(chapter);
+        if (!found) state.forgetOnce("canopy_found");
+        level.setDayTime(time);
+        done(h, p);
+    }
+
     /** Nothing in a hold is timed. Left alone, or walked away from, it is exactly where it was; and it is carried over a restart. */
     @GameTest(template = PLATFORM, batch = "canopy_unattended", timeoutTicks = 3200)
     public static void aHoldWaitsForThePlayer(GameTestHelper h) {

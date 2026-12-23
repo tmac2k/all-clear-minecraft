@@ -2056,21 +2056,31 @@ public final class Horizon {
             if (e.getIntValue() == nest) level.setBlock(BlockPos.of(e.getLongKey()), Blocks.AIR.defaultBlockState(), 2);
     }
 
+    /** Dev: builds the site now, if it is not there, and stands the player at its gate. */
+    static void visit(ServerPlayer p) {
+        ServerLevel level = p.server.overworld();
+        if (!siteNow(level)) {
+            // No lander in this world to measure from: put it down the road from here.
+            BlockPos at = new BlockPos((p.getBlockX() + 300 & ~15) + 8, 0, (p.getBlockZ() & ~15) + 8);
+            level.getChunk(at.getX() >> 4, at.getZ() >> 4);
+            place(level, at.atY(level.getHeight(Heightmap.Types.OCEAN_FLOOR, at.getX(), at.getZ())));
+        }
+        drawNow(level, Horizon01.RADIUS + 12);
+        BlockPos o = data(level).origin;
+        p.teleportTo(level, o.getX() + 45.5, o.getY(), o.getZ() + 0.5, 90F, -20F);
+    }
+
+    /** Dev: two ground stations answer, so the net link can be tried without walking to them. */
+    static void answerNet(ServerLevel level) {
+        stage(level, "net", null);
+    }
+
     private static void onCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("allclear").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("goto").then(Commands.literal("horizon").executes(ctx -> {
                     ServerPlayer p = ctx.getSource().getPlayerOrException();
-                    ServerLevel level = p.server.overworld();
                     p.sendSystemMessage(Component.literal("Building HORIZON-01. The game stops for up to a minute, then puts you there."));
-                    if (!siteNow(level)) {
-                        // No lander in this world to measure from: put it down the road from here.
-                        BlockPos at = new BlockPos((p.getBlockX() + 300 & ~15) + 8, 0, (p.getBlockZ() & ~15) + 8);
-                        level.getChunk(at.getX() >> 4, at.getZ() >> 4);
-                        place(level, at.atY(level.getHeight(Heightmap.Types.OCEAN_FLOOR, at.getX(), at.getZ())));
-                    }
-                    drawNow(level, Horizon01.RADIUS + 12);
-                    BlockPos o = data(level).origin;
-                    p.teleportTo(level, o.getX() + 45.5, o.getY(), o.getZ() + 0.5, 90F, -20F);
+                    visit(p);
                     return 1;
                 })))
                 .then(Commands.literal("horizon").then(Commands.argument("stage", StringArgumentType.word())

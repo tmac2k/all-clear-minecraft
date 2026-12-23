@@ -41,6 +41,19 @@ public class DomeglassVisorItem extends Item {
         return helmet.is(SurveySuit.HELMET.get()) && data != null && data.contains(TAG);
     }
 
+    private static void fit(ItemStack helmet) {
+        CustomData.update(DataComponents.CUSTOM_DATA, helmet, tag -> tag.putBoolean(TAG, true));
+        helmet.update(DataComponents.LORE, ItemLore.EMPTY, lore -> lore.withLineAdded(
+                Component.translatable("tooltip.allclear.domeglass_fitted").withStyle(s -> s.withColor(ChatFormatting.GOLD).withItalic(false))));
+    }
+
+    /** A survey helmet with the visor already in it. */
+    public static ItemStack fitted() {
+        ItemStack helmet = new ItemStack(SurveySuit.HELMET.get());
+        fit(helmet);
+        return helmet;
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
@@ -54,9 +67,7 @@ public class DomeglassVisorItem extends Item {
             return InteractionResultHolder.fail(held);
         }
         if (!level.isClientSide) {
-            CustomData.update(DataComponents.CUSTOM_DATA, helmet, tag -> tag.putBoolean(TAG, true));
-            helmet.update(DataComponents.LORE, ItemLore.EMPTY, lore -> lore.withLineAdded(
-                    Component.translatable("tooltip.allclear.domeglass_fitted").withStyle(s -> s.withColor(ChatFormatting.GOLD).withItalic(false))));
+            fit(helmet);
             level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 1F, 1.4F);
             level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1F, 0.8F);
             held.consume(1, player);
