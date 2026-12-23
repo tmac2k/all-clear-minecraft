@@ -137,7 +137,13 @@ public final class HorizonGameTests {
         for (int id = Horizon01.FUEL; id <= Horizon01.LOCK_RELAY; id++) h.assertTrue(Horizon.control(level, id) != null, "control " + id + " is missing");
         for (int i = 0; i < 3; i++)
             h.assertTrue(d.heart(i) != Long.MIN_VALUE && level.getBlockState(BlockPos.of(d.heart(i))) == Horizon01.HEART, "nest " + i + " has no heart");
+        for (int i = 0; i < 3; i++)
+            for (var dir : net.minecraft.core.Direction.values())
+                h.assertTrue(!level.getBlockState(BlockPos.of(d.heart(i)).relative(dir)).isAir(), "nest " + i + "'s heart shows on its " + dir + " side");
         h.assertTrue(!lamps(h).isEmpty(), "no lamps were reported");
+        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++)
+            h.assertTrue(at(h, o, Horizon01.PAD[0] + x, 0, Horizon01.PAD[2] + z).isAir() && !at(h, o, Horizon01.PAD[0] + x, -1, Horizon01.PAD[2] + z).isAir(), "the lighter's pad is not clear at " + x + ", " + z);
+        h.assertTrue(Horizon.pad(level) == null, "nobody lands at a dead site");
         for (var e : lamps(h).long2IntEntrySet())
             h.assertTrue(level.getBlockState(BlockPos.of(e.getLongKey())) == Horizon01.lamp(e.getIntValue(), false), "a lamp is lit on a dead site: zone " + Horizon01.zone(e.getIntValue()));
         h.assertTrue(at(h, o, HorizonDish.SOCKET.getX(), HorizonDish.SOCKET.getY(), HorizonDish.SOCKET.getZ()) == HorizonDish.OLD_LENS, "the cracked lens is still in the horn");
@@ -167,6 +173,13 @@ public final class HorizonGameTests {
         h.runAfterDelay(30, () -> {
             h.assertTrue(Story.has(p, Horizon.FOUND), "standing on the site finds it");
             h.assertTrue(!Horizon.turn(level, p, 1, 0), "the dish turned on a dead site");
+            // The gate's book: opened twice, signed once.
+            BlockPos book = o.offset(100, 0, 25);
+            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(book), net.minecraft.core.Direction.UP, book, false);
+            for (int k = 0; k < 2; k++)
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(p, net.minecraft.world.InteractionHand.MAIN_HAND, book, hit));
+            var pages = ((net.minecraft.world.level.block.entity.LecternBlockEntity) level.getBlockEntity(book)).getBook().get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT).pages();
+            h.assertTrue(pages.size() == 3, "the visitors' book has one page more for one visitor: " + pages.size());
             done(h, p);
         });
     }

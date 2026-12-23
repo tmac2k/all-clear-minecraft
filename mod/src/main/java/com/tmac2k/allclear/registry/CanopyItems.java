@@ -29,7 +29,7 @@ public final class CanopyItems {
     public static final int SPOOLS = 8, HOLDS = 3;
     /** Pages in each spool's letter (lang keys {@code spool.allclear.<n>.p<k>}). */
     public static final int[] PAGES = {3, 3, 3, 3, 3, 3, 4, 3};
-    static final String MASK = "allclear_spools";
+    static final String MASK = "allclear_spools", FIRST = "allclear_first";
 
     public static final DeferredItem<Item> SPOOL_CASE = ModItems.ITEMS.register("spool_case", () -> new Item(new Item.Properties().stacksTo(1)) {
         @Override
@@ -64,33 +64,40 @@ public final class CanopyItems {
     }
 
     /** A case holding these spools, its pages written. */
-    public static ItemStack caseOf(int mask) {
+    public static ItemStack caseOf(int mask, String first) {
         ItemStack stack = new ItemStack(SPOOL_CASE.get());
-        set(stack, mask);
+        set(stack, mask, first);
         return stack;
     }
 
-    public static void set(ItemStack stack, int mask) {
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, (CompoundTag tag) -> tag.putInt(MASK, mask));
+    /** {@code first}: what its owner told Marian the first time ("hopeful", "wary" or "alarm"), which is what spool 8 holds. */
+    public static void set(ItemStack stack, int mask, String first) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, (CompoundTag tag) -> {
+            tag.putInt(MASK, mask);
+            tag.putString(FIRST, first);
+        });
         write(stack);
     }
 
     /** One spool's letter, a page at a time. */
-    public static List<Component> letter(int spool) {
+    public static List<Component> letter(int spool, String first) {
         List<Component> pages = new ArrayList<>();
-        for (int k = 1; k <= PAGES[spool]; k++) pages.add(Component.translatable("spool.allclear." + (spool + 1) + ".p" + k));
+        String own = spool == 7 && (first.equals("wary") || first.equals("alarm")) ? "." + first : "";
+        for (int k = 1; k <= PAGES[spool]; k++) pages.add(Component.translatable("spool.allclear." + (spool + 1) + ".p" + k + (k == 1 ? own : "")));
         return pages;
     }
 
     /** Writes the case's pages from the spools in it: a label page for each, then its letter. */
     private static void write(ItemStack stack) {
         int mask = mask(stack);
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        String first = data == null ? "" : data.copyTag().getString(FIRST);
         List<Filterable<Component>> pages = new ArrayList<>();
         for (int i = 0; i < SPOOLS; i++) {
             if ((mask >> i & 1) == 0) continue;
             pages.add(Filterable.passThrough(Component.translatable("spool.allclear.label", Component.translatable("spool.allclear." + (i + 1) + ".title"),
                     Component.translatable("spool.allclear." + (i + 1) + ".filed"))));
-            for (Component page : letter(i)) pages.add(Filterable.passThrough(page));
+            for (Component page : letter(i, first)) pages.add(Filterable.passThrough(page));
         }
         if (pages.isEmpty()) stack.remove(DataComponents.WRITTEN_BOOK_CONTENT);
         else stack.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Spool case"), "CANOPY Message Archive", 0, pages, true));

@@ -326,4 +326,62 @@ public final class PorchlightGameTests {
             done(h, p);
         });
     }
+
+    /** The lighter goes where its plate says, each pad keeps its own pod, and any pod can call it. Its ports are shut while it moves. */
+    @GameTest(template = PLATFORM, batch = "porchlight_pads", timeoutTicks = 900)
+    public static void theLighterHasMoreThanOnePad(GameTestHelper h) {
+        BlockPos o = ship(h);
+        ServerLevel level = h.getLevel();
+        Ship.Data d = Ship.Data.get(level.getServer());
+        BlockPos wreck = o.offset(0, -60, 0), pad = o.offset(20, -60, 0);
+        Ship.setGround(level, wreck);
+        ServerPlayer p = crew(h, o, Porchlight.LIGHTER_X + 2, Porchlight.DECK1 + 1, Porchlight.LIGHTER_Z + 2, true);
+        h.runAfterDelay(10, () -> {
+            Ship.steer(level, d, "TOWER 3", pad);
+            h.assertTrue(Ship.reload(d, level.registryAccess()).ground().equals(pad) && !Ship.isHull(level, pad.offset(2, 2, 2)), "a pad only picked has no pod yet");
+            level.setBlock(pad.offset(1, 1, 1), Blocks.CHEST.defaultBlockState(), 3);
+            Ship.lighter(level, p, d, 0);
+            h.assertTrue(level.getBlockState(pad.offset(1, 1, 1)).is(Blocks.CHEST) && !Ship.isHull(level, pad.offset(1, 1, 1)), "it does not come down on somebody's chest");
+            level.setBlock(pad.offset(1, 1, 1), Blocks.AIR.defaultBlockState(), 3);
+            Ship.lighter(level, p, d, 0);
+            h.assertTrue(at(h, o, Porchlight.LIGHTER_X, Porchlight.DECK1 + 2, Porchlight.LIGHTER_Z + 2) == Porchlight.SEAL, "its ports are shuttered on the way");
+        });
+        h.runAfterDelay(200, () -> {
+            h.assertTrue(p.blockPosition().distManhattan(pad.offset(2, 1, 2)) <= 1, "it went to the pad on its plate");
+            h.assertTrue(level.getBlockState(pad.offset(0, 2, 2)) == Porchlight.lighterShell(0, 2, 2), "and its ports open again");
+            h.assertTrue(level.getBlockState(wreck.offset(2, 1, 0)) == Porchlight.SEAL, "the pod by the wreck stays shut");
+            Ship.Data back = reload(level, d);
+            h.assertTrue(pad.equals(back.ground()) && back.lighterAt() == 1, "a restart remembers which pad it is on");
+            Ship.lighter(level, p, d, 1);
+        });
+        h.runAfterDelay(400, () -> {
+            h.assertTrue(d.lighterAt() == 0 && Ship.aboard(p), "and home again");
+            done(h, p);
+        });
+    }
+
+    private static Ship.Data reload(ServerLevel level, Ship.Data d) {
+        return Ship.reload(d, level.registryAccess());
+    }
+
+    /** A chair at the supper table is a chair: one to a seat, and only a chair again once they get up. The stores can be opened and carried off. */
+    @GameTest(template = PLATFORM, batch = "porchlight_seat", timeoutTicks = 300)
+    public static void theSupperTableCanBeSatAt(GameTestHelper h) {
+        BlockPos o = ship(h);
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = crew(h, o, 42, Porchlight.DECK2 + 1, -18, false), other = crew(h, o, 41, Porchlight.DECK2 + 1, -18, false);
+        BlockPos chair = o.offset(42, Porchlight.DECK2 + 1, -17), store = o.offset(75, Porchlight.DECK1 + 1, 19);
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(chair), net.minecraft.core.Direction.UP, chair, false);
+        h.runAfterDelay(20, () -> {
+        for (ServerPlayer each : new ServerPlayer[]{p, other})
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(each, net.minecraft.world.InteractionHand.MAIN_HAND, chair, hit));
+        h.assertTrue(p.isPassenger() && !other.isPassenger(), "one of them sits");
+        h.assertTrue(level.getBlockState(store).is(Blocks.BARREL) && !Ship.isHull(level, store), "a supply case can be carried off");
+        p.stopRiding();
+        });
+        h.runAfterDelay(80, () -> {
+            h.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, new net.minecraft.world.phys.AABB(chair).inflate(2)).isEmpty(), "and nothing is left on the chair");
+            done(h, p, other);
+        });
+    }
 }

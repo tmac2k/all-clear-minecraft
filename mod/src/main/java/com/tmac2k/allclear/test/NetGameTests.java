@@ -181,9 +181,18 @@ public final class NetGameTests {
         p.getInventory().add(new ItemStack(RelayParts.MAST.get()));
         int[] cage = NetStations.Tower.CAGE, frame = NetStations.Tower.FRAME;
         h.assertTrue(at(h, site, cage).is(Blocks.IRON_BARS), "the spare mast is behind bars");
-        h.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, new AABB(site.offset(frame[0], frame[1], frame[2])))
-                .stream().anyMatch(f -> f.getItem().is(RelayParts.MAST.get())), "and can be seen there");
+        // An entity is only found once its chunk is ticking, a moment after it is forced.
+        h.runAfterDelay(10, () -> h.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, new AABB(site.offset(frame[0], frame[1], frame[2])))
+                .stream().anyMatch(f -> f.getItem().is(RelayParts.MAST.get())), "and can be seen there"));
         Net.use(level, p, d, 4);
+        // One that came to the noise and has seen them: held still, so only the engine stopping can call it off.
+        var hunter = com.tmac2k.allclear.registry.ModEntities.RESTLESS.get().create(level);
+        hunter.setPos(site.getX() + e[0] - 8.5, site.getY(), site.getZ() + e[2] + 0.5);
+        hunter.setNoAi(true);
+        hunter.setPersistenceRequired();
+        level.addFreshEntity(hunter);
+        hunter.setTarget(p);
+        h.assertTrue(hunter.getTarget() == p, "it hunts while she runs");
         h.assertTrue(Net.generatorRunning(), "the lever starts the generator");
         h.assertTrue(at(h, site, e).getValue(BlockStateProperties.LIT), "the engine is alight");
         int[] coughs = {0};
@@ -201,6 +210,7 @@ public final class NetGameTests {
             h.assertTrue(Net.isRestored(level, 3), "the bank charges and the tower comes back");
             h.assertTrue(coughs[0] == 2, "she coughed at each third (" + coughs[0] + ")");
             h.assertTrue(!Net.generatorRunning(), "the hold is over");
+            h.assertTrue(hunter.isAlive() && hunter.getTarget() == null && hunter.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "she stops, and they stop");
             h.assertTrue(!at(h, site, e).getValue(BlockStateProperties.LIT), "and she is shut down: quiet");
             h.assertTrue(Story.has(p, "net_station_3"), "the event is awarded");
             h.assertTrue(at(h, site, cage).isAir(), "the bars let go");

@@ -198,6 +198,16 @@ public final class Net {
         return out;
     }
 
+    /** The same pads by the name on the lighter's plate. */
+    public static Map<String, BlockPos> pads(ServerLevel level) {
+        Map<String, BlockPos> out = new LinkedHashMap<>();
+        Data d = Data.get(level);
+        int[] roof = NetStations.Rooftop.LANDING, tower = NetStations.Tower.LANDING;
+        if (d.site[1] != null && isRestored(level, 2)) out.put("COUNTY RELAY", d.site[1].offset(roof[0], roof[1], roof[2]));
+        if (d.site[2] != null && isRestored(level, 3)) out.put("TOWER 3", d.site[2].offset(tower[0], tower[1], tower[2]));
+        return out;
+    }
+
     private static final Map<String, BlockPos> STEWARD_SITES = new LinkedHashMap<>();
 
     /** Marks one of STEWARD's sites on the net map, in cyan, under {@code name} (a lang key {@code net.allclear.site.<name>}, or shown as given). */

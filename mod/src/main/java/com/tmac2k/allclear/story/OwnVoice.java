@@ -314,7 +314,7 @@ public final class OwnVoice {
                 Story.award(player, "report_warned");
                 state.firstTime(com.tmac2k.allclear.port.PortState.WARNED);   // the port goes to holding
                 if (steward) {
-                    if (!atPort) Scenes.after(player, 70, () -> Thoughts.speak(player, "steward_unkind", Thoughts.STEWARD));
+                    if (!atPort) Scenes.after(player, 70, () -> Thoughts.speak(player, com.tmac2k.allclear.sky.CanopyStory.accepted(player.server) ? "steward_unkind_accept" : "steward_unkind", Thoughts.STEWARD));
                     // STEWARD answers it at once (a logout can't dodge it): a forgery claws back half, and your helpers strike.
                     // D8: unless the truth went with evidence from the Atlas; then it lets that one stand.
                     String ev = Evidence.spend(player);
@@ -413,11 +413,13 @@ public final class OwnVoice {
     static void forge(MinecraftServer server, int amount, @org.jetbrains.annotations.Nullable String sheet) {
         AllClearState state = AllClearState.get(server);
         if (state.isStewardDestroyed() || state.has("argus_down")) return;   // no STEWARD, or no orbital relay to forge through
-        Ledger.forged(server.overworld());   // C6
+        // Slice E: a world that took its offer gets a line marked as STEWARD's own, not a letter in the player's name.
+        boolean marked = com.tmac2k.allclear.sky.CanopyStory.accepted(server);
+        if (!marked) Ledger.forged(server.overworld());   // C6
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (!Story.has(p, "the_reveal")) continue;
-            if (sheet != null) ForgedReports.write(p, sheet);
-            p.sendSystemMessage(Component.translatable("report.allclear.forged", Math.min(100, state.getReadiness() + amount)).withStyle(ChatFormatting.DARK_AQUA));
+            if (sheet != null && !marked) ForgedReports.write(p, sheet);
+            p.sendSystemMessage(Component.translatable(marked ? "report.allclear.marked" : "report.allclear.forged", Math.min(100, state.getReadiness() + amount)).withStyle(ChatFormatting.DARK_AQUA));
         }
         move(server, amount);
     }

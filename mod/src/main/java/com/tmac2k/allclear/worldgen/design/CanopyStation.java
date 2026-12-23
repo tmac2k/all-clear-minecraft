@@ -171,7 +171,7 @@ public final class CanopyStation {
         if (zone == 57) return bit(s, 39) ? AMBER_LIGHT : bit(s, 3) && !out ? PANEL : UNLIT;
         if (zone == 58 || zone == 59 || zone == 78) return (s & PYLONS) != 0 && !out && bit(s, SPLICE_BIT + (zone == 78 ? 2 : zone - 58)) ? ROD : ROD_OFF;
         if (zone == 76) return bit(s, 3) && !out ? PANEL : UNLIT;
-        if (zone == 77) return out || !bit(s, 3) ? UNLIT : bit(s, 23) ? AMBER_LIGHT : LIT;   // the band round the bridge: amber for as long as a hold lasts
+        if (zone == 77 || zone == 79 || zone == 88) return out || !bit(s, 3) || !bit(s, SPLICE_BIT + (zone == 77 ? 0 : zone == 79 ? 1 : 2)) ? UNLIT : bit(s, 23) ? AMBER_LIGHT : LIT;   // the band round the bridge: amber for as long as a hold lasts
         if (zone >= 70 && zone <= 72) return out ? UNLIT : bit(s, SPLICE_BIT + zone - 70) ? LIT : bit(s, MEND_BIT + zone - 70) ? ALARM_ON : UNLIT;
         if (zone >= 73 && zone <= 75) return bit(s, 3) && !out && !(zone < 75 && bit(s, DIM_BIT + zone - 73)) ? PANEL : UNLIT;
         if (zone >= 80 && zone < 88) return bit(s, SPOOL_BIT + zone - 80) ? AIR : SPOOL;
@@ -229,6 +229,53 @@ public final class CanopyStation {
             PX[k] = (int) Math.round(R * PC[k]);
             PZ[k] = (int) Math.round(R * PS[k]);
         }
+    }
+
+    // ---------------------------------------------------------------- painted on the floor
+
+    /** Where the ways lead, in the quadrants' order: a bolt, a table, a bed, a leaf. Then the plan of the station. */
+    private static final String[][] GLYPHS = {
+            {"...##..", "..##...", ".##....", ".#####.", "....##.", "...##..", "..##..."},
+            {".......", "#######", ".#...#.", ".#...#.", ".#...#.", ".#...#.", "......."},
+            {"#......", "#......", "#.##...", "#######", "#######", "#.....#", "#.....#"},
+            {"...#...", "..###..", ".##.##.", ".#.#.#.", ".##.##.", "..###..", "...#..."},
+            {"..###..", ".#.#.#.", "#..#..#", "#######", "#..#..#", ".#.#.#.", "..###.."}};
+    private static final String[][] NUMERALS = {
+            {".#.", "##.", ".#.", ".#.", "###"}, {"###", "..#", "###", "#..", "###"}, {"###", "..#", "###", "..#", "###"}, {"#.#", "#.#", "###", "..#", "..#"},
+            {"###", "#..", "###", "..#", "###"}, {"###", "#..", "###", "#.#", "###"}, {"###", "..#", "..#", ".#.", ".#."}, {"###", "#.#", "###", "#.#", "###"}};
+    /** Painted cells of the lowest floor, by {@link #cell}: true for ink, false for the plain ground round it. */
+    private static final java.util.Map<Long, Boolean> ART = new java.util.HashMap<>();
+
+    private static long cell(int x, int z) {
+        return BlockPos.asLong(x, 0, z);
+    }
+
+    /** One figure on the floor, a plain border round it, to be read by somebody walking {@code up}. */
+    private static void paint(int cx, int cz, Direction up, String[] rows, int border) {
+        Direction right = up.getClockWise();
+        int h = rows.length, w = rows[0].length();
+        for (int r = -border; r < h + border; r++)
+            for (int c = -border; c < w + border; c++) {
+                int ahead = h / 2 - r, side = c - w / 2;
+                boolean ink = r >= 0 && r < h && c >= 0 && c < w && rows[r].charAt(c) == '#';
+                ART.put(cell(cx + up.getStepX() * ahead + right.getStepX() * side, cz + up.getStepZ() * ahead + right.getStepZ() * side), ink);
+            }
+    }
+
+    static {
+        for (int q = 0; q < 4; q++) {
+            Direction out = frameFace(q, Direction.EAST);
+            paint(frameX(q, 18, 0), frameZ(q, 18, 0), out, GLYPHS[q], 0);                 // inside the gate
+            paint(frameX(q, 121, 0), frameZ(q, 121, 0), out, GLYPHS[q], 0);               // before the room
+        }
+        paint(0, 10, Direction.NORTH, GLYPHS[4], 0);
+        // Each pylon's number either side of it, read by whoever is walking towards it.
+        for (int k = 0; k < 8; k++)
+            for (int side = -1; side <= 1; side += 2) {
+                double a = Math.toRadians(22.5 + 45 * k) + side * 7.0 / 121.5, tx = Math.sin(a) * side, tz = -Math.cos(a) * side;
+                Direction up = Math.abs(tx) > Math.abs(tz) ? tx > 0 ? Direction.EAST : Direction.WEST : tz > 0 ? Direction.SOUTH : Direction.NORTH;
+                paint((int) Math.round(Math.cos(a) * 121.5), (int) Math.round(Math.sin(a) * 121.5), up, NUMERALS[k], 1);
+            }
     }
 
     /** Degrees round the ring from east, turning toward south: 0 to 360. */
@@ -331,8 +378,9 @@ public final class CanopyStation {
         if (y < -15 || y > 31) return -1;
         // A light tile in every third cell of every walked floor: nowhere aboard is dim while its sector has power.
         if (y == 0 && Math.floorMod(x, 3) == 0 && Math.floorMod(z, 3) == 0) {
+            if (ART.containsKey(cell(x, z))) return -1;                       // painted: the numerals and glyphs stay whole
             BlockState s = at(x, 0, z);
-            if (s == FLOOR || s == CYAN) return sector(x, z);
+            if (s == FLOOR) return sector(x, z);                              // the cyan lines run whole
             // The garden's lawn: only down the path and the two walks, where nothing is planted.
             if (s != null && s.is(Blocks.GRASS_BLOCK) && (x == 0 || Math.abs(x) == 3 || Math.abs(x) == 12)) return sector(x, z);
         }
@@ -392,7 +440,8 @@ public final class CanopyStation {
             if (x == -1 && z == 0) return 59;
             if (x == 1 && z == 0) return 78;
         }
-        if (z == -5 && (Math.abs(x) == 2 && y >= 26 && y <= 29 || Math.abs(x) <= 1 && y == 29)) return 77;
+        if (z == -5 && Math.abs(x) == 2 && y >= 26 && y <= 29) return x < 0 ? 79 : 88;       // the west splice, the east
+        if (z == -5 && Math.abs(x) <= 1 && y == 29) return 77;                             // the south
         if (y == 31) {
             if (x == 0 && z == -6) return 57;                                            // the one lamp over the console
             for (int i = 0; i < 3; i++) if (SPLICES[i].getX() == x && SPLICES[i].getZ() == z) return 70 + i;
@@ -412,10 +461,12 @@ public final class CanopyStation {
         if (sh != null) return sh[0] >= 2 && sh[0] <= 3 && sh[1] >= 2 && sh[1] <= 3 && (h == 4 || h == 0) && y < ROOF ? 3 : -1;
         if (rr > 2.5 && rr <= 3.5 && h == 4 && y < 24) return 3;
         if (Math.floorMod(x, 3) != 0 || Math.floorMod(z, 3) != 0) return -1;
-        if (h == 7 && rr > 4.5 && rr <= 21) return y == 31 ? 73 + Math.floorMod(Math.floorDiv(x, 3) + Math.floorDiv(z, 3), 3) : 3;
-        if (h == 0 && y < ROOF && rr > 3.5 && rr <= HUB_WALL) {
+        if (y == ROOF && rr > 4.5 && rr <= 16) return 3;                   // the laboratory's, set flush in its roof
+        if (h == 7 && y < 32 && rr > 4.5 && rr <= 21) return y == 31 ? 73 + Math.floorMod(Math.floorDiv(x, 3) + Math.floorDiv(z, 3), 3) : 3;
+        if (h == 0 && y < ROOF && rr > 3.5 && rr <= HUB_WALL && !(y == 0 && ART.containsKey(cell(x, z)))) {
             int[] f = frame(x, z);
             if (y == 0 && f[2] <= -4 && f[2] >= -6 && f[1] >= 12) return -1;                // not in the tram's lane
+            if (at(x, y, z) == CYAN) return -1;
             return y == 24 ? 76 : 3;
         }
         return -1;
@@ -456,8 +507,12 @@ public final class CanopyStation {
     @Nullable
     public static BlockState at(int x, int y, int z) {
         double rr = Math.sqrt((double) x * x + (double) z * z);
-        if (rr <= HUB) return hub(x, y, z, rr);
-        BlockState s = frameAt(x, y, z, rr);
+        BlockState s = rr <= HUB ? hub(x, y, z, rr) : frameAt(x, y, z, rr);
+        if (y == 0 && (s == FLOOR || s == CYAN)) {
+            Boolean ink = ART.get(cell(x, z));
+            if (ink != null) return ink ? CYAN : FLOOR;
+        }
+        if (rr <= HUB) return s;
         if (lined(x, y, z, rr, s)) return PALE;
         if (s != null || y < 1 || y > ROOM_TOP + 1 || inside(x, y, z)) return s;
         return linedAt(x, y - 1, z) || linedAt(x + 1, y, z) || linedAt(x - 1, y, z) || linedAt(x, y, z + 1) || linedAt(x, y, z - 1) ? HULL : null;
@@ -794,8 +849,21 @@ public final class CanopyStation {
             }
             if (c.hits(f.x(24, -7), f.z(24, -7), f.x(112, 7), f.z(112, 7))) spoke(f);
         }
+        if (c.hits(-25, -25, 25, 25)) stairSigns(new Frame(c, 0, 0));
         for (int k = 0; k < 8; k++) if (c.hits(PX[k] - 16, PZ[k] - 16, PX[k] + 16, PZ[k] + 16)) bayFittings(c, k);
         ringSigns(c);
+    }
+
+    /** Which level this is and what is above and below it, beside both stair doors of every level; and a directory where people come in. */
+    private static void stairSigns(Frame f) {
+        String[] name = {"CONCOURSE", "TRAFFIC CONTROL", "ARCHIVE", "SWITCHING CORE", "TIMING"}, near = {"TRAM", "CONTROL", "ARCHIVE", "CORE", "TIMING"};
+        for (int level = 0; level < LEVELS; level++) {
+            String up = level + 1 < LEVELS ? "UP: " + near[level + 1] : "", down = level > 0 ? "DOWN: " + near[level - 1] : "";
+            f.sign(8, level * 8 + 2, -9, W, "LEVEL " + level, name[level], up.isEmpty() ? down : up, up.isEmpty() ? "" : down);
+            f.sign(-8, level * 8 + 2, 9, E, "LEVEL " + level, name[level], up.isEmpty() ? down : up, up.isEmpty() ? "" : down);
+        }
+        f.sign(4, 10, 3, W, "4 TIMING", "3 CORE", "2 ARCHIVE", "0 TRAM, RING");
+        f.sign(4, 10, -3, W, "YOU ARE ON", "LEVEL 1", "STAIRS: N-E", "AND S-W");
     }
 
     // ---------------------------------------------------------------- hub level 0: the concourse
@@ -888,7 +956,7 @@ public final class CanopyStation {
         }
         f.lectern(-15, 1, 0, W, "Traffic", "Outbound: routed ARGUS.\nThis station: suppression.\n\nMars band: occupied.\nChannel occupied since: day seven.\n\nI keep the band clear so that nothing confusing reaches them.",
                 "Inbound from Mars: 14,612 messages.\nReceived: all.\nFiled: all.\nDelivered: none yet.\n\nEvery one is kept on level 2. Please ask if you would like to see the racks.",
-                "Unsigned transmitters on Earth this morning: one.\n\nIt is yours. Good morning.");
+                "Unsigned transmitters calling Mars this morning: one.\n\nIt is yours. Good morning.");
         f.sign(-8, 3, -4, E, "TRAFFIC CONTROL", "OUTBOUND: ARGUS", "THIS STATION:", "SUPPRESSION");
         f.sign(-8, 3, 4, E, "MARS BAND", "OCCUPIED", "SINCE DAY 7");
         f.sign(-8, 2, 4, E, "INBOUND: FILED", "OUTBOUND:", "SIGNED ONLY");
@@ -960,7 +1028,7 @@ public final class CanopyStation {
         // A dead-letter office: six boxes for six of the crew, all of them full.
         for (int x = -3; x <= 2; x++) f.fix(x, 2, 21, "create:white_postbox", Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, N), N);
         for (int x = -3; x <= 2; x++) f.set(x, 1, 21, HULL);
-        f.sign(0, 3, 21, N, "MAIL TO CREW", "HELD", "6 BOXES", "6 FULL");
+        f.sign(0, 3, 21, N, "MAIL TO CREW", "HELD", "6 BOXES", "SEALED");
         f.set(0, 3, 22, HULL);
     }
 
@@ -1017,7 +1085,7 @@ public final class CanopyStation {
         f.set(-2, 1, -7, HULL);
         f.button(-2, 2, -7, AttachFace.FLOOR, N);
         f.sign(-2, 1, -8, N, "SEND", "STEWARD SENDS IT", "CARRIER STAYS", "");
-        f.sign(1, 1, -8, N, "TRAM BRAKE", "(REMOTE)", "USE THE LEVER", "IN A HOLD");
+        f.sign(1, 1, -8, N, "TRAM BRAKE", "REMOTE", "EMERGENCY", "USE ONLY");
         // Ranks: drives against the hull, crafting processors in the row before them, an aisle between.
         String[] cpu = {"ae2:crafting_unit", "ae2:crafting_accelerator", "ae2:64k_crafting_storage", "ae2:crafting_monitor", "megacells:mega_crafting_unit", "megacells:1m_crafting_storage", "ae2:crafting_accelerator"};
         for (int side = -1; side <= 1; side += 2) {
@@ -1037,6 +1105,7 @@ public final class CanopyStation {
             f.set(p.getX(), 1, p.getZ(), HULL);
             f.sign(p.getX() + plate[i].getStepX(), 1, p.getZ() + plate[i].getStepZ(), plate[i], "SPLICE " + SPLICE_NAMES[i], "CARRIER TRUNK", "DO NOT REMOVE,", "PLEASE");
             f.fix(p.getX() - plate[i].getStepX(), 1, p.getZ() - plate[i].getStepZ(), "ae2:pattern_provider", COPPER, plate[i]);
+            f.sign(p.getX() - 2 * plate[i].getStepX(), 1, p.getZ() - 2 * plate[i].getStepZ(), plate[i].getOpposite(), "SPLICE", SPLICE_NAMES[i]);
         }
         // The hand wheels by the outer doors, and what they are for.
         for (int i = 0; i < 2; i++) {
@@ -1052,9 +1121,9 @@ public final class CanopyStation {
             f.fix(p[0], 2, p[1], "ae2:spatial_pylon", BARS, UP);
             f.fix(p[0], 3, p[1], "ae2:spatial_pylon", BARS, UP);
         }
-        f.lectern(4, 1, -8, N, "Switching Core", "Every word that leaves Earth passes through this room.\n\nI read each one. I correct very few. All of yours are among the few.",
+        f.lectern(4, 1, -8, N, "Switching Core", "The Mars band is held from this room.\n\nWhat leaves Earth goes by ARGUS. What would answer it stops here.",
                 "The carrier holds the Mars band. While it is up, nothing unsigned is heard.\n\nIt has been up since day seven. It has never failed.",
-                "If you are reading this at the console: please leave it on.\n\nI'll send your message myself, every word.");
+                "If you are reading this at the console: please leave it on.\n\nI would like to explain why.");
         f.sign(-4, 1, -8, N, "SWITCHING CORE", "8 PYLONS", "1 CARRIER", "0 ERRORS");
     }
 
@@ -1073,7 +1142,7 @@ public final class CanopyStation {
                 if (dy == 2 && (k == -2 || k == 1)) f.fix(x, dy, z, "create:cyan_nixie_tube", Blocks.SEA_LANTERN.defaultBlockState(), face);
                 else f.set(x, dy, z, dy == 3 ? TINTED : HULL);
             }
-            f.sign(p.getX() + side.getStepX(), 1, p.getZ() + side.getStepZ(), face, "CLOCK " + (char) ('A' + i), "PHASE: SEE LAMPS", "PLEASE DO", "NOT ADJUST");
+            f.sign(p.getX() + side.getStepX(), 1, p.getZ() + side.getStepZ(), face, "CLOCK " + (char) ('A' + i), "PHASE 0", "PLEASE DO", "NOT ADJUST");
             f.set(p.getX() - side.getStepX(), 1, p.getZ() - side.getStepZ(), HULL);
             f.fix(p.getX() - side.getStepX(), 2, p.getZ() - side.getStepZ(), "justdirethings:time_crystal_cluster", Blocks.AMETHYST_CLUSTER.defaultBlockState(), UP);
         }
@@ -1096,6 +1165,8 @@ public final class CanopyStation {
         f.lectern(0, 1, 9, S, "Precision Timing", "Eight pylons hold one phase. Three clocks hold the pylons.\n\nWhile the three agree, the blanket has no seam.",
                 "The clocks are linked. Nudge A and B follows. Nudge B and C follows. Nudge C and A follows.\n\nSix steps make a full turn.",
                 "If the three ever stood a third of a turn apart from one another, the pylons would fall out of step.\n\nThat has not happened. Please do not adjust.");
+        for (int dy = 2; dy <= 3; dy++) f.set(0, dy, 3, DARK);
+        f.set(0, 1, 3, DARK);
         f.sign(0, 3, 4, S, "PRECISION TIMING", "EIGHT PYLONS", "ONE PHASE", "DO NOT ADJUST");
         f.set(-2, 1, 9, f.chair(S));
         f.set(2, 1, 9, f.chair(S));
@@ -1211,15 +1282,16 @@ public final class CanopyStation {
                 f.fix(157, 3, v + dv, "mekanism:basic_universal_cable", BARS, UP);
             }
             for (int u = 151; u <= 156; u++) f.fix(u, 0, v, "factory_blocks:cables", CYAN, UP);
+            for (int dv = 1; dv <= 4; dv++) f.fix(151, 0, v + dv, "factory_blocks:cables", CYAN, UP);
             // The reactor that feeds it: three wide, four high, a coil on top.
             for (int u = 148; u <= 150; u++) {
-                for (int dy = 1; dy <= 4; dy++) f.fix(u, dy, v, "powah:reactor_nitro", dy % 2 == 0 ? COPPER : DARK, UP);
-                f.fix(u, 5, v, "mekanism:supercharged_coil", COPPER, UP);
+                for (int dy = 1; dy <= 4; dy++) f.fix(u, dy, v + 4, "powah:reactor_nitro", dy % 2 == 0 ? COPPER : DARK, UP);
+                f.fix(u, 5, v + 4, "mekanism:supercharged_coil", COPPER, UP);
             }
         }
         f.fix(150, 7, 0, "mekanism:industrial_alarm", ALARM_OFF, Direction.DOWN);
         f.lectern(130, 1, 3, W, "Power Distribution", "Three sectors feed the ring. The hub is fed by all three.\n\nThe breakers are for my staff. Please do not touch them.",
-                "If all three were opened the station would go dark and the pylons with it.\n\nThe doors would stand open. The tram would stop. It would be very inconvenient.");
+                "If all three were opened the station would go dark. The pylons would fall back on their reserve. It would hold the carrier. It would not hold the splices.\n\nThe doors would stand open. The tram would stop. It would be very inconvenient.");
         f.sign(128, 3, 4, E, "POWER", "DISTRIBUTION", "THREE SECTORS", "ALL NOMINAL");
         f.set(147, 1, 6, f.chair(E));
         f.fix(148, 1, 6, "mekanism:modification_station", HULL, E);
@@ -1234,8 +1306,8 @@ public final class CanopyStation {
                 f.set(u, 1, v, TOP_SLAB);
                 if (u % 2 == 0) {
                     f.set(u, 2, v, u % 4 == 0 ? Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE.defaultBlockState() : Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE.defaultBlockState());
-                    f.set(u, 1, v - 1, f.chair(S));
-                    f.set(u, 1, v + 1, f.chair(N));
+                    if (u % 4 == 0) f.set(u, 1, v - 1, f.chair(S));
+                    else f.set(u, 1, v + 1, f.chair(N));
                 }
             }
             f.set(143, 2, v, Blocks.POTTED_AZURE_BLUET.defaultBlockState());
@@ -1352,7 +1424,7 @@ public final class CanopyStation {
         f.rowV(157, 1, -6, W, HULL, "industrialforegoing:plant_sower", "", "industrialforegoing:plant_gatherer", "", "industrialforegoing:plant_fertilizer", "", "industrialforegoing:hydroponic_bed",
                 "", "industrialforegoing:water_condensator", "", "industrialforegoing:simulated_hydroponic_bed", "", "industrialforegoing:sewage_composter");
         f.lectern(156, 1, 0, E, "Garden", "4,096 leaves. I count them each morning.\n\nWhen one falls it is replaced before noon.\n\nOne fell at 11:52. It is being attended to.",
-                "The staff sit here for eleven minutes a day.\n\nThey face south. The view is better to the north. I have not been able to learn why they do it.");
+                "The staff sit here for eleven minutes a day.\n\nThey face the path. The view is behind them. I have not been able to learn why they do it.");
     }
 
     // ---------------------------------------------------------------- pylon service bays
@@ -1388,9 +1460,14 @@ public final class CanopyStation {
             if (sub.isAir()) f.opt(p[0], 1, p[1], own[k][i], in);
             else f.fix(p[0], 1, p[1], own[k][i], sub, in);
         }
+        String[][] title = {{"PYLON 1", "VISITORS SEE", "THIS ONE FIRST"}, {"STAFF UNIFORMS", "SPARES: 4", "WORN: 14"}, {"LOST PROPERTY", "ITEMS: 0", "NOTHING IS", "LOST HERE"},
+                {"LISTENING POST", "MARS BAND", "AS RECEIVED"}, {"CALIBRATION", "CHECKED HOURLY", "NEVER WRONG"}, {"CLEANING", "DAILY", "NOTHING WAS", "DIRTY"},
+                {"SPARE CORES", "HELD: 8", "ONE FOR EACH"}, {"WINDOW", "LOOK AS LONG", "AS YOU LIKE"}};
+        int[] board = at.apply(8.0, 5.5);
+        f.sign(board[0] + in.getStepX(), 2, board[1] + in.getStepZ(), in, title[k]);
         String[] note = {"This is the pylon nearest the dock. Visitors see it first.", "Staff uniforms. Spares: 4. Worn: 14.\n\nThey are kept charged. So are the staff.", "Lost property. Items: 0.\n\nNothing is lost here.",
                 "The Mars band, as received. The staff sit here when they are not needed. I have not asked them to.", "Calibration. The beam is checked against the hour. Neither has been wrong.", "Cleaning: daily.\n\nNothing was dirty.",
-                "Emitter cores held in reserve: 8. One for each. I can relight any pylon within the hour.", "From here you can see the place you came down. I have marked it. It is a very small mark."};
+                "Emitter cores held in reserve: 8. One for each. I can relight any pylon within the hour.", "From here you can see the place you came down. It is a very small mark."};
         BlockPos core = core(k);
         f.sign(core.getX() - in.getStepX(), 3, core.getZ() - in.getStepZ(), in.getOpposite(), "PYLON " + (k + 1), "EMITTER", "IN STEP", "STAND CLEAR");
         int[] l = at.apply(7.0, -3.0);

@@ -890,41 +890,55 @@ public final class Canopy {
      * two greeters (one out on the deck, bare-headed in the thin air, one inside the hatch) never leave their mark.
      */
     public static final String SUPPER_TAG = "CanopySupper";
-    static final int SUPPER_FROM = 12000, SUPPER_TO = 12700;
+    static final int SUPPER_FROM = 12000, SUPPER_TO = 13500;
+    /** The first four posts are at table whatever the hour. */
+    static final int AT_TABLE = 4;
 
-    /** Where a member of staff sits at supper: a chair at one of the two middle tables of the commons (station frame). */
+    public static boolean supperTime(ServerLevel level) {
+        long t = level.getDayTime() % 24000;
+        return t >= SUPPER_FROM && t < SUPPER_TO;
+    }
+
+    /** Where a member of staff sits: a chair at one of the two middle tables of the commons, nearest the door first (station frame). */
     static double[] seat(int post) {
-        int v = new int[]{-4, -2, 2, 4}[post % 4], u = 138 + 2 * (post / 4);
-        return new double[]{-v + 0.5, 1.5, u + 0.5, v == -4 || v == 2 ? 90 : -90};
+        int table = post < 8 ? -3 : 3, u = 136 + 2 * (post % 8), side = u % 4 == 0 ? -1 : 1, v = table + side;
+        return new double[]{-v + 0.5, 0.9, u + 0.5, side < 0 ? 90 : -90};
     }
 
     /** Supper is at six. All of them sit down to it, facing their plates, and nobody eats. */
     private static void supper(ServerLevel level, Data d) {
-        long t = level.getDayTime() % 24000;
         int hold = d.story.getInt(CanopyStory.HOLD);
-        boolean on = t >= SUPPER_FROM && t < SUPPER_TO && hold != CanopyHold.ACTIVE && hold != CanopyHold.RECHARGING && d.story.getLong("FreezeUntil") == 0
+        boolean free = hold != CanopyHold.ACTIVE && hold != CanopyHold.RECHARGING && d.story.getLong("FreezeUntil") == 0
                 && level.isPositionEntityTicking(d.origin.offset(0, 1, 142));
-        boolean rang = false;
+        boolean rang = false, supper = supperTime(level);
         for (int i = 0; i < CanopyStation.POSTS.length; i++) {
             if (d.staff[i] == null || !(level.getEntity(d.staff[i]) instanceof com.tmac2k.allclear.entity.FacsimileEntity f) || !f.isAlive()) continue;
-            boolean seated = f.getTags().contains(SUPPER_TAG);
+            boolean seated = f.getTags().contains(SUPPER_TAG), on = free && (supper || i < AT_TABLE);
             if (on && !seated) {
                 double[] s = seat(i);
                 f.addTag(SUPPER_TAG);
                 f.getNavigation().stop();
                 f.setNoAi(true);
+                f.setPose(net.minecraft.world.entity.Pose.SITTING);
                 f.moveTo(d.origin.getX() + s[0], d.origin.getY() + s[1], d.origin.getZ() + s[2], (float) s[3], 0F);
                 f.setYHeadRot((float) s[3]);
                 f.setYBodyRot((float) s[3]);
-                rang = true;
+                rang |= supper;
+            } else if (on && f.getPose() != net.minecraft.world.entity.Pose.SITTING) {
+                f.setPose(net.minecraft.world.entity.Pose.SITTING);                       // a pose is not saved with them
             } else if (!on && seated) {
                 int[] post = CanopyStation.POSTS[i];
+                f.setPose(net.minecraft.world.entity.Pose.STANDING);
                 f.removeTag(SUPPER_TAG);
                 f.setNoAi(post[3] == 3);
                 f.moveTo(d.origin.getX() + post[0] + 0.5, d.origin.getY() + post[1], d.origin.getZ() + post[2] + 0.5, 90F, 0F);
             }
         }
-        if (rang) level.playSound(null, d.origin.offset(0, 2, 142), net.minecraft.sounds.SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 3F, 1F);
+        if (!rang) return;
+        level.playSound(null, d.origin.offset(0, 2, 142), net.minecraft.sounds.SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 3F, 1F);
+        // It is heard all over the station: everyone aboard knows when it is six.
+        for (ServerPlayer p : level.players())
+            if (CanopyStory.near(d, p, 200)) p.playNotifySound(net.minecraft.sounds.SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 0.5F, 0.9F);
     }
 
     private static void attend(ServerLevel level, Data d) {

@@ -109,6 +109,12 @@ public final class Ship {
         /** Where the lighter is berthed (0 the hangar, 1 the ground), and its pad on the ground once it has been down. */
         int lighterAt;
         @Nullable BlockPos ground;
+        /** Every pod the lighter has stood on the ground, by where it is, and the one it uses now. */
+        final java.util.Map<String, BlockPos> berths = new java.util.LinkedHashMap<>();
+        String dest = WRECK;
+        /** What the lock was doing when the world was shut: 0 nothing, 1 letting somebody in, 2 letting somebody out. */
+        transient int lockWas;
+        transient long lockUntil;
         /** A trip under way (when it ends, and from which end) or a call (when it arrives, and where). */
         transient long lighterStart, lighterArrive, lighterOpenAt;
         transient int lighterFrom, lighterCall;
@@ -137,6 +143,12 @@ public final class Ship {
             d.deckLit = tag.getInt("DeckLit");
             d.lighterAt = tag.getInt("LighterAt");
             d.ground = NbtUtils.readBlockPos(tag, "Ground").orElse(null);
+            CompoundTag berths = tag.getCompound("Berths");
+            for (String key : berths.getAllKeys()) NbtUtils.readBlockPos(berths, key).ifPresent(at -> d.berths.put(key, at));
+            if (tag.contains("Dest")) d.dest = tag.getString("Dest");
+            // Only a save from before there was more than one pad: a pad picked but not yet flown to has no pod.
+            if (d.ground != null && !tag.contains("Berths")) d.berths.put(d.dest, d.ground);
+            d.lockWas = tag.getInt("Lock");
             long[] keys = tag.getLongArray("Chunks");
             int[] values = tag.getIntArray("Applied");
             for (int i = 0; i < keys.length && i < values.length; i++) d.applied.put(keys[i], values[i]);
@@ -159,6 +171,11 @@ public final class Ship {
             tag.putInt("DeckLit", deckLit);
             tag.putInt("LighterAt", lighterAt);
             if (ground != null) tag.put("Ground", NbtUtils.writeBlockPos(ground));
+            CompoundTag pods = new CompoundTag();
+            berths.forEach((key, at) -> pods.put(key, NbtUtils.writeBlockPos(at)));
+            tag.put("Berths", pods);
+            tag.putString("Dest", dest);
+            tag.putInt("Lock", cycle == 0 ? 0 : cycleInward ? 1 : 2);
             tag.putLongArray("Chunks", applied.keySet().toLongArray());
             tag.putIntArray("Applied", applied.values().toIntArray());
             return tag;
@@ -195,6 +212,9 @@ public final class Ship {
         d.answeredDay = d.supperDay = -1;
         d.decks = d.ready = d.deckLit = d.lighterAt = 0;
         d.ground = null;
+        d.berths.clear();
+        d.dest = WRECK;
+        d.lockWas = 0;
         d.lighterStart = d.lighterArrive = d.lighterOpenAt = 0;
         d.litAt = new long[5];
         d.setDirty();
@@ -314,6 +334,7 @@ public final class Ship {
         }
         airlock(level, d, now, knownAtOuter, atInner, inChamber, knownInChamber, crew, within);
         deckLights(level, d, now);
+        if (t % 20 == 0) clearSeats(level, d);
         if (t % 40 == 0) crewAboard(level, d);
         if (t % 100 == 0) mendControls(level, d);
         wake(level, d, now, knownInHangar, knownInChamber, knownInside, knownPastCorridor, knownAtBunks);
@@ -475,7 +496,13 @@ public final class Ship {
      */
     private static void airlock(ServerLevel level, Data d, long now, boolean knownAtOuter, boolean atInner, int chamber, boolean knownInChamber, int crew, int within) {
         boolean outer, inner;
+        // It is only for whoever was in it: five minutes after the world opens, the lock has forgotten.
+        if (d.lockWas != 0) {
+            if (d.lockUntil == 0) d.lockUntil = now + 6000;
+            else if (now > d.lockUntil) d.lockWas = 0;
+        }
         if (chamber == 0) {
+            if (d.cycle != 0) d.setDirty();
             d.cycle = d.openedAt = 0;
             d.cycleSaid = d.cycleKnown = false;
             if (knownAtOuter && atInner) {
@@ -494,7 +521,10 @@ public final class Ship {
                 d.cycle = now;
                 d.openedAt = 0;
                 d.cycleKnown = false;
-                d.cycleInward = d.outerOpen || !d.innerOpen;
+                // Somebody the world was shut on, half way through the lock, goes on the way they were going.
+                d.cycleInward = d.lockWas != 0 ? d.lockWas == 1 : d.outerOpen || !d.innerOpen;
+                d.lockWas = 0;
+                d.setDirty();
                 sound(level, d, 67, Porchlight.DECK1 + 2, 0, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, 0.5F, 0.5F);
             }
             d.cycleKnown |= knownInChamber;
@@ -659,6 +689,41 @@ public final class Ship {
         return Story.has(p, ABOARD) || Story.has(p, "radio_called") || p.getInventory().hasAnyMatching(s -> s.is(ModBlocks.RADIO.get().asItem()));
     }
 
+    private static final String SEAT_TAG = "allclear_seat";
+
+    /** SIT FIRST, the wall says. A chair at the supper table can be sat on: not sneaking, and not with a block in hand to put down. */
+    private static boolean sit(ServerLevel level, ServerPlayer p, int[] l, net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (l[1] != Porchlight.DECK2 + 1 || l[2] != -17 && l[2] != -14 || l[0] != 38 && l[0] != 42 && l[0] != 46) return false;
+        if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND || p.isShiftKeyDown() || p.isPassenger() || p.getMainHandItem().getItem() instanceof net.minecraft.world.item.BlockItem) return false;
+        BlockPos at = event.getPos();
+        if (!(level.getBlockState(at).getBlock() instanceof net.minecraft.world.level.block.StairBlock)) return false;
+        event.setCanceled(true);
+        event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        if (!level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, new net.minecraft.world.phys.AABB(at), s -> s.getTags().contains(SEAT_TAG)).isEmpty()) return true;   // taken
+        var seat = new net.minecraft.world.entity.decoration.ArmorStand(level, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5);
+        CompoundTag marker = new CompoundTag();
+        seat.saveWithoutId(marker);
+        marker.putBoolean("Marker", true);
+        marker.putBoolean("Invisible", true);
+        marker.putBoolean("NoGravity", true);
+        marker.putBoolean("Invulnerable", true);
+        seat.load(marker);
+        seat.addTag(SEAT_TAG);
+        float yaw = l[2] == -17 ? 0F : 180F;
+        seat.setYRot(yaw);
+        level.addFreshEntity(seat);
+        p.setYRot(yaw);
+        p.startRiding(seat, true);
+        Thoughts.think(p, "porchlight_sit");
+        return true;
+    }
+
+    /** A chair nobody is in any more is only a chair. */
+    private static void clearSeats(ServerLevel level, Data d) {
+        var box = new net.minecraft.world.phys.AABB(d.origin.offset(42, Porchlight.DECK2 + 1, -15)).inflate(8, 3, 6);
+        for (var seat : level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, box, s -> s.getTags().contains(SEAT_TAG) && !s.isVehicle())) seat.discard();
+    }
+
     /** Supper is held for six: each morning a place whose plate is gone is laid again. Only into empty cells. */
     private static void laySupper(ServerLevel level, Data d, long day) {
         if (!level.isLoaded(d.origin.offset(42, Porchlight.DECK2 + 2, -16))) return;   // tomorrow, or whenever somebody next comes
@@ -680,19 +745,28 @@ public final class Ship {
         if (d.origin == null) return;
         int[] l = local(d, event.getPos());
         if (d.ground != null && d.ground.getY() <= level.getMinBuildHeight()) {
+            d.berths.remove(d.dest);
             d.ground = null;                                                       // a berth saved at the bottom of the world: pick again
             d.setDirty();
         }
-        if (d.ground != null && (event.getPos().equals(d.ground.offset(2, 2, 3)) || event.getPos().equals(d.ground.offset(3, 2, -1)))) {
+        String pod = podButton(d, event.getPos());
+        if (pod != null) {
             // The lighter's button at the ground end.
             Long before = CLICKED.get(p.getUUID());
             if (event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND && (before == null || level.getGameTime() - before >= 20)) {
                 CLICKED.put(p.getUUID(), level.getGameTime());
+                if (!pod.equals(d.dest)) {
+                    // Called to another of its pads: it leaves the one it is on, or changes where it was bound.
+                    if (d.lighterStart != 0 || d.lighterArrive != 0) return;
+                    d.lighterAt = 0;
+                    steer(level, d, pod, d.berths.get(pod));
+                }
                 lighter(level, p, d, 1);
             }
             return;
         }
         if (!inBox(l, Porchlight.X0, 0, Porchlight.Z0, Porchlight.X1, Porchlight.TOP, Porchlight.Z1)) return;
+        if (sit(level, p, l, event)) return;
         boolean bunk = l[1] >= Porchlight.DECK2 + 1 && l[1] <= Porchlight.DECK2 + 2 && l[2] >= Porchlight.Z1 - 3 && l[2] <= Porchlight.Z1 - 1
                 && Math.floorMod(l[0] - Porchlight.BUNK_X0, Porchlight.BUNK_STEP) <= 1 && Math.floorDiv(l[0] - Porchlight.BUNK_X0, Porchlight.BUNK_STEP) >= 0
                 && Math.floorDiv(l[0] - Porchlight.BUNK_X0, Porchlight.BUNK_STEP) < Porchlight.BUNKS.length && level.getBlockEntity(event.getPos()) == null;
@@ -747,6 +821,7 @@ public final class Ship {
                 || l[0] == Porchlight.BUNK_X0 - 2 && l[1] == Porchlight.DECK2 + 2 && l[2] == Porchlight.Z1 - 1
                 || l[0] == Porchlight.LIGHTER_X + 2 && l[1] == Porchlight.DECK1 + 2 && l[2] == Porchlight.LIGHTER_Z + 3
                 || l[0] == Porchlight.LIGHTER_X + 3 && l[1] == Porchlight.DECK1 + 2 && l[2] == Porchlight.LIGHTER_Z - 1
+                || l[0] == Porchlight.LIGHTER_X + 1 && l[1] == Porchlight.DECK1 + 2 && l[2] == Porchlight.LIGHTER_Z - 1
                 || l[0] == Porchlight.LIGHTER_X + 2 && (l[1] == Porchlight.DECK1 + 1 || l[1] == Porchlight.DECK1 + 2) && l[2] == Porchlight.LIGHTER_Z;
     }
 
@@ -761,6 +836,10 @@ public final class Ship {
         }
         if (l[1] == Porchlight.DECK1 + 2 && (l[0] == Porchlight.LIGHTER_X + 2 && l[2] == Porchlight.LIGHTER_Z + 3 || l[0] == Porchlight.LIGHTER_X + 3 && l[2] == Porchlight.LIGHTER_Z - 1)) {
             lighter(level, p, d, 0);
+            return true;
+        }
+        if (l[1] == Porchlight.DECK1 + 2 && l[0] == Porchlight.LIGHTER_X + 1 && l[2] == Porchlight.LIGHTER_Z - 1) {
+            nextDestination(level, p, d);
             return true;
         }
         if (l[0] == Porchlight.LIGHTER_X + 2 && l[2] == Porchlight.LIGHTER_Z) return false;   // the pod's door: not a control, only kept
@@ -920,9 +999,75 @@ public final class Ship {
 
     /** The ground pod and the button outside its door. */
     private static boolean inGroundPod(Data d, BlockPos pos) {
-        if (d.ground == null) return false;
-        int dx = pos.getX() - d.ground.getX(), dy = pos.getY() - d.ground.getY(), dz = pos.getZ() - d.ground.getZ();
-        return dx >= 0 && dx <= 4 && dz >= 0 && dz <= 4 && dy >= 0 && dy <= 4 || dx == 3 && dy == 2 && dz == -1;
+        for (BlockPos g : d.berths.values()) {
+            int dx = pos.getX() - g.getX(), dy = pos.getY() - g.getY(), dz = pos.getZ() - g.getZ();
+            if (dx >= 0 && dx <= 4 && dz >= 0 && dz <= 4 && dy >= 0 && dy <= 4 || dx == 3 && dy == 2 && dz == -1) return true;
+        }
+        return false;
+    }
+
+    /** Which ground pod's button this is (inside or outside its door), or null. */
+    @Nullable
+    private static String podButton(Data d, BlockPos pos) {
+        for (var e : d.berths.entrySet())
+            if (pos.equals(e.getValue().offset(2, 2, 3)) || pos.equals(e.getValue().offset(3, 2, -1))) return e.getKey();
+        return null;
+    }
+
+    /** The lighter's first stop, by the lander; the rest are the pads the Pilgrim has brought back up. */
+    static final String WRECK = "THE WRECK";
+
+    /** Where it can be sent: the wreck, then every pad with its lamps on. A pod stands in the middle of its pad, floor level with it. */
+    public static java.util.Map<String, BlockPos> destinations(ServerLevel level, Data d) {
+        java.util.Map<String, BlockPos> out = new java.util.LinkedHashMap<>();
+        out.put(WRECK, d.berths.get(WRECK));
+        com.tmac2k.allclear.world.Net.pads(level).forEach((name, pad) -> out.put(name, pad.offset(-2, -1, -2)));
+        BlockPos dish = com.tmac2k.allclear.story.Horizon.pad(level);
+        if (dish != null) out.put("HORIZON-01", dish.offset(-2, -1, -2));
+        return out;
+    }
+
+    /** The plate by the lighter's door on the hangar deck: use it and the lighter is bound for the next pad. */
+    private static void nextDestination(ServerLevel level, ServerPlayer p, Data d) {
+        if (d.lighterAt != 0 || d.lighterStart != 0 || d.lighterArrive != 0) {
+            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.allclear.lighter_away"), true);
+            return;
+        }
+        var all = destinations(level, d);
+        if (all.size() < 2) {
+            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.allclear.lighter_one"), true);
+            return;
+        }
+        java.util.List<String> names = new java.util.ArrayList<>(all.keySet());
+        String next = names.get((names.indexOf(d.dest) + 1) % names.size());
+        steer(level, d, next, all.get(next));
+        level.playSound(null, d.origin.offset(Porchlight.LIGHTER_X + 1, Porchlight.DECK1 + 2, Porchlight.LIGHTER_Z - 1), net.minecraft.sounds.SoundEvents.LEVER_CLICK, net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, 1.2F);
+        p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.allclear.lighter_to", next), true);
+    }
+
+    /** Binds the lighter for a pad. {@code at} may be null for the wreck, whose place is picked on the first trip. */
+    public static void steer(ServerLevel level, Data d, String name, @Nullable BlockPos at) {
+        d.dest = name;
+        d.ground = at == null ? null : at.immutable();
+        d.setDirty();
+        plate(level, d);
+    }
+
+    /** The plate says where the lighter is bound. */
+    private static void plate(ServerLevel level, Data d) {
+        BlockPos at = d.origin.offset(Porchlight.LIGHTER_X + 1, Porchlight.DECK1 + 2, Porchlight.LIGHTER_Z - 1);
+        if (!level.isLoaded(at) || !(level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign)) return;
+        boolean choice = destinations(level, d).size() > 1;
+        String[] lines = {"LIGHTER TO:", d.dest, choice ? "USE TO CHANGE" : "DOOR SHUT:", choice ? "BUTTON CALLS" : "PRESS TO CALL"};
+        var text = sign.getFrontText();
+        boolean same = true;
+        for (int i = 0; i < 4; i++) {
+            same &= text.getMessage(i, false).getString().equals(lines[i]);
+            text = text.setMessage(i, net.minecraft.network.chat.Component.literal(lines[i]));
+        }
+        if (same) return;
+        sign.setText(text, true);
+        level.sendBlockUpdated(at, sign.getBlockState(), sign.getBlockState(), 3);
     }
 
     /**
@@ -942,9 +1087,15 @@ public final class Ship {
             return;
         }
         if (end == 0) {
-            boolean first = d.ground == null;
+            boolean first = d.ground == null || !d.berths.containsKey(d.dest);
+            if (first && !d.dest.equals(WRECK) && !clear(level, d.ground)) {
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.allclear.lighter_blocked", d.dest), true);
+                return;
+            }
+            if (d.ground == null) d.ground = groundSite(level);
             if (first) {
-                d.ground = groundSite(level);
+                level.getChunk(d.ground);
+                d.berths.put(d.dest, d.ground);
                 d.setDirty();
             }
             buildPod(level, d, first);
@@ -959,6 +1110,9 @@ public final class Ship {
                 each.teleportTo(here.getX() + 2.5, here.getY() + 1, here.getZ() - 0.5);
         }
         podDoor(level, here, false);
+        podPorts(level, here, true);
+        BlockPos other = berth(d, 1 - end);
+        if (other != null && level.isLoaded(other)) podPorts(level, other, true);
         level.playSound(null, here.offset(2, 2, 2), net.minecraft.sounds.SoundEvents.PISTON_CONTRACT, net.minecraft.sounds.SoundSource.BLOCKS, 1F, 0.5F);
         level.playSound(null, here.offset(2, 2, 2), net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.BLOCKS, 1F, 0.5F);
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, here.getX() + 2.5, here.getY() + 0.6, here.getZ() + 2.5, 30, 1.6, 0.1, 1.6, 0.02);
@@ -988,6 +1142,7 @@ public final class Ship {
                 d.setDirty();
                 level.getChunk(dest);
                 podDoor(level, dest, false);
+                podPorts(level, dest, true);
                 double x = dest.getX() + 2.5, y = dest.getY() + 1, z = dest.getZ() + 2.5;
                 // Crew who are following ride too: they were told to stay close.
                 var near = new net.minecraft.world.phys.AABB(from).inflate(8, 4, 8).move(2, 2, 2);
@@ -1016,7 +1171,7 @@ public final class Ship {
                 d.lighterOpenAt = now + 12;
                 level.playSound(null, dest.offset(2, 1, 2), net.minecraft.sounds.SoundEvents.ANVIL_LAND, net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 0.5F);
                 level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, dest.getX() + 2.5, dest.getY() + 0.6, dest.getZ() + 2.5, 40, 2.2, 0.1, 2.2, 0.03);
-                for (ServerPlayer each : level.players()) if (inPod(dest, each) && to == 1) Thoughts.think(each, "porchlight_lighter_ground");
+                for (ServerPlayer each : level.players()) if (inPod(dest, each) && to == 1) Thoughts.think(each, d.dest.equals(WRECK) ? "porchlight_lighter_ground" : "porchlight_lighter_pad");
             }
         }
         if (d.lighterArrive != 0 && now >= d.lighterArrive) {
@@ -1032,17 +1187,30 @@ public final class Ship {
         }
         // Each pod's door stands open only while the lighter is in it and at rest; the ground lamp says the same.
         if (now % 5 == 0)
-            for (int end = 0; end <= 1; end++) {
-                BlockPos b = berth(d, end);
+            for (int end = 0; end <= d.berths.size(); end++) {
+                boolean ground = end > 0;
+                BlockPos b = ground ? java.util.List.copyOf(d.berths.values()).get(end - 1) : berth(d, 0);
                 if (b == null || !level.isLoaded(b)) continue;
-                boolean berthed = d.lighterAt == end && d.lighterStart == 0;
+                boolean current = !ground || b.equals(d.ground), berthed = current && d.lighterAt == (ground ? 1 : 0) && d.lighterStart == 0;
                 podDoor(level, b, berthed && now >= d.lighterOpenAt);
-                if (end == 1) {
+                podPorts(level, b, d.lighterStart != 0 && current);
+                if (ground) {
                     BlockPos lamp = b.offset(2, 4, 2);
                     BlockState want = berthed ? Porchlight.LIT : Porchlight.UNLIT, have = level.getBlockState(lamp);
                     if (have != want && Porchlight.ours(have)) level.setBlock(lamp, want, 3);
                 }
             }
+    }
+
+    /** Its two ports are shuttered for the whole trip: nobody sees the hangar stand still while the lighter falls. */
+    private static void podPorts(ServerLevel level, BlockPos berth, boolean shut) {
+        BlockState glass = Porchlight.lighterShell(0, 2, 2);
+        for (int dx = 0; dx <= 4; dx += 4) {
+            BlockPos at = berth.offset(dx, 2, 2);
+            BlockState have = level.getBlockState(at);
+            if (shut && have == glass) level.setBlock(at, Porchlight.SEAL, 3);
+            else if (!shut && have == Porchlight.SEAL) level.setBlock(at, glass, 3);
+        }
     }
 
     /** Opens or shuts a pod's doorway: two cells of seal. Leaves alone anything else standing there. */
@@ -1058,24 +1226,34 @@ public final class Ship {
                 net.minecraft.sounds.SoundSource.BLOCKS, 1F, 0.8F);
     }
 
+    /** Tests: the ship as a restart would find it. */
+    public static Data reload(Data d, HolderLookup.Provider registries) {
+        return Data.load(d.save(new CompoundTag(), registries), registries);
+    }
+
     /** Tests and the dev command: put the ground berth here. */
     public static void setGround(ServerLevel level, BlockPos ground) {
         Data d = Data.get(level.getServer());
+        d.dest = WRECK;
         d.ground = ground.immutable();
+        d.berths.put(WRECK, d.ground);
         d.setDirty();
         buildPod(level, d, true);
     }
 
     /**
      * Level ground by the wreck. Due south of it first, so the door (which faces north) opens on the lander; then a
-     * ring of spots round it. The first that is dry and nearly flat, else the first tried.
+     * ring of spots round it, then wider rings. The first that is dry, nearly flat and nobody's, else the first
+     * tried that is nobody's: it never comes down on a base somebody has built by the wreck.
      */
     private static BlockPos groundSite(ServerLevel level) {
         BlockPos crash = Anchors.block(level.getSeed(), Anchors.CRASH_SITE).orElse(level.getSharedSpawnPos());
         BlockPos first = null;
-        for (int k = -1; k < 5; k++) {
+        for (int k = -1; k < 15; k++) {
             double a = k < 0 ? Math.PI / 2 : Math.PI * 2 * k / 5 + 0.4;
-            int x = crash.getX() - 2 + (int) Math.round(Math.cos(a) * 56), z = crash.getZ() + (int) Math.round(Math.sin(a) * 56);
+            int far = k < 5 ? 56 : k < 10 ? 84 : 112;
+            int x = crash.getX() - 2 + (int) Math.round(Math.cos(a) * far), z = crash.getZ() + (int) Math.round(Math.sin(a) * far);
+            if (built(level, x, z)) continue;
             int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
             for (int dx = 0; dx <= 4; dx += 2) for (int dz = 0; dz <= 4; dz += 2) {
                 level.getChunk(x + dx >> 4, z + dz >> 4);                    // a height read from an unloaded chunk is the bottom of the world
@@ -1091,6 +1269,34 @@ public final class Ship {
         return first != null ? first : new BlockPos(crash.getX() - 2, Math.max(level.getSeaLevel(), crash.getY()), crash.getZ() + 56);
     }
 
+    /** Whether a pod and its doorstep would stand in the open here: a pad somebody has built on is theirs until they clear it. */
+    public static boolean clear(ServerLevel level, BlockPos g) {
+        for (int dx = 0; dx <= 4; dx++) for (int dz = -2; dz <= 4; dz++) for (int dy = 1; dy <= 4; dy++) {
+            if (dz < 0 && (dx < 1 || dx > 3 || dy > 2)) continue;
+            BlockPos at = g.offset(dx, dy, dz);
+            level.getChunkAt(at);
+            BlockState s = level.getBlockState(at);
+            if (!s.isAir() && !s.canBeReplaced()) return false;
+        }
+        return true;
+    }
+
+    /** Whether somebody has put anything down where a pod and its doorstep would stand (chests, beds, machines, or blocks nothing grows). */
+    private static boolean built(ServerLevel level, int x, int z) {
+        for (int cx = x - 4 >> 4; cx <= x + 8 >> 4; cx++)
+            for (int cz = z - 6 >> 4; cz <= z + 8 >> 4; cz++)
+                for (BlockPos at : level.getChunk(cx, cz).getBlockEntities().keySet())
+                    if (at.getX() >= x - 6 && at.getX() <= x + 10 && at.getZ() >= z - 8 && at.getZ() <= z + 10) return true;
+        for (int dx = -1; dx <= 5; dx++) for (int dz = -3; dz <= 5; dz++) {
+            level.getChunk(x + dx >> 4, z + dz >> 4);
+            int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + dx, z + dz) - 1;
+            BlockState s = level.getBlockState(new BlockPos(x + dx, top, z + dz));
+            if (s.is(net.minecraft.tags.BlockTags.PLANKS) || s.is(net.minecraft.tags.BlockTags.SLABS) || s.is(net.minecraft.tags.BlockTags.STAIRS) || s.is(net.minecraft.tags.BlockTags.FENCES)
+                    || s.is(net.minecraft.tags.BlockTags.WOOL) || s.is(Blocks.COBBLESTONE) || s.is(Blocks.STONE_BRICKS) || s.is(Blocks.BRICKS) || s.is(Blocks.GLASS) || s.is(Blocks.FARMLAND)) return true;
+        }
+        return false;
+    }
+
     /** A button that water or anything else has taken off the ship is put back. */
     private static void mendControls(ServerLevel level, Data d) {
         var wall = Blocks.STONE_BUTTON.defaultBlockState().setValue(net.minecraft.world.level.block.ButtonBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL);
@@ -1098,6 +1304,7 @@ public final class Ship {
         var north = wall.setValue(net.minecraft.world.level.block.ButtonBlock.FACING, net.minecraft.core.Direction.NORTH);
         int[][] at = {{Porchlight.BOARD_X, Porchlight.BOARD_Y - 1, Porchlight.BOARD_Z0, 0}, {Porchlight.ANSWER_X, Porchlight.ANSWER_Y, Porchlight.DECLINE_Z, 0}, {Porchlight.ANSWER_X, Porchlight.ANSWER_Y, Porchlight.ADMIT_Z, 0},
                 {Porchlight.LIGHTER_X + 2, Porchlight.DECK1 + 2, Porchlight.LIGHTER_Z + 3, 1}, {Porchlight.LIGHTER_X + 3, Porchlight.DECK1 + 2, Porchlight.LIGHTER_Z - 1, 1}};
+        plate(level, d);
         for (int[] c : at) {
             BlockPos pos = d.origin.offset(c[0], c[1], c[2]);
             if (!level.isLoaded(pos) || !d.applied.containsKey(ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4))) continue;
@@ -1248,6 +1455,8 @@ public final class Ship {
         var plant = Porchlight.plant(level, l[0], l[1], l[2]);
         if (plant != null) return have.is(plant);                                 // ship's plant: it runs where it stands
         BlockState design = Porchlight.at(l[0], l[1], l[2]);
+        if (have == Porchlight.SEAL && l[1] == Porchlight.DECK1 + 2 && l[2] == Porchlight.LIGHTER_Z + 2 && (l[0] == Porchlight.LIGHTER_X || l[0] == Porchlight.LIGHTER_X + 4)) return true;   // its ports, shuttered
+        if (have.is(Blocks.BARREL)) return false;                                  // stores: they can be carried off
         return design != null && have.is(design.getBlock());
     }
 

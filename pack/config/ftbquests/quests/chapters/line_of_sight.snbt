@@ -13,7 +13,7 @@
 		{ height: 5.0d, id: "37A508FAFFD1B571", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 12.375d, x: 25.1875d, y: 0.5d }
 		{ height: 0.5d, id: "1B4BBBDF9C23D79A", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_2.png", order: 1, rotation: 0.0d, width: 3.6785714285714284d, x: 21.289285714285715d, y: -2.0d }
 		{ height: 5.0d, id: "37A507FAFFD1B3BE", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 6.25d, x: 35.25d, y: 0.5d }
-		{ height: 0.5d, id: "1B4BBCDF9C23D94D", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_3.png", order: 1, rotation: 0.0d, width: 2.8214285714285716d, x: 33.98571428571429d, y: -2.0d }
+		{ height: 0.5d, id: "1B4BBCDF9C23D94D", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_3.png", order: 1, rotation: 0.0d, width: 2.5d, x: 33.825d, y: -2.0d }
 		{ height: 1.1d, id: "1B48EC8F4E180DFD", image: "allclear:textures/gui/quests/labels/banner_line_of_sight.png", order: -1, rotation: 0.0d, width: 10.915384615384616d, x: 18.625d, y: -3.2d }
 	]
 	order_index: 2
@@ -295,6 +295,7 @@
 		}
 		{
 			dependencies: ["59EA564C5CC2AD16"]
+			hide_until_deps_complete: true
 			icon: { id: "minecraft:writable_book" }
 			id: "317866D62E4AF7D4"
 			rewards: [
@@ -312,6 +313,7 @@
 		}
 		{
 			dependencies: ["317866D62E4AF7D4"]
+			hide_until_deps_complete: true
 			icon: { id: "minecraft:redstone_torch" }
 			id: "3B20CD7EEE04F6DF"
 			optional: true
@@ -326,6 +328,7 @@
 		}
 		{
 			dependencies: ["59EA564C5CC2AD16"]
+			hide_until_deps_complete: true
 			icon: { id: "allclear:cradlium_block" }
 			id: "408810C820E1ECF9"
 			optional: true
@@ -341,6 +344,7 @@
 		}
 		{
 			dependencies: ["317866D62E4AF7D4"]
+			hide_until_deps_complete: true
 			icon: { id: "minecraft:wither_rose" }
 			id: "432D13F61915659D"
 			optional: true

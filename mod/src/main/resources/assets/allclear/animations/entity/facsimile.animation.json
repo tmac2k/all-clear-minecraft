@@ -85,6 +85,16 @@
         }
       }
     },
+    "animation.facsimile.sit": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "right_arm": {"rotation": {"0.0": {"vector": [-38, 0, 0]}}},
+        "left_arm": {"rotation": {"0.0": {"vector": [-38, 0, 0]}}},
+        "right_leg": {"rotation": {"0.0": {"vector": [-86, 6, 0]}}},
+        "left_leg": {"rotation": {"0.0": {"vector": [-86, -6, 0]}}}
+      }
+    },
     "animation.facsimile.dark": {
       "loop": "hold_on_last_frame",
       "animation_length": 1.6,

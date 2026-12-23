@@ -651,7 +651,7 @@ public final class Porchlight implements Design {
 
         // The lighter's button, inside on the far wall, and its plate by the door.
         b.set(LIGHTER_X + 2, DECK1 + 2, LIGHTER_Z + 3, Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.WALL).setValue(ButtonBlock.FACING, Direction.NORTH));
-        sign(b, LIGHTER_X + 1, DECK1 + 2, LIGHTER_Z - 1, Direction.NORTH, "LIGHTER", "SHIP - GROUND", "DOOR SHUT:", "PRESS TO CALL");
+        sign(b, LIGHTER_X + 1, DECK1 + 2, LIGHTER_Z - 1, Direction.NORTH, "LIGHTER TO:", "THE WRECK", "DOOR SHUT:", "PRESS TO CALL");
         b.set(LIGHTER_X + 3, DECK1 + 2, LIGHTER_Z - 1, Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.WALL).setValue(ButtonBlock.FACING, Direction.NORTH));
 
         // Objective 1 (bay 2, both decks): hydroponics and medical above, galley stores and dome spares below.
@@ -863,7 +863,7 @@ public final class Porchlight implements Design {
         for (int k = 0; k < rack.length; k++) for (int dy = 0; dy < 3; dy++) comms.plant(5 + k, dy, 0, rack[k][dy], dy == 1 ? Blocks.REDSTONE_LAMP.defaultBlockState() : DARK, comms.out());
         comms.plant(16, 0, 0, "mekanism:qio_drive_array", DARK, comms.out());
         comms.plant(18, 0, 0, "ae2:wireless_access_point", Blocks.END_ROD.defaultBlockState(), Direction.UP);
-        sign(b, comms.x(9), comms.y() + 3, comms.z(0), comms.out(), "SHIP'S MEMORY", "TWO YEARS", "OF LISTENING");
+        sign(b, comms.x(9), comms.y() + 3, comms.z(0), comms.out(), "SHIP'S MEMORY", "EVERY DAY", "OF LISTENING");
         for (int i = 33; i <= 35; i++) for (int dy = 0; dy <= 2; dy++)
             comms.plant(i, dy, 0, i == 34 && dy == 1 ? "ae2:quantum_link" : "ae2:quantum_ring", i == 34 && dy == 1 ? Blocks.TINTED_GLASS.defaultBlockState() : DARK, comms.out());
         sign(b, comms.x(37), comms.y() + 1, comms.z(0), comms.out(), "BRIDGE", "NEAR END: HERE", "FAR END:", "NO ANSWER");
@@ -1132,12 +1132,29 @@ public final class Porchlight implements Design {
     }
 
     /** The hangar's own words: who may come in, and whose berth that is. */
+    /** The ground cases, in the order of the bunks: item id, name, a line about it. */
+    private static final String[][] CASES = {
+        {"minecraft:map", "Blank survey map", "For whoever goes first. Fill it in."},
+        {"minecraft:firework_rocket", "Adeyemi's signal rocket", "One. For when we're all down."},
+        {"minecraft:clock", "Voss's clock", "Earth hours. I've been practising."},
+        {"minecraft:sweet_berries", "Castillo's berries", "Dried. Plant one before anyone eats one."},
+        {"minecraft:brush", "Mori's brush", "Real soil. I am not going to be normal about it."},
+        {"minecraft:oak_sapling", "Haddad's sapling", "Grown on Mars. It has never been outside."},
+    };
+
     private static void hangarDeck(Builder b) {
         int y = DECK1 + 1;
         sign(b, OUTER_X + 1, y + 1, 2, Direction.EAST, "CARGO STAGE", "PORCHLIGHT", "CREW BY NAME", "NO PROXIES");
         for (int x = OUTER_X + 1; x <= OUTER_X + 2; x++) for (int z = -1; z <= 0; z++) b.set(x, y, z, Blocks.ORANGE_CARPET.defaultBlockState());
         b.set(OUTER_X + 2, y, 3, chair(Direction.EAST));
         b.set(OUTER_X + 3, y, -4, BARREL);
+        // Six cases for the ground, one a name, along the starboard stores: what each of them meant to take down.
+        for (int i = 0; i < CASES.length; i++) {
+            int x = 75 + 2 * i;
+            b.set(x, y, 19, BARREL);
+            keepsake(b, x, y, 19, CASES[i][0], CASES[i][1], CASES[i][2]);
+            sign(b, x, y, 18, Direction.NORTH, "GROUND CASE", BUNKS[i], "FIRST DAY");
+        }
         b.set(128, y, 3, DARK);
         b.set(128, y + 1, 3, DARK);
         sign(b, 129, y + 1, 3, Direction.EAST, "PILGRIM", "DOCK HERE", "WE'LL HOLD");

@@ -312,6 +312,7 @@ public final class Horizon01 implements Design {
         bunkhouse(k);
         garden(k);
         gatehouse(k);
+        landing(k);
         outliers(k);
         standards(k);
         if (!on(CLEARED, k.v) && el(k.v) == 0) nests(k);
@@ -398,7 +399,7 @@ public final class Horizon01 implements Design {
                 boolean site = x >= 40 && x <= 110 && z >= 16 && z <= 20 && r < 109;
                 boolean ring = r >= 106.5 && r <= 109.5;
                 boolean path = x == 91 && z >= 7 && z <= 15 || x == 64 && z >= -19 && z <= -14 || z == -14 && x >= 52 && x <= 64 || x == 52 && z == -13
-                        || x == 43 && z >= 21 && z <= 25 || z == 0 && x >= 8 && x <= 40 && (x & 1) == 0;
+                        || x == 98 && z >= 29 && z <= 34 || x == 43 && z >= 21 && z <= 25 || z == 0 && x >= 8 && x <= 40 && (x & 1) == 0;
                 if (!site && !ring && !path) continue;
                 int y = level(k, x, z);
                 for (int yy = y; yy < y + 4; yy++) {
@@ -505,22 +506,23 @@ public final class Horizon01 implements Design {
         }
     }
 
-    /** Three nests in the bowl: mud, bone and web heaped round a pale green heart. */
+    /** Three nests in the bowl: mud, bone and web heaped over a pale green heart. */
     private static void nests(K k) {
         var cells = HorizonDish.cells(az(k.v), 0);
         for (int i = 0; i < NESTS.length; i++) {
             int nx = NESTS[i][0], nz = NESTS[i][1];
-            if (!k.hits(nx - 3, nz - 3, nx + 3, nz + 3)) continue;
-            for (int dx = -3; dx <= 3; dx++)
-                for (int dz = -3; dz <= 3; dz++) {
+            if (!k.hits(nx - 4, nz - 4, nx + 4, nz + 4)) continue;
+            for (int dx = -4; dx <= 4; dx++)
+                for (int dz = -4; dz <= 4; dz++) {
                     int x = nx + dx, z = nz + dz, out = Math.abs(dx) + Math.abs(dz);
-                    if (!k.has(x, z) || dx * dx + dz * dz > 9) continue;
+                    if (!k.has(x, z) || dx * dx + dz * dz > 16) continue;
                     int top = HorizonDish.P + HorizonDish.V0 + 5;
                     while (top > HorizonDish.P && !cells.containsKey(BlockPos.asLong(x, top, z))) top--;
-                    int h = Math.max(1, 3 - out + (k.n(x, 5, z, 31) < 0.3 ? 1 : 0));
-                    if (out >= 3 && k.n(x, 6, z, 32) < 0.45) continue;
+                    if (!cells.containsKey(BlockPos.asLong(x, top, z))) continue;             // past the rim: nothing to heap it on
+                    int h = out == 0 ? 5 : Math.max(1, 6 - out - (out > 1 && k.n(x, 5, z, 31) < 0.4 ? 1 : 0));
+                    if (out >= 4 && k.n(x, 6, z, 32) < 0.45) continue;
                     for (int y = top + 1; y <= top + h; y++) {
-                        boolean heart = dx == 0 && dz == 0 && y == top + h;
+                        boolean heart = dx == 0 && dz == 0 && y == top + 3;            // dug for, not picked off the top
                         double n = k.n(x, y, z, 33);
                         BlockState s = heart ? HEART : n < 0.3 ? s(Blocks.MUD) : n < 0.55 ? s(Blocks.PACKED_MUD) : n < 0.75 ? s(Blocks.BONE_BLOCK) : n < 0.9 ? s(Blocks.ROOTED_DIRT) : MOSS;
                         k.b.set(x, y, z, s);
@@ -532,7 +534,7 @@ public final class Horizon01 implements Design {
                             REC.nestOf.add(i);
                         }
                     }
-                    if (out >= 1 && out <= 2 && k.n(x, 7, z, 34) < 0.4) {
+                    if (out >= 1 && out <= 4 && k.n(x, 7, z, 34) < 0.4) {
                         k.b.set(x, top + h + 1, z, WEB);
                         if (REC != null) {
                             REC.nest.add(k.origin.offset(x, top + h + 1, z).asLong());
@@ -1129,6 +1131,18 @@ public final class Horizon01 implements Design {
         for (int z = 16; z <= 19; z++) k.set(104, 0, z, s(z % 2 == 0 ? Blocks.RED_NETHER_BRICK_WALL : Blocks.DIORITE_WALL));
         k.fill(104, 0, 15, 104, 1, 15, DEEP);
         k.fill(104, 0, 21, 104, 1, 21, DEEP);
+    }
+
+    /** The middle of the lighter's pad, on the open ground south of the gate. */
+    public static final int[] PAD = {98, 0, 38};
+
+    /** A paved square with a lamp at each corner, where the Porchlight's lighter can set down. */
+    private static void landing(K k) {
+        if (!k.hits(PAD[0] - 4, PAD[2] - 6, PAD[0] + 4, PAD[2] + 4)) return;
+        NetStations.landingPad(k.b, PAD[0], PAD[2]);
+        k.set(PAD[0] + 4, 0, PAD[2] - 5, DEEP);
+        k.set(PAD[0] + 4, 1, PAD[2] - 5, DEEP);
+        k.sign(PAD[0] + 4, 1, PAD[2] - 6, Direction.NORTH, "LANDING", "KEEP CLEAR", "CREW TRANSFER");
     }
 
     /** Five small reference antennas out on the slopes, each with a lamp at its foot. */

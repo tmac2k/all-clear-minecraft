@@ -339,7 +339,7 @@ public final class CanopyHold {
             hush(p);
             p.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
             p.removeEffect(MobEffects.DARKNESS);
-            Thoughts.again(p, "canopy_loop_cut", Thoughts.MARIAN);
+            if (!accepted) Thoughts.again(p, "canopy_loop_cut", Thoughts.MARIAN);      // while STEWARD sent it there was no loop to cut
             p.connection.send(new ClientboundStopSoundPacket(null, null));
             if (!Story.has(p, "marian_contact")) Story.award(p, "mission_link");
             Scenes.after(p, 80, () -> Thoughts.again(p, "canopy_marian_clear", Thoughts.MARIAN));
@@ -549,7 +549,7 @@ public final class CanopyHold {
         }
         if (bar == null) bar = new ServerBossEvent(Component.empty(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.NOTCHED_6);
         if (down) {
-            bar.setName(Component.translatable("bossbar.allclear.canopy_down"));
+            bar.setName(Component.translatable(CanopyStory.accepted(level.getServer()) ? "bossbar.allclear.canopy_sent" : "bossbar.allclear.canopy_down"));
             bar.setProgress(0F);
             bar.setColor(BossEvent.BossBarColor.WHITE);
         } else {

@@ -36,7 +36,7 @@ final class CanopyCommands {
         ROOMS.put("postboxes", new float[]{0, 17, 15, 0, 0});
         ROOMS.put("reactors", new float[]{144, 1, 10, -60, 0});
         ROOMS.put("kitchen", new float[]{-10, 1, 140, -30, 5});
-        ROOMS.put("bay6", new float[]{CanopyStation.PX[5] + 3, 1, CanopyStation.PZ[5] + 3, 135, 0});
+        ROOMS.put("bay6", bay(5));
         ROOMS.put("lab_centre", new float[]{-5, 33, -5, -45, 10});
         ROOMS.put("greeter", new float[]{46, 9, 2, 75, 0});
         ROOMS.put("hatch", new float[]{9, 9, 0, -80, 0});
@@ -46,18 +46,32 @@ final class CanopyCommands {
         ROOMS.put("stop", new float[]{104, 1, 0, -90, 0});
         ROOMS.put("ring", new float[]{121, 1, 20, 0, 0});
         ROOMS.put("power", new float[]{130, 1, -6, -75, 0});
-        ROOMS.put("breakers", new float[]{149, 1, 0, -90, 0});
+        ROOMS.put("breakers", new float[]{147, 1, 0, -90, 0});
         ROOMS.put("commons", new float[]{6, 1, 130, -15, 5});
         ROOMS.put("quarters", new float[]{-129, 1, 0, 90, 0});
-        ROOMS.put("bunk", new float[]{-130, 1, 7, 20, 10});
+        ROOMS.put("bunk", new float[]{-128, 1, 6, 25, 12});
         ROOMS.put("garden", new float[]{0, 1, -129, 180, 0});
-        ROOMS.put("bay", new float[]{CanopyStation.PX[0] - 3, 1, CanopyStation.PZ[0] + 4, -70, 0});
+        ROOMS.put("bay", bay(0));
+        ROOMS.put("bay4", bay(3));
+        ROOMS.put("numeral", new float[]{117.5F, 1, 30, 0, 35});
+        ROOMS.put("glyph", new float[]{114, 1, 0, -90, 35});
+        ROOMS.put("gate", new float[]{11, 1, 0, -90, 25});
+        ROOMS.put("plan", new float[]{0, 1, 16, 180, 35});
+        ROOMS.put("table", new float[]{0, 1, 137, -45, 10});
+        ROOMS.put("clock", new float[]{-2, 33, -9, 160, 5});
         ROOMS.put("stairs", new float[]{8, 1, -10, -90, -20});
         ROOMS.put("outside", new float[]{150, 70, 150, 135, 22});
         ROOMS.put("above", new float[]{40, 120, 0, 90, 75});
         ROOMS.put("mast", new float[]{60, 30, 30, 117, -5});
         ROOMS.put("under", new float[]{90, -30, 60, 124, -25});
         ROOMS.put("ground", new float[]{520, -170, 0, 90, -18});
+    }
+
+    /** Just inside a bay's mouth, beside its pylon, looking out across it. */
+    private static float[] bay(int k) {
+        double a = Math.toRadians(22.5 + 45 * k), t = 5;
+        return new float[]{(float) (Math.cos(a) * 124 - Math.sin(a) * t), 1, (float) (Math.sin(a) * 124 + Math.cos(a) * t),
+                (float) Math.toDegrees(Math.atan2(-Math.cos(a), Math.sin(a))) - 25, 8};
     }
 
     static final String[] STATES = {"pristine", "dark", "refused", "accepted", "alarm", "breach", "sealed", "relit", "timed",

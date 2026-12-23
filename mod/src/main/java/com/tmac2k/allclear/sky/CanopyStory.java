@@ -154,7 +154,7 @@ public final class CanopyStory {
             fresh |= Story.award(p, "canopy_route");
             fresh |= pair(p, route != 0, route == POWER, "canopy_route_power", "canopy_route_timing");
         }
-        if (stage >= OFFER_MADE) fresh |= Story.award(p, "canopy_offer");
+        if (stage >= ANSWERED) fresh |= Story.award(p, "canopy_offer");
         if (stage >= ANSWERED) fresh |= pair(p, offer >= ACCEPTED, offer == ACCEPTED, "canopy_offer_accept", "canopy_offer_refuse");
         if (stage >= OVER) fresh |= Story.award(p, "carrier_cut");
         if (fresh && tell) p.sendSystemMessage(Component.translatable("message.allclear.canopy.caught." + stage
@@ -172,8 +172,9 @@ public final class CanopyStory {
     public static void spokenOver(ServerPlayer p) {
         AllClearState.get(p.server).firstTime("horizon_known");
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1F, 0.6F);
-        Thoughts.think(p, "canopy_spoken_over");
-        if (Story.has(p, "canopy_found")) Thoughts.think(p, "canopy_look_up");   // before the dish, nobody knows where it comes from
+        // Before the dish finds the ring it is only a hail that nobody answers.
+        Thoughts.think(p, Story.has(p, "canopy_found") ? "canopy_look_up" : "canopy_no_reply");
+        bar(p, "message.allclear.canopy.no_reply");
     }
 
     /** The carrier console, for the first report offered aboard. */
@@ -194,6 +195,31 @@ public final class CanopyStory {
     public static GlobalPos guide(ServerPlayer p) {
         BlockPos o = Canopy.origin(p.server);
         return o == null || !Story.has(p, "canopy_aboard") ? null : GlobalPos.of(Level.OVERWORLD, o.offset(40, 9, 0));
+    }
+
+    /** Where each step of the chapter aboard is: the marker goes to the thing itself, not to the middle of the station. */
+    @Nullable
+    public static GlobalPos step(ServerPlayer p, String step) {
+        Canopy.Data d = Canopy.Data.get(p.server);
+        BlockPos o = d.origin;
+        if (o == null || !Story.has(p, "canopy_found")) return null;
+        BlockPos l = !Story.has(p, "canopy_aboard") ? new BlockPos(40, 9, 0) : switch (step) {
+            case "staff" -> new BlockPos(0, 1, 136);
+            case "archive" -> new BlockPos(0, 17, -7);
+            case "route" -> {
+                BlockPos power = new BlockPos(154, 1, 0), lab = new BlockPos(0, 33, 0);
+                if (d.story.getInt("Links") != 0) yield power;
+                if (d.story.getInt("Nudges") != 0) yield lab;
+                yield p.blockPosition().distSqr(o.offset(power)) < p.blockPosition().distSqr(o.offset(lab)) ? power : lab;      // whichever they are nearer
+            }
+            case "cut" -> {
+                if (d.story.getInt(HOLD) == CanopyHold.ACTIVE)
+                    for (int i = 0; i < 3; i++) if ((d.bits >> CanopyStation.SPLICE_BIT + i & 1) != 0) yield CanopyStation.SPLICES[i];
+                yield CanopyStation.CONSOLE;
+            }
+            default -> CanopyStation.CONSOLE;
+        };
+        return GlobalPos.of(Level.OVERWORLD, o.offset(l));
     }
 
     public static void onLogin(ServerPlayer p) {
@@ -261,7 +287,8 @@ public final class CanopyStory {
                 greeted(p, staff);
             }
             Thoughts.say(p, "canopy_aboard_1", Thoughts.STEWARD);
-            Thoughts.say(p, "canopy_aboard_2", Thoughts.STEWARD);
+            // Somebody who reached Mars before ever coming here is told why it is dark.
+            Thoughts.say(p, data.getBoolean(PAST_TAG) && d.story.getInt(ROUTE) == 0 && d.story.getInt(HOLD) == CanopyHold.DONE ? "canopy_aboard_past" : "canopy_aboard_2", Thoughts.STEWARD);
             Thoughts.think(p, "canopy_aboard_self");
         }
         if (!data.getBoolean(TABLE_TAG) && Canopy.inBox(l, -15, 0, 128, 15, 8, 157)) {
@@ -269,7 +296,7 @@ public final class CanopyStory {
             event(p, "canopy_staff");
             FacsimileEntity staff = nearestStaff(level, p, 30);
             if (staff != null) says(p, staff, "dialogue.allclear.settler.canopy.table");
-            Thoughts.think(p, "canopy_table_self");
+            Thoughts.think(p, Canopy.supperTime(level) ? "canopy_table_supper" : "canopy_table_self");
         }
         // Somebody who boards after the world has moved on is told what was done here, and misses nothing for it.
         catchUp(p, d, true);
@@ -307,14 +334,14 @@ public final class CanopyStory {
         if (!(player instanceof ServerPlayer p)) return null;
         if (Canopy.isStaff(settler)) {
             if (settler.isFaceOpen()) return null;
-            if (settler.getTags().contains(Canopy.SUPPER_TAG)) return Component.translatable("dialogue.allclear.settler.canopy.supper");
-            event(p, "canopy_staff");
-            StoryEvents.data(p).putBoolean(TABLE_TAG, true);
+            if (settler.getTags().contains(Canopy.SUPPER_TAG) && Canopy.supperTime(p.serverLevel())) return Component.translatable("dialogue.allclear.settler.canopy.supper");
             CompoundTag s = Canopy.Data.get(p.server).story;
             int hold = s.getInt(HOLD);
             if (hold == CanopyHold.ACTIVE) return Component.translatable("dialogue.allclear.settler.canopy_hold." + (1 + settler.getRandom().nextInt(STAFF_HOLD_LINES)));
             // The first thing any of them says to you is good morning. At any hour.
-            if (!greeted(p, settler)) return Component.translatable("dialogue.allclear.settler.canopy.greet");
+            boolean met = greeted(p, settler);
+            if (Integer.bitCount(StoryEvents.data(p).getInt(GREETED_TAG)) >= 4) event(p, "canopy_staff");      // the one at the hatch and three more
+            if (!met) return Component.translatable("dialogue.allclear.settler.canopy.greet");
             if (hold == CanopyHold.DONE) return Component.translatable("dialogue.allclear.settler.canopy_after." + (1 + settler.getRandom().nextInt(STAFF_AFTER_LINES)));
             int post = Canopy.post(settler);
             int[] lines = post >= 0 && post < POST_LINES.length ? POST_LINES[post] : new int[]{1};
@@ -339,7 +366,11 @@ public final class CanopyStory {
             if (!level.isLoaded(d.origin.offset(l)) || !(level.getBlockEntity(d.origin.offset(l)) instanceof net.minecraft.world.level.block.entity.SignBlockEntity)) return;
         d.story.putBoolean("Signs", true);
         d.setDirty();
-        sign(level, d.origin.offset(-8, 11, 4), "MARS BAND", accepted ? "SHARED" : "CLEAR", accepted ? "1 OF 8 SECTORS" : "SINCE TODAY");
+        sign(level, d.origin.offset(-8, 11, 4), "MARS BAND", accepted ? "SHARED" : "CLEAR", accepted ? "ONE LIGHT" : "SINCE TODAY", accepted ? "IS YOURS" : "");
+        sign(level, d.origin.offset(-8, 10, 4), accepted ? "INBOUND: OPEN" : "INBOUND: LIVE", "OUTBOUND:", accepted ? "SIGNED TWICE" : "AS SPOKEN");
+        sign(level, d.origin.offset(-8, 11, -4), "TRAFFIC CONTROL", accepted ? "OUTBOUND:" : "NOTHING TO", accepted ? "YOURS AND MINE" : "CONTROL");
+        sign(level, d.origin.offset(-2, 25, -8), "SEND", accepted ? "SENT" : "NOT USED");
+        if (accepted) sign(level, d.origin.offset(0, 19, -4), "MESSAGE ARCHIVE", "RECEIVED 14,612", "DELIVERED 1", "LOST 0");
         sign(level, d.origin.offset(0, 25, -8), "CARRIER", accepted ? "STILL UP" : "DOWN", accepted ? "ONE VOICE ADDED" : "SINCE TODAY");
         sign(level, d.origin.offset(-4, 25, -8), "SWITCHING CORE", accepted ? "8 PYLONS" : "0 PYLONS", accepted ? "1 CARRIER" : "0 CARRIER", "1 VOICE");
     }
@@ -392,6 +423,8 @@ public final class CanopyStory {
         long now = level.getGameTime();
         Long last = CLICKED.put(p.getUUID(), now);
         if (last != null && now - last < 6) return;
+        // A held button trips a breaker; it does not pull the link as well.
+        if (fixture >> 4 == 4 && d.story.getLong("Reclose" + (fixture & 15)) > now + RECLOSE_TICKS - 20) return;
         use(level, d, p, fixture);
     }
 
@@ -423,7 +456,14 @@ public final class CanopyStory {
 
     // ---------------------------------------------------------------- the first way: power
 
-    /** Trips a sector breaker. Three, and the station goes dark: the first way to loosen the carrier. */
+    /** How long a tripped breaker stands open before the staff close it again. */
+    public static final int RECLOSE_TICKS = 300;
+
+    /**
+     * Trips a sector breaker, and the attendant will close it again in a few seconds; used once more while it stands
+     * open, its link comes out and it stays open. Three links, and the station goes dark: the first way to loosen the
+     * carrier.
+     */
     public static void breaker(ServerLevel level, Canopy.Data d, ServerPlayer p, int i) {
         CompoundTag s = d.story;
         if (s.getInt(ROUTE) == TIMING) {
@@ -432,25 +472,40 @@ public final class CanopyStory {
             return;
         }
         long bit = 1L << (CanopyStation.BREAKER_BIT + i);
-        if ((d.bits & bit) != 0) {
+        BlockPos at = d.origin.offset(CanopyStation.BREAKERS[i]);
+        int links = s.getInt("Links");
+        if ((links >> i & 1) != 0 || s.getInt(ROUTE) == POWER) {
             bar(p, "message.allclear.canopy.breaker_open", i + 1);
             return;
         }
-        BlockPos at = d.origin.offset(CanopyStation.BREAKERS[i]);
-        BlockState lever = level.getBlockState(at);
-        if (lever.hasProperty(LeverBlock.POWERED)) level.setBlock(at, lever.setValue(LeverBlock.POWERED, true), 3);
-        d.bits = (d.bits | bit | CanopyStation.ALARM) & ~(1L << i);
+        if ((d.bits & bit) == 0) {
+            leverAt(level, at, true);
+            d.bits = (d.bits | bit | CanopyStation.ALARM) & ~(1L << i);
+            s.putLong("Reclose" + i, level.getGameTime() + RECLOSE_TICKS);
+            d.setDirty();
+            level.playSound(null, at, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.BLOCKS, 1.5F, 1.6F);
+            level.playSound(null, at, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 2F, 0.6F);
+            bar(p, "message.allclear.canopy.breaker_tripped", i + 1);
+            Thoughts.say(p, "canopy_breaker_1", Thoughts.STEWARD);
+            Canopy.tellSky(level.getServer());
+            Canopy.refresh(level);
+            return;
+        }
+        links |= 1 << i;
+        s.putInt("Links", links);
+        s.remove("Reclose" + i);
         d.setDirty();
-        level.playSound(null, at, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.BLOCKS, 1.5F, 1.6F);
-        level.playSound(null, at, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 2F, 0.6F);
-        int open = Long.bitCount(d.bits >> CanopyStation.BREAKER_BIT & 7);
-        bar(p, "message.allclear.canopy.breaker_tripped", i + 1, open);
-        if (open < 3) Thoughts.say(p, "canopy_breaker_" + open, Thoughts.STEWARD);
-        else {
+        level.playSound(null, at, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1.5F, 0.6F);
+        level.playSound(null, at, SoundEvents.COPPER_BULB_TURN_OFF, SoundSource.BLOCKS, 1.5F, 0.6F);
+        int open = Integer.bitCount(links);
+        bar(p, "message.allclear.canopy.breaker_link", i + 1, open);
+        if (open == 2) Thoughts.say(p, "canopy_breaker_2", Thoughts.STEWARD);
+        if (open == 3) {
             s.putInt(ROUTE, POWER);
             d.bits &= ~CanopyStation.HUB_POWER;
             eventAll(level, d, "canopy_route");
             eventAll(level, d, "canopy_route_power");
+            sign(level, d.origin.offset(128, 3, 4), "POWER", "DISTRIBUTION", "THREE SECTORS", "ALL OPEN");
             sayAll(level, d, "canopy_power_done_1", Thoughts.STEWARD);
             sayAll(level, d, "canopy_power_done_2", Thoughts.STEWARD);
             for (ServerPlayer q : aboard(level, d)) Thoughts.think(q, "canopy_route_self");
@@ -462,12 +517,84 @@ public final class CanopyStory {
         Canopy.refresh(level);
     }
 
+    private static void leverAt(ServerLevel level, BlockPos at, boolean open) {
+        if (!level.isLoaded(at)) return;
+        BlockState lever = level.getBlockState(at);
+        if (lever.hasProperty(LeverBlock.POWERED)) level.setBlock(at, lever.setValue(LeverBlock.POWERED, open), 3);
+    }
+
+    /** The staff close what is only tripped: a breaker whose link is still in goes back after fifteen seconds. */
+    private static void reclose(ServerLevel level, Canopy.Data d) {
+        CompoundTag s = d.story;
+        int owed = s.getInt("LeverOwed");
+        for (int i = 0; i < 3 && owed != 0; i++) {
+            BlockPos at = d.origin.offset(CanopyStation.BREAKERS[i]);
+            if ((owed >> i & 1) == 0 || !level.isLoaded(at)) continue;
+            if ((d.bits >> (CanopyStation.BREAKER_BIT + i) & 1) == 0) leverAt(level, at, false);
+            s.putInt("LeverOwed", owed &= ~(1 << i));
+            d.setDirty();
+        }
+        boolean any = false;
+        for (int i = 0; i < 3; i++) {
+            long due = s.getLong("Reclose" + i), bit = 1L << (CanopyStation.BREAKER_BIT + i);
+            if (due == 0 || level.getGameTime() < due) continue;
+            s.remove("Reclose" + i);
+            d.setDirty();
+            if ((d.bits & bit) == 0 || s.getInt(ROUTE) != 0) continue;
+            BlockPos at = d.origin.offset(CanopyStation.BREAKERS[i]);
+            if (level.isLoaded(at)) leverAt(level, at, false);
+            else s.putInt("LeverOwed", s.getInt("LeverOwed") | 1 << i);              // nobody there: the lever goes up when somebody comes back
+            d.bits = d.bits & ~bit | 1L << i;
+            if ((d.bits >> CanopyStation.BREAKER_BIT & 7) == 0) d.bits &= ~CanopyStation.ALARM;
+            level.playSound(null, at, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 2F, 0.8F);
+            for (ServerPlayer p : aboard(level, d))
+                if (p.distanceToSqr(at.getX(), at.getY(), at.getZ()) < 40 * 40) bar(p, "message.allclear.canopy.breaker_reclosed", i + 1);
+            any = true;
+        }
+        if (!any) return;
+        Canopy.tellSky(level.getServer());
+        Canopy.refresh(level);
+    }
+
+    /** The lab hums, and the hum beats: quick while the three clocks agree, slow when only two do, hardly at all when none. */
+    private static void hum(ServerLevel level, Canopy.Data d, long tick) {
+        if (d.story.getInt(ROUTE) != 0 || d.story.getInt(HOLD) != CanopyHold.IDLE) return;
+        int a = CanopyStation.phase(d.bits, 0), b = CanopyStation.phase(d.bits, 1), c = CanopyStation.phase(d.bits, 2);
+        int agree = (a == b ? 1 : 0) + (b == c ? 1 : 0) + (a == c ? 1 : 0);
+        if (tick / 5 % (agree == 3 ? 2 : agree == 1 ? 5 : 12) != 0) return;
+        for (ServerPlayer p : aboard(level, d)) {
+            int y = p.getBlockY() - d.origin.getY();
+            if (y < 32 || y > 40) continue;
+            level.playSound(null, d.origin.offset(0, 34, 0), SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), SoundSource.BLOCKS, 0.6F, agree == 3 ? 0.6F : agree == 1 ? 0.55F : 0.5F);
+            return;
+        }
+    }
+
+    /** Each clock's own phase, on the plate beside it. */
+    private static void plates(ServerLevel level, Canopy.Data d) {
+        int[][] at = {{-1, 33, -13}, {-13, 33, 1}, {13, 33, -1}};
+        for (int k = 0; k < 3; k++)
+            sign(level, d.origin.offset(at[k][0], at[k][1], at[k][2]), "CLOCK " + (char) ('A' + k), "PHASE " + CanopyStation.phase(d.bits, k) * 60, "PLEASE DO", "NOT ADJUST");
+    }
+
     // ---------------------------------------------------------------- the second way: timing
 
     /** Whether three phases stand a third of a turn apart from one another. */
     public static boolean spread(int a, int b, int c) {
         int ab = Math.floorMod(b - a, 6), ac = Math.floorMod(c - a, 6);
         return ab != ac && (ab == 2 || ab == 4) && (ac == 2 || ac == 4);
+    }
+
+    /** Whether one more nudge would do it: STEWARD only says so when it is true. */
+    static boolean oneFrom(int[] phase) {
+        if (spread(phase[0], phase[1], phase[2])) return false;
+        for (int i = 0; i < 3; i++) {
+            int[] next = phase.clone();
+            next[i]++;
+            next[(i + 1) % 3]++;
+            if (spread(next[0], next[1], next[2])) return true;
+        }
+        return false;
     }
 
     /** Nudges a clock with the tuning crystal: it steps, and the next clock round steps with it. */
@@ -491,12 +618,13 @@ public final class CanopyStory {
         phase[i] = (phase[i] + 1) % 6;
         phase[(i + 1) % 3] = (phase[(i + 1) % 3] + 1) % 6;
         for (int k = 0; k < 3; k++) Canopy.phase(level, k, phase[k]);
+        plates(level, d);
         BlockPos at = d.origin.offset(CanopyStation.CLOCKS[i]);
         level.playSound(null, at, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 1F, 0.6F + phase[i] * 0.15F);
         // It asks, then it explains, then it tells you where you stand: so the last step is a decision.
         int nudges = s.getInt("Nudges") + 1;
         s.putInt("Nudges", nudges);
-        Thoughts.say(p, nudges >= 5 ? "canopy_clock_5" : nudges >= 3 ? "canopy_clock_3" : "canopy_clock_1", Thoughts.STEWARD);
+        Thoughts.say(p, oneFrom(phase) ? "canopy_clock_5" : nudges >= 3 ? "canopy_clock_3" : "canopy_clock_1", Thoughts.STEWARD);
         if (!spread(phase[0], phase[1], phase[2])) {
             // The pylons the two moved clocks keep blink out for half a second: seen from the lab's windows.
             long blink = 0;
@@ -515,6 +643,11 @@ public final class CanopyStory {
             // Out of step: every other pylon drops out of the line.
             d.bits = d.bits & ~CanopyStation.PYLONS | 0x55L << CanopyStation.PYLON_BIT | CanopyStation.TIMED;
             // Breakers somebody had already opened are closed again: the station works, and STEWARD uses it.
+            for (int k = 0; k < 3; k++) {
+                s.remove("Reclose" + k);
+                leverAt(level, d.origin.offset(CanopyStation.BREAKERS[k]), false);
+            }
+            s.remove("Links");
             d.bits = d.bits & ~(7L << CanopyStation.BREAKER_BIT | CanopyStation.ALARM) | CanopyStation.SECTORS;
             d.setDirty();
             level.playSound(null, at, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 2F, 1.4F);
@@ -550,6 +683,12 @@ public final class CanopyStory {
             bar(p, "message.allclear.canopy.sending", Math.max(1, s.getInt(WAIT) / 20));
             return true;
         }
+        // With no relay of anybody's on the air there is no reply to keep the channel open for.
+        if (s.getInt(HOLD) == CanopyHold.IDLE && s.getInt(ROUTE) != 0 && aboard(level, d).stream().noneMatch(q -> Story.has(q, "relay_online"))) {
+            Thoughts.think(p, "canopy_no_relay");
+            bar(p, "message.allclear.canopy.no_relay");
+            return true;
+        }
         if (s.getInt(HOLD) == CanopyHold.IDLE && s.getInt(ROUTE) == 0) {
             Thoughts.say(p, "canopy_console_locked", Thoughts.STEWARD);
             Thoughts.think(p, "canopy_console_locked_self");
@@ -569,7 +708,6 @@ public final class CanopyStory {
         s.putInt(OFFER, OFFERED);
         s.putLong("OfferAt", level.getGameTime());
         d.setDirty();
-        eventAll(level, d, "canopy_offer");
         List<ServerPlayer> hub = new ArrayList<>(CanopyHold.inHub(level, d));
         if (!hub.contains(p)) hub.add(p);
         for (ServerPlayer q : hub) {
@@ -626,6 +764,7 @@ public final class CanopyStory {
             return false;
         }
         for (ServerPlayer q : aboard(level, d)) CanopyHold.took(d, q);
+        eventAll(level, d, "canopy_offer");                                       // it is answered now, not when it is made
         if (accept) {
             s.putInt(OFFER, ACCEPTED);
             s.putInt(WAIT, WAIT_TICKS);
@@ -635,6 +774,10 @@ public final class CanopyStory {
             eventAll(level, d, "canopy_offer_accept");
             for (ServerPlayer q : aboard(level, d)) {
                 setCase(q, 1 << 5);
+                if (!hasCase(q)) {                                                   // whoever never went to the Archive is handed theirs
+                    ItemStack fresh = CanopyItems.caseOf(1 << 5, first(q));
+                    if (!q.getInventory().add(fresh)) q.drop(fresh, false);
+                }
                 Thoughts.drop(q, "canopy_offer_");
                 Thoughts.speak(q, "canopy_accept_1", Thoughts.STEWARD);
                 bar(q, "message.allclear.canopy.sending", WAIT_TICKS / 20);
@@ -665,8 +808,18 @@ public final class CanopyStory {
         StoryEvents.data(p).putInt(SPOOLS_TAG, mask);
         for (int k = 0; k < p.getInventory().getContainerSize(); k++) {
             ItemStack stack = p.getInventory().getItem(k);
-            if (stack.is(CanopyItems.SPOOL_CASE.get())) CanopyItems.set(stack, mask);
+            if (stack.is(CanopyItems.SPOOL_CASE.get())) CanopyItems.set(stack, mask, first(p));
         }
+    }
+
+    /** What this player told Marian the first time, for the spool that has it. */
+    private static String first(ServerPlayer p) {
+        return StoryEvents.data(p).getString(com.tmac2k.allclear.story.Welcome.FIRST_KEY);
+    }
+
+    /** Whether the world took STEWARD's offer: it keeps its word from then on. */
+    public static boolean accepted(MinecraftServer server) {
+        return Canopy.Data.get(server).story.getInt(OFFER) == ACCEPTED;
     }
 
     private static boolean hasCase(ServerPlayer p) {
@@ -679,7 +832,7 @@ public final class CanopyStory {
         CompoundTag data = StoryEvents.data(p);
         Thoughts.say(p, "canopy_archive_1", Thoughts.STEWARD);
         if (!hasCase(p)) {
-            ItemStack fresh = CanopyItems.caseOf(data.getInt(SPOOLS_TAG));
+            ItemStack fresh = CanopyItems.caseOf(data.getInt(SPOOLS_TAG), first(p));
             if (!p.getInventory().add(fresh)) p.drop(fresh, false);
             p.sendSystemMessage(Component.translatable("message.allclear.canopy.case_given").withStyle(ChatFormatting.GRAY));
         }
@@ -687,11 +840,8 @@ public final class CanopyStory {
             toggle(level, d, p, i);
             return;
         }
-        boolean mine = (data.getInt(SPOOLS_TAG) >> i & 1) != 0, gone = (d.bits >> (CanopyStation.SPOOL_BIT + i) & 1) != 0;
-        if (gone && !mine) {
-            bar(p, "message.allclear.canopy.spool_gone");
-            return;
-        }
+        // The racks copy what is asked for: a stand somebody else has emptied still has its letter for the next.
+        boolean mine = (data.getInt(SPOOLS_TAG) >> i & 1) != 0;
         level.playSound(null, d.origin.offset(CanopyStation.SPOOLS[i]), SoundEvents.UI_LOOM_SELECT_PATTERN, SoundSource.BLOCKS, 1F, 0.8F);
         read(p, i);
         bar(p, mine ? "message.allclear.canopy.spool_unload" : "message.allclear.canopy.spool_load", Integer.bitCount(data.getInt(SPOOLS_TAG)), CanopyItems.HOLDS);
@@ -702,7 +852,7 @@ public final class CanopyStory {
         List<Filterable<Component>> pages = new ArrayList<>();
         pages.add(Filterable.passThrough(Component.translatable("spool.allclear.label", Component.translatable("spool.allclear." + (i + 1) + ".title"),
                 Component.translatable("spool.allclear." + (i + 1) + ".filed"))));
-        for (Component page : CanopyItems.letter(i)) pages.add(Filterable.passThrough(page));
+        for (Component page : CanopyItems.letter(i, first(p))) pages.add(Filterable.passThrough(page));
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
         book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Spool " + (i + 1)), "STEWARD", 0, pages, true));
         int slot = p.getInventory().selected;
@@ -728,10 +878,6 @@ public final class CanopyStory {
         int mask = data.getInt(SPOOLS_TAG);
         long bit = 1L << (CanopyStation.SPOOL_BIT + i);
         boolean in = (mask >> i & 1) != 0;
-        if (!in && (d.bits & bit) != 0) {
-            bar(p, "message.allclear.canopy.spool_gone");
-            return false;
-        }
         if (!in && Integer.bitCount(mask) >= CanopyItems.HOLDS) {
             bar(p, "message.allclear.canopy.case_full", CanopyItems.HOLDS);
             Thoughts.say(p, "canopy_archive_full", Thoughts.STEWARD);
@@ -743,7 +889,7 @@ public final class CanopyStory {
         boolean found = hasCase(p);
         setCase(p, mask);
         if (!found) {
-            ItemStack fresh = CanopyItems.caseOf(mask);
+            ItemStack fresh = CanopyItems.caseOf(mask, first(p));
             if (!p.getInventory().add(fresh)) p.drop(fresh, false);
         }
         level.playSound(null, p.blockPosition(), in ? SoundEvents.ITEM_FRAME_REMOVE_ITEM : SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.PLAYERS, 1F, 1.2F);
@@ -774,7 +920,7 @@ public final class CanopyStory {
         BlockPos core = CanopyStation.core(pylon);
         Canopy.drawNear(level, core, 0);
         Canopy.refresh(level);
-        Thoughts.say(p, "canopy_jam", Thoughts.STEWARD);
+        Thoughts.say(p, accepted(p.server) ? "canopy_jam_accept" : "canopy_jam", Thoughts.STEWARD);
         Scenes.afterThoughts(p, 40, () -> Thoughts.think(p, "canopy_jam_self"));
         p.sendSystemMessage(Component.translatable("message.allclear.canopy.relit", pylon + 1).withStyle(ChatFormatting.GOLD));
         return d.origin.offset(core);
@@ -810,6 +956,8 @@ public final class CanopyStory {
     static void tick(ServerLevel level, Canopy.Data d, long tick) {
         CompoundTag s = d.story;
         CanopyHold.tick(level, d);
+        reclose(level, d);
+        hum(level, d, tick);
         int wait = s.getInt(WAIT);
         if (wait > 0 && s.getInt(OFFER) == ACCEPTED && s.getInt(HOLD) != CanopyHold.DONE) {
             int left = wait - 5;
@@ -844,7 +992,7 @@ public final class CanopyStory {
         if (d.origin == null) return false;
         CompoundTag s = d.story;
         switch (step) {
-            case "power" -> { for (int i = 0; i < 3; i++) breaker(level, d, p, i); }
+            case "power" -> { for (int i = 0; i < 6; i++) breaker(level, d, p, i / 2); }
             case "timing" -> {
                 p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(RelayParts.CRYSTAL.get()));
                 for (int i : new int[]{0, 0, 2, 2, 2, 2}) nudge(level, d, p, i);

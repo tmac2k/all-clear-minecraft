@@ -1,4 +1,8 @@
 {
+  "message.allclear.lighter_away": "The lighter is away. Call it first.",
+  "message.allclear.lighter_blocked": "Something is standing on the pad at %s. Clear it first.",
+  "message.allclear.lighter_one": "Only one pad answers. Light another on the ground.",
+  "message.allclear.lighter_to": "Lighter bound for: %s",
   "message.allclear.lighter_alt": "ALT %s",
   "block.allclear.domeglass": "Domeglass",
   "item.allclear.domeglass_visor": "Domeglass Visor",

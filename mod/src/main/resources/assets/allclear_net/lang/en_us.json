@@ -3,6 +3,7 @@
   "item.allclear.net_map.desc": "The county net's own chart. Grey where a station stands dead, amber where it answers.",
   "item.allclear.net_map.use": "Use to read it",
 
+  "net.allclear.map.fix": "FIX: 1. NOT A GROUND STATION.",
   "net.allclear.map.title": "COUNTY NET",
   "net.allclear.map.tally": "%1$s of %2$s on the air, %3$s found",
   "net.allclear.map.from_here": "FROM HERE",

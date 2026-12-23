@@ -92,7 +92,9 @@ public final class NetMapScreen extends Screen {
         // The sheet.
         g.fill(x0 - 8, y0 - 22, x0 + panelW + 8, y0 + side + 18, INK);
         frame(g, x0 - 8, y0 - 22, x0 + panelW + 8, y0 + side + 18, AMBER | 0x99000000);
-        g.drawString(font, title, x0, y0 - 16, AMBER | 0xFF000000, false);
+        // What the big dish found is the headline for as long as it is news.
+        boolean found = age < 12F && entries.stream().anyMatch(e -> e.kind() == Net.STEWARD && (e.name().equals("ring") || e.name().equals("CANOPY")) && fresh.contains(e.name()));
+        g.drawString(font, found ? I18n.get("net.allclear.map.fix") : title.getString(), x0, y0 - 16, (found ? 0x7FE8F0 : AMBER) | 0xFF000000, false);
         int restored = 0, known = 0;
         for (Net.Entry e : entries) {
             if (e.kind() == Net.RESTORED) restored++;
@@ -116,10 +118,13 @@ public final class NetMapScreen extends Screen {
         g.enableScissor(x0 + 1, y0 + 1, x0 + side - 1, y0 + side - 1);
         // Range rings from the crash: about four across the sheet, whatever its scale.
         int ringStep = span > 3600 ? 1000 : span > 1500 ? 500 : span > 700 ? 250 : 100;
+        List<int[]> rings = new ArrayList<>();
         for (int r = ringStep; r < span * 1.5; r += ringStep) {
             ring(g, mxc, myc, r * scale, 0x30FFB25A);
             String label = r >= 1000 && r % 1000 == 0 ? (r / 1000) + " km" : r + " m";
-            g.drawString(font, label, mxc + 3, (int) (myc + r * scale) - 10, DIM | 0xFF000000, false);
+            int ly = (int) (myc + r * scale) - 10;
+            rings.add(new int[] {mxc + 3, ly, mxc + 3 + font.width(label), ly + 9});
+            g.drawString(font, label, mxc + 3, ly, DIM | 0xFF000000, false);
         }
         g.fill(mxc, y0, mxc + 1, y0 + side, 0x18FFFFFF);
         g.fill(x0, myc, x0 + side, myc + 1, 0x18FFFFFF);
@@ -162,7 +167,7 @@ public final class NetMapScreen extends Screen {
                 line(g, sx, sy, sx + (int) (Math.cos(ak) * side * 1.5), sy + (int) (Math.sin(ak) * side * 1.5), ((int) (0x70 * (6 - k) / 6F) << 24) | AMBER, 1);
             }
         }
-        List<int[]> taken = new ArrayList<>();
+        List<int[]> taken = new ArrayList<>(rings);                                // a name never prints over a distance
         List<Net.Entry> off = new ArrayList<>();
         // The one live carrier: a bearing and no distance, so a ray from the repeater that heard it out to the edge of the sheet, and its name there.
         for (Net.Entry e : entries) {

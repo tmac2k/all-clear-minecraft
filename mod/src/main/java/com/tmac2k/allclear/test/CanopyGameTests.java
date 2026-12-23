@@ -328,12 +328,14 @@ public final class CanopyGameTests {
 
     /** A sealed visitor standing at the carrier console in the Switching Core. */
     private static ServerPlayer atConsole(GameTestHelper h, BlockPos o) {
-        return visitor(h, o, 0, 25, -4, true);
+        ServerPlayer p = visitor(h, o, 0, 25, -4, true);
+        com.tmac2k.allclear.story.Story.award(p, "relay_online");                  // the console asks for one before it can be cut
+        return p;
     }
 
     private static void route(GameTestHelper h, ServerPlayer p, boolean power) {
         var d = data(h);
-        if (power) for (int i = 0; i < 3; i++) CanopyStory.breaker(h.getLevel(), d, p, i);
+        if (power) for (int i = 0; i < 6; i++) CanopyStory.breaker(h.getLevel(), d, p, i / 2);        // the lever, then its link
         else {
             p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(com.tmac2k.allclear.registry.RelayParts.CRYSTAL.get()));
             for (int i : new int[]{0, 0, 2, 2, 2, 2}) CanopyStory.nudge(h.getLevel(), d, p, i);
@@ -347,6 +349,24 @@ public final class CanopyGameTests {
     }
 
     /** The power way, the refusal, a splice pulled by hand, and the carrier down: a real person answers. Nobody who comes late misses anything. */
+    /** A breaker only tripped is closed again by the staff; one whose link is out stays open. */
+    @GameTest(template = PLATFORM, batch = "canopy_reclose", timeoutTicks = 600)
+    public static void staffCloseABreakerWhoseLinkIsIn(GameTestHelper h) {
+        BlockPos o = station(h, false);
+        var d = data(h);
+        ServerPlayer p = atConsole(h, o);
+        CanopyStory.breaker(h.getLevel(), d, p, 0);
+        CanopyStory.breaker(h.getLevel(), d, p, 1);
+        CanopyStory.breaker(h.getLevel(), d, p, 1);
+        h.assertTrue((d.bits() >> CanopyStation.BREAKER_BIT & 7) == 3 && (d.bits() & CanopyStation.SECTORS) == 4, "two sectors are out");
+        h.runAfterDelay(CanopyStory.RECLOSE_TICKS + 20, () -> {
+            h.assertTrue((d.bits() >> CanopyStation.BREAKER_BIT & 7) == 2 && (d.bits() & CanopyStation.SECTORS) == 5, "only the one with its link out stays open");
+            CanopyStory.breaker(h.getLevel(), d, p, 0);
+            h.assertTrue((d.bits() >> CanopyStation.BREAKER_BIT & 7) == 3, "and the other can be tripped again");
+            done(h, p);
+        });
+    }
+
     @GameTest(template = PLATFORM, batch = "canopy_power", timeoutTicks = 1000)
     public static void powerRouteRefusalAndTheHold(GameTestHelper h) {
         BlockPos o = station(h, false);
@@ -359,9 +379,10 @@ public final class CanopyGameTests {
         h.assertTrue(d.story().getInt(CanopyStory.OFFER) == 0, "the console is locked while the carrier is sound");
         h.assertTrue(!CanopyStory.answer(p, true), "and there is nothing to answer yet");
         h.assertTrue(CanopyStory.carrierUp(p), "the carrier is up");
-        CanopyStory.breaker(level, d, p, 0);
-        CanopyStory.breaker(level, d, p, 1);
-        h.assertTrue(d.story().getInt(CanopyStory.ROUTE) == 0, "two breakers are not a route");
+        for (int i = 0; i < 3; i++) CanopyStory.breaker(level, d, p, i);
+        h.assertTrue(d.story().getInt(CanopyStory.ROUTE) == 0 && Canopy.has(level, CanopyStation.HUB_POWER), "three breakers only tripped are not a route");
+        for (int i = 0; i < 2; i++) CanopyStory.breaker(level, d, p, i);
+        h.assertTrue(d.story().getInt(CanopyStory.ROUTE) == 0, "nor are two links");
         CanopyStory.breaker(level, d, p, 2);
         h.assertTrue(d.story().getInt(CanopyStory.ROUTE) == CanopyStory.POWER, "three breakers: the power way");
         h.assertTrue(has(p, "canopy_route") && has(p, "canopy_route_power") && !has(p, "canopy_route_timing"), "the power way is awarded, and only that");
@@ -375,7 +396,7 @@ public final class CanopyGameTests {
             h.assertTrue(has(mid, "canopy_aboard") && has(mid, "canopy_route") && has(mid, "canopy_route_power"), "a late arrival is given the route the world found");
             h.assertTrue(!has(mid, "canopy_offer") && !has(mid, "carrier_cut"), "and nothing that has not happened yet");
             CanopyStory.console(level, d, p);
-            h.assertTrue(has(p, "canopy_offer") && has(mid, "canopy_offer") && d.story().getInt(CanopyStory.OFFER) == CanopyStory.OFFERED, "the offer is made, to everyone in the hub");
+            h.assertTrue(!has(p, "canopy_offer") && !has(mid, "canopy_offer") && d.story().getInt(CanopyStory.OFFER) == CanopyStory.OFFERED, "the offer is made, and nobody has answered it yet");
             p.teleportTo(level, o.getX() + 0.5, o.getY() + 9, o.getZ() - 4.5, 0F, 0F);
             h.assertTrue(!CanopyStory.answer(p, false) && d.story().getInt(CanopyStory.OFFER) == CanopyStory.OFFERED, "it is not answered from another floor");
             p.teleportTo(level, o.getX() + 0.5, o.getY() + 25, o.getZ() - 3.5, 0F, 0F);
@@ -421,7 +442,7 @@ public final class CanopyGameTests {
         });
         h.runAfterDelay(700, () -> {
             h.assertTrue(has(p, "marian_contact") && has(mid, "marian_contact"), "a real person answers, on the station");
-            h.assertTrue(!has(p, "relay_online"), "their own relay is still theirs to raise");
+            h.assertTrue(!has(mid, "relay_online"), "their own relay is still theirs to raise");
             Thoughts.drop(p, "");                                                   // a mock player hears nothing: the lines are taken as said
         });
         h.runAfterDelay(860, () -> {
@@ -842,7 +863,8 @@ public final class CanopyGameTests {
         h.assertTrue(CanopyStory.toggle(level, d, p, 0) && CanopyStory.toggle(level, d, p, 6), "two spools go in");
         h.assertTrue(level.getBlockState(stand).isAir(), "and their stands are empty");
         h.assertTrue(CanopyStory.fixture(CanopyStation.SPOOLS[6].below()) == 112 + 6, "an empty stand still answers for its spool");
-        h.assertTrue(!CanopyStory.toggle(level, d, other, 6), "nobody else can take the one that is gone");
+        h.assertTrue(CanopyStory.toggle(level, d, other, 6), "the racks copy: somebody else can carry the same letter");
+        CanopyStory.toggle(level, d, other, 6);                                    // and puts it back
         h.assertTrue(!has(p, "canopy_archive"), "two is not the choice made");
         h.assertTrue(CanopyStory.toggle(level, d, p, 7), "a third goes in");
         h.assertTrue(has(p, "canopy_archive"), "three: the choice is made");
@@ -854,7 +876,7 @@ public final class CanopyGameTests {
         h.assertTrue(com.tmac2k.allclear.registry.CanopyItems.mask(held) == (1 << 3 | 1 << 6 | 1 << 7), "and the case follows");
         h.assertTrue(level.getBlockState(o.offset(CanopyStation.SPOOLS[0])) == CanopyStation.SPOOL, "the one put back is back");
         for (int i = 0; i < com.tmac2k.allclear.registry.CanopyItems.SPOOLS; i++)
-            h.assertTrue(com.tmac2k.allclear.registry.CanopyItems.letter(i).size() == com.tmac2k.allclear.registry.CanopyItems.PAGES[i], "spool " + (i + 1) + " reads");
+            h.assertTrue(com.tmac2k.allclear.registry.CanopyItems.letter(i, "wary").size() == com.tmac2k.allclear.registry.CanopyItems.PAGES[i], "spool " + (i + 1) + " reads");
         p.teleportTo(level, o.getX() + 100.5, o.getY() + 1, o.getZ() + 0.5, 0F, 0F);
         h.assertTrue(!CanopyStory.toggle(level, d, p, 6), "the spools do not leave the Archive");
         // After the carrier is down by hand: three is still three, and for those who were in it the choice is fixed.

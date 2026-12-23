@@ -100,6 +100,17 @@ public final class CrewTalk {
         return true;
     }
 
+    /** The spool case, held out: they hear their letter from home, or hear that it was left on the rack. Once each way. */
+    public static boolean letter(ServerPlayer player, CrewEntity crew, net.minecraft.world.item.ItemStack held) {
+        if (!held.is(com.tmac2k.allclear.registry.CanopyItems.SPOOL_CASE.get())) return false;
+        int n = Math.max(1, Math.min(5, crew.getVariant())), mask = com.tmac2k.allclear.registry.CanopyItems.mask(held);
+        if (mask == 0) return false;
+        String line = "crew_" + name(n) + ((mask >> n - 1 & 1) != 0 ? "_letter" : "_unread");
+        if (Thoughts.had(player, line)) return false;
+        Thoughts.say(player, line, voice(n));
+        return true;
+    }
+
     /**
      * Every 100 ticks from a settled crew member: the first dusk at your base with you close by (within 16, their home
      * within 16 of your bed), they say how it feels to be home.

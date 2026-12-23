@@ -159,6 +159,7 @@ public class FacsimileEntity extends PathfinderMob implements GeoEntity {
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.facsimile.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.facsimile.walk");
     private static final RawAnimation DARK = RawAnimation.begin().thenPlayAndHold("animation.facsimile.dark");
+    private static final RawAnimation SIT = RawAnimation.begin().thenLoop("animation.facsimile.sit");
     private static final RawAnimation CARRY = RawAnimation.begin().thenLoop("animation.facsimile.carry");
     private static final RawAnimation SENTRY = RawAnimation.begin().thenLoop("animation.facsimile.sentry");
     private static final RawAnimation ATTACK = RawAnimation.begin().thenPlay("animation.facsimile.attack");
@@ -652,6 +653,7 @@ public class FacsimileEntity extends PathfinderMob implements GeoEntity {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "move", 5, state -> {
             if (isSlumped()) return state.setAndContinue(DARK);
+            if (getPose() == net.minecraft.world.entity.Pose.SITTING) return state.setAndContinue(SIT);
             if (!getPassengers().isEmpty()) {
                 return state.setAndContinue(state.isMoving() ? CARRY : CARRY);
             }

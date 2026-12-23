@@ -53,6 +53,8 @@ final class Ch2Welcome {
                         "",
                         "It sets down by the wreck and waits wherever you left it. If its door is shut it is at the other end: press the button outside to call it.",
                         "",
+                        "Every landing pad you bring back up on the ground is another place it can go. The plate by its door picks which.",
+                        "",
                         "Crew who are following you ride with you.")
                 .event("porchlight_lighter", "Ride the lighter")
                 .xp(50);

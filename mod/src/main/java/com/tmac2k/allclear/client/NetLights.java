@@ -65,7 +65,7 @@ public final class NetLights {
                 if (dist < FULL) continue;
                 double reach = Math.min(dist, view);
                 Vec3 at = to.scale(reach / dist);
-                float size = (float) (0.35 + reach * 0.006) * 0.5F;
+                float size = (float) (0.35 + reach * 0.006) * 0.8F;
                 Vec3 right = at.normalize().cross(new Vec3(0, 1, 0)).normalize();
                 Vec3 up = right.cross(at.normalize()).normalize();
                 glow(vc, m, at, right, up, size * 3.4F, 0.72F, 0.78F, 0.84F, 0.30F);

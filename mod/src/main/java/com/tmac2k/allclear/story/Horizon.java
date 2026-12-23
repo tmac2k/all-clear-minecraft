@@ -946,6 +946,7 @@ public final class Horizon {
         Thoughts.think(p, "horizon_ring");
         for (String e : EVENTS) Story.award(p, e);
         Thoughts.think(p, "horizon_bearing_" + d.az);
+        Thoughts.think(p, "canopy_spoken_over");                                 // the answer to a hail that nothing came back from
         // Now it is on the chart, with every station that helped find it.
         AllClearState.get(level).firstTime(SEEN_KEY);
         mark(level, d);
@@ -1228,10 +1229,46 @@ public final class Horizon {
 
     // ---------------------------------------------------------------- the controls
 
+    /** Where the Porchlight's lighter can set down here, once somebody has the control room up; null until then. */
+    @Nullable
+    public static BlockPos pad(ServerLevel level) {
+        Data d = data(level);
+        if (d.origin == null || !d.console) return null;
+        BlockPos pad = d.origin.offset(Horizon01.PAD[0], Horizon01.PAD[1], Horizon01.PAD[2]);
+        // Ground left to whoever lives on it, or not drawn yet, is no pad of ours.
+        for (int cx = pad.getX() - 3 >> 4; cx <= pad.getX() + 3 >> 4; cx++)
+            for (int cz = pad.getZ() - 5 >> 4; cz <= pad.getZ() + 3 >> 4; cz++)
+                if (d.skipped.contains(ChunkPos.asLong(cx, cz)) || !d.drawn.contains(ChunkPos.asLong(cx, cz))) return null;
+        return pad;
+    }
+
+    /** "Sign in. Somebody will want to know you came." Whoever opens the gate's book finds their own name already in it, in their own hand. */
+    static void signVisitor(ServerLevel level, ServerPlayer p, BlockPos at) {
+        if (!(level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.LecternBlockEntity lectern) || !lectern.hasBook()) return;
+        var book = lectern.getBook().copy();
+        var was = book.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+        if (was == null || was.pages().size() >= 40 || !was.author().equals("Gate")) return;
+        String name = p.getGameProfile().getName();
+        for (var page : was.pages())
+            if (page.raw().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getArgs().length == 3) {
+                Object who = t.getArgs()[1];
+                if ((who instanceof net.minecraft.network.chat.Component c ? c.getString() : String.valueOf(who)).equals(name)) return;
+            }
+        long t = level.getDayTime();
+        var pages = new java.util.ArrayList<>(was.pages());
+        pages.add(net.minecraft.server.network.Filterable.passThrough(net.minecraft.network.chat.Component.translatable("horizon.allclear.visitor",
+                t / 24000 + 1, name, String.format("%02d%02d", (t / 1000 + 6) % 24, t % 1000 * 60 / 1000))));
+        book.set(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT,
+                new net.minecraft.world.item.component.WrittenBookContent(was.title(), was.author(), was.generation(), pages, was.resolved()));
+        lectern.setBook(book);
+        level.sendBlockUpdated(at, lectern.getBlockState(), lectern.getBlockState(), 3);
+    }
+
     private static void onUse(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         Data d = data(level);
         if (d.origin == null) return;
+        if (event.getPos().equals(d.origin.offset(100, 0, 25)) && event.getEntity() instanceof ServerPlayer visitor) signVisitor(level, visitor, event.getPos());
         int id = d.controls.get(event.getPos().asLong());
         if (id == 0) return;
         event.setCanceled(true);
@@ -1988,13 +2025,6 @@ public final class Horizon {
         return d.gen ? d.yard ? spot(p, 60, 1, 6) : spot(p, 82, 1, 28) : spot(p, 53, 1, 28);
     }
 
-    /** The station, for the marker, once the player has found it. */
-    @Nullable
-    private static GlobalPos ring(ServerPlayer p) {
-        BlockPos ring = target(p.server.overworld());
-        return ring == null || !Story.has(p, CANOPY_FOUND) ? null : GlobalPos.of(Level.OVERWORLD, ring);
-    }
-
     /** The chapter's steps at the ear and on what it finds, between the relay going up and whatever answers. */
     static final List<Guidance.Step> STEPS = List.of(
             Guidance.Step.event("ear", FOUND).at(p -> spot(p, 0, 1, 0)),
@@ -2005,13 +2035,13 @@ public final class Horizon {
                     .counting(NET_NEEDED, p -> Math.min(NET_NEEDED, AllClearState.get(p.server).keysStarting(NET_PREFIX).size())),
             Guidance.Step.event("ear_turn", CANOPY_FOUND).at(p -> spot(p, 54, 1, 1)).counting(7, p -> Math.min(7, Data.get(p.server).meter())),
             // What the dish found, beat by beat, with the marker on the station itself.
-            Guidance.Step.event("ring_aboard", "canopy_aboard").at(Horizon::ring),
-            Guidance.Step.event("ring_staff", "canopy_staff").at(Horizon::ring),
+            Guidance.Step.event("ring_aboard", "canopy_aboard").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "aboard")),
+            Guidance.Step.event("ring_staff", "canopy_staff").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "staff")),
             // The archive can be left for later: whoever has gone on to the carrier is past it.
-            Guidance.Step.when("ring_archive", p -> Story.has(p, "canopy_archive") || Story.has(p, "canopy_route")).at(Horizon::ring),
-            Guidance.Step.event("ring_route", "canopy_route").at(Horizon::ring),
-            Guidance.Step.event("ring_offer", "canopy_offer").at(Horizon::ring),
-            Guidance.Step.event("ring_cut", "carrier_cut").at(Horizon::ring));
+            Guidance.Step.when("ring_archive", p -> Story.has(p, "canopy_archive") || Story.has(p, "canopy_route")).at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "archive")),
+            Guidance.Step.event("ring_route", "canopy_route").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "route")),
+            Guidance.Step.event("ring_offer", "canopy_offer").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "offer")),
+            Guidance.Step.event("ring_cut", "carrier_cut").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "cut")));
 
     /** The chapter's card with the ear's steps put in after the relay's site check. */
     static List<Guidance.Step> splice(List<Guidance.Step> chapter) {

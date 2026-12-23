@@ -1,0 +1,177 @@
+# Line of Sight, one sitting: everything changed since it was last seen. CANOPY's changed rooms, the supper, the hold and
+# contact; HORIZON-01's pad and nests; the Porchlight's cases, plate and supper; the net map. One launch, four worlds.
+size 1600 900
+world shots_final_canopy 20261225
+wait 400
+run gamemode creative
+run weather clear
+run time set 6000
+gui off
+run allclear goto canopy
+wait 1200
+run allclear canopy room greeter
+wait 80
+shot fin_c_greeter
+run allclear canopy room hatch
+wait 80
+shot fin_c_hatch
+run allclear canopy room concourse
+wait 80
+shot fin_c_concourse
+run allclear canopy room control
+wait 80
+shot fin_c_control
+run allclear canopy room stairs
+wait 80
+shot fin_c_stairs
+run allclear canopy room archive
+wait 80
+shot fin_c_archive
+run allclear canopy room core
+wait 80
+shot fin_c_core
+run allclear canopy room console
+wait 80
+shot fin_c_console
+run allclear canopy room tube
+wait 80
+shot fin_c_tube
+run allclear canopy room postboxes
+wait 80
+shot fin_c_postboxes
+run allclear canopy room repeater
+wait 80
+shot fin_c_repeater
+run allclear canopy room splice_west
+wait 80
+shot fin_c_splice_west
+run allclear canopy room timing
+wait 80
+shot fin_c_timing
+run allclear canopy room clock
+wait 80
+shot fin_c_clock
+run allclear canopy room lab_centre
+wait 80
+shot fin_c_lab_centre
+run allclear canopy room reactors
+wait 80
+shot fin_c_reactors
+run allclear canopy room breakers
+wait 80
+shot fin_c_breakers
+run allclear canopy room bay6
+wait 80
+shot fin_c_bay6
+run allclear canopy room bunk
+wait 80
+shot fin_c_bunk
+run allclear canopy room plan
+wait 80
+shot fin_c_plan
+run allclear canopy room table
+wait 80
+shot fin_c_table
+run time set 12050
+run allclear canopy room commons
+wait 100
+shot fin_c_40_supper
+run allclear canopy room table
+wait 60
+shot fin_c_40b_seated
+run time set 6000
+wait 60
+run allclear canopy room lab_centre
+run allclear canopy story timing
+wait 60
+run allclear canopy room console
+wait 40
+run allclear canopy story offer
+wait 40
+run allclear canopy story refuse
+wait 60
+shot fin_c_41_hold_band_amber
+run allclear canopy room tube
+run allclear canopy story pull
+wait 100
+shot fin_c_42_tube_splices_out
+run allclear canopy room console
+wait 40
+run allclear canopy story win
+wait 40
+shot fin_c_43_contact_dark
+wait 300
+shot fin_c_44_after_lights
+run allclear canopy room control
+wait 80
+shot fin_c_45_control_after
+run gamemode spectator
+run time set 18000
+run allclear canopy room outside
+wait 150
+shot fin_c_46_outside_night_after
+leave
+wait 60
+world shots_final_horizon 20261222
+wait 400
+run gamemode spectator
+run weather clear
+run time set 6000
+gui off
+run gamerule doMobSpawning false
+run allclear goto horizon
+wait 900
+# the landing pad, from the gate side, then from above
+run tp @s ~42.5 ~6 ~27.5 -45 25
+wait 200
+shot fin_h_pad
+run tp @s ~10 ~22 ~10 0 90
+wait 100
+shot fin_h_pad_above
+# the nests, from the platform under the horn
+run allclear goto horizon
+wait 100
+run tp @s ~-43.5 ~59.6 ~-1.5 45 60
+wait 200
+shot fin_h_nests
+leave
+wait 60
+world shots_final_porchlight 20261222
+wait 400
+run gamemode spectator
+run weather clear
+run time set 6000
+gui off
+run allclear goto porchlight_awake
+wait 900
+# [80 13 13] the six ground cases
+run tp @s ~-52 ~ ~13 0 20
+wait 100
+shot fin_p_cases
+# [82 13 5] the lighter's plate and buttons
+run tp @s ~2 ~ ~-8 0 0
+wait 80
+shot fin_p_lighter_plate
+# [42 25 -10] supper for six
+run tp @s ~-40 ~12 ~-15 180 15
+wait 100
+shot fin_p_supper
+leave
+wait 60
+world shots_final_net 20261222
+wait 400
+run gamemode spectator
+run weather clear
+run time set 6000
+gui off
+run allclear goto station_1
+wait 700
+run allclear net map
+wait 40
+shot fin_n_map
+run allclear net 1
+wait 40
+run allclear net map
+wait 40
+shot fin_n_map_one_fixed
+quit

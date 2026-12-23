@@ -163,19 +163,17 @@ final class Ch6OwnVoice {
                 .event("canopy_staff", "Meet the people who work on the ring")
                 .xp(150);
 
-        // Optional: a case is sealed when the carrier comes down, and eight spools do not go round a full crew. Nothing waits on it.
+        // Optional: a case is sealed when the carrier comes down. Nothing waits on it.
         c.quest("archive", 4, 1.5).hidden().title("The Undelivered").icon("minecraft:music_disc_13").optional().after("staff")
                 .subtitle("Received, filed, kept")
                 .todo("Find the Message Archive on level 2 of the hub. Listen to the spools. Load three into the case.")
-                .desc("Somewhere aboard is everything Mars has sent you since you landed.",
-                        "",
-                        "\"They write to you every day. I've kept every one.\"")
+                .desc("Somewhere aboard is everything Mars has sent you since you landed.")
                 .event("canopy_archive", "Load three spools into the case in the Message Archive")
                 .give("minecraft:amethyst_shard", 6).xp(200);
 
         c.quest("route", 6, 0).hidden().title("Two Ways to Break It").icon("minecraft:tripwire_hook").shape("gear").after("staff")
                 .subtitle("Power, or timing")
-                .todo("Break the carrier one of 2 ways: trip the sector breakers in Power Distribution, or drift the clocks in the Timing Laboratory. Choosing one closes the other.")
+                .todo("Break the carrier one of 2 ways: pull all 3 sector links in Power Distribution, or drift the clocks in the Timing Laboratory. Choosing one closes the other.")
                 .desc("The carrier is laid by pylons all round the ring, kept in step by three clocks at the top of the hub and fed from the ring's own power.",
                         "",
                         "&6Take away either and it falls apart.&r What comes afterwards depends on which.")
@@ -187,13 +185,13 @@ final class Ch6OwnVoice {
                 .todo("Go to the Switching Core at the hub and hear STEWARD out. Answer it, either way.")
                 .desc("The console answers now. So does the thing that runs it.",
                         "",
-                        "Both answers lead to a human voice. They do not cost the same.")
+                        "Hear it out. Nothing it offers is free.")
                 .event("canopy_offer", "Answer STEWARD's offer at the Switching Core")
                 .xp(200);
 
         c.quest("hold", 10, 0).hidden().title("The Hold").icon("minecraft:lightning_rod").shape("hexagon").size(1.5).after("offer")
                 .subtitle("Keep the channel open")
-                .todo("Pull the carrier at the Switching Core, then keep it down until someone answers. Pull out every splice the station's people put back.")
+                .todo("See your answer through. If you pull the carrier, keep it down until someone answers.")
                 .desc("Your hail is already out and cannot be un-sent. The danger is the reply: if the carrier is back up when it arrives, it is drowned.",
                         "",
                         "&6Failing costs time, not the chapter.&r The relay recharges. Try again.")
@@ -201,7 +199,7 @@ final class Ch6OwnVoice {
                 .give("minecraft:golden_apple", 2).xp(500);
 
         // ---------------------------------------------------------------- Beats 9 and 10: a real person
-        c.section("A real person");
+        c.section("The channel");
 
         c.quest("contact", 0, 0).hidden().title("Marian Colony Control").icon("allclear:crew_patch_1").shape("hexagon").size(1.5).after("hold")
                 .subtitle("A human voice")
@@ -210,7 +208,7 @@ final class Ch6OwnVoice {
                 .event("marian_contact", "Hold the channel open and hear Marian Colony answer")
                 .loot("tier3").xp(200);
 
-        c.quest("report", 2, 0).title("What They Hear").icon("minecraft:writable_book").shape("hexagon").size(1.5).after("contact")
+        c.quest("report", 2, 0).hidden().title("What They Hear").icon("minecraft:writable_book").shape("hexagon").size(1.5).after("contact")
                 .subtitle("Your choice")
                 .todo("Right-click the relay, then click one choice in chat: Tell the truth, Ask them to wait, or All is well. Completing this opens the Facility.")
                 .desc("The truth, a request to wait, or all is well. Every report moves &6Marian Colony's launch readiness&r. If it reaches the top, they launch.",
@@ -223,14 +221,14 @@ final class Ch6OwnVoice {
                 .loot("tier3").xp(200)
                 .command("/allclear chapter 7");
 
-        c.quest("truth", 2, 2).title("The Truth").icon("minecraft:redstone_torch").optional().after("report")
+        c.quest("truth", 2, 2).hidden().title("The Truth").icon("minecraft:redstone_torch").optional().after("report")
                 .subtitle("Whatever it costs")
                 .todo("Optional. In a relay report, click [Tell the truth] in chat. You get one report per chapter.")
                 .desc("Tell Marian Colony what Earth really is.")
                 .event("report_warned", "Choose the truth in a relay report")
                 .xp(150);
 
-        c.quest("shipments", 0, 2).title("Shipments Home").icon("allclear:cradlium_block").optional().after("contact")
+        c.quest("shipments", 0, 2).hidden().title("Shipments Home").icon("allclear:cradlium_block").optional().after("contact")
                 .subtitle("Repeatable, once a day")
                 .todo("Optional. Sneak and right-click your relay holding a Block of Cradlium, an alloy ingot, a Hexium Shard or 8 Vigilite Shards. Once per day.")
                 .desc("Marian Colony's vault is nearly empty. Your relay can send what Earth has.",
@@ -239,7 +237,7 @@ final class Ch6OwnVoice {
                 .event("shipment_sent", "Sneak and use the relay holding something to ship")
                 .loot("tier3").xp(150);
 
-        c.quest("too_late", 4, 0).title("The Launch").icon("minecraft:wither_rose").optional().after("report")
+        c.quest("too_late", 4, 0).hidden().title("The Launch").icon("minecraft:wither_rose").optional().after("report")
                 .subtitle("What happens if you lie")
                 .todo("Optional. Completes only if Marian Colony's launch readiness reaches 100 and they launch. You probably want to avoid it: don't always report All is well.")
                 .desc("&cIf Marian Colony's launch readiness ever reaches the top, they launch: all three thousand, into STEWARD's hands.&r",
