@@ -1,7 +1,7 @@
 # HORIZON-01, review round: the raised control bay, the white dish, the cracked lens, the site board, the garden,
 # the bunkhouse window, and the lock played out at night. Moves are relative; site-frame position in brackets.
 size 1600 900
-world shots_horizon3 20261222
+world shots_horizon4 20261222
 wait 400
 run gamemode spectator
 run weather clear
@@ -34,19 +34,21 @@ shot hr_05_garden
 run tp @s ~-4 ~-4 ~6.5 90 -25
 wait 80
 shot hr_06_bunk_window
-# [1.5 62 1.5] the cracked lens from the platform
-run tp @s ~-58.5 ~61 ~29 135 -70
+# [2 60.6 -1] the cracked lens in the horn, from the platform under it
+run tp @s ~-58 ~59.6 ~26.5 45 -47
 wait 200
 shot hr_07_cracked_lens
 # night: the relay closes, seen from the wheels
 run time set 18000
-run tp @s ~52 ~-61 ~ 90 -30
+run tp @s ~51.5 ~-59.6 ~2.5 90 -30
 wait 100
 run allclear horizon lock
 wait 70
 shot hr_08_dish_lights
 wait 130
 shot hr_09_valley_from_desk
+# the rest of the valley waits for somebody to walk out; a spectator is nobody, so finish it by hand
+run allclear horizon found
 # [190 70 120] the valley lit, from the rim
 run tp @s ~136.5 ~69 ~118.5 122 15
 wait 300

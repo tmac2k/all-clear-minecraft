@@ -460,6 +460,7 @@ public final class Horizon01 implements Design {
         // The door, east, toward the control building.
         k.fill(5, 0, 0, 7, 1, 0, AIR);
         k.sign(7, 2, 0, Direction.EAST, "HORIZON-01", "AZIMUTH TOWER", "STOW BEFORE", "CLIMBING");
+        k.sign(7, 1, 1, Direction.EAST, "LENS WORK:", "TAKE IT UP", "WITH YOU");
         // Ground floor: the azimuth drive. A motor, a gearbox, the shaft up to the bull gear, a hand crank for barring it over.
         k.plant(-3, 0, -2, "createaddition:electric_motor", s(Blocks.BLAST_FURNACE), Direction.EAST);
         k.plant(-2, 0, -2, "create:shaft", chain(Direction.Axis.X));
@@ -821,7 +822,7 @@ public final class Horizon01 implements Design {
         // Start air, by the door: three bottles and the pulls they hold.
         for (int x = 57; x <= 59; x++) k.plant(x, 0, 27, "mekanism:advanced_chemical_tank", s(Blocks.WAXED_WEATHERED_CUT_COPPER));
         k.plant(59, 1, 27, "mekanism:advanced_chemical_tank", s(Blocks.WAXED_WEATHERED_CUT_COPPER));
-        k.sign(58, 2, 27, Direction.SOUTH, "START AIR", "THREE PULLS", "IN THE BOTTLES");
+        k.sign(58, 2, 27, Direction.SOUTH, "START AIR", "SHE WANTS", "THREE PULLS");
         // What they tried when the diesel ran low.
         k.plant(65, 0, 32, "industrialforegoing:bioreactor", s(Blocks.COMPOSTER));
         k.plant(65, 0, 33, "industrialforegoing:biofuel_generator", s(Blocks.BLAST_FURNACE), Direction.WEST);
@@ -1019,7 +1020,7 @@ public final class Horizon01 implements Design {
         k.sign(65, 2, -19, Direction.SOUTH, "BUNKHOUSE", "BOOTS OFF");
         // The window that looks at the dish, and the words over it.
         k.fill(54, 1, -30, 54, 3, -26, GLASS);
-        k.fill(54, 4, -30, 56, 4, -26, GLASS);
+        k.fill(54, 4, -30, 58, 4, -26, GLASS);
         k.glow(55, 0, -27, Direction.EAST, "WHEN", "THE VALLEY");
         k.glow(55, 0, -28, Direction.EAST, "IS LIT");
         k.glow(55, 0, -29, Direction.EAST, "WE HAVE", "THEM");

@@ -109,7 +109,7 @@ final class Ch6OwnVoice {
                         "",
                         "There is only so much Domeglass aboard. Keep one block back for the horn before you cut the rest into visors.")
                 .event("horizon_lens", "Set Domeglass in the feed horn")
-                .give("minecraft:spyglass", 1).xp(200);
+                .give("minecraft:amethyst_shard", 4).xp(200);
 
         c.quest("net", 6, 0).title("Three Ears").icon("minecraft:calibrated_sculk_sensor").after("lens")
                 .subtitle("One hears. Three know where")
@@ -119,7 +119,7 @@ final class Ch6OwnVoice {
                         "The old net's ground stations are the other ears. &6Two of them answering is enough.&r The console says how many it can hear.",
                         "",
                         "Press NET LINK any time the console is up to hear who answers.")
-                .more("The stations are in the Net chapter. Your radio gives a bearing to the nearest one, and the net map marks each as you find it.")
+                .more("Each station has its own quest in the earlier chapters. Your radio lists every dead station you have heard of, and the net map marks each as you find it.")
                 .event("horizon_linked", "Press NET LINK with 2 ground stations answering")
                 .give("minecraft:copper_ingot", 16).xp(250);
 
@@ -131,7 +131,7 @@ final class Ch6OwnVoice {
                         "The lamps in the two pillars beside the window are the signal. &6More lamps, closer.&r")
                 .more("The drive will not move with anyone standing on the dish, and it takes a moment to settle between steps.",
                         "",
-                        "The relay only holds after dark. The crew listened at night, from those seats.")
+                        "By day the sun is in the band. Hold the dish on target and the console works through it in two minutes, or sit where the crew sat and wait for dusk.")
                 .event("canopy_found", "Lock the dish, then go and see what it found")
                 .xp(400);
 
