@@ -28,7 +28,7 @@ public final class CanopySky {
     static final int SEGMENTS = 96;
     static final double HANDOVER_NEAR = 170, HANDOVER_FAR = 290;
     /** How much of the sound is left in thin air, and in the breached core. */
-    static final float[] GAIN = {1F, 0.5F, 0.22F};
+    static final float[] GAIN = {1F, 0.5F, 0.12F};
     private static float gain = 1F;
 
     public static void register(IEventBus bus) {
@@ -64,7 +64,8 @@ public final class CanopySky {
         BlockPos o = Canopy.clientOrigin;
         int mode = Canopy.clientMode;
         Minecraft mc = Minecraft.getInstance();
-        if (o == null || mode == 0 || mode == 4 || mc.level == null || mc.level.dimension() != Level.OVERWORLD) return;
+        int pylons = Canopy.clientPylons;
+        if (o == null || mode == 0 || mode == 4 && pylons == 0 || mc.level == null || mc.level.dimension() != Level.OVERWORLD) return;
         Vec3 cam = e.getCamera().getPosition();
         float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
         float time = mc.level.getGameTime() + partial;
@@ -75,7 +76,15 @@ public final class CanopySky {
         Matrix4f m = e.getPoseStack().last().pose();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         VertexConsumer vc = buffers.getBuffer(PerimeterBeamType.BEAM);
-        ring(vc, m, cam, o.getX() + 0.5, o.getY() + 7.5, o.getZ() + 0.5, reach, mode, time, sky);
+        if (mode != 4) ring(vc, m, cam, o.getX() + 0.5, o.getY() + 7.5, o.getZ() + 0.5, reach, mode, time, sky);
+        // The blanket, made visible: a thin column of light up from every pylon that is transmitting, and a short one down.
+        for (int k = 0; k < 8; k++) {
+            if ((pylons >> k & 1) == 0) continue;
+            BlockPos core = CanopyStation.core(k);
+            double px = o.getX() + core.getX() + 0.5 - cam.x, pz = o.getZ() + core.getZ() + 0.5 - cam.z;
+            beam(vc, m, new Vec3(px, o.getY() + 31 - cam.y, pz), 160, reach, sky);
+            beam(vc, m, new Vec3(px, o.getY() - 15 - cam.y, pz), -40, reach, sky);
+        }
         if (mode == 7) ring(vc, m, cam, o.getX() + 0.5, mc.level.getSeaLevel() + 1.5, o.getZ() + 0.5, reach, -1, time, sky);
         buffers.endBatch(PerimeterBeamType.BEAM);
     }
@@ -109,6 +118,22 @@ public final class CanopySky {
             strip(vc, m, a, b, side.scale(width), new float[]{0.5F + col[i][0] * 0.5F, 0.5F + col[i][1] * 0.5F, 0.5F + col[i][2] * 0.5F, col[i][3]},
                     new float[]{0.5F + col[j][0] * 0.5F, 0.5F + col[j][1] * 0.5F, 0.5F + col[j][2] * 0.5F, col[j][3]}, 0.9F * sky * fade[i], 0.9F * sky * fade[j]);
         }
+    }
+
+    /** A column of light from {@code from} (camera space), {@code height} blocks up or down, fading to nothing at its far end. */
+    private static void beam(VertexConsumer vc, Matrix4f m, Vec3 from, double height, double reach, float sky) {
+        Vec3 to = from.add(0, height, 0);
+        double dist = Math.max(from.length(), to.length());
+        if (dist > reach) {
+            from = from.scale(reach / dist);
+            to = to.scale(reach / dist);
+        }
+        Vec3 mid = from.add(to).scale(0.5), side = to.subtract(from).cross(mid);
+        if (side.lengthSqr() < 1e-9) return;
+        side = side.normalize().scale(Math.max(0.3, mid.length() * 0.0016));
+        float[] cyan = {0.35F, 0.95F, 1F, 1F}, white = {0.8F, 1F, 1F, 1F};
+        strip(vc, m, from, to, side.scale(3), cyan, cyan, 0.22F * sky, 0F);
+        strip(vc, m, from, to, side, white, cyan, 0.7F * sky, 0F);
     }
 
     private static void strip(VertexConsumer vc, Matrix4f m, Vec3 a, Vec3 b, Vec3 w, float[] ca, float[] cb, float alphaA, float alphaB) {

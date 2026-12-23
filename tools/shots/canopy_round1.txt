@@ -1,0 +1,89 @@
+# CANOPY, review round 1: the greeters, the lighting, the Archive's stands, the two controls, the hold as rebuilt, and first contact.
+size 1600 900
+world shots_canopy_r1 20261224
+wait 400
+run gamemode creative
+run weather clear
+run time set 6000
+gui off
+run allclear goto canopy
+wait 1200
+run gamemode spectator
+run allclear canopy room outside
+wait 200
+shot r1_00_outside_beams_day
+run time set 18000
+wait 100
+shot r1_00_outside_beams_night
+run time set 6000
+run gamemode creative
+run allclear canopy room deck
+wait 100
+shot r1_01_deck
+run allclear canopy room greeter
+wait 100
+shot r1_02_greeter
+run allclear canopy room hatch
+wait 100
+shot r1_03_hatch
+run allclear canopy room spoke
+wait 100
+shot r1_04_spoke
+run allclear canopy room ring
+wait 100
+shot r1_05_ring
+run allclear canopy room stairs
+wait 100
+shot r1_06_stairs
+run allclear canopy room concourse
+wait 100
+shot r1_07_concourse
+run allclear canopy room archive
+wait 100
+shot r1_08_archive
+run allclear canopy story spools
+wait 40
+shot r1_09_archive_three_gone
+run allclear canopy room console
+wait 100
+shot r1_10_console
+run allclear canopy room core
+wait 60
+shot r1_11_core
+run allclear canopy story power
+wait 80
+shot r1_12_core_dark
+run allclear canopy story offer
+wait 60
+run allclear canopy story refuse
+wait 40
+gui on
+shot r1_13_hold_start
+run allclear canopy room splice_west
+wait 40
+shot r1_14_west_splice_out
+run allclear canopy room core
+run allclear canopy story lift
+wait 100
+shot r1_15_lift
+wait 200
+shot r1_16_mending
+run allclear canopy story pull
+wait 20
+shot r1_17_all_out
+run allclear canopy story win
+wait 30
+shot r1_18_contact_freeze
+wait 60
+gui off
+shot r1_19_contact_lamp
+wait 300
+shot r1_20_after
+run gamemode spectator
+run allclear canopy room outside
+wait 100
+shot r1_21_outside_after_day
+run time set 18000
+wait 100
+shot r1_22_outside_after_night
+quit

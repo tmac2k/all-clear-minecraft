@@ -9,39 +9,50 @@ import com.tmac2k.allclear.story.StoryEvents;
 import com.tmac2k.allclear.story.Thoughts;
 import com.tmac2k.allclear.world.AllClearState;
 import com.tmac2k.allclear.worldgen.design.CanopyStation;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.network.protocol.game.ClientboundOpenBookPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.Filterable;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The chapter that happens aboard CANOPY (Line of Sight, slice E): coming aboard, the staff, the Message Archive,
+ * The chapter aboard CANOPY (Line of Sight, slice E): coming aboard, the staff, the Message Archive and its spools,
  * the two ways to loosen the carrier (power or timing), STEWARD's offer at the Switching Core, and then either the
  * wait or the hold ({@link CanopyHold}), and a real person on the channel.
  *
  * <p>One station, one story: the route, the offer and the hold are the world's, kept in {@link Canopy.Data#story};
- * the events are each player's. Anyone who boards later is caught up with what the world has already done.
+ * the events are each player's. Anyone who boards later is caught up with what the world has already done, and
+ * nobody is ever left without an event the chapter needs: not a late arrival, not somebody who walked away during
+ * the wait, not an old save.
  */
 public final class CanopyStory {
     private CanopyStory() {}
@@ -49,7 +60,8 @@ public final class CanopyStory {
     /** Every event of the chapter, in order. Each is a story advancement and a world key of the same name. */
     public static final String[] EVENTS = {"canopy_aboard", "canopy_staff", "canopy_archive", "canopy_route", "canopy_route_power",
             "canopy_route_timing", "canopy_offer", "canopy_offer_accept", "canopy_offer_refuse", "carrier_cut"};
-    static final String[] STEPS = {"power", "timing", "offer", "accept", "refuse", "win", "fail", "skip_wait", "phase3", "breach", "wave", "pull", "spools", "reset"};
+    static final String[] STEPS = {"power", "timing", "offer", "accept", "refuse", "win", "fail", "skip_wait", "phase3", "breach", "wave", "lift", "pull",
+            "spools", "reset"};
 
     public static final String ROUTE = "Route", OFFER = "Offer", HOLD = "Hold", WAIT = "Wait";
     public static final int POWER = 1, TIMING = 2;
@@ -57,15 +69,17 @@ public final class CanopyStory {
     /** How long the accepted message takes to go: two minutes alone with STEWARD. */
     public static final int WAIT_TICKS = 2400;
     /** Per-player: which spools are in the case, and what has been said to them once. */
-    public static final String SPOOLS_TAG = "CanopySpools", ABOARD_TAG = "CanopyAboard", TABLE_TAG = "CanopyTable", CAUGHT_TAG = "CanopyCaught",
-            UPSTAIRS_TAG = "CanopyUpstairs";
+    public static final String SPOOLS_TAG = "CanopySpools", ABOARD_TAG = "CanopyAboard", TABLE_TAG = "CanopyTable", CAUGHT_TAG = "CanopyCaughtTo",
+            UPSTAIRS_TAG = "CanopyUpstairs", SEALED_TAG = "CanopySealed", GREETED_TAG = "CanopyGreeted", PAST_TAG = "CanopyPast";
+    /** How far the world's story has gone, as a late arrival is told it: 1 a route, 2 the offer made, 3 answered, 4 over. */
+    static final int ROUTE_DONE = 1, OFFER_MADE = 2, ANSWERED = 3, OVER = 4;
 
     private static final Map<UUID, Long> CLICKED = new HashMap<>();
 
     static void init(IEventBus bus) {
         CanopyItems.init();
         bus.addListener(CanopyStory::onUse);
-        bus.addListener(CanopyStory::onDeath);
+        bus.addListener(EventPriority.HIGHEST, CanopyStory::onDeath);
     }
 
     public static void resetForTests() { reset(); }
@@ -90,7 +104,7 @@ public final class CanopyStory {
     }
 
     static boolean near(Canopy.Data d, Player p, int range) {
-        if (d.origin == null) return false;
+        if (d.origin == null || p.level().dimension() != Level.OVERWORLD) return false;
         double dx = p.getX() - d.origin.getX(), dz = p.getZ() - d.origin.getZ();
         return dx * dx + dz * dz <= (double) range * range && p.getY() > d.origin.getY() - 40;
     }
@@ -108,6 +122,45 @@ public final class CanopyStory {
         p.displayClientMessage(Component.translatable(key, args).withStyle(ChatFormatting.AQUA), true);
     }
 
+    /** How far the world's story has gone. */
+    static int stage(Canopy.Data d) {
+        CompoundTag s = d.story;
+        if (s.getInt(HOLD) == CanopyHold.DONE) return OVER;
+        int offer = s.getInt(OFFER);
+        return offer >= ACCEPTED ? ANSWERED : offer == OFFERED ? OFFER_MADE : s.getInt(ROUTE) != 0 ? ROUTE_DONE : 0;
+    }
+
+    private static boolean pair(ServerPlayer p, boolean known, boolean first, String a, String b) {
+        if (known) return Story.award(p, first ? a : b);
+        // The world never recorded which: both, so that neither branch of the quest book is left open.
+        if (Story.has(p, a) || Story.has(p, b)) return false;
+        return Story.award(p, a) | Story.award(p, b);
+    }
+
+    /**
+     * Gives one player every event the world's story has already earned: somebody who came aboard after the route was
+     * found, after the offer, after it was all over; somebody who took part and was elsewhere when it ended. With
+     * {@code tell}, a caption says what happened here.
+     */
+    static void catchUp(ServerPlayer p, Canopy.Data d, boolean tell) {
+        int stage = stage(d);
+        CompoundTag data = StoryEvents.data(p);
+        if (data.getInt(CAUGHT_TAG) >= stage) return;
+        data.putInt(CAUGHT_TAG, stage);
+        CompoundTag s = d.story;
+        int route = s.getInt(ROUTE), offer = s.getInt(OFFER);
+        boolean fresh = false;
+        if (stage >= ROUTE_DONE) {
+            fresh |= Story.award(p, "canopy_route");
+            fresh |= pair(p, route != 0, route == POWER, "canopy_route_power", "canopy_route_timing");
+        }
+        if (stage >= OFFER_MADE) fresh |= Story.award(p, "canopy_offer");
+        if (stage >= ANSWERED) fresh |= pair(p, offer >= ACCEPTED, offer == ACCEPTED, "canopy_offer_accept", "canopy_offer_refuse");
+        if (stage >= OVER) fresh |= Story.award(p, "carrier_cut");
+        if (fresh && tell) p.sendSystemMessage(Component.translatable("message.allclear.canopy.caught." + stage
+                + (stage == ANSWERED ? offer == ACCEPTED ? ".accept" : ".refuse" : "")).withStyle(ChatFormatting.AQUA));
+    }
+
     // ---------------------------------------------------------------- the relay on the ground
 
     /** The carrier is still up for this player: their own relay is spoken over, not heard. */
@@ -115,37 +168,71 @@ public final class CanopyStory {
         return Canopy.origin(p.server) != null && !AllClearState.get(p.server).has("carrier_cut") && !Story.has(p, "marian_contact");
     }
 
-    /** What using a Long-Range Relay does while the carrier is up: the player learns where the voice comes from. */
+    /** What using a Long-Range Relay does while the carrier is up: the player learns that the voice comes from above. */
     public static void spokenOver(ServerPlayer p) {
         AllClearState.get(p.server).firstTime("horizon_known");
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1F, 0.6F);
         Thoughts.think(p, "canopy_spoken_over");
         Thoughts.think(p, "canopy_look_up");
-        BlockPos o = Canopy.origin(p.server);
-        if (o == null) return;
-        double dx = o.getX() - p.getX(), dz = o.getZ() - p.getZ();
-        String[] points = {"south", "south-west", "west", "north-west", "north", "north-east", "east", "south-east"};
-        int point = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 45.0), 8);
-        p.sendSystemMessage(Component.translatable("message.allclear.canopy.bearing", points[point], (int) Math.sqrt(dx * dx + dz * dz), o.getY()).withStyle(ChatFormatting.AQUA));
     }
 
-    /** Old saves: somebody who already has Marian on the line is past all this, and is given every event of it. */
-    public static void onLogin(ServerPlayer p) {
-        if (!Story.has(p, "marian_contact") || Story.has(p, "carrier_cut")) return;
-        for (String e : EVENTS) event(p, e);
-        AllClearState.get(p.server).firstTime("horizon_known");
-        CompoundTag data = StoryEvents.data(p);
-        data.putBoolean(ABOARD_TAG, true);
-        data.putBoolean(TABLE_TAG, true);
-        data.putBoolean(CAUGHT_TAG, true);
+    /** The carrier console, for the first report offered aboard. */
+    public static boolean isConsole(ServerPlayer p, BlockPos pos) {
+        BlockPos o = Canopy.origin(p.server);
+        return o != null && p.level().dimension() == Level.OVERWORLD && pos.equals(o.offset(CanopyStation.CONSOLE));
+    }
+
+    /** The price of leaving the carrier up: STEWARD adds a line to everything that goes out, and says so. */
+    public static void appended(ServerPlayer p) {
         Canopy.Data d = Canopy.Data.get(p.server);
-        if (d.story.getInt(HOLD) != CanopyHold.DONE) {
-            d.story.putInt(HOLD, CanopyHold.DONE);
-            d.story.putInt(OFFER, REFUSED);
-            d.bits = d.bits & ~(CanopyStation.PYLONS | CanopyStation.EXTERIOR | CanopyStation.SPLICED) | CanopyStation.AMBER;
-            d.setDirty();
-            Canopy.tellSky(p.server);
+        if (d.story.getInt(OFFER) != ACCEPTED || AllClearState.get(p.server).isStewardDestroyed()) return;
+        p.sendSystemMessage(Component.translatable("message.allclear.canopy.appended").withStyle(ChatFormatting.AQUA));
+    }
+
+    /** Where the guidance card points once the player has found the station for themselves. */
+    @Nullable
+    public static GlobalPos guide(ServerPlayer p) {
+        BlockPos o = Canopy.origin(p.server);
+        return o == null || !Story.has(p, "canopy_aboard") ? null : GlobalPos.of(Level.OVERWORLD, o.offset(40, 9, 0));
+    }
+
+    public static void onLogin(ServerPlayer p) {
+        oldSaves(p.server, Canopy.Data.get(p.server));
+    }
+
+    /**
+     * Old saves, and anyone who reaches Marian some other way: a player who already has her on the line is past all
+     * this and is given every event of it, theirs alone. The station itself moves on only if nobody in this world has
+     * started its story; a world where others are playing the chapter is left exactly as it is.
+     */
+    static void oldSaves(MinecraftServer server, Canopy.Data d) {
+        boolean veteran = false;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (d.origin != null && CanopyHold.tookPart(d, p)) catchUp(p, d, false);
+            if (!Story.has(p, "marian_contact")) continue;
+            CompoundTag data = StoryEvents.data(p);
+            if (data.getBoolean(PAST_TAG)) continue;
+            data.putBoolean(PAST_TAG, true);
+            if (!Story.has(p, "canopy_aboard")) {
+                // Never set foot on it: the whole chapter is behind them, the optional parts too.
+                veteran = true;
+                for (String e : new String[]{"canopy_aboard", "canopy_staff", "canopy_archive"}) Story.award(p, e);
+            }
+            for (String e : new String[]{"canopy_route", "canopy_offer", "carrier_cut"}) Story.award(p, e);
+            pair(p, false, false, "canopy_route_power", "canopy_route_timing");
+            pair(p, false, false, "canopy_offer_accept", "canopy_offer_refuse");
         }
+        if (!veteran) return;
+        CompoundTag s = d.story;
+        AllClearState state = AllClearState.get(server);
+        if (s.getInt(ROUTE) != 0 || s.getInt(OFFER) != 0 || s.getInt(HOLD) != CanopyHold.IDLE || s.getInt(WAIT) != 0 || state.has("canopy_aboard")) return;
+        s.putInt(HOLD, CanopyHold.DONE);
+        s.putInt(OFFER, REFUSED);
+        d.bits = d.bits & ~(CanopyStation.PYLONS | CanopyStation.EXTERIOR | CanopyStation.SPLICED) | CanopyStation.AMBER;
+        d.setDirty();
+        state.firstTime("carrier_cut");
+        state.firstTime("horizon_known");
+        Canopy.tellSky(server);
     }
 
     // ---------------------------------------------------------------- coming aboard
@@ -158,7 +245,10 @@ public final class CanopyStory {
             data.putBoolean(ABOARD_TAG, true);
             event(p, "canopy_aboard");
             FacsimileEntity staff = nearestStaff(level, p, 40);
-            if (staff != null) says(p, staff, "dialogue.allclear.settler.canopy.greet");
+            if (staff != null) {
+                says(p, staff, "dialogue.allclear.settler.canopy.greet");
+                greeted(p, staff);
+            }
             Thoughts.say(p, "canopy_aboard_1", Thoughts.STEWARD);
             Thoughts.say(p, "canopy_aboard_2", Thoughts.STEWARD);
             Thoughts.think(p, "canopy_aboard_self");
@@ -170,13 +260,8 @@ public final class CanopyStory {
             if (staff != null) says(p, staff, "dialogue.allclear.settler.canopy.table");
             Thoughts.think(p, "canopy_table_self");
         }
-        // Somebody who boards after it is all over is told what the world did, and can use their own relay.
-        if (!data.getBoolean(CAUGHT_TAG) && d.story.getInt(HOLD) == CanopyHold.DONE) {
-            data.putBoolean(CAUGHT_TAG, true);
-            for (String e : new String[]{"canopy_route", "canopy_offer", "carrier_cut"}) Story.award(p, e);
-            if (d.story.getInt(ROUTE) != 0) Story.award(p, d.story.getInt(ROUTE) == POWER ? "canopy_route_power" : "canopy_route_timing");
-            Story.award(p, d.story.getInt(OFFER) == ACCEPTED ? "canopy_offer_accept" : "canopy_offer_refuse");
-        }
+        // Somebody who boards after the world has moved on is told what was done here, and misses nothing for it.
+        catchUp(p, d, true);
     }
 
     @Nullable
@@ -192,6 +277,18 @@ public final class CanopyStory {
     }
 
     static final int STAFF_LINES = 10, STAFF_HOLD_LINES = 3, STAFF_AFTER_LINES = 3;
+    /** What each post talks about, by post: nobody in Power Distribution has opinions about the garden. */
+    static final int[][] POST_LINES = {{2, 6}, {2, 6}, {2, 6}, {2, 6}, {4, 8}, {1, 4}, {3, 10}, {1, 4}, {7}, {8, 3}, {8, 3}, {3}, {9}, {5}};
+
+    private static boolean greeted(ServerPlayer p, FacsimileEntity staff) {
+        int post = Canopy.post(staff);
+        if (post < 0) return true;
+        CompoundTag data = StoryEvents.data(p);
+        int mask = data.getInt(GREETED_TAG);
+        if ((mask >> post & 1) != 0) return true;
+        data.putInt(GREETED_TAG, mask | 1 << post);
+        return false;
+    }
 
     /** What a settler says instead of its usual line: the station's staff, and the settlement once there has been trouble upstairs. */
     @Nullable
@@ -203,9 +300,13 @@ public final class CanopyStory {
             StoryEvents.data(p).putBoolean(TABLE_TAG, true);
             CompoundTag s = Canopy.Data.get(p.server).story;
             int hold = s.getInt(HOLD);
-            String pool = hold == CanopyHold.ACTIVE ? "canopy_hold" : hold == CanopyHold.DONE ? "canopy_after" : "canopy";
-            int size = hold == CanopyHold.ACTIVE ? STAFF_HOLD_LINES : hold == CanopyHold.DONE ? STAFF_AFTER_LINES : STAFF_LINES;
-            return Component.translatable("dialogue.allclear.settler." + pool + "." + (1 + settler.getRandom().nextInt(size)));
+            if (hold == CanopyHold.ACTIVE) return Component.translatable("dialogue.allclear.settler.canopy_hold." + (1 + settler.getRandom().nextInt(STAFF_HOLD_LINES)));
+            // The first thing any of them says to you is good morning. At any hour.
+            if (!greeted(p, settler)) return Component.translatable("dialogue.allclear.settler.canopy.greet");
+            if (hold == CanopyHold.DONE) return Component.translatable("dialogue.allclear.settler.canopy_after." + (1 + settler.getRandom().nextInt(STAFF_AFTER_LINES)));
+            int post = Canopy.post(settler);
+            int[] lines = post >= 0 && post < POST_LINES.length ? POST_LINES[post] : new int[]{1};
+            return Component.translatable("dialogue.allclear.settler.canopy." + lines[settler.getRandom().nextInt(lines.length)]);
         }
         if (!AllClearState.get(p.server).has("carrier_cut")) return null;
         CompoundTag data = StoryEvents.data(p);
@@ -216,15 +317,24 @@ public final class CanopyStory {
 
     // ---------------------------------------------------------------- hands on the station
 
+    /** The button beside the carrier lever: leave it on, and STEWARD sends your message. */
+    public static final BlockPos SEND = new BlockPos(-2, 26, -7);
+    public static final int CONSOLE_FIXTURE = 16, SEND_FIXTURE = 17, BRAKE_FIXTURE = 80;
+
     /** Which fixture a station cell is: kind * 16 + index, or -1. */
     public static int fixture(BlockPos l) {
-        if (l.equals(CanopyStation.CONSOLE)) return 16;
+        if (l.equals(CanopyStation.CONSOLE)) return CONSOLE_FIXTURE;
+        if (l.equals(SEND)) return SEND_FIXTURE;
         for (int i = 0; i < 3; i++) if (l.equals(CanopyStation.SPLICES[i])) return 32 + i;
         for (int i = 0; i < 2; i++) if (l.equals(CanopyStation.WHEELS[i])) return 48 + i;
         for (int i = 0; i < 3; i++) if (l.equals(CanopyStation.BREAKERS[i])) return 64 + i;
-        if (l.equals(CanopyStation.BRAKE)) return 80;
+        if (l.equals(CanopyStation.BRAKE)) return BRAKE_FIXTURE;
         for (int i = 0; i < 3; i++) if (l.equals(CanopyStation.CLOCKS[i])) return 96 + i;
-        for (int i = 0; i < 8; i++) if (l.equals(CanopyStation.SPOOLS[i])) return 112 + i;
+        // A spool, or the stand it left: an empty stand still takes its spool back.
+        for (int i = 0; i < 8; i++) {
+            BlockPos spool = CanopyStation.SPOOLS[i];
+            if (l.getX() == spool.getX() && l.getZ() == spool.getZ() && (l.getY() == spool.getY() || l.getY() == spool.getY() - 1)) return 112 + i;
+        }
         if (l.getY() == 2) {
             int[] f = CanopyStation.frame(l.getX(), l.getZ());
             if (f[1] == 19 && f[2] == 4) return 128 + f[0];
@@ -256,11 +366,14 @@ public final class CanopyStory {
     public static void use(ServerLevel level, Canopy.Data d, ServerPlayer p, int fixture) {
         int i = fixture & 15;
         switch (fixture >> 4) {
-            case 1 -> console(level, d, p);
+            case 1 -> {
+                if (i == 0) console(level, d, p);
+                else send(level, d, p);
+            }
             case 2 -> CanopyHold.pull(level, d, p, i);
-            case 3 -> CanopyHold.seal(level, d, p, i);
+            case 3 -> CanopyHold.wheel(level, d, p, i);
             case 4 -> breaker(level, d, p, i);
-            case 5 -> CanopyHold.brake(level, d, p);
+            case 5 -> CanopyHold.brake(level, d, p, CanopyHold.BRAKE_TICKS_LEVER);
             case 6 -> nudge(level, d, p, i);
             case 7 -> spool(level, d, p, i, p.isShiftKeyDown());
             case 8 -> tram(level, d, p, i, 0);
@@ -308,7 +421,9 @@ public final class CanopyStory {
             sayAll(level, d, "canopy_power_done_1", Thoughts.STEWARD);
             sayAll(level, d, "canopy_power_done_2", Thoughts.STEWARD);
             for (ServerPlayer q : aboard(level, d)) Thoughts.think(q, "canopy_route_self");
-            Scenes.after(300, () -> Canopy.set(level, CanopyStation.ALARM, false));
+            Scenes.after(300, () -> {
+                if (!CanopyHold.active(d)) Canopy.set(level, CanopyStation.ALARM, false);
+            });
         }
         Canopy.tellSky(level.getServer());
         Canopy.refresh(level);
@@ -367,79 +482,119 @@ public final class CanopyStory {
 
     // ---------------------------------------------------------------- the offer
 
-    /** The carrier console in the Switching Core. */
-    public static void console(ServerLevel level, Canopy.Data d, ServerPlayer p) {
+    /** How long after the offer begins before either control answers it: nobody refuses a question by double-clicking. */
+    static final int OFFER_BEAT = 40;
+
+    /** What either control says when it is not the moment for it. Returns true when the control has been dealt with. */
+    private static boolean notYet(ServerLevel level, Canopy.Data d, ServerPlayer p) {
         CompoundTag s = d.story;
-        int hold = s.getInt(HOLD);
-        if (hold == CanopyHold.DONE) {
+        if (s.getInt(HOLD) == CanopyHold.DONE) {
             Thoughts.think(p, s.getInt(OFFER) == ACCEPTED ? "canopy_console_sent" : "canopy_console_dead");
-            return;
-        }
-        if (hold == CanopyHold.ACTIVE) {
-            bar(p, "message.allclear.canopy.hold_hint");
-            return;
+            return true;
         }
         if (s.getInt(OFFER) == ACCEPTED) {
             bar(p, "message.allclear.canopy.sending", Math.max(1, s.getInt(WAIT) / 20));
+            return true;
+        }
+        if (s.getInt(HOLD) == CanopyHold.IDLE && s.getInt(ROUTE) == 0) {
+            Thoughts.say(p, "canopy_console_locked", Thoughts.STEWARD);
+            Thoughts.think(p, "canopy_console_locked_self");
+            bar(p, "message.allclear.canopy.console_locked");
+            return true;
+        }
+        if (s.getInt(HOLD) == CanopyHold.IDLE && s.getInt(OFFER) == 0) {
+            offer(level, d, p);
+            return true;
+        }
+        return false;
+    }
+
+    /** STEWARD makes its offer, to everyone in the hub. Every member of staff in the core stops and turns to listen. */
+    private static void offer(ServerLevel level, Canopy.Data d, ServerPlayer p) {
+        CompoundTag s = d.story;
+        s.putInt(OFFER, OFFERED);
+        s.putLong("OfferAt", level.getGameTime());
+        d.setDirty();
+        eventAll(level, d, "canopy_offer");
+        List<ServerPlayer> hub = new ArrayList<>(CanopyHold.inHub(level, d));
+        if (!hub.contains(p)) hub.add(p);
+        for (ServerPlayer q : hub) {
+            for (int k = 1; k <= 5; k++) Thoughts.speak(q, "canopy_offer_" + k, Thoughts.STEWARD);
+            q.sendSystemMessage(Component.translatable("message.allclear.canopy.offer").withStyle(ChatFormatting.AQUA));
+        }
+        for (FacsimileEntity f : CanopyHold.hubStaff(level, d))
+            if (CanopyHold.inCore(d, f)) {
+                f.getNavigation().stop();
+                f.getLookControl().setLookAt(p, 30F, 30F);
+            }
+        level.playSound(null, d.origin.offset(CanopyStation.CONSOLE), SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.5F, 1.2F);
+    }
+
+    /** The carrier lever: take it down. In a hold it is the tram brake's repeater. */
+    public static void console(ServerLevel level, Canopy.Data d, ServerPlayer p) {
+        CompoundTag s = d.story;
+        int hold = s.getInt(HOLD);
+        if (hold == CanopyHold.ACTIVE) {
+            CanopyHold.brake(level, d, p, CanopyHold.BRAKE_TICKS);
             return;
         }
         if (hold == CanopyHold.RECHARGING) {
             long left = s.getLong("Recharge") - level.getGameTime();
-            if (left > 0) {
-                bar(p, "message.allclear.canopy.recharging", (left + 19) / 20);
-                return;
-            }
-            CanopyHold.start(level, d, p);
+            if (left > 0) bar(p, "message.allclear.canopy.recharging", (left + 19) / 20);
+            else CanopyHold.start(level, d, p);
             return;
         }
-        if (s.getInt(ROUTE) == 0) {
-            Thoughts.say(p, "canopy_console_locked", Thoughts.STEWARD);
-            Thoughts.think(p, "canopy_console_locked_self");
-            bar(p, "message.allclear.canopy.console_locked");
+        if (notYet(level, d, p)) return;
+        if (level.getGameTime() - s.getLong("OfferAt") < OFFER_BEAT) return;
+        answer(p, false);
+    }
+
+    /** The button: leave it on. */
+    public static void send(ServerLevel level, Canopy.Data d, ServerPlayer p) {
+        int hold = d.story.getInt(HOLD);
+        if (hold == CanopyHold.ACTIVE || hold == CanopyHold.RECHARGING) {
+            bar(p, "message.allclear.canopy.send_late");
             return;
         }
-        if (s.getInt(OFFER) == 0) {
-            s.putInt(OFFER, OFFERED);
-            d.setDirty();
-            eventAll(level, d, "canopy_offer");
-            Thoughts.speak(p, "canopy_offer_1", Thoughts.STEWARD);
-            Thoughts.speak(p, "canopy_offer_2", Thoughts.STEWARD);
-        }
-        choice(p);
+        if (notYet(level, d, p)) return;
+        if (level.getGameTime() - d.story.getLong("OfferAt") < OFFER_BEAT) return;
+        answer(p, true);
     }
 
-    /** The two answers, in chat, to click. */
-    private static void choice(ServerPlayer p) {
-        MutableComponent accept = Component.translatable("message.allclear.canopy.answer_accept").withStyle(st -> st.withColor(ChatFormatting.AQUA)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/canopyanswer accept")));
-        MutableComponent refuse = Component.translatable("message.allclear.canopy.answer_refuse").withStyle(st -> st.withColor(ChatFormatting.GOLD)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/canopyanswer refuse")));
-        p.sendSystemMessage(Component.translatable("message.allclear.canopy.offer").withStyle(ChatFormatting.AQUA));
-        p.sendSystemMessage(accept);
-        p.sendSystemMessage(refuse);
-    }
-
-    /** The answer to the offer: leave it on, or take it down. */
+    /** The answer to the offer, given in the Switching Core: leave it on, or take it down. */
     public static boolean answer(ServerPlayer p, boolean accept) {
         ServerLevel level = p.server.overworld();
         Canopy.Data d = Canopy.Data.get(p.server);
         CompoundTag s = d.story;
         if (d.origin == null || s.getInt(OFFER) != OFFERED || s.getInt(HOLD) != CanopyHold.IDLE) return false;
-        if (p.level() != level || p.distanceToSqr(d.origin.getX() + 0.5, d.origin.getY() + 26, d.origin.getZ() - 6.5) > 24 * 24) {
+        if (p.level() != level || !CanopyHold.inCore(d, p)) {
             bar(p, "message.allclear.canopy.answer_far");
             return false;
         }
+        for (ServerPlayer q : aboard(level, d)) CanopyHold.took(d, q);
         if (accept) {
             s.putInt(OFFER, ACCEPTED);
             s.putInt(WAIT, WAIT_TICKS);
+            // The price: the other five stay filed. STEWARD takes the copies back off every case and leaves each their own letter.
+            d.bits = d.bits & ~CanopyStation.TAKEN | 1L << (CanopyStation.SPOOL_BIT + 5);
             d.setDirty();
             eventAll(level, d, "canopy_offer_accept");
-            sayAll(level, d, "canopy_accept_1", Thoughts.STEWARD);
-            for (ServerPlayer q : aboard(level, d)) bar(q, "message.allclear.canopy.sending", WAIT_TICKS / 20);
+            for (ServerPlayer q : aboard(level, d)) {
+                setCase(q, 1 << 5);
+                Thoughts.drop(q, "canopy_offer_");
+                Thoughts.speak(q, "canopy_accept_1", Thoughts.STEWARD);
+                bar(q, "message.allclear.canopy.sending", WAIT_TICKS / 20);
+            }
+            level.playSound(null, d.origin.offset(SEND), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.5F, 1.4F);
+            Canopy.refresh(level);
         } else {
             s.putInt(OFFER, REFUSED);
             d.setDirty();
             eventAll(level, d, "canopy_offer_refuse");
+            for (ServerPlayer q : aboard(level, d)) Thoughts.drop(q, "canopy_offer_");
+            BlockPos at = d.origin.offset(CanopyStation.CONSOLE);
+            BlockState lever = level.getBlockState(at);
+            if (lever.hasProperty(LeverBlock.POWERED)) level.setBlock(at, lever.setValue(LeverBlock.POWERED, true), 3);
             CanopyHold.start(level, d, p);
         }
         return true;
@@ -447,32 +602,17 @@ public final class CanopyStory {
 
     // ---------------------------------------------------------------- the archive
 
-    /** How many spools this player's case may hold: three, and all of them for somebody who took the carrier down. */
+    /** How many spools a case holds: three. It stays three. */
     static int caseHolds(ServerPlayer p, Canopy.Data d) {
-        return d.story.getInt(HOLD) == CanopyHold.DONE && d.story.getInt(OFFER) == REFUSED ? CanopyItems.SPOOLS : CanopyItems.HOLDS;
+        return CanopyItems.HOLDS;
     }
 
-    /** A spool on its stand: use it to hear it, sneak and use it to load it into the case (or take it out). */
-    static void spool(ServerLevel level, Canopy.Data d, ServerPlayer p, int i, boolean load) {
-        CompoundTag data = StoryEvents.data(p);
-        int mask = data.getInt(SPOOLS_TAG);
-        Thoughts.say(p, "canopy_archive_1", Thoughts.STEWARD);
-        if (!hasCase(p)) {
-            ItemStack fresh = CanopyItems.caseOf(mask);
-            if (!p.getInventory().add(fresh)) p.drop(fresh, false);
-            p.sendSystemMessage(Component.translatable("message.allclear.canopy.case_given").withStyle(ChatFormatting.GRAY));
+    private static void setCase(ServerPlayer p, int mask) {
+        StoryEvents.data(p).putInt(SPOOLS_TAG, mask);
+        for (int k = 0; k < p.getInventory().getContainerSize(); k++) {
+            ItemStack stack = p.getInventory().getItem(k);
+            if (stack.is(CanopyItems.SPOOL_CASE.get())) CanopyItems.set(stack, mask);
         }
-        if (load) {
-            toggle(level, d, p, i);
-            return;
-        }
-        level.playSound(null, d.origin.offset(CanopyStation.SPOOLS[i]), SoundEvents.UI_LOOM_SELECT_PATTERN, SoundSource.BLOCKS, 1F, 0.8F);
-        p.sendSystemMessage(Component.translatable("spool.allclear.label", Component.translatable("spool.allclear." + (i + 1) + ".title"),
-                Component.translatable("spool.allclear." + (i + 1) + ".filed")).withStyle(ChatFormatting.AQUA));
-        for (Component page : CanopyItems.letter(i)) p.sendSystemMessage(page.copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
-        boolean in = (mask >> i & 1) != 0;
-        p.sendSystemMessage(Component.translatable(in ? "message.allclear.canopy.spool_unload" : "message.allclear.canopy.spool_load", Integer.bitCount(mask), caseHolds(p, d))
-                .withStyle(st -> st.withColor(ChatFormatting.AQUA).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/canopyspool " + (i + 1)))));
     }
 
     private static boolean hasCase(ServerPlayer p) {
@@ -480,41 +620,86 @@ public final class CanopyStory {
         return false;
     }
 
-    /** Loads a spool into the player's case, or takes it out again. */
+    /** A spool on its stand: use it to read it; sneak and use it to lift it into the case, or to put it back on its empty stand. */
+    static void spool(ServerLevel level, Canopy.Data d, ServerPlayer p, int i, boolean load) {
+        CompoundTag data = StoryEvents.data(p);
+        Thoughts.say(p, "canopy_archive_1", Thoughts.STEWARD);
+        if (!hasCase(p)) {
+            ItemStack fresh = CanopyItems.caseOf(data.getInt(SPOOLS_TAG));
+            if (!p.getInventory().add(fresh)) p.drop(fresh, false);
+            p.sendSystemMessage(Component.translatable("message.allclear.canopy.case_given").withStyle(ChatFormatting.GRAY));
+        }
+        if (load) {
+            toggle(level, d, p, i);
+            return;
+        }
+        boolean mine = (data.getInt(SPOOLS_TAG) >> i & 1) != 0, gone = (d.bits >> (CanopyStation.SPOOL_BIT + i) & 1) != 0;
+        if (gone && !mine) {
+            bar(p, "message.allclear.canopy.spool_gone");
+            return;
+        }
+        level.playSound(null, d.origin.offset(CanopyStation.SPOOLS[i]), SoundEvents.UI_LOOM_SELECT_PATTERN, SoundSource.BLOCKS, 1F, 0.8F);
+        read(p, i);
+        bar(p, mine ? "message.allclear.canopy.spool_unload" : "message.allclear.canopy.spool_load", Integer.bitCount(data.getInt(SPOOLS_TAG)), CanopyItems.HOLDS);
+    }
+
+    /** Opens a spool's letter as a book: a page for the label, then the letter. Nothing is put in the player's hands. */
+    static void read(ServerPlayer p, int i) {
+        List<Filterable<Component>> pages = new ArrayList<>();
+        pages.add(Filterable.passThrough(Component.translatable("spool.allclear.label", Component.translatable("spool.allclear." + (i + 1) + ".title"),
+                Component.translatable("spool.allclear." + (i + 1) + ".filed"))));
+        for (Component page : CanopyItems.letter(i)) pages.add(Filterable.passThrough(page));
+        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Spool " + (i + 1)), "STEWARD", 0, pages, true));
+        int slot = p.getInventory().selected;
+        // The book screen reads the hand: the hand is shown the book for one packet, and then what it really holds.
+        p.connection.send(new ClientboundContainerSetSlotPacket(-2, 0, slot, book));
+        p.connection.send(new ClientboundOpenBookPacket(InteractionHand.MAIN_HAND));
+        p.connection.send(new ClientboundContainerSetSlotPacket(-2, 0, slot, p.getInventory().getItem(slot).copy()));
+    }
+
+    /** Lifts a spool off its stand into the player's case, or puts it back. */
     public static boolean toggle(ServerLevel level, Canopy.Data d, ServerPlayer p, int i) {
         if (i < 0 || i >= CanopyItems.SPOOLS || d.origin == null) return false;
-        if (p.distanceToSqr(d.origin.getX() + 0.5, d.origin.getY() + 18, d.origin.getZ() + 0.5) > 16 * 16) {
+        if (p.level().dimension() != Level.OVERWORLD || p.distanceToSqr(d.origin.getX() + 0.5, d.origin.getY() + 18, d.origin.getZ() + 0.5) > 16 * 16) {
             bar(p, "message.allclear.canopy.spool_far");
             return false;
         }
         CompoundTag data = StoryEvents.data(p);
-        int mask = data.getInt(SPOOLS_TAG), holds = caseHolds(p, d);
+        if (data.getBoolean(SEALED_TAG) || d.story.getInt(OFFER) == ACCEPTED) {
+            bar(p, "message.allclear.canopy.case_sealed");
+            Thoughts.say(p, "canopy_archive_sealed", Thoughts.STEWARD);
+            return false;
+        }
+        int mask = data.getInt(SPOOLS_TAG);
+        long bit = 1L << (CanopyStation.SPOOL_BIT + i);
         boolean in = (mask >> i & 1) != 0;
-        if (!in && Integer.bitCount(mask) >= holds) {
-            bar(p, "message.allclear.canopy.case_full", holds);
+        if (!in && (d.bits & bit) != 0) {
+            bar(p, "message.allclear.canopy.spool_gone");
+            return false;
+        }
+        if (!in && Integer.bitCount(mask) >= CanopyItems.HOLDS) {
+            bar(p, "message.allclear.canopy.case_full", CanopyItems.HOLDS);
             Thoughts.say(p, "canopy_archive_full", Thoughts.STEWARD);
             return false;
         }
         mask ^= 1 << i;
-        data.putInt(SPOOLS_TAG, mask);
-        boolean found = false;
-        for (int k = 0; k < p.getInventory().getContainerSize(); k++) {
-            ItemStack stack = p.getInventory().getItem(k);
-            if (!stack.is(CanopyItems.SPOOL_CASE.get())) continue;
-            CanopyItems.set(stack, mask);
-            found = true;
-        }
+        d.bits = in ? d.bits & ~bit : d.bits | bit;
+        d.setDirty();
+        boolean found = hasCase(p);
+        setCase(p, mask);
         if (!found) {
             ItemStack fresh = CanopyItems.caseOf(mask);
             if (!p.getInventory().add(fresh)) p.drop(fresh, false);
         }
         level.playSound(null, p.blockPosition(), in ? SoundEvents.ITEM_FRAME_REMOVE_ITEM : SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.PLAYERS, 1F, 1.2F);
-        bar(p, in ? "message.allclear.canopy.spool_out" : "message.allclear.canopy.spool_in", Component.translatable("spool.allclear." + (i + 1) + ".title"), Integer.bitCount(mask), holds);
+        bar(p, in ? "message.allclear.canopy.spool_out" : "message.allclear.canopy.spool_in", Component.translatable("spool.allclear." + (i + 1) + ".title"), Integer.bitCount(mask), CanopyItems.HOLDS);
         if (Integer.bitCount(mask) >= CanopyItems.HOLDS && Story.award(p, "canopy_archive")) {
             AllClearState.get(p.server).firstTime("canopy_archive");
             Thoughts.say(p, "canopy_archive_done", Thoughts.STEWARD);
             Thoughts.think(p, "canopy_archive_self");
         }
+        Canopy.refresh(level);
         return true;
     }
 
@@ -526,8 +711,12 @@ public final class CanopyStory {
         Canopy.Data d = Canopy.Data.get(p.server);
         if (d.origin == null || !Story.has(p, "canopy_aboard")) return null;
         ServerLevel level = p.server.overworld();
-        int pylon = 1 + p.getRandom().nextInt(7);                                    // never the amber sector's own
-        Canopy.relight(level, pylon);
+        // One pylon at a time: a second player jammed while one is lit is sent to the same one.
+        int pylon = CanopyStation.relit(d.bits);
+        if (pylon < 0) {
+            pylon = 1 + p.getRandom().nextInt(7);                                    // never the amber sector's own
+            Canopy.relight(level, pylon);
+        }
         BlockPos core = CanopyStation.core(pylon);
         Canopy.drawNear(level, core, 0);
         Canopy.refresh(level);
@@ -535,6 +724,17 @@ public final class CanopyStory {
         Scenes.afterThoughts(p, 40, () -> Thoughts.think(p, "canopy_jam_self"));
         p.sendSystemMessage(Component.translatable("message.allclear.canopy.relit", pylon + 1).withStyle(ChatFormatting.GOLD));
         return d.origin.offset(core);
+    }
+
+    /** The jam is over some other way (it ran out, its mast fell): the pylon STEWARD relit for it goes dark again. */
+    public static void jamOver(MinecraftServer server) {
+        Canopy.Data d = Canopy.Data.get(server);
+        int pylon = CanopyStation.relit(d.bits);
+        if (d.origin == null || pylon < 0) return;
+        ServerLevel level = server.overworld();
+        d.bits &= ~(1L << (CanopyStation.PYLON_BIT + pylon));
+        Canopy.relight(level, -1);
+        Canopy.refresh(level);
     }
 
     /** A relit pylon's core, cut out by hand. */
@@ -549,7 +749,6 @@ public final class CanopyStory {
         });
         level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 2F, 0.8F);
     }
-
 
     // ---------------------------------------------------------------- ticking
 
@@ -569,13 +768,17 @@ public final class CanopyStory {
         if (tick % 100 == 0) CanopyTram.sweep(level, d.origin);
     }
 
-    /** Nobody dies of the hold: whoever falls is carried back to the lockers, and it costs a minute. */
+    /**
+     * Nobody who is in the hold dies of it: whoever falls is carried back to the lockers, and it costs a minute.
+     * Somebody passing by, or an operator's /kill, is nobody's business but their own.
+     */
     private static void onDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || p.level().dimension() != Level.OVERWORLD) return;
+        if (event.getSource().is(DamageTypes.GENERIC_KILL)) return;
         Canopy.Data d = Canopy.Data.get(p.server);
-        if (d.origin == null || d.story.getInt(HOLD) != CanopyHold.ACTIVE || !near(d, p, 200)) return;
+        if (d.origin == null || d.story.getInt(HOLD) != CanopyHold.ACTIVE || !near(d, p, 200) || !CanopyHold.participant(d, p)) return;
         event.setCanceled(true);
-        CanopyHold.back(p.serverLevel(), d, p, true);
+        CanopyHold.back(p.serverLevel(), d, p, CanopyHold.MINUTE);
     }
 
     // ---------------------------------------------------------------- dev
@@ -592,7 +795,7 @@ public final class CanopyStory {
                 p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(RelayParts.CRYSTAL.get()));
                 for (int i : new int[]{0, 0, 2, 2, 2, 2}) nudge(level, d, p, i);
             }
-            case "offer" -> console(level, d, p);
+            case "offer" -> notYet(level, d, p);
             case "accept" -> { return answer(p, true); }
             case "refuse" -> { return answer(p, false); }
             case "win" -> {
@@ -603,6 +806,7 @@ public final class CanopyStory {
             case "skip_wait" -> s.putInt(WAIT, 5);
             case "phase3" -> s.putInt("Prog", CanopyHold.TOTAL * 2 / 3 + 1);
             case "wave" -> s.putInt("NextWave", 0);
+            case "lift" -> CanopyHold.arrive(level, d, 0, 2, 1);
             case "pull" -> {
                 d.bits &= ~CanopyStation.SPLICED;
                 d.setDirty();
@@ -613,13 +817,11 @@ public final class CanopyStory {
                 s.putInt("Phase", 2);
                 s.putInt("Breach", 2);
                 s.putInt("BreachAt", s.getInt("Elapsed") - 160);
-                d.bits |= 3L << CanopyStation.OUTER_BIT;
-                d.setDirty();
-                Canopy.refresh(level);
             }
             case "spools" -> { for (int i = 0; i < 3; i++) toggle(level, d, p, i); }
             case "reset" -> {
                 reset();
+                for (FacsimileEntity f : CanopyHold.squad(level, d)) f.discard();
                 d.story = new CompoundTag();
                 d.bits = CanopyStation.PRISTINE;
                 d.setDirty();

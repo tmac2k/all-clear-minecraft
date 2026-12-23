@@ -42,7 +42,8 @@ public final class CanopyNetwork {
         var registrar = event.registrar("1");
         registrar.playToClient(Sky.TYPE, Sky.CODEC, (p, ctx) -> {
             Canopy.clientOrigin = BlockPos.of(p.origin());
-            Canopy.clientMode = p.mode();
+            Canopy.clientMode = p.mode() & 15;
+            Canopy.clientPylons = p.mode() >> 8 & 255;                                  // which pylons are transmitting, for their beams
         });
         registrar.playToClient(Air.TYPE, Air.CODEC, (p, ctx) -> Canopy.clientAir = p.air());
     }

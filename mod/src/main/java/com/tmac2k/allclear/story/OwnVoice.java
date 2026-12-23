@@ -79,8 +79,8 @@ public final class OwnVoice {
             return;
         }
         // Until Marian has actually answered, using the relay (re)starts the contact: quitting mid-scene can't strand it.
+        Story.award(player, "relay_online");   // slice E: contact made aboard CANOPY still leaves this to be earned at a relay of your own
         if (!Story.has(player, "marian_contact")) {
-            Story.award(player, "relay_online");
             if (com.tmac2k.allclear.sky.CanopyStory.carrierUp(player)) { com.tmac2k.allclear.sky.CanopyStory.spokenOver(player); return; }   // slice E: the carrier is still up
             Story.award(player, "mission_link");
             if (!CONTACTING.contains(player.getUUID())) contact(player, relay);
@@ -184,6 +184,22 @@ public final class OwnVoice {
         Scenes.afterThoughts(player, 160, () -> offerReport(player, relay));
     }
 
+    /**
+     * Slice E: Marian has already answered (aboard CANOPY, over the carrier console): everything {@link #contact} ends
+     * with, without the relay coming up or the old loop, and with {@code line} where her fourth line would be.
+     */
+    public static void answered(ServerPlayer player, BlockPos console, String line) {
+        Story.award(player, "marian_contact");
+        com.tmac2k.allclear.network.StoryNetwork.sendReadiness(player, 0);
+        Scenes.after(player, 100, () -> MusicCues.stinger(player, MusicContext.FIRST_CONTACT));
+        Thoughts.say(player, line, Thoughts.MARIAN);
+        String first = StoryEvents.data(player).getString(Welcome.FIRST_KEY);
+        if (first.equals("wary") || first.equals("alarm")) Thoughts.say(player, "marian_first_" + first, Thoughts.MARIAN);
+        Endings.lateArrivals(player);
+        move(player.server, 0);
+        Scenes.afterThoughts(player, 60, () -> offerReport(player, console));
+    }
+
     /** True when this player hasn't yet reported in the current chapter. */
     public static boolean reportDue(ServerPlayer player) {
         AllClearState st = AllClearState.get(player.level());
@@ -236,7 +252,8 @@ public final class OwnVoice {
         if (!data.contains("OfferAt") || player.level().getGameTime() - data.getLong("OfferAt") > OFFER_TICKS) return false;
         BlockPos relay = BlockPos.of(data.getLong("OfferPos"));
         return player.blockPosition().closerThan(relay, RELAY_REACH)
-                && player.level().getBlockState(relay).is(com.tmac2k.allclear.registry.StoryItems.RELAY.get());
+                && (player.level().getBlockState(relay).is(com.tmac2k.allclear.registry.StoryItems.RELAY.get())
+                || com.tmac2k.allclear.sky.CanopyStory.isConsole(player, relay));   // slice E: the first report is offered at CANOPY's console
     }
 
     public static boolean report(ServerPlayer player, String choice) {
@@ -288,6 +305,7 @@ public final class OwnVoice {
         // Once they've seen the masked ones, the truth stops saying nobody is left.
         String sent = choice + (choice.equals("warn") && Story.has(player, "forgotten_seen") ? "_forgotten" : "");
         player.sendSystemMessage(Component.translatable((atPort ? "report.allclear.sent_port." : "report.allclear.sent.") + sent).withStyle(ChatFormatting.GOLD));
+        com.tmac2k.allclear.sky.CanopyStory.appended(player);   // slice E: the price of leaving the carrier up
         // Marian's side of it changes with what you've told her before.
         String reply = (atPort ? "noor_" : "marian_") + (choice.equals("well") && warnedBefore ? "well_mixed" : choice + "_" + Math.min(n, 3));
         Scenes.after(player, 60, () -> Thoughts.speak(player, reply, Thoughts.MARIAN));

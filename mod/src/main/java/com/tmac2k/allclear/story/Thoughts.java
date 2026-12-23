@@ -117,6 +117,18 @@ public final class Thoughts {
         q.addAll(rest);
     }
 
+    /** CANOPY: drops queued lines whose id starts with the prefix (a scene that ends must not be talked over by its own leftovers). */
+    public static void drop(ServerPlayer player, String prefix) {
+        Deque<Pending> q = QUEUES.get(player.getUUID());
+        if (q != null) q.removeIf(p -> p.id().startsWith(prefix));
+    }
+
+    /** CANOPY: a repeatable line shown at once, ahead of the queue: a warning that must land on time. */
+    public static void now(ServerPlayer player, String id, int voice) {
+        StoryNetwork.sendThought(player, "thought.allclear." + id, voice, args(voice, new String[0]));
+        NEXT.put(player.getUUID(), player.level().getGameTime() + SPACING);
+    }
+
     /** E S8: marks a thought as already heard (a landing point skipped its chapter). */
     public static void mark(ServerPlayer player, String id) {
         CompoundTag seen = player.getPersistentData().getCompound(TAG);

@@ -73,11 +73,11 @@ public final class CanopyStation {
     /** The eight spools of the Message Archive, round the trunk on level 2. */
     public static final BlockPos[] SPOOLS = {new BlockPos(0, 18, -5), new BlockPos(4, 18, -4), new BlockPos(5, 18, 0), new BlockPos(4, 18, 4),
             new BlockPos(0, 18, 5), new BlockPos(-4, 18, 4), new BlockPos(-5, 18, 0), new BlockPos(-4, 18, -4)};
-    /** Where staff stand: x, y, z and a duty (0 commons, 1 corridor, 2 console). */
+    /** Where staff stand: x, y, z and a duty (0 commons, 1 corridor, 2 console, 3 a greeter, who never moves). */
     public static final int[][] POSTS = {
             {-6, 1, 140, 0}, {6, 1, 140, 0}, {-6, 1, 148, 0}, {6, 1, 148, 0},          // the commons, at table
-            {8, 1, -8, 1}, {-8, 1, 8, 1},                                                // the concourse
-            {-12, 9, -4, 2}, {-12, 9, 6, 2},                                             // traffic control
+            {8, 1, -8, 1}, {40, 9, 4, 3},                                                // the concourse, the greeter on the deck
+            {-12, 9, -4, 2}, {15, 9, 2, 3},                                             // traffic control, the greeter inside the hatch
             {-10, 17, 0, 1},                                                             // the archive
             {-6, 25, -10, 2}, {6, 25, 10, 2},                                            // the core
             {140, 1, 6, 2},                                                              // power distribution
@@ -92,6 +92,11 @@ public final class CanopyStation {
     public static final long SECTORS = 0b111L, PYLONS = 0xFFL << 4;
     /** The whole trim amber, not only the one sector: how two of the endings leave the ring. */
     public static final long AMBER_ALL = 1L << 38;
+    /** First contact: the hub dark but for one amber lamp over the console. */
+    public static final long CONTACT = 1L << 39;
+    /** The hold: the core's ceiling a third darker (two bits), a splice being mended (three), a spool off its stand (eight). */
+    public static final int DIM_BIT = 44, MEND_BIT = 46, SPOOL_BIT = 49;
+    public static final long DIMS = 3L << DIM_BIT, MENDS = 7L << MEND_BIT, TAKEN = 0xFFL << SPOOL_BIT;
     public static final int PYLON_BIT = 4, OUTER_BIT = 12, DOOR_BIT = 14, SPLICE_BIT = 18, BREAKER_BIT = 24, PHASE_SHIFT = 27, RELIT_SHIFT = 40;
     /** A station nobody has touched: every light on, the carrier up, every door as it should be. */
     public static final long SPLICED = 7L << 18;
@@ -102,7 +107,7 @@ public final class CanopyStation {
     private static final BlockState FLOOR = Blocks.WHITE_CONCRETE.defaultBlockState();
     private static final BlockState LANE = Blocks.GRAY_CONCRETE.defaultBlockState();
     private static final BlockState CYAN = Blocks.CYAN_CONCRETE.defaultBlockState();
-    private static final BlockState GLASS = Blocks.GLASS.defaultBlockState();
+    private static final BlockState GLASS = Porchlight.mod("connectedglass:borderless_glass", Blocks.GLASS.defaultBlockState());
     private static final BlockState TINTED = Blocks.TINTED_GLASS.defaultBlockState();
     private static final BlockState WHITE = Blocks.WHITE_CONCRETE.defaultBlockState();
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
@@ -118,6 +123,8 @@ public final class CanopyStation {
     public static final BlockState SPLICE_IN = Blocks.WAXED_OXIDIZED_COPPER_BULB.defaultBlockState().setValue(CopperBulbBlock.LIT, true);
     public static final BlockState SPLICE_OUT = Blocks.WAXED_OXIDIZED_COPPER_BULB.defaultBlockState();
     public static final BlockState JAMMER = ModBlocks.JAMMER_CORE.get().defaultBlockState();
+    /** A spool on its stand in the Message Archive. */
+    public static final BlockState SPOOL = Blocks.LODESTONE.defaultBlockState();
 
     private static boolean bit(long s, int b) {
         return (s >> b & 1) != 0;
@@ -148,6 +155,10 @@ public final class CanopyStation {
         if (zone == 55) return bit(s, 37) ? ALARM_ON : ALARM_OFF;
         if (zone == 56) return (s & PYLONS) != 0 ? LIT : UNLIT;
         if (zone >= 60 && zone < 68) return relit(s) == zone - 60 ? JAMMER : bit(s, PYLON_BIT + zone - 60) ? LIT : UNLIT;
+        if (zone == 57) return bit(s, 39) ? AMBER_LIGHT : bit(s, 3) ? LIT : UNLIT;
+        if (zone >= 70 && zone <= 72) return bit(s, SPLICE_BIT + zone - 70) ? LIT : bit(s, MEND_BIT + zone - 70) ? ALARM_ON : UNLIT;
+        if (zone >= 73 && zone <= 75) return bit(s, 3) && !(zone < 75 && bit(s, DIM_BIT + zone - 73)) ? LIT : UNLIT;
+        if (zone >= 80 && zone < 88) return bit(s, SPOOL_BIT + zone - 80) ? AIR : SPOOL;
         return UNLIT;
     }
 
@@ -159,6 +170,8 @@ public final class CanopyStation {
         if (zone == 23 || zone == 55) return have.is(Blocks.REDSTONE_LAMP);
         if (zone >= 24 && zone <= 26) return have == LIT || have.is(Blocks.REDSTONE_LAMP);
         if (zone >= 60 && zone < 68) return have == LIT || have == UNLIT || have == JAMMER;
+        if (zone >= 70 && zone <= 72) return have == LIT || have == UNLIT || have.is(Blocks.REDSTONE_LAMP);
+        if (zone >= 80 && zone < 88) return have.isAir() || have == SPOOL;
         return have == LIT || have == UNLIT || have == AMBER_LIGHT;
     }
 
@@ -310,7 +323,7 @@ public final class CanopyStation {
                 double t = angle(x, z);
                 return t < 22.5 || t >= 337.5 ? 21 : 22;
             }
-            if (y == 6 && rr >= 121.5 && rr < 122.5 && Math.floorMod(arc(x, z), 5) == 0) return sector(x, z);
+            if (y == 6 && rr >= 121.5 && rr < 122.5 && Math.floorMod(arc(x, z), 3) == 0) return sector(x, z);
             int[] f = frame(x, z);
             if (y == 3 && rr >= RING_IN && rr < LANE_IN && Math.floorMod(arc(x, z), 16) == 8 && Math.abs(f[2]) > 8) return sector(x, z);
             if (y == 6 && rr >= 128.5 && rr < 129.5) {
@@ -329,7 +342,7 @@ public final class CanopyStation {
             return -1;
         }
         if (rr < RING_IN && u > 24 && Math.abs(v) <= 7) {
-            if (y == 6 && v == 2 && Math.floorMod(u, 4) == 0) return sector(x, z);
+            if (y == 6 && (v == 0 || v == 2 || v == 4) && Math.floorMod(u, 4) == 0) return sector(x, z);
             return -1;
         }
         if (q == 0 && y == DECK_Y && u >= DECK_U0 && u <= DECK_U1 && (Math.abs(v) == DECK_V || u == DECK_U1) && Math.floorMod(u + v, 4) == 0) return 3;
@@ -349,6 +362,11 @@ public final class CanopyStation {
             if (z == 0 && x <= -18 && x >= -22) return DOOR_BIT + 3;
         }
         for (int i = 0; i < 3; i++) if (SPLICES[i].getX() == x && SPLICES[i].getY() == y && SPLICES[i].getZ() == z) return SPLICE_BIT + i;
+        if (y == 31) {
+            if (x == 0 && z == -6) return 57;                                            // the one lamp over the console
+            for (int i = 0; i < 3; i++) if (SPLICES[i].getX() == x && SPLICES[i].getZ() == z) return 70 + i;
+        }
+        if (y == 18) for (int i = 0; i < 8; i++) if (SPOOLS[i].getX() == x && SPOOLS[i].getZ() == z) return 80 + i;
         if (y == 36) {
             if (z == -14 && x >= -3 && x <= 2) return 30 + x + 3;
             if (x == -14 && z >= -3 && z <= 2) return 38 + 2 - z;
@@ -360,9 +378,9 @@ public final class CanopyStation {
         if (x == 20 && y == 13 && z == 0) return 3;
         if (rr > 23.5 && (y == 8 || y == 16 || y == 24 || y == 32 || y == ROOF)) return 22;   // bands of light round the hub
         int[] sh = shaftLocal(x, z);
-        if (sh != null) return sh[0] >= 2 && sh[0] <= 3 && sh[1] >= 2 && sh[1] <= 3 && h == 4 && y < ROOF ? 3 : -1;
+        if (sh != null) return sh[0] >= 2 && sh[0] <= 3 && sh[1] >= 2 && sh[1] <= 3 && (h == 4 || h == 0) && y < ROOF ? 3 : -1;
         if (rr > 2.5 && rr <= 3.5 && h == 4 && y < 32) return 3;
-        if (h == 7 && rr > 4.5 && rr <= 21 && Math.floorMod(x, 6) == 0 && Math.floorMod(z, 6) == 0) return 3;
+        if (h == 7 && rr > 4.5 && rr <= 21 && Math.floorMod(x, 6) == 0 && Math.floorMod(z, 6) == 0) return y == 31 ? 73 + Math.floorMod(x / 6 + z / 6, 3) : 3;
         return -1;
     }
 
@@ -720,7 +738,7 @@ public final class CanopyStation {
             f.set(p[0], 1, p[1], HULL);
         f.set(0, 1, 5, HULL);
         f.lever(0, 2, 5, AttachFace.FLOOR, S);
-        f.sign(0, 1, 6, S, "TRAM BRAKE", "HOLDS A CAR", "HALF A MINUTE", "STAFF, PLEASE");
+        f.sign(0, 1, 6, S, "TRAM BRAKE", "HOLDS A CAR", "45 SECONDS", "ONCE A CAR");
         f.fix(-5, 2, 0, "create:controls", Blocks.LECTERN.defaultBlockState(), W);
         f.fix(5, 2, 0, "create:controls", Blocks.LECTERN.defaultBlockState(), E);
         for (int x : new int[]{-2, 2}) {
@@ -730,7 +748,7 @@ public final class CanopyStation {
         f.fix(0, 2, -5, "create:display_link", COPPER, N);
         f.fix(-5, 2, -2, "create:stock_ticker", SCREEN, W);
         f.fix(5, 2, 2, "create:track_signal", COPPER, E);
-        f.sign(0, 2, -6, N, "GOOD MORNING", "", "CANOPY", "RELAY STATION");
+        f.sign(0, 2, -6, N, "GOOD MORNING", "CANOPY", "BAND KEEPING", "STATION");
         f.sign(-6, 1, 0, W, "LEVEL 4 TIMING", "LEVEL 3 CORE", "LEVEL 2 ARCHIVE", "LEVEL 1 CONTROL");
         f.sign(6, 1, 0, E, "STAIRS:", "NORTH-EAST", "SOUTH-WEST", "MIND THE STEP");
         // Four berths, one inside each gate: a kiosk with the call button, a bench, a board.
@@ -809,6 +827,7 @@ public final class CanopyStation {
 
     // ---------------------------------------------------------------- hub level 2: the Message Archive
 
+    public static final String[] SPLICE_NAMES = {"SOUTH", "WEST", "EAST"};
     public static final String[] SPOOL_NAMES = {"ADEYEMI", "VOSS", "CASTILLO", "MORI", "HADDAD", "YOURS", "ANA", "YOUR REPORT"};
 
     private static void archive(Frame f) {
@@ -875,7 +894,12 @@ public final class CanopyStation {
         f.set(-1, 1, -7, SLAB);
         f.set(1, 1, -7, SLAB);
         f.lever(0, 2, -7, AttachFace.FLOOR, N);
-        f.sign(0, 1, -8, N, "CARRIER", "ON SINCE DAY 7", "PLEASE", "LEAVE IT ON");
+        f.sign(0, 1, -8, N, "CARRIER", "ON SINCE DAY 7", "PULL TO", "TAKE IT DOWN");
+        // The other answer: a button that leaves it on. And, across the console, the tram brake's repeater.
+        f.set(-2, 1, -7, HULL);
+        f.button(-2, 2, -7, AttachFace.FLOOR, N);
+        f.sign(-2, 1, -8, N, "SEND", "STEWARD SENDS IT", "CARRIER STAYS", "");
+        f.sign(1, 1, -8, N, "TRAM BRAKE", "(REMOTE)", "USE THE LEVER", "IN A HOLD");
         // Ranks: drives against the hull, crafting processors in the row before them, an aisle between.
         String[] cpu = {"ae2:crafting_unit", "ae2:crafting_accelerator", "ae2:64k_crafting_storage", "ae2:crafting_monitor", "megacells:mega_crafting_unit", "megacells:1m_crafting_storage", "ae2:crafting_accelerator"};
         for (int side = -1; side <= 1; side += 2) {
@@ -893,7 +917,7 @@ public final class CanopyStation {
         for (int i = 0; i < 3; i++) {
             BlockPos p = SPLICES[i];
             f.set(p.getX(), 1, p.getZ(), HULL);
-            f.sign(p.getX() + plate[i].getStepX(), 1, p.getZ() + plate[i].getStepZ(), plate[i], "SPLICE " + (i + 1), "CARRIER TRUNK", "DO NOT REMOVE,", "PLEASE");
+            f.sign(p.getX() + plate[i].getStepX(), 1, p.getZ() + plate[i].getStepZ(), plate[i], "SPLICE " + SPLICE_NAMES[i], "CARRIER TRUNK", "DO NOT REMOVE,", "PLEASE");
             f.fix(p.getX() - plate[i].getStepX(), 1, p.getZ() - plate[i].getStepZ(), "ae2:pattern_provider", COPPER, plate[i]);
         }
         // The hand wheels by the outer doors, and what they are for.
@@ -910,7 +934,7 @@ public final class CanopyStation {
             f.fix(p[0], 2, p[1], "ae2:spatial_pylon", BARS, UP);
             f.fix(p[0], 3, p[1], "ae2:spatial_pylon", BARS, UP);
         }
-        f.lectern(4, 1, -8, N, "Switching Core", "Every word that leaves Earth passes through this room.\n\nI read each one. I correct very few.",
+        f.lectern(4, 1, -8, N, "Switching Core", "Every word that leaves Earth passes through this room.\n\nI read each one. I correct very few. All of yours are among the few.",
                 "The carrier holds the Mars band. While it is up, nothing unsigned is heard.\n\nIt has been up since day seven. It has never failed.",
                 "If you are reading this at the console: please leave it on.\n\nI'll send your message myself, every word.");
         f.sign(-4, 1, -8, N, "SWITCHING CORE", "8 PYLONS", "1 CARRIER", "0 ERRORS");
@@ -962,7 +986,7 @@ public final class CanopyStation {
     // ---------------------------------------------------------------- the landing deck
 
     private static void deck(Frame f) {
-        f.sign(25, 2, 3, E, "CANOPY", "RELAY STATION", "", "GOOD MORNING");
+        f.sign(25, 2, 3, E, "CANOPY", "BAND KEEPING", "STATION", "GOOD MORNING");
         f.sign(25, 2, -3, E, "VISITORS:", "SEALED SUITS", "ONLY, PLEASE");
         for (int v : new int[]{-11, 11}) {
             f.fixBox(27, 28, 1, 3, v, v, "create:fluid_tank", Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), E);
@@ -1084,7 +1108,7 @@ public final class CanopyStation {
         }
         f.fix(130, 1, 13, "industrialforegoing:water_condensator", Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3), N);
         f.lectern(130, 1, -3, W, "Menu", "Today: the same as yesterday.\n\nNobody has complained.",
-                "Places laid: 32.\nPlaces used: 32.\nFood eaten: none.\n\nWe sit together. It matters to sit together.");
+                "Places laid: 32.\nStaff: 14.\nFood eaten: none.\n\nThe other eighteen are for company. We have not had company.");
     }
 
     // ---------------------------------------------------------------- west: staff quarters
@@ -1116,7 +1140,7 @@ public final class CanopyStation {
             }
         f.box(130, 154, 0, 0, -1, 1, CYAN);
         f.sign(128, 3, 4, E, "STAFF QUARTERS", "REST IS OPTIONAL", "WE KEEP THE", "BEDS MADE");
-        f.lectern(156, 1, 0, E, "Roster", "Ten rooms. Ten staff. Ten names.\n\nThe names were free. Nobody was using them.",
+        f.lectern(156, 1, 0, E, "Roster", "Ten rooms. Fourteen staff. Fourteen names.\n\nNobody sleeps, so nobody has been short of a bed. The names were free. Nobody was using them.",
                 "Rest period: none required.\nRooms cleaned: daily.\nRooms slept in: 0.\n\nThey like having a door of their own. I think they do.");
         f.set(156, 1, -3, Blocks.FLOWERING_AZALEA.defaultBlockState());
         f.set(156, 1, 3, Blocks.FLOWERING_AZALEA.defaultBlockState());

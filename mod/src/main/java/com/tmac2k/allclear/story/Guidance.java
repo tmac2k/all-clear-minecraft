@@ -202,6 +202,11 @@ public final class Guidance {
                     p -> 2, p -> Math.min(2, count(p, item("ae2:fluix_crystal"))), null, null),
             Step.when("relay", p -> Story.has(p, "relay_online") || recall(p, RELAY_KEY) != null || count(p, item("allclear:long_range_relay")) > 0),
             Step.event("site", "relay_online").at(p -> recall(p, RELAY_KEY)).ticking(Guidance::siteChecks, 3),
+            // Slice E: the chapter aboard CANOPY. Anything later counts each as done, so an old save is past them all.
+            Step.events("canopy_aboard", "canopy_aboard", "canopy_route", "canopy_offer", "carrier_cut", "marian_contact"),
+            Step.events("canopy_route", "canopy_route", "canopy_offer", "carrier_cut", "marian_contact").at(com.tmac2k.allclear.sky.CanopyStory::guide),
+            Step.events("canopy_offer", "canopy_offer", "carrier_cut", "marian_contact").at(com.tmac2k.allclear.sky.CanopyStory::guide),
+            Step.events("carrier_cut", "carrier_cut", "marian_contact").at(com.tmac2k.allclear.sky.CanopyStory::guide),
             Step.event("contact", "marian_contact"),
             Step.event("first_word", "report_sent"),
             Step.when("heard", p -> false)));

@@ -308,7 +308,7 @@ public final class StoryGameTests {
             Story.award(p, "relay_online");   // skips fluix and relay
             Guidance.Objective o = Guidance.current(p);
             h.assertTrue(o.id().equals("ear"), "online: nothing hears it, so the ear next, got " + o.id());
-            for (String e : new String[]{"horizon_found", "horizon_cleared", "horizon_power", "horizon_lens", "horizon_linked", "canopy_found"}) Story.award(p, e);
+            for (String e : new String[]{"horizon_found", "horizon_cleared", "horizon_power", "horizon_lens", "horizon_linked", "canopy_found", "carrier_cut"}) Story.award(p, e);   // and the chapter aboard CANOPY (slice E)
             o = Guidance.current(p);
             h.assertTrue(o.id().equals("contact"), "the ear done: Marian next, got " + o.id());
             // A second player with the relay placed but not online: the site checklist.

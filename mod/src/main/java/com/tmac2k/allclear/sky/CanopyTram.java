@@ -33,6 +33,8 @@ public final class CanopyTram {
     public static final String TAG = "allclear_canopy_tram";
     /** Blocks a tick: the long spoke in six seconds. */
     static final double SPEED = 0.8;
+    /** A car bringing STEWARD's people in rides a quarter of the ring and then the spoke: about half a minute, so it can be read and braked. */
+    static final double WAVE_SPEED = 0.45;
     static final List<Car> CARS = new ArrayList<>();
 
     static final class Car {
@@ -47,6 +49,8 @@ public final class CanopyTram {
         @Nullable Runnable arrive;
         Vec3 off;                       // where a rider is put down
         final boolean wave;
+        double speed = SPEED;
+        int q;
 
         Car(List<Vec3> path, Vec3 off, boolean wave) {
             this.path = path;
@@ -125,23 +129,47 @@ public final class CanopyTram {
 
     /** A car sent in from stop q during a hold: {@code arrive} runs when it reaches the hub. */
     static Car wave(ServerLevel level, BlockPos o, int q, Runnable arrive) {
-        Car car = new Car(spoke(o, q, false), platform(o, q, true), true);
+        List<Vec3> path = new ArrayList<>(arc(o, Math.floorMod(q - 1, 4), true));
+        path.addAll(spoke(o, q, false));
+        Car car = new Car(path, platform(o, q, true), true);
         car.arrive = arrive;
+        car.speed = WAVE_SPEED;
+        car.q = Math.floorMod(q - 1, 4);
         build(level, car);
         CARS.add(car);
         return car;
     }
 
-    /** The brake: every car on its way in stands still for this long. Returns whether there was one to hold. */
+    /** The brake: the car nearest the hub that has not been held yet stands still for this long. Once a car. */
     static boolean brake(int ticks) {
-        boolean any = false;
-        for (Car c : CARS)
-            if (c.wave && !c.wasHeld) {
-                c.held = ticks;
-                c.wasHeld = true;
-                any = true;
-            }
-        return any;
+        Car first = null;
+        for (Car c : CARS) if (c.wave && !c.wasHeld && (first == null || c.length - c.travelled < first.length - first.travelled)) first = c;
+        if (first == null) return false;
+        first.held = ticks;
+        first.wasHeld = true;
+        return true;
+    }
+
+    /** The car that will dock next: {the stop it left from, ticks still to run, ticks the brake still holds it, ticks the whole ride takes}, or null. */
+    static int[] leading() {
+        Car first = null;
+        for (Car c : CARS) if (c.wave && (first == null || c.length - c.travelled + c.held * c.speed < first.length - first.travelled + first.held * first.speed)) first = c;
+        if (first == null) return null;
+        return new int[]{first.q, (int) Math.ceil((first.length - first.travelled) / first.speed), first.held, (int) Math.ceil(first.length / first.speed)};
+    }
+
+    /** Tests: every car on its way in is nearly there. */
+    public static void hurry() {
+        for (Car c : CARS) if (c.wave) {
+            c.travelled = Math.max(c.travelled, c.length - 8);
+            c.held = 0;
+        }
+    }
+
+    /** Whether the car that docks next is being held by the brake. */
+    public static boolean held() {
+        int[] car = leading();
+        return car != null && car[2] > 0;
     }
 
     public static boolean waveOnItsWay() {
@@ -215,7 +243,7 @@ public final class CanopyTram {
         for (Iterator<Car> it = CARS.iterator(); it.hasNext(); ) {
             Car car = it.next();
             if (car.held > 0) car.held--;
-            else car.travelled += SPEED;
+            else car.travelled += car.speed;
             Vec3 at = car.at(car.travelled);
             if (car.stand != null && car.stand.isAlive()) {
                 Vec3 ahead = car.at(car.travelled + 1);
