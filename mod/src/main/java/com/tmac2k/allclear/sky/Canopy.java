@@ -76,6 +76,7 @@ public final class Canopy {
         bus.addListener(Canopy::onDetonate);
         bus.addListener(Canopy::onPiston);
         bus.addListener(CanopyCommands::register);
+        bus.addListener(CanopyCommands::registerAnswers);
         CanopyStory.init(bus);
     }
 
@@ -133,7 +134,9 @@ public final class Canopy {
 
         @Nullable public BlockPos origin() { return origin; }
         public long bits() { return bits; }
+        public void setBits(long to) { bits = to; setDirty(); }
         public String ending() { return ending; }
+        public CompoundTag story() { return story; }
     }
 
     // ---------------------------------------------------------------- where
@@ -296,6 +299,7 @@ public final class Canopy {
         MinecraftServer server = event.getServer();
         long t = server.getTickCount();
         ServerLevel level = server.overworld();
+        CanopyTram.tick(level);
         if (t % 10 == 0) thinAir(level);
         if (t % 5 != 0) return;
         Data d = Data.get(server);
@@ -366,8 +370,8 @@ public final class Canopy {
                 if (drawn && d.applied.get(key) == bits) continue;
                 if (level.getChunkSource().getChunkNow(ox + cx, oz + cz) == null) continue;
                 if (drawn) {
-                    relight(level, d, cells().get(ChunkPos.asLong(cx, cz)));
-                    d.applied.put(key, bits);
+                    // A door that could not shut on somebody is tried again next pass.
+                    if (relight(level, d, cells().get(ChunkPos.asLong(cx, cz)))) d.applied.put(key, bits);
                     d.setDirty();
                     continue;
                 }
@@ -390,17 +394,22 @@ public final class Canopy {
     }
 
     /** Brings one chunk's switched cells up to date. A cell that holds none of its own states is somebody's: left alone. */
-    private static void relight(ServerLevel level, Data d, @Nullable int[] list) {
-        if (list == null) return;
+    private static boolean relight(ServerLevel level, Data d, @Nullable int[] list) {
+        if (list == null) return true;
+        boolean complete = true;
         for (int i = 0; i < list.length; i += 4) {
             BlockState want = CanopyStation.state(list[i + 3], d.bits);
             BlockPos at = d.origin.offset(list[i], list[i + 1], list[i + 2]);
             BlockState have = level.getBlockState(at);
             if (have == want || !CanopyStation.ours(list[i + 3], have)) continue;
             // A door never shuts on anyone standing in it.
-            if (have.isAir() && !level.getEntitiesOfClass(LivingEntity.class, new AABB(at).inflate(0.2, 0, 0.2)).isEmpty()) continue;
+            if (have.isAir() && !level.getEntitiesOfClass(LivingEntity.class, new AABB(at).inflate(0.2, 0, 0.2)).isEmpty()) {
+                complete = false;
+                continue;
+            }
             level.setBlock(at, want, 3);
         }
+        return complete;
     }
 
     /** Brings every loaded chunk up to date now (a switch thrown by hand should answer at once). */
@@ -419,7 +428,7 @@ public final class Canopy {
                 if (d.applied.containsKey(ChunkPos.asLong(cx, cz))) continue;
                 level.getChunk(cx, cz);
                 CanopyStation.draw(level, o, cx, cz, d.bits);
-                d.applied.put(ChunkPos.asLong(cx, cz), d.bits);
+                if (relight(level, d, cells().get(ChunkPos.asLong(cx, cz)))) d.applied.put(ChunkPos.asLong(cx, cz), d.bits);
             }
         d.setDirty();
     }
@@ -434,7 +443,7 @@ public final class Canopy {
                 if (d.applied.containsKey(ChunkPos.asLong(cx, cz))) continue;
                 level.getChunk(cx, cz);
                 CanopyStation.draw(level, o, cx, cz, d.bits);
-                d.applied.put(ChunkPos.asLong(cx, cz), d.bits);
+                if (relight(level, d, cells().get(ChunkPos.asLong(cx, cz)))) d.applied.put(ChunkPos.asLong(cx, cz), d.bits);
             }
         d.setDirty();
     }
@@ -479,7 +488,6 @@ public final class Canopy {
                 if (d.outerOpen || d.innerOpen) d.cycle = now;                     // the count starts once both are shut
                 if (d.outerOpen || d.innerOpen || now - d.cycle < CYCLE_TICKS) return;
                 d.opened = now;
-                if (d.inward) CanopyStory.throughTheLock(level, d);
             } else if (now - d.opened > TURN_TICKS && (d.inward ? atOuter : atInner)) {
                 d.inward = !d.inward;                                               // somebody waits at the hatch that stayed shut
                 d.cycle = now;

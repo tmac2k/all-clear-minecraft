@@ -51,6 +51,15 @@ public final class CounterMoves {
     /** The first Uplink tuned in this world: a mast goes up 120-200 blocks from the maker's relay. */
     public static boolean jam(ServerPlayer p) {
         if (!active(p) || !AllClearState.get(p.level()).firstTime("counter_jam")) return false;
+        BlockPos pylon = com.tmac2k.allclear.sky.CanopyStory.relightForJam(p);   // slice E: a pylon of CANOPY relit, not a mast on the ground
+        if (pylon != null) {
+            CompoundTag jam = StoryEvents.data(p);
+            jam.putLong(JAM_POS, pylon.asLong());
+            jam.putLong(JAM_DAY, p.serverLevel().getDayTime() / 24000L);
+            jam.putLong(JAM_FORGED, p.serverLevel().getDayTime() / 24000L);
+            Story.award(p, "counter_jam");
+            return true;
+        }
         BlockPos from = home(p);
         if (from == null) from = p.blockPosition();
         ServerLevel level = p.serverLevel();

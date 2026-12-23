@@ -809,7 +809,7 @@ public final class CanopyStation {
 
     // ---------------------------------------------------------------- hub level 2: the Message Archive
 
-    public static final String[] SPOOL_NAMES = {"ADEYEMI", "VOSS", "CASTILLO", "MORI", "HADDAD", "SURVEY", "ANA", "YOUR REPORT"};
+    public static final String[] SPOOL_NAMES = {"ADEYEMI", "VOSS", "CASTILLO", "MORI", "HADDAD", "YOURS", "ANA", "YOUR REPORT"};
 
     private static void archive(Frame f) {
         // Eight spools round the trunk, each on its own stand under its own name.

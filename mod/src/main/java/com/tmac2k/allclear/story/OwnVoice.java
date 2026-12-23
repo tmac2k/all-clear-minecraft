@@ -81,6 +81,7 @@ public final class OwnVoice {
         // Until Marian has actually answered, using the relay (re)starts the contact: quitting mid-scene can't strand it.
         if (!Story.has(player, "marian_contact")) {
             Story.award(player, "relay_online");
+            if (com.tmac2k.allclear.sky.CanopyStory.carrierUp(player)) { com.tmac2k.allclear.sky.CanopyStory.spokenOver(player); return; }   // slice E: the carrier is still up
             Story.award(player, "mission_link");
             if (!CONTACTING.contains(player.getUUID())) contact(player, relay);
             return;
@@ -158,7 +159,7 @@ public final class OwnVoice {
         CONTACTING.clear();
     }
 
-    static void contact(ServerPlayer player, BlockPos relay) {
+    public static void contact(ServerPlayer player, BlockPos relay) {
         CONTACTING.add(player.getUUID());
         ServerLevel level = player.serverLevel();
         level.playSound(null, relay, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0F, 0.7F);
