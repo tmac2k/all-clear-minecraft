@@ -1,0 +1,121 @@
+# HORIZON-01, slice D: the dish from the valley rim, the bowl and its nests, the focus gantry, every building
+# inside, and the valley dark and then lit. Moves are relative; site-frame position in brackets (origin = dish centre).
+size 1600 900
+world shots_horizon 20261222
+wait 400
+run gamemode spectator
+run weather clear
+run gamerule doMobSpawning false
+run time set 6000
+gui off
+run allclear goto horizon
+wait 900
+# [150 55 90] from the valley rim, by day
+run tp @s ~105 ~55 ~90 121 6
+wait 200
+shot hz_01_rim_day
+# [40 2 30] from the pad, looking up
+run tp @s ~-110 ~-53 ~-60 127 -37
+wait 80
+shot hz_02_pad
+# [20 62 20] the bowl from over the rim
+run tp @s ~-20 ~60 ~-10 135 35
+wait 80
+shot hz_03_bowl
+# [16 46 -4] a nest
+run tp @s ~-4 ~-16 ~-24 141 25
+wait 60
+shot hz_04_nest
+# [6 63 6] the focus platform
+run tp @s ~-10 ~17 ~10 135 10
+wait 60
+shot hz_05_focus
+# [2 62 2] under the horn, looking up into the socket
+run tp @s ~-4 ~-1 ~-4 135 -50
+wait 60
+shot hz_06_socket
+# [60 2 -1] the control room as found
+run tp @s ~58 ~-60 ~-3 90 0
+wait 80
+shot hz_07_control_dark
+run allclear horizon power
+wait 120
+shot hz_08_control_lit
+# [55 2 1] the console
+run tp @s ~-5 ~ ~2 90 25
+wait 60
+shot hz_09_console
+# [57 2 -5] the status board
+run tp @s ~2 ~ ~-6 180 -5
+wait 60
+shot hz_10_board
+# [65 2 -9] the correlator
+run tp @s ~8 ~ ~-4 -90 5
+wait 60
+shot hz_11_correlator
+# [71 2 1] the battery room
+run tp @s ~6 ~ ~10 50 10
+wait 60
+shot hz_12_battery
+# [4 1 2] the tower's drive floor
+run tp @s ~-67 ~-1 ~1 100 0
+wait 60
+shot hz_13_tower
+# [3 14 3] the cable wrap
+run tp @s ~-1 ~13 ~1 135 -10
+wait 60
+shot hz_14_wrap
+# [63 3 28] the generator hall
+run tp @s ~60 ~-11 ~25 70 12
+wait 80
+shot hz_15_hall
+# [42 2 44] the hall from the far corner
+run tp @s ~-21 ~-1 ~16 -135 0
+wait 60
+shot hz_16_hall_back
+# [82 4 24] the yard
+run tp @s ~40 ~2 ~-20 0 10
+wait 60
+shot hz_17_yard
+# [96 2 4] the workshop
+run tp @s ~14 ~-2 ~-20 125 5
+wait 60
+shot hz_18_workshop
+# [72 2 -22] the bunkhouse
+run tp @s ~-24 ~ ~-26 115 5
+wait 60
+shot hz_19_bunkhouse
+# [62 2 -28] the window
+run tp @s ~-10 ~ ~-6 90 -8
+wait 60
+shot hz_20_window
+# [110 5 18] the gate and the site road
+run tp @s ~48 ~3 ~46 90 8
+wait 60
+shot hz_21_gate
+# [30 4 10] the trench
+run tp @s ~-80 ~-1 ~-8 -90 30
+wait 60
+shot hz_22_trench
+# [150 55 90] the valley at night, as found
+run allclear horizon reset
+run time set 18000
+run tp @s ~120 ~51 ~80 121 6
+wait 400
+shot hz_23_valley_dark
+run allclear horizon lock
+wait 260
+shot hz_24_valley_lit
+# [40 2 30] the dish at night, locked
+run tp @s ~-110 ~-53 ~-60 127 -37
+wait 80
+shot hz_25_dish_locked
+# [64 3 -12] the bunkhouse, lit
+run tp @s ~24 ~1 ~-42 180 0
+wait 60
+shot hz_26_bunkhouse_lit
+# [60 2 -1] the control room at lock
+run tp @s ~-4 ~-1 ~11 90 0
+wait 60
+shot hz_27_control_lock
+quit

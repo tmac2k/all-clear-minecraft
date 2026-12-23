@@ -10,21 +10,19 @@ final class Ch3Hub {
     private Ch3Hub() {}
 
     static BuildQuests.Chapter build() {
-        var page = new BuildQuests.Chapter("story3", BuildQuests.Group.STORY, "allclear:keystone", "Chapter 3: All Clear",
-                "Your own voice, the Facility, and what Earth becomes");
-        page.place(Ch6OwnVoice.build(), -20, -8);
+        var page = new BuildQuests.Chapter("story3", BuildQuests.Group.STORY, "allclear:keystone", "Chapter 4: All Clear",
+                "The Facility, the sky, and what Earth becomes");
         page.place(Ch7Facility.build(), -21, -0.75);
         page.place(Ch8Skyward.build(), -19, 5.5);
         page.place(parts(), 0, 0);
         page.place(Ch9AllClear.build(), 0, 0);
         // The page's art: a white-cyan plate behind each story section, the lattice ring through the parts,
         // and a halo behind the Keystone once it's made.
-        page.band("ch6", "Our Own Voice: build a relay", Chapters.BAND + "cyan.png", 0.6);
         page.band("ch7", "The Facility: free your crew", Chapters.BAND + "cyan.png", 0.6);
         page.band("ch8", "Skyward: bring down ARGUS", Chapters.BAND + "cyan.png", 0.6);
         page.backdrop("ring", "allclear:textures/gui/quests/hub_ring.png", 0, 0, 13, 13, -3, null);
         page.backdrop("glow", "allclear:textures/gui/quests/keystone_glow.png", 0, 0, 5.5, 5.5, -1, "ch9.keystone");
-        page.banner("Chapter 3: All Clear", 0xBFE3FF);
+        page.banner("Chapter 4: All Clear", 0xBFE3FF);
         return page;
     }
 
@@ -204,7 +202,7 @@ final class Ch3Hub {
                 .loot("tier4").xp(150);
         // Accord Comb: Productive Bees. Three ore bees, each bred from the one before, each working a block of its metal.
         String comb = "productivebees:configurable_honeycomb|productivebees:bee_type=productivebees:";
-        c.quest("cradlium_bee", 2.0, -7.5).title("Cradlium Bees").icon("allclear:cradlium_nugget").after("ch6.voice").hideLines()
+        c.quest("cradlium_bee", 2.0, -7.5).title("Cradlium Bees").icon("allclear:cradlium_nugget").after("ch6.voice", "concord").hideLines()   // waits on the Concord Seal too: with Line of Sight on its own page, ten parts opening at once is one too many
                 .subtitle("Productive Bees")
                 .todo("Have 4 Cradlium Combs (Productive Bees): breed a Diamond Bee with a Magmatic Bee, then keep the Cradlium Bee's hive next to a Block of Cradlium.")
                 .desc("Bees that work Cradlium. Breed a diamond bee with a magmatic bee, feed them Cradlium ingots, and set a block of Cradlium by their hive.")
