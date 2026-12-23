@@ -51,6 +51,10 @@ public final class NetStations {
         public static final BlockState BATTERY_FITTED = Blocks.REDSTONE_BLOCK.defaultBlockState();
         public static final BlockState BOARD_EMPTY = Blocks.CHISELED_BOOKSHELF.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH);
 
+        public static BlockState speaker() {
+            return Porchlight.turned(mod("supplementaries:speaker_block", Blocks.NOTE_BLOCK.defaultBlockState()), Direction.SOUTH);
+        }
+
         public static BlockState boardFitted() {
             BlockState s = BOARD_EMPTY;
             for (var p : ChiseledBookShelfBlock.SLOT_OCCUPIED_PROPERTIES) s = s.setValue(p, true);
@@ -100,7 +104,7 @@ public final class NetStations {
 
             // The cabinet on the north edge: cradle, speaker, rack; a status lamp over the speaker; a rain hood.
             b.set(BATTERY[0], BATTERY[1], BATTERY[2], BATTERY_EMPTY);
-            b.set(SPEAKER[0], SPEAKER[1], SPEAKER[2], Porchlight.turned(mod("supplementaries:speaker_block", Blocks.NOTE_BLOCK.defaultBlockState()), Direction.SOUTH));
+            b.set(SPEAKER[0], SPEAKER[1], SPEAKER[2], speaker());
             b.set(BOARD[0], BOARD[1], BOARD[2], BOARD_EMPTY);
             b.set(-1, 1, -3, mod("factory_blocks:old_vents", Blocks.WAXED_WEATHERED_COPPER_GRATE.defaultBlockState()));
             b.set(0, 1, -3, LAMP);
@@ -543,7 +547,9 @@ public final class NetStations {
         public static final String NAME = "net_dish";
         public static final int RADIUS = 12;
         /** The dish's pivot, the hand wheel, the readout plate, the lamp on top of the yoke. */
-        public static final int[] PIVOT = {0, 16, 0}, WHEEL = {0, 1, 2}, READOUT = {1, 1, 2}, TOP = {0, 23, 0};
+        public static final int[] PIVOT = {0, 16, 0}, WHEEL = {0, 1, 2}, READOUT = {1, 1, 2}, TOP = {0, 22, 0};
+        /** The alignment log's lectern in the shelter (near end only). */
+        public static final int[] LOG = {6, 0, 1};
         /** How far off its mark the near dish was left. */
         public static final int LEFT_OFF = 5;
 
@@ -580,6 +586,7 @@ public final class NetStations {
             }
             for (int y = 2; y <= PIVOT[1] - 1; y++) b.set(0, y, 0, DARK);
             for (NetKit.DishCell c : NetKit.dish(step)) b.set(c.x(), PIVOT[1] + c.y(), c.z(), NetKit.dishBlock(c, false));
+            b.set(TOP[0], TOP[1], TOP[2], BEACON);                                  // the lamp on the yoke's hoop: the head turns under it
             // Guy footings at two corners, a lamp on each.
             for (int[] c : new int[][] {{-3, -3}, {3, 3}}) {
                 b.set(c[0], 0, c[1], DARK);
@@ -624,7 +631,7 @@ public final class NetStations {
             b.set(7, 1, -1, LAMP);
             NetKit.rack(b, 8, 0, -1, 2, Direction.SOUTH, 3);
             sign(b, 7, 2, -1, Direction.SOUTH, "OSCILLATOR", "CRYSTAL OVEN", "DO NOT OPEN", "WHEN WARM");
-            b.lectern(6, 0, 1, Direction.SOUTH, NetBooks.dish(target * 360 / NetKit.DISH_STEPS));
+            b.lectern(LOG[0], LOG[1], LOG[2], Direction.SOUTH, NetBooks.dish(target * 360 / NetKit.DISH_STEPS));
             NetKit.campKettle(b, 8, 0, 0);
             b.set(8, 0, 1, NetKit.stairs(SPRUCE_STAIRS, Direction.NORTH));
             for (int x = 2; x <= 4; x++) b.set(x, 0, 2, cable(Direction.UP, true));
@@ -641,7 +648,11 @@ public final class NetStations {
         public static final String NAME = "net_bunker";
         public static final int RADIUS = 32;
         /** Standing level below, the floor block under it, and the ceiling block. */
-        static final int LOW = -10, FLOOR = -11, CEIL = -6;
+        public static final int LOW = -10, FLOOR = -11, CEIL = -6;
+
+        public static BlockState rack() {
+            return Porchlight.turned(ModBlocks.COMMS_RACK.get().defaultBlockState(), Direction.SOUTH);
+        }
         /** The working set on the exchange's north wall; the stub mast's beacon on the blockhouse. */
         public static final int[] RACK = {0, LOW + 1, -27}, TOP = {2, 15, -2};
 
@@ -788,7 +799,7 @@ public final class NetStations {
                         : mod("ae2:wireless_access_point", Blocks.WAXED_EXPOSED_CHISELED_COPPER.defaultBlockState()));
             }
             b.set(0, LOW, -27, Blocks.POLISHED_ANDESITE.defaultBlockState());
-            b.set(RACK[0], RACK[1], RACK[2], Porchlight.turned(ModBlocks.COMMS_RACK.get().defaultBlockState(), Direction.SOUTH));
+            b.set(RACK[0], RACK[1], RACK[2], rack());
             b.set(0, LOW + 2, -27, LAMP);
             sign(b, 1, LOW + 2, -27, Direction.SOUTH, "SET 5", "KEYSTONE BAND", "LAST TESTED", "SEE LOG");
             b.set(1, LOW + 2, -28, CONCRETE);
