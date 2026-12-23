@@ -19,7 +19,7 @@
   "net.allclear.map.kind.9": "no answer",
   "net.allclear.map.kind.10": "not heard",
   "net.allclear.map.key.heard": "heard, no answer",
-  "net.allclear.map.sheet": "COUNTY NET  SHEET 1 OF 1  PRINTED DAY 6",
+  "net.allclear.map.sheet": "SHEET 1  PRINTED DAY 6",
   "net.allclear.map.more": "+%1$s more",
   "net.allclear.map.off": "%1$s  %2$s m",
   "net.allclear.map.key.restored": "restored",
@@ -110,7 +110,7 @@
   "thought.allclear.net_dish_mark": "Full signal. The far lamp should be showing.",
   "thought.allclear.net_restored_2_alone": "The whole county, from up here. Two lights that blink and say nothing.",
   "thought.allclear.net_restored_2_few": "You can see the whole county from up here. Now it can hear, too.",
-  "net.allclear.map.revised": "COUNTY NET  SHEET 1 OF 1  REVISED DAY %1$s",
+  "net.allclear.map.revised": "SHEET 1  REVISED DAY %1$s",
   "net.allclear.map.bearing": "%1$s  bearing only",
   "net.allclear.map.kind.11": ""
 }
