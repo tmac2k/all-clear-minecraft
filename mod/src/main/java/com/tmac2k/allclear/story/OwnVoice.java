@@ -305,7 +305,7 @@ public final class OwnVoice {
         // Once they've seen the masked ones, the truth stops saying nobody is left.
         String sent = choice + (choice.equals("warn") && Story.has(player, "forgotten_seen") ? "_forgotten" : "");
         player.sendSystemMessage(Component.translatable((atPort ? "report.allclear.sent_port." : "report.allclear.sent.") + sent).withStyle(ChatFormatting.GOLD));
-        com.tmac2k.allclear.sky.CanopyStory.appended(player);   // slice E: the price of leaving the carrier up
+        if (steward && !atPort) com.tmac2k.allclear.sky.CanopyStory.appended(player);   // slice E: the price of leaving the carrier up
         // Marian's side of it changes with what you've told her before.
         String reply = (atPort ? "noor_" : "marian_") + (choice.equals("well") && warnedBefore ? "well_mixed" : choice + "_" + Math.min(n, 3));
         Scenes.after(player, 60, () -> Thoughts.speak(player, reply, Thoughts.MARIAN));

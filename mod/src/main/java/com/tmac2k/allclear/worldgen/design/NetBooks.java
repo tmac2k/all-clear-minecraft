@@ -64,7 +64,7 @@ public final class NetBooks {
     public static ItemStack traffic() {
         return Builder.book("Traffic log (automatic)", "Regional Exchange",
                 "EXCHANGE TRAFFIC\nmessages carried\n\nYear 1:   14,212\nYear 2:   0\nYear 3:   0\nYear 4:   0\nYear 5:   3",
-                "Year 9:   61,004\nYear 20:  2,190,447\nYear 39:  8,803,112\n\nOrigins: 1\nRouted to: ARGUS\nOperators on watch: 0",
+                "Year 9:   61,004\nYear 20:  2,190,447\nYear 39:  8,803,112\n\nOrigins: 1\nRouted to: UPLINK\nOperators on watch: 0",
                 "Note appended by the routing authority:\n\nThis exchange remains in service. Thank you to its staff for leaving it in good order.\n\n- STEWARD");
     }
 
@@ -72,6 +72,6 @@ public final class NetBooks {
         return Builder.book("Handover: HORIZON-01", "R. Lund",
                 "For whoever relieves us.\n\nThe big dish is HORIZON-01. It was ours. Nothing this exchange carries goes near her now.",
                 "Its position is in Set 5's memory with the rest of the net. Wake the set and it will give you the bearing.",
-                "If the dish still turns, you can talk past whatever is sitting on the bands.\n\nLine of sight. That's all radio ever was.");
+                "If the dish still turns, you can hear past whatever is sitting on the bands.\n\nLine of sight. That's all radio ever was.");
     }
 }

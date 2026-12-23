@@ -530,7 +530,7 @@
 	quest.316BB317A4A15814.quest_desc: ["&e&lTo do:&r &eOptional. Read this page, then click the checkmark below to complete it. The bounties beside it open as the story goes on.&r", "", "Every Restless I put down is one fewer at my door. Every hold I clear is a store I can open.", "", "These start after the first hunt night. Claim the reward and the job starts over after a day or two. Fighting is loud, so pick my nights."]
 	quest.316BB317A4A15814.quest_subtitle: "Repeatable"
 	quest.316BB317A4A15814.title: "Standing Work"
-	quest.317866D62E4AF7D4.quest_desc: ["&e&lTo do:&r &eRight-click the relay, then click one choice in chat: Tell the truth, Ask them to wait, or All is well. Completing this opens the Facility.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The truth, a request to wait, or all is well. Every report moves &6Marian Colony's launch readiness&r. If it reaches the top, they launch.", "", "&6Use the relay to report. One report each chapter.&r Next: the Facility.", "{@pagebreak}", "Stand at the relay. Hover over a choice to see what it does.", "", "Mission progress pushes readiness up; honesty pulls it down, and STEWARD answers every honest word with a forgery."]
+	quest.317866D62E4AF7D4.quest_desc: ["&e&lTo do:&r &eRight-click the relay, then click one choice in chat: Tell the truth, Ask them to wait, or All is well. Completing this opens the Facility.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The truth, a request to wait, or all is well. Every report moves &6Marian Colony's launch readiness&r. If it reaches the top, they launch.", "", "&6Use the relay to report. One report each chapter.&r Next: the Facility.", "{@pagebreak}", "Stand at the relay. Hover over a choice to see what it does.", "", "Mission progress pushes readiness up; honesty pulls it down, and STEWARD answers every honest word with one of its own."]
 	quest.317866D62E4AF7D4.quest_subtitle: "Your choice"
 	quest.317866D62E4AF7D4.title: "What They Hear"
 	quest.318361E462A434A2.quest_desc: ["&e&lTo do:&r &eOptional. Kill a Listener, the eyeless Restless that hunts by sound. Sneak to get close.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Its eyes are gone. It turns its head toward every sound, and it hears me from twice as far as the others. It never sleeps.", "", "Light and walls mean nothing to it. It smells me only up close.", "", "&6Silence is all that works.&r Sneak. Use the multi-tool slowly. A noisemaker pulls any that haven't found someone yet: wind it and walk away. With a friend, one winds, one works."]
@@ -817,7 +817,7 @@
 	quest.4CBE75C52CAF09FE.quest_desc: ["&e&lTo do:&r &eWalk inside a Infested Temple (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Webs over everything. They leave the spiders be. Live and let live, for anything not human."]
 	quest.4CBE75C52CAF09FE.quest_subtitle: "Old Places"
 	quest.4CBE75C52CAF09FE.title: "Infested Temple"
-	quest.4CC5A2C6177777A4.quest_desc: ["&e&lTo do:&r &eFind the Message Archive on level 2 of the hub. Listen to the spools. Load three into the case.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Somewhere aboard is everything Mars has sent you since you landed."]
+	quest.4CC5A2C6177777A4.quest_desc: ["&e&lTo do:&r &eFind the Message Archive on level 2 of the hub. Listen to the spools. Load three into the case. Do it before you answer STEWARD: the case seals after.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Somewhere aboard is everything Mars has sent you since you launched."]
 	quest.4CC5A2C6177777A4.quest_subtitle: "Received, filed, kept"
 	quest.4CC5A2C6177777A4.title: "The Undelivered"
 	quest.4DBCD62EE8A3F62C.quest_desc: ["&e&lTo do:&r &eCraft a Pulverizer (Oritech); see its recipe in JEI.&r", "&b&lMod:&r &bOritech&r", "", "Grinds ore into dust: two from one. More metal from every vein."]
@@ -923,7 +923,7 @@
 	quest.592CAF960C6E55B8.quest_desc: ["&e&lTo do:&r &eCraft an Accord Codex (Ars Nouveau's spell book), shapeless: 1 Book, 3 Vigilite Shards and 1 Copper Ingot. Have it in your inventory.&r", "&b&lMod:&r &bArs Nouveau&r", "", "A book, three Vigilite shards and copper. Each page you learn is a phrase of the bond: a way to ask the world for something."]
 	quest.592CAF960C6E55B8.quest_subtitle: "Vigilite opens it"
 	quest.592CAF960C6E55B8.title: "Accord Codex"
-	quest.59EA564C5CC2AD16.quest_desc: ["&e&lTo do:&r &eWith the carrier down, keep the channel open until Marian Colony answers.&r", "&b&lMod:&r &bAll Clear Core&r", "", "For the first time since the Pilgrim left: someone real, on the other end."]
+	quest.59EA564C5CC2AD16.quest_desc: ["&e&lTo do:&r &eStay in the Switching Core until Marian Colony answers.&r", "&b&lMod:&r &bAll Clear Core&r", "", "For the first time since the Pilgrim left: someone real, on the other end."]
 	quest.59EA564C5CC2AD16.quest_subtitle: "A human voice"
 	quest.59EA564C5CC2AD16.title: "Marian Colony Control"
 	quest.5A1C641D31BF169A.quest_desc: ["&e&lTo do:&r &eOptional. Craft a Copper Ore Hammer (2 Blocks of Copper, 3 sticks), put it in a crafting grid with Raw Iron, and have 2 Iron Dust.&r", "&b&lMod:&r &bAllTheOres&r", "", "Smelt raw iron and you get one ingot. Crack it first and you get two.", "", "Make an &6ore hammer&r: two &6blocks of copper&r and three sticks (JEI shows the shape). Put the hammer and a &6raw iron&r (or an iron ore block) in a crafting grid: out come &6two iron dust&r, and the hammer stays in the grid.", "", "Smelt the dust. Each one is an ingot.", "{@pagebreak}", "Raw gold works the same way, and copper, and most metals you'll dig up.", "", "Every crack wears the hammer down a little. Iron, bronze and the rest make hammers that last longer."]
@@ -1330,7 +1330,7 @@
 	task.0F934C187351F3FA.title: "Meet Adam in the growth chambers"
 	task.110FAA6207762F40.title: "Complete a base 128 blocks from your others"
 	task.118872ADF804A846.title: "Walk inside a Thornborn Towers"
-	task.11CD87705FD7E795.title: "Hold the channel open and hear Marian Colony answer"
+	task.11CD87705FD7E795.title: "Hear Marian Colony answer"
 	task.11D61A86F253F262.title: "Kill the Seventh under the first grave"
 	task.120C0681F4ABCFA7.title: "Kill 25 Restless"
 	task.126A862A48AB5A6C.title: "Kill 3 Listeners"
@@ -1592,7 +1592,7 @@
 	task.7034ACD72290A7F0.title: "Place your Short-Range Radio in the settlement, right-click it and click a reply in chat"
 	task.7034ADD72290A9A3.title: "Right-click a settler to talk"
 	task.7067A888417A92E7.title: "Come home through the lock at Lifeboat Field"
-	task.70C63D94D6AEEA06.title: "Pull the carrier and hold the channel open"
+	task.70C63D94D6AEEA06.title: "See your answer through at the Switching Core"
 	task.70D59BA3BC8684E2.title: "Place the radio and use it"
 	task.70E27C6A84117396.title: "Kill 12 Restless"
 	task.7114B6E6628A1980.title: "Read this, then click here to complete"

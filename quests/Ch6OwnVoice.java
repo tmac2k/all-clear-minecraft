@@ -166,8 +166,8 @@ final class Ch6OwnVoice {
         // Optional: a case is sealed when the carrier comes down. Nothing waits on it.
         c.quest("archive", 4, 1.5).hidden().title("The Undelivered").icon("minecraft:music_disc_13").optional().after("staff")
                 .subtitle("Received, filed, kept")
-                .todo("Find the Message Archive on level 2 of the hub. Listen to the spools. Load three into the case.")
-                .desc("Somewhere aboard is everything Mars has sent you since you landed.")
+                .todo("Find the Message Archive on level 2 of the hub. Listen to the spools. Load three into the case. Do it before you answer STEWARD: the case seals after.")
+                .desc("Somewhere aboard is everything Mars has sent you since you launched.")
                 .event("canopy_archive", "Load three spools into the case in the Message Archive")
                 .give("minecraft:amethyst_shard", 6).xp(200);
 
@@ -195,7 +195,7 @@ final class Ch6OwnVoice {
                 .desc("Your hail is already out and cannot be un-sent. The danger is the reply: if the carrier is back up when it arrives, it is drowned.",
                         "",
                         "&6Failing costs time, not the chapter.&r The relay recharges. Try again.")
-                .event("carrier_cut", "Pull the carrier and hold the channel open")
+                .event("carrier_cut", "See your answer through at the Switching Core")
                 .give("minecraft:golden_apple", 2).xp(500);
 
         // ---------------------------------------------------------------- Beats 9 and 10: a real person
@@ -203,9 +203,9 @@ final class Ch6OwnVoice {
 
         c.quest("contact", 0, 0).hidden().title("Marian Colony Control").icon("allclear:crew_patch_1").shape("hexagon").size(1.5).after("hold")
                 .subtitle("A human voice")
-                .todo("With the carrier down, keep the channel open until Marian Colony answers.")
+                .todo("Stay in the Switching Core until Marian Colony answers.")
                 .desc("For the first time since the Pilgrim left: someone real, on the other end.")
-                .event("marian_contact", "Hold the channel open and hear Marian Colony answer")
+                .event("marian_contact", "Hear Marian Colony answer")
                 .loot("tier3").xp(200);
 
         c.quest("report", 2, 0).hidden().title("What They Hear").icon("minecraft:writable_book").shape("hexagon").size(1.5).after("contact")
@@ -216,7 +216,7 @@ final class Ch6OwnVoice {
                         "&6Use the relay to report. One report each chapter.&r Next: the Facility.")
                 .more("Stand at the relay. Hover over a choice to see what it does.",
                         "",
-                        "Mission progress pushes readiness up; honesty pulls it down, and STEWARD answers every honest word with a forgery.")
+                        "Mission progress pushes readiness up; honesty pulls it down, and STEWARD answers every honest word with one of its own.")
                 .event("report_sent", "Use the relay to send Marian Colony a report")
                 .loot("tier3").xp(200)
                 .command("/allclear chapter 7");

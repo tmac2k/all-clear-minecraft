@@ -787,7 +787,7 @@ public final class Porchlight implements Design {
         spares.plant(44, 0, 16, "mekanismgenerators:heat_generator", DARK, Direction.WEST);
         spares.plant(45, 0, 16, "mekanismgenerators:gas_burning_generator", DARK, Direction.WEST);
         spares.line(30, 0, spares.out(), "create:gearbox", "create:flywheel", "", "create:mechanical_pump", "create:fluid_tank", "", "create:stressometer", "create:speedometer");
-        sign(b, spares.x(2), spares.y() + 1, spares.z(12), Direction.EAST, "SHIP'S CELLS", "CHARGE HELD", "TWO YEARS");
+        sign(b, spares.x(2), spares.y() + 1, spares.z(12), Direction.EAST, "SHIP'S CELLS", "CHARGE HELD", "SINCE LAUNCH");
         spares.wallSign(24, "ENGINEERING", "SPARES", "SIGN OUT", "BY NAME");
         spares.chest(26, 22, "engineering");
 

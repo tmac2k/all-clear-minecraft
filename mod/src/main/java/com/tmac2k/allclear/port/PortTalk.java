@@ -273,6 +273,7 @@ public final class PortTalk {
         Story.award(p, "noor_met");
         // A crew member who never built a relay on Earth reaches Marian here, in person.
         Story.award(p, "marian_contact");
+        com.tmac2k.allclear.sky.CanopyStory.reachedMars(p);                      // slice E: there is nothing left to keep quiet
         if (Story.has(p, "report_warned")) AllClearState.get(p.server).firstTime(PortState.WARNED);
         OwnVoice.freshSlot(p);   // reaching Mars is worth one report, whatever the chapter
         Endings.lateArrivals(p);

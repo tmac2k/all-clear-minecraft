@@ -230,7 +230,7 @@ public final class CanopyHold {
                 Thoughts.speak(p, route == CanopyStory.POWER ? "canopy_hold_power" : "canopy_hold_timing", Thoughts.STEWARD);
                 Thoughts.think(p, "canopy_hold_self");
             }
-            Thoughts.speak(p, "canopy_loop_" + (1 + s.getInt("Phase")), Thoughts.MARIAN);
+            if (!Story.has(p, "marian_contact")) Thoughts.speak(p, "canopy_loop_" + (1 + s.getInt("Phase")), Thoughts.MARIAN);      // nobody calls for somebody they have met
             p.sendSystemMessage(Component.translatable("message.allclear.canopy.hold_how").withStyle(ChatFormatting.GOLD));
             if (route == CanopyStory.TIMING) p.sendSystemMessage(Component.translatable("message.allclear.canopy.hold_how_brake").withStyle(ChatFormatting.GOLD));
         }
@@ -312,7 +312,7 @@ public final class CanopyHold {
         s.putLong("BarUntil", now + FREEZE_TICKS);
         d.bits &= ~(3L << CanopyStation.OUTER_BIT | 15L << CanopyStation.DOOR_BIT | CanopyStation.ALARM | CanopyStation.BRAKED | CanopyStation.DIMS | CanopyStation.MENDS | CanopyStation.HUB_POWER);
         d.bits |= CanopyStation.CONTACT | CanopyStation.BLACKOUT;                   // real darkness, and one amber lamp
-        if (accepted) d.bits |= CanopyStation.AMBER | CanopyStation.EXTERIOR;
+        if (accepted) d.bits |= CanopyStation.AMBER | CanopyStation.EXTERIOR | CanopyStation.PYLONS;      // all eight, back in step
         else d.bits = d.bits & ~(CanopyStation.PYLONS | CanopyStation.EXTERIOR | CanopyStation.SPLICED | 15L << CanopyStation.RELIT_SHIFT) | CanopyStation.AMBER;
         d.setDirty();
         freeze(level, d, now, "dialogue.allclear.settler.canopy.greet");
@@ -339,12 +339,13 @@ public final class CanopyHold {
             hush(p);
             p.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
             p.removeEffect(MobEffects.DARKNESS);
-            if (!accepted) Thoughts.again(p, "canopy_loop_cut", Thoughts.MARIAN);      // while STEWARD sent it there was no loop to cut
+            boolean met = Story.has(p, "marian_contact");                       // on Mars already, or on the line some other way
+            if (!accepted && !met) Thoughts.again(p, "canopy_loop_cut", Thoughts.MARIAN);      // while STEWARD sent it there was no loop to cut
             p.connection.send(new ClientboundStopSoundPacket(null, null));
             if (!Story.has(p, "marian_contact")) Story.award(p, "mission_link");
             Scenes.after(p, 80, () -> Thoughts.again(p, "canopy_marian_clear", Thoughts.MARIAN));
-            Scenes.after(p, 150, () -> Thoughts.think(p, "marian_human"));
-            Scenes.after(p, 280, () -> {
+            if (!met) Scenes.after(p, 150, () -> Thoughts.think(p, "marian_human"));
+            if (!met) Scenes.after(p, 280, () -> {
                 Thoughts.say(p, "marian_2", Thoughts.MARIAN);
                 Thoughts.say(p, "marian_3", Thoughts.MARIAN);
             });
@@ -459,7 +460,7 @@ public final class CanopyHold {
             s.putInt("Phase", phase);
             if (phase == 1) for (ServerPlayer p : here) urgent(p, route == CanopyStory.TIMING ? "canopy_hold_2_timing" : "canopy_hold_2", Thoughts.STEWARD);
             s.putInt("LoopAt", elapsed);
-            for (ServerPlayer p : here) Thoughts.speak(p, "canopy_loop_" + (1 + phase), Thoughts.MARIAN);
+            for (ServerPlayer p : here) if (!Story.has(p, "marian_contact")) Thoughts.speak(p, "canopy_loop_" + (1 + phase), Thoughts.MARIAN);
         } else if (phase < s.getInt("Phase")) s.putInt("Phase", phase);
         // The room shows the phase: the alarms are lit, and where there is light it steps down a third each time.
         // In the dark's own seconds even the alarms are out.
@@ -500,7 +501,7 @@ public final class CanopyHold {
                     && !p.gameMode.isCreative() && !p.isSpectator() && p.fallDistance > 4F) back(level, d, p, MINUTE);
         if (elapsed - s.getInt("LoopAt") >= 800) {
             s.putInt("LoopAt", elapsed);
-            for (ServerPlayer p : here) flavour(p, "canopy_loop_" + (1 + phase), Thoughts.MARIAN);
+            for (ServerPlayer p : here) if (!Story.has(p, "marian_contact")) flavour(p, "canopy_loop_" + (1 + phase), Thoughts.MARIAN);
         }
         bars(level, d, prog, out);
     }

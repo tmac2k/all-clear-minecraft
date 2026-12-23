@@ -29,7 +29,7 @@ public final class CanopyItems {
     public static final int SPOOLS = 8, HOLDS = 3;
     /** Pages in each spool's letter (lang keys {@code spool.allclear.<n>.p<k>}). */
     public static final int[] PAGES = {3, 3, 3, 3, 3, 3, 4, 3};
-    static final String MASK = "allclear_spools", FIRST = "allclear_first";
+    static final String MASK = "allclear_spools", FIRST = "allclear_first", DELIVERED = "allclear_delivered";
 
     public static final DeferredItem<Item> SPOOL_CASE = ModItems.ITEMS.register("spool_case", () -> new Item(new Item.Properties().stacksTo(1)) {
         @Override
@@ -51,6 +51,7 @@ public final class CanopyItems {
             if (mask == 0) lines.add(Component.translatable("tooltip.allclear.spool_case.empty").withStyle(net.minecraft.ChatFormatting.GRAY));
             for (int i = 0; i < SPOOLS; i++)
                 if ((mask >> i & 1) != 0) lines.add(Component.translatable("spool.allclear." + (i + 1) + ".title").withStyle(net.minecraft.ChatFormatting.AQUA));
+            if ((mask & 31) != 0) lines.add(Component.translatable("tooltip.allclear.spool_case.hand").withStyle(net.minecraft.ChatFormatting.GRAY));
         }
     });
 
@@ -64,19 +65,25 @@ public final class CanopyItems {
     }
 
     /** A case holding these spools, its pages written. */
-    public static ItemStack caseOf(int mask, String first) {
+    public static ItemStack caseOf(int mask, String first, boolean delivered) {
         ItemStack stack = new ItemStack(SPOOL_CASE.get());
-        set(stack, mask, first);
+        set(stack, mask, first, delivered);
         return stack;
     }
 
-    /** {@code first}: what its owner told Marian the first time ("hopeful", "wary" or "alarm"), which is what spool 8 holds. */
-    public static void set(ItemStack stack, int mask, String first) {
+    /** {@code first}: what its owner told Marian the first time ("hopeful", "wary" or "alarm"), which is what spool 8 holds. {@code delivered}: STEWARD kept its word about spool 6. */
+    public static void set(ItemStack stack, int mask, String first, boolean delivered) {
         CustomData.update(DataComponents.CUSTOM_DATA, stack, (CompoundTag tag) -> {
             tag.putInt(MASK, mask);
             tag.putString(FIRST, first);
+            tag.putBoolean(DELIVERED, delivered);
         });
         write(stack);
+    }
+
+    /** The archive's label for a spool: yours says so once it has been delivered. */
+    public static Component filed(int spool, boolean delivered) {
+        return Component.translatable("spool.allclear." + (spool + 1) + ".filed" + (spool == 5 && delivered ? ".delivered" : ""));
     }
 
     /** One spool's letter, a page at a time. */
@@ -96,7 +103,7 @@ public final class CanopyItems {
         for (int i = 0; i < SPOOLS; i++) {
             if ((mask >> i & 1) == 0) continue;
             pages.add(Filterable.passThrough(Component.translatable("spool.allclear.label", Component.translatable("spool.allclear." + (i + 1) + ".title"),
-                    Component.translatable("spool.allclear." + (i + 1) + ".filed"))));
+                    filed(i, data != null && data.copyTag().getBoolean(DELIVERED)))));
             for (Component page : letter(i, first)) pages.add(Filterable.passThrough(page));
         }
         if (pages.isEmpty()) stack.remove(DataComponents.WRITTEN_BOOK_CONTENT);

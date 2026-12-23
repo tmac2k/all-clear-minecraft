@@ -343,6 +343,11 @@ public final class PorchlightGameTests {
             Ship.lighter(level, p, d, 0);
             h.assertTrue(level.getBlockState(pad.offset(1, 1, 1)).is(Blocks.CHEST) && !Ship.isHull(level, pad.offset(1, 1, 1)), "it does not come down on somebody's chest");
             level.setBlock(pad.offset(1, 1, 1), Blocks.AIR.defaultBlockState(), 3);
+            level.setBlock(pad.offset(2, 1, -2), Blocks.DIRT.defaultBlockState(), 3);
+            h.assertTrue(Ship.clear(level, pad), "a bank of earth at the doorstep is only the land");
+            level.setBlock(pad.offset(2, 1, -2), Blocks.STONE_BRICKS.defaultBlockState(), 3);
+            h.assertTrue(!Ship.clear(level, pad), "a wall there is somebody's");
+            level.setBlock(pad.offset(2, 1, -2), Blocks.DIRT.defaultBlockState(), 3);
             Ship.lighter(level, p, d, 0);
             h.assertTrue(at(h, o, Porchlight.LIGHTER_X, Porchlight.DECK1 + 2, Porchlight.LIGHTER_Z + 2) == Porchlight.SEAL, "its ports are shuttered on the way");
         });
@@ -356,6 +361,17 @@ public final class PorchlightGameTests {
         });
         h.runAfterDelay(400, () -> {
             h.assertTrue(d.lighterAt() == 0 && Ship.aboard(p), "and home again");
+            Ship.lighter(level, p, d, 0);
+        });
+        h.runAfterDelay(600, () -> {
+            h.assertTrue(d.lighterAt() == 1 && pad.equals(d.ground()), "out to the pad again");
+            BlockPos button = wreck.offset(2, 2, 3);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(p, net.minecraft.world.InteractionHand.MAIN_HAND, button,
+                    new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(button), net.minecraft.core.Direction.NORTH, button, false)));
+            h.assertTrue(wreck.equals(d.ground()), "the button by the wreck calls it there");
+        });
+        h.runAfterDelay(840, () -> {
+            h.assertTrue(d.lighterAt() == 1 && wreck.equals(d.ground()), "and it comes");
             done(h, p);
         });
     }

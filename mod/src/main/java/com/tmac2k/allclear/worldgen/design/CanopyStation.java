@@ -956,7 +956,7 @@ public final class CanopyStation {
         }
         f.lectern(-15, 1, 0, W, "Traffic", "Outbound: routed ARGUS.\nThis station: suppression.\n\nMars band: occupied.\nChannel occupied since: day seven.\n\nI keep the band clear so that nothing confusing reaches them.",
                 "Inbound from Mars: 14,612 messages.\nReceived: all.\nFiled: all.\nDelivered: none yet.\n\nEvery one is kept on level 2. Please ask if you would like to see the racks.",
-                "Unsigned transmitters calling Mars this morning: one.\n\nIt is yours. Good morning.");
+                "Unsigned transmitters allowed on the Mars band: none.\n\nGood morning.");
         f.sign(-8, 3, -4, E, "TRAFFIC CONTROL", "OUTBOUND: ARGUS", "THIS STATION:", "SUPPRESSION");
         f.sign(-8, 3, 4, E, "MARS BAND", "OCCUPIED", "SINCE DAY 7");
         f.sign(-8, 2, 4, E, "INBOUND: FILED", "OUTBOUND:", "SIGNED ONLY");

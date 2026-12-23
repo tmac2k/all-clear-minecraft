@@ -759,6 +759,37 @@ public final class CanopyGameTests {
         });
     }
 
+    /** Mars before the ring: the carrier comes down with the last one to get there, and not while a friend has it all ahead of them. */
+    @GameTest(template = PLATFORM, batch = "canopy_mars", timeoutTicks = 100)
+    public static void marsBeforeTheRing(GameTestHelper h) {
+        placed(h);
+        var state = com.tmac2k.allclear.world.AllClearState.get(h.getLevel().getServer());
+        var d = data(h);
+        ServerPlayer a = h.makeMockServerPlayerInLevel(), b = h.makeMockServerPlayerInLevel();
+        CanopyStory.onLogin(a);
+        com.tmac2k.allclear.story.Story.award(a, "marian_contact");
+        CanopyStory.reachedMars(a);
+        h.assertTrue(d.story().getInt(CanopyStory.HOLD) == CanopyHold.IDLE && CanopyStory.carrierUp(b), "a friend still has the ring to do");
+        // Whoever another test has left online is there too.
+        for (ServerPlayer q : h.getLevel().getServer().getPlayerList().getPlayers()) com.tmac2k.allclear.story.Story.award(q, "marian_contact");
+        CanopyStory.reachedMars(b);
+        h.assertTrue(d.story().getInt(CanopyStory.HOLD) == CanopyHold.DONE && state.has("carrier_cut"), "with everybody there, the carrier is down");
+        done(h, a, b);
+    }
+
+    /** The case held out: a crew member hears their own letter, or that it was left. */
+    @GameTest(template = PLATFORM, batch = "canopy_letters", timeoutTicks = 100)
+    public static void lettersReachTheCrew(GameTestHelper h) {
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        var crew = com.tmac2k.allclear.registry.ModEntities.CREW.get().create(h.getLevel());
+        crew.setVariant(1);
+        var held = com.tmac2k.allclear.registry.CanopyItems.caseOf(1, "", false);
+        h.assertTrue(com.tmac2k.allclear.story.CrewTalk.letter(p, crew, held) && com.tmac2k.allclear.story.Thoughts.queuedIds(p).contains("crew_adeyemi_letter"), "Adeyemi hears hers");
+        crew.setVariant(2);
+        h.assertTrue(com.tmac2k.allclear.story.CrewTalk.letter(p, crew, held) && com.tmac2k.allclear.story.Thoughts.queuedIds(p).contains("crew_voss_unread"), "Voss hears his was left");
+        done(h, p);
+    }
+
     /** Old saves: somebody with Marian already on the line holds every event. The station moves on with them only if nobody is playing it. */
     @GameTest(template = PLATFORM, batch = "canopy_old", timeoutTicks = 100)
     public static void oldSavesArePastIt(GameTestHelper h) {

@@ -516,6 +516,7 @@ public final class Ship {
             }
             outer = knownAtOuter && d.turnOuter;
             inner = atInner && !outer;
+            if (outer || inner) d.lockWas = 0;                                      // an empty lock has opened for somebody else
         } else {
             if (d.cycle == 0) {
                 d.cycle = now;
@@ -1093,6 +1094,10 @@ public final class Ship {
                 return;
             }
             if (d.ground == null) d.ground = groundSite(level);
+            if (d.ground == null) {
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.allclear.lighter_no_ground"), true);
+                return;
+            }
             if (first) {
                 level.getChunk(d.ground);
                 d.berths.put(d.dest, d.ground);
@@ -1244,8 +1249,9 @@ public final class Ship {
     /**
      * Level ground by the wreck. Due south of it first, so the door (which faces north) opens on the lander; then a
      * ring of spots round it, then wider rings. The first that is dry, nearly flat and nobody's, else the first
-     * tried that is nobody's: it never comes down on a base somebody has built by the wreck.
+     * tried that is nobody's, else null: it never comes down on a base somebody has built by the wreck.
      */
+    @Nullable
     private static BlockPos groundSite(ServerLevel level) {
         BlockPos crash = Anchors.block(level.getSeed(), Anchors.CRASH_SITE).orElse(level.getSharedSpawnPos());
         BlockPos first = null;
@@ -1266,7 +1272,7 @@ public final class Ship {
             if (first == null) first = spot;
             if (hi - lo <= 2 && level.getFluidState(new BlockPos(x + 2, hi - 1, z + 2)).isEmpty()) return spot;
         }
-        return first != null ? first : new BlockPos(crash.getX() - 2, Math.max(level.getSeaLevel(), crash.getY()), crash.getZ() + 56);
+        return first;
     }
 
     /** Whether a pod and its doorstep would stand in the open here: a pad somebody has built on is theirs until they clear it. */
@@ -1276,6 +1282,8 @@ public final class Ship {
             BlockPos at = g.offset(dx, dy, dz);
             level.getChunkAt(at);
             BlockState s = level.getBlockState(at);
+            // The doorstep is past the edge of the paving: a bank or a tree there is only the land, and is cleared for it.
+            if (dz == -2 && level.getBlockEntity(at) == null && !com.tmac2k.allclear.world.Net.built(s)) continue;
             if (!s.isAir() && !s.canBeReplaced()) return false;
         }
         return true;
@@ -1290,7 +1298,13 @@ public final class Ship {
         for (int dx = -1; dx <= 5; dx++) for (int dz = -3; dz <= 5; dz++) {
             level.getChunk(x + dx >> 4, z + dz >> 4);
             int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + dx, z + dz) - 1;
-            BlockState s = level.getBlockState(new BlockPos(x + dx, top, z + dz));
+            BlockState s = level.getBlockState(new BlockPos(x + dx, top, z + dz)), under = level.getBlockState(new BlockPos(x + dx, top - 1, z + dz));
+            if (com.tmac2k.allclear.world.Net.built(s)) return true;
+            // A trunk stands on earth or on more trunk; a log lying down, or over anything else, is somebody's floor or roof.
+            if (s.is(net.minecraft.tags.BlockTags.LOGS) && (s.hasProperty(net.minecraft.world.level.block.RotatedPillarBlock.AXIS) && s.getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS) != net.minecraft.core.Direction.Axis.Y
+                    || !under.is(net.minecraft.tags.BlockTags.LOGS) && !under.is(net.minecraft.tags.BlockTags.DIRT))) return true;
+            String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+            if (name.startsWith("smooth_") || name.startsWith("polished_") || name.startsWith("stripped_") || name.contains("concrete") || name.contains("bricks") || name.contains("tiles")) return true;
             if (s.is(net.minecraft.tags.BlockTags.PLANKS) || s.is(net.minecraft.tags.BlockTags.SLABS) || s.is(net.minecraft.tags.BlockTags.STAIRS) || s.is(net.minecraft.tags.BlockTags.FENCES)
                     || s.is(net.minecraft.tags.BlockTags.WOOL) || s.is(Blocks.COBBLESTONE) || s.is(Blocks.STONE_BRICKS) || s.is(Blocks.BRICKS) || s.is(Blocks.GLASS) || s.is(Blocks.FARMLAND)) return true;
         }
@@ -1480,7 +1494,7 @@ public final class Ship {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         Data d = Data.get(level.getServer());
         if (d.origin == null) return;
-        if (d.ground != null && event.getPos().closerThan(d.ground, 20)) {
+        if (d.berths.values().stream().anyMatch(g -> event.getPos().closerThan(g, 20))) {
             var near = event.getStructureHelper();
             if (near != null && near.resolve())
                 for (BlockPos p : near.getToPush()) if (inGroundPod(d, p)) { event.setCanceled(true); return; }

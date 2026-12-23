@@ -127,7 +127,7 @@ public final class CounterMoves {
         if (!broken) com.tmac2k.allclear.sky.CanopyStory.jamOver(p.server);   // slice E: the pylon relit for it goes dark again
         if (broken) {
             Story.award(p, "counter_unjam");
-            Thoughts.say(p, "marian_unjam", Thoughts.MARIAN);
+            Thoughts.say(p, com.tmac2k.allclear.sky.CanopyStory.accepted(p.server) ? "marian_unjam_accept" : "marian_unjam", Thoughts.MARIAN);
         }
     }
 

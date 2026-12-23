@@ -1,6 +1,7 @@
 {
   "message.allclear.lighter_away": "The lighter is away. Call it first.",
   "message.allclear.lighter_blocked": "Something is standing on the pad at %s. Clear it first.",
+  "message.allclear.lighter_no_ground": "No clear ground by the wreck. The lighter will not land on anything built.",
   "message.allclear.lighter_one": "Only one pad answers. Light another on the ground.",
   "message.allclear.lighter_to": "Lighter bound for: %s",
   "message.allclear.lighter_alt": "ALT %s",
@@ -491,7 +492,7 @@
   "message.allclear.hearing.abort": "The hearing is over. The Keystone can be used again.",
   "block.allclear.jammer_core": "Jammer Core",
   "message.allclear.jam.bearing": "STEWARD's mast: %s of here, about %s blocks.",
-  "message.allclear.relay.jammed": "Static on every band. Something near here is jamming the relay.",
+  "message.allclear.relay.jammed": "Static on every band. Something is jamming the relay.",
   "screen.allclear.mission.landing": "Landing point",
   "screen.allclear.mission.landing.wake": "From the Wake",
   "screen.allclear.mission.landing.wake.desc": "The whole story, from the crash.",

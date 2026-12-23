@@ -626,7 +626,7 @@ public final class Net {
         "paving", "panel", "plating", "chiseled", "pillar", "wool", "carpet", "torch", "lantern", "rail", "bars", "door", "sign", "asphalt", "road"};
 
     /** Whether a block is something made and set down, by a player or a ruin, not ground the world grew. */
-    static boolean built(BlockState s) {
+    public static boolean built(BlockState s) {
         if (s.isAir() || s.is(net.minecraft.tags.BlockTags.DIRT) || s.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) || s.is(net.minecraft.tags.BlockTags.SAND)
                 || s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(net.minecraft.tags.BlockTags.LEAVES) || s.is(net.minecraft.tags.BlockTags.TERRACOTTA)) return false;
         if (s.is(net.minecraft.tags.BlockTags.PLANKS) || s.is(net.minecraft.tags.BlockTags.STONE_BRICKS) || s.is(net.minecraft.tags.BlockTags.SLABS)
