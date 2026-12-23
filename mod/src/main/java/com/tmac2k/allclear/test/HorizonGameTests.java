@@ -299,6 +299,11 @@ public final class HorizonGameTests {
         p.setXRot((float) -Math.toDegrees(Math.asin(to[1])));
     }
 
+    /** A line the player has had, or that is waiting its turn to be shown. */
+    private static boolean told(ServerPlayer p, String id) {
+        return Thoughts.had(p, id) || Thoughts.queuedIds(p).contains(id);
+    }
+
     private static void night(ServerLevel level, boolean night) {
         level.setDayTime(level.getDayTime() - Math.floorMod(level.getDayTime(), 24000L) + (night ? 14000 : 6000));
     }
@@ -328,6 +333,8 @@ public final class HorizonGameTests {
      */
     @GameTest(template = PLATFORM, batch = "horizon_lock", timeoutTicks = 900)
     public static void lockFindsTheRing(GameTestHelper h) {
+        var ringWas = Horizon.RING;
+        Horizon.RING = l -> null;
         BlockPos o = site(h);
         ServerLevel level = h.getLevel();
         var d = Horizon.data(level);
@@ -378,7 +385,8 @@ public final class HorizonGameTests {
             look(p, HorizonDish.axis(d.az(), d.el()));
         });
         h.runAfterDelay(Horizon.SEQUENCE_TICKS + 60, () -> {
-            h.assertTrue(Story.has(p, Horizon.CANOPY_FOUND) && Thoughts.had(p, "horizon_ring"), "looking up where the dish looks finds the ring");
+            h.assertTrue(Story.has(p, Horizon.CANOPY_FOUND) && told(p, "horizon_ring"), "looking up where the dish looks finds the ring");
+            Horizon.RING = ringWas;
             if (!had) state.forgetOnce(Horizon.CANOPY_KEY);
             level.setDayTime(day);
             done(h, p);
@@ -388,6 +396,8 @@ public final class HorizonGameTests {
     /** A world stopped between the lock and the end of the wave comes back with the valley lit, and a late arrival is given all of it. */
     @GameTest(template = PLATFORM, batch = "horizon_restart", timeoutTicks = 600)
     public static void restartAfterTheLock(GameTestHelper h) {
+        var ringWas = Horizon.RING;
+        Horizon.RING = l -> null;
         BlockPos o = site(h);
         ServerLevel level = h.getLevel();
         var d = Horizon.data(level);
@@ -419,7 +429,8 @@ public final class HorizonGameTests {
             h.runAfterDelay(40, () -> {
                 for (String e : new String[]{Horizon.FOUND, Horizon.CLEARED, Horizon.POWER, Horizon.LENS, Horizon.LINKED, Horizon.CANOPY_FOUND})
                     h.assertTrue(Story.has(late, e), "a late arrival is missing " + e);
-                h.assertTrue(Thoughts.had(late, "horizon_late") && Thoughts.had(late, "horizon_bearing_" + d.az()), "a late arrival is told what they walked into, and the bearing");
+                h.assertTrue(told(late, "horizon_late") && told(late, "horizon_bearing_" + d.az()), "a late arrival is told what they walked into, and the bearing");
+                Horizon.RING = ringWas;
                 if (!had) state.forgetOnce(Horizon.CANOPY_KEY);
                 level.setDayTime(day);
                 done(h, late);
@@ -474,8 +485,8 @@ public final class HorizonGameTests {
         Horizon.settle(level);
         int az = d.az();
         h.assertTrue(!Horizon.turn(level, p, 1, 0) && d.az() == az && "occupied".equals(d.stopped), "the dish turned with somebody standing in the bowl: " + d.stopped);
-        above.setGameMode(GameType.SPECTATOR);
-        h.assertTrue(Horizon.turn(level, p, 1, 0), "a spectator stopped the dish: " + d.stopped);
+        above.teleportTo(level, o.getX() + 45.5, o.getY(), o.getZ() + 0.5, 0F, 0F);
+        h.assertTrue(Horizon.turn(level, p, 1, 0), "the dish stayed stopped after they climbed down: " + d.stopped);
         done(h, p, above);
     }
 

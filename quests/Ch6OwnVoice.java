@@ -80,7 +80,7 @@ final class Ch6OwnVoice {
                         "",
                         "The Restless have nested in the bowl. Nothing turns until they are gone.",
                         "",
-                        "&6Pack for it: a weapon, and a block of Domeglass.&r")
+                        "&6Pack a weapon, and a block of Domeglass.&r")
                 .more("The tower door faces the control building. The ladder inside runs the whole way: through the tower, the deck and the dish's own hub.",
                         "",
                         "Each nest wakes when you come close, and once more when its heart breaks. There is room to fight in the bowl and nowhere to fall but in.")
@@ -101,7 +101,7 @@ final class Ch6OwnVoice {
 
         c.quest("lens", 4, 0).title("The Lens").icon("allclear:domeglass").after("power")
                 .subtitle("No glass left on Earth is cut for it")
-                .todo("Carry a block of Domeglass up the tower ladder, through the dish, to the platform under the feed horn. Break the cracked lens out of the horn and place the Domeglass there.")
+                .todo("Carry Domeglass up the tower ladder to the platform under the feed horn. Break out the cracked lens and place the Domeglass there.")
                 .desc("The feed horn's lens cracked in a frost, long ago, and there was never a spare.",
                         "",
                         "The dome at home is made of glass that passes their band. &6The Porchlight carries it&r, in the refuge and further aft.")
@@ -125,7 +125,7 @@ final class Ch6OwnVoice {
 
         c.quest("lock", 8, 0).title("Line of Sight").icon("minecraft:ochre_froglight").shape("hexagon").size(1.5).after("net")
                 .subtitle("By hand, until it hears something")
-                .todo("At the console, turn the AZIMUTH and ELEVATION hand wheels (sneak to turn back). Sweep until the lamps beside the window come on, then follow them. On seven lamps, close the LOCK RELAY.")
+                .todo("At the console, turn the AZIMUTH and ELEVATION wheels (sneak to turn back). Sweep until lamps light by the window, then follow them. On seven, close the LOCK RELAY.")
                 .desc("Nobody has pointed this dish at anything in forty years. It turns by hand: one wheel swings it round, the other tips it down from the zenith.",
                         "",
                         "The lamps in the two pillars beside the window are the signal. &6More lamps, closer.&r")
@@ -154,7 +154,7 @@ final class Ch6OwnVoice {
                         "",
                         "The sky deepens on the way up and the air goes thin. &6A cracked visor will not hold.&r")
                 .event("canopy_aboard", "Fly up to the ring and go aboard")
-                .give("minecraft:cooked_beef", 8).xp(250);
+                .give("allclear:cradlium_ingot", 6).give("minecraft:cooked_beef", 8).xp(250);
 
         c.quest("staff", 2, 0).hidden().title("Good Morning").icon("allclear:still_banner").after("climb")
                 .subtitle("Somebody works here")

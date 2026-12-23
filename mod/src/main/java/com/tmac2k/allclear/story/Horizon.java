@@ -285,11 +285,11 @@ public final class Horizon {
     }
 
     /**
-     * Where the ring is, for the dish to find. The seam to the next slice: by default the anchor {@code "canopy"} if
-     * the world has one; the ring's own code may set this to answer from wherever it keeps its origin. Null while
-     * the ring has no place yet, and then the dish looks to a bearing of its own that never changes.
+     * Where the ring is, for the dish to find: the centre of its floor, from the ring's own code. Null while the ring
+     * has no place yet, and then the dish looks to a bearing of its own that never changes. A field so tests can
+     * put the ring where they like.
      */
-    public static java.util.function.Function<ServerLevel, BlockPos> RING = level -> Anchors.block(level.getSeed(), "canopy").orElse(null);
+    public static java.util.function.Function<ServerLevel, BlockPos> RING = level -> com.tmac2k.allclear.sky.Canopy.origin(level.getServer());
 
     /** Where the dish must end up looking: the ring's place if it has one, else null. */
     @Nullable
@@ -710,7 +710,10 @@ public final class Horizon {
             relight(level, d);
             mend(level, d);
         }
-        if (t % 100 == 0) for (ServerPlayer p : server.getPlayerList().getPlayers()) offSite(level, d, p);
+        if (t % 100 == 0) {
+            for (ServerPlayer p : server.getPlayerList().getPlayers()) offSite(level, d, p);
+            mark(level, d);
+        }
     }
 
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
@@ -740,6 +743,12 @@ public final class Horizon {
         } finally {
             Story.quiet = was;
         }
+    }
+
+    /** Once the dish has locked, what it found is on the net map, in cyan. The map's list is not saved, so it is put back after a restart. */
+    private static void mark(ServerLevel level, Data d) {
+        BlockPos ring = d.locked ? target(level) : null;
+        if (ring != null) com.tmac2k.allclear.world.Net.steward("CANOPY", ring);
     }
 
     /** Everywhere: the retroactive award, and the moment the site becomes known. */
@@ -1554,6 +1563,7 @@ public final class Horizon {
         d.lockAt = level.getGameTime();
         d.setDirty();
         AllClearState.get(level).firstTime(CANOPY_KEY);
+        mark(level, d);
         lever(level, d, Horizon01.LOCK_RELAY, true);
         sound(level, control(d, Horizon01.LOCK_RELAY), SoundEvents.ANVIL_LAND, 0.7F, 0.5F);
         // Nothing already waiting to be said talks over what follows.
@@ -1671,7 +1681,14 @@ public final class Horizon {
         return d.gen ? d.yard ? spot(p, 60, 1, 6) : spot(p, 82, 1, 28) : spot(p, 53, 1, 28);
     }
 
-    /** The chapter's steps at the ear, between the relay going up and whatever answers. */
+    /** The station, for the marker, once the player has found it. */
+    @Nullable
+    private static GlobalPos ring(ServerPlayer p) {
+        BlockPos ring = target(p.server.overworld());
+        return ring == null || !Story.has(p, CANOPY_FOUND) ? null : GlobalPos.of(Level.OVERWORLD, ring);
+    }
+
+    /** The chapter's steps at the ear and on what it finds, between the relay going up and whatever answers. */
     static final List<Guidance.Step> STEPS = List.of(
             Guidance.Step.event("ear", FOUND).at(p -> spot(p, 0, 1, 0)),
             Guidance.Step.event("ear_clear", CLEARED).at(p -> spot(p, 0, HorizonDish.P + HorizonDish.V0 + 2, 0)).counting(3, p -> Data.get(p.server).nestsDown()),
@@ -1679,7 +1696,15 @@ public final class Horizon {
             Guidance.Step.event("ear_lens", LENS).at(p -> spot(p, 0, HorizonDish.PLATFORM_Y + 1, 0)),
             Guidance.Step.event("ear_link", LINKED).at(p -> spot(p, 54, 1, 5))
                     .counting(NET_NEEDED, p -> Math.min(NET_NEEDED, AllClearState.get(p.server).keysStarting(NET_PREFIX).size())),
-            Guidance.Step.event("ear_turn", CANOPY_FOUND).at(p -> spot(p, 54, 1, 1)).counting(7, p -> Math.min(7, Data.get(p.server).meter())));
+            Guidance.Step.event("ear_turn", CANOPY_FOUND).at(p -> spot(p, 54, 1, 1)).counting(7, p -> Math.min(7, Data.get(p.server).meter())),
+            // What the dish found, beat by beat, with the marker on the station itself.
+            Guidance.Step.event("ring_aboard", "canopy_aboard").at(Horizon::ring),
+            Guidance.Step.event("ring_staff", "canopy_staff").at(Horizon::ring),
+            // The archive can be left for later: whoever has gone on to the carrier is past it.
+            Guidance.Step.when("ring_archive", p -> Story.has(p, "canopy_archive") || Story.has(p, "canopy_route")).at(Horizon::ring),
+            Guidance.Step.event("ring_route", "canopy_route").at(Horizon::ring),
+            Guidance.Step.event("ring_offer", "canopy_offer").at(Horizon::ring),
+            Guidance.Step.event("ring_cut", "carrier_cut").at(Horizon::ring));
 
     /** The chapter's card with the ear's steps put in after the relay's site check. */
     static List<Guidance.Step> splice(List<Guidance.Step> chapter) {
