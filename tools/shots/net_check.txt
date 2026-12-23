@@ -1,34 +1,27 @@
-# The net, slice C: a short re-check of the far light, the aligned dish from its front, and the net map.
+# The net, slice C: a short re-check of the repeater's mast by day and lit, and the net map.
 size 1600 900
-world shots_net2 20261222
+world shots_net3 20261222
 wait 300
 run gamemode spectator
 run weather clear
 run time set 6000
 run gamerule doDaylightCycle false
 gui off
-run allclear goto station_4
-wait 700
-run allclear net view 6 0 0 0 0 0
-wait 500
-run allclear net 4
-wait 40
-run allclear net view 4 -14 8 22 -147 -18
-wait 100
-shot net_d4_dish_front
-run time set 18000
-run allclear goto station_3
-wait 700
-run allclear net 3
-wait 40
-run allclear net view 3 -150 24 130 -131 -4
-wait 160
-shot net_n3_tower_far
 run allclear goto station_1
 wait 700
+run allclear net view 1 11 6 13 139 -8
+wait 100
+shot net_d1_repeater_wide
+run allclear net view 1 2 1 1 160 4
+wait 60
+shot net_d1_repeater_cabinet
+run time set 18000
 run allclear net 1
 wait 40
-run allclear net view 1 40 30 46 139 14
+run allclear net view 1 11 6 13 139 -8
+wait 100
+shot net_n1_repeater_lit
+run allclear net view 1 70 40 80 139 12
 wait 100
 shot net_n1_repeater_far
 run allclear net map

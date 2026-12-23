@@ -46,7 +46,7 @@ public final class NetStations {
         public static final String NAME = "net_repeater";
         public static final int RADIUS = 8;
         /** The battery cradle, the board rack and the speaker between them; the beacon on the mast. */
-        public static final int[] BATTERY = {-1, 0, -3}, BOARD = {1, 0, -3}, SPEAKER = {0, 0, -3}, TOP = {0, 10, 0};
+        public static final int[] BATTERY = {-1, 0, -3}, BOARD = {1, 0, -3}, SPEAKER = {0, 0, -3}, TOP = {0, 16, 0};
         public static final BlockState BATTERY_EMPTY = Blocks.WAXED_EXPOSED_COPPER_GRATE.defaultBlockState();
         public static final BlockState BATTERY_FITTED = Blocks.REDSTONE_BLOCK.defaultBlockState();
         public static final BlockState BOARD_EMPTY = Blocks.CHISELED_BOOKSHELF.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH);
@@ -59,12 +59,12 @@ public final class NetStations {
 
         @Override
         public void build(Builder b) {
-            for (int x = -5; x <= 5; x++)
-                for (int z = -5; z <= 5; z++) {
+            for (int x = -7; x <= 7; x++)
+                for (int z = -7; z <= 7; z++) {
                     if (!b.columnInChunk(x, z)) continue;
-                    NetKit.clearGrowth(b, x, -2, z, 18);
+                    NetKit.clearGrowth(b, x, -2, z, 26);
                     if (Math.abs(x) <= 3 && Math.abs(z) <= 3) {
-                        b.clearAbove(x, 0, z, 14);
+                        b.clearAbove(x, 0, z, 20);
                         // The pad: one corner has sunk and broken away.
                         boolean broken = x + z >= 5 && b.chance(x, -1, z, 76, 0.7);
                         b.set(x, -1, z, broken ? Blocks.COARSE_DIRT.defaultBlockState() : NetKit.paving(b, x, -1, z));
@@ -78,7 +78,12 @@ public final class NetStations {
             // The mast: a girder on a footing, braced, two sector plates on a cross-arm, the beacon and the whip.
             for (int[] f : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
                 b.set(f[0], 0, f[1], NetKit.stairs(Blocks.STONE_BRICK_STAIRS.defaultBlockState(), f[0] > 0 ? Direction.WEST : f[0] < 0 ? Direction.EAST : f[1] > 0 ? Direction.NORTH : Direction.SOUTH));
-            for (int y = 0; y <= 9; y++) b.set(0, y, 0, NetKit.girder());
+            for (int y = 0; y < TOP[1]; y++) b.set(0, y, 0, NetKit.girder());
+            // A second cross-arm higher up, a link drum on it looking the way the net runs, and a climbing ring.
+            for (int x = -2; x <= 2; x++) if (x != 0) b.set(x, 12, 0, BARS);
+            b.set(2, 13, 0, Blocks.WHITE_CONCRETE.defaultBlockState());
+            b.set(-2, 13, 0, NetKit.plate(Direction.WEST));
+            for (int[] f : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) b.set(f[0], 10, f[1], BARS);
             for (int y : new int[] {3, 6}) {
                 b.set(1, y, 0, BARS);
                 b.set(-1, y, 0, BARS);
@@ -90,8 +95,8 @@ public final class NetStations {
                 b.set(0, y, -2, NetKit.plate(Direction.NORTH));
             }
             b.set(TOP[0], TOP[1], TOP[2], BEACON);
-            b.set(0, 11, 0, ROD);
-            b.set(0, 12, 0, ROD);
+            b.set(0, TOP[1] + 1, 0, ROD);
+            b.set(0, TOP[1] + 2, 0, ROD);
 
             // The cabinet on the north edge: cradle, speaker, rack; a status lamp over the speaker; a rain hood.
             b.set(BATTERY[0], BATTERY[1], BATTERY[2], BATTERY_EMPTY);
