@@ -52,12 +52,12 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public final class Horizon01 implements Design {
     public static final String NAME = "horizon";
     /** Everything is within this many blocks of the origin, sideways. */
-    public static final int RADIUS = 120;
+    public static final int RADIUS = 160;
 
     // ---------------------------------------------------------------- variant: pose and light zones
 
     /** Light zones: the three power stages, the net link, the lock, four rings of the valley, and two flags the status board shows. */
-    public static final int GEN = 0, YARD = 1, CTRL = 2, LINK = 3, LOCK = 4, VALLEY = 5, CLEARED = 9, LENS = 10, ZONES = 11;
+    public static final int GEN = 0, YARD = 1, CTRL = 2, LINK = 3, LOCK = 4, VALLEY = 5, CLEARED = 9, LENS = 10, OPEN = 11, ZONES = 12;
     /** The signal meter's eight lamps are zones {@code METER} to {@code METER + 7}. */
     public static final int METER = 20;
     public static final int ALL_LIT = (1 << ZONES) - 1;
@@ -77,10 +77,10 @@ public final class Horizon01 implements Design {
     // ---------------------------------------------------------------- lamps and controls, reported as they are placed
 
     /** Lamp kinds: a ceiling panel, a street lamp's head, a console screen, the exhaust stack's fire, a meter lamp, a status lamp. */
-    public static final int PANEL = 0, STREET = 1, SCREEN = 2, FIRE = 3, AMBER = 4, STATUS = 5;
+    public static final int PANEL = 0, STREET = 1, SCREEN = 2, FIRE = 3, AMBER = 4, STATUS = 5, PAPER = 6;
     /** Controls, by what they do. */
     public static final int FUEL = 1, START = 2, BREAKER_INCOMER = 3, BREAKER_T1 = 4, BREAKER_FEEDER = 5, BUS = 6, CONSOLE = 7, NET = 8,
-            WHEEL_AZ = 9, WHEEL_EL = 10;
+            WHEEL_AZ = 9, WHEEL_EL = 10, LOCK_RELAY = 11;
 
     /** What a build reports: lamps (cell, and zone | kind << 8 | facing << 12), controls (cell to id), nest cells and the three nest hearts. */
     public static final class Rec {
@@ -105,9 +105,9 @@ public final class Horizon01 implements Design {
             case STREET -> lit ? Blocks.OCHRE_FROGLIGHT.defaultBlockState() : Blocks.BROWN_STAINED_GLASS.defaultBlockState();
             case SCREEN -> ModBlocks.MONITOR.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, face.getAxis().isVertical() ? Direction.NORTH : face)
                     .setValue(com.tmac2k.allclear.block.MonitorBlock.DAY, lit ? 1 + (meta >> 16 & 3) : 7);
+            case PAPER -> lit ? mod("mcwlights:orange_paper_lamp", Blocks.OCHRE_FROGLIGHT.defaultBlockState()) : AIR;
             case FIRE -> Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, lit).setValue(CampfireBlock.SIGNAL_FIRE, true);
-            case AMBER -> lit ? Blocks.OCHRE_FROGLIGHT.defaultBlockState() : Blocks.GRAY_CONCRETE.defaultBlockState();
-            case STATUS -> lit ? Blocks.VERDANT_FROGLIGHT.defaultBlockState() : Blocks.GRAY_CONCRETE.defaultBlockState();
+            case AMBER, STATUS -> Blocks.WAXED_COPPER_BULB.defaultBlockState().setValue(net.minecraft.world.level.block.CopperBulbBlock.LIT, lit);
             default -> lit ? mod("simplylight:illuminant_block_on", Blocks.OCHRE_FROGLIGHT.defaultBlockState())
                     : mod("simplylight:illuminant_block", Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState());
         };
@@ -140,8 +140,23 @@ public final class Horizon01 implements Design {
     }
     /** A hand wheel: Create's valve handle in the pack, a grindstone without it. */
     public static BlockState wheel() {
-        return turned(mod("create:copper_valve_handle", s(Blocks.GRINDSTONE).setValue(GrindstoneBlock.FACE, AttachFace.FLOOR).setValue(GrindstoneBlock.FACING, Direction.NORTH)), Direction.UP);
+        return turned(mod("create_connected:large_crank_wheel", s(Blocks.GRINDSTONE).setValue(GrindstoneBlock.FACE, AttachFace.FLOOR).setValue(GrindstoneBlock.FACING, Direction.NORTH)), Direction.UP);
     }
+    /**
+     * The block a control is, thrown or not. The site's keeper rebuilds controls from this, by what they do, so
+     * nothing about them is saved but where they are.
+     */
+    public static BlockState controlState(int id, boolean on) {
+        return switch (id) {
+            case FUEL -> lever(Direction.WEST, on);
+            case START -> lever(Direction.EAST, on);
+            case BREAKER_INCOMER, BREAKER_T1, BREAKER_FEEDER, BUS -> lever(Direction.NORTH, on);
+            case CONSOLE, LOCK_RELAY -> floorLever(Direction.EAST, on);
+            case NET -> s(Blocks.STONE_BUTTON).setValue(ButtonBlock.FACE, AttachFace.WALL).setValue(ButtonBlock.FACING, Direction.EAST);
+            default -> wheel();
+        };
+    }
+
     private static BlockState flywheel() {
         BlockState x = Builder.foreign("create:flywheel", "axis=x");
         return x != null ? x : s(Blocks.CHISELED_DEEPSLATE);
@@ -197,6 +212,18 @@ public final class Horizon01 implements Design {
             if (!has(x, z)) return;
             b.set(x, y, z, s(Blocks.OAK_WALL_SIGN).setValue(WallSignBlock.FACING, facing));
             b.data(x, y, z, tag -> tag.put("front_text", signText(lines)));
+        }
+
+        /** A sign whose words glow white: the motto and the tally, and nothing else on the site. */
+        void glow(int x, int y, int z, Direction facing, String... lines) {
+            if (!has(x, z)) return;
+            b.set(x, y, z, s(Blocks.OAK_WALL_SIGN).setValue(WallSignBlock.FACING, facing));
+            b.data(x, y, z, tag -> {
+                CompoundTag text = signText(lines);
+                text.putString("color", "white");
+                text.putBoolean("has_glowing_text", true);
+                tag.put("front_text", text);
+            });
         }
 
         /** One thing in a barrel. */
@@ -283,6 +310,7 @@ public final class Horizon01 implements Design {
         yard(k);
         workshop(k);
         bunkhouse(k);
+        garden(k);
         gatehouse(k);
         outliers(k);
         standards(k);
@@ -302,7 +330,7 @@ public final class Horizon01 implements Design {
     // ---------------------------------------------------------------- ground
 
     /** Blocks outside the graded ground (the dish's pad and the compound east of it); zero or less inside. */
-    static double outside(int x, int z) {
+    public static double outside(int x, int z) {
         double dish = Math.hypot(x, z) - 46;
         double dx = Math.max(Math.max(34 - x, x - 104), 0), dz = Math.max(Math.max(-44 - z, z - 62), 0);
         return Math.min(dish, Math.hypot(dx, dz));
@@ -467,7 +495,8 @@ public final class Horizon01 implements Design {
     private static void dish(K k) {
         int reach = HorizonDish.REACH;
         if (!k.hits(-reach, -reach, reach, reach)) return;
-        boolean lens = on(LENS, k.v), beacons = on(LOCK, k.v);
+        int lens = on(LENS, k.v) ? HorizonDish.FITTED : on(OPEN, k.v) ? HorizonDish.EMPTY : HorizonDish.CRACKED;
+        boolean beacons = on(LOCK, k.v);
         for (var e : HorizonDish.cells(az(k.v), el(k.v)).long2ByteEntrySet()) {
             int x = BlockPos.getX(e.getLongKey()), z = BlockPos.getZ(e.getLongKey());
             if (!k.has(x, z)) continue;
@@ -539,12 +568,19 @@ public final class Horizon01 implements Design {
         boolean up = on(CTRL, k.v);
         shell(k, 50, -12, 74, 10, 4, WHITE, GREY, s(Blocks.CALCITE), GREY, STONE);
         parapet(k, 50, -12, 74, 10, 5, GREY);
+        bay(k);
         // A raised floor of tiles.
         for (int x = 51; x <= 73; x++) for (int z = -11; z <= 9; z++) if ((x + z & 1) == 0) k.set(x, -1, z, s(Blocks.POLISHED_ANDESITE));
         // The long window on the dish; two panes gone, and the weather has come in through them.
         for (int z = -9; z <= 7; z++)
-            for (int y = 1; y <= 3; y++)
+            for (int y = 1; y <= 7; y++)
                 k.set(50, y, z, Math.floorMod(z, 4) == 3 ? WHITE : (z == -6 || z == 4) && y < 3 ? AIR : mod("create:industrial_iron_window", GLASS));
+        // The signal meter, in the two pillars that flank the bay the operator looks through: eight lamps, floor to lintel.
+        for (int i = 0; i < 8; i++) {
+            k.lamp(50, i, 3, AMBER, METER + i);
+            k.lamp(50, i, -1, AMBER, METER + i);
+        }
+        k.sign(51, 3, 3, Direction.EAST, "SIGNAL", "MORE LAMPS", "CLOSER");
         for (int z : new int[]{-7, -6, -5, 3, 4, 5}) k.set(51, 0, z, CARPET);
         k.set(51, 0, 6, s(Blocks.FERN));
         k.set(51, -1, 6, MOSS);
@@ -560,23 +596,25 @@ public final class Horizon01 implements Design {
         k.fill(63, 1, -9, 63, 2, -8, GLASS);
         k.fill(64, 0, -1, 73, 3, -1, WHITE);
         // Ceiling lights.
-        for (int x : new int[]{53, 57, 61}) for (int z : new int[]{-8, -3, 2, 7}) k.lamp(x, 4, z, PANEL, CTRL);
+        for (int x : new int[]{53, 57, 61}) for (int z : new int[]{-8, -3, 2, 7}) k.lamp(x, 8, z, PANEL, CTRL);
         for (int x : new int[]{66, 70}) for (int z : new int[]{-8, -4, 2, 7}) k.lamp(x, 4, z, PANEL, CTRL);
 
         // --- the control room: a console desk under the window, the operator looking out at the dish.
         for (int z = -8; z <= 8; z++) k.plant(52, 0, z, "create:andesite_casing", s(Blocks.POLISHED_ANDESITE));
         for (int z : new int[]{-8, -7, -6, 7, 8}) k.lamp(52, 1, z, SCREEN, CTRL, Direction.EAST);
         k.plant(52, 1, -4, "create:speedometer", s(Blocks.DAYLIGHT_DETECTOR), Direction.EAST);
-        k.control(52, 1, -3, floorLever(Direction.EAST, up), CONSOLE);
+        k.control(52, 1, -3, controlState(CONSOLE, up), CONSOLE);
         k.sign(53, 0, -3, Direction.EAST, "CONSOLE", "START");
-        k.control(52, 1, 0, wheel(), WHEEL_AZ);
+        k.control(52, 1, 0, controlState(WHEEL_AZ, false), WHEEL_AZ);
         k.sign(53, 0, 0, Direction.EAST, "AZIMUTH", "USE: CLOCKWISE", "SNEAK: BACK");
-        k.control(52, 1, 2, wheel(), WHEEL_EL);
+        k.control(52, 1, 2, controlState(WHEEL_EL, false), WHEEL_EL);
         k.sign(53, 0, 2, Direction.EAST, "ELEVATION", "USE: LOWER", "SNEAK: RAISE");
+        k.control(52, 1, 1, controlState(LOCK_RELAY, on(LOCK, k.v)), LOCK_RELAY);
+        k.sign(53, 0, 1, Direction.EAST, "LOCK RELAY", "CLOSE ON", "SEVEN LAMPS");
         k.plant(52, 1, 5, "ae2:crafting_monitor", s(Blocks.LODESTONE), Direction.EAST);
-        k.control(53, 1, 5, s(Blocks.STONE_BUTTON).setValue(ButtonBlock.FACE, AttachFace.WALL).setValue(ButtonBlock.FACING, Direction.EAST), NET);
+        k.control(53, 1, 5, controlState(NET, false), NET);
         k.sign(53, 0, 5, Direction.EAST, "NET LINK", "PRESS", "TO POLL");
-        for (int z : new int[]{-7, -2, 1, 4}) k.set(54, 0, z, chair(Direction.WEST));
+        for (int z : new int[]{-7, -2, 1, 4}) k.set(54, 0, z, mod("create:gray_seat", chair(Direction.WEST)));
         k.set(55, 0, 7, chair(Direction.NORTH));                             // one chair pushed back, as it was left
         // The status board on the north wall: five lamps for what the dish needs, eight for what it hears.
         int[] flags = {CLEARED, CTRL, LENS, LINK, LOCK};
@@ -585,8 +623,6 @@ public final class Horizon01 implements Design {
             k.lamp(54 + i, 2, -12, STATUS, flags[i]);
             k.sign(54 + i, 1, -11, Direction.SOUTH, names[i]);
         }
-        for (int i = 0; i < 8; i++) k.lamp(53 + i, 3, -12, AMBER, METER + i);
-        k.sign(60, 2, -11, Direction.SOUTH, "SIGNAL", "ABOVE");
         // The plotting table, the observing log, cold coffee.
         k.set(57, 0, -1, s(Blocks.CARTOGRAPHY_TABLE));
         k.set(58, 0, -1, s(Blocks.CARTOGRAPHY_TABLE));
@@ -596,12 +632,12 @@ public final class Horizon01 implements Design {
         k.lectern(58, 0, 1, Direction.SOUTH, "HORIZON-01 observing log", "Station chief",
                 "HORIZON-01\nDeep space tracking\nProject Lifeboat ground segment\n\nObserving log, last book.\n\nKept by the chief, signed every night.",
                 "Tracked the Lifeboat out to loss of signal. Nominal the whole way. Four of us cried and Dani said it was the dust.\n\nThey said they would call when they were down.",
-                "The night they should have called, a carrier came up across the whole band. One tone, flat, wide as everything.\n\nIt is not theirs. Theirs had a voice in it.",
+                "Seven days after they were down, a carrier came up across the whole band. One tone, flat, wide as everything.\n\nIt is not theirs. Theirs had a voice in it.",
                 "We turned the dish on it by hand. It is not in deep space. It is above us, and it does not move against the stars the way a ship would.\n\nIt is a ring.",
                 "There is nothing to hear under it. We listen anyway. Somebody on the other end is going to try.\n\nI wired the road lamps to the lock relay. If the valley is ever lit, we have them.",
                 "Feed lens cracked in the frost. No spare, and no glass left on Earth cut for their band.\n\nSun says they will have some. They took the furnace with them.\n\nNight 1 126. Nothing under it. Again.");
         k.sign(62, 2, -3, Direction.WEST, "LAST POINTING", "AZ STOWED", "EL 90");
-        k.sign(62, 2, -2, Direction.WEST, "SOURCE", "NOT IN THE", "CATALOGUE");
+        k.sign(62, 2, -2, Direction.WEST, "SEARCH", "ONE NOTCH DOWN", "ONCE ROUND", "THEN THE NEXT");
         k.sign(62, 2, -1, Direction.WEST, "IT IS LOUDER", "THAN THE SUN");
         k.sign(62, 2, 1, Direction.WEST, "NOBODY TOUCH", "THE WHEELS", "WITH THE BOWL", "OCCUPIED");
         k.keepsake(62, 0, 8, "minecraft:spyglass", "Okonkwo's reading glasses", "One arm mended with fuse wire.");
@@ -641,7 +677,7 @@ public final class Horizon01 implements Design {
             for (int y = 0; y <= 2; y++)
                 k.plant(x, y, 8, y == 1 && x == 68 ? "mekanism:induction_port" : "mekanism:induction_casing", y == 1 && x == 68 ? s(Blocks.LODESTONE) : DARK);
         k.fill(66, 0, 9, 69, 2, 9, DARK);
-        k.control(67, 1, 7, lever(Direction.NORTH, up), BUS);
+        k.control(67, 1, 7, controlState(BUS, up), BUS);
         k.sign(68, 1, 7, Direction.NORTH, "STATION BUS", "CLOSE AFTER", "YARD FEEDER");
         k.plant(65, 0, 2, "createaddition:modular_accumulator", s(Blocks.WAXED_COPPER_BLOCK));
         k.plant(65, 0, 3, "createaddition:modular_accumulator", s(Blocks.WAXED_COPPER_BLOCK));
@@ -673,7 +709,7 @@ public final class Horizon01 implements Design {
         for (int y = 5; y <= 7; y++) k.set(70, y, -10, s(Blocks.LIGHTNING_ROD));
         k.plant(66, 5, 4, "factory_blocks:fan", s(Blocks.DISPENSER), Direction.UP);
         k.plant(67, 5, 4, "factory_blocks:fan_malfunction", s(Blocks.DISPENSER), Direction.UP);
-        for (int x = 52; x <= 72; x++) for (int z = -10; z <= 8; z++) if (k.n(x, 8, z, 43) < 0.1) k.set(x, 5, z, CARPET);
+        for (int x = 52; x <= 72; x++) for (int z = -10; z <= 8; z++) if (k.n(x, 8, z, 43) < 0.1) k.set(x, x <= 63 ? 9 : 5, z, CARPET);
     }
 
     private static void generator(K k) {
@@ -737,7 +773,7 @@ public final class Horizon01 implements Design {
         }
         k.sign(48, 0, 31, Direction.EAST, "No 1", "SEIZED", "DO NOT", "BAR OVER");
         k.sign(48, 0, 41, Direction.EAST, "No 3", "ROBBED FOR", "No 2");
-        k.control(53, 1, 35, lever(Direction.EAST, run), START);
+        k.control(53, 1, 35, controlState(START, run), START);
         k.sign(53, 1, 36, Direction.EAST, "No 2 START", "FUEL COCK", "FIRST");
         k.set(46, 0, 43, s(Blocks.ANVIL));
         k.stock(47, 0, 43, "minecraft:iron_ingot", 6);
@@ -747,8 +783,8 @@ public final class Horizon01 implements Design {
                 k.set(x, 0, z, s(Blocks.STONE_BRICK_WALL));
                 for (int y = 1; y <= 3; y++) k.plant(x, y, z, "create:fluid_tank", s(Blocks.WAXED_EXPOSED_COPPER));
             }
-        k.control(61, 1, 35, lever(Direction.WEST, run), FUEL);
-        k.sign(61, 2, 35, Direction.WEST, "DAY TANK", "FUEL COCK", "HALF FULL", "(GOOD LUCK)");
+        k.control(61, 1, 35, controlState(FUEL, run), FUEL);
+        k.sign(61, 2, 35, Direction.WEST, "DAY TANK", "FUEL COCK", "HALF FULL");
         for (int x = 54; x <= 61; x++) k.set(x, 0, 37, chain(Direction.Axis.X));
         // The switchboard on the east wall.
         String[] panel = {"factory_blocks:bcircuit", "factory_blocks:gcircuit", "factory_blocks:cables", "factory_blocks:pgcircuit"};
@@ -838,7 +874,7 @@ public final class Horizon01 implements Design {
         k.set(83, 0, 25, BARS);
         k.set(84, 0, 25, BARS);
         k.fill(79, 0, 26, 79, 1, 26, DEEP);
-        k.sign(79, 1, 25, Direction.NORTH, "DANGER", "11 000 VOLTS", "SOMETIMES");
+        k.sign(79, 1, 25, Direction.NORTH, "DANGER", "11 000 VOLTS");
         // Two transformers under a bus gantry. T2 has dropped its oil and burned.
         for (int t = 0; t < 2; t++) {
             int x0 = 76 + t * 10;
@@ -876,11 +912,11 @@ public final class Horizon01 implements Design {
         for (int i = 0; i < 3; i++) {
             k.fill(at[i], 0, 30, at[i], 1, 30, mod("mekanism:steel_casing", s(Blocks.IRON_BLOCK)));
             k.set(at[i], 2, 30, s(Blocks.POLISHED_DEEPSLATE_SLAB));
-            k.control(at[i], 1, 29, lever(Direction.NORTH, closed), ids[i]);
+            k.control(at[i], 1, 29, controlState(ids[i], closed), ids[i]);
             k.sign(at[i], 0, 29, Direction.NORTH, label[i]);
         }
         k.fill(90, 0, 30, 90, 1, 30, DEEP);
-        k.sign(90, 1, 29, Direction.NORTH, "CLOSING ORDER", "1 ....OMER", "2 T1", "3 FEEDER");
+        k.sign(90, 1, 29, Direction.NORTH, "CLOSING ORDER", "1 .......", "2 T1", "3 ......");
         for (int[] p : new int[][]{{73, 27}, {91, 27}, {73, 45}, {91, 45}}) {
             for (int y = 0; y <= 4; y++) k.set(p[0], y, p[1], POST);
             k.lamp(p[0], 5, p[1], STREET, YARD);
@@ -952,7 +988,7 @@ public final class Horizon01 implements Design {
         for (int x = 93; x <= 96; x++)
             for (int y = 0; y <= 1; y++)
                 if (x != 96 || y != 1) k.set(x, y, 5, turned(s(Blocks.LIGHTNING_ROD), Direction.EAST));
-        k.sign(93, 2, 5, Direction.NORTH, "WAVEGUIDE", "KEEP DRY", "(IT IS NOT)");
+        k.sign(93, 2, 5, Direction.NORTH, "WAVEGUIDE", "KEEP DRY");
         k.set(90, 2, -1, chain(Direction.Axis.Y));
         k.set(90, 3, -1, chain(Direction.Axis.Y));
         k.set(93, 0, 1, slabTop(Blocks.SPRUCE_SLAB));
@@ -981,10 +1017,11 @@ public final class Horizon01 implements Design {
         k.fill(64, 0, -20, 64, 1, -20, AIR);
         k.sign(65, 2, -19, Direction.SOUTH, "BUNKHOUSE", "BOOTS OFF");
         // The window that looks at the dish, and the words over it.
-        k.fill(54, 1, -30, 54, 2, -26, GLASS);
-        k.sign(55, 3, -27, Direction.EAST, "WHEN", "THE VALLEY");
-        k.sign(55, 3, -28, Direction.EAST, "IS LIT");
-        k.sign(55, 3, -29, Direction.EAST, "WE HAVE", "THEM");
+        k.fill(54, 1, -30, 54, 3, -26, GLASS);
+        k.fill(54, 4, -30, 56, 4, -26, GLASS);
+        k.glow(55, 0, -27, Direction.EAST, "WHEN", "THE VALLEY");
+        k.glow(55, 0, -28, Direction.EAST, "IS LIT");
+        k.glow(55, 0, -29, Direction.EAST, "WE HAVE", "THEM");
         for (int x : new int[]{58, 59, 69, 70}) k.fill(x, 1, -20, x, 2, -20, GLASS);
         // Six bunks along the north wall, each with a locker and what its owner left in it.
         int[] bx = {56, 59, 62, 65, 68, 71};
@@ -1029,8 +1066,8 @@ public final class Horizon01 implements Design {
         k.set(73, 1, -30, s(Blocks.FLOWER_POT));
         k.sign(73, 2, -29, Direction.WEST, "ROTA", "TONIGHT: SUN", "(CROSSED OUT)", "TONIGHT: ALL");
         // The tally and the night log by the door.
-        k.sign(57, 2, -21, Direction.NORTH, "NIGHTS", "LISTENED");
-        k.sign(56, 2, -21, Direction.NORTH, "1 126", "AND", "TONIGHT");
+        k.glow(57, 2, -21, Direction.NORTH, "NIGHTS", "LISTENED");
+        k.glow(56, 2, -21, Direction.NORTH, "1 126", "AND", "TONIGHT");
         k.lectern(61, 0, -22, Direction.NORTH, "Night log", "Whoever was awake",
                 "Night log. Write what you hear. If you hear nothing, write that.\n\n1 119: nothing under it.\n1 120: nothing under it.\n1 121: Ruth thought something. It was the pump.",
                 "1 122: nothing under it.\n1 123: nothing.\n1 124: Sun has gone down the valley to see who is left. Did not say when back.\n1 125: nothing under it.",
@@ -1041,9 +1078,11 @@ public final class Horizon01 implements Design {
         k.set(55, -1, -22, MOSS);
         k.set(55, 0, -22, s(Blocks.FERN));
         k.set(56, 0, -22, CARPET);
-        k.lamp(59, 4, -28, PANEL, VALLEY);
-        k.lamp(69, 4, -28, PANEL, VALLEY);
-        k.lamp(64, 3, -19, STREET, VALLEY);
+        k.lamp(59, 4, -28, PANEL, VALLEY + 3);
+        k.lamp(69, 4, -28, PANEL, VALLEY + 3);
+        k.lamp(64, 3, -19, STREET, VALLEY + 3);
+        k.set(55, 3, -28, AIR);
+        k.lamp(55, 3, -28, PAPER, VALLEY + 3);
         // A rug under the table, two chairs at the window, the stove, books, coats, the darts.
         for (int x = 61; x <= 67; x++)
             for (int z = -30; z <= -25; z++)
@@ -1071,6 +1110,12 @@ public final class Horizon01 implements Design {
         k.sign(103, 2, 21, Direction.NORTH, "HORIZON-01", "DEEP SPACE", "TRACKING");
         k.sign(102, 2, 21, Direction.NORTH, "PROJECT", "LIFEBOAT", "GROUND SEGMENT");
         k.sign(100, 2, 21, Direction.NORTH, "NO", "UNAUTHORISED", "TRANSMISSIONS");
+        // The site board: where everything is, for whoever comes in by the gate.
+        k.sign(103, 1, 21, Direction.NORTH, "CONTROL", "NORTH SIDE", "BY THE DISH");
+        k.sign(102, 1, 21, Direction.NORTH, "GENERATOR HALL", "SOUTH SIDE", "FAR END");
+        k.sign(100, 1, 21, Direction.NORTH, "YARD", "SOUTH SIDE", "FIRST GATE");
+        k.sign(99, 1, 21, Direction.NORTH, "WORKSHOP", "NORTH SIDE", "FIRST DOOR");
+        k.sign(99, 2, 21, Direction.NORTH, "BUNKHOUSE", "NORTH, BEHIND", "CONTROL");
         k.set(102, 0, 25, slabTop(Blocks.SPRUCE_SLAB));
         k.set(102, 0, 24, chair(Direction.SOUTH));
         k.lectern(100, 0, 25, Direction.NORTH, "Visitors' book", "Gate",
@@ -1111,7 +1156,7 @@ public final class Horizon01 implements Design {
             k.set(cx, g + 4, cz, s(Blocks.LIGHTNING_ROD));
             k.set(cx, g + 5, cz, s(Blocks.LIGHTNING_ROD));
             k.lamp(cx + 1, g, cz + 1, STREET, VALLEY + 3);
-            k.sign(cx, g + 1, cz + 1, Direction.SOUTH, "REF " + (i + 1), "DO NOT", "LEAN ON");
+            k.sign(cx, g + 1, cz + 1, Direction.SOUTH, "REF " + (i + 1), "KEEP CLEAR");
         }
     }
 
@@ -1128,33 +1173,77 @@ public final class Horizon01 implements Design {
         return i != 10 && i != 24 && i != 25;
     }
 
-    /** Lamp standards: along the site road (lit with the yard), and round the ring road and out on the slopes (lit only when the dish locks). */
+    /**
+     * Lamp standards along the site road (lit with the yard), and everything the chief wired to the lock relay. That
+     * lights outward in four waves: the pad path, the survey pegs on the near slopes, the ring road, then the outer
+     * ring, the reference antennas and the bunkhouse.
+     */
     private static void standards(K k) {
         for (int x = 50; x <= 95; x += 15) standard(k, x, 22, YARD, true);
         for (int x = 58; x <= 88; x += 15) standard(k, x, 15, YARD, true);
+        for (int x = 8; x <= 40; x += 4) k.lamp(x, -1, 2, STREET, VALLEY);
+        for (int i = 0; i < 12; i++) {
+            double a = Math.toRadians(i * 30 + 15);
+            k.lamp((int) Math.round(Math.cos(a) * 44), -1, (int) Math.round(Math.sin(a) * 44), STREET, VALLEY);
+        }
+        for (int i = 0; i < 40; i++) {
+            double a = Math.toRadians(i * 9 + 4.5);
+            int r = 60 + i * 17 % 41;
+            marker(k, (int) Math.round(Math.cos(a) * r), (int) Math.round(Math.sin(a) * r), VALLEY + 1, 1);
+        }
         for (int i = 0; i < 32; i++) {
             double a = Math.toRadians(i * 11.25 + 11.25);
-            int x = (int) Math.round(Math.cos(a) * 112), z = (int) Math.round(Math.sin(a) * 112);
-            standard(k, x, z, wave(x, z), stands(i));
+            standard(k, (int) Math.round(Math.cos(a) * 112), (int) Math.round(Math.sin(a) * 112), VALLEY + 2, stands(i));
         }
-        // The marker lamps the crew strung between the dish and the ring road, one to a survey peg.
-        for (int i = 0; i < 20; i++) {
-            double a = Math.toRadians(i * 18 + 9);
-            int r = 74 + (i % 3) * 7;
-            int x = (int) Math.round(Math.cos(a) * r), z = (int) Math.round(Math.sin(a) * r);
-            if (!k.has(x, z) || outside(x, z) < 8) continue;
-            int y = level(k, x, z);
-            for (int yy = y; yy < y + 4; yy++) if (!k.b.get(x, yy, z).isAir()) k.b.set(x, yy, z, AIR);
-            k.b.set(x, y - 1, z, s(Blocks.STONE_BRICKS));
-            k.b.foundation(x, y - 1, z, s(Blocks.STONE_BRICKS));
-            k.b.set(x, y, z, POST);
-            k.lamp(x, y + 1, z, STREET, wave(x, z));
+        for (int i = 0; i < 40; i++) {
+            double a = Math.toRadians(i * 9);
+            marker(k, (int) Math.round(Math.cos(a) * 150), (int) Math.round(Math.sin(a) * 150), VALLEY + 3, 2);
         }
     }
 
-    /** The wave runs out from the gate (east) to the far side of the valley. */
-    private static int wave(int x, int z) {
-        return VALLEY + Math.min(3, (int) (Math.abs(Math.atan2(z, x)) / (Math.PI / 4)));
+    /** A marker lamp on a survey peg, out on the natural slopes. */
+    private static void marker(K k, int x, int z, int zone, int post) {
+        if (!k.has(x, z) || outside(x, z) < 8) return;
+        int y = level(k, x, z);
+        for (int yy = y; yy < y + post + 3; yy++) if (!k.b.get(x, yy, z).isAir()) k.b.set(x, yy, z, AIR);
+        k.b.set(x, y - 1, z, s(Blocks.STONE_BRICKS));
+        k.b.foundation(x, y - 1, z, s(Blocks.STONE_BRICKS));
+        for (int yy = y; yy < y + post; yy++) k.b.set(x, yy, z, POST);
+        k.lamp(x, y + post, z, STREET, zone);
+    }
+
+    /** The control room's bay stands twice the height of the rest and is glazed to the lintel, so the dish can be watched from the wheels. */
+    private static void bay(K k) {
+        for (int x = 50; x <= 63; x++)
+            for (int z = -12; z <= 10; z++) {
+                boolean wall = x == 50 || x == 63 || z == -12 || z == 10;
+                for (int y = 4; y <= 7; y++) k.set(x, y, z, wall ? k.n(x, y, z, 41) < 0.06 ? s(Blocks.CALCITE) : WHITE : AIR);
+                k.set(x, 8, z, STONE);
+            }
+        parapet(k, 50, -12, 63, 10, 9, GREY);
+    }
+
+    /** What six people grew behind the bunkhouse, gone wild. */
+    private static void garden(K k) {
+        if (!k.hits(57, -45, 71, -38)) return;
+        for (int x = 58; x <= 70; x++)
+            for (int z = -44; z <= -39; z++) {
+                boolean edge = x == 58 || x == 70 || z == -44 || z == -39;
+                double n = k.n(x, 0, z, 81);
+                if (edge) {
+                    if (n < 0.45) k.set(x, 0, z, s(Blocks.SPRUCE_FENCE));
+                    continue;
+                }
+                k.set(x, -1, z, n < 0.5 ? s(Blocks.COARSE_DIRT) : s(Blocks.ROOTED_DIRT));
+                if (n < 0.18) k.plant(x, 0, z, "farmersdelight:wild_cabbages", s(Blocks.FERN));
+                else if (n < 0.34) k.plant(x, 0, z, "farmersdelight:wild_tomatoes", s(Blocks.SWEET_BERRY_BUSH));
+                else if (n < 0.5) k.set(x, 0, z, s(Blocks.SHORT_GRASS));
+                else if (n < 0.56) k.set(x, 0, z, s(Blocks.DEAD_BUSH));
+            }
+        k.plant(69, 0, -40, "industrialforegoing:water_condensator", s(Blocks.CAULDRON));
+        k.set(64, 0, -39, AIR);
+        k.sign(64, 1, -38, Direction.SOUTH, "GARDEN", "WATER BEFORE", "YOUR SHIFT");
+        k.set(64, 0, -38, s(Blocks.SPRUCE_FENCE));
     }
 
     private static void standard(K k, int x, int z, int zone, boolean stands) {

@@ -34,15 +34,19 @@ public final class HorizonDish {
     public static final int PLATFORM_Y = P + V0 + 20;
 
     public static final byte PANEL = 1, SEAM = 2, STAIN = 3, RIM = 4, RIB = 5, RUST = 6, HUB = 7, STRUT = 8, HORN = 9, CABIN = 10, LENS = 11,
-            BEACON = 12, PLATFORM = 13, PARAPET = 14, MAST = 15, LADDER = 16, YOKE = 17, AXLE = 18, WEIGHT = 19, WEIGHT_STRIPE = 20;
+            BEACON = 12, PLATFORM = 13, PARAPET = 14, MAST = 15, LADDER = 16, YOKE = 17, AXLE = 18, WEIGHT = 19, WEIGHT_STRIPE = 20, GLOW = 21, BACKGLOW = 22;
 
-    private static final Long2ByteOpenHashMap[] CACHE = new Long2ByteOpenHashMap[AZ_STEPS * EL_STEPS];
+    private static final java.util.concurrent.atomic.AtomicReferenceArray<Long2ByteOpenHashMap> CACHE = new java.util.concurrent.atomic.AtomicReferenceArray<>(AZ_STEPS * EL_STEPS);
 
-    /** Every cell of the dish at this pose, and what part it is. */
-    public static synchronized Long2ByteOpenHashMap cells(int az, int el) {
+    /** Every cell of the dish at this pose, and what part it is. Safe from any thread: a pose is worked out once and never changed. */
+    public static Long2ByteOpenHashMap cells(int az, int el) {
         int key = (az & 15) * EL_STEPS + el;
-        if (CACHE[key] == null) CACHE[key] = compute(az & 15, el);
-        return CACHE[key];
+        Long2ByteOpenHashMap c = CACHE.get(key);
+        if (c == null) {
+            CACHE.compareAndSet(key, null, compute(az & 15, el));
+            c = CACHE.get(key);
+        }
+        return c;
     }
 
     /** The way the dish looks, as a unit vector (x east, y up, z south). */
@@ -111,24 +115,25 @@ public final class HorizonDish {
                 double step = Math.PI * 2 / (r < 10 ? 8 : 16), th = Math.atan2(t, s), dth = th - Math.round(th / step) * step;
                 boolean radial = Math.abs(r * Math.sin(dth)) <= 0.55;
                 boolean ring = Math.abs(r - 11) <= 0.55 || Math.abs(r - 21) <= 0.55 || Math.abs(r - 30.5) <= 0.55;
-                if (radial || ring) role = hash(qs, qt, 7) < 0.1 ? RUST : RIB;
+                if (Math.abs(r - 21) <= 0.55) role = BACKGLOW;
+                else if (radial || ring) role = hash(qs, qt, 7) < 0.1 ? RUST : RIB;
             }
             // The reflector: panels in rings, their seams, forty years of weather, and a few panels gone.
             double slope = r / (2.0 * F);
             if (Math.abs(w - par) <= 0.55 * Math.sqrt(1 + slope * slope)) {
-                boolean gone = r > 7 && hash(Math.floorDiv(qs, 3), Math.floorDiv(qt, 3), 1) < 0.03;
+                boolean gone = r > 24 && hash(Math.floorDiv(qs, 3), Math.floorDiv(qt, 3), 1) < 0.03;
                 if (!gone) {
                     double step = Math.PI * 2 / 16, th = Math.atan2(t, s), dth = th - Math.round(th / step) * step;
                     boolean seam = r > 5 && (Math.abs(r - 8) < 0.5 || Math.abs(r - 16) < 0.5 || Math.abs(r - 24) < 0.5
                             || r > 8 && Math.abs(r * Math.sin(dth)) < 0.5);
-                    role = seam ? SEAM : hash(qs, qt, 2) < 0.12 ? STAIN : PANEL;
+                    role = r > 5 && (Math.abs(r - 8) < 0.5 || Math.abs(r - 24) < 0.5) ? GLOW : seam ? SEAM : hash(qs, qt, 2) < 0.12 ? STAIN : PANEL;
                 }
             }
         }
         if (r > R - 0.7 && r <= R + 0.9) {
             if (w >= par - 0.6 && w <= par + 1.6) role = RIM;
             else if (w > par + 1.6 && w <= par + 2.6) {
-                double step = Math.PI / 2, th = Math.atan2(t, s), dth = th - Math.round(th / step) * step;
+                double step = Math.PI / 8, th = Math.atan2(t, s), dth = th - Math.round(th / step) * step;
                 if (Math.abs(r * Math.sin(dth)) <= 0.6) role = BEACON;
             }
         }
@@ -167,18 +172,29 @@ public final class HorizonDish {
 
     public static final BlockState BEACON_LIT = Blocks.SHROOMLIGHT.defaultBlockState(), BEACON_DARK = Blocks.RED_TERRACOTTA.defaultBlockState();
 
-    /** The block for a part. A lens socket with no lens in it is air. */
+    /** What sits in the lens socket: the cracked original, nothing, or the new lens. */
+    public static final int CRACKED = 0, EMPTY = 1, FITTED = 2;
+    public static final BlockState OLD_LENS = Porchlight.mod("connectedglass:scratched_glass_orange", Blocks.ORANGE_STAINED_GLASS.defaultBlockState());
+
     public static BlockState state(byte role, boolean lens, boolean beacons) {
+        return state(role, lens ? FITTED : EMPTY, beacons);
+    }
+
+    /** The block for a part. {@code lit}: the dish has locked, and shows it. */
+    public static BlockState state(byte role, int lens, boolean beacons) {
         return switch (role) {
+            case GLOW -> beacons ? Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState() : Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
+            case BACKGLOW -> beacons ? Blocks.OCHRE_FROGLIGHT.defaultBlockState() : Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
             case PANEL -> Blocks.WHITE_CONCRETE.defaultBlockState();
             case SEAM -> Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
             case STAIN -> Blocks.CALCITE.defaultBlockState();
-            case RIM, HUB, CABIN, WEIGHT -> Blocks.GRAY_CONCRETE.defaultBlockState();
-            case RIB -> Blocks.CYAN_TERRACOTTA.defaultBlockState();
+            case RIM -> Blocks.WHITE_CONCRETE.defaultBlockState();
+            case HUB, CABIN, WEIGHT -> Blocks.GRAY_CONCRETE.defaultBlockState();
+            case RIB -> Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
             case RUST -> Blocks.TERRACOTTA.defaultBlockState();
             case STRUT, MAST, YOKE -> Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
             case HORN -> Blocks.WAXED_COPPER_BLOCK.defaultBlockState();
-            case LENS -> lens ? ModBlocks.DOMEGLASS.get().defaultBlockState() : Blocks.AIR.defaultBlockState();
+            case LENS -> lens == FITTED ? ModBlocks.DOMEGLASS.get().defaultBlockState() : lens == CRACKED ? OLD_LENS : Blocks.AIR.defaultBlockState();
             case BEACON -> beacons ? BEACON_LIT : BEACON_DARK;
             case PLATFORM -> Blocks.SMOOTH_STONE.defaultBlockState();
             case PARAPET -> Blocks.IRON_BARS.defaultBlockState();
