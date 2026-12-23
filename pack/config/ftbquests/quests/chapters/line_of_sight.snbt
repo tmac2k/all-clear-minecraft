@@ -129,7 +129,7 @@
 			icon: { id: "allclear:domeglass" }
 			id: "5E7C289B395CD3FA"
 			rewards: [
-				{ count: 1, id: "2C832C440342D391", item: { count: 1, id: "minecraft:spyglass" }, type: "item" }
+				{ count: 4, id: "2C832C440342D391", item: { count: 1, id: "minecraft:amethyst_shard" }, type: "item" }
 				{ id: "2C832B440342D1DE", type: "xp", xp: 200 }
 			]
 			tasks: [
