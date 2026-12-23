@@ -107,6 +107,7 @@ public class AllClear {
         com.tmac2k.allclear.port.Port.register(NeoForge.EVENT_BUS);   // Lifeboat Field, the Mars port
         com.tmac2k.allclear.sky.Ship.register(NeoForge.EVENT_BUS);   // the Porchlight, above the clouds
         com.tmac2k.allclear.story.Horizon.register(NeoForge.EVENT_BUS);   // HORIZON-01, the ear
+        com.tmac2k.allclear.sky.Canopy.init(modBus, NeoForge.EVENT_BUS);   // CANOPY, STEWARD's ring, higher still
         com.tmac2k.allclear.world.Waypoints.register(NeoForge.EVENT_BUS);   // toppled pylons on the way to the facility
         com.tmac2k.allclear.world.Net.register(modBus, NeoForge.EVENT_BUS);   // the net: five ground stations and the amber map
         com.tmac2k.allclear.story.Seventh.register(NeoForge.EVENT_BUS);   // the first grave, and the Seventh under it

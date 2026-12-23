@@ -41,6 +41,11 @@ public final class SettlerTalk {
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
             return last;
         }
+        Component canopy = com.tmac2k.allclear.sky.CanopyStory.staffLine(settler, player);   // slice E: CANOPY's staff, and the news from upstairs
+        if (canopy != null) {
+            player.sendSystemMessage(Component.translatable("chat.allclear.settler_says", nameOf(settler), canopy));
+            return last;
+        }
         Component line;
         int pick = last;
         var data = player.getPersistentData();
