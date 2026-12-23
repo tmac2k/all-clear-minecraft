@@ -11,7 +11,7 @@
 		{ height: 5.0d, id: "37A505FAFFD1B058", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 10.375d, x: 13.0625d, y: 0.5d }
 		{ height: 0.5d, id: "1B4BBADF9C23D5E7", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_1.png", order: 1, rotation: 0.0d, width: 1.6428571428571428d, x: 9.14642857142857d, y: -2.0d }
 		{ height: 5.0d, id: "37A508FAFFD1B571", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 12.375d, x: 25.1875d, y: 0.5d }
-		{ height: 0.5d, id: "1B4BBBDF9C23D79A", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_2.png", order: 1, rotation: 0.0d, width: 1.7857142857142858d, x: 20.34285714285714d, y: -2.0d }
+		{ height: 0.5d, id: "1B4BBBDF9C23D79A", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_2.png", order: 1, rotation: 0.0d, width: 3.6785714285714284d, x: 21.289285714285715d, y: -2.0d }
 		{ height: 5.0d, id: "37A507FAFFD1B3BE", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 6.25d, x: 35.25d, y: 0.5d }
 		{ height: 0.5d, id: "1B4BBCDF9C23D94D", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_3.png", order: 1, rotation: 0.0d, width: 2.8214285714285716d, x: 33.98571428571429d, y: -2.0d }
 		{ height: 1.1d, id: "1B48EC8F4E180DFD", image: "allclear:textures/gui/quests/labels/banner_line_of_sight.png", order: -1, rotation: 0.0d, width: 10.915384615384616d, x: 18.625d, y: -3.2d }
@@ -99,7 +99,7 @@
 			icon: { id: "minecraft:verdant_froglight" }
 			id: "4052B36B8B77E902"
 			rewards: [
-				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "53B5D058981F8765", permission_level: 2, silent: true, type: "command" }
+				{ count: 8, id: "53B5D058981F8765", item: { count: 1, id: "minecraft:golden_carrot" }, type: "item" }
 				{ id: "53B5CF58981F85B2", type: "xp", xp: 250 }
 			]
 			shape: "hexagon"
@@ -143,7 +143,7 @@
 			icon: { id: "minecraft:calibrated_sculk_sensor" }
 			id: "1D44310927A79C59"
 			rewards: [
-				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "5CEFA3483C843F4C", permission_level: 2, silent: true, type: "command" }
+				{ count: 16, id: "5CEFA3483C843F4C", item: { count: 1, id: "minecraft:copper_ingot" }, type: "item" }
 				{ id: "5CEFA4483C8440FF", type: "xp", xp: 250 }
 			]
 			tasks: [
@@ -157,9 +157,7 @@
 			icon: { id: "minecraft:ochre_froglight" }
 			id: "07A38E9B081BC161"
 			rewards: [
-				{ count: 6, id: "6CFEBADD94F51BB6", item: { count: 1, id: "allclear:cradlium_ingot" }, type: "item" }
-				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "6CFEBBDD94F51D69", permission_level: 2, silent: true, type: "command" }
-				{ id: "6CFEB8DD94F51850", type: "xp", xp: 400 }
+				{ id: "6CFEBADD94F51BB6", type: "xp", xp: 400 }
 			]
 			shape: "hexagon"
 			size: 1.5d
@@ -186,11 +184,13 @@
 		}
 		{
 			dependencies: ["07A38E9B081BC161"]
+			hide_until_deps_complete: true
 			icon: { id: "allclear:domeglass_visor" }
 			id: "6E8336A3C820B6BF"
 			rewards: [
-				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "1B8CA262D04A57A6", permission_level: 2, silent: true, type: "command" }
-				{ id: "1B8CA362D04A5959", type: "xp", xp: 250 }
+				{ count: 6, id: "1B8CA262D04A57A6", item: { count: 1, id: "allclear:cradlium_ingot" }, type: "item" }
+				{ count: 8, id: "1B8CA362D04A5959", item: { count: 1, id: "minecraft:cooked_beef" }, type: "item" }
+				{ id: "1B8CA062D04A5440", type: "xp", xp: 250 }
 			]
 			shape: "hexagon"
 			size: 1.25d
@@ -202,6 +202,7 @@
 		}
 		{
 			dependencies: ["6E8336A3C820B6BF"]
+			hide_until_deps_complete: true
 			icon: { id: "allclear:still_banner" }
 			id: "6806F9E0D640048C"
 			rewards: [
@@ -215,10 +216,11 @@
 		}
 		{
 			dependencies: ["6806F9E0D640048C"]
+			hide_until_deps_complete: true
 			icon: { id: "minecraft:music_disc_13" }
 			id: "4CC5A2C6177777A4"
 			rewards: [
-				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "78946D573A6AE3B9", permission_level: 2, silent: true, type: "command" }
+				{ count: 6, id: "78946D573A6AE3B9", item: { count: 1, id: "minecraft:amethyst_shard" }, type: "item" }
 				{ id: "78946C573A6AE206", type: "xp", xp: 200 }
 			]
 			tasks: [
@@ -229,6 +231,7 @@
 		}
 		{
 			dependencies: ["4CC5A2C6177777A4"]
+			hide_until_deps_complete: true
 			icon: { id: "minecraft:tripwire_hook" }
 			id: "26A82029D3DEBCAF"
 			rewards: [
@@ -243,6 +246,7 @@
 		}
 		{
 			dependencies: ["26A82029D3DEBCAF"]
+			hide_until_deps_complete: true
 			icon: { id: "allclear:monitor" }
 			id: "782474ED9DC7C390"
 			rewards: [
@@ -256,12 +260,12 @@
 		}
 		{
 			dependencies: ["782474ED9DC7C390"]
+			hide_until_deps_complete: true
 			icon: { id: "minecraft:lightning_rod" }
 			id: "1FC6B9BEFAA7A7E7"
 			rewards: [
 				{ count: 2, id: "10EA94903D3B71F8", item: { count: 1, id: "minecraft:golden_apple" }, type: "item" }
-				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "10EA95903D3B73AB", permission_level: 2, silent: true, type: "command" }
-				{ id: "10EA96903D3B755E", type: "xp", xp: 500 }
+				{ id: "10EA95903D3B73AB", type: "xp", xp: 500 }
 			]
 			shape: "hexagon"
 			size: 1.5d
@@ -273,6 +277,7 @@
 		}
 		{
 			dependencies: ["1FC6B9BEFAA7A7E7"]
+			hide_until_deps_complete: true
 			icon: { id: "allclear:crew_patch_1" }
 			id: "59EA564C5CC2AD16"
 			rewards: [
