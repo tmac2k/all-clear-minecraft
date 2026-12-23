@@ -57,6 +57,21 @@ public final class NetLights {
             salt++;
             // The far dish comes up with the signal the near one has of it: nothing off the mark, a star full on, in fifths between.
             float strength = 1F;
+            if (en.kind() == Net.LISTED) {
+                // Listed by the relay's sweep and not answering: a small grey light, a second on and two off, by day as well as by night.
+                if ((time + salt * 23) % 60 >= 20) continue;
+                Vec3 to = new Vec3(en.x() + 0.5, en.y() + 0.5, en.z() + 0.5).subtract(cam);
+                double dist = to.length();
+                if (dist < FULL) continue;
+                double reach = Math.min(dist, view);
+                Vec3 at = to.scale(reach / dist);
+                float size = (float) (0.35 + reach * 0.006) * 0.5F;
+                Vec3 right = at.normalize().cross(new Vec3(0, 1, 0)).normalize();
+                Vec3 up = right.cross(at.normalize()).normalize();
+                glow(vc, m, at, right, up, size * 3.4F, 0.72F, 0.78F, 0.84F, 0.30F);
+                glow(vc, m, at, right, up, size * 1.2F, 0.9F, 0.93F, 0.96F, 0.85F);
+                continue;
+            }
             if (en.kind() == Net.FAR_FAINT) {
                 strength = (en.name().charAt(en.name().length() - 1) - '0') / 5F * 0.8F;
                 if (strength <= 0F) continue;

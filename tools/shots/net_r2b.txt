@@ -1,0 +1,28 @@
+# The relay's county: the two listed stations blinking grey from the roof, before the chart opens.
+size 1600 900
+world shots_net_r2b 20261222
+wait 300
+run gamemode spectator
+run weather clear
+run time set 13200
+run gamerule doDaylightCycle false
+gui off
+run allclear goto station_2
+wait 700
+run allclear net 2
+wait 30
+run allclear net view 2 0 33 0 0 0
+wait 20
+shot net_r2_2_county_s
+run allclear net view 2 0 33 0 90 0
+wait 20
+shot net_r2_2_county_w
+run allclear net view 2 0 33 0 180 0
+wait 20
+shot net_r2_2_county_n
+run allclear net view 2 0 33 0 270 0
+wait 20
+shot net_r2_2_county_e
+wait 200
+shot net_r2_map_sweep
+quit

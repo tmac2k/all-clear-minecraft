@@ -92,7 +92,7 @@ public final class Net {
     /** The chapter that sends the player after each station (hints wait for it; the station is there regardless). */
     static final int[] CHAPTER = {1, 3, 3, 4, 5};
     /** Slot 5 is the microwave hop's far dish: part of station 4, with its own anchor. */
-    static final int FAR = 5, SLOTS = 6;
+    public static final int FAR = 5, SLOTS = 6;
     public static final String FAR_ANCHOR = "station_4_far";
     static final String[] DESIGN = {NetStations.Repeater.NAME, NetStations.Rooftop.NAME, NetStations.Tower.NAME, NetStations.Dish.NAME,
         NetStations.Exchange.NAME, NetStations.Dish.NAME};
@@ -135,7 +135,7 @@ public final class Net {
         bus.addListener(Net::onRightClick);
         bus.addListener(Net::onBreak);
         bus.addListener(Net::onDetonate);
-        bus.addListener(Net::onPlace);
+
         bus.addListener(Net::onPiston);
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> { if (e.getEntity() instanceof ServerPlayer p) sync(p, false); });
         bus.addListener((ServerStoppedEvent e) -> { STEWARD_SITES.clear(); serverStopped(); });
@@ -202,13 +202,16 @@ public final class Net {
 
     /** Marks one of STEWARD's sites on the net map, in cyan, under {@code name} (a lang key {@code net.allclear.site.<name>}, or shown as given). */
     public static void steward(String name, BlockPos pos) {
-        STEWARD_SITES.put(name, pos.immutable());
+        if (!pos.equals(STEWARD_SITES.put(name, pos.immutable()))) stewardNew = true;      // sent to the clients on the next second
     }
 
     /** Takes a site off STEWARD's list (it is going back on under another name). */
     public static void unsteward(String name) {
-        STEWARD_SITES.remove(name);
+        if (STEWARD_SITES.remove(name) != null) stewardNew = true;
     }
+    private static boolean stewardNew;
+    /** When the changeover was last thrown in this session: its amber trail is on its way, and is not to be lit all at once as one owed since a restart is. */
+    private static long feedAt = Long.MIN_VALUE / 2;
 
     /** Whether (x, z) is within {@code r} blocks of a station's anchor: nothing else should be put there. */
     public static boolean near(long seed, int x, int z, int r) {
@@ -368,9 +371,18 @@ public final class Net {
         if (t % 20 == 11) {
             for (ServerPlayer p : level.players()) visit(p);
             catchUp(level);
+            if (stewardNew || listedUntil > 0 && level.getGameTime() >= listedUntil) {
+                stewardNew = false;
+                if (level.getGameTime() >= listedUntil) listedUntil = 0;
+                syncAll(level);
+            }
+            Data d = Data.get(level);
+            // Left on its mark over a restart: the tone picks up again.
+            if (markSince < 0 && d.site[3] != null && d.step == d.target && !isRestored(level, 4) && level.isLoaded(d.site[3])) markSince = level.getGameTime();
         }
         tickSparks(level);
         tickHold(level);
+        tickHop(level);
     }
 
     /** Looks for ground for each station not yet placed whose search area is loaded. */
@@ -382,7 +394,16 @@ public final class Net {
             Optional<BlockPos> a = Anchors.block(seed, anchorOf(slot));
             if (a.isEmpty()) continue;
             if (slot == 3 && Anchors.block(seed, FAR_ANCHOR).isEmpty()) continue;
-            tryRaise(level, slot, d.moved[slot] != null ? d.moved[slot] : a.get(), a.get());
+            BlockPos centre = d.moved[slot] != null ? d.moved[slot] : a.get();
+            if (slot == FAR) {
+                // The far dish goes where the near one can see it: if the near end has moved off, the far end is paired with it again.
+                BlockPos near = slotPosition(level, 3);
+                if (near != null && (flat(centre, near) < HOP_MIN || flat(centre, near) > HOP_MAX)) {
+                    relocate(level, d, FAR, a.get());
+                    centre = d.moved[FAR] != null ? d.moved[FAR] : centre;
+                }
+            }
+            tryRaise(level, slot, centre, a.get());
         }
     }
 
@@ -390,6 +411,10 @@ public final class Net {
     static final int TRIES = 6;
     /** The search and the station together never need more than this much loaded each way, so a short view distance still raises them. */
     static final int LOADED = 72;
+    /** After this many moves the search stops being particular: the best dry ground nobody lives on is taken, ruins and slopes and all. */
+    public static final int MOVES = 18;
+    /** How far apart the two ends of the hop may stand. */
+    public static final int HOP_MIN = 130, HOP_MAX = 280;
 
     /**
      * One look for ground for station {@code slot} round {@code centre}; true if it was raised. A station is never
@@ -402,13 +427,15 @@ public final class Net {
         int search = Math.max(8, Math.min(16 + 16 * Math.min(3, d.tries[slot] / 2), LOADED - RADIUS[slot] - 8));
         int r = search + RADIUS[slot] + 8;
         if (!level.hasChunksAt(centre.getX() - r, centre.getZ() - r, centre.getX() + r, centre.getZ() + r)) return false;
-        BlockPos site = site(level, centre, slot, search);
+        boolean lenient = d.shift[slot] >= MOVES;
+        BlockPos site = site(level, centre, slot, search, lenient);
         if (site != null) {
+            if (lenient) AllClear.LOGGER.info("Net station {}: no clear ground after {} moves; taking the best dry ground nobody lives on", anchorOf(slot), d.shift[slot]);
             place(level, slot, site);
             return true;
         }
         d.tries[slot]++;
-        AllClear.LOGGER.info("Net station {}: no free ground within {} of {} (try {})", anchorOf(slot), search, centre, d.tries[slot]);
+        if (d.tries[slot] == 1) AllClear.LOGGER.info("Net station {}: no free ground within {} of {}", anchorOf(slot), search, centre);
         if (d.tries[slot] >= TRIES) relocate(level, d, slot, home);
         d.setDirty();
         return false;
@@ -419,23 +446,40 @@ public final class Net {
      * different bearing from {@code home} each time and further out every sixth move, keeping clear of the other
      * sites. The two ends of the hop stay within sight of each other. Saved, so a restart goes on from here.
      */
-    static void relocate(ServerLevel level, Data d, int slot, BlockPos home) {
+    public static void relocate(ServerLevel level, Data d, int slot, BlockPos home) {
         long seed = level.getServer().overworld().getSeed();
-        boolean hop = slot == 3 || slot == FAR;
-        BlockPos other = hop ? slotPosition(level, slot == 3 ? FAR : 3) : null;
+        // The hop: the far dish is always sited round the near one, wherever that has got to; the near one round the far one only once that stands.
+        BlockPos pin = slot == FAR ? slotPosition(level, 3) : slot == 3 ? d.site[FAR] : null;
         d.tries[slot] = 0;
-        for (int attempt = 0; attempt < 32; attempt++) {
+        for (int attempt = 0; attempt < 48; attempt++) {
             int k = ++d.shift[slot];
             int ring = (k - 1) / 6;
-            int dist = hop ? 48 + 16 * Math.min(4, ring) : 96 + 48 * ring;
-            BlockPos c = offset(home, k * 2.399963 + (seed & 1023) * 0.00614, dist);
-            if (other != null && (flat(c, other) < 130 || flat(c, other) > 280)) continue;
-            if (!clearOfOthers(level, slot, c)) continue;
+            double bearing = k * 2.399963 + (seed & 1023) * 0.00614;
+            // Rings out from home, further every sixth move, coming back in once the search has stopped being particular so the walk stays short.
+            BlockPos c = pin != null ? offset(pin, bearing, 150 + (k * 37) % 101) : offset(home, bearing, 96 + 48 * (ring % (MOVES / 6)));
+            if (!inBorder(level, c, RADIUS[slot] + LOADED) || !dryCheck.test(level, c)) continue;
+            // Keep-outs hold while there is a choice; when nothing passes them, only the crash site's is kept.
+            if (attempt < 24 ? !clearOfOthers(level, slot, c) : crashNear(level, c)) continue;
             d.moved[slot] = c.atY(0);
-            AllClear.LOGGER.info("Net station {}: the ground there is taken; now looking round {} (move {})", anchorOf(slot), c.toShortString(), k);
+            AllClear.LOGGER.info("Net station {}: no ground there; now looking round {} (move {})", anchorOf(slot), c.toShortString(), k);
             syncAll(level);
             return;
         }
+        AllClear.LOGGER.info("Net station {}: nowhere dry inside the border to move to; staying on {}", anchorOf(slot), d.moved[slot] != null ? d.moved[slot].toShortString() : home.toShortString());
+    }
+
+    /** Whether a new centre is on dry land, read from the generator (no chunks). Tests replace it: a flat test world has no such thing as a coast. */
+    public static java.util.function.BiPredicate<ServerLevel, BlockPos> dryCheck = Net::dry;
+
+    /** Whether a station centred on {@code c} and everything it needs loaded lies inside the world border. */
+    static boolean inBorder(ServerLevel level, BlockPos c, int margin) {
+        var border = level.getWorldBorder();
+        return border.isWithinBounds(c.getX() - margin, c.getZ() - margin) && border.isWithinBounds(c.getX() + margin, c.getZ() + margin);
+    }
+
+    private static boolean crashNear(ServerLevel level, BlockPos c) {
+        Optional<BlockPos> a = Anchors.block(level.getServer().overworld().getSeed(), Anchors.CRASH_SITE);
+        return a.isPresent() && flat(c, a.get()) < KEEP_CRASH;
     }
 
     /** Whether a new centre for {@code slot} keeps clear of the crash site, STEWARD's places and the other stations, as the anchors do. */
@@ -452,8 +496,13 @@ public final class Net {
             BlockPos at = slotPosition(level, o);
             if (at != null && flat(c, at) < KEEP_STATION) return false;
         }
-        return true;
+        // The big dish and its valley, wherever it was sited (or is meant to be).
+        Optional<BlockPos> horizon = Anchors.block(seed, HORIZON_ANCHOR);
+        if (horizon.isPresent() && flat(c, horizon.get()) < KEEP_HORIZON) return false;
+        return !com.tmac2k.allclear.story.Horizon.near(level, c, KEEP_HORIZON);
     }
+
+    static final int KEEP_HORIZON = 320;
 
     /**
      * The best free ground for a station within {@code search} blocks of {@code p}: dry, as level as can be found (a
@@ -462,6 +511,12 @@ public final class Net {
      */
     @Nullable
     public static BlockPos site(ServerLevel level, BlockPos p, int slot, int search) {
+        return site(level, p, slot, search, false);
+    }
+
+    /** With {@code lenient}, the fallback once the bounded search has run out: built-on ground, ruins and the wider clearances no longer refuse a spot; water, lived-in chunks and anybody's containers still do. */
+    @Nullable
+    public static BlockPos site(ServerLevel level, BlockPos p, int slot, int search, boolean lenient) {
         int reach = RADIUS[slot] * 2 / 3;
         List<BlockPos> spots = new ArrayList<>();
         Map<BlockPos, Double> scores = new java.util.HashMap<>();
@@ -485,7 +540,7 @@ public final class Net {
                 scores.put(g, score);
             }
         spots.sort(java.util.Comparator.comparingDouble(scores::get));
-        for (BlockPos g : spots) if (free(level, g, slot)) return g;
+        for (BlockPos g : spots) if (free(level, g, slot, lenient)) return g;
         return null;
     }
 
@@ -500,9 +555,14 @@ public final class Net {
      * is no water under its working parts and next to none round them.
      */
     public static boolean free(ServerLevel level, BlockPos g, int slot) {
+        return free(level, g, slot, false);
+    }
+
+    public static boolean free(ServerLevel level, BlockPos g, int slot, boolean lenient) {
         int r = RADIUS[slot], reach = r * 2 / 3;
+        if (!inBorder(level, g, r + 8)) return false;
         // The repeater and the exchange are small: they keep 48 blocks from anything built, so they aren't lost at the foot of a ruin.
-        int apart = slot == 0 || slot == 4 ? Math.max(r, 48) : r;
+        int apart = lenient ? r : slot == 0 || slot == 4 ? Math.max(r, 48) : r;
         if (Waypoints.inhabited(level, g, r) || occupied(level, g, apart, slot == 4 ? 20 : 8)) return false;
         if (apart > r)
             for (int dx = -apart; dx <= apart; dx += 12)
@@ -527,6 +587,7 @@ public final class Net {
                     wet++;
                     continue;
                 }
+                if (lenient) continue;
                 if (built(level.getBlockState(q.below())) || built(level.getBlockState(q))) built++;
                 if (level.structureManager().getStructureWithPieceAt(q, (net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure> st) -> true).isValid()) return false;
                 if (slot == 4 && level.structureManager().getStructureWithPieceAt(q.below(9), (net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure> st) -> true).isValid()) return false;
@@ -563,6 +624,7 @@ public final class Net {
                 || s.is(net.minecraft.tags.BlockTags.WOOL) || s.is(net.minecraft.tags.BlockTags.IMPERMEABLE)) return true;
         var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock());
         if (id.getNamespace().equals(AllClear.MODID)) return true;
+        if (id.getPath().contains("moss")) return false;                         // moss carpet, mossy boulders: the world grew those
         for (String name : BUILT_NAMES) if (id.getPath().contains(name)) return true;
         return false;
     }
@@ -586,7 +648,12 @@ public final class Net {
             }
         }
         d.setDirty();
+        // What stood here from other mods before the build is the landscape; what is new after it is the station's plant.
+        var before = foreignIn(level, site, slot);
         Builder.buildNow(level, DESIGN[slot], site, Rotation.NONE, site.asLong(), variant, RADIUS[slot]);
+        for (var e : foreignIn(level, site, slot).long2ObjectEntrySet())
+            if (before.get(e.getLongKey()) != e.getValue()) d.plant.put(e.getLongKey(), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(e.getValue()).toString());
+        d.setDirty();
         if (slot == 2 && !isRestored(level, 3)) rackMast(level, site);
         if (slot == 4 && !isRestored(level, 5)) {
             // One of them was left in the mess, where the last watch lived.
@@ -705,6 +772,10 @@ public final class Net {
         long now = level.getGameTime();
         BlockPos top = site.offset(TOP[slot][0], TOP[slot][1], TOP[slot][2]);
         double furthest = 0;
+        // The relay's power is watched going down the building: a block a tick there, two anywhere else. Its pad lamps come on last, one at a time.
+        double pace = slot == 1 && only == null ? 1 : 0.5;
+        int[] pad = NetStations.Rooftop.LANDING;
+        List<BlockPos> padLamps = new ArrayList<>();
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int x = site.getX() - r; x <= site.getX() + r; x++)
             for (int z = site.getZ() - r; z <= site.getZ() + r; z++)
@@ -712,15 +783,21 @@ public final class Net {
                     m.set(x, y, z);
                     if (only != null && !only.isInside(m)) continue;
                     if (!dark(level.getBlockState(m)) || m.equals(top)) continue;
+                    if (slot == 1 && only == null && Math.abs(x - site.getX() - pad[0]) <= 4 && Math.abs(z - site.getZ() - pad[2]) <= 4 && y <= site.getY() + 3) {
+                        padLamps.add(m.immutable());
+                        continue;
+                    }
                     double dist = Math.sqrt(m.distSqr(from));
                     furthest = Math.max(furthest, dist);
-                    SPARKS.add(new Spark(m.immutable(), now + 20 + (long) (dist / 2), -1));
+                    SPARKS.add(new Spark(m.immutable(), now + 20 + (long) (dist * pace), -1));
                 }
+        long last = now + 20 + (long) (furthest * pace);
+        for (BlockPos lamp : padLamps) SPARKS.add(new Spark(lamp, last += 10, -1));
         if (only != null) return;
         d.unlit |= bit;
         d.setDirty();
         sparking |= bit;
-        SPARKS.add(new Spark(top, now + 20 + (long) (furthest / 2) + 12, slot));
+        SPARKS.add(new Spark(top, last + 12, slot));
     }
 
     private static boolean dark(BlockState s) {
@@ -999,7 +1076,7 @@ public final class Net {
     }
 
     private static boolean anywhereNear(Data d, BlockPos pos, int margin) {
-        for (int slot = 0; slot < COUNT; slot++) {
+        for (int slot = 0; slot < SLOTS; slot++) {
             BlockPos site = d.site[slot];
             if (site != null && Math.abs(pos.getX() - site.getX()) <= RADIUS[slot] + margin && Math.abs(pos.getZ() - site.getZ()) <= RADIUS[slot] + margin) return true;
         }
@@ -1010,10 +1087,6 @@ public final class Net {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ServerLevel.OVERWORLD) return;
         if (event.getPlayer() != null && event.getPlayer().isCreative() && event.getPlayer().hasPermissions(2)) return;   // operators building
         Data d = Data.get(level);
-        if (d.placed.remove(event.getPos().asLong())) {
-            d.setDirty();
-            return;                                                              // the player's own machine, set down here: theirs to take
-        }
         boolean plant = plant(level, d, event.getPos());
         if (!plant && !guarded(d, event.getPos())) return;
         event.setCanceled(true);
@@ -1033,24 +1106,39 @@ public final class Net {
     /**
      * Station plant: the pack's machines a station was built with (drives, energy cubes, solar panels, tanks). They
      * are bolted down and wired in, and stay: nobody strips a chapter-one repeater for parts the ore ladder hasn't
-     * reached. They go on working where they stand; the loot is in the crates. A machine a player sets down inside a
-     * station is remembered as theirs and comes up as usual.
+     * reached. They go on working where they stand; the loot is in the crates.
+     *
+     * <p>Exactly the cells the design put a machine in, and only while that machine is still there: the list is made
+     * when the station is raised (what the build set down that came from another mod) and saved. Ore, stone and
+     * trees from other mods, a player's own machines, anything a piston has moved and the halves of two-block items
+     * are none of them on it, and behave as they do anywhere.
      */
     public static boolean plant(ServerLevel level, Data d, BlockPos pos) {
-        if (!inStation(d, pos) || d.placed.contains(pos.asLong())) return false;
-        BlockState s = level.getBlockState(pos);
+        String id = d.plant.get(pos.asLong());
+        return id != null && id.equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString());
+    }
+
+    /** Whether a block is one a station's plant list is made from: anything from another mod. Tests widen it, having no other mods. */
+    public static java.util.function.Predicate<BlockState> foreign = s -> {
         if (s.isAir()) return false;
         String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace();
         return !ns.equals("minecraft") && !ns.equals(AllClear.MODID);
-    }
+    };
 
-    private static void onPlace(BlockEvent.EntityPlaceEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ServerLevel.OVERWORLD) return;
-        Data d = Data.get(level);
-        if (!inStation(d, event.getPos())) return;
-        String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(event.getPlacedBlock().getBlock()).getNamespace();
-        if (ns.equals("minecraft") || ns.equals(AllClear.MODID)) return;
-        if (d.placed.add(event.getPos().asLong())) d.setDirty();
+    /** Every block from another mod in a station's box (cellars to mast top), by position. */
+    private static it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<net.minecraft.world.level.block.Block> foreignIn(ServerLevel level, BlockPos site, int slot) {
+        var out = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<net.minecraft.world.level.block.Block>();
+        int r = RADIUS[slot];
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int x = site.getX() - r; x <= site.getX() + r; x++)
+            for (int z = site.getZ() - r; z <= site.getZ() + r; z++) {
+                if (!level.hasChunk(x >> 4, z >> 4)) continue;
+                for (int y = Math.max(level.getMinBuildHeight(), site.getY() - 16); y <= site.getY() + 48; y++) {
+                    BlockState s = level.getBlockState(m.set(x, y, z));
+                    if (foreign.test(s)) out.put(m.asLong(), s.getBlock());
+                }
+            }
+        return out;
     }
 
     /** No blast takes a working part. */
@@ -1080,6 +1168,14 @@ public final class Net {
      * station never stays dead for want of a block.
      */
     public static void mend(ServerLevel level, Data d, int slot) {
+        if (slot == 4) signBook(level, d);
+        if (slot == 4 && d.feed && SPARKS.isEmpty() && d.site[4] != null && !isRestored(level, 5) && Math.abs(level.getGameTime() - feedAt) > 200) {
+            // The changeover was thrown before a restart: the amber trail to Set 5 is still owed.
+            int[][] box = NetStations.Exchange.FEED;
+            BlockPos site = d.site[4];
+            for (BlockPos at : BlockPos.betweenClosed(site.offset(box[0][0], box[0][1], box[0][2]), site.offset(box[1][0], box[1][1], box[1][2])))
+                if (level.isLoaded(at) && dark(level.getBlockState(at))) turnOn(level, at, level.getBlockState(at));
+        }
         for (int which = 0; which < CELLS; which++) {
             if (slotOf(which) != slot) continue;
             BlockPos at = cellPos(d, which);
@@ -1167,6 +1263,7 @@ public final class Net {
             case CHANGEOVER -> {
                 if (d.feed) { tell(p, "message.allclear.net.already"); return; }
                 d.feed = true;
+                feedAt = level.getGameTime();
                 d.setDirty();
                 mend(level, d, 4);
                 BlockPos lever = cell(d, 4, NetStations.Exchange.CHANGEOVER), site = d.site[4];
@@ -1249,8 +1346,16 @@ public final class Net {
 
     // ---------------------------------------------------------------- the dish
 
+    /** Ticks between steps of the wheel (the head is seen to move), and how long the dish holds its mark unlooked-at before the hop comes up anyway. */
+    public static int wheelGap = 8, markTicks = 160;
+    private static long wheelAt = Long.MIN_VALUE / 2, markSince = -1;
+    private static int looked;
+
     private static void turnWheel(ServerLevel level, ServerPlayer p, Data d, int by) {
         if (isRestored(level, 4)) { tell(p, "message.allclear.net.dish_locked"); return; }
+        long now = level.getGameTime();
+        if (Math.abs(now - wheelAt) < wheelGap) return;
+        wheelAt = now;
         d.step = Math.floorMod(d.step + by, NetKit.DISH_STEPS);
         d.setDirty();
         BlockPos site = d.site[3];
@@ -1261,11 +1366,37 @@ public final class Net {
         level.playSound(null, wheel, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.35F, 0.7F);
         if (signal(d) > 0) level.playSound(null, wheel, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 0.15F + signal(d) * 0.15F, 0.5F + signal(d) * 0.25F);
         syncAll(level);                                                          // the far lamp answers as she comes round
+        // On the mark nothing locks yet: the tone holds, the far lamp shows at full, and the hop comes up when somebody looks down it.
         if (d.step == d.target) {
-            restore(level, 4, p);
-            return;
+            markSince = now;
+            looked = 0;
+            Thoughts.think(p, "net_dish_mark");
+        } else markSince = -1;
+        tell(p, "message.allclear.net.azimuth", NetStations.Dish.meter(signal(d)));
+    }
+
+    /** The dish on its mark: a held tone, and the hop carries when a player on the deck looks along it at the far lamp (or after a while regardless). */
+    private static void tickHop(ServerLevel level) {
+        if (markSince < 0) return;
+        Data d = Data.get(level);
+        if (isRestored(level, 4) || d.site[3] == null || d.step != d.target) { markSince = -1; return; }
+        long held = level.getGameTime() - markSince;
+        BlockPos wheel = cell(d, 3, NetStations.Dish.WHEEL);
+        if (held % 20 == 0) level.playSound(null, wheel, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 0.9F, 1.75F);
+        int[] pv = NetStations.Dish.PIVOT;
+        net.minecraft.world.phys.Vec3 far = d.site[FAR] != null ? net.minecraft.world.phys.Vec3.atCenterOf(d.site[FAR].offset(pv[0], pv[1], pv[2])) : null;
+        ServerPlayer looking = null, nearest = null;
+        for (ServerPlayer p : level.players()) {
+            if (!p.isAlive() || p.distanceToSqr(wheel.getX() + 0.5, wheel.getY(), wheel.getZ() + 0.5) > 10 * 10) continue;
+            nearest = p;
+            if (far == null || p.getY() < wheel.getY() - 3) continue;
+            if (p.getLookAngle().dot(far.subtract(p.getEyePosition()).normalize()) > Math.cos(Math.toRadians(12))) looking = p;
         }
-        tell(p, "message.allclear.net.azimuth", String.format("%03d", d.step * 360 / NetKit.DISH_STEPS), NetStations.Dish.meter(signal(d)));
+        looked = looking != null ? looked + 1 : 0;
+        if (looked >= 10 || held >= markTicks) {
+            markSince = -1;
+            restore(level, 4, looking != null ? looking : nearest);
+        }
     }
 
     /** How much of the far end the near dish hears, 0 to 5: 5 on the mark, less by the step off it. */
@@ -1450,6 +1581,17 @@ public final class Net {
         }
         if (d.charge >= holdTicks) {
             ServerPlayer by = nearest;
+            // She stops, and so do they: whatever came to the noise drops the hunt, stands facing the engine, then drifts off.
+            var came = level.getEntitiesOfClass(com.tmac2k.allclear.entity.RestlessEntity.class, new net.minecraft.world.phys.AABB(engine).inflate(64));
+            for (var r : came) {
+                r.mournAt(engine, 460);
+                r.getNavigation().stop();
+                r.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 9, false, false));
+                r.getLookControl().setLookAt(engine.getX() + 0.5, engine.getY() + 0.5, engine.getZ() + 0.5);
+            }
+            Scenes.after(60, () -> {
+                for (var r : came) if (r.isAlive()) r.breakPack(engine, 400);
+            });
             stopHold();
             d.charge = holdTicks;
             d.hold = false;
@@ -1569,43 +1711,86 @@ public final class Net {
             boolean spare = p.getInventory().contains(new ItemStack(part)) || Story.has(p, n == 3 ? "part_mast" : n == 4 ? "part_crystal" : "part_core");
             if (hatch != null) eject(level, hatch, p, new ItemStack(part));
             else give(p, new ItemStack(part));
-            lines.add(() -> p.sendSystemMessage(Component.translatable(spare ? "message.allclear.net.spare" : "message.allclear.net.part", new ItemStack(part).getHoverName())
-                    .withStyle(ChatFormatting.GOLD)));
+            // Each machine gives its part up its own way, and says so.
+            Component line = Component.translatable("message.allclear.net.part." + n, new ItemStack(part).getHoverName());
+            lines.add(() -> p.sendSystemMessage((spare ? Component.translatable("message.allclear.net.spare", line) : line.copy()).withStyle(ChatFormatting.GOLD)));
         }
         int count = restored(level);
         lines.add(() -> p.sendSystemMessage(Component.translatable("message.allclear.net.restored", Component.translatable("net.allclear.site.station_" + n), count, COUNT)
                 .withStyle(ChatFormatting.GOLD)));
+        // Five of five, from whichever station was last: the net calls its own roll. Once for each player, not at every station they walk up to afterwards.
+        boolean roll = count == COUNT && !StoryEvents.data(p).getBoolean("NetRoll");
+        if (roll) StoryEvents.data(p).putBoolean("NetRoll", true);
         switch (n) {
-            case 2 -> lines.add(() -> p.sendSystemMessage(Component.translatable("message.allclear.net.sweep").withStyle(ChatFormatting.GOLD)));
-            case 4 -> lines.add(() -> p.sendSystemMessage(Component.translatable("message.allclear.net.joined").withStyle(ChatFormatting.GOLD)));
-            case 5 -> {
-                lines.add(() -> horizon(p));
-                // STEWARD notices: it has been the only name in the sign-in book for forty years.
-                lines.add(() -> Thoughts.speak(p, "net_steward_signed", Thoughts.STEWARD));
+            case 2 -> {
+                // The sweep names what it really lists and can't raise: not a station the player has already put back.
+                List<Component> dark = new ArrayList<>();
+                for (int s = 3; s <= 4; s++) if (!isRestored(level, s)) dark.add(Component.translatable("net.allclear.site.station_" + s));
+                Component names = dark.isEmpty() ? Component.empty() : dark.size() == 1 ? dark.get(0) : Component.translatable("message.allclear.net.and", dark.get(0), dark.get(1));
+                lines.add(() -> p.sendSystemMessage(Component.translatable(dark.isEmpty() ? "message.allclear.net.sweep_none" : "message.allclear.net.sweep", names).withStyle(ChatFormatting.GOLD)));
+                // What the roof is for: the county, and on it the light lit two chapters ago and the two that only blink.
+                String seen = dark.size() < 2 ? "net_restored_2_few" : isRestored(level, 1) ? "net_restored_2" : "net_restored_2_alone";
+                lines.add(() -> Thoughts.think(p, seen));
+                listedUntil = level.getGameTime() + 1200;
             }
+            case 4 -> lines.add(() -> p.sendSystemMessage(Component.translatable("message.allclear.net.joined").withStyle(ChatFormatting.GOLD)));
+            case 5 -> lines.add(() -> horizon(p));
             default -> { }
         }
-        lines.add(() -> Thoughts.think(p, "net_restored_" + n));
-        if (count == COUNT) {
-            // Five of five, from whichever station was last: the net calls its own roll.
+        if (n != 2 && n != 5) lines.add(() -> Thoughts.think(p, "net_restored_" + n));
+        if (roll) {
             for (int i = 1; i <= 3; i++) {
                 int line = i;
                 lines.add(() -> p.sendSystemMessage(Component.translatable("message.allclear.net.roll." + line, Component.translatable("net.allclear.map.title")).withStyle(ChatFormatting.GOLD)));
             }
-            lines.add(() -> Thoughts.think(p, "net_all"));
+            // At the exchange STEWARD is about to be polite on one of them.
+            if (n != 5) lines.add(() -> Thoughts.think(p, "net_all"));
         }
         // The relay's sweep and the last roll call are things to look at: the chart opens on them. (Not at the tower: there is company.)
-        if (n == 2 || count == COUNT) lines.add(() -> sync(p, true));
-        int at = 30;
+        if (n == 2 || roll) lines.add(() -> sync(p, true));
+        // At the tower the first line waits for the quiet to be heard.
+        int at = n == 3 ? 100 : 30;
         for (Runnable line : lines) {
             Scenes.after(p, at, () -> { if (!p.hasDisconnected()) line.run(); });
             at += 40;
         }
         if (n == 1) {
             Scenes.after(p, at + 20, () -> distressLoop(p, 0));
-            Scenes.after(p, at + 20 + 4 * 70, () -> firstBearing(p));
+            Scenes.after(p, at + 20 + 4 * 80 + 20, () -> firstBearing(p));
+        }
+        if (n == 5) {
+            // STEWARD has the last word, alone: the chart has been read and put away, three seconds of nothing, then the one line.
+            int steward = at + (roll ? 190 : 90);
+            int wait = steward - at;
+            Scenes.after(p, at, () -> Thoughts.hold(p, wait));
+            Scenes.after(p, steward, () -> {
+                if (p.hasDisconnected()) return;
+                long t = level.getDayTime() % 24000;
+                Thoughts.speak(p, "net_steward_signed", Thoughts.STEWARD, t < 6000 ? "morning" : t < 12000 ? "afternoon" : "evening");
+                signIn(level, p);
+            });
+            Scenes.after(p, steward + 140, () -> { if (!p.hasDisconnected()) Thoughts.think(p, "net_restored_5"); });
         }
     }
+
+    /** "I've signed you in" is done as well as said: the book on the guard desk gains a page in STEWARD's hand, a line for each player counted in. */
+    static void signIn(ServerLevel level, ServerPlayer p) {
+        Data d = Data.get(level);
+        long t = level.getDayTime();
+        String line = String.format("Day %d  %s   in %02d%02d", t / 24000 + 1, p.getGameProfile().getName(), (t / 1000 + 6) % 24, t % 1000 * 60 / 1000);
+        if (d.signed.stream().noneMatch(s -> s.contains("  " + p.getGameProfile().getName() + "   "))) d.signed.add(line);
+        d.setDirty();
+        signBook(level, d);
+    }
+
+    private static void signBook(ServerLevel level, Data d) {
+        if (d.signed.isEmpty() || d.site[4] == null) return;
+        int[] l = LECTERNS[4][0];
+        BlockPos at = d.site[4].offset(l[0], l[1], l[2]);
+        if (level.isLoaded(at) && level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.LecternBlockEntity lectern)
+            lectern.setBook(NetBooks.signIn(d.signed));
+    }
+
 
     /** A part comes out of its machine: a hatch, a pop, and it lands toward whoever is standing there. */
     private static void eject(ServerLevel level, BlockPos hatch, ServerPlayer to, ItemStack stack) {
@@ -1613,7 +1798,7 @@ public final class Net {
         net.minecraft.world.phys.Vec3 toward = to.position().subtract(item.position());
         double len = Math.max(0.5, toward.horizontalDistance());
         item.setDeltaMovement(toward.x / len * 0.18, 0.28, toward.z / len * 0.18);
-        item.setPickUpDelay(15);
+        item.setPickUpDelay(8);
         item.setTarget(to.getUUID());
         item.setUnlimitedLifetime();
         level.addFreshEntity(item);
@@ -1637,8 +1822,10 @@ public final class Net {
             level.playSound(null, speaker, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.RECORDS, 1F, 0.5F + line * 0.05F);
             level.sendParticles(ParticleTypes.NOTE, speaker.getX() + 0.5, speaker.getY() + 0.7, speaker.getZ() + 1.1, 1, 0, 0, 0, 0);
         }
-        p.sendSystemMessage(Component.translatable("message.allclear.net.loop." + (line + 1)).withStyle(ChatFormatting.YELLOW, ChatFormatting.ITALIC));
-        Scenes.after(p, 70, () -> distressLoop(p, line + 1));
+        // A voice, not a line of chat: it is said the way the crew's recordings are, and nothing of the player's own talks over it.
+        Thoughts.hold(p, 90);
+        com.tmac2k.allclear.network.StoryNetwork.sendThought(p, "message.allclear.net.loop." + (line + 1), Thoughts.CREW, java.util.List.of());
+        Scenes.after(p, 80, () -> distressLoop(p, line + 1));
     }
 
     /** The repeater's one live bearing: the amber light, if the player hasn't been up to it; else the next dead carrier. */
@@ -1653,6 +1840,8 @@ public final class Net {
                     Component.translatable("message.allclear.radio.dir." + RadioBlock.compass(bearing))).withStyle(ChatFormatting.GOLD));
             Thoughts.think(p, "net_amber");
             syncAll(level);
+            // Then the chart, open on the one bearing that points off it and up.
+            Scenes.after(p, 150, () -> { if (!p.hasDisconnected()) sync(p, true); });
         } else hint(p);
     }
 
@@ -1677,6 +1866,9 @@ public final class Net {
     public static final int CRASH = 0, FOUND = 1, RESTORED = 2, STEWARD = 3, AMBER = 4, HORIZON = 5, LANDING = 6, FAR_END = 7;
     /** The far dish before the hop is up, its name ending in the signal the near dish has of it (0 to 5); a station heard on the radio and not yet seen; one not heard at all (no position sent). */
     public static final int FAR_FAINT = 8, HEARD = 9, UNHEARD = 10;
+    /** A station the relay's sweep has just listed and that doesn't answer: for a minute its mast blinks grey on the horizon. Not drawn on the chart. */
+    public static final int LISTED = 11;
+    private static long listedUntil;
 
     /** The net as one player knows it. {@code open}: show the map now. */
     public record NetMap(boolean open, List<Entry> entries) implements CustomPacketPayload {
@@ -1748,6 +1940,13 @@ public final class Net {
             BlockPos light = d.site[FAR].offset(top[0], top[1], top[2]);
             out.add(new Entry("far_" + signal(d), light.getX(), light.getY(), light.getZ(), FAR_FAINT));
         }
+        if (listedUntil > level.getGameTime())
+            for (int slot = 2; slot <= 3; slot++) {
+                BlockPos at = slotPosition(level, slot);
+                if (at == null || isRestored(level, slot + 1)) continue;
+                BlockPos light = d.site[slot] == null ? at.atY(96) : at.offset(TOP[slot][0], TOP[slot][1], TOP[slot][2]);
+                out.add(new Entry("listed_" + (slot + 1), light.getX(), light.getY(), light.getZ(), LISTED));
+            }
         for (BlockPos l : landings(level)) out.add(new Entry("landing", l.getX(), l.getY(), l.getZ(), LANDING));
         if (Story.has(p, "settlement_reached"))
             Anchors.block(seed, Anchors.SETTLEMENT).ifPresent(c -> out.add(new Entry("settlement", c.getX(), 64, c.getZ(), STEWARD)));
@@ -1847,13 +2046,15 @@ public final class Net {
         final int[] tries = new int[SLOTS];
         /** Where each station is being looked for when its anchor's ground was taken (null: at its anchor), and how many times the search has moved. */
         public final BlockPos[] moved = new BlockPos[SLOTS];
-        final int[] shift = new int[SLOTS];
+        public final int[] shift = new int[SLOTS];
         /** Bit per slot restored while its ground was not loaded: its lamps are still owed. */
         int unlit;
         /** The exchange: the door release thrown at the guard desk, the changeover thrown in the power room. */
         public boolean door, feed;
         /** Machines players have set down inside a station: theirs, so not station plant. */
-        final it.unimi.dsi.fastutil.longs.LongOpenHashSet placed = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+        public final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<String> plant = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+        /** The lines STEWARD has written in the exchange's sign-in book, one for each player counted in. */
+        public final List<String> signed = new ArrayList<>();
         /** The generator is running. Saved, so a server that goes down on it comes back to an engine that has stalled, not one that only looks alive. */
         public boolean hold;
         /** Bit per station somebody has come across. */
@@ -1886,7 +2087,8 @@ public final class Net {
             unlit = 0;
             hold = false;
             door = feed = false;
-            placed.clear();
+            plant.clear();
+            signed.clear();
             found = 0;
             battery = board = false;
             charge = step = target = 0;
@@ -1905,7 +2107,10 @@ public final class Net {
             d.hold = tag.getBoolean("Hold");
             d.door = tag.getBoolean("Door");
             d.feed = tag.getBoolean("Feed");
-            for (long at : tag.getLongArray("Placed")) d.placed.add(at);
+            for (net.minecraft.nbt.Tag s : tag.getList("Signed", net.minecraft.nbt.Tag.TAG_STRING)) d.signed.add(s.getAsString());
+            long[] cells = tag.getLongArray("PlantAt");
+            net.minecraft.nbt.ListTag ids = tag.getList("PlantId", net.minecraft.nbt.Tag.TAG_STRING);
+            for (int i = 0; i < cells.length && i < ids.size(); i++) d.plant.put(cells[i], ids.getString(i));
             d.found = tag.getInt("Found");
             d.battery = tag.getBoolean("Battery");
             d.board = tag.getBoolean("Board");
@@ -1927,7 +2132,14 @@ public final class Net {
             tag.putBoolean("Hold", hold);
             tag.putBoolean("Door", door);
             tag.putBoolean("Feed", feed);
-            tag.putLongArray("Placed", placed.toLongArray());
+            net.minecraft.nbt.ListTag book = new net.minecraft.nbt.ListTag();
+            for (String s : signed) book.add(net.minecraft.nbt.StringTag.valueOf(s));
+            tag.put("Signed", book);
+            long[] cells = plant.keySet().toLongArray();
+            net.minecraft.nbt.ListTag ids = new net.minecraft.nbt.ListTag();
+            for (long at : cells) ids.add(net.minecraft.nbt.StringTag.valueOf(plant.get(at)));
+            tag.putLongArray("PlantAt", cells);
+            tag.put("PlantId", ids);
             tag.putInt("Found", found);
             tag.putBoolean("Battery", battery);
             tag.putBoolean("Board", board);

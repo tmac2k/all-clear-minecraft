@@ -48,6 +48,9 @@ public final class NetGameTests {
         Net.holdTicks = 1800;
         Net.inOrder = false;
         Net.BOOT = 4;
+        Net.wheelGap = 0;
+        Net.markTicks = 160;
+        Net.dryCheck = (l, q) -> true;
         Net.reset(level);
         return raise(h, slot, 0);
     }
@@ -316,17 +319,176 @@ public final class NetGameTests {
         h.assertTrue(!Net.isRestored(level, 4) && d.step == east + 1, "one step off: still down");
         h.assertTrue(Net.entries(p).stream().anyMatch(en -> en.kind() == Net.FAR_FAINT && en.name().equals("far_4")), "but the far lamp has come up with the signal");
         Net.use(level, p, d, 6);
-        h.assertTrue(d.step == east && Net.isRestored(level, 4), "on the mark the hop comes up");
-        h.assertTrue(Story.has(p, "net_station_4"), "the event is awarded");
-        h.assertTrue(dropped(h, site, NetStations.Dish.OVEN, RelayParts.CRYSTAL.get()), "the oven gives up the tuning crystal");
-        h.assertTrue(lit(h, site, NetStations.Dish.OVEN_LAMP), "and its lamp is lit");
-        h.assertTrue(feedLit(level, far, Math.floorMod(east + NetKit.DISH_STEPS / 2, NetKit.DISH_STEPS)), "the far dish's lamp is lit");
-        h.assertTrue(feedLit(level, site, east), "the near dish's lamp is lit");
+        h.assertTrue(d.step == east && !Net.isRestored(level, 4), "on the mark nothing locks until somebody looks down the hop");
+        h.assertTrue(Net.entries(p).stream().anyMatch(en -> en.kind() == Net.FAR_FAINT && en.name().equals("far_5")), "the far lamp shows at full");
+        // Facing the column, as the wheel leaves you: nothing. Then turn and look along the dish at the far hill.
+        p.setShiftKeyDown(false);
+        p.setYRot(90F);
+        p.setXRot(0F);
+        h.runAfterDelay(15, () -> {
+            h.assertTrue(!Net.isRestored(level, 4), "looking the wrong way, the hop waits");
+            p.setYRot(-90F);
+        });
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(Net.isRestored(level, 4), "a look down the hop and it carries");
+            h.assertTrue(Story.has(p, "net_station_4"), "the event is awarded");
+            h.assertTrue(dropped(h, site, NetStations.Dish.WHEEL, RelayParts.CRYSTAL.get()) || p.getInventory().contains(new net.minecraft.world.item.ItemStack(RelayParts.CRYSTAL.get())),
+                    "the head under the wheel gives up the tuning crystal, on the deck where the player stands");
+            h.assertTrue(lit(h, site, NetStations.Dish.OVEN_LAMP), "the oven's lamp is lit");
+            h.assertTrue(feedLit(level, far, Math.floorMod(east + NetKit.DISH_STEPS / 2, NetKit.DISH_STEPS)), "the far dish's lamp is lit");
+            h.assertTrue(feedLit(level, site, east), "the near dish's lamp is lit");
+            Net.use(level, p, d, 6);
+            h.assertTrue(d.step == east, "a dish on its mark is locked");
+            h.assertTrue(Net.entries(p).stream().anyMatch(en -> en.kind() == Net.FAR_END), "the far end's light is sent to the client");
+            force(level, site, false);
+            done(h, p);
+        });
+    }
+
+    /** Left on its mark and never looked along, the hop still comes up after a while. */
+    @GameTest(template = PLATFORM, batch = "net_dish_wait", timeoutTicks = 300)
+    public static void aDishLeftOnItsMarkLocksInTheEnd(GameTestHelper h) {
+        BlockPos far = station(h, 5);
+        ServerLevel level = h.getLevel();
+        Net.Data d = Net.Data.get(level);
+        BlockPos site = new BlockPos(far.getX() - 200, far.getY(), far.getZ());
+        force(level, site, true);
+        Net.place(level, 3, site);
+        Net.markTicks = 30;
+        int[] w = NetStations.Dish.WHEEL;
+        ServerPlayer p = player(h, site, w[0], NetStations.Dish.DECK, w[2] + 1);
+        p.setYRot(90F);
+        p.setShiftKeyDown(true);
+        for (int i = 0; i < NetStations.Dish.LEFT_OFF; i++) Net.use(level, p, d, 6);
+        h.assertTrue(d.step == d.target && !Net.isRestored(level, 4), "on the mark, not yet locked");
+        // One more click takes it off again: that cancels the lock.
         Net.use(level, p, d, 6);
-        h.assertTrue(d.step == east, "a dish on its mark is locked");
-        h.assertTrue(Net.entries(p).stream().anyMatch(en -> en.kind() == Net.FAR_END), "the far end's light is sent to the client");
-        force(level, site, false);
+        p.setShiftKeyDown(false);
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(!Net.isRestored(level, 4), "moved off the mark, nothing locks");
+            Net.use(level, p, d, 6);
+        });
+        h.runAfterDelay(60, () -> h.assertTrue(!Net.isRestored(level, 4), "back on the mark the wait starts again"));
+        h.runAfterDelay(80, () -> {
+            h.assertTrue(Net.isRestored(level, 4), "held on the mark, the hop comes up by itself");
+            force(level, site, false);
+            done(h, p);
+        });
+    }
+
+    /** The wheel takes a step, then a moment: the head is seen to move. */
+    @GameTest(template = PLATFORM, batch = "net_dish_gap", timeoutTicks = 100)
+    public static void theWheelTurnsAStepAtATime(GameTestHelper h) {
+        BlockPos far = station(h, 5);
+        ServerLevel level = h.getLevel();
+        Net.Data d = Net.Data.get(level);
+        BlockPos site = new BlockPos(far.getX() - 200, far.getY(), far.getZ());
+        force(level, site, true);
+        Net.place(level, 3, site);
+        Net.wheelGap = 8;
+        int[] w = NetStations.Dish.WHEEL;
+        ServerPlayer p = player(h, site, w[0], NetStations.Dish.DECK, w[2] + 1);
+        int start = d.step;
+        h.runAfterDelay(10, () -> {
+            Net.use(level, p, d, 6);
+            Net.use(level, p, d, 6);
+            Net.use(level, p, d, 6);
+            h.assertTrue(d.step == start + 1, "three clicks in one tick are one step");
+        });
+        h.runAfterDelay(20, () -> {
+            Net.use(level, p, d, 6);
+            h.assertTrue(d.step == start + 2, "and the next step comes after the gap");
+            force(level, site, false);
+            done(h, p);
+        });
+    }
+
+    /** Review 2 M1: station plant is exactly the machines the design set down, and only while they are still there. */
+    @GameTest(template = PLATFORM, batch = "net_plant", timeoutTicks = 100)
+    public static void onlyTheStationsOwnMachinesAreFixed(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Net.autoRaise = false;
+        Net.reset(level);
+        var before = Net.foreign;
+        // No other mods here: the repeater's solar panels (daylight detectors) and "ore from another mod" (diamond ore) stand in for them.
+        Net.foreign = s -> s.is(Blocks.DAYLIGHT_DETECTOR) || s.is(Blocks.DIAMOND_ORE);
+        BlockPos at = h.absolutePos(BlockPos.ZERO);
+        BlockPos site = new BlockPos((at.getX() & ~15) + 8, 180, ((at.getZ() - 7000) & ~15) + 8);
+        force(level, site, true);
+        BlockPos ore = site.offset(7, -3, 7), panel = site.offset(3, 2, -3);
+        level.setBlock(ore, Blocks.DIAMOND_ORE.defaultBlockState(), 3);              // in the ground before the station came
+        Net.place(level, 0, site);
+        Net.foreign = before;
+        Net.Data d = Net.Data.get(level);
+        ServerPlayer p = player(h, site, 0, 0, 3);
+        h.assertTrue(level.getBlockState(panel).is(Blocks.DAYLIGHT_DETECTOR) && Net.plant(level, d, panel), "a machine the design set down is station plant");
+        h.assertTrue(level.getBlockState(ore).is(Blocks.DIAMOND_ORE) && !Net.plant(level, d, ore), "ore that was in the ground first is not");
+        h.assertTrue(p.gameMode.destroyBlock(ore) && level.getBlockState(ore).isAir(), "and it can be mined");
+        h.assertTrue(!p.gameMode.destroyBlock(panel) && level.getBlockState(panel).is(Blocks.DAYLIGHT_DETECTOR), "the station's own machine stays");
+        // A player's own machines, set down inside the station: a two-block one, and one a piston has since pushed a cell along.
+        BlockPos mine = site.offset(-4, 0, -3);
+        level.setBlock(mine, Blocks.DAYLIGHT_DETECTOR.defaultBlockState(), 3);
+        level.setBlock(mine.above(), Blocks.DAYLIGHT_DETECTOR.defaultBlockState(), 3);
+        level.setBlock(mine.east(), Blocks.DAYLIGHT_DETECTOR.defaultBlockState(), 3);
+        h.assertTrue(!Net.plant(level, d, mine) && !Net.plant(level, d, mine.above()) && !Net.plant(level, d, mine.east()), "a player's machines here are their own");
+        h.assertTrue(p.gameMode.destroyBlock(mine.above()) && p.gameMode.destroyBlock(mine) && p.gameMode.destroyBlock(mine.east()), "both halves and the moved one can be taken back");
+        // The rule is the block, not the cell: with the machine gone from it, the cell is ordinary again.
+        level.setBlock(panel, Blocks.STONE.defaultBlockState(), 3);
+        h.assertTrue(!Net.plant(level, d, panel) && p.gameMode.destroyBlock(panel), "a cell that no longer holds the design's block is not protected");
+        // And the list is saved with the net.
+        Net.Data back = Net.Data.load(d.save(new net.minecraft.nbt.CompoundTag(), level.registryAccess()), level.registryAccess());
+        h.assertTrue(back.plant.size() == d.plant.size() && !back.plant.isEmpty(), "the plant list survives a save and a load (" + back.plant.size() + ")");
         done(h, p);
+    }
+
+    /** Review 2 M2: with all the ground round its anchor refused, the hop's far dish is paired again with the near one, in sight of it. */
+    @GameTest(template = PLATFORM, batch = "net_hop_site", timeoutTicks = 200)
+    public static void theFarDishIsPairedAgainWhenItsGroundIsRefused(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Net.autoRaise = false;
+        Net.dryCheck = (l, q) -> true;
+        Net.reset(level);
+        Net.Data d = Net.Data.get(level);
+        BlockPos at = h.absolutePos(BlockPos.ZERO);
+        int cx = (at.getX() & ~15) + 8, cz = ((at.getZ() - 11000) & ~15) + 8;
+        // The near dish stands; the far one's anchor is 200 blocks east, and everything within 112 of that is lived in.
+        BlockPos near = new BlockPos(cx - 200, 180, cz);
+        force(level, near, true);
+        Net.place(level, 3, near);
+        for (int x = (cx - 112) >> 4; x <= (cx + 112) >> 4; x++) for (int z = (cz - 112) >> 4; z <= (cz + 112) >> 4; z++) {
+            level.setChunkForced(x, z, true);
+            level.getChunk(x, z).setInhabitedTime(1_000_000L);
+        }
+        BlockPos home = Net.ground(level, cx, cz);
+        for (int i = 0; i < 6; i++) h.assertTrue(!Net.tryRaise(level, Net.FAR, home, home), "lived-in ground is refused, try " + i);
+        h.assertTrue(d.site[Net.FAR] == null && d.moved[Net.FAR] != null, "the far dish moves on");
+        double apart = Math.hypot(d.moved[Net.FAR].getX() - near.getX(), d.moved[Net.FAR].getZ() - near.getZ());
+        h.assertTrue(apart >= Net.HOP_MIN && apart <= Net.HOP_MAX, "to somewhere the near dish can see it (" + (int) apart + " blocks)");
+        // However long it goes on, the search has an end: past the bounded moves it stops being particular.
+        d.shift[Net.FAR] = Net.MOVES;
+        BlockPos built = Net.ground(level, cx, cz - 70);
+        for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) level.setBlock(built.below().offset(dx, 0, dz), Blocks.OAK_PLANKS.defaultBlockState(), 3);
+        for (int x = (cx - 112) >> 4; x <= (cx + 112) >> 4; x++) for (int z = (cz - 112) >> 4; z <= (cz + 112) >> 4; z++) level.getChunk(x, z).setInhabitedTime(0L);
+        h.assertTrue(!Net.free(level, built, Net.FAR), "a floor somebody laid is refused while there is a choice");
+        h.assertTrue(Net.free(level, built, Net.FAR, true), "and taken when there is none: dry, and nobody lives there");
+        level.setBlock(built, Blocks.CHEST.defaultBlockState(), 3);
+        h.assertTrue(!Net.free(level, built, Net.FAR, true), "but never somebody's chest");
+        level.setBlock(built, Blocks.AIR.defaultBlockState(), 3);
+        for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) level.setBlock(built.below().offset(dx, 0, dz), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+        // The world border: nothing is sited across it.
+        var border = level.getWorldBorder();
+        double size = border.getSize(), bx = border.getCenterX(), bz = border.getCenterZ();
+        border.setCenter(cx - 500, cz);
+        border.setSize(200);
+        boolean outside = Net.free(level, built, Net.FAR, true);
+        border.setCenter(bx, bz);
+        border.setSize(size);
+        h.assertTrue(!outside, "ground outside the world border is refused");
+        for (int x = (cx - 112) >> 4; x <= (cx + 112) >> 4; x++) for (int z = (cz - 112) >> 4; z <= (cz + 112) >> 4; z++) level.setChunkForced(x, z, false);
+        sweep(h, near);
+        force(level, near, false);
+        Net.reset(level);
+        h.succeed();
     }
 
     private static boolean dishDrawn(ServerLevel level, BlockPos site, int step) {
@@ -406,8 +568,9 @@ public final class NetGameTests {
             h.assertTrue(lit(h, site, cabinet), "the cabinet lamp, nearest the breaker, comes on first");
             h.assertTrue(!lit(h, site, pad) && !lit(h, site, NetStations.Rooftop.TOP), "the pad and the beacon are still to come");
         });
-        h.runAfterDelay(80, () -> {
-            h.assertTrue(lit(h, site, pad) && lit(h, site, NetStations.Rooftop.TOP) && !Net.lighting(2), "then down the riser to the pad, and the beacon last");
+        h.runAfterDelay(60, () -> h.assertTrue(!lit(h, site, pad) && Net.lighting(2), "it goes down the building a block a tick: not at the pad yet"));
+        h.runAfterDelay(170, () -> {
+            h.assertTrue(lit(h, site, pad) && lit(h, site, NetStations.Rooftop.TOP) && !Net.lighting(2), "then down the riser to the pad, lamp by lamp, and the beacon last");
             // A lost map is printed again at any station that is back.
             p.getInventory().clearContent();
             Net.use(level, p, d, 3);
@@ -447,6 +610,7 @@ public final class NetGameTests {
     public static void aStationNeverLandsOnSomebodysGround(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         Net.autoRaise = false;
+        Net.dryCheck = (l, q) -> true;
         Net.reset(level);
         Net.Data d = Net.Data.get(level);
         BlockPos at = h.absolutePos(BlockPos.ZERO);

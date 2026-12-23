@@ -35,14 +35,23 @@ public final class NetBooks {
         return Builder.book("Hop 4 alignment log", "K. Osei",
                 "Storm took her off the mark again. The far end hasn't moved; it never does. Wind the wheel until the far lamp shows.",
                 "Far end bears " + String.format("%03d", azimuth) + " from here. Write it down this time.\n\nThe wheel winds her clockwise. Crouch and wind to bring her back.",
-                "The crystal is in the oven cabinet. When the hop comes up the oven lets go of it.\n\nIt's cut for our band. Nothing of theirs will read it.");
+                "The tuning crystal sits in the head under the wheel. It lets go when the hop comes up, and not before.\n\nIt's cut for our band. Nothing of theirs will read it.");
     }
 
     public static ItemStack signIn() {
-        return Builder.book("Exchange sign-in", "Regional Exchange",
-                "Day 1  K. Osei   in 0600\nDay 1  R. Lund   in 0600\nDay 4  K. Osei   in 0600\nDay 4  R. Lund   in 0610\nDay 7  K. Osei   in 0555\nDay 7  R. Lund   in 0555\nDay 7  both out, 1900",
-                "Day 8\n\n\n\n(the rest of the page is blank)",
-                "Visitor: STEWARD\nPurpose: maintenance\nTime in: continuous\nTime out:\n\nThank you for keeping a tidy book.");
+        return signIn(java.util.List.of());
+    }
+
+    /** The sign-in book, with a last page in STEWARD's hand once it has signed anybody in. */
+    public static ItemStack signIn(java.util.List<String> signed) {
+        String one =
+                "Day 1  K. Osei   in 0600\nDay 1  R. Lund   in 0600\nDay 4  K. Osei   in 0600\nDay 4  R. Lund   in 0610\nDay 7  K. Osei   in 0555\nDay 7  R. Lund   in 0555\nDay 7  both out, 1900";
+        String two =
+                "Day 8\n\n\n\n(the rest of the page is blank)";
+        String three =
+                "Visitor: STEWARD\nPurpose: maintenance\nTime in: continuous\nTime out:\n\nThank you for keeping a tidy book.";
+        if (signed.isEmpty()) return Builder.book("Exchange sign-in", "Regional Exchange", one, two, three);
+        return Builder.book("Exchange sign-in", "Regional Exchange", one, two, three, String.join("\n", signed) + "\n\nSigned in by: STEWARD\n\nWelcome to the watch.");
     }
 
     public static ItemStack lastWatch() {

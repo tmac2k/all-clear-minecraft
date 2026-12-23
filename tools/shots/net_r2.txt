@@ -1,0 +1,68 @@
+# The net, review round 2: the exchange from outside, the hop from its approach and its deck, the relay's county, the chart's amber ray.
+size 1600 900
+world shots_net_r2 20261222
+wait 300
+run gamemode spectator
+run weather clear
+run time set 6000
+run gamerule doDaylightCycle false
+gui off
+# 5. the exchange, from the approach and from the gate
+run allclear goto station_5
+wait 700
+run allclear net view 5 -12 4 16 -140 -6
+wait 100
+shot net_r1_5_top
+run allclear net view 5 6 3 24 165 -4
+wait 60
+shot net_r2_5_gate
+run allclear net view 5 -26 10 30 -138 -14
+wait 60
+shot net_r2_5_far
+# 4. the hop: from 40 m out on the approach, and the look down the hop from the deck
+run allclear goto station_4
+wait 700
+run allclear net view 4 -28 3 30 -137 -18
+wait 100
+shot net_r2_4_approach
+run allclear net view 4 1.5 9 2.5 999 -2
+wait 60
+shot net_r2_4_deck_before
+run time set 14000
+wait 40
+run allclear net 4
+wait 160
+shot net_r2_4_deck_locked
+run time set 6000
+# 1. the repeater, then the chart with its ray
+run allclear goto station_1
+wait 700
+run allclear net 1
+wait 100
+run allclear net map
+wait 80
+shot net_r2_map_amber
+close
+# 2. the relay: the roof, the county listed
+run allclear goto station_2
+wait 700
+run allclear net 2
+wait 60
+run time set 13200
+run allclear net view 2 0 33 0 0 0
+wait 30
+shot net_r2_2_county_s
+run allclear net view 2 0 33 0 90 0
+wait 25
+shot net_r2_2_county_w
+run allclear net view 2 0 33 0 180 0
+wait 25
+shot net_r2_2_county_n
+run allclear net view 2 0 33 0 270 0
+wait 25
+shot net_r2_2_county_e
+run allclear net map
+wait 120
+shot net_r2_map_sweep
+close
+quit
