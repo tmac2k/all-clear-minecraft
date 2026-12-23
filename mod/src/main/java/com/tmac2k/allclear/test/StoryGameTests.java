@@ -307,7 +307,10 @@ public final class StoryGameTests {
             p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse("ae2:fluix_crystal")), 2));
             Story.award(p, "relay_online");   // skips fluix and relay
             Guidance.Objective o = Guidance.current(p);
-            h.assertTrue(o.id().equals("contact"), "online: Marian next, got " + o.id());
+            h.assertTrue(o.id().equals("ear"), "online: nothing hears it, so the ear next, got " + o.id());
+            for (String e : new String[]{"horizon_found", "horizon_cleared", "horizon_power", "horizon_lens", "horizon_linked", "canopy_found"}) Story.award(p, e);
+            o = Guidance.current(p);
+            h.assertTrue(o.id().equals("contact"), "the ear done: Marian next, got " + o.id());
             // A second player with the relay placed but not online: the site checklist.
             ServerPlayer q = survivor(h);
             try {

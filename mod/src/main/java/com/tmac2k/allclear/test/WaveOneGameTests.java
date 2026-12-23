@@ -115,6 +115,18 @@ public final class WaveOneGameTests {
         h.succeed();
     }
 
+    /** The Line of Sight slices keep their lines in their own lang files, where they have one. */
+    static boolean inSliceLang(String key) {
+        for (String ns : new String[] {"allclear_horizon", "allclear_net", "allclear_canopy"}) {
+            try (var in = WaveOneGameTests.class.getResourceAsStream("/assets/" + ns + "/lang/en_us.json")) {
+                if (in != null && JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject().has(key)) return true;
+            } catch (java.io.IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        return false;
+    }
+
     /** Every step of every card has a title, a hint and a "where I am" thought (catches steps added later). */
     @GameTest(template = PLATFORM, batch = "wave1_lang")
     public static void everyStepHasItsLines(GameTestHelper h) {
@@ -122,7 +134,7 @@ public final class WaveOneGameTests {
         var main = lang("allclear");
         for (String id : Guidance.allStepIds()) {
             for (String key : new String[] {"guidance.allclear." + id, "guidance.allclear." + id + ".hint", "thought.allclear.resume_" + id})
-                h.assertTrue(story.has(key) || main.has(key), "missing " + key);
+                h.assertTrue(story.has(key) || main.has(key) || inSliceLang(key), "missing " + key);
         }
         h.assertTrue(story.has("hud.allclear.readiness") && story.has("hud.allclear.readiness.launched"), "missing the readiness line");
         h.succeed();
