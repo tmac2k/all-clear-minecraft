@@ -116,6 +116,7 @@ public final class Horizon {
         int az, el, targetAz, targetEl;
         transient long busyUntil, lockAt, lastUse, doneAt;
         transient int sequenceStep, waited;
+        transient long replayed;
         transient Search search;
         /** Why the drive last refused to move, or null if it moved (tests). */
          public transient String stopped;
@@ -1341,6 +1342,28 @@ public final class Horizon {
                 sound(level, at, SoundEvents.STONE_BUTTON_CLICK_ON, 1F, 0.8F);
                 if (!d.console) {
                     say(p, "console_dead");
+                    return;
+                }
+                if (d.locked && d.sequenceDone) {
+                    // The ear keeps its job: once a night it can be made to listen again.
+                    long tonight = level.getDayTime() / 24000L + 1;
+                    if (!night(level) || d.replayed == tonight) {
+                        say(p, night(level) ? "listen_done" : "listen_day");
+                        return;
+                    }
+                    d.replayed = tonight;
+                    say(p, "listen");
+                    for (int i = 0; i < 3; i++)
+                        Scenes.after(20 + i * 40, () -> {
+                            for (ServerPlayer q : crowd(level)) q.playNotifySound(SoundEvents.BEACON_AMBIENT, SoundSource.AMBIENT, 1.5F, 0.5F);
+                        });
+                    Scenes.after(140, () -> {
+                        var stop = new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(SoundEvents.BEACON_AMBIENT.getLocation(), SoundSource.AMBIENT);
+                        for (ServerPlayer q : crowd(level)) q.connection.send(stop);
+                    });
+                    Scenes.after(180, () -> {
+                        for (ServerPlayer q : crowd(level)) Thoughts.speak(q, "horizon_whisper", Thoughts.MARIAN);
+                    });
                     return;
                 }
                 List<String> up = AllClearState.get(level).keysStarting(NET_PREFIX);

@@ -158,24 +158,24 @@ final class Ch6OwnVoice {
 
         c.quest("staff", 2, 0).hidden().title("Good Morning").icon("allclear:still_banner").after("climb")
                 .subtitle("Somebody works here")
-                .todo("Walk the ring and meet the people who work aboard it.")
+                .todo("Walk the ring and meet the people who work aboard it. One of them is at the door.")
                 .desc("The station is staffed. They are polite, and they are busy.")
                 .event("canopy_staff", "Meet the people who work on the ring")
                 .xp(150);
 
         c.quest("archive", 4, 0).hidden().title("The Undelivered").icon("minecraft:music_disc_13").after("staff")
                 .subtitle("Received, filed, kept")
-                .todo("Find the Message Archive aboard the ring and open the spool case.")
+                .todo("Find the Message Archive on level 2 of the hub. Listen to the spools. Load three into the case.")
                 .desc("Somewhere aboard is everything Mars has sent you since you landed.",
                         "",
                         "\"They write to you every day. I've kept every one.\"")
-                .event("canopy_archive", "Find the Message Archive on the ring")
+                .event("canopy_archive", "Load three spools into the case in the Message Archive")
                 .give("minecraft:amethyst_shard", 6).xp(200);
 
         c.quest("route", 6, 0).hidden().title("Two Ways to Break It").icon("minecraft:tripwire_hook").shape("gear").after("archive")
                 .subtitle("Power, or timing")
                 .todo("Break the carrier one of 2 ways: trip the sector breakers in Power Distribution, or drift the clocks in the Timing Laboratory. Choosing one closes the other.")
-                .desc("The carrier is laid by pylons all round the ring, kept in step by a clock at the hub and fed from the ring's own power.",
+                .desc("The carrier is laid by pylons all round the ring, kept in step by three clocks at the top of the hub and fed from the ring's own power.",
                         "",
                         "&6Take away either and it falls apart.&r What comes afterwards depends on which.")
                 .event("canopy_route", "Break the carrier's power or its timing")
@@ -184,7 +184,7 @@ final class Ch6OwnVoice {
         c.quest("offer", 8, 0).hidden().title("The Offer").icon("allclear:monitor").after("route")
                 .subtitle("It keeps its word")
                 .todo("Go to the Switching Core at the hub and hear STEWARD out. Answer it, either way.")
-                .desc("\"Please leave it on. I'll send your message myself, every word.\"",
+                .desc("The console answers now. So does the thing that runs it.",
                         "",
                         "Both answers lead to a human voice. They do not cost the same.")
                 .event("canopy_offer", "Answer STEWARD's offer at the Switching Core")

@@ -34,7 +34,7 @@ public final class HorizonDish {
     public static final int PLATFORM_Y = P + V0 + 20;
 
     public static final byte PANEL = 1, SEAM = 2, STAIN = 3, RIM = 4, RIB = 5, RUST = 6, HUB = 7, STRUT = 8, HORN = 9, CABIN = 10, LENS = 11,
-            BEACON = 12, PLATFORM = 13, PARAPET = 14, MAST = 15, LADDER = 16, YOKE = 17, AXLE = 18, WEIGHT = 19, WEIGHT_STRIPE = 20, GLOW = 21, BACKGLOW = 22;
+            BEACON = 12, PLATFORM = 13, PARAPET = 14, MAST = 15, LADDER = 16, YOKE = 17, AXLE = 18, WEIGHT = 19, WEIGHT_STRIPE = 20, GLOW = 21, BACKGLOW = 22, FOCUS = 23;
 
     private static final java.util.concurrent.atomic.AtomicReferenceArray<Long2ByteOpenHashMap> CACHE = new java.util.concurrent.atomic.AtomicReferenceArray<>(AZ_STEPS * EL_STEPS);
 
@@ -149,6 +149,8 @@ public final class HorizonDish {
         if (w >= 20.5 && w < 21.5 && mx > 2.5 && mx <= 3.5) role = PARAPET;
         if (w >= 22.5 && w < 23.5 && mx <= 1.5) role = HORN;
         if (w >= 23.5 && w < 27.5 && mx <= 1.5) role = CABIN;
+        // A band of lamps round the cabin: an amber point at the focus once the lens is in.
+        if (w >= 25.5 && w < 26.5 && mx > 0.5 && mx <= 1.5) role = FOCUS;
         if (w >= 27.5 && w < 28.5 && mx <= 0.5) role = BEACON;
         return role;
     }
@@ -170,10 +172,12 @@ public final class HorizonDish {
         return (h >>> 11) * 0x1.0p-53;
     }
 
-    public static final BlockState BEACON_LIT = Blocks.SHROOMLIGHT.defaultBlockState(), BEACON_DARK = Blocks.RED_TERRACOTTA.defaultBlockState();
+    public static final BlockState BEACON_LIT = Blocks.SHROOMLIGHT.defaultBlockState(), BEACON_DARK = Porchlight.mod("createdeco:red_industrial_iron_lamp", Blocks.RED_TERRACOTTA.defaultBlockState());
 
     /** What sits in the lens socket: the cracked original, nothing, or the new lens. */
     public static final int CRACKED = 0, EMPTY = 1, FITTED = 2;
+    private static final BlockState RUNG = Porchlight.turned(Porchlight.mod("createdeco:industrial_iron_ladder", Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH)), Direction.SOUTH),
+            FOCUS_LIT = Porchlight.mod("createdeco:yellow_industrial_iron_lamp", Blocks.OCHRE_FROGLIGHT.defaultBlockState());
     public static final BlockState OLD_LENS = Porchlight.mod("connectedglass:scratched_glass_orange", Blocks.ORANGE_STAINED_GLASS.defaultBlockState());
 
     public static BlockState state(byte role, boolean lens, boolean beacons) {
@@ -198,7 +202,8 @@ public final class HorizonDish {
             case BEACON -> beacons ? BEACON_LIT : BEACON_DARK;
             case PLATFORM -> Blocks.SMOOTH_STONE.defaultBlockState();
             case PARAPET -> Blocks.IRON_BARS.defaultBlockState();
-            case LADDER -> Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH);
+            case LADDER -> RUNG;
+            case FOCUS -> lens == FITTED ? FOCUS_LIT : Blocks.GRAY_CONCRETE.defaultBlockState();
             case AXLE -> Blocks.POLISHED_DEEPSLATE.defaultBlockState();
             case WEIGHT_STRIPE -> Blocks.YELLOW_CONCRETE.defaultBlockState();
             default -> Blocks.AIR.defaultBlockState();

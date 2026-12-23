@@ -131,7 +131,7 @@ public final class Horizon01 implements Design {
     private static BlockState chain(Direction.Axis axis) { return s(Blocks.CHAIN).setValue(ChainBlock.AXIS, axis); }
     private static BlockState slabTop(Block b) { return s(b).setValue(SlabBlock.TYPE, SlabType.TOP); }
     private static BlockState chair(Direction look) { return s(Blocks.DARK_OAK_STAIRS).setValue(StairBlock.FACING, look.getOpposite()); }
-    private static BlockState ladder(Direction face) { return s(Blocks.LADDER).setValue(LadderBlock.FACING, face); }
+    private static BlockState ladder(Direction face) { return turned(mod("createdeco:industrial_iron_ladder", s(Blocks.LADDER).setValue(LadderBlock.FACING, face)), face); }
     private static BlockState lever(Direction face, boolean on) {
         return s(Blocks.LEVER).setValue(LeverBlock.FACE, AttachFace.WALL).setValue(LeverBlock.FACING, face).setValue(LeverBlock.POWERED, on);
     }
@@ -649,7 +649,7 @@ public final class Horizon01 implements Design {
         // --- the correlator: two rows of racks and a clock. It needs three ears to know where a sound is.
         for (int x = 66; x <= 72; x++)
             for (int y = 0; y <= 2; y++) {
-                String id = x == 69 ? "ae2:controller" : y == 0 ? "ae2:energy_cell" : "ae2:drive";
+                String id = x == 69 ? "ae2:controller" : y == 0 ? "ae2:energy_cell" : (x + y) % 4 == 0 ? "ae2:crafting_accelerator" : (x + y) % 4 == 2 && y == 2 ? "ae2:64k_crafting_storage" : "ae2:drive";
                 BlockState or = x == 69 ? s(Blocks.LODESTONE) : y == 0 ? s(Blocks.IRON_BLOCK) : s(Blocks.OBSERVER);
                 k.plant(x, y, -11, id, or, Direction.SOUTH);
                 if (x != 67) k.plant(x, y, -7, id, or, Direction.NORTH);      // one rack pulled for parts
@@ -664,7 +664,7 @@ public final class Horizon01 implements Design {
         k.plant(73, 1, -3, "ae2:crafting_monitor", s(Blocks.LODESTONE), Direction.WEST);
         k.plant(65, 0, -3, "powah:energizing_orb", s(Blocks.GLASS));
         k.plant(65, 0, -2, "mekanism:steel_casing", s(Blocks.IRON_BLOCK));
-        k.set(65, 1, -2, s(Blocks.LIGHTNING_ROD));
+        k.plant(65, 1, -2, "mekanism:laser_amplifier", s(Blocks.LIGHTNING_ROD), Direction.UP);
         k.sign(64, 2, -4, Direction.EAST, "STATION CLOCK", "MASER 2", "DRIFTING");
         k.sign(64, 2, -10, Direction.EAST, "CORRELATOR", "ONE EAR HEARS", "THREE KNOW", "WHERE");
 
@@ -707,6 +707,7 @@ public final class Horizon01 implements Design {
         // The roof: two whip aerials, a vent, moss.
         for (int y = 5; y <= 9; y++) k.set(72, y, -10, s(Blocks.LIGHTNING_ROD));
         for (int y = 5; y <= 7; y++) k.set(70, y, -10, s(Blocks.LIGHTNING_ROD));
+        k.plant(68, 5, -10, "ae2:wireless_access_point", s(Blocks.LIGHTNING_ROD), Direction.UP);
         k.plant(66, 5, 4, "factory_blocks:fan", s(Blocks.DISPENSER), Direction.UP);
         k.plant(67, 5, 4, "factory_blocks:fan_malfunction", s(Blocks.DISPENSER), Direction.UP);
         for (int x = 52; x <= 72; x++) for (int z = -10; z <= 8; z++) if (k.n(x, 8, z, 43) < 0.1) k.set(x, x <= 63 ? 9 : 5, z, CARPET);
@@ -891,7 +892,7 @@ public final class Horizon01 implements Design {
                     k.set(x0 + 3, y, z, BARS);
                 }
             for (int x = x0; x <= x0 + 2; x++) {
-                k.set(x, 3, 35, s(Blocks.LIGHTNING_ROD));
+                k.plant(x, 3, 35, "createaddition:large_connector", s(Blocks.LIGHTNING_ROD), Direction.UP);
                 if (t == 0 || x != x0 + 1) for (int y = 4; y <= 6; y++) k.set(x, y, 35, chain(Direction.Axis.Y));
             }
             if (t == 0) k.sign(x0 + 1, 1, 33, Direction.NORTH, "T1", "IN SERVICE");
@@ -1118,6 +1119,7 @@ public final class Horizon01 implements Design {
         k.sign(99, 2, 21, Direction.NORTH, "BUNKHOUSE", "NORTH, BEHIND", "CONTROL");
         k.set(102, 0, 25, slabTop(Blocks.SPRUCE_SLAB));
         k.set(102, 0, 24, chair(Direction.SOUTH));
+        k.plant(102, 1, 25, "create:desk_bell", s(Blocks.STONE_BUTTON).setValue(net.minecraft.world.level.block.ButtonBlock.FACE, AttachFace.FLOOR));
         k.lectern(100, 0, 25, Direction.NORTH, "Visitors' book", "Gate",
                 "VISITORS\nName, to see, time in, time out.\n\nFuel lorry, the yard, 0910, 0940.\nMet office, the chief, 1100, 1500 (lunch).",
                 "Nobody, nobody, never.\n\n(D.R. wrote that. It is not funny. It is a little funny.)\n\nIf you are reading this: sign in. Somebody will want to know you came.");
