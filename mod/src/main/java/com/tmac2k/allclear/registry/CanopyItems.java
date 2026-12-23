@@ -28,7 +28,7 @@ public final class CanopyItems {
 
     public static final int SPOOLS = 8, HOLDS = 3;
     /** Pages in each spool's letter (lang keys {@code spool.allclear.<n>.p<k>}). */
-    public static final int[] PAGES = {3, 3, 3, 3, 3, 3, 4, 2};
+    public static final int[] PAGES = {3, 3, 3, 3, 3, 3, 4, 3};
     static final String MASK = "allclear_spools";
 
     public static final DeferredItem<Item> SPOOL_CASE = ModItems.ITEMS.register("spool_case", () -> new Item(new Item.Properties().stacksTo(1)) {

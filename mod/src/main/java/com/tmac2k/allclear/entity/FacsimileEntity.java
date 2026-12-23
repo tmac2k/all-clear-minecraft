@@ -378,7 +378,8 @@ public class FacsimileEntity extends PathfinderMob implements GeoEntity {
     protected void followStory(AllClearState state) {
         setDark(state.isStewardDestroyed());
         {
-            if (getRole() == Role.SETTLER && state.getAct() >= 5 && !com.tmac2k.allclear.story.StewardOffer.isWatcher(this)) {   // D1: the watcher never strikes
+            if (getRole() == Role.SETTLER && state.getAct() >= 5 && !com.tmac2k.allclear.story.StewardOffer.isWatcher(this)
+                    && !com.tmac2k.allclear.sky.Canopy.isOurs(this)) {   // D1: the watcher never strikes; CANOPY's staff never do either
                 wasSettler = true;
                 setRole(Role.SQUAD);
             } else if (getRole() == Role.SQUAD && wasSettler && state.getAct() < 5) {

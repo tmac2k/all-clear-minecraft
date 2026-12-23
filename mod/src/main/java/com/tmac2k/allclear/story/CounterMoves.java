@@ -124,6 +124,7 @@ public final class CounterMoves {
         d.remove(JAM_POS);
         d.remove(JAM_DAY);
         d.remove(JAM_FORGED);
+        if (!broken) com.tmac2k.allclear.sky.CanopyStory.jamOver(p.server);   // slice E: the pylon relit for it goes dark again
         if (broken) {
             Story.award(p, "counter_unjam");
             Thoughts.say(p, "marian_unjam", Thoughts.MARIAN);

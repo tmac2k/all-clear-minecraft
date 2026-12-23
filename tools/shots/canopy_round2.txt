@@ -1,0 +1,139 @@
+# CANOPY, review round 2: every room after the lighting pass, the machines, and first contact in real darkness.
+size 1600 900
+world shots_canopy_r2 20261225
+wait 400
+run gamemode creative
+run weather clear
+run time set 6000
+gui off
+run allclear goto canopy
+wait 1200
+run allclear canopy room deck
+wait 80
+shot r2_01_deck
+run allclear canopy room greeter
+wait 80
+shot r2_02_greeter
+run allclear canopy room hatch
+wait 80
+shot r2_03_hatch
+run allclear canopy room lockers
+wait 80
+shot r2_04_lockers
+run allclear canopy room control
+wait 80
+shot r2_05_control
+run allclear canopy room corrections
+wait 80
+shot r2_06_corrections
+run allclear canopy room concourse
+wait 80
+shot r2_07_concourse
+run allclear canopy room stairs
+wait 80
+shot r2_08_stairs
+run allclear canopy room archive
+wait 80
+shot r2_09_archive
+run allclear canopy room postboxes
+wait 80
+shot r2_10_postboxes
+run allclear canopy room core
+wait 80
+shot r2_11_core
+run allclear canopy room console
+wait 80
+shot r2_12_console
+run allclear canopy room tube
+wait 80
+shot r2_13_tube
+run allclear canopy room repeater
+wait 80
+shot r2_14_repeater
+run allclear canopy room core_south
+wait 80
+shot r2_15_core_south
+run allclear canopy room splice_west
+wait 80
+shot r2_16_splice_west
+run allclear canopy room timing
+wait 80
+shot r2_17_timing
+run allclear canopy room lab_centre
+wait 80
+shot r2_18_lab_centre
+run allclear canopy room spoke
+wait 80
+shot r2_19_spoke
+run allclear canopy room stop
+wait 80
+shot r2_20_stop
+run allclear canopy room ring
+wait 80
+shot r2_21_ring
+run allclear canopy room bay
+wait 80
+shot r2_22_bay
+run allclear canopy room bay6
+wait 80
+shot r2_23_bay6
+run allclear canopy room power
+wait 80
+shot r2_24_power
+run allclear canopy room reactors
+wait 80
+shot r2_25_reactors
+run allclear canopy room breakers
+wait 80
+shot r2_26_breakers
+run allclear canopy room commons
+wait 80
+shot r2_27_commons
+run allclear canopy room kitchen
+wait 80
+shot r2_28_kitchen
+run allclear canopy room quarters
+wait 80
+shot r2_29_quarters
+run allclear canopy room bunk
+wait 80
+shot r2_30_bunk
+run allclear canopy room garden
+wait 80
+shot r2_31_garden
+run time set 12050
+run allclear canopy room commons
+wait 100
+shot r2_40_supper
+run time set 6000
+wait 60
+run allclear canopy room lab_centre
+run allclear canopy story timing
+wait 60
+run allclear canopy room console
+wait 40
+run allclear canopy story offer
+wait 40
+run allclear canopy story refuse
+wait 60
+shot r2_41_hold_band_amber
+run allclear canopy room tube
+run allclear canopy story pull
+wait 100
+shot r2_42_tube_splices_out
+run allclear canopy room console
+wait 40
+run allclear canopy story win
+wait 40
+shot r2_43_contact_dark
+wait 300
+shot r2_44_after_lights
+run allclear canopy room control
+wait 80
+shot r2_45_control_after
+run gamemode spectator
+run time set 18000
+run allclear canopy room outside
+wait 150
+shot r2_46_outside_night_after
+quit

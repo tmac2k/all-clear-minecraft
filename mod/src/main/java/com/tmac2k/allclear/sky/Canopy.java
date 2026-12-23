@@ -53,6 +53,8 @@ public final class Canopy {
     static final int FULL_DRAWS_PER_PASS = 6;
     /** Above this, outside a hull, the air is too thin for a cracked visor. */
     public static final int THIN_AIR_Y = 230;
+    /** Thin air is open sky: this far above whatever ground (or roof) is under you. Over the station or the ship, any height. */
+    public static final int GROUND_CLEARANCE = 24;
     /** Thin-air exposure, counted in half seconds: when the suit warns again, when you slow, when it starts to hurt. */
     public static final int WARN_AGAIN = 20, SLOW_AT = 30, HURT_AT = 60;
     public static final String EXPOSURE_TAG = "allclear_thin_air", WARNED_TAG = "allclear_thin_air_warned";
@@ -62,6 +64,8 @@ public final class Canopy {
     /** What the client last heard: where the ring is and how it shows in the sky (see {@link #skyMode}). */
     @Nullable public static volatile BlockPos clientOrigin;
     public static volatile int clientMode;
+    /** Which of the eight pylons the client was last told are transmitting. */
+    public static volatile int clientPylons;
     /** What the client last heard about its own air: 0 a hull or the ground, 1 thin, 2 the breach. */
     public static volatile int clientAir;
 
@@ -72,12 +76,24 @@ public final class Canopy {
         bus.addListener(Canopy::onJoin);
         bus.addListener(Canopy::onSpawn);
         bus.addListener(Canopy::onLogin);
-        bus.addListener(Canopy::onBreak);
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, Canopy::onBreak);
+        bus.addListener(Canopy::onMobBreak);
+        bus.addListener(Canopy::onStopped);
+        bus.addListener(Canopy::onLogout);
+        bus.addListener(Canopy::onRespawn);
+        bus.addListener(Canopy::onChangeDimension);
         bus.addListener(Canopy::onDetonate);
         bus.addListener(Canopy::onPiston);
         bus.addListener(CanopyCommands::register);
         bus.addListener(CanopyCommands::registerAnswers);
         CanopyStory.init(bus);
+        CanopyHold.init(bus);
+    }
+
+    /** Nothing of one world is carried into the next: the hold, the tram, who was told what about their air. */
+    private static void onStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        CanopyStory.reset();
+        AIR.clear();
     }
 
     // ---------------------------------------------------------------- saved
@@ -170,6 +186,24 @@ public final class Canopy {
         d.story = new CompoundTag();
         CanopyStory.reset();
         d.setDirty();
+        tellSky(level.getServer());
+    }
+
+    /**
+     * The world finds the station its place, once. Nothing of the story is reset: a save that was already past the
+     * chapter before the station had a place (see {@link CanopyStory#oldSaves}) stays past it, and a world whose
+     * STEWARD is already gone gets a dark ring.
+     */
+    public static void settle(ServerLevel level, BlockPos origin) {
+        Data d = Data.get(level.getServer());
+        d.origin = origin.immutable();
+        d.applied.clear();
+        if (d.ending.isEmpty() && AllClearState.get(level).isStewardDestroyed()) {
+            d.ending = "destroy";
+            d.bits &= ~(CanopyStation.SECTORS | CanopyStation.HUB_POWER | CanopyStation.EXTERIOR | CanopyStation.AMBER | CanopyStation.AMBER_ALL | CanopyStation.PYLONS | 15L << CanopyStation.RELIT_SHIFT);
+        }
+        d.setDirty();
+        CanopyStory.oldSaves(level.getServer(), d);
         tellSky(level.getServer());
     }
 
@@ -270,11 +304,16 @@ public final class Canopy {
         return amber ? cyan ? 3 : 2 : cyan ? 1 : 4;
     }
 
+    /** The pylons that are transmitting, as eight bits: sent with the sky mode so the client can stand a beam on each. */
+    static int pylons(Data d) {
+        return d.ending.equals("destroy") ? 0 : (int) (d.bits >> CanopyStation.PYLON_BIT & 255);
+    }
+
     static void tellSky(MinecraftServer server) {
         Data d = Data.get(server);
         if (d.origin == null) return;
         int mode = skyMode(server);
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) CanopyNetwork.sendSky(p, d.origin, mode);
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) CanopyNetwork.sendSky(p, d.origin, mode | pylons(d) << 8);
     }
 
     /** An ending colours the ring for everyone: dark (destroy), amber (fight, leave), steady cyan (amend), cyan over green (the cure). */
@@ -307,8 +346,17 @@ public final class Canopy {
             if (t % 100 != 0) return;
             var crash = Anchors.block(level.getSeed(), Anchors.CRASH_SITE);
             // After the Porchlight has found its place, so the two keep apart.
-            if (crash.isEmpty() || Ship.Data.get(server).origin() == null) return;
-            place(level, findSite(level, crash.get()));
+            if (crash.isEmpty() || Ship.Data.get(server).origin() == null && t < 1200) return;
+            settle(level, findSite(level, crash.get()));
+        }
+        // Nobody within sight of it: nothing to draw, nobody to tell. The story still ticks (a wait, a recharge).
+        BlockPos o = d.origin;
+        boolean anyone = false;
+        for (ServerPlayer p : level.players()) if (Math.abs(p.getX() - o.getX()) < 560 && Math.abs(p.getZ() - o.getZ()) < 560) anyone = true;
+        if (!anyone) {
+            CanopyStory.tick(level, d, t);
+            if (t % 100 == 0) CanopyStory.oldSaves(server, d);
+            return;
         }
         draw(level, d);
         long now = level.getGameTime();
@@ -325,9 +373,12 @@ public final class Canopy {
         }
         airlock(level, d, now, atOuter, atInner, chamber);
         CanopyStory.tick(level, d, t);
+        if (t % 20 == 0) attend(level, d);
         if (t % 100 == 0) {
             staff(level, d, now);
             sweep(level, d);
+            CanopyHold.sweep(level, d);
+            CanopyStory.oldSaves(server, d);
         }
     }
 
@@ -541,8 +592,12 @@ public final class Canopy {
                 continue;
             }
             final int post1 = i;
-            if (!level.getEntitiesOfClass(com.tmac2k.allclear.entity.FacsimileEntity.class, new AABB(at).inflate(40, 8, 40),
-                    f -> f.getPersistentData().contains(POST_TAG) && f.getPersistentData().getInt(POST_TAG) == post1).isEmpty()) continue;
+            var found = level.getEntitiesOfClass(com.tmac2k.allclear.entity.FacsimileEntity.class, new AABB(at).inflate(40, 8, 40),
+                    f -> f.getPersistentData().contains(POST_TAG) && f.getPersistentData().getInt(POST_TAG) == post1);
+            if (!found.isEmpty()) {
+                d.staff[i] = found.get(0).getUUID();                                // known again after a restart
+                continue;
+            }
             if (d.staff[i] != null && d.staffGone[i] == 0) {
                 d.staffGone[i] = now;
                 continue;
@@ -552,6 +607,11 @@ public final class Canopy {
             if (f == null) continue;
             f.setRole(com.tmac2k.allclear.entity.FacsimileEntity.Role.SETTLER);
             f.setHome(at);
+            if (post[3] == 3) {
+                f.setNoAi(true);                                                    // a greeter stands where it was put
+                f.setInvulnerable(true);
+                f.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 90F, 0F);
+            }
             f.setPersistenceRequired();
             f.getPersistentData().putInt(POST_TAG, i);
             d.staff[i] = f.getUUID();
@@ -563,6 +623,24 @@ public final class Canopy {
     /** One of the station's own staff (a settler at a post), not one of the figures a hold sends. */
     public static boolean isStaff(Entity e) {
         return e instanceof com.tmac2k.allclear.entity.FacsimileEntity f && f.getPersistentData().contains(POST_TAG);
+    }
+
+    /** CANOPY's own: its staff, and the figures of a hold. The story's turn at act five is not theirs to follow. */
+    public static boolean isOurs(Entity e) {
+        return isStaff(e) || e.getTags().contains(CanopyHold.SQUAD_TAG);
+    }
+
+    /** The post a member of staff stands at, or -1. */
+    public static int post(Entity e) {
+        if (!isStaff(e)) return -1;
+        int post = e.getPersistentData().getInt(POST_TAG);
+        return post >= 0 && post < CanopyStation.POSTS.length ? post : -1;
+    }
+
+    /** One of the two who stand at the door and say good morning. */
+    public static boolean isGreeter(Entity e) {
+        int post = post(e);
+        return post >= 0 && CanopyStation.POSTS[post][3] == 3;
     }
 
     // ---------------------------------------------------------------- aboard
@@ -674,6 +752,7 @@ public final class Canopy {
         if (event.getPlayer() != null && event.getPlayer().isCreative() && event.getPlayer().hasPermissions(2)) return;   // operators building
         Data d = Data.get(level.getServer());
         if (hull(level, d, event.getPos())) event.setCanceled(true);
+        else if (event.isCanceled()) return;                                       // somebody else kept the block: nothing was cut
         else if (d.origin != null && event.getState() == CanopyStation.JAMMER) CanopyStory.coreCut(level, d, event.getPos());
     }
 
@@ -703,7 +782,7 @@ public final class Canopy {
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         Data d = Data.get(p.server);
-        if (d.origin != null) CanopyNetwork.sendSky(p, d.origin, skyMode(p.server));
+        if (d.origin != null) CanopyNetwork.sendSky(p, d.origin, skyMode(p.server) | pylons(d) << 8);
         AIR.remove(p.getUUID());
         CanopyStory.onLogin(p);
     }
@@ -714,8 +793,12 @@ public final class Canopy {
 
     /** Out in the thin air: above the clouds and in neither hull. The Porchlight's open hangar counts as hers. */
     public static boolean thin(ServerPlayer p) {
-        if (p.level().dimension() != Level.OVERWORLD || p.getY() <= THIN_AIR_Y) return false;
-        return !Ship.aboard(p) && !inAir(p);
+        if (p.level().dimension() != Level.OVERWORLD || p.getY() <= THIN_AIR_Y || !p.isAlive()) return false;
+        if (Ship.aboard(p) || inAir(p)) return false;
+        // A mountain is not the sky: on high ground, or in a base built up there, the air is the air of the ground.
+        int x = p.getBlockX(), z = p.getBlockZ();
+        if (over(p.level(), x, z) || Ship.overShip(p.level(), x, z)) return true;
+        return p.getY() > p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + GROUND_CLEARANCE;
     }
 
     /**
@@ -725,7 +808,7 @@ public final class Canopy {
      */
     private static void thinAir(ServerLevel level) {
         Data d = Data.get(level.getServer());
-        for (ServerPlayer p : level.players()) {
+        for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
             boolean thin = thin(p);
             int air = !thin ? 0 : d.origin != null && aboard(d, p.blockPosition()) ? 2 : 1;
             Integer told = AIR.put(p.getUUID(), air);
@@ -747,6 +830,108 @@ public final class Canopy {
             if (exposure == HURT_AT) Thoughts.speak(p, "thin_air_3", Thoughts.SELF);
             if (exposure >= SLOW_AT) p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, exposure >= HURT_AT ? 1 : 0, false, false, true));
             if (exposure >= HURT_AT && exposure % 4 == 0) p.hurt(level.damageSources().generic(), 1F);
+        }
+    }
+
+    /** Tests: the station has no place yet, and nothing has happened aboard it. */
+    public static void forgetForTests(ServerLevel level) {
+        place(level, BlockPos.ZERO);
+        Data.get(level.getServer()).origin = null;
+    }
+
+    /** Tests: what a save and a load make of the station. */
+    public static Data roundTrip(Data d, HolderLookup.Provider registries) {
+        return Data.load(d.save(new CompoundTag(), registries), registries);
+    }
+
+    /** What this player was last told about their air (tests): 0 held, 1 thin, 2 the breach. */
+    public static int airTold(ServerPlayer p) {
+        return AIR.getOrDefault(p.getUUID(), 0);
+    }
+
+    /** Leaving the sky by any door (another world, death, the game) clears what the air was doing to the ears. */
+    private static void clearAir(net.minecraft.world.entity.player.Player player) {
+        if (!(player instanceof ServerPlayer p)) return;
+        Integer told = AIR.put(p.getUUID(), 0);
+        if (told != null && told != 0 && p.connection != null) CanopyNetwork.sendAir(p, 0);
+    }
+
+    private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        AIR.remove(event.getEntity().getUUID());
+    }
+
+    private static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        AIR.remove(event.getEntity().getUUID());
+        if (event.getEntity() instanceof ServerPlayer p) CanopyNetwork.sendAir(p, 0);
+    }
+
+    private static void onChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        clearAir(event.getEntity());
+    }
+
+    /** Nothing that digs (a ravager, a wither, an enderman's cousin from some mod) takes a piece of the hull either. */
+    private static void onMobBreak(net.neoforged.neoforge.event.entity.living.LivingDestroyBlockEvent event) {
+        if (!(event.getEntity().level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
+        if (hull(level, Data.get(level.getServer()), event.getPos())) event.setCanceled(true);
+    }
+
+    /**
+     * The staff attend: each turns its head to whoever is within twelve blocks and does nothing else about it. The
+     * two greeters (one out on the deck, bare-headed in the thin air, one inside the hatch) never leave their mark.
+     */
+    public static final String SUPPER_TAG = "CanopySupper";
+    static final int SUPPER_FROM = 12000, SUPPER_TO = 12700;
+
+    /** Where a member of staff sits at supper: a chair at one of the two middle tables of the commons (station frame). */
+    static double[] seat(int post) {
+        int v = new int[]{-4, -2, 2, 4}[post % 4], u = 138 + 2 * (post / 4);
+        return new double[]{-v + 0.5, 1.5, u + 0.5, v == -4 || v == 2 ? 90 : -90};
+    }
+
+    /** Supper is at six. All of them sit down to it, facing their plates, and nobody eats. */
+    private static void supper(ServerLevel level, Data d) {
+        long t = level.getDayTime() % 24000;
+        int hold = d.story.getInt(CanopyStory.HOLD);
+        boolean on = t >= SUPPER_FROM && t < SUPPER_TO && hold != CanopyHold.ACTIVE && hold != CanopyHold.RECHARGING && d.story.getLong("FreezeUntil") == 0
+                && level.isPositionEntityTicking(d.origin.offset(0, 1, 142));
+        boolean rang = false;
+        for (int i = 0; i < CanopyStation.POSTS.length; i++) {
+            if (d.staff[i] == null || !(level.getEntity(d.staff[i]) instanceof com.tmac2k.allclear.entity.FacsimileEntity f) || !f.isAlive()) continue;
+            boolean seated = f.getTags().contains(SUPPER_TAG);
+            if (on && !seated) {
+                double[] s = seat(i);
+                f.addTag(SUPPER_TAG);
+                f.getNavigation().stop();
+                f.setNoAi(true);
+                f.moveTo(d.origin.getX() + s[0], d.origin.getY() + s[1], d.origin.getZ() + s[2], (float) s[3], 0F);
+                f.setYHeadRot((float) s[3]);
+                f.setYBodyRot((float) s[3]);
+                rang = true;
+            } else if (!on && seated) {
+                int[] post = CanopyStation.POSTS[i];
+                f.removeTag(SUPPER_TAG);
+                f.setNoAi(post[3] == 3);
+                f.moveTo(d.origin.getX() + post[0] + 0.5, d.origin.getY() + post[1], d.origin.getZ() + post[2] + 0.5, 90F, 0F);
+            }
+        }
+        if (rang) level.playSound(null, d.origin.offset(0, 2, 142), net.minecraft.sounds.SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 3F, 1F);
+    }
+
+    private static void attend(ServerLevel level, Data d) {
+        supper(level, d);
+        if (d.story.getLong("FreezeUntil") > level.getGameTime()) return;
+        for (ServerPlayer p : level.players()) {
+            if (p.isSpectator() || !CanopyStory.near(d, p, 200)) continue;
+            for (var f : level.getEntitiesOfClass(com.tmac2k.allclear.entity.FacsimileEntity.class, p.getBoundingBox().inflate(12, 5, 12), Canopy::isStaff)) {
+                if (f.getTags().contains(SUPPER_TAG)) continue;                    // at supper they look at their plates
+                if (f.isNoAi()) {
+                    double dx = p.getX() - f.getX(), dz = p.getZ() - f.getZ();
+                    float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+                    f.setYRot(yaw);
+                    f.setYHeadRot(yaw);
+                    f.setYBodyRot(yaw);
+                } else f.getLookControl().setLookAt(p, 30F, 30F);
+            }
         }
     }
 
