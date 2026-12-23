@@ -77,8 +77,8 @@ public final class StoryHud {
         if (!StorySettings.thoughts()) return;
         Minecraft mc = Minecraft.getInstance();
         // E S9: a caption still showing (and past its first beat) holds the next line back, unless STEWARD's
-        // fight lines must land now, or the reader asked for long captions and the queue is full.
-        if (thoughtAge >= 0 && thought != null && !t.key().contains("monolith_") && thoughtAge < thoughtTicks && thoughtTicks > THOUGHT_TICKS) {
+        // fight lines (and the hold's instructions) must land now, or the reader asked for long captions and the queue is full.
+        if (thoughtAge >= 0 && thought != null && !t.key().contains("monolith_") && !t.key().contains("canopy_link_") && thoughtAge < thoughtTicks && thoughtTicks > THOUGHT_TICKS) {
             WAITING.add(t);
             if (WAITING.size() > 3) {
                 var old = WAITING.poll();

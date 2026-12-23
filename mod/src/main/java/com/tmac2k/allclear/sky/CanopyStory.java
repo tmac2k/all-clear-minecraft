@@ -60,7 +60,7 @@ public final class CanopyStory {
     /** Every event of the chapter, in order. Each is a story advancement and a world key of the same name. */
     public static final String[] EVENTS = {"canopy_aboard", "canopy_staff", "canopy_archive", "canopy_route", "canopy_route_power",
             "canopy_route_timing", "canopy_offer", "canopy_offer_accept", "canopy_offer_refuse", "carrier_cut"};
-    static final String[] STEPS = {"power", "timing", "offer", "accept", "refuse", "win", "fail", "skip_wait", "phase3", "breach", "wave", "lift", "pull",
+    static final String[] STEPS = {"power", "timing", "offer", "accept", "refuse", "win", "skip_wait", "lift", "clear", "pull",
             "spools", "reset"};
 
     public static final String ROUTE = "Route", OFFER = "Offer", HOLD = "Hold", WAIT = "Wait";
@@ -218,9 +218,13 @@ public final class CanopyStory {
                 yield p.blockPosition().distSqr(o.offset(power)) < p.blockPosition().distSqr(o.offset(lab)) ? power : lab;      // whichever they are nearer
             }
             case "cut" -> {
+                BlockPos next = null;                                           // in a hold, the nearest link still in
                 if (d.story.getInt(HOLD) == CanopyHold.ACTIVE)
-                    for (int i = 0; i < 3; i++) if ((d.bits >> CanopyStation.SPLICE_BIT + i & 1) != 0) yield CanopyStation.SPLICES[i];
-                yield CanopyStation.CONSOLE;
+                    for (int i = 0; i < 3; i++) {
+                        BlockPos link = CanopyStation.SPLICES[i];
+                        if (CanopyHold.in(d, i) && (next == null || p.blockPosition().distSqr(o.offset(link)) < p.blockPosition().distSqr(o.offset(next)))) next = link;
+                    }
+                yield next != null ? next : CanopyStation.CONSOLE;
             }
             default -> CanopyStation.CONSOLE;
         };
@@ -406,7 +410,7 @@ public final class CanopyStory {
         for (int i = 0; i < 3; i++) if (l.equals(CanopyStation.SPLICES[i])) return 32 + i;
         for (int i = 0; i < 2; i++) if (l.equals(CanopyStation.WHEELS[i])) return 48 + i;
         for (int i = 0; i < 3; i++) if (l.equals(CanopyStation.BREAKERS[i])) return 64 + i;
-        if (l.equals(CanopyStation.BRAKE) || l.equals(CanopyStation.BRAKE_REPEATER)) return BRAKE_FIXTURE;
+        if (l.equals(CanopyStation.BRAKE)) return BRAKE_FIXTURE;
         for (int i = 0; i < 3; i++) if (l.equals(CanopyStation.CLOCKS[i])) return 96 + i;
         // A spool, or the stand it left: an empty stand still takes its spool back.
         for (int i = 0; i < 8; i++) {
@@ -438,7 +442,7 @@ public final class CanopyStory {
         Long last = CLICKED.put(p.getUUID(), now);
         if (last != null && now - last < 6) return;
         // A held button trips a breaker; it does not pull the link as well.
-        if (fixture >> 4 == 4 && d.story.getLong("Reclose" + (fixture & 15)) > now + RECLOSE_TICKS - 20) return;
+        if (fixture >> 4 == 4 && d.story.getLong("Tripped" + (fixture & 15)) > now - 20) return;
         use(level, d, p, fixture);
     }
 
@@ -451,9 +455,9 @@ public final class CanopyStory {
                 else send(level, d, p);
             }
             case 2 -> CanopyHold.pull(level, d, p, i);
-            case 3 -> CanopyHold.wheel(level, d, p, i);
+            case 3 -> bar(p, "message.allclear.canopy.wheel_shut");
             case 4 -> breaker(level, d, p, i);
-            case 5 -> CanopyHold.brake(level, d, p, CanopyHold.BRAKE_TICKS_LEVER);
+            case 5 -> bar(p, "message.allclear.canopy.brake_idle");
             case 6 -> nudge(level, d, p, i);
             case 7 -> spool(level, d, p, i, p.isShiftKeyDown());
             case 8 -> tram(level, d, p, i, 0);
@@ -464,19 +468,14 @@ public final class CanopyStory {
 
     private static void tram(ServerLevel level, Canopy.Data d, ServerPlayer p, int q, int kind) {
         if ((d.bits & CanopyStation.HUB_POWER) == 0) bar(p, "message.allclear.canopy.tram_dark");
-        else if (d.story.getInt(HOLD) == CanopyHold.ACTIVE) bar(p, "message.allclear.canopy.tram_reserved");
         else if (CanopyTram.ride(level, d.origin, p, q, kind)) bar(p, "message.allclear.canopy.tram_" + kind);
     }
 
     // ---------------------------------------------------------------- the first way: power
 
-    /** How long a tripped breaker stands open before the staff close it again. */
-    public static final int RECLOSE_TICKS = 300;
-
     /**
-     * Trips a sector breaker, and the attendant will close it again in a few seconds; used once more while it stands
-     * open, its link comes out and it stays open. Three links, and the station goes dark: the first way to loosen the
-     * carrier.
+     * Trips a sector breaker, and it stays open; used once more, its link comes out. Three links, and the station goes
+     * dark: the first way to loosen the carrier.
      */
     public static void breaker(ServerLevel level, Canopy.Data d, ServerPlayer p, int i) {
         CompoundTag s = d.story;
@@ -495,7 +494,7 @@ public final class CanopyStory {
         if ((d.bits & bit) == 0) {
             leverAt(level, at, true);
             d.bits = (d.bits | bit | CanopyStation.ALARM) & ~(1L << i);
-            s.putLong("Reclose" + i, level.getGameTime() + RECLOSE_TICKS);
+            s.putLong("Tripped" + i, level.getGameTime());
             d.setDirty();
             level.playSound(null, at, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.BLOCKS, 1.5F, 1.6F);
             level.playSound(null, at, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 2F, 0.6F);
@@ -507,7 +506,6 @@ public final class CanopyStory {
         }
         links |= 1 << i;
         s.putInt("Links", links);
-        s.remove("Reclose" + i);
         d.setDirty();
         level.playSound(null, at, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1.5F, 0.6F);
         level.playSound(null, at, SoundEvents.COPPER_BULB_TURN_OFF, SoundSource.BLOCKS, 1.5F, 0.6F);
@@ -537,8 +535,8 @@ public final class CanopyStory {
         if (lever.hasProperty(LeverBlock.POWERED)) level.setBlock(at, lever.setValue(LeverBlock.POWERED, open), 3);
     }
 
-    /** The staff close what is only tripped: a breaker whose link is still in goes back after fifteen seconds. */
-    private static void reclose(ServerLevel level, Canopy.Data d) {
+    /** A breaker put back while nobody was near it: its lever goes up when somebody comes. */
+    private static void levers(ServerLevel level, Canopy.Data d) {
         CompoundTag s = d.story;
         int owed = s.getInt("LeverOwed");
         for (int i = 0; i < 3 && owed != 0; i++) {
@@ -548,26 +546,6 @@ public final class CanopyStory {
             s.putInt("LeverOwed", owed &= ~(1 << i));
             d.setDirty();
         }
-        boolean any = false;
-        for (int i = 0; i < 3; i++) {
-            long due = s.getLong("Reclose" + i), bit = 1L << (CanopyStation.BREAKER_BIT + i);
-            if (due == 0 || level.getGameTime() < due) continue;
-            s.remove("Reclose" + i);
-            d.setDirty();
-            if ((d.bits & bit) == 0 || s.getInt(ROUTE) != 0) continue;
-            BlockPos at = d.origin.offset(CanopyStation.BREAKERS[i]);
-            if (level.isLoaded(at)) leverAt(level, at, false);
-            else s.putInt("LeverOwed", s.getInt("LeverOwed") | 1 << i);              // nobody there: the lever goes up when somebody comes back
-            d.bits = d.bits & ~bit | 1L << i;
-            if ((d.bits >> CanopyStation.BREAKER_BIT & 7) == 0) d.bits &= ~CanopyStation.ALARM;
-            level.playSound(null, at, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 2F, 0.8F);
-            for (ServerPlayer p : aboard(level, d))
-                if (p.distanceToSqr(at.getX(), at.getY(), at.getZ()) < 40 * 40) bar(p, "message.allclear.canopy.breaker_reclosed", i + 1);
-            any = true;
-        }
-        if (!any) return;
-        Canopy.tellSky(level.getServer());
-        Canopy.refresh(level);
     }
 
     /** The lab hums, and the hum beats: quick while the three clocks agree, slow when only two do, hardly at all when none. */
@@ -658,7 +636,6 @@ public final class CanopyStory {
             d.bits = d.bits & ~CanopyStation.PYLONS | 0x55L << CanopyStation.PYLON_BIT | CanopyStation.TIMED;
             // Breakers somebody had already opened are closed again: the station works, and STEWARD uses it.
             for (int k = 0; k < 3; k++) {
-                s.remove("Reclose" + k);
                 BlockPos lever = d.origin.offset(CanopyStation.BREAKERS[k]);
                 if (level.isLoaded(lever)) leverAt(level, lever, false);
                 else s.putInt("LeverOwed", s.getInt("LeverOwed") | 1 << k);
@@ -696,7 +673,7 @@ public final class CanopyStory {
             return true;
         }
         if (s.getInt(OFFER) == ACCEPTED) {
-            bar(p, "message.allclear.canopy.sending", Math.max(1, s.getInt(WAIT) / 20));
+            bar(p, "message.allclear.canopy.sending");
             return true;
         }
         // With no relay of anybody's on the air there is no reply to keep the channel open for.
@@ -738,18 +715,12 @@ public final class CanopyStory {
         level.playSound(null, d.origin.offset(CanopyStation.CONSOLE), SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.5F, 1.2F);
     }
 
-    /** The carrier lever: take it down. In a hold it is the tram brake's repeater. */
+    /** The carrier lever: take it down. In a hold that is done, and it says where to look. */
     public static void console(ServerLevel level, Canopy.Data d, ServerPlayer p) {
         CompoundTag s = d.story;
         int hold = s.getInt(HOLD);
         if (hold == CanopyHold.ACTIVE) {
-            CanopyHold.brake(level, d, p, CanopyHold.BRAKE_TICKS);
-            return;
-        }
-        if (hold == CanopyHold.RECHARGING) {
-            long left = s.getLong("Recharge") - level.getGameTime();
-            if (left > 0) bar(p, "message.allclear.canopy.recharging", (left + 19) / 20);
-            else CanopyHold.start(level, d, p);
+            bar(p, "message.allclear.canopy.hold_hint");
             return;
         }
         if (notYet(level, d, p)) return;
@@ -760,7 +731,7 @@ public final class CanopyStory {
     /** The button: leave it on. */
     public static void send(ServerLevel level, Canopy.Data d, ServerPlayer p) {
         int hold = d.story.getInt(HOLD);
-        if (hold == CanopyHold.ACTIVE || hold == CanopyHold.RECHARGING) {
+        if (hold == CanopyHold.ACTIVE) {
             bar(p, "message.allclear.canopy.send_late");
             return;
         }
@@ -796,7 +767,7 @@ public final class CanopyStory {
                 }
                 Thoughts.drop(q, "canopy_offer_");
                 Thoughts.speak(q, "canopy_accept_1", Thoughts.STEWARD);
-                bar(q, "message.allclear.canopy.sending", WAIT_TICKS / 20);
+                bar(q, "message.allclear.canopy.sending");
             }
             level.playSound(null, d.origin.offset(SEND), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.5F, 1.4F);
             Canopy.refresh(level);
@@ -973,7 +944,7 @@ public final class CanopyStory {
     static void tick(ServerLevel level, Canopy.Data d, long tick) {
         CompoundTag s = d.story;
         CanopyHold.tick(level, d);
-        reclose(level, d);
+        levers(level, d);
         hum(level, d, tick);
         int wait = s.getInt(WAIT);
         if (wait > 0 && s.getInt(OFFER) == ACCEPTED && s.getInt(HOLD) != CanopyHold.DONE) {
@@ -988,7 +959,7 @@ public final class CanopyStory {
     }
 
     /**
-     * Nobody who is in the hold dies of it: whoever falls is carried back to the lockers, and it costs a minute.
+     * Nobody who is in the hold dies of it: whoever falls is carried back to the lockers, and loses nothing.
      * Somebody passing by, or an operator's /kill, is nobody's business but their own.
      */
     private static void onDeath(LivingDeathEvent event) {
@@ -997,7 +968,7 @@ public final class CanopyStory {
         Canopy.Data d = Canopy.Data.get(p.server);
         if (d.origin == null || d.story.getInt(HOLD) != CanopyHold.ACTIVE || !near(d, p, 200) || !CanopyHold.participant(d, p)) return;
         event.setCanceled(true);
-        CanopyHold.back(p.serverLevel(), d, p, CanopyHold.MINUTE);
+        CanopyHold.back(p.serverLevel(), d, p);
     }
 
     // ---------------------------------------------------------------- dev
@@ -1020,25 +991,16 @@ public final class CanopyStory {
             }
             case "accept" -> { return answer(p, true); }
             case "refuse" -> { return answer(p, false); }
-            case "win" -> {
-                if (s.getInt(HOLD) == CanopyHold.ACTIVE) s.putInt("Prog", CanopyHold.TOTAL);
-                else CanopyHold.finish(level, d, false);
-            }
-            case "fail" -> CanopyHold.fail(level, d, "canopy_fail_left");
+            case "win" -> CanopyHold.finish(level, d, false);
             case "skip_wait" -> s.putInt(WAIT, 5);
-            case "phase3" -> s.putInt("Prog", CanopyHold.TOTAL * 2 / 3 + 1);
-            case "wave" -> s.putInt("NextWave", 0);
             case "lift" -> CanopyHold.arrive(level, d, 0, 2, 1);
+            case "clear" -> { for (FacsimileEntity f : CanopyHold.squad(level, d)) f.discard(); }
             case "pull" -> {
-                d.bits &= ~CanopyStation.SPLICED;
-                d.setDirty();
-                Canopy.refresh(level);
-            }
-            case "breach" -> {
-                s.putInt("Prog", Math.max(s.getInt("Prog"), CanopyHold.TOTAL * 2 / 3 + 1));
-                s.putInt("Phase", 2);
-                s.putInt("Breach", 2);
-                s.putInt("BreachAt", s.getInt("Elapsed") - 160);
+                for (int i = 0; i < 3; i++)
+                    if (CanopyHold.in(d, i)) {
+                        CanopyHold.pull(level, d, p, i);
+                        break;
+                    }
             }
             case "spools" -> { for (int i = 0; i < 3; i++) toggle(level, d, p, i); }
             case "reset" -> {

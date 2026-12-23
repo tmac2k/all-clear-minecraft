@@ -24,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * CANOPY's tram: a small car that runs the lane beside the walkway, from the hub out each spoke and round the
- * ring. A visitor calls it at a stop and rides; during a hold STEWARD's people arrive in it. The car is an unseen
+ * ring. A visitor calls it at a stop and rides. The car is an unseen
  * stand carrying a few display blocks, moved along a line of points: no rails, nothing to derail.
  */
 public final class CanopyTram {
@@ -33,29 +33,20 @@ public final class CanopyTram {
     public static final String TAG = "allclear_canopy_tram";
     /** Blocks a tick: the long spoke in six seconds. */
     static final double SPEED = 0.8;
-    /** A car bringing STEWARD's people in rides a quarter of the ring and then the spoke: about half a minute, so it can be read and braked. */
-    static final double WAVE_SPEED = 0.45;
     static final List<Car> CARS = new ArrayList<>();
 
     static final class Car {
         final List<Vec3> path;          // world points
         final double length;
         double travelled;
-        int held;                       // ticks the brake still holds it
-        boolean wasHeld;
         @Nullable Entity stand;
         final List<Entity> parts = new ArrayList<>();
         @Nullable java.util.UUID rider;
-        @Nullable Runnable arrive;
         Vec3 off;                       // where a rider is put down
-        final boolean wave;
-        double speed = SPEED;
-        int q;
 
-        Car(List<Vec3> path, Vec3 off, boolean wave) {
+        Car(List<Vec3> path, Vec3 off) {
             this.path = path;
             this.off = off;
-            this.wave = wave;
             double l = 0;
             for (int i = 1; i < path.size(); i++) l += path.get(i).distanceTo(path.get(i - 1));
             length = l;
@@ -117,7 +108,7 @@ public final class CanopyTram {
     public static boolean ride(ServerLevel level, BlockPos o, ServerPlayer p, int q, int kind) {
         for (Car c : CARS) if (p.getUUID().equals(c.rider)) return false;
         int to = kind == 2 ? Math.floorMod(q + 1, 4) : kind == 3 ? Math.floorMod(q - 1, 4) : q;
-        Car car = new Car(kind == 0 ? spoke(o, q, true) : kind == 1 ? spoke(o, q, false) : arc(o, q, kind == 2), platform(o, to, kind == 1), false);
+        Car car = new Car(kind == 0 ? spoke(o, q, true) : kind == 1 ? spoke(o, q, false) : arc(o, q, kind == 2), platform(o, to, kind == 1));
         build(level, car);
         if (car.stand == null) return false;
         car.rider = p.getUUID();
@@ -125,56 +116,6 @@ public final class CanopyTram {
         level.playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.6F, 1.6F);
         CARS.add(car);
         return true;
-    }
-
-    /** A car sent in from stop q during a hold: {@code arrive} runs when it reaches the hub. */
-    static Car wave(ServerLevel level, BlockPos o, int q, Runnable arrive) {
-        List<Vec3> path = new ArrayList<>(arc(o, Math.floorMod(q - 1, 4), true));
-        path.addAll(spoke(o, q, false));
-        Car car = new Car(path, platform(o, q, true), true);
-        car.arrive = arrive;
-        car.speed = WAVE_SPEED;
-        car.q = Math.floorMod(q - 1, 4);
-        build(level, car);
-        CARS.add(car);
-        return car;
-    }
-
-    /** The brake: the car nearest the hub that has not been held yet stands still for this long. Once a car. */
-    static boolean brake(int ticks) {
-        Car first = null;
-        for (Car c : CARS) if (c.wave && !c.wasHeld && (first == null || c.length - c.travelled < first.length - first.travelled)) first = c;
-        if (first == null) return false;
-        first.held = ticks;
-        first.wasHeld = true;
-        return true;
-    }
-
-    /** The car that will dock next: {the stop it left from, ticks still to run, ticks the brake still holds it, ticks the whole ride takes}, or null. */
-    static int[] leading() {
-        Car first = null;
-        for (Car c : CARS) if (c.wave && (first == null || c.length - c.travelled + c.held * c.speed < first.length - first.travelled + first.held * first.speed)) first = c;
-        if (first == null) return null;
-        return new int[]{first.q, (int) Math.ceil((first.length - first.travelled) / first.speed), first.held, (int) Math.ceil(first.length / first.speed)};
-    }
-
-    /** Tests: every car on its way in is nearly there. */
-    public static void hurry() {
-        for (Car c : CARS) if (c.wave) {
-            c.travelled = Math.max(c.travelled, c.length - 8);
-            c.held = 0;
-        }
-    }
-
-    /** Whether the car that docks next is being held by the brake. */
-    public static boolean held() {
-        int[] car = leading();
-        return car != null && car[2] > 0;
-    }
-
-    public static boolean waveOnItsWay() {
-        for (Car c : CARS) if (c.wave) return true;
-        return false;
     }
 
     private static void build(ServerLevel level, Car car) {
@@ -237,19 +178,18 @@ public final class CanopyTram {
         for (Entity e : car.parts) e.discard();
     }
 
-    /** Every tick: each car moves along its line; at the end it sets its rider down, or lets its wave off. */
+    /** Every tick: each car moves along its line; at the end it sets its rider down. */
     static void tick(ServerLevel level) {
         if (CARS.isEmpty()) return;
         for (Iterator<Car> it = CARS.iterator(); it.hasNext(); ) {
             Car car = it.next();
-            if (car.held > 0) car.held--;
-            else car.travelled += car.speed;
+            car.travelled += SPEED;
             Vec3 at = car.at(car.travelled);
             if (car.stand != null && car.stand.isAlive()) {
                 Vec3 ahead = car.at(car.travelled + 1);
                 car.stand.setYRot((float) Math.toDegrees(Math.atan2(-(ahead.x - at.x), ahead.z - at.z)));
                 car.stand.setPos(at.x, at.y, at.z);
-                if (level.getGameTime() % 8 == 0 && car.held == 0) level.playSound(null, BlockPos.containing(at), SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.5F, 1.8F);
+                if (level.getGameTime() % 8 == 0) level.playSound(null, BlockPos.containing(at), SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.5F, 1.8F);
             }
             ServerPlayer rider = car.rider == null ? null : level.getServer().getPlayerList().getPlayer(car.rider);
             boolean left = car.rider != null && (rider == null || car.stand == null || rider.getVehicle() != car.stand);
@@ -260,7 +200,6 @@ public final class CanopyTram {
                 rider.teleportTo(level, car.off.x, car.off.y, car.off.z, rider.getYRot(), rider.getXRot());
                 level.playSound(null, rider.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.8F, 1.2F);
             }
-            if (car.arrive != null && car.travelled >= car.length) car.arrive.run();
         }
     }
 

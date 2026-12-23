@@ -103,17 +103,18 @@ run allclear canopy story refuse
 gui on
 wait 60
 shot pk_c_hold_1_start
-wait 300
+run allclear canopy story pull
+wait 200
 shot pk_c_hold_2_wave
 run allclear canopy room core_south
 wait 60
 shot pk_c_hold_3_core
-run allclear canopy story phase3
-wait 100
-shot pk_c_hold_4_phase3
-run allclear canopy story breach
-wait 120
-shot pk_c_hold_5_breach
+run allclear canopy story clear
+wait 60
+shot pk_c_hold_4_next_link
+run allclear canopy story pull
+wait 200
+shot pk_c_hold_5_second_round
 run allclear canopy room console
 wait 20
 run allclear canopy story win

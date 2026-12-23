@@ -348,26 +348,24 @@ public final class CanopyGameTests {
         h.assertTrue(CanopyStory.answer(p, false), "the refusal is taken");
     }
 
-    /** The power way, the refusal, a splice pulled by hand, and the carrier down: a real person answers. Nobody who comes late misses anything. */
-    /** A breaker only tripped is closed again by the staff; one whose link is out stays open. */
+    /** A breaker stays as it was left: nothing closes it behind you. */
     @GameTest(template = PLATFORM, batch = "canopy_reclose", timeoutTicks = 600)
-    public static void staffCloseABreakerWhoseLinkIsIn(GameTestHelper h) {
+    public static void aTrippedBreakerStaysOpen(GameTestHelper h) {
         BlockPos o = station(h, false);
         var d = data(h);
         ServerPlayer p = atConsole(h, o);
         CanopyStory.breaker(h.getLevel(), d, p, 0);
         CanopyStory.breaker(h.getLevel(), d, p, 1);
         CanopyStory.breaker(h.getLevel(), d, p, 1);
-        h.assertTrue((d.bits() >> CanopyStation.BREAKER_BIT & 7) == 3 && (d.bits() & CanopyStation.SECTORS) == 4, "two sectors are out");
-        h.runAfterDelay(CanopyStory.RECLOSE_TICKS + 20, () -> {
-            h.assertTrue((d.bits() >> CanopyStation.BREAKER_BIT & 7) == 2 && (d.bits() & CanopyStation.SECTORS) == 5, "only the one with its link out stays open");
-            CanopyStory.breaker(h.getLevel(), d, p, 0);
-            h.assertTrue((d.bits() >> CanopyStation.BREAKER_BIT & 7) == 3, "and the other can be tripped again");
+        h.runAfterDelay(400, () -> {
+            h.assertTrue((d.bits() >> CanopyStation.BREAKER_BIT & 7) == 3 && (d.bits() & CanopyStation.SECTORS) == 4, "twenty seconds on, both are still open");
+            h.assertTrue(d.story().getInt(CanopyStory.ROUTE) == 0, "and neither link came out by itself");
             done(h, p);
         });
     }
 
-    @GameTest(template = PLATFORM, batch = "canopy_power", timeoutTicks = 1000)
+    /** The power way, the refusal, the links pulled by hand, and the carrier down: a real person answers. Nobody who comes late misses anything. */
+    @GameTest(template = PLATFORM, batch = "canopy_power", timeoutTicks = 1300)
     public static void powerRouteRefusalAndTheHold(GameTestHelper h) {
         BlockPos o = station(h, false);
         ServerLevel level = h.getLevel();
@@ -403,7 +401,7 @@ public final class CanopyGameTests {
             h.assertTrue(CanopyStory.answer(p, false), "the refusal is taken");
             h.assertTrue(has(p, "canopy_offer_refuse") && !has(p, "canopy_offer_accept"), "the refusal is awarded, and only that");
             h.assertTrue(CanopyHold.active(d), "the hold begins");
-            h.assertTrue((d.bits() >> (CanopyStation.SPLICE_BIT + 1) & 1) == 0 && Long.bitCount(d.bits() & CanopyStation.SPLICED) == 2, "with the west splice already loose");
+            h.assertTrue(CanopyHold.out(d) == 0 && !CanopyHold.busy(level, d), "with every link still in, and nobody sent");
             h.assertTrue(!CanopyStory.answer(p, true), "the answer cannot be changed");
             var saved = Canopy.roundTrip(d, level.registryAccess());
             h.assertTrue(saved.story().equals(d.story()) && saved.bits() == d.bits(), "a save in the middle of a hold keeps all of it");
@@ -412,18 +410,28 @@ public final class CanopyGameTests {
             p.teleportTo(level, o.getX() + 0.5, o.getY() + 25, o.getZ() + 9.5, 0F, 0F);
             CanopyHold.pull(level, d, p, 0);
         });
-        h.runAfterDelay(30, () -> h.assertTrue((d.bits() >> CanopyStation.SPLICE_BIT & 1) != 0, "a splice takes a short hold to pull"));
-        h.runAfterDelay(70, () -> {
+        h.runAfterDelay(20, () -> {
             h.assertTrue((d.bits() >> CanopyStation.SPLICE_BIT & 1) == 0, "the splice is out");
             Canopy.refresh(level);
             h.assertTrue(at(h, o, 0, 26, 11) == CanopyStation.SPLICE_OUT, "and looks it");
             h.assertTrue(at(h, o, 0, 31, 11) == CanopyStation.UNLIT, "and so does the lamp over it");
-            h.assertTrue(d.story().getInt("Prog") > 0, "the carrier bleeds while a splice is out");
             h.assertTrue(!state.has("carrier_cut"), "not cut yet");
             p.teleportTo(level, o.getX() + 0.5, o.getY() + 25, o.getZ() - 3.5, 0F, 0F);
-            d.story().putInt("Prog", CanopyHold.TOTAL - 1);
+            CanopyHold.pull(level, d, p, 1);
+            h.assertTrue(CanopyHold.out(d) == 1, "the next is held in while STEWARD's people are on their way");
         });
-        h.runAfterDelay(90, () -> {
+        // Whoever comes is stopped, and each time the next link comes free.
+        h.onEachTick(() -> { if (CanopyHold.active(d)) for (var f : CanopyHold.squad(level, d)) f.discard(); });
+        h.runAfterDelay(150, () -> {
+            h.assertTrue(!CanopyHold.busy(level, d), "nobody is left");
+            CanopyHold.pull(level, d, p, 1);
+            h.assertTrue(CanopyHold.out(d) == 2 && !state.has("carrier_cut"), "two out: not cut yet");
+        });
+        h.runAfterDelay(280, () -> {
+            CanopyHold.pull(level, d, p, 2);
+            h.assertTrue(d.story().getInt(CanopyStory.HOLD) == CanopyHold.DONE, "the third link ends it, there and then");
+        });
+        h.runAfterDelay(290, () -> {
             h.assertTrue(d.story().getInt(CanopyStory.HOLD) == CanopyHold.DONE, "the carrier is down");
             h.assertTrue(state.has("carrier_cut") && has(p, "carrier_cut") && has(mid, "carrier_cut"), "carrier_cut, for the world and everyone aboard");
             h.assertTrue(has(mid, "canopy_offer_refuse"), "the one who came late has the answer the world gave");
@@ -435,23 +443,23 @@ public final class CanopyGameTests {
             // Somebody who boards after it is all over.
             late.teleportTo(level, o.getX() + 0.5, o.getY() + 9, o.getZ() + 2.5, 0F, 0F);
         });
-        h.runAfterDelay(110, () -> {
+        h.runAfterDelay(310, () -> {
             for (String e : new String[]{"canopy_aboard", "canopy_route", "canopy_route_power", "canopy_offer", "canopy_offer_refuse", "carrier_cut"})
                 h.assertTrue(has(late, e), "somebody who boards afterwards is given " + e);
             h.assertTrue(!has(late, "canopy_route_timing") && !has(late, "canopy_offer_accept"), "and only the branches the world took");
         });
-        h.runAfterDelay(700, () -> {
+        h.runAfterDelay(900, () -> {
             h.assertTrue(has(p, "marian_contact") && has(mid, "marian_contact"), "a real person answers, on the station");
             h.assertTrue(!has(mid, "relay_online"), "their own relay is still theirs to raise");
             Thoughts.drop(p, "");                                                   // a mock player hears nothing: the lines are taken as said
         });
-        h.runAfterDelay(860, () -> {
+        h.runAfterDelay(1060, () -> {
             h.assertTrue(com.tmac2k.allclear.story.OwnVoice.report(p, "hold"), "and the first report can be given where it was offered, at the console");
             done(h, p, mid, late);
         });
     }
 
-    /** The timing way and the offer taken: the price, two minutes of STEWARD's company, then contact, and the ring stays lit. */
+    /** The timing way and the offer taken: the price, STEWARD's company while it sends, then contact, and the ring stays lit. */
     @GameTest(template = PLATFORM, batch = "canopy_timing", timeoutTicks = 400)
     public static void timingRouteAndTheOfferTaken(GameTestHelper h) {
         BlockPos o = station(h, false);
@@ -475,7 +483,7 @@ public final class CanopyGameTests {
         h.assertTrue(d.story().getInt(CanopyStory.OFFER) == CanopyStory.OFFERED, "and it is not answered in the same breath");
         h.assertTrue(CanopyStory.answer(p, true), "the offer is taken");
         h.assertTrue(has(p, "canopy_offer_accept") && !has(p, "canopy_offer_refuse"), "the acceptance is awarded, and only that");
-        h.assertTrue(!CanopyHold.active(d) && d.story().getInt(CanopyStory.WAIT) == CanopyStory.WAIT_TICKS, "no hold: a wait of two minutes");
+        h.assertTrue(!CanopyHold.active(d) && d.story().getInt(CanopyStory.WAIT) == CanopyStory.WAIT_TICKS, "no hold: STEWARD sends it");
         h.assertTrue(com.tmac2k.allclear.story.StoryEvents.data(p).getInt(CanopyStory.SPOOLS_TAG) == 1 << 5, "the price: the copies go back, all but their own letter");
         h.assertTrue((d.bits() & CanopyStation.TAKEN) == 1L << (CanopyStation.SPOOL_BIT + 5), "and the stands show it");
         h.assertTrue(CanopyStory.carrierUp(p), "the carrier is still up while STEWARD talks");
@@ -494,47 +502,59 @@ public final class CanopyGameTests {
         });
     }
 
-    /** A failed try: the relay recharges, half the ground is kept, and the console starts it again. Nothing is left behind. */
-    @GameTest(template = PLATFORM, batch = "canopy_fail", timeoutTicks = 400)
-    public static void holdFailsSoftAndRestarts(GameTestHelper h) {
+    /** Nothing in a hold is timed. Left alone, or walked away from, it is exactly where it was; and it is carried over a restart. */
+    @GameTest(template = PLATFORM, batch = "canopy_unattended", timeoutTicks = 3200)
+    public static void aHoldWaitsForThePlayer(GameTestHelper h) {
         BlockPos o = station(h, false);
         ServerLevel level = h.getLevel();
         var d = data(h);
         ServerPlayer p = atConsole(h, o);
         refuse(h, p, true);
-        d.setBits(d.bits() & ~CanopyStation.SPLICED);
-        d.story().putInt("Prog", 6000);
-        CanopyHold.arrive(level, d, 0, 1, 1);
-        h.assertTrue(CanopyHold.squad(level, d).size() == 2, "a lift's worth step out");
-        CanopyHold.fail(level, d, "canopy_fail_left");
-        h.assertTrue(d.story().getInt(CanopyStory.HOLD) == CanopyHold.RECHARGING, "the relay recharges");
-        h.assertTrue(d.story().getInt("Prog") == 3000, "half the ground is kept");
-        h.assertTrue((d.bits() & CanopyStation.SPLICED) == CanopyStation.SPLICED, "the splices are back in");
-        h.assertTrue(CanopyHold.squad(level, d).stream().allMatch(f -> f.isNoAi()), "the squad stop where they stand");
-        h.assertTrue(!com.tmac2k.allclear.world.AllClearState.get(level.getServer()).has("carrier_cut"), "nothing is cut");
-        var saved = Canopy.roundTrip(d, level.registryAccess());
-        h.assertTrue(saved.story().equals(d.story()) && saved.bits() == d.bits(), "a save while it recharges keeps all of it");
-        CanopyStory.console(level, d, p);
-        h.assertTrue(d.story().getInt(CanopyStory.HOLD) == CanopyHold.RECHARGING, "not while it recharges");
-        d.story().putLong("Recharge", level.getGameTime());
-        CanopyStory.console(level, d, p);
-        h.assertTrue(CanopyHold.active(d) && d.story().getInt("Prog") == 3000, "the console starts it again, from where it was");
-        h.assertTrue(CanopyHold.squad(level, d).isEmpty(), "and nobody of the last try is still about");
-        // A restart in the middle: nothing but the saved story is needed to carry on.
-        CanopyStory.resetForTests();
-        h.runAfterDelay(20, () -> {
-            h.assertTrue(CanopyHold.active(d), "the hold carries on after its transient state is lost");
+        h.runAfterDelay(1400, () -> {
+            h.assertTrue(CanopyHold.active(d) && CanopyHold.out(d) == 0 && !CanopyHold.busy(level, d), "more than a minute of standing there: nobody has come and nothing has changed");
+            p.teleportTo(level, o.getX() + 0.5, o.getY() + 25, o.getZ() + 9.5, 0F, 0F);
+            CanopyHold.pull(level, d, p, 0);
+            h.assertTrue(CanopyHold.out(d) == 1 && CanopyHold.busy(level, d), "one pull, one link out, and somebody is sent");
+            p.teleportTo(level, o.getX() + 2000.5, o.getY() + 25, o.getZ() + 0.5, 0F, 0F);
+        });
+        h.runAfterDelay(2800, () -> {
+            h.assertTrue(CanopyHold.active(d) && CanopyHold.out(d) == 1, "walked away from for longer still: the link they pulled is still out");
+            h.assertTrue(CanopyHold.squad(level, d).isEmpty(), "and nobody has come up to an empty room");
+            var saved = Canopy.roundTrip(d, level.registryAccess());
+            h.assertTrue(saved.story().equals(d.story()) && saved.bits() == d.bits(), "a save in the middle keeps all of it");
+            CanopyStory.resetForTests();                                                    // a restart
+            p.teleportTo(level, o.getX() + 0.5, o.getY() + 25, o.getZ() - 3.5, 0F, 0F);
+        });
+        h.runAfterDelay(2900, () -> {
+            h.assertTrue(CanopyHold.active(d) && CanopyHold.out(d) == 1, "the hold carries on");
+            h.assertTrue(!CanopyHold.squad(level, d).isEmpty(), "and they come up now there is somebody to meet");
             // A hold that ends without anybody standing its people down (a crash, a dev command): the sweep takes them.
-            CanopyHold.arrive(level, d, 1, 1, 1);
             d.story().putInt(CanopyStory.HOLD, CanopyHold.IDLE);
         });
-        h.runAfterDelay(240, () -> {
+        h.runAfterDelay(3120, () -> {
             h.assertTrue(CanopyHold.squad(level, d).isEmpty(), "no squad outlives its hold");
             done(h, p);
         });
     }
 
-    /** Nobody in the hold dies of it: back to the lockers with everything, and it costs a minute, once. Anyone else's death is their own. */
+    /** A world saved in the old hold, in a failed try with the doors open: it is taken up again as it should be now. */
+    @GameTest(template = PLATFORM, batch = "canopy_fail", timeoutTicks = 200)
+    public static void anOldFailedTryIsTakenUpAgain(GameTestHelper h) {
+        BlockPos o = station(h, false);
+        ServerLevel level = h.getLevel();
+        var d = data(h);
+        ServerPlayer p = atConsole(h, o);
+        refuse(h, p, false);
+        d.story().putInt(CanopyStory.HOLD, 2);
+        d.setBits(d.bits() | 3L << CanopyStation.OUTER_BIT | 1L << (CanopyStation.DOOR_BIT + 2));
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(CanopyHold.active(d), "there is no failed try to sit out any more");
+            h.assertTrue((d.bits() & (3L << CanopyStation.OUTER_BIT | 15L << CanopyStation.DOOR_BIT)) == 0, "no door of the core is open to the sky, or shut in the way");
+            done(h, p);
+        });
+    }
+
+    /** Nobody in the hold dies of it: back to the lockers with everything, and nothing is lost. Anyone else's death is their own. */
     @GameTest(template = PLATFORM, batch = "canopy_death", timeoutTicks = 200)
     public static void dyingReturnsToTheLockers(GameTestHelper h) {
         BlockPos o = station(h, false);
@@ -543,24 +563,19 @@ public final class CanopyGameTests {
         ServerPlayer p = atConsole(h, o);
         ServerPlayer passing = visitor(h, o, 190, 25, 0, true), flying = visitor(h, o, 60, -30, 0, true), creative = visitor(h, o, 60, -30, 4, true);
         refuse(h, p, true);
-        d.story().putInt("Prog", 12000);
+        d.setBits(d.bits() & ~(1L << CanopyStation.SPLICE_BIT));
         p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
         p.hurt(level.damageSources().fellOutOfWorld(), Float.MAX_VALUE);
         h.assertTrue(p.isAlive() && p.getHealth() == p.getMaxHealth(), "they are not dead, and whole");
         BlockPos refuge = o.offset(CanopyStation.REFUGE);
         h.assertTrue(p.blockPosition().distSqr(refuge) <= 2, "they are at the refuge lockers");
         h.assertTrue(p.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) == 3, "with everything they had");
-        h.assertTrue(d.story().getInt("Prog") == 12000 - CanopyHold.MINUTE, "and it cost a minute");
-        p.hurt(level.damageSources().fellOutOfWorld(), Float.MAX_VALUE);
-        h.assertTrue(p.isAlive() && d.story().getInt("Prog") == 12000 - CanopyHold.MINUTE, "a second fall inside the minute costs nothing more");
-        CanopyStory.resetForTests();
-        CanopyHold.back(level, d, p, CanopyHold.MINUTE);
-        h.assertTrue(d.story().getInt("Prog") == CanopyHold.TOTAL / 3, "and a fall never gives back a third already won: " + d.story().getInt("Prog"));
-        d.story().putInt("Phase", 1);
-        h.assertTrue(CanopyHold.compose(level, d, 0)[1] == 2, "two sentries in the dark");
-        d.story().putInt("Falls", 3);
-        h.assertTrue(CanopyHold.compose(level, d, 0)[1] == 1, "one fewer after three falls");
-        h.assertTrue(CanopyHold.active(d), "the hold goes on");
+        h.assertTrue(CanopyHold.active(d) && CanopyHold.out(d) == 1, "and the link they had pulled is still out");
+        h.assertTrue(java.util.Arrays.equals(CanopyHold.roundOf(1, 1, 0), new int[]{2, 1}), "after the first link, alone: two Linemen and a sentry");
+        h.assertTrue(java.util.Arrays.equals(CanopyHold.roundOf(2, 1, 0), new int[]{2, 2}), "after the second: two sentries");
+        h.assertTrue(java.util.Arrays.equals(CanopyHold.roundOf(2, 1, 3), new int[]{2, 1}), "one fewer after three falls");
+        h.assertTrue(java.util.Arrays.equals(CanopyHold.roundOf(1, 1, 3), new int[]{2, 1}), "but never nobody");
+        h.assertTrue(java.util.Arrays.equals(CanopyHold.roundOf(2, 3, 0), new int[]{4, 4}), "more of each in company");
         passing.hurt(level.damageSources().fellOutOfWorld(), Float.MAX_VALUE);
         h.assertTrue(!passing.isAlive(), "somebody passing by, who is not in it, dies like anyone");
         ServerPlayer faller = atConsole(h, o);
@@ -586,139 +601,63 @@ public final class CanopyGameTests {
         });
     }
 
-    /** The last third on the timing way: the outer doors open only on sealed visors, with somebody there, and the wheels work them. */
-    @GameTest(template = PLATFORM, batch = "canopy_breach", timeoutTicks = 700)
-    public static void outerDoorsOpenOnlyOnTheSealed(GameTestHelper h) {
+    /** STEWARD's people walk from the stairs to the links still in, each Lineman to its own, and hold them; stopped, the next comes free. */
+    @GameTest(template = PLATFORM, batch = "canopy_lineman", timeoutTicks = 1000)
+    public static void linemenHoldTheLinksIn(GameTestHelper h) {
         BlockPos o = station(h, false);
         ServerLevel level = h.getLevel();
         var d = data(h);
-        ServerPlayer p = atConsole(h, o);
-        refuse(h, p, false);
-        var pushed = new com.tmac2k.allclear.entity.FacsimileEntity[1];
-        long doors = 3L << CanopyStation.OUTER_BIT;
-        // Nobody in the hub: it does not open the doors on an empty room.
-        p.teleportTo(level, o.getX() + 100.5, o.getY() + 1, o.getZ() + 0.5, 0F, 0F);
-        d.story().putInt("Prog", CanopyHold.TOTAL * 2 / 3 + 1);
-        h.runAfterDelay(20, () -> {
-            h.assertTrue(d.story().getInt("Breach") == 0, "nothing is said to an empty room");
-            p.teleportTo(level, o.getX() + 0.5, o.getY() + 25, o.getZ() - 3.5, 0F, 0F);
-        });
-        h.runAfterDelay(40, () -> {
-            int breach = d.story().getInt("Breach");
-            h.assertTrue(breach == 1 || breach == 2, "it says what it will do first");
-            h.assertTrue((d.bits() & doors) == 0, "and the doors are still shut");
-        });
-        h.runAfterDelay(230, () -> {
-            h.assertTrue((d.bits() & doors) == doors, "the outer doors are open");
-            h.assertTrue(!Canopy.inAir(p), "and the core has no air in it");
-            // One of STEWARD's own goes out of a door: it is gone, not left drifting.
-            for (var f : CanopyHold.squad(level, d)) f.discard();
-            CanopyHold.arrive(level, d, 0, 1, 0);
-            pushed[0] = CanopyHold.squad(level, d).stream().filter(f -> f.isAlive()).findFirst().orElseThrow();
-            pushed[0].teleportTo(o.getX() + 40.5, o.getY() + 26, o.getZ() + 0.5);
-        });
-        h.runAfterDelay(280, () -> {
-            h.assertTrue(!pushed[0].isAlive(), "what goes out of a door is gone inside two seconds");
-            // The wheels toggle: three seconds beside one shuts its door.
-            p.teleportTo(level, o.getX() + 19.5, o.getY() + 25, o.getZ() + 3.5, 0F, 0F);
-            CanopyStory.use(level, d, p, 48);
-            h.assertTrue((d.bits() & doors) == doors, "a wheel takes three seconds");
-        });
-        h.runAfterDelay(360, () -> {
-            h.assertTrue((d.bits() >> CanopyStation.OUTER_BIT & 1) == 0 && (d.bits() >> (CanopyStation.OUTER_BIT + 1) & 1) != 0, "the east door is sealed by hand, the west still open");
-            // Somebody walks in without a sealed visor: STEWARD shuts the other itself.
-            ServerPlayer unsealed = visitor(h, o, 0, 25, 3, false);
-            h.runAfterDelay(20, () -> {
-                h.assertTrue((d.bits() & doors) == 0, "nobody unsealed is left in an open core");
-                h.assertTrue(d.story().getInt("Breach") == 4, "and it is over");
-                h.getLevel().getServer().getPlayerList().remove(unsealed);
-                // Again, with somebody whose visor is not sealed: it will not.
-                CanopyHold.fail(level, d, "canopy_fail_left");
-                d.story().putLong("Recharge", level.getGameTime());
-                p.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
-                p.teleportTo(level, o.getX() + 0.5, o.getY() + 25, o.getZ() - 3.5, 0F, 0F);
-                CanopyStory.console(level, d, p);
-                d.story().putInt("Prog", CanopyHold.TOTAL * 2 / 3 + 1);
-            });
-        });
-        h.runAfterDelay(420, () -> h.assertTrue(d.story().getInt("Breach") == 4, "an unsealed visor: it says it will not"));
-        h.runAfterDelay(650, () -> {
-            h.assertTrue((d.bits() & doors) == 0, "and it does not");
-            done(h, p);
-        });
-    }
-
-    /** Linemen walk from the stairs to the splices that are out, each to its own, and put them back. Nothing a player left shields a splice. */
-    @GameTest(template = PLATFORM, batch = "canopy_lineman", timeoutTicks = 800)
-    public static void linemenPutSplicesBack(GameTestHelper h) {
-        BlockPos o = station(h, false);
-        ServerLevel level = h.getLevel();
-        var d = data(h);
-        int power = CanopyStory.POWER, timing = CanopyStory.TIMING;
-        h.assertTrue(java.util.Arrays.equals(CanopyHold.waveOf(0, 0, 1, power, 0), new int[]{1, 0}), "first third, alone: one Lineman");
-        h.assertTrue(java.util.Arrays.equals(CanopyHold.waveOf(0, 1, 1, power, 0), new int[]{2, 0}), "then two");
-        h.assertTrue(java.util.Arrays.equals(CanopyHold.waveOf(1, 0, 1, power, 0), new int[]{2, 2}), "second third in the dark: two sentries with them");
-        h.assertTrue(java.util.Arrays.equals(CanopyHold.waveOf(1, 0, 1, timing, 0), new int[]{2, 0}), "none yet on the timing way");
-        h.assertTrue(java.util.Arrays.equals(CanopyHold.waveOf(2, 1, 1, timing, 0), new int[]{2, 1}), "last third alone on the timing way: a sentry");
-        h.assertTrue(java.util.Arrays.equals(CanopyHold.waveOf(2, 1, 3, timing, 0), new int[]{4, 3}), "more of each in company");
-        h.assertTrue(java.util.Arrays.equals(CanopyHold.waveOf(2, 1, 1, power, 0), new int[]{2, 2}), "never more than two sentries alone");
-        h.assertTrue(java.util.Arrays.equals(CanopyHold.waveOf(2, 1, 1, power, 2), new int[]{2, 1}), "one sentry fewer after a second failed try");
-        h.assertTrue(CanopyHold.cost(1) == CanopyHold.MINUTE && CanopyHold.cost(3) == CanopyHold.MINUTE / 3 && CanopyHold.cost(8) == CanopyHold.MINUTE / 3, "a fall costs less each in company");
         ServerPlayer p = atConsole(h, o);
         route(h, p, true);
         CanopyStory.console(level, d, p);
         BlockPos stone = o.offset(1, 26, 11);
         level.setBlock(stone, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
         h.assertTrue(CanopyStory.answer(p, false), "the refusal is taken");
-        h.assertTrue(level.getBlockState(stone).isAir(), "what somebody left round a splice is cleared before the hold");
-        h.assertTrue(at(h, o, 0, 26, 11) == CanopyStation.SPLICE_IN || at(h, o, 0, 26, 11) == CanopyStation.SPLICE_OUT, "the splice itself is not");
-        d.setBits(d.bits() & ~CanopyStation.SPLICED);
-        CanopyHold.arrive(level, d, 0, 2, 0);
-        CanopyHold.arrive(level, d, 1, 1, 0);
-        var squad = CanopyHold.squad(level, d);
-        h.assertTrue(squad.size() == 3 && squad.stream().allMatch(f -> f.getKind() == com.tmac2k.allclear.entity.FacsimileEntity.SquadKind.LINEMAN), "three Linemen step out of the two stairs");
-        java.util.Set<Integer> sent = new java.util.HashSet<>();
-        for (var f : squad) sent.add(CanopyHold.assigned(d, f));
-        h.assertTrue(sent.size() == 3 && !sent.contains(-1), "each is sent to a different splice: " + sent);
-        h.runAfterDelay(700, () -> {
-            h.assertTrue(Long.bitCount(d.bits() & CanopyStation.SPLICED) >= 2, "left alone, they walk to the splices and put them back: " + Long.bitCount(d.bits() & CanopyStation.SPLICED) + " of 3 in");
+        h.assertTrue(level.getBlockState(stone).isAir(), "what somebody left round a link is cleared before the hold");
+        h.assertTrue(at(h, o, 0, 26, 11) == CanopyStation.SPLICE_IN, "the link itself is not");
+        for (var f : level.getEntitiesOfClass(com.tmac2k.allclear.entity.FacsimileEntity.class, new net.minecraft.world.phys.AABB(o).inflate(40), Canopy::isStaff)) f.discard();
+        p.setGameMode(GameType.CREATIVE);                                                   // nobody's target: only the walking is looked at
+        CanopyHold.pull(level, d, p, 0);
+        h.runAfterDelay(90, () -> {
+            var squad = CanopyHold.squad(level, d);
+            h.assertTrue(squad.size() == 3, "two Linemen and a sentry step out: " + squad.size());
+            java.util.Set<Integer> sent = new java.util.HashSet<>();
+            for (var f : squad) {
+                h.assertTrue(f.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "each can be seen through the walls");
+                if (f.getKind() == com.tmac2k.allclear.entity.FacsimileEntity.SquadKind.LINEMAN) {
+                    h.assertTrue(f.getMaxHealth() == CanopyHold.LINEMAN_HEALTH, "a Lineman of the hold has the health it was given: " + f.getMaxHealth());
+                    sent.add(CanopyHold.assigned(d, f));
+                }
+            }
+            h.assertTrue(sent.equals(java.util.Set.of(1, 2)), "each Lineman is sent to a link that is still in: " + sent);
+            // A boat in the way is nobody's seat; and one of them that ends up on another floor is brought back.
+            var boat = EntityType.BOAT.create(level);
+            boat.setPos(squad.get(0).getX() - 1, squad.get(0).getY(), squad.get(0).getZ());
+            level.addFreshEntity(boat);
+            h.assertTrue(!squad.get(0).startRiding(boat), "it does not sit in a boat");
+            h.runAfterDelay(40, () -> h.assertTrue(!boat.isAlive(), "and the boat does not stay in the core"));
+            var lost = squad.stream().filter(f -> f.getKind() != com.tmac2k.allclear.entity.FacsimileEntity.SquadKind.LINEMAN).findFirst().orElseThrow();
+            lost.setNoAi(true);
+            lost.teleportTo(o.getX() + 0.5, o.getY() + 9, o.getZ() + 2.5);
+            h.runAfterDelay(140, () -> h.assertTrue(lost.getY() > o.getY() + 24, "one that is lost below is brought back up: " + lost.blockPosition().subtract(o).toShortString()));
+        });
+        h.runAfterDelay(800, () -> {
+            for (var f : CanopyHold.squad(level, d)) {
+                int link = CanopyHold.assigned(d, f);
+                if (link >= 0) h.assertTrue(com.tmac2k.allclear.entity.ai.facsimile.LinemanGoal.working(f, o.offset(CanopyStation.SPLICES[link])), "a Lineman stands at its link: " + link + " from " + f.blockPosition().subtract(o).toShortString());
+            }
+            CanopyHold.pull(level, d, p, 1);
+            h.assertTrue(CanopyHold.out(d) == 1, "a link does not come out while they are there");
+            for (var f : CanopyHold.squad(level, d)) f.discard();
+            CanopyHold.pull(level, d, p, 1);
+            h.assertTrue(CanopyHold.out(d) == 2, "and does once they are not");
             done(h, p);
         });
     }
 
-    /** On the timing way one gap is always shut: from either stair a Lineman still finds the way round to the far half. */
-    @GameTest(template = PLATFORM, batch = "canopy_bulkhead", timeoutTicks = 1400)
-    public static void linemenGoRoundAShutBulkhead(GameTestHelper h) {
-        BlockPos o = station(h, false);
-        ServerLevel level = h.getLevel();
-        var d = data(h);
-        ServerPlayer p = atConsole(h, o);
-        refuse(h, p, false);
-        // The far gap for each: the north-east stair to the east splice with the east gap shut, and back again.
-        d.story().putInt("Elapsed", 800);
-        d.story().putInt("NextWave", 1000000);
-        d.setBits(d.bits() & ~CanopyStation.SPLICED | 1L << (CanopyStation.SPLICE_BIT) | 1L << (CanopyStation.SPLICE_BIT + 1));
-        CanopyHold.arrive(level, d, 0, 1, 0);
-        var f = CanopyHold.squad(level, d).get(0);
-        h.assertTrue(f.getMaxHealth() == CanopyHold.LINEMAN_HEALTH, "a Lineman of the hold has the health it was given: " + f.getMaxHealth());
-        h.assertTrue(CanopyHold.assigned(d, f) == 2, "it is sent to the one splice that is out");
-        h.assertTrue(f.getPersistentData().contains(com.tmac2k.allclear.entity.ai.facsimile.LinemanGoal.VIA_TAG), "by way of a gap");
-        // A boat in its way is nobody's seat.
-        var boat = EntityType.BOAT.create(level);
-        boat.setPos(f.getX() - 1, f.getY(), f.getZ());
-        level.addFreshEntity(boat);
-        h.assertTrue(!f.startRiding(boat), "it does not sit in a boat");
-        h.runAfterDelay(40, () -> h.assertTrue(!boat.isAlive(), "and the boat does not stay in the core"));
-        h.succeedWhen(() -> {
-            h.assertTrue((d.bits() >> (CanopyStation.SPLICE_BIT + 2) & 1) != 0, "the east splice is still out; the Lineman is at " + f.blockPosition().subtract(o).toShortString()
-                    + " by " + (f.getPersistentData().contains(com.tmac2k.allclear.entity.ai.facsimile.LinemanGoal.VIA_TAG) ? "a gap" : "no gap") + ", elapsed " + d.story().getInt("Elapsed"));
-            done(h, p);
-        });
-    }
-
-    /** What is built round a splice before the hold is cleared for it, the room itself is not, and neither kind of figure keeps the other out. */
+    /** What is built round a splice before the hold is cleared for it, and the room itself is not. */
     @GameTest(template = PLATFORM, batch = "canopy_clear", timeoutTicks = 200)
-    public static void coreIsClearedAndNoKindCrowdsOutTheOther(GameTestHelper h) {
+    public static void coreIsClearedForTheHold(GameTestHelper h) {
         BlockPos o = station(h, false);
         ServerLevel level = h.getLevel();
         var d = data(h);
@@ -733,10 +672,6 @@ public final class CanopyGameTests {
         h.assertTrue(CanopyStory.answer(p, false), "the refusal is taken");
         h.assertTrue(level.getBlockState(wall).isAir(), "a wall four blocks off is cleared too");
         for (var e : before.entrySet()) h.assertTrue(!level.getBlockState(e.getKey()).isAir(), "but nothing of the room: " + e.getValue() + " at " + e.getKey().subtract(o).toShortString());
-        d.story().putInt("Phase", 2);
-        for (int k = 0; k < 4; k++) CanopyHold.arrive(level, d, 0, 2, 0);
-        int[] of = CanopyHold.compose(level, d, 5);
-        h.assertTrue(of[0] == 0 && of[1] == 2, "eight Linemen standing: no more of them, and the sentries still come: " + of[0] + ", " + of[1]);
         done(h, p);
     }
 
@@ -948,9 +883,9 @@ public final class CanopyGameTests {
         done(h, p, second);
     }
 
-    /** The tram's lane is clear the whole way; on the timing way a wave comes in by it, and the carrier lever holds the car, once. */
+    /** The tram's lane is clear the whole way. */
     @GameTest(template = PLATFORM, batch = "canopy_tram", timeoutTicks = 600)
-    public static void tramLaneIsClearAndBringsAWave(GameTestHelper h) {
+    public static void tramLaneIsClear(GameTestHelper h) {
         BlockPos o = station(h, false);
         ServerLevel level = h.getLevel();
         var d = data(h);
@@ -969,55 +904,7 @@ public final class CanopyGameTests {
             }
         }
         h.assertTrue(blocked.length() == 0, "the tram lane is blocked at" + blocked);
-        ServerPlayer p = atConsole(h, o);
-        refuse(h, p, false);
-        d.story().putInt("Waves", 1);
-        d.story().putInt("NextWave", 0);
-        h.runAfterDelay(20, () -> {
-            h.assertTrue(CanopyTram.waveOnItsWay(), "a car is on its way in");
-            h.assertTrue(CanopyHold.squad(level, d).isEmpty(), "and nobody has stepped out yet");
-            CanopyStory.console(level, d, p);
-            h.assertTrue(CanopyTram.held(), "in a hold the carrier lever is the tram brake");
-        });
-        h.runAfterDelay(40, () -> {
-            CanopyTram.hurry();
-            CanopyStory.use(level, d, p, CanopyStory.BRAKE_FIXTURE);
-            h.assertTrue(!CanopyTram.held(), "a car is held once, not twice");
-        });
-        h.runAfterDelay(80, () -> {
-            h.assertTrue(!CanopyTram.waveOnItsWay(), "the car docks");
-            h.assertTrue(CanopyHold.squad(level, d).isEmpty(), "and its people take ten seconds to come up the stair");
-        });
-        h.runAfterDelay(330, () -> {
-            h.assertTrue(!CanopyHold.squad(level, d).isEmpty(), "then they step out on the core's landing");
-            // A server stop with a car on its way: nothing of it is carried over, and the hold goes on.
-            d.story().putInt("NextWave", 0);
-        });
-        h.runAfterDelay(350, () -> {
-            h.assertTrue(CanopyTram.waveOnItsWay(), "another car sets out");
-            CanopyStory.resetForTests();
-            h.assertTrue(!CanopyTram.waveOnItsWay(), "a stop leaves no car behind");
-        });
-        h.runAfterDelay(380, () -> {
-            h.assertTrue(CanopyHold.active(d), "and the hold carries on");
-            done(h, p);
-        });
-    }
-
-    /** Left alone, a hold does not sit there: the loose splice is mended, and with all three in the try is over by a minute and a half. */
-    @GameTest(template = PLATFORM, batch = "canopy_unattended", timeoutTicks = 2100)
-    public static void unattendedHoldFailsSoon(GameTestHelper h) {
-        BlockPos o = station(h, false);
-        ServerLevel level = h.getLevel();
-        var d = data(h);
-        ServerPlayer p = atConsole(h, o);
-        refuse(h, p, true);
-        h.runAfterDelay(1900, () -> {
-            h.assertTrue(d.story().getInt(CanopyStory.HOLD) == CanopyHold.RECHARGING, "nobody pulling: STEWARD's first Lineman mends the loose splice and the try ends (hold " + d.story().getInt(CanopyStory.HOLD)
-                    + ", splices in " + Long.bitCount(d.bits() & CanopyStation.SPLICED) + ")");
-            h.assertTrue(d.story().getInt("Fails") == 1, "one failed try");
-            done(h, p);
-        });
+        done(h);
     }
 
     /** Thin air is open sky: not a mountain top, not a room built on one; and it is forgotten the moment you are out of it. */

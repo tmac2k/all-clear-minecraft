@@ -908,7 +908,7 @@ public final class Canopy {
     /** Supper is at six. All of them sit down to it, facing their plates, and nobody eats. */
     private static void supper(ServerLevel level, Data d) {
         int hold = d.story.getInt(CanopyStory.HOLD);
-        boolean free = hold != CanopyHold.ACTIVE && hold != CanopyHold.RECHARGING && d.story.getLong("FreezeUntil") == 0
+        boolean free = hold != CanopyHold.ACTIVE && d.story.getLong("FreezeUntil") == 0
                 && level.isPositionEntityTicking(d.origin.offset(0, 1, 142));
         boolean rang = false, supper = supperTime(level);
         for (int i = 0; i < CanopyStation.POSTS.length; i++) {

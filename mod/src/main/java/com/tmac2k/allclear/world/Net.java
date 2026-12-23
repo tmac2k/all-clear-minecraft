@@ -33,13 +33,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -102,9 +100,8 @@ public final class Net {
         NetStations.Exchange.TOP, NetStations.Dish.TOP};
     /** How close a player comes for a station to be found, and to be counted as there when it comes back. */
     public static final int FIND = 40, PRESENT = 64;
-    /** The generator: how long it runs to charge the bank, how near somebody must stay, how long it forgives. */
+    /** The generator: what a full bank reads. It fills by thirds, one for each pack dealt with; nothing about it is timed. */
     public static int holdTicks = 1800;
-    public static final int HOLD_REACH = 20, HOLD_AWAY = 100;
     /** World keys the net sets beside its stations': the amber bearing, the big dish's position. */
     public static final String AMBER_KEY = "net_amber_bearing", HORIZON_KEY = "horizon_known", HORIZON_ANCHOR = "horizon";
     /** Tests switch the automatic raising off, and place stations where they want them. */
@@ -864,7 +861,11 @@ public final class Net {
             if (engine == null || isRestored(level, 3)) {
                 d.hold = false;
                 d.setDirty();
-            } else if (level.isLoaded(engine)) stall(level, d, engine);
+            } else if (level.isLoaded(engine)) {
+                d.hold = false;
+                d.setDirty();
+                setEngine(level, d, false);
+            }
         }
     }
 
@@ -1445,9 +1446,9 @@ public final class Net {
 
     // ---------------------------------------------------------------- the generator
 
-    @Nullable private static ServerBossEvent holdBar;
     private static boolean running, coughing;
-    private static int away, wave, called = -1;
+    /** Ticks since she last caught: the pack is heard at once, comes three seconds on, and is looked for after that. */
+    private static int beat;
 
     /** Whether the engine has coughed and is waiting for the lever. */
     public static boolean generatorCoughing() {
@@ -1463,7 +1464,7 @@ public final class Net {
         if (running && coughing) {
             // She coughed and somebody was there to throw the lever again: she catches, and goes on from the third she'd reached.
             coughing = false;
-            away = 0;
+            beat = 0;
             setEngine(level, d, true);
             level.playSound(null, cell(d, 2, NetStations.Tower.ENGINE), SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 2F, 0.5F);
             tell(p, "message.allclear.net.gen_restart");
@@ -1472,17 +1473,13 @@ public final class Net {
         if (running) { tell(p, "message.allclear.net.gen_running"); return; }
         running = true;
         coughing = false;
-        called = -1;
         d.hold = true;
         d.setDirty();
-        away = 0;
-        wave = 0;
-        while (wave < WAVE_AT.length && d.charge >= (long) WAVE_AT[wave] * holdTicks / 18) wave++;
+        beat = 0;
+        CAME.clear();
         setEngine(level, d, true);
         BlockPos engine = cell(d, 2, NetStations.Tower.ENGINE);
         level.playSound(null, engine, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 1.4F, 0.5F);
-        holdBar = new ServerBossEvent(Component.translatable("message.allclear.net.gen_bar"), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.NOTCHED_6);
-        holdBar.setProgress(d.charge / (float) holdTicks);
         Thoughts.think(p, "net_tower_noise");
         tell(p, d.charge > 0 ? "message.allclear.net.gen_restart" : "message.allclear.net.gen_start");
     }
@@ -1495,8 +1492,7 @@ public final class Net {
     }
 
     private static void stopHold() {
-        if (holdBar != null) holdBar.removeAllPlayers();
-        holdBar = null;
+        CAME.clear();
         running = false;
         coughing = false;
     }
@@ -1518,58 +1514,43 @@ public final class Net {
             }
     }
 
-    /** The waves come at these eighteenths of the charge, this many strong. */
-    static final int[] WAVE_AT = {1, 6, 11, 15}, WAVE_SIZE = {2, 3, 3, 4};
+    /** How many come to the noise, by how much of the bank is already up. */
+    static final int[] WAVE_SIZE = {2, 3, 4};
+    /** Those who came this time she was started. */
+    private static final List<java.util.UUID> CAME = new ArrayList<>();
 
+    /** Tests: counts {@code r} among those who came. */
+    public static void came(com.tmac2k.allclear.entity.RestlessEntity r) {
+        CAME.add(r.getUUID());
+    }
+
+    /** Whether something that came to the noise is still about. */
+    private static boolean hunted(ServerLevel level, BlockPos engine) {
+        CAME.removeIf(id -> !(level.getEntity(id) instanceof net.minecraft.world.entity.LivingEntity e) || !e.isAlive()
+                || e.distanceToSqr(engine.getX(), engine.getY(), engine.getZ()) > 160 * 160);
+        return !CAME.isEmpty();
+    }
+
+    /**
+     * The tower's generator, with no clock in it. Each throw of the lever brings a pack to the noise; when the pack is
+     * dealt with a third of the bank is up, she coughs, and she waits for the lever however long it takes. Three
+     * throws and it is done. Walk away and she waits for that too.
+     */
     private static void tickHold(ServerLevel level) {
         if (!running) return;
         Data d = Data.get(level);
         BlockPos engine = cell(d, 2, NetStations.Tower.ENGINE);
         if (engine == null) { stopHold(); return; }
+        if (coughing) return;
         long t = level.getGameTime();
         ServerPlayer nearest = null;
-        double nearestD = Double.MAX_VALUE;
-        // Anyone who has left (another dimension, a respawn far off, dead) loses the bar; those still here are sorted below.
-        if (holdBar != null)
-            for (ServerPlayer q : List.copyOf(holdBar.getPlayers()))
-                if (q.level() != level || !q.isAlive() || q.isSpectator() || q.distanceToSqr(engine.getX() + 0.5, engine.getY() + 0.5, engine.getZ() + 0.5) > PRESENT * PRESENT) holdBar.removePlayer(q);
+        double nearestD = PRESENT * PRESENT;
         for (ServerPlayer p : level.players()) {
             if (p.isSpectator() || !p.isAlive()) continue;
-            double dist = Math.sqrt(p.distanceToSqr(engine.getX() + 0.5, engine.getY() + 0.5, engine.getZ() + 0.5));
-            if (holdBar != null) {
-                if (dist <= PRESENT) holdBar.addPlayer(p);
-                else holdBar.removePlayer(p);
-            }
+            double dist = p.distanceToSqr(engine.getX() + 0.5, engine.getY() + 0.5, engine.getZ() + 0.5);
             if (dist < nearestD) { nearestD = dist; nearest = p; }
         }
-        if (coughing) {
-            // Out, lever off, waiting. Somebody throws it again inside five seconds or she stalls at the third she reached.
-            if (++away > HOLD_AWAY) stall(level, d, engine);
-            return;
-        }
-        if (nearest == null || nearestD > HOLD_REACH) {
-            if (++away > HOLD_AWAY) stall(level, d, engine);
-            return;
-        }
-        away = 0;
-        d.charge++;
-        int third = Math.max(1, holdTicks / 3);
-        if (d.charge < holdTicks && d.charge % third == 0 && d.charge / third <= 2) {
-            // She coughs at each third: the bank has that much for good, its lamps come on up the tower, and she wants the lever again.
-            coughing = true;
-            d.setDirty();
-            setEngine(level, d, false);
-            bankLamps(level, d);
-            int[] stack = NetStations.Tower.STACK;
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, d.site[2].getX() + stack[0] + 0.5, d.site[2].getY() + stack[1] + 1.2, d.site[2].getZ() + stack[2] + 0.5, 12, 0.2, 0.3, 0.2, 0.02);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, engine.getX() + 0.5, engine.getY() + 1.2, engine.getZ() + 0.5, 6, 0.2, 0.2, 0.2, 0.01);
-            level.playSound(null, engine, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 3F, 0.6F);
-            for (ServerPlayer p : level.players())
-                if (p.distanceToSqr(engine.getX(), engine.getY(), engine.getZ()) < PRESENT * PRESENT) tell(p, "message.allclear.net.gen_cough");
-            if (holdBar != null) holdBar.setProgress(Math.min(1F, d.charge / (float) holdTicks));
-            return;
-        }
-        if (holdBar != null) holdBar.setProgress(Math.min(1F, d.charge / (float) holdTicks));
+        if (nearest == null) return;
         // The noise: a stack that smokes, an engine that can be heard across the valley.
         int[] st = NetStations.Tower.STACK;
         if (t % 4 == 0) level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, d.site[2].getX() + st[0] + 0.5, d.site[2].getY() + st[1] + 1.1, d.site[2].getZ() + st[2] + 0.5, 1, 0.05, 0.1, 0.05, 0.01);
@@ -1577,54 +1558,64 @@ public final class Net {
         if (t % 10 == 0) level.playSound(null, engine, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 4F, 0.5F);
         if (t % 10 == 5) level.playSound(null, engine, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 4F, 0.5F);
         if (t % 40 == 0) level.playSound(null, engine, SoundEvents.BLASTFURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 2F, 0.7F);
-        // Each wave is heard before it is seen: a call from out in the dark three seconds ahead of it.
-        if (wave < WAVE_AT.length && called < wave && d.charge >= (long) WAVE_AT[wave] * holdTicks / 18 - 60) {
-            called = wave;
-            StoryEvents.farCall(nearest, 1F + wave * 0.5F);
+        int third = Math.max(1, holdTicks / 3), done = Math.min(2, d.charge / third);
+        // They are heard before they are seen.
+        if (++beat == 1) StoryEvents.farCall(nearest, 1F + done * 0.5F);
+        if (beat < 60) return;
+        if (beat == 60) {
+            // "Run her by day": one more comes each time at night.
+            var near = nearest.getBoundingBox().inflate(64, 160, 64);
+            var before = level.getEntitiesOfClass(com.tmac2k.allclear.entity.RestlessEntity.class, near);
+            int spawned = StoryEvents.spawnPack(level, nearest, WAVE_SIZE[done] + (level.isNight() ? 1 : 0), false);
+            CAME.clear();
+            for (var r : level.getEntitiesOfClass(com.tmac2k.allclear.entity.RestlessEntity.class, near)) if (!before.contains(r)) CAME.add(r.getUUID());
+            AllClear.LOGGER.info("[NET] tower generator, third {}: {} Restless", done + 1, spawned);
+            tell(nearest, "message.allclear.net.gen_wave");
+            return;
         }
-        if (wave < WAVE_AT.length && d.charge >= (long) WAVE_AT[wave] * holdTicks / 18) {
-            // "Run her by day": one more comes to each wave at night.
-            int spawned = StoryEvents.spawnPack(level, nearest, WAVE_SIZE[wave] + (level.isNight() ? 1 : 0), false);
-            AllClear.LOGGER.info("[NET] tower generator wave {}: {} Restless", wave + 1, spawned);
-            if (wave == 0) tell(nearest, "message.allclear.net.gen_wave");
-            wave++;
+        if (beat % 20 != 0) return;
+        if (hunted(level, engine)) {
+            // She is louder than anything else out here: none of them loses interest, and each can be found.
+            for (java.util.UUID id : CAME)
+                if (level.getEntity(id) instanceof com.tmac2k.allclear.entity.RestlessEntity r) {
+                    if (beat % 100 == 0 && r.getTarget() == null) r.hearNoise(engine, false);
+                    r.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 40, 0, false, false));
+                }
+            return;
         }
-        if (d.charge >= holdTicks) {
-            ServerPlayer by = nearest;
-            // She stops, and so do they: whatever came to the noise drops the hunt, stands facing the engine, then drifts off.
-            var came = level.getEntitiesOfClass(com.tmac2k.allclear.entity.RestlessEntity.class, new net.minecraft.world.phys.AABB(engine).inflate(64));
-            for (var r : came) {
-                r.mournAt(engine, 460);
-                r.getNavigation().stop();
-                r.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 9, false, false));
-                r.getLookControl().setLookAt(engine.getX() + 0.5, engine.getY() + 0.5, engine.getZ() + 0.5);
-            }
-            Scenes.after(60, () -> {
-                for (var r : came) if (r.isAlive()) r.breakPack(engine, 400);
-            });
-            stopHold();
-            d.charge = holdTicks;
-            d.hold = false;
-            d.setDirty();
-            level.playSound(null, engine, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.5F, 0.8F);
-            restore(level, 3, by);
-        } else if (d.charge % 20 == 0) d.setDirty();
-    }
-
-    /** Nobody stayed: the engine stops. The bank keeps each third it reached; the lever starts her again. */
-    private static void stall(ServerLevel level, Data d, BlockPos engine) {
-        int third = Math.max(1, holdTicks / 3);
-        d.charge = d.charge / third * third;
+        beat = 0;
+        d.charge = Math.min(holdTicks, (done + 1) * third);
+        d.setDirty();
+        if (done < 2) {
+            // She coughs: the bank has that much for good, its lamps come on up the tower, and she wants the lever again.
+            coughing = true;
+            setEngine(level, d, false);
+            bankLamps(level, d);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, d.site[2].getX() + st[0] + 0.5, d.site[2].getY() + st[1] + 1.2, d.site[2].getZ() + st[2] + 0.5, 12, 0.2, 0.3, 0.2, 0.02);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, engine.getX() + 0.5, engine.getY() + 1.2, engine.getZ() + 0.5, 6, 0.2, 0.2, 0.2, 0.01);
+            level.playSound(null, engine, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 3F, 0.6F);
+            for (ServerPlayer p : level.players())
+                if (p.distanceToSqr(engine.getX(), engine.getY(), engine.getZ()) < PRESENT * PRESENT)
+                    p.sendSystemMessage(Component.translatable("message.allclear.net.gen_cough", done + 1).withStyle(ChatFormatting.GOLD));
+            return;
+        }
+        // She stops, and so do they: whatever else came to the noise drops the hunt, stands facing the engine, then drifts off.
+        var came = level.getEntitiesOfClass(com.tmac2k.allclear.entity.RestlessEntity.class, new net.minecraft.world.phys.AABB(engine).inflate(64));
+        for (var r : came) {
+            r.mournAt(engine, 460);
+            r.getNavigation().stop();
+            r.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 9, false, false));
+            r.getLookControl().setLookAt(engine.getX() + 0.5, engine.getY() + 0.5, engine.getZ() + 0.5);
+        }
+        Scenes.after(60, () -> {
+            for (var r : came) if (r.isAlive()) r.breakPack(engine, 400);
+        });
+        stopHold();
+        d.charge = holdTicks;
         d.hold = false;
         d.setDirty();
-        stopHold();
-        if (level.isLoaded(engine)) setEngine(level, d, false);   // else mend() puts it out when somebody comes back
-        level.playSound(null, engine, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.2F, 0.6F);
-        for (ServerPlayer p : level.players())
-            if (p.distanceToSqr(engine.getX(), engine.getY(), engine.getZ()) < 200 * 200) {
-                p.sendSystemMessage(Component.translatable("message.allclear.net.gen_stall", d.charge * 100 / holdTicks).withStyle(ChatFormatting.GOLD));
-                Thoughts.think(p, "net_tower_stall");
-            }
+        level.playSound(null, engine, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.5F, 0.8F);
+        restore(level, 3, nearest);
     }
 
     // ---------------------------------------------------------------- back on the air

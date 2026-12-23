@@ -129,9 +129,7 @@ final class Ch6OwnVoice {
                 .desc("Nobody has pointed this dish at anything in forty years. It turns by hand: one wheel swings it round, the other tips it down from the zenith.",
                         "",
                         "The lamps in the two pillars beside the window are the signal. &6More lamps, closer.&r")
-                .more("The drive will not move with anyone standing on the dish, and it takes a moment to settle between steps.",
-                        "",
-                        "By day the sun is in the band. Hold the dish on target and the console works through it in two minutes, or sit where the crew sat and wait for dusk.")
+                .more("The drive will not move with anyone standing on the dish, and it takes a moment to settle between steps.")
                 .event("canopy_found", "Lock the dish, then go and see what it found")
                 .xp(400);
 
@@ -191,10 +189,10 @@ final class Ch6OwnVoice {
 
         c.quest("hold", 10, 0).hidden().title("The Hold").icon("minecraft:lightning_rod").shape("hexagon").size(1.5).after("offer")
                 .subtitle("Keep the channel open")
-                .todo("See your answer through. If you pull the carrier, keep it down until someone answers.")
-                .desc("Your hail is already out and cannot be un-sent. The danger is the reply: if the carrier is back up when it arrives, it is drowned.",
+                .todo("See your answer through. If you took the carrier down: pull out the 3 glowing links round the Switching Core. After each one, stop the people STEWARD sends.")
+                .desc("Your hail is already out. While the carrier is up, any reply is drowned.",
                         "",
-                        "&6Failing costs time, not the chapter.&r The relay recharges. Try again.")
+                        "&6There is no clock.&r A link you pull stays out. If you fall you are carried to the lockers, and nothing is lost.")
                 .event("carrier_cut", "See your answer through at the Switching Core")
                 .give("minecraft:golden_apple", 2).xp(500);
 

@@ -112,16 +112,12 @@ public final class Horizon {
         boolean fuel, gen, yard, bus, console, cleared, lens, linked, locked;
         /** The old cracked lens is out of the socket; the target has been taken from the ring itself; the lock has played out. */
         boolean socketOpen, targetFixed, sequenceDone;
-        /** The console has held the target by day long enough: the relay will close in daylight. */
-        boolean integrated;
         /** After the lock: 0 nothing yet, 1 the dish is lit, 2 to 5 the four waves of the valley. */
         int pulls, breakers, glow;
         int az, el, targetAz, targetEl;
         transient long busyUntil, lockAt, lastUse, doneAt;
-        transient int sequenceStep, waited;
+        transient int sequenceStep;
         transient long replayed, rollAt, litAt;
-        /** Ticks the console has been integrating on the target by day (0: not running). */
-        transient int integration;
         transient boolean dishLit;
         transient Search search;
         /** Why the drive last refused to move, or null if it moved (tests). */
@@ -161,7 +157,6 @@ public final class Horizon {
             d.targetFixed = (flags & 512) != 0;
             d.socketOpen = (flags & 1024) != 0;
             d.sequenceDone = (flags & 2048) != 0;
-            d.integrated = (flags & 4096) != 0;
             d.pulls = tag.getInt("Pulls");
             d.breakers = tag.getInt("Breakers");
             d.glow = tag.contains("Glow") ? tag.getInt("Glow") : tag.getInt("Valley") > 0 ? tag.getInt("Valley") + 1 : 0;
@@ -203,7 +198,7 @@ public final class Horizon {
             tag.putInt("HeartsDead", heartsDead);
             tag.putInt("Woken", woken);
             tag.putInt("Flags", (fuel ? 1 : 0) | (gen ? 2 : 0) | (yard ? 4 : 0) | (bus ? 8 : 0) | (console ? 16 : 0) | (cleared ? 32 : 0) | (lens ? 64 : 0)
-                    | (linked ? 128 : 0) | (locked ? 256 : 0) | (targetFixed ? 512 : 0) | (socketOpen ? 1024 : 0) | (sequenceDone ? 2048 : 0) | (integrated ? 4096 : 0));
+                    | (linked ? 128 : 0) | (locked ? 256 : 0) | (targetFixed ? 512 : 0) | (socketOpen ? 1024 : 0) | (sequenceDone ? 2048 : 0));
             tag.putInt("Pulls", pulls);
             tag.putInt("Breakers", breakers);
             tag.putInt("Glow", glow);
@@ -242,8 +237,6 @@ public final class Horizon {
         /** Lamps lit on the console's signal meter, of eight: the eighth only at lock. */
         public int meter() {
             if (locked) return 8;
-            // Integrating by day: the lamps climb again from one as the console builds its fix.
-            if (integration > 0) return Math.min(7, 1 + 6 * integration / Math.max(1, integrateTicks));
             return Math.min(7, signal() * 8 / 100);
         }
 
@@ -285,12 +278,11 @@ public final class Horizon {
         java.util.Arrays.fill(d.hearts, NONE);
         d.heartsDead = d.woken = 0;
         d.fuel = d.gen = d.yard = d.bus = d.console = d.cleared = d.lens = d.linked = d.locked = false;
-        d.socketOpen = d.targetFixed = d.sequenceDone = d.integrated = d.dishLit = false;
-        d.integration = 0;
+        d.socketOpen = d.targetFixed = d.sequenceDone = d.dishLit = false;
         d.rollAt = d.litAt = d.replayed = 0;
         d.pulls = d.breakers = d.glow = 0;
         d.busyUntil = d.lockAt = d.lastUse = d.doneAt = 0;
-        d.sequenceStep = d.waited = 0;
+        d.sequenceStep = 0;
         d.search = null;
         seedPose(level, d);
         d.setDirty();
@@ -631,7 +623,7 @@ public final class Horizon {
     public static void restart(ServerLevel level) {
         Data d = data(level);
         d.busyUntil = d.lockAt = d.lastUse = d.doneAt = 0;
-        d.sequenceStep = d.waited = 0;
+        d.sequenceStep = 0;
     }
 
     /** Tests: the site's state through a save and a load. */
@@ -793,7 +785,6 @@ public final class Horizon {
                         && Story.award(p, FOUND)) Thoughts.think(p, "horizon_arrive");
             }
         }
-        if (t % 20 == 0) integrate(level, d);
         if (t % 40 == 0) {
             lightDish(level, d);
             relight(level, d);
@@ -1583,15 +1574,6 @@ public final class Horizon {
                     say(p, "relay_drops");
                     return;
                 }
-                if (!night(level) && !d.integrated) {
-                    // The sun is in the band. The console starts to integrate on the target; the relay holds when it has.
-                    spring(level, d, id);
-                    if (d.integration == 0) d.integration = 1;
-                    line(level, "relay_sun");
-                    if (p != null) Thoughts.think(p, "horizon_sun");
-                    relight(level, d);
-                    return;
-                }
                 lock(level, d);
             }
             case Horizon01.WHEEL_AZ -> turn(level, p, sneak ? -1 : 1, 0);
@@ -1760,7 +1742,6 @@ public final class Horizon {
         d.sequenceDone = false;
         d.sequenceStep = 0;
         d.rollAt = d.litAt = 0;
-        d.integration = 0;
         d.lockAt = level.getGameTime();
         d.setDirty();
         AllClearState.get(level).firstTime(CANOPY_KEY);
@@ -1931,74 +1912,6 @@ public final class Horizon {
         Thoughts.hold(q, SEQUENCE_TICKS - (int) Math.min(SEQUENCE_TICKS, q.level().getGameTime() - data(q.serverLevel()).lockAt) + 20);
     }
 
-    // ---------------------------------------------------------------- waiting for the dark
-
-    /** How long the console must hold the target by day before the relay will close on it (tests shorten this). */
-    public static int integrateTicks = 2400;
-
-    /** The next dusk at or after a day time: never earlier than now. */
-    public static long nextDusk(long dayTime) {
-        return dayTime + Math.floorMod(13000 - dayTime, 24000L);
-    }
-
-    /**
-     * By day the sun is in the band and the relay drops out. Two ways through, and neither needs the night to come by
-     * itself: the console integrates on the target for two minutes, lamps climbing, and then holds by day; or, if
-     * every player in the world is here and sitting where the crew sat, they wait for the dark together and the clock
-     * goes forward to dusk. It never goes back, and never moves for anyone who is somewhere else.
-     */
-    private static void integrate(ServerLevel level, Data d) {
-        if (d.locked || d.integrated || d.integration == 0) return;
-        if (!d.onTarget()) {
-            d.integration = d.waited = 0;
-            relight(level, d);
-            return;
-        }
-        if (night(level)) {
-            d.integration = d.waited = 0;
-            for (ServerPlayer q : crowd(level)) say(q, "relay_dark");
-            relight(level, d);
-            return;
-        }
-        d.integration += 20;
-        List<ServerPlayer> here = crowd(level);
-        int online = level.getServer().getPlayerList().getPlayerCount(), seated = 0;
-        boolean desk = false;
-        for (ServerPlayer q : here) {
-            if (!q.isPassenger()) continue;
-            seated++;
-            desk |= in(local(d, q.blockPosition()), 51, -11, 62, 9);
-        }
-        boolean together = here.size() >= online && level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DAYLIGHT);
-        int percent = Math.min(99, d.integration * 100 / Math.max(1, integrateTicks));
-        for (ServerPlayer q : here) {
-            if (!q.isPassenger() || !together) say(q, "integrating", percent);
-            else if (online > 1) say(q, "waiting_seated", seated, online);
-            else say(q, "waiting");
-        }
-        if (together && desk && seated >= online) {
-            d.waited += 20;
-            if (d.waited >= 100) {
-                d.integration = d.waited = 0;
-                for (ServerPlayer q : here) {
-                    q.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, 50, 0, false, false, false));
-                    Thoughts.think(q, "horizon_waited");
-                }
-                level.setDayTime(nextDusk(level.getDayTime()));
-                relight(level, d);
-                return;
-            }
-        } else d.waited = 0;
-        if (d.integration >= integrateTicks) {
-            d.integrated = true;
-            d.integration = 0;
-            d.setDirty();
-            line(level, "integrated");
-            sound(level, control(d, Horizon01.LOCK_RELAY), SoundEvents.BEACON_POWER_SELECT, 1.5F, 1.2F);
-        }
-        relight(level, d);
-    }
-
     static boolean night(ServerLevel level) {
         long time = Math.floorMod(level.getDayTime(), 24000L);
         return time >= 13000 && time <= 23000;
@@ -2140,6 +2053,7 @@ public final class Horizon {
                 .then(Commands.literal("goto").then(Commands.literal("horizon").executes(ctx -> {
                     ServerPlayer p = ctx.getSource().getPlayerOrException();
                     ServerLevel level = p.server.overworld();
+                    p.sendSystemMessage(Component.literal("Building HORIZON-01. The game stops for up to a minute, then puts you there."));
                     if (!siteNow(level)) {
                         // No lander in this world to measure from: put it down the road from here.
                         BlockPos at = new BlockPos((p.getBlockX() + 300 & ~15) + 8, 0, (p.getBlockZ() & ~15) + 8);

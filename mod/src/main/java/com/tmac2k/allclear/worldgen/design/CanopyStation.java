@@ -61,8 +61,6 @@ public final class CanopyStation {
     public static final BlockPos REFUGE = new BlockPos(11, 9, 0);
     /** The tram brake, in the concourse. */
     public static final BlockPos BRAKE = new BlockPos(0, 2, 5);
-    /** Its repeater in the Switching Core: the same brake, where the hold is. */
-    public static final BlockPos BRAKE_REPEATER = new BlockPos(6, 26, -12);
     /** The carrier console in the Switching Core, and the three splice points round it. */
     public static final BlockPos CONSOLE = new BlockPos(0, 26, -7);
     public static final BlockPos[] SPLICES = {new BlockPos(0, 26, 11), new BlockPos(-12, 26, -6), new BlockPos(13, 26, 6)};
@@ -874,7 +872,7 @@ public final class CanopyStation {
             f.set(p[0], 1, p[1], HULL);
         f.set(0, 1, 5, HULL);
         f.lever(0, 2, 5, AttachFace.FLOOR, S);
-        f.sign(0, 1, 6, S, "TRAM BRAKE", "HOLDS A CAR", "45 SECONDS", "ONCE A CAR");
+        f.sign(0, 1, 6, S, "TRAM BRAKE", "EMERGENCY", "USE ONLY", "THANK YOU");
         f.fix(-5, 2, 0, "create:controls", Blocks.LECTERN.defaultBlockState(), W);
         f.fix(5, 2, 0, "create:controls", Blocks.LECTERN.defaultBlockState(), E);
         for (int x : new int[]{-2, 2}) {
@@ -1054,15 +1052,12 @@ public final class CanopyStation {
         for (int z = -5; z <= -2; z++) f.fix(-5, 0, z, "factory_blocks:cables", CYAN, UP);
         for (int x = 5; x <= 12; x++) f.fix(x, 0, 6, "factory_blocks:cables", CYAN, UP);
         for (int z = 2; z <= 5; z++) f.fix(5, 0, z, "factory_blocks:cables", CYAN, UP);
-        // The console's wings, and the tram brake's repeater by the north-east stair.
+        // The console's wings.
         for (int x : new int[]{-3, 3}) {
             f.set(x, 1, -7, HULL);
             f.fix(x, 2, -7, "ae2:crafting_monitor", TINTED, N);
         }
         f.fix(1, 2, -7, "create:controls", SLAB, N);
-        f.set(BRAKE_REPEATER.getX(), 1, BRAKE_REPEATER.getZ(), HULL);
-        f.lever(BRAKE_REPEATER.getX(), 2, BRAKE_REPEATER.getZ(), AttachFace.FLOOR, W);
-        f.sign(BRAKE_REPEATER.getX() - 1, 1, BRAKE_REPEATER.getZ(), W, "TRAM BRAKE", "REPEATER", "45 SECONDS", "ONCE A CAR");
         // Machines that belong to a switching room, clear of the aisles.
         f.fix(-16, 1, -6, "mekanism:quantum_entangloporter", COPPER, E);
         f.fix(16, 1, 6, "mekanism:quantum_entangloporter", COPPER, W);
@@ -1081,11 +1076,10 @@ public final class CanopyStation {
         f.set(1, 1, -7, HULL);
         f.lever(0, 2, -7, AttachFace.FLOOR, N);
         f.sign(0, 1, -8, N, "CARRIER", "ON SINCE DAY 7", "PULL TO", "TAKE IT DOWN");
-        // The other answer: a button that leaves it on. And, across the console, the tram brake's repeater.
+        // The other answer: a button that leaves it on.
         f.set(-2, 1, -7, HULL);
         f.button(-2, 2, -7, AttachFace.FLOOR, N);
         f.sign(-2, 1, -8, N, "SEND", "STEWARD SENDS IT", "CARRIER STAYS", "");
-        f.sign(1, 1, -8, N, "TRAM BRAKE", "REMOTE", "EMERGENCY", "USE ONLY");
         // Ranks: drives against the hull, crafting processors in the row before them, an aisle between.
         String[] cpu = {"ae2:crafting_unit", "ae2:crafting_accelerator", "ae2:64k_crafting_storage", "ae2:crafting_monitor", "megacells:mega_crafting_unit", "megacells:1m_crafting_storage", "ae2:crafting_accelerator"};
         for (int side = -1; side <= 1; side += 2) {
@@ -1103,9 +1097,9 @@ public final class CanopyStation {
         for (int i = 0; i < 3; i++) {
             BlockPos p = SPLICES[i];
             f.set(p.getX(), 1, p.getZ(), HULL);
-            f.sign(p.getX() + plate[i].getStepX(), 1, p.getZ() + plate[i].getStepZ(), plate[i], "SPLICE " + SPLICE_NAMES[i], "CARRIER TRUNK", "DO NOT REMOVE,", "PLEASE");
+            f.sign(p.getX() + plate[i].getStepX(), 1, p.getZ() + plate[i].getStepZ(), plate[i], "LINK " + SPLICE_NAMES[i], "CARRIER TRUNK", "DO NOT REMOVE,", "PLEASE");
             f.fix(p.getX() - plate[i].getStepX(), 1, p.getZ() - plate[i].getStepZ(), "ae2:pattern_provider", COPPER, plate[i]);
-            f.sign(p.getX() - 2 * plate[i].getStepX(), 1, p.getZ() - 2 * plate[i].getStepZ(), plate[i].getOpposite(), "SPLICE", SPLICE_NAMES[i]);
+            f.sign(p.getX() - 2 * plate[i].getStepX(), 1, p.getZ() - 2 * plate[i].getStepZ(), plate[i].getOpposite(), "LINK", SPLICE_NAMES[i]);
         }
         // The hand wheels by the outer doors, and what they are for.
         for (int i = 0; i < 2; i++) {
@@ -1291,7 +1285,7 @@ public final class CanopyStation {
         }
         f.fix(150, 7, 0, "mekanism:industrial_alarm", ALARM_OFF, Direction.DOWN);
         f.lectern(130, 1, 3, W, "Power Distribution", "Three sectors feed the ring. The hub is fed by all three.\n\nThe breakers are for my staff. Please do not touch them.",
-                "If all three were opened the station would go dark. The pylons would fall back on their reserve. It would hold the carrier. It would not hold the splices.\n\nThe doors would stand open. The tram would stop. It would be very inconvenient.");
+                "If all three were opened the station would go dark. The pylons would fall back on their reserve. It would hold the carrier. It would not hold the links.\n\nThe doors would stand open. The tram would stop. It would be very inconvenient.");
         f.sign(128, 3, 4, E, "POWER", "DISTRIBUTION", "THREE SECTORS", "ALL NOMINAL");
         f.set(147, 1, 6, f.chair(E));
         f.fix(148, 1, 6, "mekanism:modification_station", HULL, E);

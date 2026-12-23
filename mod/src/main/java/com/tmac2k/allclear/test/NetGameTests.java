@@ -170,12 +170,11 @@ public final class NetGameTests {
         done(h, p);
     }
 
-    @GameTest(template = PLATFORM, batch = "net_tower", timeoutTicks = 400)
-    public static void towerGeneratorChargesWhileSomebodyStays(GameTestHelper h) {
+    @GameTest(template = PLATFORM, batch = "net_tower", timeoutTicks = 600)
+    public static void towerGeneratorFillsAsEachPackIsStopped(GameTestHelper h) {
         BlockPos site = station(h, 2);
         ServerLevel level = h.getLevel();
         Net.Data d = Net.Data.get(level);
-        Net.holdTicks = 80;
         int[] e = NetStations.Tower.ENGINE;
         ServerPlayer p = player(h, site, e[0] - 2, 0, e[2] + 2);
         p.getInventory().add(new ItemStack(RelayParts.MAST.get()));
@@ -197,6 +196,8 @@ public final class NetGameTests {
         h.assertTrue(at(h, site, e).getValue(BlockStateProperties.LIT), "the engine is alight");
         int[] coughs = {0};
         h.onEachTick(() -> {
+            // Whatever came to the noise is dealt with, once a second.
+            if (level.getGameTime() % 20 == 0) for (RestlessEntity r : level.getEntitiesOfClass(RestlessEntity.class, new AABB(site).inflate(140))) if (r.getPersistentData().getBoolean("allclear_night_pack")) r.discard();
             if (!Net.generatorCoughing()) return;
             // She coughs at each third: lever off, engine dark, the bank's lamps for that third lit. Somebody throws it again.
             coughs[0]++;
@@ -223,19 +224,37 @@ public final class NetGameTests {
         });
     }
 
-    @GameTest(template = PLATFORM, batch = "net_tower_cough", timeoutTicks = 400)
-    public static void aCoughLeftAloneStallsHer(GameTestHelper h) {
+    /** Nothing about her is timed: with the pack still standing the bank does not move, and once she has coughed she waits for the lever. */
+    @GameTest(template = PLATFORM, batch = "net_tower_cough", timeoutTicks = 900)
+    public static void theGeneratorWaitsForThePlayer(GameTestHelper h) {
         BlockPos site = station(h, 2);
         ServerLevel level = h.getLevel();
         Net.Data d = Net.Data.get(level);
-        Net.holdTicks = 90;
         int[] e = NetStations.Tower.ENGINE;
         ServerPlayer p = player(h, site, e[0] - 2, 0, e[2] + 2);
+        var stood = com.tmac2k.allclear.registry.ModEntities.RESTLESS.get().create(level);
+        stood.setPos(site.getX() + e[0] - 8.5, site.getY(), site.getZ() + e[2] + 0.5);
+        stood.setNoAi(true);
+        stood.setPersistenceRequired();
         Net.use(level, p, d, 4);
-        h.runAfterDelay(45, () -> h.assertTrue(Net.generatorCoughing() && d.charge == 30, "she coughs at the first third and waits (charge " + d.charge + ")"));
-        h.runAfterDelay(45 + Net.HOLD_AWAY + 20, () -> {
-            h.assertTrue(!Net.generatorRunning() && d.charge == 30, "nobody throws the lever: she stalls, and the bank keeps its third");
-            h.assertTrue(!d.hold, "and the hold is not left standing");
+        h.runAfterDelay(66, () -> {
+            for (RestlessEntity r : level.getEntitiesOfClass(RestlessEntity.class, new AABB(site).inflate(140))) if (r.getPersistentData().getBoolean("allclear_night_pack")) r.discard();
+            level.addFreshEntity(stood);
+            Net.came(stood);
+        });
+        h.runAfterDelay(300, () -> {
+            h.assertTrue(Net.generatorRunning() && !Net.generatorCoughing() && d.charge == 0, "one of them still stands: no more of the bank, however long it takes (charge " + d.charge + ")");
+            stood.discard();
+        });
+        h.runAfterDelay(340, () -> {
+            h.assertTrue(Net.generatorCoughing() && d.charge == 600, "the last of them down: a third of the bank, and she coughs (charge " + d.charge + ")");
+            p.teleportTo(level, site.getX() + 120.5, site.getY(), site.getZ() + 0.5, 0F, 0F);   // walks off
+        });
+        h.runAfterDelay(800, () -> {
+            h.assertTrue(Net.generatorCoughing() && d.charge == 600, "and she waits for the lever");
+            p.teleportTo(level, site.getX() + e[0] - 1.5, site.getY(), site.getZ() + e[2] + 2.5, 0F, 0F);
+            Net.use(level, p, d, 4);
+            h.assertTrue(Net.generatorRunning() && !Net.generatorCoughing(), "the lever catches her again");
             done(h, p);
         });
     }
@@ -245,7 +264,6 @@ public final class NetGameTests {
         BlockPos site = station(h, 2);
         ServerLevel level = h.getLevel();
         Net.Data d = Net.Data.get(level);
-        Net.holdTicks = 300;
         int[] e = NetStations.Tower.ENGINE;
         ServerPlayer p = player(h, site, e[0] - 2, 0, e[2] + 2);
         Net.use(level, p, d, 4);
@@ -259,36 +277,6 @@ public final class NetGameTests {
             h.assertTrue(!at(h, site, NetStations.Tower.LEVER).getValue(BlockStateProperties.POWERED), "with the lever off, ready to throw");
             Net.use(level, p, d, 4);
             h.assertTrue(Net.generatorRunning(), "and she starts again");
-            done(h, p);
-        });
-    }
-
-    @GameTest(template = PLATFORM, batch = "net_tower_stall", timeoutTicks = 600)
-    public static void towerGeneratorStallsSoftly(GameTestHelper h) {
-        BlockPos site = station(h, 2);
-        ServerLevel level = h.getLevel();
-        Net.Data d = Net.Data.get(level);
-        Net.holdTicks = 300;
-        int[] e = NetStations.Tower.ENGINE;
-        ServerPlayer p = player(h, site, e[0] - 2, 0, e[2] + 2);
-        Net.use(level, p, d, 4);
-        h.onEachTick(() -> { if (Net.generatorCoughing() && p.distanceToSqr(site.getX() + e[0], site.getY(), site.getZ() + e[2]) < 400) Net.use(level, p, d, 4); });
-        h.runAfterDelay(130, () -> {
-            h.assertTrue(d.charge >= 100 && d.charge < 200, "past the first third, short of the second (charge " + d.charge + ")");
-            p.teleportTo(level, site.getX() + 120.5, site.getY(), site.getZ() + 0.5, 0F, 0F);   // walks off
-        });
-        h.runAfterDelay(130 + Net.HOLD_AWAY + 20, () -> {
-            h.assertTrue(!Net.generatorRunning(), "nobody by it: the generator stalls");
-            h.assertTrue(d.charge == 100, "the bank keeps the third it reached (charge " + d.charge + ")");
-            h.assertTrue(!at(h, site, e).getValue(BlockStateProperties.LIT), "the engine is out");
-            h.assertTrue(!Net.isRestored(level, 3) && !Story.has(p, "net_station_3"), "a stall restores nothing");
-            p.teleportTo(level, site.getX() + e[0] - 1.5, site.getY(), site.getZ() + e[2] + 2.5, 0F, 0F);
-            Net.use(level, p, d, 5);
-            h.assertTrue(Net.generatorRunning(), "the lever starts her again");
-        });
-        h.runAfterDelay(130 + Net.HOLD_AWAY + 20 + 230, () -> {
-            h.assertTrue(Net.isRestored(level, 3), "the second run finishes from where the bank stood");
-            h.assertTrue(dropped(h, site, NetStations.Tower.CAGE, RelayParts.MAST.get()), "the tower gives its mast");
             done(h, p);
         });
     }

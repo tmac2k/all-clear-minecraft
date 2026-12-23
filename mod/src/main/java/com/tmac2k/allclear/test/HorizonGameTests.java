@@ -341,7 +341,7 @@ public final class HorizonGameTests {
 
     /**
      * The dish is turned by hand, a step at a time; the signal rises as it comes round; on the target seven lamps stand
-     * and nothing locks until the player closes the relay, after dark. Then the valley lights in its own time, and the
+     * and nothing locks until the player closes the relay. Then the valley lights in its own time, and the
      * ring is found by going out and looking.
      */
     @GameTest(template = PLATFORM, batch = "horizon_lock", timeoutTicks = 1200)
@@ -372,14 +372,11 @@ public final class HorizonGameTests {
         onto(h, p);
         h.assertTrue(d.onTarget() && !d.locked() && d.signal() == 100 && d.meter() == 7, "on the target: seven lamps, and no lock until the relay is closed");
         h.assertTrue(!Story.has(p, Horizon.CANOPY_FOUND) && !state.has(Horizon.CANOPY_KEY), "turning alone found the ring");
-        night(level, false);
-        Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
-        h.assertTrue(!d.locked(), "the relay held by day");
         h.assertTrue(!state.has(Horizon.SEEN_KEY), "the ring was on the chart before anybody saw it");
         night(level, true);
         Horizon.settle(level);
         Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
-        h.assertTrue(d.locked() && d.meter() == 8 && state.has(Horizon.CANOPY_KEY), "the relay closes after dark: the world knows the ring is found");
+        h.assertTrue(d.locked() && d.meter() == 8 && state.has(Horizon.CANOPY_KEY), "the relay closes: the world knows the ring is found");
         h.assertTrue(d.valley() == 0 && !lit(h, Horizon01.VALLEY) && !Story.has(p, Horizon.CANOPY_FOUND), "the valley waits for the dish to light");
         Horizon.settle(level);
         h.assertTrue(!Horizon.turn(level, p, 1, 0), "a locked dish was turned away");
@@ -548,7 +545,6 @@ public final class HorizonGameTests {
         h.assertTrue(!Horizon.buildableGround(1, 0, 0) && !Horizon.buildableGround(1, 0, 7) && Horizon.buildableGround(1, 0, 8), "wet ground is the last resort, and the search does end");
         h.assertTrue(Horizon.buildableGround(0, 20, 0) && !Horizon.buildableGround(0, 21, 0) && Horizon.buildableGround(0, 21, 1), "the slope limit eases as the search widens");
         h.assertTrue(!Horizon.buildableGround(0, 41, 4) && Horizon.buildableGround(0, 200, 5), "steep ground is graded once level ground has been looked for");
-        h.assertTrue(Horizon.nextDusk(6000) == 13000 && Horizon.nextDusk(13000) == 13000 && Horizon.nextDusk(23500) == 37000 && Horizon.nextDusk(48100) == 61000, "dusk is never earlier than now");
         // The world's own block entities are nobody's: nests and hives, wild modded nests, a couple of stray machines.
         net.minecraft.nbt.CompoundTag wild = new net.minecraft.nbt.CompoundTag();
         net.minecraft.nbt.ListTag wildBes = new net.minecraft.nbt.ListTag();
@@ -626,43 +622,24 @@ public final class HorizonGameTests {
         });
     }
 
-    /** A world where night never comes can still finish: by day the console integrates on the target, and then the relay holds. The clock is never touched for it. */
-    @GameTest(template = PLATFORM, batch = "horizon_daylight", timeoutTicks = 600)
-    public static void daylightNeverLocksTheChapter(GameTestHelper h) {
+    /** The dish locks when it is on target, whatever the hour: nobody waits for the dark, or for a console to count. */
+    @GameTest(template = PLATFORM, batch = "horizon_daylight", timeoutTicks = 200)
+    public static void theDishLocksByDay(GameTestHelper h) {
         BlockPos o = site(h);
         ServerLevel level = h.getLevel();
         var d = Horizon.data(level);
         AllClearState state = AllClearState.get(level);
         boolean had = state.has(Horizon.CANOPY_KEY);
         long day = level.getDayTime();
-        int ticks = Horizon.integrateTicks;
-        var cycle = level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT);
-        boolean cycled = cycle.get();
-        Horizon.integrateTicks = 60;
-        cycle.set(false, level.getServer());
         ServerPlayer p = visitor(h, o, 55, 0, 1);
         Horizon.stage(level, "linked", p);
         onto(h, p);
         night(level, false);
-        long noon = level.getDayTime();
         Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
-        h.assertTrue(!d.locked() && d.meter() < 7, "the relay drops out by day, and the lamps start again from one: " + d.meter());
-        h.runAfterDelay(30, () -> {
-            Horizon.settle(level);
-            Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
-            h.assertTrue(!d.locked(), "the relay held before the console had integrated");
-        });
-        h.runAfterDelay(120, () -> {
-            h.assertTrue(level.getDayTime() == noon, "waiting moved the clock with the daylight cycle off: " + level.getDayTime());
-            Horizon.settle(level);
-            Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
-            h.assertTrue(d.locked() && state.has(Horizon.CANOPY_KEY), "after integrating, the relay holds by day");
-            Horizon.integrateTicks = ticks;
-            cycle.set(cycled, level.getServer());
-            level.setDayTime(day);
-            if (!had) state.forgetOnce(Horizon.CANOPY_KEY);
-            done(h, p);
-        });
+        h.assertTrue(d.locked() && state.has(Horizon.CANOPY_KEY), "on target at noon, the relay holds at once");
+        level.setDayTime(day);
+        if (!had) state.forgetOnce(Horizon.CANOPY_KEY);
+        done(h, p);
     }
 
     /** Somebody who spoke to Marian Colony before there was an ear is given all of it, quietly, and nothing waits on the dish. */

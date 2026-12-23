@@ -50,18 +50,18 @@ run allclear canopy story refuse
 wait 60
 shot ch_13_hold_start
 run allclear canopy story pull
-run allclear canopy story wave
-wait 1300
+wait 300
 shot ch_14_hold_wave
 run allclear canopy room core_south
 wait 60
 shot ch_15_hold_south
-run allclear canopy story breach
-wait 60
-shot ch_16_breach
+run allclear canopy story clear
+wait 40
+run allclear canopy story pull
+wait 200
 run allclear canopy room core
 wait 40
-shot ch_17_breach_core
+shot ch_16_second_round
 run allclear canopy story win
 wait 120
 shot ch_18_core_after

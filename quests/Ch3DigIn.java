@@ -147,11 +147,11 @@ final class Ch3DigIn {
                 .give("minecraft:spyglass", 1).xp(120);
 
         c.quest("tower", 8, 3).title("Stay With Her").icon("minecraft:blast_furnace").shape("gear").optional().after("rooftop")
-                .subtitle("Ninety seconds of noise")
-                .todo("Optional. At the lattice tower, throw the starter lever and stay within 20 m for 90 seconds. She coughs at each third: throw the lever again.")
-                .desc("A lattice tower about 1,100 m out, and a generator in its hut. The engine charges the tower's bank in ninety seconds, and it is very loud.",
+                .subtitle("Three throws of the lever")
+                .todo("Optional. At the lattice tower, throw the starter lever and stop everything that comes to the noise. Do it 3 times.")
+                .desc("A lattice tower about 1,100 m out, and a generator in its hut. The engine charges the tower's bank, and it is very loud.",
                         "",
-                        "Walk away and she stalls; the bank keeps each third it reached. Hold on and the tower gives up its spare &6Cradlium Mast&r.")
+                        "Stop each pack and a third of the bank fills. Then she coughs, and waits for you. When it is full the tower gives up its spare &6Cradlium Mast&r.")
                 .event("net_station_3", "Run the tower generator until its bank is charged")
                 .give("minecraft:cooked_beef", 8).xp(200);
 
