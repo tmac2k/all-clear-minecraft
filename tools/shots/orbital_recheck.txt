@@ -1,0 +1,41 @@
+# The two things the real-pack sitting changed, and two relays the first cameras had behind trees.
+world shots_recheck_net 20261222
+wait 600
+run gamemode spectator
+run weather clear
+run gamerule doMobSpawning false
+run gamerule doDaylightCycle false
+run time set 6000
+gui off
+run allclear goto station_2
+wait 1000
+run allclear net view 2 -24 38 24 -135 24
+wait 140
+shot pk2_rooftop_above
+run allclear net view 2 26 34 -26 45 22
+wait 100
+shot pk2_rooftop_ne
+run allclear goto station_4
+wait 700
+run allclear net view 4 -16 30 18 -139 34
+wait 140
+shot pk2_dish_above
+leave
+wait 100
+world shots_recheck_porchlight 20261222
+wait 600
+run gamemode spectator
+run weather clear
+run gamerule doMobSpawning false
+run gamerule doDaylightCycle false
+run time set 6000
+gui off
+run allclear goto porchlight_open
+wait 900
+# [-44 16 6] engineering spares, then the racks from between two rows
+run tp @s ~-176 ~3 ~6 72 12
+wait 400
+shot pk2_engineering
+leave
+wait 100
+quit

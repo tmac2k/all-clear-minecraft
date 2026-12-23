@@ -620,6 +620,17 @@ public final class Porchlight implements Design {
             });
         }
         /** Rows of stacked cases with an aisle through the middle. */
+        /** Racks of the pack's own parts, each kind with what stands in for it when its mod is missing. They count as the ship's plant. */
+        void partRacks(int[] rows, int tallest, String[] ids, BlockState... or) {
+            for (int j : rows) for (int i = 4; i <= 42; i++) {
+                if (i >= 22 && i <= 25 || i % 4 == 3) continue;
+                int g = i / 4, tall = 1 + Math.floorMod(g * 5 + j * 3 + bay, tallest), k = Math.floorMod(g * 3 + j, ids.length);
+                for (int dy = 0; dy < tall; dy++) {
+                    if (ids[k].isEmpty()) set(i, dy, j, or[k]);
+                    else plant(i, dy, j, ids[k], or[k], Direction.UP);
+                }
+            }
+        }
         void racks(int[] rows, int tallest, BlockState... kinds) {
             // One kind and one height to a pallet of three, a gap between pallets: stores, not noise.
             for (int j : rows) for (int i = 4; i <= 42; i++) {
@@ -774,7 +785,8 @@ public final class Porchlight implements Design {
         receiving.chest(26, 22, "receiving");
 
         Room spares = new Room(b, 1, DECK1, false);
-        spares.racks(new int[]{6, 12, 18}, 3, DARK, Blocks.WAXED_CUT_COPPER.defaultBlockState(), Blocks.IRON_BARS.defaultBlockState(), DARK, Blocks.REDSTONE_LAMP.defaultBlockState());
+        spares.partRacks(new int[]{6, 12, 18}, 3, new String[]{"create:andesite_casing", "create:copper_casing", "", "mekanism:steel_casing", "create:brass_casing"},
+                DARK, Blocks.WAXED_CUT_COPPER.defaultBlockState(), Blocks.IRON_BARS.defaultBlockState(), DARK, Blocks.REDSTONE_LAMP.defaultBlockState());
         spares.stock(3, 0, 22, "minecraft:redstone", 32);
         spares.stock(5, 0, 22, "minecraft:copper_ingot", 32);
         spares.stock(7, 0, 22, "minecraft:piston", 6);
