@@ -105,7 +105,7 @@ public final class CrewTalk {
         if (!held.is(com.tmac2k.allclear.registry.CanopyItems.SPOOL_CASE.get())) return false;
         int n = Math.max(1, Math.min(5, crew.getVariant())), mask = com.tmac2k.allclear.registry.CanopyItems.mask(held);
         if (mask == 0) return false;
-        String line = "crew_" + name(n) + ((mask >> n - 1 & 1) != 0 ? "_letter" : n == 5 && com.tmac2k.allclear.sky.CanopyStory.accepted(player.server) ? "_unread_accept" : "_unread");
+        String line = "crew_" + name(n) + ((mask >> n - 1 & 1) != 0 ? "_letter" : n == 5 && mask == 1 << 5 && com.tmac2k.allclear.sky.CanopyStory.accepted(player.server) ? "_unread_accept" : "_unread");
         if (Thoughts.had(player, line)) return false;
         Thoughts.say(player, line, voice(n));
         return true;

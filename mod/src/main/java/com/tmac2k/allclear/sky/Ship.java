@@ -1289,6 +1289,15 @@ public final class Ship {
         return true;
     }
 
+    /** Whether leaves that grew hang by this log: a branch, not a beam. */
+    private static boolean grown(ServerLevel level, int x, int y, int z) {
+        for (BlockPos at : BlockPos.betweenClosed(x - 2, y - 1, z - 2, x + 2, y + 2, z + 2)) {
+            BlockState s = level.getBlockState(at);
+            if (s.hasProperty(net.minecraft.world.level.block.LeavesBlock.PERSISTENT) && !s.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)) return true;
+        }
+        return false;
+    }
+
     /** Whether somebody has put anything down where a pod and its doorstep would stand (chests, beds, machines, or blocks nothing grows). */
     private static boolean built(ServerLevel level, int x, int z) {
         for (int cx = x - 4 >> 4; cx <= x + 8 >> 4; cx++)
@@ -1301,7 +1310,7 @@ public final class Ship {
             BlockState s = level.getBlockState(new BlockPos(x + dx, top, z + dz)), under = level.getBlockState(new BlockPos(x + dx, top - 1, z + dz));
             if (com.tmac2k.allclear.world.Net.built(s)) return true;
             // A trunk stands on earth or on more trunk; a log lying down, or over anything else, is somebody's floor or roof.
-            if (s.is(net.minecraft.tags.BlockTags.LOGS) && (s.hasProperty(net.minecraft.world.level.block.RotatedPillarBlock.AXIS) && s.getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS) != net.minecraft.core.Direction.Axis.Y
+            if (s.is(net.minecraft.tags.BlockTags.LOGS) && !grown(level, x + dx, top, z + dz) && (s.hasProperty(net.minecraft.world.level.block.RotatedPillarBlock.AXIS) && s.getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS) != net.minecraft.core.Direction.Axis.Y
                     || !under.is(net.minecraft.tags.BlockTags.LOGS) && !under.is(net.minecraft.tags.BlockTags.DIRT))) return true;
             String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
             if (name.startsWith("smooth_") || name.startsWith("polished_") || name.startsWith("stripped_") || name.contains("concrete") || name.contains("bricks") || name.contains("tiles")) return true;

@@ -817,7 +817,7 @@
 	quest.4CBE75C52CAF09FE.quest_desc: ["&e&lTo do:&r &eWalk inside a Infested Temple (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Webs over everything. They leave the spiders be. Live and let live, for anything not human."]
 	quest.4CBE75C52CAF09FE.quest_subtitle: "Old Places"
 	quest.4CBE75C52CAF09FE.title: "Infested Temple"
-	quest.4CC5A2C6177777A4.quest_desc: ["&e&lTo do:&r &eFind the Message Archive on level 2 of the hub. Listen to the spools. Load three into the case. Do it before you answer STEWARD: the case seals after.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Somewhere aboard is everything Mars has sent you since you launched."]
+	quest.4CC5A2C6177777A4.quest_desc: ["&e&lTo do:&r &eFind the Message Archive on hub level 2. Load three spools into the case. Do it before you settle things at the Switching Core: the case seals after.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Somewhere aboard is everything Mars has sent you since you launched."]
 	quest.4CC5A2C6177777A4.quest_subtitle: "Received, filed, kept"
 	quest.4CC5A2C6177777A4.title: "The Undelivered"
 	quest.4DBCD62EE8A3F62C.quest_desc: ["&e&lTo do:&r &eCraft a Pulverizer (Oritech); see its recipe in JEI.&r", "&b&lMod:&r &bOritech&r", "", "Grinds ore into dust: two from one. More metal from every vein."]
@@ -923,7 +923,7 @@
 	quest.592CAF960C6E55B8.quest_desc: ["&e&lTo do:&r &eCraft an Accord Codex (Ars Nouveau's spell book), shapeless: 1 Book, 3 Vigilite Shards and 1 Copper Ingot. Have it in your inventory.&r", "&b&lMod:&r &bArs Nouveau&r", "", "A book, three Vigilite shards and copper. Each page you learn is a phrase of the bond: a way to ask the world for something."]
 	quest.592CAF960C6E55B8.quest_subtitle: "Vigilite opens it"
 	quest.592CAF960C6E55B8.title: "Accord Codex"
-	quest.59EA564C5CC2AD16.quest_desc: ["&e&lTo do:&r &eStay in the Switching Core until Marian Colony answers.&r", "&b&lMod:&r &bAll Clear Core&r", "", "For the first time since the Pilgrim left: someone real, on the other end."]
+	quest.59EA564C5CC2AD16.quest_desc: ["&e&lTo do:&r &eHear Marian Colony answer. If you were not in the Switching Core for it, use your own Long-Range Relay.&r", "&b&lMod:&r &bAll Clear Core&r", "", "For the first time since the Pilgrim left: someone real, on the other end."]
 	quest.59EA564C5CC2AD16.quest_subtitle: "A human voice"
 	quest.59EA564C5CC2AD16.title: "Marian Colony Control"
 	quest.5A1C641D31BF169A.quest_desc: ["&e&lTo do:&r &eOptional. Craft a Copper Ore Hammer (2 Blocks of Copper, 3 sticks), put it in a crafting grid with Raw Iron, and have 2 Iron Dust.&r", "&b&lMod:&r &bAllTheOres&r", "", "Smelt raw iron and you get one ingot. Crack it first and you get two.", "", "Make an &6ore hammer&r: two &6blocks of copper&r and three sticks (JEI shows the shape). Put the hammer and a &6raw iron&r (or an iron ore block) in a crafting grid: out come &6two iron dust&r, and the hammer stays in the grid.", "", "Smelt the dust. Each one is an ingot.", "{@pagebreak}", "Raw gold works the same way, and copper, and most metals you'll dig up.", "", "Every crack wears the hammer down a little. Iron, bronze and the rest make hammers that last longer."]

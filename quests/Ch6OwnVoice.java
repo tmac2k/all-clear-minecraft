@@ -166,7 +166,7 @@ final class Ch6OwnVoice {
         // Optional: a case is sealed when the carrier comes down. Nothing waits on it.
         c.quest("archive", 4, 1.5).hidden().title("The Undelivered").icon("minecraft:music_disc_13").optional().after("staff")
                 .subtitle("Received, filed, kept")
-                .todo("Find the Message Archive on level 2 of the hub. Listen to the spools. Load three into the case. Do it before you answer STEWARD: the case seals after.")
+                .todo("Find the Message Archive on hub level 2. Load three spools into the case. Do it before you settle things at the Switching Core: the case seals after.")
                 .desc("Somewhere aboard is everything Mars has sent you since you launched.")
                 .event("canopy_archive", "Load three spools into the case in the Message Archive")
                 .give("minecraft:amethyst_shard", 6).xp(200);
@@ -203,7 +203,7 @@ final class Ch6OwnVoice {
 
         c.quest("contact", 0, 0).hidden().title("Marian Colony Control").icon("allclear:crew_patch_1").shape("hexagon").size(1.5).after("hold")
                 .subtitle("A human voice")
-                .todo("Stay in the Switching Core until Marian Colony answers.")
+                .todo("Hear Marian Colony answer. If you were not in the Switching Core for it, use your own Long-Range Relay.")
                 .desc("For the first time since the Pilgrim left: someone real, on the other end.")
                 .event("marian_contact", "Hear Marian Colony answer")
                 .loot("tier3").xp(200);

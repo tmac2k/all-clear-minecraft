@@ -258,7 +258,7 @@
   "hud.allclear.readiness.launched": "MARIAN COLONY: LAUNCHED",
   "guidance.allclear.site.antenna": "Antenna %s/6",
   "guidance.allclear.contact": "Marian Colony Control",
-  "guidance.allclear.contact.hint": "Stay at the relay and listen",
+  "guidance.allclear.contact.hint": "Listen in the Switching Core, or use your own relay",
   "guidance.allclear.first_word": "What They Hear",
   "guidance.allclear.first_word.hint": "Use the relay to send a report",
   "guidance.allclear.heard": "What They Hear",
