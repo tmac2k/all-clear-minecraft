@@ -620,7 +620,7 @@ public final class Horizon01 implements Design {
             k.lamp(x, 3, -11, STATUS, LINK);
             k.lamp(x, 3, -7, STATUS, LINK);
         }
-        k.stock(67, 0, -7, "ae2:fluix_crystal", 2);
+        k.stock(67, 0, -7, "minecraft:quartz", 6);
         k.set(67, 1, -7, WEB);
         k.plant(73, 0, -3, "ae2:crafting_unit", s(Blocks.IRON_BLOCK));
         k.plant(73, 1, -3, "ae2:crafting_monitor", s(Blocks.LODESTONE), Direction.WEST);
