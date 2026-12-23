@@ -676,7 +676,7 @@ public final class StoryEvents {
      * A Restless call somewhere out in the dark, louder each time. E S5: heard from a real bearing, 40 blocks out,
      * the way tonight's pack will come from ({@link #packBearing}), so you can hear which way they're coming.
      */
-    static void farCall(ServerPlayer player, float volume) {
+    public static void farCall(ServerPlayer player, float volume) {
         double a = packBearing(player);
         double x = player.getX() + Math.cos(a) * 40, z = player.getZ() + Math.sin(a) * 40;
         // Volume over 1 widens the range (16 blocks per unit) at full gain; 4 + 6v gives 64-80% gain at 40 blocks, louder each time.

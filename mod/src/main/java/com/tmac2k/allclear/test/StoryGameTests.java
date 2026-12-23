@@ -308,8 +308,16 @@ public final class StoryGameTests {
             Story.award(p, "relay_online");   // skips fluix and relay
             Guidance.Objective o = Guidance.current(p);
             h.assertTrue(o.id().equals("ear"), "online: nothing hears it, so the ear next, got " + o.id());
-            for (String e : new String[]{"horizon_found", "horizon_cleared", "horizon_power", "horizon_lens", "horizon_linked", "canopy_found", "carrier_cut"}) Story.award(p, e);   // and the chapter aboard CANOPY (slice E)
+            for (String e : new String[]{"horizon_found", "horizon_cleared", "horizon_power", "horizon_lens", "horizon_linked", "canopy_found"}) Story.award(p, e);
             o = Guidance.current(p);
+            h.assertTrue(o.id().equals("ring_aboard"), "the ear done: up to what it found, got " + o.id());
+            String[][] beats = {{"canopy_aboard", "ring_staff"}, {"canopy_staff", "ring_archive"}, {"canopy_archive", "ring_route"}, {"canopy_route", "ring_offer"},
+                    {"canopy_offer", "ring_cut"}, {"carrier_cut", "contact"}};
+            for (String[] b : beats) {
+                Story.award(p, b[0]);
+                o = Guidance.current(p);
+                h.assertTrue(o.id().equals(b[1]), "after " + b[0] + " comes " + b[1] + ", got " + o.id());
+            }
             h.assertTrue(o.id().equals("contact"), "the ear done: Marian next, got " + o.id());
             // A second player with the relay placed but not online: the site checklist.
             ServerPlayer q = survivor(h);

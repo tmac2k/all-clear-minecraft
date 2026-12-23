@@ -82,6 +82,19 @@ public final class Thoughts {
         return true;
     }
 
+    /** Shows a line this tick, ahead of the queue, if the player has not had it: for a timed scene whose lines must land on their beats. */
+    public static boolean now(ServerPlayer player, String id, int voice) {
+        if (had(player, id)) return false;
+        mark(player, id);
+        StoryNetwork.sendThought(player, "thought.allclear." + id, voice, java.util.List.of());
+        return true;
+    }
+
+    /** Keeps the queue quiet for this many ticks from now, so nothing queued talks over a timed scene. */
+    public static void hold(ServerPlayer player, int ticks) {
+        NEXT.merge(player.getUUID(), player.level().getGameTime() + ticks, Math::max);
+    }
+
     /** The boss fight's lines go ahead of anything else waiting, so they land on time (Monolith review r3). */
     static final String URGENT = "monolith_";
     static final int URGENT_SPACING = 50;
@@ -123,8 +136,8 @@ public final class Thoughts {
         if (q != null) q.removeIf(p -> p.id().startsWith(prefix));
     }
 
-    /** CANOPY: a repeatable line shown at once, ahead of the queue: a warning that must land on time. */
-    public static void now(ServerPlayer player, String id, int voice) {
+    /** CANOPY: a line shown at once, ahead of the queue, every time it is asked for (a hold can be tried again): {@link #now} is the once-only one. */
+    public static void again(ServerPlayer player, String id, int voice) {
         StoryNetwork.sendThought(player, "thought.allclear." + id, voice, args(voice, new String[0]));
         NEXT.put(player.getUUID(), player.level().getGameTime() + SPACING);
     }

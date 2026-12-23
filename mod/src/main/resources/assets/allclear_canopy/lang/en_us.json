@@ -235,17 +235,5 @@
   "thought.allclear.canopy_caught": "STEWARD: I had someone catch you. Nothing of yours is missing.",
   "thought.allclear.canopy_loop_cut": "MARIAN COLONY (loop): Pilgrim, this is Marian Colony Con",
   "thought.allclear.canopy_marian_go": "MARIAN COLONY: Go ahead, Pilgrim. Tell us what you want us to hear.",
-  "spool.allclear.8.p3": "Original retained. I do not delete. Reports from this crew corrected since: every one.",
-  "guidance.allclear.canopy_aboard": "Board CANOPY",
-  "guidance.allclear.canopy_aboard.hint": "Something up there is speaking over your relay. A sealed visor, and something that flies. The airlock is at the end of the landing deck.",
-  "thought.allclear.resume_canopy_aboard": "Something in the sky is talking over my relay. I need a sealed visor and a way up.",
-  "guidance.allclear.canopy_route": "Loosen the carrier",
-  "guidance.allclear.canopy_route.hint": "Two ways. Trip the three sector breakers in Power Distribution, out on the ring. Or put the three clocks out of step in the Timing Laboratory, hub level 4, with a tuning crystal.",
-  "thought.allclear.resume_canopy_route": "The carrier console is locked. The power, out on the ring, or the clocks, upstairs. One or the other.",
-  "guidance.allclear.canopy_offer": "Go to the carrier console",
-  "guidance.allclear.canopy_offer.hint": "The Switching Core, hub level 3. The console will answer now.",
-  "thought.allclear.resume_canopy_offer": "The carrier's loose. The console in the Switching Core, level 3.",
-  "guidance.allclear.carrier_cut": "Answer STEWARD",
-  "guidance.allclear.carrier_cut.hint": "In the Switching Core. The button leaves the carrier up and STEWARD sends your message. The lever takes it down, and then the three splices have to stay out.",
-  "thought.allclear.resume_carrier_cut": "STEWARD made its offer in the Switching Core. The button or the lever."
+  "spool.allclear.8.p3": "Original retained. I do not delete. Reports from this crew corrected since: every one."
 }

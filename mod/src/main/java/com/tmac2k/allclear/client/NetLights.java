@@ -55,7 +55,12 @@ public final class NetLights {
         int salt = 0;
         for (Net.Entry en : entries) {
             salt++;
-            if (en.kind() != Net.RESTORED && en.kind() != Net.FAR_END) continue;
+            // The far dish comes up with the signal the near one has of it: nothing off the mark, a star full on, in fifths between.
+            float strength = 1F;
+            if (en.kind() == Net.FAR_FAINT) {
+                strength = (en.name().charAt(en.name().length() - 1) - '0') / 5F * 0.8F;
+                if (strength <= 0F) continue;
+            } else if (en.kind() != Net.RESTORED && en.kind() != Net.FAR_END) continue;
             Vec3 lamp = new Vec3(en.x() + 0.5, en.y() + 0.5, en.z() + 0.5);
             if (en.name().equals("station_4")) hopA = lamp;
             if (en.kind() == Net.FAR_END) hopB = lamp;
@@ -65,7 +70,7 @@ public final class NetLights {
             float fade = (float) Math.min(1, (dist - NEAR) / (FULL - NEAR)) * (float) Math.min(1, (FAR - dist) / 200);
             double reach = Math.min(dist, view);
             Vec3 at = to.scale(reach / dist);
-            float bright = pulse(time, salt) * fade * night;
+            float bright = pulse(time, salt) * fade * night * strength;
             // Bigger than its distance alone would make it, so it reads as a light and not a pixel.
             float size = (float) (0.35 + reach * 0.006);
             Vec3 fwd = at.normalize();

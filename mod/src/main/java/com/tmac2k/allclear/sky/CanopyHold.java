@@ -140,7 +140,7 @@ public final class CanopyHold {
 
     /** A line that must land on time: it goes ahead of whatever is waiting. */
     private static void urgent(ServerPlayer p, String id, int voice) {
-        Thoughts.now(p, id, voice);
+        Thoughts.again(p, id, voice);
     }
 
     /** Colour, not news: dropped when the player already has lines waiting. */
@@ -310,10 +310,10 @@ public final class CanopyHold {
             Thoughts.drop(p, "canopy_");
             p.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
             p.removeEffect(MobEffects.DARKNESS);
-            Thoughts.now(p, "canopy_loop_cut", Thoughts.MARIAN);
+            Thoughts.again(p, "canopy_loop_cut", Thoughts.MARIAN);
             p.connection.send(new ClientboundStopSoundPacket(null, null));
             if (!Story.has(p, "marian_contact")) Story.award(p, "mission_link");
-            Scenes.after(p, 80, () -> Thoughts.now(p, "canopy_marian_clear", Thoughts.MARIAN));
+            Scenes.after(p, 80, () -> Thoughts.again(p, "canopy_marian_clear", Thoughts.MARIAN));
             Scenes.after(p, 150, () -> Thoughts.think(p, "marian_human"));
             Scenes.after(p, 280, () -> {
                 Thoughts.say(p, "marian_2", Thoughts.MARIAN);

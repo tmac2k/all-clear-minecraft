@@ -218,7 +218,7 @@
 			id: "12794BEFF77FEE40"
 			optional: true
 			rewards: [
-				{ count: 8, id: "0B68829E6DE9F3D1", item: { count: 1, id: "minecraft:ladder" }, type: "item" }
+				{ count: 1, id: "0B68829E6DE9F3D1", item: { count: 1, id: "minecraft:spyglass" }, type: "item" }
 				{ id: "0B68819E6DE9F21E", type: "xp", xp: 120 }
 			]
 			tasks: [
@@ -233,7 +233,7 @@
 			id: "270DC236C8950D04"
 			optional: true
 			rewards: [
-				{ count: 6, id: "35D3C122B4F4AD5D", item: { count: 1, id: "minecraft:golden_carrot" }, type: "item" }
+				{ count: 8, id: "35D3C122B4F4AD5D", item: { count: 1, id: "minecraft:cooked_beef" }, type: "item" }
 				{ id: "35D3C022B4F4ABAA", type: "xp", xp: 200 }
 			]
 			shape: "gear"
@@ -679,7 +679,7 @@
 			id: "14959A0635EE2F93"
 			optional: true
 			rewards: [
-				{ count: 1, id: "12D9DB4EABD56FEE", item: { count: 1, id: "minecraft:spyglass" }, type: "item" }
+				{ count: 1, id: "12D9DB4EABD56FEE", item: { count: 1, id: "minecraft:compass" }, type: "item" }
 				{ id: "12D9DC4EABD571A1", type: "xp", xp: 200 }
 			]
 			shape: "gear"
@@ -866,7 +866,7 @@
 			id: "614EDE5E8F577EAC"
 			optional: true
 			rewards: [
-				{ count: 16, id: "260D08745A50EE2B", item: { count: 1, id: "minecraft:torch" }, type: "item" }
+				{ count: 8, id: "260D08745A50EE2B", item: { count: 1, id: "minecraft:golden_carrot" }, type: "item" }
 				{ id: "260D07745A50EC78", type: "xp", xp: 250 }
 			]
 			shape: "gear"

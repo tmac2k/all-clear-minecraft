@@ -138,22 +138,22 @@ final class Ch3DigIn {
 
         // Line of Sight, the net: the rooftop relay and the wilderness tower.
         c.quest("rooftop", 6, 3).title("The County Relay").icon("minecraft:ladder").optional().after("goes_on")
-                .subtitle("Four floors, and the stairs are gone")
+                .subtitle("Six floors, and the stairs are gone")
                 .todo("Optional. Use your radio for a bearing, climb the ruined relay office to its roof, and throw the breaker on the relay cabinet.")
-                .desc("A relay office about 700 blocks out, with a bite out of one corner. The stairs stop at the first floor. After that it's ladders, and a floor with a gap in it.",
+                .desc("A relay office about 700 m out, with a bite out of one corner. The stairs stop at the first floor. After that it is ladders, a floor with a gap in it, and two floors of scaffold up the outside.",
                         "",
                         "The breaker is on the roof. Throw it and the relay sweeps the county, and lights a pad for a landing.")
                 .event("net_station_2", "Throw the breaker on the relay office roof")
-                .give("minecraft:ladder", 8).xp(120);
+                .give("minecraft:spyglass", 1).xp(120);
 
         c.quest("tower", 8, 3).title("Stay With Her").icon("minecraft:blast_furnace").shape("gear").optional().after("rooftop")
                 .subtitle("Ninety seconds of noise")
-                .todo("Optional. At the lattice tower, throw the generator's starter lever and stay within 20 blocks for 90 seconds while the Restless come to the noise.")
-                .desc("A lattice tower about 1,100 blocks out, and a generator in its hut. The engine charges the tower's bank in ninety seconds, and it is very loud.",
+                .todo("Optional. At the lattice tower, throw the starter lever and stay within 20 m for 90 seconds. She coughs at each third: throw the lever again.")
+                .desc("A lattice tower about 1,100 m out, and a generator in its hut. The engine charges the tower's bank in ninety seconds, and it is very loud.",
                         "",
-                        "Walk away and it stalls; the bank keeps each third it reached. Hold on and the tower gives up its spare &6Cradlium Mast&r.")
+                        "Walk away and she stalls; the bank keeps each third it reached. Hold on and the tower gives up its spare &6Cradlium Mast&r.")
                 .event("net_station_3", "Run the tower generator until its bank is charged")
-                .give("minecraft:golden_carrot", 6).xp(200);
+                .give("minecraft:cooked_beef", 8).xp(200);
 
         // ---------------------------------------------------------------- The mining base
         c.section("The mining base");

@@ -198,7 +198,7 @@ public final class ForgottenSpawner {
         if (!level.hasChunk(x >> 4, z >> 4)) return null;
         if (com.tmac2k.allclear.sky.Ship.overShip(level, x, z)) return null;   // the Porchlight's roof is not ground
         if (com.tmac2k.allclear.sky.Canopy.over(level, x, z)) return null;   // nor CANOPY's
-        if (level instanceof net.minecraft.server.level.ServerLevel sl && com.tmac2k.allclear.world.Net.near(sl.getSeed(), x, z, 8)) return null;   // nor the net's stations
+        if (level instanceof net.minecraft.server.level.ServerLevel sl && com.tmac2k.allclear.world.Net.nearStation(sl, x, z, 8)) return null;   // nor the net's stations
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         BlockPos pos = new BlockPos(x, y, z);
         BlockState below = level.getBlockState(pos.below());

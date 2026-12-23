@@ -24,7 +24,11 @@ public class NetMapItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        if (player instanceof ServerPlayer sp) com.tmac2k.allclear.world.Net.sync(sp, true);
+        if (player instanceof ServerPlayer sp) {
+            // The chart is of one county on one world: anywhere else it has nothing to plot you against.
+            if (sp.level().dimension() != Level.OVERWORLD) sp.displayClientMessage(Component.translatable("message.allclear.net.no_signal").withStyle(ChatFormatting.GOLD), true);
+            else com.tmac2k.allclear.world.Net.sync(sp, true);
+        }
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
     }
 

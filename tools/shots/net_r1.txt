@@ -1,0 +1,104 @@
+# The net, review round 1: the rebuilt stations by day as found, then what restoring them looks like.
+size 1600 900
+world shots_net_r1 20261222
+wait 300
+run gamemode spectator
+run weather clear
+run time set 6000
+run gamerule doDaylightCycle false
+gui off
+# 1. the field repeater
+run allclear goto station_1
+wait 700
+run allclear net view 1 11 6 13 139 -8
+wait 100
+shot net_r1_1_repeater
+# 2. the relay office, six storeys
+run allclear goto station_2
+wait 700
+run allclear net view 2 -30 14 30 -135 -14
+wait 100
+shot net_r1_2_office_sw
+run allclear net view 2 24 18 -18 55 -4
+wait 60
+shot net_r1_2_scaffold
+run allclear net view 2 4.5 10 -3.5 62 24
+wait 60
+shot net_r1_2_plant_gap
+run allclear net view 2 4 15 -4 80 12
+wait 60
+shot net_r1_2_records
+run allclear net view 2 4 20 2 112 12
+wait 60
+shot net_r1_2_battery
+run allclear net view 2 3 25 3 112 12
+wait 60
+shot net_r1_2_watch
+run allclear net view 2 4 30 4 140 -6
+wait 60
+shot net_r1_2_roof
+# 3. the tower
+run allclear goto station_3
+wait 700
+run allclear net view 3 -24 8 26 -140 -20
+wait 100
+shot net_r1_3_tower
+run allclear net view 3 8.5 0 0.5 -78 4
+wait 60
+shot net_r1_3_hut
+# 4. the hop
+run allclear goto station_4
+wait 700
+run allclear net view 4 -16 5 18 -140 -24
+wait 100
+shot net_r1_4_dish
+run allclear net view 4 0.5 9 2.6 180 -6
+wait 60
+shot net_r1_4_deck
+run allclear net view 4 0 9 2 999 -2
+wait 60
+shot net_r1_4_far_from_deck
+# 5. the exchange
+run allclear goto station_5
+wait 700
+run allclear net view 5 -12 4 16 -140 -6
+wait 100
+shot net_r1_5_top
+run effect give @s minecraft:night_vision 600 0 true
+run allclear net view 5 2 -10 -12.5 172 4
+wait 60
+shot net_r1_5_guard
+run allclear net view 5 -8 -10 -21 78 2
+wait 60
+shot net_r1_5_power
+run effect clear @s
+run allclear net view 5 0 -10 -21.5 180 2
+wait 60
+shot net_r1_5_exchange_dead
+run time set 18000
+run allclear net 5
+wait 120
+shot net_r1_5_exchange_live
+wait 200
+close
+# The hop at night from the deck, signal coming up and then on its mark.
+run allclear net view 4 0 9 2 999 -2
+wait 400
+run allclear net 4
+wait 100
+shot net_r1_4_far_lit_night
+# The relay coming back: mid-sequence, then the chart opening on the sweep.
+run allclear net view 2 -30 14 30 -135 -14
+wait 400
+run allclear net 1
+run allclear net 2
+wait 32
+shot net_r1_2_mid_sequence
+wait 60
+shot net_r1_2_lit
+wait 70
+shot net_r1_map_sweep
+wait 120
+shot net_r1_map
+close
+quit

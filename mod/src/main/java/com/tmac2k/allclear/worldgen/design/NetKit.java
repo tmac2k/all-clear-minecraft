@@ -222,7 +222,7 @@ public final class NetKit {
     public record DishCell(int x, int y, int z, int kind) {}
 
     /** How many steps the hand wheel has round the compass. */
-    public static final int DISH_STEPS = 16;
+    public static final int DISH_STEPS = 32;
     /** How far a dish head reaches from its pivot, in blocks, each way. */
     public static final int DISH_R = 6;
 

@@ -4,6 +4,7 @@ import com.tmac2k.allclear.AllClear;
 import com.tmac2k.allclear.registry.ModBlocks;
 import com.tmac2k.allclear.story.Horizon;
 import com.tmac2k.allclear.story.Story;
+import com.tmac2k.allclear.story.Thoughts;
 import com.tmac2k.allclear.world.AllClearState;
 import com.tmac2k.allclear.worldgen.design.Horizon01;
 import com.tmac2k.allclear.worldgen.design.HorizonDish;
@@ -48,6 +49,8 @@ public final class HorizonGameTests {
             spot = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z), z);
         }
         sweep(level);
+        // A test that failed leaves its visitors standing where they were.
+        for (ServerPlayer left : List.copyOf(level.players())) if (left.blockPosition().closerThan(spot, 400)) level.getServer().getPlayerList().remove(left);
         Horizon.place(level, spot);
         force(level, true);
         Horizon.drawNow(level, DRAWN);
@@ -131,13 +134,13 @@ public final class HorizonGameTests {
         ServerLevel level = h.getLevel();
         var d = Horizon.data(level);
         h.assertTrue(d.el() == 0 && d.az() != d.targetAz() && d.targetEl() >= 2, "left stowed, and not already pointing at the answer");
-        for (int id = Horizon01.FUEL; id <= Horizon01.WHEEL_EL; id++) h.assertTrue(Horizon.control(level, id) != null, "control " + id + " is missing");
+        for (int id = Horizon01.FUEL; id <= Horizon01.LOCK_RELAY; id++) h.assertTrue(Horizon.control(level, id) != null, "control " + id + " is missing");
         for (int i = 0; i < 3; i++)
             h.assertTrue(d.heart(i) != Long.MIN_VALUE && level.getBlockState(BlockPos.of(d.heart(i))) == Horizon01.HEART, "nest " + i + " has no heart");
         h.assertTrue(!lamps(h).isEmpty(), "no lamps were reported");
         for (var e : lamps(h).long2IntEntrySet())
             h.assertTrue(level.getBlockState(BlockPos.of(e.getLongKey())) == Horizon01.lamp(e.getIntValue(), false), "a lamp is lit on a dead site: zone " + Horizon01.zone(e.getIntValue()));
-        h.assertTrue(at(h, o, HorizonDish.SOCKET.getX(), HorizonDish.SOCKET.getY(), HorizonDish.SOCKET.getZ()).isAir(), "the lens socket is empty");
+        h.assertTrue(at(h, o, HorizonDish.SOCKET.getX(), HorizonDish.SOCKET.getY(), HorizonDish.SOCKET.getZ()) == HorizonDish.OLD_LENS, "the cracked lens is still in the horn");
         // The climb: one ladder from the tower floor, through the deck and the dish's vertex, to the platform under the feed.
         for (int y = 0; y <= HorizonDish.PLATFORM_Y; y++) {
             BlockState s = at(h, o, 0, y, 1);
@@ -291,65 +294,290 @@ public final class HorizonGameTests {
         done(h, p);
     }
 
-    /** The dish is turned by hand, a step at a time; the signal rises as it comes round; at lock the valley lights and the ring is found. */
-    @GameTest(template = PLATFORM, batch = "horizon_lock", timeoutTicks = 600)
+    private static void look(ServerPlayer p, double[] to) {
+        p.setYRot((float) Math.toDegrees(Math.atan2(-to[0], to[2])));
+        p.setXRot((float) -Math.toDegrees(Math.asin(to[1])));
+    }
+
+    /** A line the player has had, or that is waiting its turn to be shown. */
+    private static boolean told(ServerPlayer p, String id) {
+        return Thoughts.had(p, id) || Thoughts.queuedIds(p).contains(id);
+    }
+
+    private static void night(ServerLevel level, boolean night) {
+        level.setDayTime(level.getDayTime() - Math.floorMod(level.getDayTime(), 24000L) + (night ? 14000 : 6000));
+    }
+
+    /** Turns the dish onto its target by hand, checking each step, and returns with seven lamps standing. */
+    private static void onto(GameTestHelper h, ServerPlayer p) {
+        ServerLevel level = h.getLevel();
+        var d = Horizon.data(level);
+        while (d.el() < d.targetEl()) {
+            Horizon.settle(level);
+            h.assertTrue(Horizon.turn(level, p, 0, 1), "the elevation wheel did not move the dish");
+        }
+        int step = (d.targetAz() - d.az() & 15) <= 8 ? 1 : -1, last = d.signal();
+        while (d.az() != d.targetAz()) {
+            Horizon.settle(level);
+            h.assertTrue(Horizon.turn(level, p, step, 0), "the azimuth wheel did not move the dish");
+            h.assertTrue(d.signal() >= last, "the signal fell as the dish came round");
+            last = d.signal();
+        }
+        Horizon.settle(level);
+    }
+
+    /**
+     * The dish is turned by hand, a step at a time; the signal rises as it comes round; on the target seven lamps stand
+     * and nothing locks until the player closes the relay, after dark. Then the valley lights in its own time, and the
+     * ring is found by going out and looking.
+     */
+    @GameTest(template = PLATFORM, batch = "horizon_lock", timeoutTicks = 900)
     public static void lockFindsTheRing(GameTestHelper h) {
+        var ringWas = Horizon.RING;
+        Horizon.RING = l -> null;
         BlockPos o = site(h);
         ServerLevel level = h.getLevel();
         var d = Horizon.data(level);
         AllClearState state = AllClearState.get(level);
         boolean had = state.has(Horizon.CANOPY_KEY);
         state.forgetOnce(Horizon.CANOPY_KEY);
+        long day = level.getDayTime();
         ServerPlayer p = visitor(h, o, 55, 0, 1);
         Horizon.stage(level, "linked", p);
-        h.assertTrue(d.signal() > 0 && d.signal() < 100 && !d.locked(), "ready to turn, and not yet on it: " + d.signal());
+        h.assertTrue(d.signal() < 100 && !d.locked() && !d.onTarget(), "ready to turn, and not yet on it: " + d.signal());
         h.assertTrue(at(h, o, HorizonDish.SOCKET.getX(), HorizonDish.SOCKET.getY(), HorizonDish.SOCKET.getZ()).is(ModBlocks.DOMEGLASS.get()), "the lens is in the stowed dish");
-        // Down to the right elevation, then round the short way.
-        int before = d.signal();
-        while (d.el() < d.targetEl()) {
-            Horizon.settle(level);
-            h.assertTrue(Horizon.turn(level, p, 0, 1), "the elevation wheel did not move the dish");
-        }
+        int az0 = d.az(), el0 = d.el();
+        Horizon.settle(level);
+        h.assertTrue(Horizon.turn(level, p, 0, 1), "the elevation wheel did not move the dish");
         h.assertTrue(!Horizon.turn(level, p, 0, 1), "the drive moved again before it had stopped");
-        h.assertTrue(!at(h, o, HorizonDish.SOCKET.getX(), HorizonDish.SOCKET.getY(), HorizonDish.SOCKET.getZ()).is(ModBlocks.DOMEGLASS.get()), "the dish did not move");
         h.assertTrue(level.getBlockState(o.offset(BlockPos.of(HorizonDish.lensCell(d.az(), d.el())))).is(ModBlocks.DOMEGLASS.get()), "the lens went with the dish");
-        int cw = d.targetAz() - d.az() & 15, step = cw <= 8 ? 1 : -1;
-        int last = d.signal();
-        while (d.az() != d.targetAz()) {
-            Horizon.settle(level);
-            h.assertTrue(!d.locked(), "locked before it was on the target");
-            h.assertTrue(Horizon.turn(level, p, step, 0), "the azimuth wheel did not move the dish");
-            h.assertTrue(d.signal() >= last, "the signal fell as the dish came round");
-            last = d.signal();
-        }
-        h.assertTrue(d.locked() && d.signal() == 100 && d.meter() == 8 && before < 100, "on the target, the dish locks");
-        h.assertTrue(state.has(Horizon.CANOPY_KEY), "the world knows the ring is found");
+        // Nothing of the old pose is left hanging where the dish was.
+        var now = HorizonDish.cells(d.az(), d.el());
+        for (var e : HorizonDish.cells(az0, el0).long2ByteEntrySet())
+            if (!now.containsKey(e.getLongKey())) h.assertTrue(level.getBlockState(o.offset(BlockPos.of(e.getLongKey()))).isAir(), "a block of the old pose was left behind");
+        onto(h, p);
+        h.assertTrue(d.onTarget() && !d.locked() && d.signal() == 100 && d.meter() == 7, "on the target: seven lamps, and no lock until the relay is closed");
+        h.assertTrue(!Story.has(p, Horizon.CANOPY_FOUND) && !state.has(Horizon.CANOPY_KEY), "turning alone found the ring");
+        night(level, false);
+        Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
+        h.assertTrue(!d.locked(), "the relay held by day");
+        night(level, true);
+        Horizon.settle(level);
+        Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
+        h.assertTrue(d.locked() && d.meter() == 8 && state.has(Horizon.CANOPY_KEY), "the relay closes after dark: the world knows the ring is found");
+        h.assertTrue(d.valley() == 0 && !lit(h, Horizon01.VALLEY) && !Story.has(p, Horizon.CANOPY_FOUND), "the valley waits for the dish to light");
         Horizon.settle(level);
         h.assertTrue(!Horizon.turn(level, p, 1, 0), "a locked dish was turned away");
         for (var e : HorizonDish.cells(d.az(), d.el()).long2ByteEntrySet()) {
             BlockPos c = o.offset(BlockPos.of(e.getLongKey()));
-            if (HorizonDish.mount(c.getX() - o.getX(), c.getY() - o.getY(), c.getZ() - o.getZ())) continue;
             if (e.getByteValue() == HorizonDish.PANEL) h.assertTrue(!level.getBlockState(c).isAir(), "a hole in the dish at " + c);
         }
-        h.runAfterDelay(140, () -> {
-            h.assertTrue(Story.has(p, Horizon.CANOPY_FOUND), "the lock awards canopy_found");
-            h.assertTrue(d.valley() == 4 && lit(h, Horizon01.VALLEY) && lit(h, Horizon01.LOCK), "the valley is lit");
+        h.runAfterDelay(100, () -> h.assertTrue(d.valley() >= 1 && d.valley() < 4, "the valley lights a wave at a time: " + d.valley()));
+        h.runAfterDelay(200, () -> {
+            h.assertTrue(d.valley() == 4 && lit(h, Horizon01.VALLEY) && lit(h, Horizon01.VALLEY + 3) && lit(h, Horizon01.LOCK), "the valley is lit");
+            h.assertTrue(!Story.has(p, Horizon.CANOPY_FOUND), "the reward came before the whisper");
+        });
+        h.runAfterDelay(Horizon.SEQUENCE_TICKS + 30, () -> {
+            h.assertTrue(Thoughts.had(p, "horizon_whisper"), "the whisper was never heard");
+            h.assertTrue(!Story.has(p, Horizon.CANOPY_FOUND), "the ring was found from under a roof, without looking");
+            // Out under the sky, looking where the dish looks.
+            p.teleportTo(level, o.getX() + 45.5, o.getY(), o.getZ() + 0.5, 0F, 0F);
+            look(p, HorizonDish.axis(d.az(), d.el()));
+        });
+        h.runAfterDelay(Horizon.SEQUENCE_TICKS + 60, () -> {
+            h.assertTrue(Story.has(p, Horizon.CANOPY_FOUND) && told(p, "horizon_ring"), "looking up where the dish looks finds the ring");
+            Horizon.RING = ringWas;
             if (!had) state.forgetOnce(Horizon.CANOPY_KEY);
+            level.setDayTime(day);
             done(h, p);
         });
     }
 
-    /** Somebody who spoke to Marian Colony before there was an ear is given all of it, and nothing waits on the dish. */
+    /** A world stopped between the lock and the end of the wave comes back with the valley lit, and a late arrival is given all of it. */
+    @GameTest(template = PLATFORM, batch = "horizon_restart", timeoutTicks = 600)
+    public static void restartAfterTheLock(GameTestHelper h) {
+        var ringWas = Horizon.RING;
+        Horizon.RING = l -> null;
+        BlockPos o = site(h);
+        ServerLevel level = h.getLevel();
+        var d = Horizon.data(level);
+        AllClearState state = AllClearState.get(level);
+        boolean had = state.has(Horizon.CANOPY_KEY);
+        long day = level.getDayTime();
+        ServerPlayer p = visitor(h, o, 55, 0, 1);
+        Horizon.stage(level, "linked", p);
+        onto(h, p);
+        night(level, true);
+        Horizon.use(level, p, Horizon01.LOCK_RELAY, false);
+        h.assertTrue(d.locked(), "the relay did not close");
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(d.valley() < 4, "the wave had already finished");
+            // Saved and loaded as it stands: nothing of the lock is lost, and nothing depends on a block id.
+            net.minecraft.nbt.CompoundTag junk = new net.minecraft.nbt.CompoundTag();
+            junk.putLongArray("ControlBlocks", new long[]{1, 2, 3, 4});
+            var r = Horizon.reloaded(level, junk);
+            h.assertTrue(r.locked() && r.power() == 3 && r.lens() && r.linked() && r.cleared() && r.az() == d.az() && r.el() == d.el()
+                    && r.targetAz() == d.targetAz() && r.targetEl() == d.targetEl() && r.valley() == d.valley() && o.equals(r.origin()), "the site did not come back as it was saved");
+            h.getLevel().getServer().getPlayerList().remove(p);
+            Horizon.restart(level);
+        });
+        h.runAfterDelay(80, () -> {
+            h.assertTrue(d.valley() == 4 && lit(h, Horizon01.VALLEY) && lit(h, Horizon01.VALLEY + 3) && lit(h, Horizon01.LOCK), "after a restart the valley is lit");
+            h.assertTrue(level.getBlockState(Horizon.control(level, Horizon01.LOCK_RELAY)).getValue(LeverBlock.POWERED), "the relay is still closed");
+            ServerPlayer late = visitor(h, o, 45, 0, 0);
+            look(late, HorizonDish.axis(d.az(), d.el()));
+            h.runAfterDelay(40, () -> {
+                for (String e : new String[]{Horizon.FOUND, Horizon.CLEARED, Horizon.POWER, Horizon.LENS, Horizon.LINKED, Horizon.CANOPY_FOUND})
+                    h.assertTrue(Story.has(late, e), "a late arrival is missing " + e);
+                h.assertTrue(told(late, "horizon_late") && told(late, "horizon_bearing_" + d.az()), "a late arrival is told what they walked into, and the bearing");
+                Horizon.RING = ringWas;
+                if (!had) state.forgetOnce(Horizon.CANOPY_KEY);
+                level.setDayTime(day);
+                done(h, late);
+            });
+        });
+    }
+
+    /** The dish looks where the ring really is, whenever that becomes known, and never changes its mind afterwards. */
+    @GameTest(template = PLATFORM, batch = "horizon_bearing", timeoutTicks = 400)
+    public static void bearingFollowsTheRing(GameTestHelper h) {
+        var was = Horizon.RING;
+        try {
+            Horizon.RING = l -> null;
+            BlockPos o = site(h);
+            ServerLevel level = h.getLevel();
+            var d = Horizon.data(level);
+            int az = d.targetAz(), el = d.targetEl();
+            Horizon.aim(level);
+            h.assertTrue(d.targetAz() == az && d.targetEl() == el && Horizon.target(level) == null, "with no ring the bearing is the world's own and stays put");
+            // Due east, fifty degrees up.
+            BlockPos ring = o.offset(3000, HorizonDish.P + 3575, 0);
+            Horizon.RING = l -> ring;
+            Horizon.aim(level);
+            h.assertTrue(d.targetAz() == 4 && d.targetEl() == 2 && Horizon.bearing(level).equals("E 50"), "the dish does not look at the ring: " + Horizon.bearing(level));
+            Horizon.RING = l -> o.offset(0, 4000, -3000);
+            Horizon.aim(level);
+            h.assertTrue(d.targetAz() == 4 && d.targetEl() == 2, "the target moved after it was taken");
+            // A ring with no height of its own gives a compass point and keeps the world's elevation.
+            Horizon.RING = l -> o.offset(-2000, 0, 2000);
+            site(h);
+            h.assertTrue(d.targetAz() == 10 && d.targetEl() == el, "a ring on the ground: " + Horizon.bearing(level));
+            done(h);
+        } finally {
+            Horizon.RING = was;
+        }
+    }
+
+    /** Height alone does not stop the drive: only somebody on or in the dish does. */
+    @GameTest(template = PLATFORM, batch = "horizon_occupied", timeoutTicks = 400)
+    public static void onlyTheDishIsKeptClear(GameTestHelper h) {
+        BlockPos o = site(h);
+        ServerLevel level = h.getLevel();
+        var d = Horizon.data(level);
+        ServerPlayer p = visitor(h, o, 55, 0, 1), above = visitor(h, o, 0, HorizonDish.P + HorizonDish.REACH + 40, 0);
+        Horizon.stage(level, "linked", p);
+        Horizon.settle(level);
+        h.assertTrue(Horizon.turn(level, p, 1, 0), "somebody flying over the dish stopped it for ever");
+        above.teleportTo(level, o.getX() + 60.5, o.getY() + 90, o.getZ() + 0.5, 0F, 0F);
+        Horizon.settle(level);
+        h.assertTrue(Horizon.turn(level, p, 1, 0), "somebody on a tower beside the dish stopped it");
+        above.teleportTo(level, o.getX() + 0.5, o.getY() + HorizonDish.P + HorizonDish.V0 + 1, o.getZ() + 3.5, 0F, 0F);
+        Horizon.settle(level);
+        int az = d.az();
+        h.assertTrue(!Horizon.turn(level, p, 1, 0) && d.az() == az && "occupied".equals(d.stopped), "the dish turned with somebody standing in the bowl: " + d.stopped);
+        above.teleportTo(level, o.getX() + 45.5, o.getY(), o.getZ() + 0.5, 0F, 0F);
+        h.assertTrue(Horizon.turn(level, p, 1, 0), "the dish stayed stopped after they climbed down: " + d.stopped);
+        done(h, p, above);
+    }
+
+    /** No blast takes a control, the block it hangs on, or any of the dish; and a control cannot be dug round. */
+    @GameTest(template = PLATFORM, batch = "horizon_blast", timeoutTicks = 400)
+    public static void blastsSpareTheControls(GameTestHelper h) {
+        BlockPos o = site(h);
+        ServerLevel level = h.getLevel();
+        BlockPos bus = Horizon.control(level, Horizon01.BUS), wheel = Horizon.control(level, Horizon01.WHEEL_AZ), socket = o.offset(HorizonDish.SOCKET);
+        BlockState lever = level.getBlockState(bus), behind = level.getBlockState(bus.south()), lens = level.getBlockState(socket);
+        h.assertTrue(lens == HorizonDish.OLD_LENS, "the cracked lens is in the horn");
+        h.assertTrue(Horizon.keeps(level, bus) && Horizon.keeps(level, bus.south()) && Horizon.keeps(level, socket) && !Horizon.keeps(level, o.offset(45, 0, 0)), "what the site keeps");
+        level.explode(null, bus.getX() + 0.5, bus.getY() + 0.5, bus.getZ() - 0.5, 6F, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+        level.explode(null, wheel.getX() + 0.5, wheel.getY() + 1.5, wheel.getZ() + 0.5, 6F, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+        level.explode(null, socket.getX() + 0.5, socket.getY() - 1.5, socket.getZ() + 0.5, 6F, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+        h.assertTrue(level.getBlockState(bus) == lever && level.getBlockState(bus.south()) == behind, "a blast took the bus breaker or its wall");
+        h.assertTrue(level.getBlockState(wheel) == Horizon01.controlState(Horizon01.WHEEL_AZ, false), "a blast took a hand wheel");
+        h.assertTrue(level.getBlockState(socket) == lens, "a blast took the lens out of the horn");
+        for (var e : HorizonDish.cells(Horizon.data(level).az(), 0).long2ByteEntrySet())
+            if (e.getByteValue() == HorizonDish.HORN) h.assertTrue(!level.getBlockState(o.offset(BlockPos.of(e.getLongKey()))).isAir(), "a blast holed the feed horn");
+        done(h);
+    }
+
+    /** Ground the site may not stand on, chunks that are somebody's, and a home found in the far half of the footprint after the draw began. */
+    @GameTest(template = PLATFORM, batch = "horizon_siting", timeoutTicks = 400)
+    public static void sitingLeavesHomesAlone(GameTestHelper h) {
+        h.assertTrue(!Horizon.buildableGround(1, 0, 0) && !Horizon.buildableGround(1, 0, 500), "wet ground is never taken, however long the search");
+        h.assertTrue(Horizon.buildableGround(0, 20, 0) && !Horizon.buildableGround(0, 21, 0) && Horizon.buildableGround(0, 21, 1), "the slope limit eases as the search widens");
+        h.assertTrue(!Horizon.buildableGround(0, 41, 500), "a cliff is never taken");
+        net.minecraft.nbt.CompoundTag chunk = new net.minecraft.nbt.CompoundTag();
+        h.assertTrue(!Horizon.somebodys(chunk), "an empty chunk is nobody's");
+        chunk.putLong("InhabitedTime", 20L * 60 * 30);
+        h.assertTrue(Horizon.somebodys(chunk), "half an hour lived in a chunk makes it somebody's");
+        chunk.putLong("InhabitedTime", 0);
+        net.minecraft.nbt.ListTag bes = new net.minecraft.nbt.ListTag();
+        net.minecraft.nbt.CompoundTag spawner = new net.minecraft.nbt.CompoundTag(), loot = new net.minecraft.nbt.CompoundTag(), chest = new net.minecraft.nbt.CompoundTag();
+        spawner.putString("id", "minecraft:mob_spawner");
+        loot.putString("id", "minecraft:chest");
+        loot.putString("LootTable", "minecraft:chests/simple_dungeon");
+        chest.putString("id", "minecraft:chest");
+        bes.add(spawner);
+        bes.add(loot);
+        chunk.put("block_entities", bes);
+        h.assertTrue(!Horizon.somebodys(chunk), "a dungeon is nobody's home");
+        bes.add(chest);
+        h.assertTrue(Horizon.somebodys(chunk), "a chest somebody filled is a home");
+        bes.remove(2);
+        net.minecraft.nbt.CompoundTag structures = new net.minecraft.nbt.CompoundTag(), starts = new net.minecraft.nbt.CompoundTag(), start = new net.minecraft.nbt.CompoundTag();
+        start.putString("id", "minecraft:mineshaft");
+        starts.put("minecraft:mineshaft", start);
+        structures.put("starts", starts);
+        chunk.put("structures", structures);
+        h.assertTrue(!Horizon.somebodys(chunk), "a mineshaft is under the pad, not in its way");
+        net.minecraft.nbt.CompoundTag hut = new net.minecraft.nbt.CompoundTag();
+        hut.putString("id", "minecraft:swamp_hut");
+        starts.put("minecraft:swamp_hut", hut);
+        h.assertTrue(Horizon.somebodys(chunk), "a structure standing on the surface is in the way");
+
+        // A chest in a chunk the draw has not reached yet: that chunk is left exactly as it is.
+        BlockPos o = site(h);
+        ServerLevel level = h.getLevel();
+        BlockPos home = new BlockPos(o.getX() + 136, o.getY() + 1, o.getZ());
+        int cx = home.getX() >> 4, cz = home.getZ() >> 4;
+        level.setChunkForced(cx, cz, true);
+        BlockState ground = level.getBlockState(home.below());
+        level.setBlock(home, Blocks.CHEST.defaultBlockState(), 3);
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(Horizon.leftAlone(level, cx, cz), "a chunk with somebody's chest in it was drawn over");
+            h.assertTrue(level.getBlockState(home).is(Blocks.CHEST) && level.getBlockState(home.below()) == ground, "the chest or the ground under it was touched");
+            level.setBlock(home, Blocks.AIR.defaultBlockState(), 3);
+            level.setChunkForced(cx, cz, false);
+            done(h);
+        });
+    }
+
+    /** Somebody who spoke to Marian Colony before there was an ear is given all of it, quietly, and nothing waits on the dish. */
     @GameTest(template = PLATFORM, batch = "horizon_retro")
     public static void oldSavesAreNotBlocked(GameTestHelper h) {
         ServerPlayer fresh = h.makeMockServerPlayerInLevel(), old = h.makeMockServerPlayerInLevel();
         Story.award(old, "marian_contact");
+        int queued = Thoughts.queued(old), carried = 0;
+        for (int i = 0; i < old.getInventory().getContainerSize(); i++) carried += old.getInventory().getItem(i).getCount();
         Horizon.retro(fresh);
         Horizon.retro(old);
         for (String e : new String[]{Horizon.FOUND, Horizon.CLEARED, Horizon.POWER, Horizon.LENS, Horizon.LINKED, Horizon.CANOPY_FOUND}) {
             h.assertTrue(Story.has(old, e), "an old save is missing " + e);
             h.assertTrue(!Story.has(fresh, e), "a new player was given " + e);
         }
+        h.assertTrue(Thoughts.queued(old) == queued && !Thoughts.had(old, "horizon_arrive") && !Thoughts.had(old, "horizon_ring"), "the retroactive award said something");
+        for (int i = 0; i < old.getInventory().getContainerSize(); i++) carried -= old.getInventory().getItem(i).getCount();
+        h.assertTrue(carried == 0, "the retroactive award handed something out");
         h.getLevel().getServer().getPlayerList().remove(fresh);
         h.getLevel().getServer().getPlayerList().remove(old);
         h.succeed();

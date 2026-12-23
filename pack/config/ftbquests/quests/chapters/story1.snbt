@@ -523,7 +523,7 @@
 			id: "23647293646941DD"
 			optional: true
 			rewards: [
-				{ auto: "enabled", count: 4, id: "137A51669D6B39CE", item: { count: 1, id: "minecraft:redstone" }, type: "item" }
+				{ auto: "enabled", count: 6, id: "137A51669D6B39CE", item: { count: 1, id: "minecraft:copper_ingot" }, type: "item" }
 				{ auto: "enabled", id: "137A52669D6B3B81", type: "xp", xp: 80 }
 			]
 			tasks: [

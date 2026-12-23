@@ -11,7 +11,7 @@ public final class NetBooks {
     private NetBooks() {}
 
     public static ItemStack repeater() {
-        return Builder.book("Repeater 7 log", "Field technician",
+        return Builder.book("Repeater 7 log", "D. Marsh",
                 "Day 3.\nMains gone since the first night. Running on the array and the battery. Net control still answers, slowly.",
                 "Day 6.\nBattery won't hold past dusk. Board has a burnt trace; the spare is in the crate. No spare battery. Asked net control for one.",
                 "Day 7.\nNet control answered. Not the usual voice. Very polite. It said a battery was not a priority and thanked me for my service.\n\nI'm walking out in the morning. The kettle's yours.");
@@ -26,8 +26,8 @@ public final class NetBooks {
 
     public static ItemStack tower() {
         return Builder.book("Tower 3 generator notes", "R. Lund",
-                "Prime, throw the lever, and stay with her: she stalls if you walk off. Ninety seconds brings the bank up. She keeps what she had at each third.",
-                "She is LOUD. Run her by day. Things come to the noise now. K. says they were people once. I say don't let them reach the hut.",
+                "Prime, throw the lever, and stay with her. She coughs at each third: throw the lever again or she dies. Ninety seconds brings the bank up. She keeps what she had at each third.",
+                "She is LOUD. Run her by day. Things come to the noise now. K. has stopped guessing what they are. Don't let them reach the hut.",
                 "The spare mast section is racked for the relay crews. Cradle alloy, good for another forty years. When the bank is up the rack unlocks. Take it if you can use it.");
     }
 
@@ -49,7 +49,7 @@ public final class NetBooks {
         return Builder.book("Last watch", "K. Osei",
                 "Day 7.\nEvery band is full of the same carrier. It isn't jamming, exactly. It's answering. Whatever you send, something polite answers first.",
                 "Set 5 is on its own cell and its own band. We built that one not to trust the rest. It still listens. Nothing has spoken to it.",
-                "We're going up top while we can. Leaving the sets on.\n\nIf the lights are out when you read this, wake Set 5. It keeps a core you can lift out.");
+                "We're going up top while we can. Leaving the sets on.\n\nIf the lights are out when you read this: throw the changeover in the power room. What's left in the bank goes to Set 5 and nowhere else. Then wake it. It keeps a core you can lift out.");
     }
 
     public static ItemStack traffic() {
