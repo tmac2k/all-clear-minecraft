@@ -289,6 +289,16 @@ final class Ch1Wake {
                 .xp(150)
                 .command("/allclear chapter 2");
 
+        // Line of Sight, the net: the first of five dead ground stations people built before the war.
+        c.quest("repeater", 6, 1.5).title("A Dead Carrier").icon("allclear:signal_board").optional().after("radio")
+                .subtitle("Somebody else's transmitter")
+                .todo("Optional. Use your radio for a bearing, find the field repeater, and fit a Signal Board and a battery (a Block of Redstone) into its two cradles.")
+                .desc("Under the hiss, the radio finds an old carrier: a field repeater people built, about 350 blocks out, away from the settlement.",
+                        "",
+                        "It wants a &6signal board&r and a battery. Put it right and it prints its chart of the county net: grey where a station stands dead, &6amber&r where it answers.")
+                .event("net_station_1", "Fit a battery and a signal board to the field repeater")
+                .give("minecraft:redstone", 4).xp(80);
+
         return c;
     }
 }

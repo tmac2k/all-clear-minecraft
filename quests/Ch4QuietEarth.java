@@ -171,6 +171,16 @@ final class Ch4QuietEarth {
                 .tell("/allclear nearest bunker")
                 .command("/allclear chapter 5");
 
+        // Line of Sight, the net: the microwave hop.
+        c.quest("hop", 0, 1.5).title("Two Hills Talking").icon("minecraft:grindstone").shape("gear").optional().after("quiet")
+                .subtitle("Wind it until the far lamp shows")
+                .todo("Optional. At the near dish of the microwave hop, turn the hand wheel (crouch to wind back) until the far dish lights.")
+                .desc("Two dishes on two hills, about 1,500 blocks out. A storm took the near one off its mark; the far one never moved.",
+                        "",
+                        "The wheel turns it a step at a time and the plate reads signal. The alignment log has the bearing. On the mark, the oven lets go of its &6Tuning Crystal&r.")
+                .event("net_station_4", "Aim the near dish until the far dish lights")
+                .give("minecraft:spyglass", 1).xp(200);
+
         return c;
     }
 }

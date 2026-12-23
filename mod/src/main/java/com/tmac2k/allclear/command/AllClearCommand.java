@@ -403,6 +403,7 @@ public final class AllClearCommand {
                             com.tmac2k.allclear.story.Welcome.firstReport(p, p.blockPosition());
                             return 1;
                         })))
+                .then(com.tmac2k.allclear.world.Net.command())
                 .then(Commands.literal("goto")
                         .then(Commands.argument("place", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[] {"settlement", "facility", "crash_site", "near_bunker", "porchlight", "porchlight_awake", "porchlight_open"}, b))

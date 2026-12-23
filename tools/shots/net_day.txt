@@ -1,0 +1,95 @@
+# The net, slice C: the five stations by day, as found (dead). Camera offsets are from each station's origin.
+size 1600 900
+world shots_net2 20261222
+wait 300
+run gamemode spectator
+run weather clear
+run time set 6000
+run gamerule doDaylightCycle false
+gui off
+# 1. the field repeater
+run allclear goto station_1
+wait 700
+run allclear net view 1 9 4 10 137 14
+wait 100
+shot net_d1_repeater_wide
+run allclear net view 1 1 1 0 170 6
+wait 60
+shot net_d1_repeater_cabinet
+run allclear net view 1 -9 7 -8 -48 22
+wait 60
+shot net_d1_repeater_back
+# 2. the rooftop relay
+run allclear goto station_2
+wait 700
+run allclear net view 2 -26 12 24 -135 -4
+wait 100
+shot net_d2_rooftop_sw
+run allclear net view 2 24 9 22 133 -12
+wait 60
+shot net_d2_rooftop_bite
+run allclear net view 2 4 11 3 100 14
+wait 60
+shot net_d2_rooftop_gap
+run allclear net view 2 3 16 3 115 12
+wait 60
+shot net_d2_rooftop_watch
+run allclear net view 2 4 22 4 135 8
+wait 60
+shot net_d2_rooftop_roof
+run allclear net view 2 3 1 4 150 0
+wait 60
+shot net_d2_rooftop_lobby
+# 3. the wilderness tower
+run allclear goto station_3
+wait 700
+run allclear net view 3 -18 4 26 -140 -28
+wait 100
+shot net_d3_tower_wide
+run allclear net view 3 22 10 -18 52 6
+wait 60
+shot net_d3_tower_hut_side
+run allclear net view 3 8 1 0 -70 8
+wait 60
+shot net_d3_tower_hut_inside
+run allclear net view 3 12 1 1 120 8
+wait 60
+shot net_d3_tower_hut_engine
+# 4. the microwave station
+run allclear goto station_4
+wait 700
+run allclear net view 4 -17 6 19 -139 -24
+wait 100
+shot net_d4_dish_wide
+run allclear net view 4 0 1 6 180 -4
+wait 60
+shot net_d4_dish_wheel
+run allclear net view 4 7 1 4 172 4
+wait 60
+shot net_d4_dish_shelter
+run allclear net view 6 0 0 0 0 0
+wait 700
+run allclear net view 6 -17 6 19 -139 -24
+wait 100
+shot net_d4_dish_far
+# 5. the regional exchange
+run allclear goto station_5
+wait 700
+run allclear net view 5 10 5 15 147 2
+wait 100
+shot net_d5_bunker_top
+run effect give @s minecraft:night_vision 600 1 true
+run allclear net view 5 0 -10 -19 180 4
+wait 60
+shot net_d5_bunker_exchange
+run allclear net view 5 2 -10 -13 110 6
+wait 60
+shot net_d5_bunker_guard
+run allclear net view 5 -8 -10 -21 125 6
+wait 60
+shot net_d5_bunker_power
+run allclear net view 5 8 -10 -21 -125 6
+wait 60
+shot net_d5_bunker_mess
+run allclear net status
+quit

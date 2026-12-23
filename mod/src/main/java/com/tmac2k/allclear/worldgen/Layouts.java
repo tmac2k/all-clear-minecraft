@@ -531,7 +531,7 @@ public final class Layouts {
             var p = com.tmac2k.allclear.worldgen.Anchors.block(seed, names[k[0]]);
             if (p.isPresent() && Math.hypot(p.get().getX() - x, p.get().getZ() - z) < k[1]) return true;
         }
-        return nearDeck(seed, x, z);
+        return nearDeck(seed, x, z) || com.tmac2k.allclear.world.Net.near(seed, x, z, 40);
     }
 
     /** How far a ruin cluster's crossing must stay from the skiff's deck (and the Kestrel on it): its streets and buildings reach about this far. */

@@ -136,6 +136,25 @@ final class Ch3DigIn {
                 .task(new BuildQuests.Task("advancement", "minecraft:nether/find_fortress", 1, "Find a Nether fortress"))
                 .loot("tier2").xp(120);
 
+        // Line of Sight, the net: the rooftop relay and the wilderness tower.
+        c.quest("rooftop", 6, 3).title("The County Relay").icon("minecraft:ladder").optional().after("goes_on")
+                .subtitle("Four floors, and the stairs are gone")
+                .todo("Optional. Use your radio for a bearing, climb the ruined relay office to its roof, and throw the breaker on the relay cabinet.")
+                .desc("A relay office about 700 blocks out, with a bite out of one corner. The stairs stop at the first floor. After that it's ladders, and a floor with a gap in it.",
+                        "",
+                        "The breaker is on the roof. Throw it and the relay sweeps the county, and lights a pad for a landing.")
+                .event("net_station_2", "Throw the breaker on the relay office roof")
+                .give("minecraft:ladder", 8).xp(120);
+
+        c.quest("tower", 8, 3).title("Stay With Her").icon("minecraft:blast_furnace").shape("gear").optional().after("rooftop")
+                .subtitle("Ninety seconds of noise")
+                .todo("Optional. At the lattice tower, throw the generator's starter lever and stay within 20 blocks for 90 seconds while the Restless come to the noise.")
+                .desc("A lattice tower about 1,100 blocks out, and a generator in its hut. The engine charges the tower's bank in ninety seconds, and it is very loud.",
+                        "",
+                        "Walk away and it stalls; the bank keeps each third it reached. Hold on and the tower gives up its spare &6Cradlium Mast&r.")
+                .event("net_station_3", "Run the tower generator until its bank is charged")
+                .give("minecraft:golden_carrot", 6).xp(200);
+
         // ---------------------------------------------------------------- The mining base
         c.section("The mining base");
         c.quest("beacon", 0, 0).title("Survey Beacon").icon("allclear:survey_beacon").shape("hexagon").size(1.25).after("ingot")
