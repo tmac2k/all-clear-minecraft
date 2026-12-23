@@ -115,6 +115,16 @@ final class Ch5Keystone {
                 .loot("tier2").xp(250)
                 .command("/allclear chapter 6");
 
+        // Line of Sight, the net: the regional exchange.
+        c.quest("exchange", 0, -1.5).title("Still in Service").icon("allclear:comms_rack").shape("gear").optional().after("bunkers")
+                .subtitle("It kept counting after they left")
+                .todo("Optional. Find the regional exchange, go down into it, and wake Set 5 on the north wall of the exchange room. Bring a light.")
+                .desc("A small bunker about 1,900 blocks out: the county net's exchange. Dark, and not empty.",
+                        "",
+                        "Read the three logs on the long desk. Then wake the one set built not to trust the rest: it keeps a &6Keystone-Band Core&r, and the position of the net's big dish.")
+                .event("net_station_5", "Wake Set 5 in the regional exchange")
+                .give("minecraft:torch", 16).xp(250);
+
         return c;
     }
 }
