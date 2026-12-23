@@ -1803,10 +1803,15 @@ public final class Net {
                                                                                 at = at.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()));
                                                                                 ctx.getSource().sendSuccess(() -> Component.literal("not raised yet: wait for its ground to load, then run this again"), false);
                                                                             }
+                                                                            float yaw = com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "yaw");
+                                                                            BlockPos other = Data.get(level).site[slot == 3 ? FAR : 3];
+                                                                            // A yaw over 900 at either dish looks down the hop at the other one.
+                                                                            if (yaw > 900 && (slot == 3 || slot == FAR) && other != null)
+                                                                                yaw = (float) Math.toDegrees(Math.atan2(-(other.getX() - at.getX()), other.getZ() - at.getZ()));
                                                                             p.teleportTo(level, at.getX() + 0.5 + com.mojang.brigadier.arguments.DoubleArgumentType.getDouble(ctx, "dx"),
                                                                                     at.getY() + com.mojang.brigadier.arguments.DoubleArgumentType.getDouble(ctx, "dy"),
                                                                                     at.getZ() + 0.5 + com.mojang.brigadier.arguments.DoubleArgumentType.getDouble(ctx, "dz"),
-                                                                                    com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "yaw"),
+                                                                                    yaw,
                                                                                     com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "pitch"));
                                                                             return 1;
                                                                         }))))))))

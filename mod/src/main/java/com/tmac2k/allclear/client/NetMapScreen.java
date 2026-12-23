@@ -247,7 +247,7 @@ public final class NetMapScreen extends Screen {
         g.disableScissor();
         g.drawString(font, "N", mxc - 2, y0 + 3, PAPER | 0xFF000000, false);
         String sheet = I18n.get("net.allclear.map.sheet");
-        g.drawString(font, sheet, x0 + panelW - font.width(sheet), y0 + side + 5, DIM | 0xFF000000, false);
+        g.drawString(font, sheet, x0 + panelW - font.width(sheet), y0 + side - 9, DIM | 0xFF000000, false);
 
         // The roll: all five, in the order the net lists them, answered or not. Then whatever else is on the sheet, nearest first.
         int tx = x0 + side + 12, ty = y0;
@@ -263,7 +263,7 @@ public final class NetMapScreen extends Screen {
         roll.addAll(rest);
         int row = side < 190 ? 20 : 24, shown = 0;
         for (Net.Entry e : roll) {
-            if (ty > y0 + side - row) break;
+            if (ty > y0 + side - row - 22) break;
             shown++;
             boolean unheard = e.kind() == Net.UNHEARD;
             int c = unheard ? DIM | 0xFF000000 : color(e.kind()) | 0xFF000000;
