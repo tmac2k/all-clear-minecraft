@@ -1014,7 +1014,10 @@ public final class CanopyStory {
                 p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(RelayParts.CRYSTAL.get()));
                 for (int i : new int[]{0, 0, 2, 2, 2, 2}) nudge(level, d, p, i);
             }
-            case "offer" -> notYet(level, d, p);
+            case "offer" -> {
+                Story.award(p, "relay_online");                                   // the console waits for a relay of somebody's
+                notYet(level, d, p);
+            }
             case "accept" -> { return answer(p, true); }
             case "refuse" -> { return answer(p, false); }
             case "win" -> {

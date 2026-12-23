@@ -1,0 +1,353 @@
+# Line of Sight in the real pack: every machine room with its own blocks, then the hold, and the lock with its whisper.
+size 1600 900
+world shots_pack_canopy 20261225
+wait 600
+run gamemode creative
+run weather clear
+run gamerule doMobSpawning false
+run gamerule doDaylightCycle false
+run time set 6000
+gui off
+run allclear goto canopy
+wait 1500
+run allclear canopy room deck
+wait 120
+shot pk_c_deck
+run allclear canopy room lockers
+wait 120
+shot pk_c_lockers
+run allclear canopy room control
+wait 120
+shot pk_c_control
+run allclear canopy room corrections
+wait 120
+shot pk_c_corrections
+run allclear canopy room concourse
+wait 120
+shot pk_c_concourse
+run allclear canopy room archive
+wait 120
+shot pk_c_archive
+run allclear canopy room postboxes
+wait 120
+shot pk_c_postboxes
+run allclear canopy room core
+wait 120
+shot pk_c_core
+run allclear canopy room core_south
+wait 120
+shot pk_c_core_south
+run allclear canopy room console
+wait 120
+shot pk_c_console
+run allclear canopy room repeater
+wait 120
+shot pk_c_repeater
+run allclear canopy room timing
+wait 120
+shot pk_c_timing
+run allclear canopy room lab_centre
+wait 120
+shot pk_c_lab_centre
+run allclear canopy room spoke
+wait 120
+shot pk_c_spoke
+run allclear canopy room stop
+wait 120
+shot pk_c_stop
+run allclear canopy room ring
+wait 120
+shot pk_c_ring
+run allclear canopy room bay
+wait 120
+shot pk_c_bay
+run allclear canopy room bay4
+wait 120
+shot pk_c_bay4
+run allclear canopy room bay6
+wait 120
+shot pk_c_bay6
+run allclear canopy room power
+wait 120
+shot pk_c_power
+run allclear canopy room reactors
+wait 120
+shot pk_c_reactors
+run allclear canopy room breakers
+wait 120
+shot pk_c_breakers
+run allclear canopy room kitchen
+wait 120
+shot pk_c_kitchen
+run allclear canopy room commons
+wait 120
+shot pk_c_commons
+run allclear canopy room quarters
+wait 120
+shot pk_c_quarters
+run allclear canopy room bunk
+wait 120
+shot pk_c_bunk
+run allclear canopy room garden
+wait 120
+shot pk_c_garden
+# the hold, started as a player starts it
+run allclear canopy room lab_centre
+run allclear canopy story timing
+wait 60
+run allclear canopy room console
+wait 40
+run allclear canopy story offer
+wait 60
+run allclear canopy story refuse
+gui on
+wait 60
+shot pk_c_hold_1_start
+wait 300
+shot pk_c_hold_2_wave
+run allclear canopy room core_south
+wait 60
+shot pk_c_hold_3_core
+run allclear canopy story phase3
+wait 100
+shot pk_c_hold_4_phase3
+run allclear canopy story breach
+wait 120
+shot pk_c_hold_5_breach
+run allclear canopy room console
+wait 20
+run allclear canopy story win
+wait 40
+shot pk_c_hold_6_contact
+wait 400
+shot pk_c_hold_7_answered
+leave
+wait 100
+world shots_pack_porchlight 20261222
+wait 600
+run gamemode spectator
+run weather clear
+run gamerule doMobSpawning false
+run gamerule doDaylightCycle false
+run time set 6000
+gui off
+run allclear goto porchlight_open
+wait 900
+# [90 16 4] the lighter's berth
+run tp @s ~-42 ~3 ~4 45 10
+wait 80
+shot pk_pb_01_lighter
+# [40 15 8] the first issue of domeglass, in the refuge
+run tp @s ~-50 ~-1 ~4 104 15
+wait 60
+shot pk_pb_02_domeglass
+# [6 14 0] the spine, open aft
+run tp @s ~-34 ~-1 ~-8 90 0
+wait 60
+shot pk_pb_03_spine_aft
+# [4 16 6] dome spares
+run tp @s ~-2 ~2 ~6 72 12
+wait 60
+shot pk_pb_04_dome_spares
+# [4 28 -6] hydroponics
+run tp @s ~ ~12 ~-12 112 12
+wait 60
+shot pk_pb_05_hydroponics
+# [-9 28 6] medical: the ward from the middle
+run tp @s ~-13 ~ ~12 45 15
+wait 60
+shot pk_pb_06_medical
+# [-57 28 -7] fabrication: down the line
+run tp @s ~-48 ~ ~-13 122 15
+wait 60
+shot pk_pb_07_fabrication
+# [-105 28 6] command: the table
+run tp @s ~-48 ~ ~13 45 15
+wait 60
+shot pk_pb_08_command
+# [-44 16 6] engineering spares
+run tp @s ~61 ~-12 ~ 72 12
+wait 60
+shot pk_pb_09_engineering
+# [80 13 13] the ground cases, with their floor lights
+run allclear goto porchlight_open
+wait 200
+run tp @s ~-52 ~ ~13 0 20
+wait 100
+shot pk_p_cases
+leave
+wait 100
+world shots_pack_net 20261222
+wait 600
+run gamemode spectator
+run weather clear
+run gamerule doMobSpawning false
+run gamerule doDaylightCycle false
+run time set 6000
+gui off
+run allclear goto station_1
+wait 700
+run allclear net view 1 9 4 10 137 14
+wait 100
+shot pk_net_d1_repeater_wide
+run allclear net view 1 1 1 0 170 6
+wait 60
+shot pk_net_d1_repeater_cabinet
+run allclear net view 1 -9 7 -8 -48 22
+wait 60
+shot pk_net_d1_repeater_back
+# 2. the rooftop relay
+run allclear goto station_2
+wait 700
+run allclear net view 2 -26 12 24 -135 -4
+wait 100
+shot pk_net_d2_rooftop_sw
+run allclear net view 2 24 9 22 133 -12
+wait 60
+shot pk_net_d2_rooftop_bite
+run allclear net view 2 4 11 3 100 14
+wait 60
+shot pk_net_d2_rooftop_gap
+run allclear net view 2 3 16 3 115 12
+wait 60
+shot pk_net_d2_rooftop_watch
+run allclear net view 2 4 22 4 135 8
+wait 60
+shot pk_net_d2_rooftop_roof
+run allclear net view 2 3 1 4 150 0
+wait 60
+shot pk_net_d2_rooftop_lobby
+# 3. the wilderness tower
+run allclear goto station_3
+wait 700
+run allclear net view 3 -18 4 26 -140 -28
+wait 100
+shot pk_net_d3_tower_wide
+run allclear net view 3 22 10 -18 52 6
+wait 60
+shot pk_net_d3_tower_hut_side
+run allclear net view 3 8 1 0 -70 8
+wait 60
+shot pk_net_d3_tower_hut_inside
+run allclear net view 3 12 1 1 120 8
+wait 60
+shot pk_net_d3_tower_hut_engine
+# 4. the microwave station
+run allclear goto station_4
+wait 700
+run allclear net view 4 -17 6 19 -139 -24
+wait 100
+shot pk_net_d4_dish_wide
+run allclear net view 4 0 1 6 180 -4
+wait 60
+shot pk_net_d4_dish_wheel
+run allclear net view 4 7 1 4 172 4
+wait 60
+shot pk_net_d4_dish_shelter
+run allclear net view 6 0 0 0 0 0
+wait 700
+run allclear net view 6 -17 6 19 -139 -24
+wait 100
+shot pk_net_d4_dish_far
+# 5. the regional exchange
+run allclear goto station_5
+wait 700
+run allclear net view 5 10 5 15 147 2
+wait 100
+shot pk_net_d5_bunker_top
+run effect give @s minecraft:night_vision 600 1 true
+run allclear net view 5 0 -10 -19 180 4
+wait 60
+shot pk_net_d5_bunker_exchange
+run allclear net view 5 2 -10 -13 110 6
+wait 60
+shot pk_net_d5_bunker_guard
+run allclear net view 5 -8 -10 -21 125 6
+wait 60
+shot pk_net_d5_bunker_power
+run allclear net view 5 8 -10 -21 -125 6
+wait 60
+shot pk_net_d5_bunker_mess
+leave
+wait 100
+world shots_pack_horizon 20261222
+wait 600
+run gamemode spectator
+run weather clear
+run gamerule doMobSpawning false
+run gamerule doDaylightCycle false
+run time set 6000
+gui off
+run allclear goto horizon
+wait 900
+run allclear horizon power
+# [65 2 5] the battery room from its door
+run tp @s ~20 ~2 ~5 -135 10
+wait 200
+shot pk_hd_01_battery
+# [72 2 8] and back the other way
+run tp @s ~7 ~ ~3 135 10
+wait 60
+shot pk_hd_02_battery_back
+# [96 2 4] the workshop
+run tp @s ~24 ~ ~-4 125 5
+wait 80
+shot pk_hd_03_workshop
+# [86 2 -6] the workshop from the bench
+run tp @s ~-10 ~ ~-10 -45 5
+wait 60
+shot pk_hd_04_workshop_back
+# [72 2 -22] the bunkhouse
+run tp @s ~-14 ~ ~-16 115 5
+wait 80
+shot pk_hd_05_bunkhouse
+# [62 2 -28] the window and the words over it
+run tp @s ~-10 ~ ~-6 90 -8
+wait 60
+shot pk_hd_06_window
+# [56 2 -22] the bunkhouse from the door end
+run tp @s ~-6 ~ ~6 -135 5
+wait 60
+shot pk_hd_07_bunkhouse_back
+# [53 3 28] the generator hall from the vehicle door
+run tp @s ~-3 ~1 ~50 20 10
+wait 80
+shot pk_hd_08_hall
+# [56 3 44] the hall from under the catwalk
+run tp @s ~3 ~ ~16 -150 5
+wait 60
+shot pk_hd_09_hall_east
+# [101 2 17] the gatehouse signs
+run tp @s ~45 ~-1 ~-27 0 0
+wait 60
+shot pk_hd_10_gate
+# the lock, from the desk, in a body: the whisper is played to people
+run allclear horizon linked
+wait 40
+run allclear goto horizon
+run gamemode creative
+run tp @s ~10 ~2 ~1 90 -20
+run time set 18000
+gui on
+wait 60
+run allclear horizon lock
+wait 200
+sounds lock_10s
+shot pk_h_lock_10s
+wait 200
+sounds lock_20s
+shot pk_h_lock_20s
+wait 200
+sounds lock_30s
+shot pk_h_lock_30s
+wait 200
+sounds lock_40s
+shot pk_h_lock_40s
+# and by itself, so that it can be heard
+run stopsound @s
+wait 40
+run playsound allclear_horizon:horizon.whisper voice @s ~ ~ ~ 1 1
+wait 20
+sounds whisper_alone
+wait 300
+quit

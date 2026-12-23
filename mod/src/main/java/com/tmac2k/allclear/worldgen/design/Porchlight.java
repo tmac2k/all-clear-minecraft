@@ -215,6 +215,7 @@ public final class Porchlight implements Design {
             if (y == TOP - 1 && Math.floorMod(x, 12) == 6 && Math.floorMod(z, 12) == 6) return Math.min(3, (X1 - x) / 18);
             if (y == DECK1 + 5 && (z == Z0 + 1 || z == Z1 - 1) && Math.floorMod(x, 12) == 6) return Math.min(3, (X1 - x) / 18);   // wall lights
             if (y == DECK1 && (z == -3 || z == 2) && Math.floorMod(x, 6) == 0 && x < 140) return Math.min(3, (X1 - x) / 18);       // the approach, in the floor
+            if (y == DECK1 && z == 16 && (x == 76 || x == 80 || x == 84)) return Math.min(3, (X1 - x) / 18);                        // in the floor before the six ground cases
             if (y == DECK1 + 13 && (x == 90 || x == 126) && (z == -12 || z == 11)) return Math.min(3, (X1 - x) / 18);                // under the gantry arches
             return -1;
         }
