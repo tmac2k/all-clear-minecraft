@@ -45,6 +45,7 @@ public class AllClearClient {
         container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class, net.neoforged.neoforge.client.gui.ConfigurationScreen::new);   // E S9
         PerimeterBeamRenderer.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // the perimeter lasers
         SkyLights.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // the Porchlight's amber light
+        CanopySky.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // CANOPY's ring of light, and thin air
         MusicDirector.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // the score (docs/music-design.md)
         FirstRunDefaults.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // shaders and subtitles on, once
         com.tmac2k.allclear.client.menu.MenuArt.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // menu artwork

@@ -632,6 +632,7 @@ public final class Endings {
         Story.award(player, "the_end");
         com.tmac2k.allclear.network.StoryNetwork.sendReadiness(player, 0);   // the readiness line hides after your own ending
         facilityLights(player, ending);
+        com.tmac2k.allclear.sky.Canopy.ending(player, ending);   // and the ring in the sky
         int[] voices = VOICES.getOrDefault(ending, new int[] {0, 0, 0, 0});
         for (int i = 0; i < voices.length; i++) Thoughts.speak(player, lineKey(player, ending, i + 1), voices[i]);
         if (ending.equals("amend")) for (String l : Hearing.endingLines(player)) Thoughts.speak(player, l, Thoughts.STEWARD);   // C10: what it kept

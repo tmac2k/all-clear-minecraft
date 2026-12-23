@@ -106,6 +106,7 @@ public class AllClear {
         com.tmac2k.allclear.worldgen.GenTimings.register(NeoForge.EVENT_BUS);   // /allclear timings: chunk generation rate   // the parked skiff put right once its ground has generated
         com.tmac2k.allclear.port.Port.register(NeoForge.EVENT_BUS);   // Lifeboat Field, the Mars port
         com.tmac2k.allclear.sky.Ship.register(NeoForge.EVENT_BUS);   // the Porchlight, above the clouds
+        com.tmac2k.allclear.sky.Canopy.init(modBus, NeoForge.EVENT_BUS);   // CANOPY, STEWARD's ring, higher still
         com.tmac2k.allclear.world.Waypoints.register(NeoForge.EVENT_BUS);   // toppled pylons on the way to the facility
         com.tmac2k.allclear.story.Seventh.register(NeoForge.EVENT_BUS);   // the first grave, and the Seventh under it
         com.tmac2k.allclear.story.Guidance.register(NeoForge.EVENT_BUS);   // visor guidance: the objective card and marker
