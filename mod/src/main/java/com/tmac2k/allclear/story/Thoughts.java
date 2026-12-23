@@ -160,6 +160,13 @@ public final class Thoughts {
         player.getPersistentData().put(TAG, seen);
     }
 
+    /** The wait after a line. Marian's radio lines are spoken aloud, so the next waits for her to finish. */
+    static int spacing(String id, int voice) {
+        if (voice != MARIAN) return SPACING;
+        String text = net.minecraft.locale.Language.getInstance().getOrDefault("thought.allclear." + id, "");
+        return text.startsWith("MARIAN COLONY") ? Math.max(SPACING, 20 + 2 * text.length()) : SPACING;
+    }
+
     /** Called every second from {@link StoryEvents}: sends the next queued thought when it's time. */
     static void tick(ServerPlayer player) {
         Deque<Pending> q = QUEUES.get(player.getUUID());
@@ -177,7 +184,7 @@ public final class Thoughts {
         seen.putBoolean(p.id(), true);
         player.getPersistentData().put(TAG, seen);
         StoryNetwork.sendThought(player, "thought.allclear." + p.id(), p.voice(), p.args());
-        NEXT.put(player.getUUID(), now + SPACING);
+        NEXT.put(player.getUUID(), now + spacing(p.id(), p.voice()));
     }
 
     /**

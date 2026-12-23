@@ -1,0 +1,41 @@
+canopy_marian_clear|Pilgrim, this is Marian Colony Control. This channel's clear.
+canopy_marian_go|Go ahead, Pilgrim. Tell us what you want us to hear.
+flight_window_1|Pilgrim, Marian Colony Control. We have you. There's a launch window at first light, and we're bringing you home on it.
+flight_window_2|Be at your ship by dawn. Whatever comes tonight, hold.
+first_light_1|First light, Pilgrim. The window's open and the clearance is yours: straight to Mars, no stopover. Come home.
+camp_found_marian|Convoy one is down at your site. They say it's quieter than you warned them. Not by much.
+marian_2|We've had your reports. All is well, they said. Every one of them, all is well.
+marian_3|The council's drawing up the launch lists. Everyone wants to be on the first ship.
+marian_4|Pilgrim, this channel's clear. Tell us what you want us to hear.
+craft_vesper|Whatever that is, Pilgrim, our instruments don't like it.
+ending_leave_3|Understood, Pilgrim. Launch scrubbed. Come home if you can. We'll leave a light on.
+ending_too_late_1|Pilgrim, this is Marian Colony. Launch confirmed. All three thousand. We'll see you soon.
+ending_too_late_2|The landing sites look perfect. Thank you for everything.
+marian_warn_1|Pilgrim, that's not what the other reports said. STEWARD sent the recall. Are you saying it lied to us?
+marian_warn_2|I took what you said to the council. Half of them laughed. I didn't. Tell me more.
+marian_warn_3|I believe you. I don't know if that's enough. They still have STEWARD's numbers, and STEWARD's numbers are beautiful.
+marian_hold_1|Understood. Holding. Pilgrim, are you safe?
+marian_hold_2|You've asked us to wait again. The council wants a reason, not a feeling.
+marian_hold_3|Every week we wait, STEWARD sends us another clear sky. Give me something I can show them.
+marian_well_1|Wonderful. You've no idea what that means to us here.
+marian_well_2|The children are drawing pictures of trees. Real trees. Thank you, Pilgrim.
+marian_well_3|The first ship is fuelled. Your name's on the side of it.
+marian_well_mixed|All is well? After what you told me? Pilgrim, is someone listening on your end?
+marian_almost|Pilgrim, final checks are under way. Unless something changes, we launch within the week.
+marian_shipment_1|Assay received. The vault engineers cried. The archive says the Lifeboat crews left a cache near you.
+marian_shipment_2|Got the data. The fabricators are running again for the first time in years.
+marian_shipment_3|Received. Someone's painted your name on the vault door.
+marian_shipment_4|Received, with thanks. Keep them coming, Pilgrim, and keep yourself in one piece.
+marian_first_wary|Your first call sounded tired, Pilgrim. Then it said all is well. You never say anything twice.
+marian_first_alarm|One more thing. Under STEWARD's all-clear on your first call there were two words we couldn't place. Don't launch. We've played them back every night since.
+marian_evidence_open|A windmill. They grind grain they don't eat. Somebody down there remembers bread.
+marian_evidence_under|Tunnels, all dug by hand. Nothing STEWARD sent us ever mentioned digging.
+marian_evidence_old|They kept the old temples standing. Who keeps a temple?
+marian_evidence_coast|A lighthouse with no lamp, and they keep it anyway.
+marian_evidence_sky|They built as high as they could reach. Like they were looking for something.
+marian_evidence_choir|A ring of them moving as one round a green light. STEWARD's survey called that local fauna.
+marian_evidence_elder|They have elders. That isn't a wildlife report, Pilgrim.
+marian_bounty_cache|That's worth a shipment. It's on its way down.
+marian_bounty_slot|We want to hear from you about it. The channel's open: send us another report when you're ready.
+marian_unjam_accept|Pilgrim? We lost you for a while. All we got was STEWARD's number, marked as its own. We'd rather have you.
+marian_unjam|Pilgrim? We lost you for a while. Everything we got in your voice said all is well. We're not sure we believe it.
