@@ -1,6 +1,6 @@
 # CANOPY, slice E stage 2: the Archive, the rooms after the lighting pass, and the hold from its start to the dark ring.
 size 1600 900
-world shots_canopy_hold 20261223
+world shots_canopy_hold2 20261223
 wait 400
 run gamemode creative
 run weather clear
@@ -35,9 +35,6 @@ shot ch_08_quarters
 run allclear canopy room control
 wait 100
 shot ch_09_control
-run allclear canopy room outside
-wait 100
-shot ch_10_outside
 run allclear canopy room breakers
 wait 100
 run allclear canopy story power
