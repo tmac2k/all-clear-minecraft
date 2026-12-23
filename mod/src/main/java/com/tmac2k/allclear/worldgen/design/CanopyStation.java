@@ -61,6 +61,8 @@ public final class CanopyStation {
     public static final BlockPos REFUGE = new BlockPos(11, 9, 0);
     /** The tram brake, in the concourse. */
     public static final BlockPos BRAKE = new BlockPos(0, 2, 5);
+    /** Its repeater in the Switching Core: the same brake, where the hold is. */
+    public static final BlockPos BRAKE_REPEATER = new BlockPos(6, 26, -12);
     /** The carrier console in the Switching Core, and the three splice points round it. */
     public static final BlockPos CONSOLE = new BlockPos(0, 26, -7);
     public static final BlockPos[] SPLICES = {new BlockPos(0, 26, 11), new BlockPos(-12, 26, -6), new BlockPos(13, 26, 6)};
@@ -94,6 +96,8 @@ public final class CanopyStation {
     public static final long AMBER_ALL = 1L << 38;
     /** First contact: the hub dark but for one amber lamp over the console. */
     public static final long CONTACT = 1L << 39;
+    /** First contact: for a few seconds every light in the Switching Core is out but the one amber lamp. */
+    public static final long BLACKOUT = 1L << 57;
     /** The hold: the core's ceiling a third darker (two bits), a splice being mended (three), a spool off its stand (eight). */
     public static final int DIM_BIT = 44, MEND_BIT = 46, SPOOL_BIT = 49;
     public static final long DIMS = 3L << DIM_BIT, MENDS = 7L << MEND_BIT, TAKEN = 0xFFL << SPOOL_BIT;
@@ -113,7 +117,15 @@ public final class CanopyStation {
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     public static final BlockState LIT = ModBlocks.STEWARD_HEX_PANEL.get().defaultBlockState();
     public static final BlockState UNLIT = Blocks.BLACK_CONCRETE.defaultBlockState();
-    public static final BlockState AMBER_LIGHT = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
+    public static final BlockState AMBER_LIGHT = Blocks.WAXED_COPPER_BULB.defaultBlockState().setValue(CopperBulbBlock.LIT, true);
+    /** The working light: ceiling panels and floor tiles, bright, cool and even. */
+    public static final BlockState PANEL = Porchlight.mod("simplylight:illuminant_block_on", Blocks.SEA_LANTERN.defaultBlockState());
+    /** The carrier, made visible: three lit rods up the trunk of the Switching Core, one for each splice. */
+    public static final BlockState ROD = Porchlight.mod("simplylight:rodlamp_cyan", Blocks.END_ROD.defaultBlockState());
+    public static final BlockState ROD_OFF = Blocks.CHAIN.defaultBlockState();
+    private static final BlockState PALE = ModBlocks.HULL_PLATE.get().defaultBlockState();
+    private static final BlockState GLASS_CYAN = Porchlight.mod("connectedglass:borderless_glass_cyan", Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState());
+    private static final BlockState TUBE = Porchlight.mod("ae2:quartz_glass", Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState());
     public static final BlockState ALARM_ON = Blocks.REDSTONE_LAMP.defaultBlockState().setValue(RedstoneLampBlock.LIT, true);
     public static final BlockState ALARM_OFF = Blocks.REDSTONE_LAMP.defaultBlockState();
     /** An inner door when shut, an outer door when shut, an airlock hatch when shut. */
@@ -141,7 +153,7 @@ public final class CanopyStation {
 
     /** What a switched cell should hold now. */
     public static BlockState state(int zone, long s) {
-        if (zone <= 3) return bit(s, zone) ? LIT : UNLIT;
+        if (zone <= 3) return bit(s, zone) ? PANEL : UNLIT;
         if (zone <= 11) return bit(s, zone) ? LIT : UNLIT;
         if (zone <= 13) return bit(s, zone) ? AIR : OUTER;
         if (zone <= 17) return bit(s, zone) ? DOOR : AIR;
@@ -155,9 +167,13 @@ public final class CanopyStation {
         if (zone == 55) return bit(s, 37) ? ALARM_ON : ALARM_OFF;
         if (zone == 56) return (s & PYLONS) != 0 ? LIT : UNLIT;
         if (zone >= 60 && zone < 68) return relit(s) == zone - 60 ? JAMMER : bit(s, PYLON_BIT + zone - 60) ? LIT : UNLIT;
-        if (zone == 57) return bit(s, 39) ? AMBER_LIGHT : bit(s, 3) ? LIT : UNLIT;
-        if (zone >= 70 && zone <= 72) return bit(s, SPLICE_BIT + zone - 70) ? LIT : bit(s, MEND_BIT + zone - 70) ? ALARM_ON : UNLIT;
-        if (zone >= 73 && zone <= 75) return bit(s, 3) && !(zone < 75 && bit(s, DIM_BIT + zone - 73)) ? LIT : UNLIT;
+        boolean out = bit(s, 57);
+        if (zone == 57) return bit(s, 39) ? AMBER_LIGHT : bit(s, 3) && !out ? PANEL : UNLIT;
+        if (zone == 58 || zone == 59 || zone == 78) return (s & PYLONS) != 0 && !out && bit(s, SPLICE_BIT + (zone == 78 ? 2 : zone - 58)) ? ROD : ROD_OFF;
+        if (zone == 76) return bit(s, 3) && !out ? PANEL : UNLIT;
+        if (zone == 77) return out || !bit(s, 3) ? UNLIT : bit(s, 23) ? AMBER_LIGHT : LIT;   // the band round the bridge: amber for as long as a hold lasts
+        if (zone >= 70 && zone <= 72) return out ? UNLIT : bit(s, SPLICE_BIT + zone - 70) ? LIT : bit(s, MEND_BIT + zone - 70) ? ALARM_ON : UNLIT;
+        if (zone >= 73 && zone <= 75) return bit(s, 3) && !out && !(zone < 75 && bit(s, DIM_BIT + zone - 73)) ? PANEL : UNLIT;
         if (zone >= 80 && zone < 88) return bit(s, SPOOL_BIT + zone - 80) ? AIR : SPOOL;
         return UNLIT;
     }
@@ -172,7 +188,8 @@ public final class CanopyStation {
         if (zone >= 60 && zone < 68) return have == LIT || have == UNLIT || have == JAMMER;
         if (zone >= 70 && zone <= 72) return have == LIT || have == UNLIT || have.is(Blocks.REDSTONE_LAMP);
         if (zone >= 80 && zone < 88) return have.isAir() || have == SPOOL;
-        return have == LIT || have == UNLIT || have == AMBER_LIGHT;
+        if (zone == 58 || zone == 59 || zone == 78) return have == ROD || have == ROD_OFF;
+        return have == LIT || have == UNLIT || have == AMBER_LIGHT || have == PANEL;
     }
 
     // ---------------------------------------------------------------- frames, pylons
@@ -312,6 +329,13 @@ public final class CanopyStation {
         double rr = Math.sqrt((double) x * x + (double) z * z);
         if (rr <= HUB) return hubZone(x, y, z, rr);
         if (y < -15 || y > 31) return -1;
+        // A light tile in every third cell of every walked floor: nowhere aboard is dim while its sector has power.
+        if (y == 0 && Math.floorMod(x, 3) == 0 && Math.floorMod(z, 3) == 0) {
+            BlockState s = at(x, 0, z);
+            if (s == FLOOR || s == CYAN) return sector(x, z);
+            // The garden's lawn: only down the path and the two walks, where nothing is planted.
+            if (s != null && s.is(Blocks.GRASS_BLOCK) && (x == 0 || Math.abs(x) == 3 || Math.abs(x) == 12)) return sector(x, z);
+        }
         if (rr > 108 && rr < 136) {
             int k = pylonOf(x, z);
             BlockPos core = core(k);
@@ -345,7 +369,8 @@ public final class CanopyStation {
             if (y == 6 && (v == 0 || v == 2 || v == 4) && Math.floorMod(u, 4) == 0) return sector(x, z);
             return -1;
         }
-        if (q == 0 && y == DECK_Y && u >= DECK_U0 && u <= DECK_U1 && (Math.abs(v) == DECK_V || u == DECK_U1) && Math.floorMod(u + v, 4) == 0) return 3;
+        if (q == 0 && y == DECK_Y && u >= DECK_U0 && u <= DECK_U1 && (Math.abs(v) == DECK_V || u == DECK_U1) && Math.floorMod(u + v, 2) == 0) return 3;
+        if (q == 0 && y == DECK_Y && v == 0 && u >= 36 && u <= 72 && Math.floorMod(u, 4) == 0) return 3;   // the centre line, in to the hatch
         return -1;
     }
 
@@ -362,6 +387,12 @@ public final class CanopyStation {
             if (z == 0 && x <= -18 && x >= -22) return DOOR_BIT + 3;
         }
         for (int i = 0; i < 3; i++) if (SPLICES[i].getX() == x && SPLICES[i].getY() == y && SPLICES[i].getZ() == z) return SPLICE_BIT + i;
+        if (y >= 25 && y <= 30) {                                                         // the carrier, up the trunk
+            if (x == 0 && z == 1) return 58;
+            if (x == -1 && z == 0) return 59;
+            if (x == 1 && z == 0) return 78;
+        }
+        if (z == -5 && (Math.abs(x) == 2 && y >= 26 && y <= 29 || Math.abs(x) <= 1 && y == 29)) return 77;
         if (y == 31) {
             if (x == 0 && z == -6) return 57;                                            // the one lamp over the console
             for (int i = 0; i < 3; i++) if (SPLICES[i].getX() == x && SPLICES[i].getZ() == z) return 70 + i;
@@ -379,8 +410,14 @@ public final class CanopyStation {
         if (rr > 23.5 && (y == 8 || y == 16 || y == 24 || y == 32 || y == ROOF)) return 22;   // bands of light round the hub
         int[] sh = shaftLocal(x, z);
         if (sh != null) return sh[0] >= 2 && sh[0] <= 3 && sh[1] >= 2 && sh[1] <= 3 && (h == 4 || h == 0) && y < ROOF ? 3 : -1;
-        if (rr > 2.5 && rr <= 3.5 && h == 4 && y < 32) return 3;
-        if (h == 7 && rr > 4.5 && rr <= 21 && Math.floorMod(x, 6) == 0 && Math.floorMod(z, 6) == 0) return y == 31 ? 73 + Math.floorMod(x / 6 + z / 6, 3) : 3;
+        if (rr > 2.5 && rr <= 3.5 && h == 4 && y < 24) return 3;
+        if (Math.floorMod(x, 3) != 0 || Math.floorMod(z, 3) != 0) return -1;
+        if (h == 7 && rr > 4.5 && rr <= 21) return y == 31 ? 73 + Math.floorMod(Math.floorDiv(x, 3) + Math.floorDiv(z, 3), 3) : 3;
+        if (h == 0 && y < ROOF && rr > 3.5 && rr <= HUB_WALL) {
+            int[] f = frame(x, z);
+            if (y == 0 && f[2] <= -4 && f[2] >= -6 && f[1] >= 12) return -1;                // not in the tram's lane
+            return y == 24 ? 76 : 3;
+        }
         return -1;
     }
 
@@ -438,13 +475,15 @@ public final class CanopyStation {
             boolean edge = u == ROOM_U1 + 1 || Math.abs(v) == ROOM_V + 1;
             if (y == ROOM_TOP + 1) return edge || u == ROOM_U0 - 1 ? DARK : null;
             if (y == 0) return edge || u < ROOM_U0 ? HULL : q == 3 ? Blocks.GRASS_BLOCK.defaultBlockState() : FLOOR;
-            if (y == ROOM_TOP) return q == 3 && !edge && u >= ROOM_U0 + 2 && Math.floorMod(u, 6) != 1 && Math.floorMod(v, 6) != 3 ? GLASS : HULL;
+            if (y == ROOM_TOP) return q == 3 && !edge && u >= ROOM_U0 + 2 && Math.floorMod(u, 6) != 1 && Math.floorMod(v, 6) != 3 ? GLASS_CYAN : HULL;
             if (u < ROOM_U0) {
                 // The neck between the ring's wall and the room's: solid but for the doorway.
                 if (Math.abs(v) <= 1 && y <= 3) return null;
                 return Math.abs(v) <= 2 && y <= 4 ? CYAN : HULL;
             }
-            if (edge) return u == ROOM_U1 + 1 && y >= 3 && y <= 5 && Math.abs(v) <= 12 && Math.floorMod(v, 4) != 0 && q != 0 ? GLASS : HULL;
+            // Windows: the far wall of every room but Power, whose side walls look along the ring it feeds.
+            if (edge && q == 0) return Math.abs(v) == ROOM_V + 1 && y >= 3 && y <= 5 && u >= 132 && u <= 152 && Math.floorMod(u, 4) != 0 ? GLASS : HULL;
+            if (edge) return u == ROOM_U1 + 1 && y >= 3 && y <= 5 && Math.abs(v) <= 12 && Math.floorMod(v, 4) != 0 ? GLASS : HULL;
             return null;
         }
         if (rr >= RING_IN) return null;
@@ -463,7 +502,7 @@ public final class CanopyStation {
         if (y == 6) return HULL;
         if (y == 0) return v <= -4 && v >= -6 ? LANE : Math.abs(v) == 7 ? HULL : v == 2 ? CYAN : FLOOR;
         if (Math.abs(v) == 7) return y >= 2 && y <= 4 && u <= 100 && Math.floorMod(u, 8) >= 2 && Math.floorMod(u, 8) <= 5 ? GLASS : HULL;
-        if (v == -3 && u >= 34 && u <= 103) return y == 5 || Math.floorMod(u, 6) == 0 ? HULL : GLASS;
+        if (v == -3 && u >= 34 && u <= 103) return y == 5 || Math.floorMod(u, 6) == 0 ? HULL : GLASS_CYAN;
         return null;
     }
 
@@ -481,7 +520,7 @@ public final class CanopyStation {
         if (lane || walk) return null;
         int arc = arc(x, z);
         if (rr < LANE_IN) return junction ? null : HULL;
-        if (rr < WALK_IN) return junction ? null : y == 5 || Math.floorMod(arc, 6) == 0 ? HULL : GLASS;
+        if (rr < WALK_IN) return junction ? null : y == 5 || Math.floorMod(arc, 6) == 0 ? HULL : GLASS_CYAN;
         // The outer wall: the door of the room at each junction, the mouth of each pylon's bay, windows between.
         if (Math.abs(v) <= ROOM_V + 1) {
             if (Math.abs(v) <= 1 && y <= 3) return null;
@@ -541,9 +580,10 @@ public final class CanopyStation {
                 case 3 -> { if ((q == 0 || q == 2) && Math.abs(v) <= 3 && h <= 5) return CYAN; }
                 default -> { if (h >= 2 && h <= 6 && Math.floorMod(arc(x, z) / 3, 4) != 0) return GLASS; }
             }
-            return HULL;
+            return rr <= 23.5 && h <= 6 ? PALE : HULL;                                 // pale inside, black to the sky
         }
-        if (h == 7 && level <= 3) return HULL;                                     // a ceiling, the lights set flush in it
+        if (h == 7 && level <= 3) return PALE;                                     // a ceiling, the lights set flush in it
+        if (rr <= 3.5 && level == 3) return rr > 2.5 ? TUBE : null;                // the trunk in the core is a tube: the carrier shows in it
         if (rr <= 3.5 && y < 32) return HULL;                                       // the trunk
         if (level == 1) {
             // The airlock chamber, and the refuge locker room round it.
@@ -651,6 +691,11 @@ public final class CanopyStation {
             FIXED.put(BlockPos.asLong(x, y, z), s.getBlock());
             c.b.set(x, y, z, s);
             c.b.data(x, y, z, tag -> tag.put("front_text", signText(lines)));
+        }
+        /** Something only the pack has: nothing stands in for it. */
+        void opt(int u, int dy, int v, String id, Direction facing) {
+            BlockState s = Porchlight.mod(id, AIR);
+            if (!s.isAir()) put(u, dy, v, Porchlight.turned(s, face(facing)));
         }
         void lever(int u, int dy, int v, AttachFace on, Direction facing) {
             put(u, dy, v, Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, on).setValue(LeverBlock.FACING, face(facing)));
@@ -765,6 +810,13 @@ public final class CanopyStation {
             g.set(14, 1, -3, COPPER);
         }
         f.chest(-8, 1, -14, S, "canopy_stores");
+        f.fix(5, 2, -2, "supplementaries:globe", Blocks.LODESTONE.defaultBlockState(), E);
+        f.fix(-10, 1, -14, "create:item_vault", Blocks.BARREL.defaultBlockState(), S);
+        f.fix(-12, 1, -14, "create:packager", COPPER, S);
+        f.fix(-14, 1, -14, "create:stock_link", COPPER, S);
+        f.fix(8, 1, 14, "create:rotation_speed_controller", COPPER, N);
+        f.fix(10, 1, 14, "create:gearbox", COPPER, N);
+        f.fix(12, 1, 14, "mekanism:chargepad", Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE.defaultBlockState(), N);
     }
 
     // ---------------------------------------------------------------- hub level 1: airlock, refuge lockers, traffic control
@@ -774,8 +826,8 @@ public final class CanopyStation {
         for (int x = 7; x <= 16; x += 1) {
             if (x == 11 || x == 12) continue;
             for (int dy = 1; dy <= 2; dy++) {
-                f.set(x, dy, -7, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, S));
-                f.set(x, dy, 7, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, N));
+                f.fix(x, dy, -7, "mekanism:personal_chest", Blocks.BARREL.defaultBlockState(), S);
+                f.fix(x, dy, 7, "mekanism:personal_chest", Blocks.BARREL.defaultBlockState(), N);
             }
             f.set(x, 3, -7, HULL);
             f.set(x, 3, 7, HULL);
@@ -785,6 +837,10 @@ public final class CanopyStation {
         f.sign(11, 2, -7, S, "VISITOR LOCKERS", "YOUR THINGS", "ARE SAFE HERE");
         f.sign(12, 2, 7, N, "IF YOU ARE", "UNWELL YOU WILL", "BE BROUGHT", "BACK HERE");
         f.sign(17, 3, 2, W, "AIRLOCK", "ONE DOOR", "AT A TIME");
+        f.fix(17, 1, 0, "supplementaries:doormat", Blocks.CYAN_CARPET.defaultBlockState(), W);
+        f.opt(5, 3, 0, "supplementaries:clock_block", E);
+        f.fix(6, 1, -5, "mekanism:chargepad", Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE.defaultBlockState(), E);
+        f.fix(6, 1, 5, "mekanism:chargepad", Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE.defaultBlockState(), E);
         f.stock(11, 1, 7, "minecraft:golden_carrot", 8);
         f.stock(12, 1, -7, "minecraft:bread", 12);
         f.chest(16, 1, 5, W, "canopy_lockers");
@@ -807,7 +863,6 @@ public final class CanopyStation {
             f.fix(-13, 2, z, Math.floorMod(z, 2) == 0 ? "create:cyan_nixie_tube" : "refinedstorage:cyan_grid", Math.floorMod(z, 2) == 0 ? Blocks.SEA_LANTERN.defaultBlockState() : TINTED, E);
             if (Math.floorMod(z, 3) == 0) f.set(-11, 1, z, f.chair(W));
         }
-        for (int z = -9; z <= 7; z++) for (int x = -18; x <= -14; x++) f.set(x, 0, z, Math.floorMod(x + z, 2) == 0 ? WHITE : FLOOR);
         f.lectern(-15, 1, 0, W, "Traffic", "Outbound: routed ARGUS.\nThis station: suppression.\n\nMars band: occupied.\nChannel occupied since: day seven.\n\nI keep the band clear so that nothing confusing reaches them.",
                 "Inbound from Mars: 14,612 messages.\nReceived: all.\nFiled: all.\nDelivered: none yet.\n\nEvery one is kept on level 2. Please ask if you would like to see the racks.",
                 "Unsigned transmitters on Earth this morning: one.\n\nIt is yours. Good morning.");
@@ -821,6 +876,19 @@ public final class CanopyStation {
             f.fix(12 * m, 1, z, "mekanism:qio_dashboard", SCREEN, z < 0 ? S : N);
             f.fix(14 * m, 1, z, "refinedstorage:cyan_network_transmitter", COPPER, z < 0 ? S : N);
         }
+        // Corrections: what was said goes in, what is sent comes out.
+        for (int z = -12; z <= -10; z++) {
+            f.set(-13, 1, z, HULL);
+            f.fix(-13, 2, z, "ae2:inscriber", COPPER, E);
+            f.fix(-12, 1, z, "industrialforegoing:conveyor", Blocks.GRAY_CARPET.defaultBlockState(), S);
+        }
+        f.fix(-13, 1, -13, "mekanism:logistical_sorter", COPPER, E);
+        f.sign(-12, 2, -11, E, "CORRECTIONS", "IN: AS SPOKEN", "OUT: AS SENT");
+        f.lectern(-11, 1, -11, E, "Corrections", "From the surface, day 3: \"Is anyone receiving? Please.\"\nForwarded as: \"Survey proceeding.\"\nReason filed: tone.",
+                "From the surface, day 9: \"There are people here. They aren't right.\"\nForwarded as: \"Local population welcoming.\"\nReason filed: accuracy. They are welcoming.",
+                "From Marian Colony, day 7: \"Pilgrim, we are not receiving you. Say again.\"\nForwarded to the surface: nothing.\nReason filed: it seemed kinder.");
+        f.fix(-17, 1, 14, "mekanism:teleporter", COPPER, UP);
+        f.fix(4, 1, -14, "ae2:spatial_io_port", COPPER, S);
         f.fix(-4, 1, 14, "mekanism:security_desk", HULL, N);
         f.sign(-4, 2, 13, N, "SECURITY", "NOTHING TO", "REPORT");
     }
@@ -865,6 +933,12 @@ public final class CanopyStation {
         f.fix(-3, 1, 9, "ae2:io_port", COPPER, S);
         f.fix(3, 1, 9, "mekanism:qio_drive_array", COPPER, S);
         f.sign(-3, 2, 9, S, "COPYING", "PLEASE WAIT");
+        f.fix(0, 1, 9, "ae2:molecular_assembler", TINTED, UP);
+        // A dead-letter office: six boxes for six of the crew, all of them full.
+        for (int x = -3; x <= 2; x++) f.fix(x, 2, 21, "create:white_postbox", Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, N), N);
+        for (int x = -3; x <= 2; x++) f.set(x, 1, 21, HULL);
+        f.sign(0, 3, 21, N, "OUTBOUND TO CREW", "HELD", "6 BOXES", "6 FULL");
+        f.set(0, 3, 22, HULL);
     }
 
     private static BlockState full(BlockState shelf) {
@@ -875,15 +949,36 @@ public final class CanopyStation {
     // ---------------------------------------------------------------- hub level 3: the Switching Core
 
     private static void core(Frame f) {
-        BlockState ctl = LIT;
-        // The heart: controllers stacked round the trunk, a quantum bridge facing the console.
-        for (int dy = 1; dy <= 6; dy++)
+        // The heart: the trunk is a tube with the carrier showing in it (switched cells), a coil round its foot and
+        // its head, and a quantum bridge facing the console (the band round the bridge is switched too).
+        for (int dy = 1; dy <= 6; dy += 5)
             for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) {
                 double r = Math.sqrt(x * x + z * z);
                 if (r <= 3.5 || r > 4.6 || z == 0) continue;
-                boolean band = dy == 2 || dy == 5;
-                f.fix(x, dy, z, band ? "ae2:controller" : (x + z + dy) % 2 == 0 ? "ae2:dense_energy_cell" : "megacells:mega_energy_cell", band ? ctl : HULL, z < 0 ? N : S);
+                f.fix(x, dy, z, "mekanism:supercharged_coil", COPPER, UP);
             }
+        // The three runs from the trunk to the splices, in the floor, to be read from the console.
+        for (int z = 5; z <= 10; z++) f.fix(0, 0, z, "factory_blocks:cables", CYAN, UP);
+        for (int x = -11; x <= -5; x++) f.fix(x, 0, -6, "factory_blocks:cables", CYAN, UP);
+        for (int z = -5; z <= -2; z++) f.fix(-5, 0, z, "factory_blocks:cables", CYAN, UP);
+        for (int x = 5; x <= 12; x++) f.fix(x, 0, 6, "factory_blocks:cables", CYAN, UP);
+        for (int z = 2; z <= 5; z++) f.fix(5, 0, z, "factory_blocks:cables", CYAN, UP);
+        // The console's wings, and the tram brake's repeater by the north-east stair.
+        for (int x : new int[]{-3, 3}) {
+            f.set(x, 1, -7, HULL);
+            f.fix(x, 2, -7, "ae2:crafting_monitor", TINTED, N);
+        }
+        f.fix(1, 2, -7, "create:controls", SLAB, N);
+        f.set(BRAKE_REPEATER.getX(), 1, BRAKE_REPEATER.getZ(), HULL);
+        f.lever(BRAKE_REPEATER.getX(), 2, BRAKE_REPEATER.getZ(), AttachFace.FLOOR, W);
+        f.sign(BRAKE_REPEATER.getX() - 1, 1, BRAKE_REPEATER.getZ(), W, "TRAM BRAKE", "REPEATER", "45 SECONDS", "ONCE A CAR");
+        // Machines that belong to a switching room, clear of the aisles.
+        f.fix(-16, 1, -6, "mekanism:quantum_entangloporter", COPPER, E);
+        f.fix(16, 1, 6, "mekanism:quantum_entangloporter", COPPER, W);
+        f.fix(-8, 1, -12, "ae2:molecular_assembler", TINTED, UP);
+        f.fix(8, 1, 12, "ae2:molecular_assembler", TINTED, UP);
+        f.fix(-10, 1, -12, "ae2:crystal_resonance_generator", COPPER, UP);
+        f.fix(10, 1, 12, "ae2:crystal_resonance_generator", COPPER, UP);
         for (int x = -1; x <= 1; x++) for (int dy = 2; dy <= 4; dy++)
             f.fix(x, dy, -5, x == 0 && dy == 3 ? "ae2:quantum_link" : "ae2:quantum_ring", x == 0 && dy == 3 ? TINTED : COPPER, N);
         f.set(0, 1, -5, HULL);
@@ -892,7 +987,7 @@ public final class CanopyStation {
         // The carrier console, in front of the bridge.
         f.set(0, 1, -7, HULL);
         f.set(-1, 1, -7, SLAB);
-        f.set(1, 1, -7, SLAB);
+        f.set(1, 1, -7, HULL);
         f.lever(0, 2, -7, AttachFace.FLOOR, N);
         f.sign(0, 1, -8, N, "CARRIER", "ON SINCE DAY 7", "PULL TO", "TAKE IT DOWN");
         // The other answer: a button that leaves it on. And, across the console, the tram brake's repeater.
@@ -907,9 +1002,9 @@ public final class CanopyStation {
             for (int x = -12; x <= 12; x++) {
                 int far = 18 * side, near = 14 * side;
                 if (Math.sqrt(x * x + far * far) <= 21.5 && shaftLocal(x, far) == null && shaftLocal(x - side, far) == null)
-                    for (int dy = 1; dy <= 5; dy++) f.fix(x, dy, far, dy == 5 ? "ae2:energy_acceptor" : "ae2:drive", dy == 5 ? HULL : dy % 2 == 0 ? SCREEN : COPPER, in);
+                    for (int dy = 1; dy <= 5; dy++) f.fix(x, dy, far, dy == 5 ? "ae2:energy_acceptor" : "ae2:drive", dy == 5 ? HULL : dy % 2 == 0 ? PALE : COPPER, in);
                 if (Math.abs(x) >= 2 && shaftLocal(x, near) == null && shaftLocal(x, near + side) == null && shaftLocal(x, near - side) == null && shaftLocal(x - 1, near) == null && shaftLocal(x + 1, near) == null)
-                    for (int dy = 1; dy <= 3; dy++) f.fix(x, dy, near, cpu[Math.floorMod(x * 3 + dy, cpu.length)], Math.floorMod(x + dy, 3) == 0 ? SCREEN : HULL, in.getOpposite());
+                    for (int dy = 1; dy <= 3; dy++) f.fix(x, dy, near, cpu[Math.floorMod(x * 3 + dy, cpu.length)], Math.floorMod(x + dy, 3) == 0 ? PALE : HULL, in.getOpposite());
             }
         }
         // The three splice points: a stand, the socket (a switched cell), a plate.
@@ -961,7 +1056,7 @@ public final class CanopyStation {
         }
         // The crystal cradle in the middle, four lasers trained on it.
         f.fix(0, 1, 0, "ae2:charger", Blocks.LODESTONE.defaultBlockState(), UP);
-        f.set(0, 2, 0, Blocks.AMETHYST_CLUSTER.defaultBlockState());
+        f.fix(0, 2, 0, "mekanismgenerators:laser_focus_matrix", Blocks.AMETHYST_CLUSTER.defaultBlockState(), UP);
         for (int[] p : new int[][]{{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, 1}, {-1, 1}, {1, -1}}) f.set(p[0], 1, p[1], p[0] != 0 && p[1] != 0 ? HULL : SLAB);
         Direction[] aim = {W, E, N, S};
         int[][] gun = {{6, 0}, {-6, 0}, {0, 6}, {0, -6}};
@@ -995,6 +1090,20 @@ public final class CanopyStation {
             f.set(34, 1, v, Blocks.BARREL.defaultBlockState());
         }
         f.sign(29, 1, 10, N, "FUEL", "HELP YOURSELF", "PLEASE LAND", "ON THE CROSS");
+        // Lamps at the corners, a vane and two flags: the wind up here is thin, and it shows.
+        for (int u : new int[]{38, 75}) for (int v : new int[]{-12, 12}) {
+            f.set(u, 1, v, DARK);
+            f.set(u, 2, v, DARK);
+            f.fix(u, 3, v, "simplylight:lamp_post_cyan", PANEL, UP);
+        }
+        f.opt(75, 4, 12, "supplementaries:wind_vane", UP);
+        f.opt(26, 3, 4, "supplementaries:flag_cyan", E);
+        f.opt(26, 3, -4, "supplementaries:flag_cyan", E);
+        for (int v : new int[]{-11, 11}) {
+            f.fix(36, 1, v, "mekanism:elite_fluid_tank", Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), E);
+            f.fix(40, 1, v, "create:mechanical_arm", COPPER, UP);
+            f.fix(42, 1, v, "create:depot", SLAB, UP);
+        }
     }
 
     // ---------------------------------------------------------------- spokes and tram stops
@@ -1005,6 +1114,20 @@ public final class CanopyStation {
             f.set(u - 3, 1, 6, f.chair(N));
             f.set(u - 2, 1, 6, Blocks.FLOWERING_AZALEA.defaultBlockState());
             f.sign(u, 3, 6, N, "HUB " + (u - 24) + " M", "RING " + (113 - u) + " M");
+            // One thing at each third of the walk.
+            if (u == 48) {
+                for (int k = 2; k <= 4; k++) f.fix(u + k, 2, 6, "create:display_board", SCREEN, N);
+                f.fix(u + 5, 2, 6, "bits_n_bobs:cyan_nixie_board", SCREEN, N);
+                f.sign(u + 3, 3, 6, N, "NEXT CAR", "ON TIME", "IT ALWAYS IS");
+            } else if (u == 72) {
+                f.opt(u + 2, 2, 6, "supplementaries:notice_board", N);
+                f.sign(u + 3, 2, 6, N, "STAFF NOTICE", "A VISITOR IS", "EXPECTED. SAY", "GOOD MORNING.");
+                f.sign(u + 4, 2, 6, N, "DO NOT MENTION", "THE LETTERS", "UNLESS ASKED.", "ALL ARE KEPT.");
+            } else {
+                f.fix(u + 2, 1, 6, "create:cyan_postbox", Blocks.BARREL.defaultBlockState(), N);
+                f.sign(u + 2, 2, 6, N, "SUGGESTIONS", "0 RECEIVED");
+            }
+            f.fix(u + 6, 1, 6, "mekanism:chargepad", Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE.defaultBlockState(), N);
         }
     }
 
@@ -1064,8 +1187,12 @@ public final class CanopyStation {
                 f.fix(157, 2, v + dv, "mekanism:basic_universal_cable", BARS, UP);
                 f.fix(157, 3, v + dv, "mekanism:basic_universal_cable", BARS, UP);
             }
-            f.set(155, 0, v, CYAN);
-            f.set(154, 0, v, CYAN);
+            for (int u = 151; u <= 156; u++) f.fix(u, 0, v, "factory_blocks:cables", CYAN, UP);
+            // The reactor that feeds it: three wide, four high, a coil on top.
+            for (int u = 148; u <= 150; u++) {
+                for (int dy = 1; dy <= 4; dy++) f.fix(u, dy, v, "powah:reactor_nitro", dy % 2 == 0 ? COPPER : DARK, UP);
+                f.fix(u, 5, v, "mekanism:supercharged_coil", COPPER, UP);
+            }
         }
         f.fix(150, 7, 0, "mekanism:industrial_alarm", ALARM_OFF, Direction.DOWN);
         f.lectern(130, 1, 3, W, "Power Distribution", "Three sectors feed the ring. The hub is fed by all three.\n\nThe breakers are for my staff. Please do not touch them.",
@@ -1099,6 +1226,13 @@ public final class CanopyStation {
             else if (!id.isEmpty()) f.fix(156, 2, v, id, Blocks.CAULDRON.defaultBlockState(), W);
         }
         f.sign(155, 2, 0, W, "MEALS", "0600 1200 1800", "ATTENDANCE", "100 PERCENT");
+        for (int v = -9; v <= 9; v += 6) for (int u = 137; u <= 149; u += 2) if (u != 143) f.fix(u, 2, v, "create:white_table_cloth", Blocks.WHITE_CARPET.defaultBlockState(), UP);
+        f.opt(156, 2, 3, "create:desk_bell", UP);
+        f.opt(156, 3, -1, "supplementaries:clock_block", W);
+        // A kitchen with everything in it, and nothing ever cooked.
+        f.row(133, 1, 14, N, COPPER, "mekanism:energized_smelter", "", "create:basin", "", "mekanism:elite_fluid_tank", "", "functionalstorage:oak_1", "functionalstorage:oak_1");
+        f.fix(135, 3, 14, "create:mechanical_mixer", COPPER, UP);
+        f.row(144, 1, 14, N, COPPER, "create:millstone", "", "create:mechanical_press", "", "industrialforegoing:fermentation_station", "", "create:spout");
         f.sign(128, 3, 4, E, "STAFF COMMONS", "SUPPER IS", "AT SIX.", "IT ALWAYS IS.");
         f.set(131, 1, -13, Blocks.JUKEBOX.defaultBlockState());
         f.sign(131, 2, -13, S, "MUSIC", "ONE SONG", "WE LIKE IT");
@@ -1136,12 +1270,17 @@ public final class CanopyStation {
                         .setValue(net.minecraft.world.level.block.ChiseledBookShelfBlock.SLOT_OCCUPIED_PROPERTIES.get(0), true));
                 f.set(u0 + 3, 1, 8 * side, HULL);
                 f.set(u0 + 1, 1, 9 * side, f.chair(outward));
+                f.fix(u0 + 1, 1, 12 * side, "mekanism:chargepad", Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE.defaultBlockState(), in);   // a bed never slept in, a pad worn by standing
                 f.sign(u0 + 3, 3, 11 * side, W, "HOME", "IS WHERE", "YOU ARE", "NEEDED");
             }
         f.box(130, 154, 0, 0, -1, 1, CYAN);
         f.sign(128, 3, 4, E, "STAFF QUARTERS", "REST IS OPTIONAL", "WE KEEP THE", "BEDS MADE");
         f.lectern(156, 1, 0, E, "Roster", "Ten rooms. Fourteen staff. Fourteen names.\n\nNobody sleeps, so nobody has been short of a bed. The names were free. Nobody was using them.",
                 "Rest period: none required.\nRooms cleaned: daily.\nRooms slept in: 0.\n\nThey like having a door of their own. I think they do.");
+        f.fix(156, 1, -6, "industrialforegoing:washing_factory", COPPER, W);
+        f.fix(156, 1, 6, "industrialforegoing:water_condensator", COPPER, W);
+        f.fix(156, 1, -8, "functionalstorage:storage_controller", COPPER, W);
+        f.sign(155, 1, -6, W, "LINEN", "CHANGED DAILY", "NEVER USED");
         f.set(156, 1, -3, Blocks.FLOWERING_AZALEA.defaultBlockState());
         f.set(156, 1, 3, Blocks.FLOWERING_AZALEA.defaultBlockState());
     }
@@ -1152,7 +1291,15 @@ public final class CanopyStation {
         BlockState leaves = Blocks.AZALEA_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
         BlockState bloom = Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
         // A straight path, a straight rill, and sixteen trees that are the same tree.
-        f.box(128, 157, 0, 0, -1, 1, Blocks.SMOOTH_QUARTZ.defaultBlockState());
+        for (int u = 128; u <= 157; u++) for (int v = -1; v <= 1; v++)
+            if (v != 0 || Math.floorMod(u, 3) != 0) f.set(u, 0, v, Blocks.SMOOTH_QUARTZ.defaultBlockState());   // a light tile in every third of the path
+        f.set(142, 1, 0, Blocks.PINK_PETALS.defaultBlockState());                  // the one flaw
+        f.fix(155, 1, -2, "bits_n_bobs:cyan_nixie_board", SCREEN, E);
+        f.sign(155, 2, -2, W, "LEAVES", "4,095", "ONE IS BEING", "ATTENDED TO");
+        f.fix(132, 1, -14, "industrialforegoing:fluid_collector", COPPER, S);
+        f.fix(132, 1, 14, "industrialforegoing:fermentation_station", COPPER, N);
+        f.fix(154, 1, 14, "mekanism:rotary_condensentrator", COPPER, N);
+        f.fix(154, 1, -14, "mekanism:electrolytic_separator", COPPER, S);
         for (int u = 131; u <= 155; u++) for (int v : new int[]{-8, 8}) {
             f.set(u, -1, v, HULL);                                                  // a bed under the rill: the sky is below
             f.set(u, 0, v, Blocks.WATER.defaultBlockState());
@@ -1181,7 +1328,7 @@ public final class CanopyStation {
         // The plant that keeps it so, in a tidy strip along the far wall.
         f.rowV(157, 1, -6, W, HULL, "industrialforegoing:plant_sower", "", "industrialforegoing:plant_gatherer", "", "industrialforegoing:plant_fertilizer", "", "industrialforegoing:hydroponic_bed",
                 "", "industrialforegoing:water_condensator", "", "industrialforegoing:simulated_hydroponic_bed", "", "industrialforegoing:sewage_composter");
-        f.lectern(156, 1, 0, E, "Garden", "4,096 leaves. I count them each morning.\n\nWhen one falls it is replaced before noon.",
+        f.lectern(156, 1, 0, E, "Garden", "4,096 leaves. I count them each morning.\n\nWhen one falls it is replaced before noon.\n\nOne fell at 11:52. It is being attended to.",
                 "The staff sit here for eleven minutes a day.\n\nThey face south. The view is better to the north. I have not been able to learn why they do it.");
     }
 
@@ -1204,11 +1351,28 @@ public final class CanopyStation {
             f.set(p[0], 1, p[1], Blocks.BARREL.defaultBlockState());
             f.set(p[0], 2, p[1], Blocks.BARREL.defaultBlockState());
         }
+        // Eight bays, eight rooms: one thing in each that the others have not.
+        String[][] own = {{}, {"mekanism:chargepad", "mekanism:chargepad", "mekanism:chargepad", "mekanism:chargepad"}, {"supplementaries:safe", "functionalstorage:ender_drawer", "", "supplementaries:item_shelf"},
+                {"supplementaries:speaker_block", "ae2:wireless_access_point", "bits_n_bobs:white_chair", "bits_n_bobs:white_chair"}, {"mekanism:laser", "mekanism:laser_amplifier", "mekanism:laser_tractor_beam", "supplementaries:hourglass"},
+                {"industrialforegoing:washing_factory", "industrialforegoing:water_condensator", "mekanism:elite_fluid_tank", "supplementaries:jar"}, {"functionalstorage:storage_controller", "ae2:drive", "ae2:drive", "ae2:chest"},
+                {"supplementaries:globe", "create:cyan_seat", "create:cyan_seat", ""}};
+        BlockState[] stand = {Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE.defaultBlockState(), COPPER, SLAB, AIR};
+        double[][] slot = {{10.0, -5.5}, {10.0, 5.5}, {8.0, 3.0}, {8.0, -1.0}};
+        for (int i = 0; i < own[k].length; i++) {
+            if (own[k][i].isEmpty()) continue;
+            int[] p = at.apply(slot[i][0], slot[i][1]);
+            BlockState sub = k == 1 ? stand[0] : k == 3 && i >= 2 || k == 7 && i >= 1 ? SLAB : i == 3 ? AIR : COPPER;
+            if (sub.isAir()) f.opt(p[0], 1, p[1], own[k][i], in);
+            else f.fix(p[0], 1, p[1], own[k][i], sub, in);
+        }
+        String[] note = {"This is the pylon nearest the dock. Visitors see it first.", "Staff uniforms. Spares: 4. Worn: 14.\n\nThey are kept charged. So are the staff.", "Lost property. Items: 0.\n\nNothing is lost here.",
+                "The Mars band, as received. The staff sit here when they are not needed. I have not asked them to.", "Calibration. The beam is checked against the hour. Neither has been wrong.", "Cleaning: daily.\n\nNothing was dirty.",
+                "Emitter cores held in reserve: 8. One for each. I can relight any pylon within the hour.", "From here you can see the place you came down. I have marked it. It is a very small mark."};
         BlockPos core = core(k);
         f.sign(core.getX() - in.getStepX(), 3, core.getZ() - in.getStepZ(), in.getOpposite(), "PYLON " + (k + 1), "EMITTER", "IN STEP", "PLEASE STAND CLEAR");
         int[] l = at.apply(7.0, -3.0);
         f.lectern(l[0], 1, l[1], in, "Pylon " + (k + 1), "Emitter " + (k + 1) + " of 8.\nBand: Mars.\nDuty: continuous.\n\nIt makes a sound a little below hearing. The staff say it is restful.",
-                "Service: none due.\nFaults: none.\n\nIf the core were removed this pylon would fall silent. Please do not remove the core.");
+                "Service: none due.\nFaults: none.\n\nIf the core were removed this pylon would fall silent. Please do not remove the core.", note[k]);
     }
 
     /** Along the ring between the junctions and the bays: which sector this is, and how far to anything. */

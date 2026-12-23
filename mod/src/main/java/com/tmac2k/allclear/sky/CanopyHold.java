@@ -279,7 +279,7 @@ public final class CanopyHold {
         s.putInt("Prog", TOTAL);
         s.putLong("BarUntil", now + FREEZE_TICKS);
         d.bits &= ~(3L << CanopyStation.OUTER_BIT | 15L << CanopyStation.DOOR_BIT | CanopyStation.ALARM | CanopyStation.BRAKED | CanopyStation.DIMS | CanopyStation.MENDS | CanopyStation.HUB_POWER);
-        d.bits |= CanopyStation.CONTACT;
+        d.bits |= CanopyStation.CONTACT | CanopyStation.BLACKOUT;                   // real darkness, and one amber lamp
         if (accepted) d.bits |= CanopyStation.AMBER | CanopyStation.EXTERIOR;
         else d.bits = d.bits & ~(CanopyStation.PYLONS | CanopyStation.EXTERIOR | CanopyStation.SPLICED | 15L << CanopyStation.RELIT_SHIFT) | CanopyStation.AMBER;
         d.setDirty();
@@ -295,11 +295,12 @@ public final class CanopyHold {
         boolean lit = accepted || s.getInt(CanopyStory.ROUTE) != CanopyStory.POWER;
         // The lights come back with the people (where there is power for them).
         Scenes.after(FREEZE_TICKS + 120, () -> {
-            if (lit && d.story.getInt(CanopyStory.HOLD) == DONE && d.origin != null) {
-                Canopy.set(level, CanopyStation.HUB_POWER, true);
-                Canopy.refresh(level);
-            }
+            if (d.origin == null) return;
+            Canopy.set(level, CanopyStation.BLACKOUT, false);
+            if (lit && d.story.getInt(CanopyStory.HOLD) == DONE) Canopy.set(level, CanopyStation.HUB_POWER, true);
+            Canopy.refresh(level);
         });
+        CanopyStory.afterSigns(level, d, accepted);
         List<ServerPlayer> aboard = CanopyStory.aboard(level, d);
         for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
             boolean here = aboard.contains(p);
@@ -361,6 +362,10 @@ public final class CanopyHold {
         CompoundTag s = d.story;
         int hold = s.getInt(CanopyStory.HOLD), serial = s.getInt("Serial");
         long now = level.getGameTime(), thaw = s.getLong("FreezeUntil");
+        if ((d.bits & CanopyStation.BLACKOUT) != 0 && now > s.getLong("BarUntil") + 400) {            // a stop in the dark seconds: the lights still come back
+            Canopy.set(level, CanopyStation.BLACKOUT, false);
+            Canopy.refresh(level);
+        }
         if (hold != ACTIVE && thaw != 0 && now < thaw + 400) return;                        // still walking out
         for (FacsimileEntity f : squad(level, d))
             if (hold != ACTIVE || f.getPersistentData().getInt(SERIAL_TAG) != serial) f.discard();

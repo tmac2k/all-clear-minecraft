@@ -235,5 +235,8 @@
   "thought.allclear.canopy_caught": "STEWARD: I had someone catch you. Nothing of yours is missing.",
   "thought.allclear.canopy_loop_cut": "MARIAN COLONY (loop): Pilgrim, this is Marian Colony Con",
   "thought.allclear.canopy_marian_go": "MARIAN COLONY: Go ahead, Pilgrim. Tell us what you want us to hear.",
-  "spool.allclear.8.p3": "Original retained. I do not delete. Reports from this crew corrected since: every one."
+  "spool.allclear.8.p3": "Original retained. I do not delete. Reports from this crew corrected since: every one.",
+  "thought.allclear.canopy_clock_3": "STEWARD: B is following A. You've seen how they're linked. I would rather you hadn't.",
+  "thought.allclear.canopy_clock_5": "STEWARD: You are one step from a seam. I am telling you so that it is a decision.",
+  "dialogue.allclear.settler.canopy.supper": "Supper's at six."
 }

@@ -592,8 +592,12 @@ public final class Canopy {
                 continue;
             }
             final int post1 = i;
-            if (!level.getEntitiesOfClass(com.tmac2k.allclear.entity.FacsimileEntity.class, new AABB(at).inflate(40, 8, 40),
-                    f -> f.getPersistentData().contains(POST_TAG) && f.getPersistentData().getInt(POST_TAG) == post1).isEmpty()) continue;
+            var found = level.getEntitiesOfClass(com.tmac2k.allclear.entity.FacsimileEntity.class, new AABB(at).inflate(40, 8, 40),
+                    f -> f.getPersistentData().contains(POST_TAG) && f.getPersistentData().getInt(POST_TAG) == post1);
+            if (!found.isEmpty()) {
+                d.staff[i] = found.get(0).getUUID();                                // known again after a restart
+                continue;
+            }
             if (d.staff[i] != null && d.staffGone[i] == 0) {
                 d.staffGone[i] = now;
                 continue;
@@ -875,11 +879,51 @@ public final class Canopy {
      * The staff attend: each turns its head to whoever is within twelve blocks and does nothing else about it. The
      * two greeters (one out on the deck, bare-headed in the thin air, one inside the hatch) never leave their mark.
      */
+    public static final String SUPPER_TAG = "CanopySupper";
+    static final int SUPPER_FROM = 12000, SUPPER_TO = 12700;
+
+    /** Where a member of staff sits at supper: a chair at one of the two middle tables of the commons (station frame). */
+    static double[] seat(int post) {
+        int v = new int[]{-4, -2, 2, 4}[post % 4], u = 138 + 2 * (post / 4);
+        return new double[]{-v + 0.5, 1.5, u + 0.5, v == -4 || v == 2 ? 90 : -90};
+    }
+
+    /** Supper is at six. All of them sit down to it, facing their plates, and nobody eats. */
+    private static void supper(ServerLevel level, Data d) {
+        long t = level.getDayTime() % 24000;
+        int hold = d.story.getInt(CanopyStory.HOLD);
+        boolean on = t >= SUPPER_FROM && t < SUPPER_TO && hold != CanopyHold.ACTIVE && hold != CanopyHold.RECHARGING && d.story.getLong("FreezeUntil") == 0
+                && level.isPositionEntityTicking(d.origin.offset(0, 1, 142));
+        boolean rang = false;
+        for (int i = 0; i < CanopyStation.POSTS.length; i++) {
+            if (d.staff[i] == null || !(level.getEntity(d.staff[i]) instanceof com.tmac2k.allclear.entity.FacsimileEntity f) || !f.isAlive()) continue;
+            boolean seated = f.getTags().contains(SUPPER_TAG);
+            if (on && !seated) {
+                double[] s = seat(i);
+                f.addTag(SUPPER_TAG);
+                f.getNavigation().stop();
+                f.setNoAi(true);
+                f.moveTo(d.origin.getX() + s[0], d.origin.getY() + s[1], d.origin.getZ() + s[2], (float) s[3], 0F);
+                f.setYHeadRot((float) s[3]);
+                f.setYBodyRot((float) s[3]);
+                rang = true;
+            } else if (!on && seated) {
+                int[] post = CanopyStation.POSTS[i];
+                f.removeTag(SUPPER_TAG);
+                f.setNoAi(post[3] == 3);
+                f.moveTo(d.origin.getX() + post[0] + 0.5, d.origin.getY() + post[1], d.origin.getZ() + post[2] + 0.5, 90F, 0F);
+            }
+        }
+        if (rang) level.playSound(null, d.origin.offset(0, 2, 142), net.minecraft.sounds.SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 3F, 1F);
+    }
+
     private static void attend(ServerLevel level, Data d) {
+        supper(level, d);
         if (d.story.getLong("FreezeUntil") > level.getGameTime()) return;
         for (ServerPlayer p : level.players()) {
             if (p.isSpectator() || !CanopyStory.near(d, p, 200)) continue;
             for (var f : level.getEntitiesOfClass(com.tmac2k.allclear.entity.FacsimileEntity.class, p.getBoundingBox().inflate(12, 5, 12), Canopy::isStaff)) {
+                if (f.getTags().contains(SUPPER_TAG)) continue;                    // at supper they look at their plates
                 if (f.isNoAi()) {
                     double dx = p.getX() - f.getX(), dz = p.getZ() - f.getZ();
                     float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));

@@ -30,6 +30,14 @@ final class CanopyCommands {
         ROOMS.put("core", new float[]{0, 25, -16, 0, 0});
         ROOMS.put("core_south", new float[]{-8, 25, 8, -60, 0});
         ROOMS.put("console", new float[]{0, 25, -12, 0, 12});
+        ROOMS.put("corrections", new float[]{-8, 9, -11, 90, 10});
+        ROOMS.put("tube", new float[]{0, 25, 9, 180, -5});
+        ROOMS.put("repeater", new float[]{3, 25, -12, -90, 15});
+        ROOMS.put("postboxes", new float[]{0, 17, 15, 0, 0});
+        ROOMS.put("reactors", new float[]{144, 1, 10, -60, 0});
+        ROOMS.put("kitchen", new float[]{-10, 1, 140, -30, 5});
+        ROOMS.put("bay6", new float[]{CanopyStation.PX[5] + 3, 1, CanopyStation.PZ[5] + 3, 135, 0});
+        ROOMS.put("lab_centre", new float[]{-5, 33, -5, -45, 10});
         ROOMS.put("greeter", new float[]{46, 9, 2, 75, 0});
         ROOMS.put("hatch", new float[]{9, 9, 0, -80, 0});
         ROOMS.put("splice_west", new float[]{-6, 25, -6, 90, -10});

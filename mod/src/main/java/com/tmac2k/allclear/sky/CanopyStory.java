@@ -296,6 +296,7 @@ public final class CanopyStory {
         if (!(player instanceof ServerPlayer p)) return null;
         if (Canopy.isStaff(settler)) {
             if (settler.isFaceOpen()) return null;
+            if (settler.getTags().contains(Canopy.SUPPER_TAG)) return Component.translatable("dialogue.allclear.settler.canopy.supper");
             event(p, "canopy_staff");
             StoryEvents.data(p).putBoolean(TABLE_TAG, true);
             CompoundTag s = Canopy.Data.get(p.server).story;
@@ -319,6 +320,22 @@ public final class CanopyStory {
 
     /** The button beside the carrier lever: leave it on, and STEWARD sends your message. */
     public static final BlockPos SEND = new BlockPos(-2, 26, -7);
+    /** After the carrier: the rooms say so too. The signs are rewritten where they hang; nothing redraws them. */
+    static void afterSigns(ServerLevel level, Canopy.Data d, boolean accepted) {
+        if (d.origin == null) return;
+        sign(level, d.origin.offset(-8, 11, 4), "MARS BAND", accepted ? "SHARED" : "CLEAR", accepted ? "1 OF 8 SECTORS" : "SINCE TODAY");
+        sign(level, d.origin.offset(0, 25, -8), "CARRIER", accepted ? "STILL UP" : "DOWN", accepted ? "ONE VOICE ADDED" : "SINCE TODAY");
+        sign(level, d.origin.offset(-4, 25, -8), "SWITCHING CORE", accepted ? "8 PYLONS" : "0 PYLONS", accepted ? "1 CARRIER" : "0 CARRIER", "1 VOICE");
+    }
+
+    private static void sign(ServerLevel level, BlockPos at, String... lines) {
+        if (!level.isLoaded(at) || !(level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign)) return;
+        var text = sign.getFrontText();
+        for (int i = 0; i < 4; i++) text = text.setMessage(i, Component.literal(i < lines.length ? lines[i] : ""));
+        sign.setText(text, true);
+        level.sendBlockUpdated(at, sign.getBlockState(), sign.getBlockState(), 3);
+    }
+
     public static final int CONSOLE_FIXTURE = 16, SEND_FIXTURE = 17, BRAKE_FIXTURE = 80;
 
     /** Which fixture a station cell is: kind * 16 + index, or -1. */
@@ -328,7 +345,7 @@ public final class CanopyStory {
         for (int i = 0; i < 3; i++) if (l.equals(CanopyStation.SPLICES[i])) return 32 + i;
         for (int i = 0; i < 2; i++) if (l.equals(CanopyStation.WHEELS[i])) return 48 + i;
         for (int i = 0; i < 3; i++) if (l.equals(CanopyStation.BREAKERS[i])) return 64 + i;
-        if (l.equals(CanopyStation.BRAKE)) return BRAKE_FIXTURE;
+        if (l.equals(CanopyStation.BRAKE) || l.equals(CanopyStation.BRAKE_REPEATER)) return BRAKE_FIXTURE;
         for (int i = 0; i < 3; i++) if (l.equals(CanopyStation.CLOCKS[i])) return 96 + i;
         // A spool, or the stand it left: an empty stand still takes its spool back.
         for (int i = 0; i < 8; i++) {
@@ -460,7 +477,22 @@ public final class CanopyStory {
         for (int k = 0; k < 3; k++) Canopy.phase(level, k, phase[k]);
         BlockPos at = d.origin.offset(CanopyStation.CLOCKS[i]);
         level.playSound(null, at, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 1F, 0.6F + phase[i] * 0.15F);
-        Thoughts.say(p, "canopy_clock_1", Thoughts.STEWARD);
+        // It asks, then it explains, then it tells you where you stand: so the last step is a decision.
+        int nudges = s.getInt("Nudges") + 1;
+        s.putInt("Nudges", nudges);
+        Thoughts.say(p, nudges >= 5 ? "canopy_clock_5" : nudges >= 3 ? "canopy_clock_3" : "canopy_clock_1", Thoughts.STEWARD);
+        if (!spread(phase[0], phase[1], phase[2])) {
+            // The pylons the two moved clocks keep blink out for half a second: seen from the lab's windows.
+            long blink = 0;
+            for (int k = 0; k < 8; k++) if (k % 3 == i || k % 3 == (i + 1) % 3) blink |= 1L << CanopyStation.PYLON_BIT + k;
+            long dropped = d.bits & blink;
+            if (dropped != 0) {
+                Canopy.set(level, dropped, false);
+                Scenes.after(10, () -> {
+                    if (d.origin != null && d.story.getInt(ROUTE) == 0 && d.story.getInt(HOLD) == CanopyHold.IDLE) Canopy.set(level, dropped, true);
+                });
+            }
+        }
         bar(p, "message.allclear.canopy.phases", phase[0] * 60, phase[1] * 60, phase[2] * 60);
         if (spread(phase[0], phase[1], phase[2])) {
             s.putInt(ROUTE, TIMING);
