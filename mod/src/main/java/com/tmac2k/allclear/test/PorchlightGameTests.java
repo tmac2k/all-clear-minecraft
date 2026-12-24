@@ -436,4 +436,45 @@ public final class PorchlightGameTests {
             done(h, p, other);
         });
     }
+
+    /** An old world: the ship and the ring are never given a place somebody has built in, and keep off a home on the sea while there is anywhere else. */
+    @GameTest(template = PLATFORM, batch = "sky_sites", timeoutTicks = 200)
+    public static void theSkyIsGivenOnlyWhereNobodyIs(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos at = h.absolutePos(BlockPos.ZERO);
+        BlockPos taken = new BlockPos(at.getX() + 6000 & ~15, 246, at.getZ() & ~15), lived = taken.offset(0, 0, 160), open = taken.offset(0, 0, 320);
+        for (BlockPos p : new BlockPos[]{taken, lived, open}) level.getChunk(p);
+        // One block of a sky base, at the edge of the hull.
+        BlockPos base = taken.offset(9, 30, 9);
+        level.setBlock(base, Blocks.OAK_PLANKS.defaultBlockState(), 3);
+        level.getChunkAt(lived).setInhabitedTime(20L * 60 * 30);
+        for (BlockPos p : new BlockPos[]{taken, lived, open}) level.setChunkForced(p.getX() >> 4, p.getZ() >> 4, true);
+        h.runAfterDelay(5, () -> {
+            var pick = com.tmac2k.allclear.sky.SkySite.chooseFor(level, java.util.List.of(taken, lived, open), 12, 246, 302);
+            h.assertTrue(open.equals(pick), "a sky base and a lived-in sea are both passed over: " + pick);
+            pick = com.tmac2k.allclear.sky.SkySite.chooseFor(level, java.util.List.of(taken, lived), 12, 246, 302);
+            h.assertTrue(lived.equals(pick), "over somebody's home if there is nowhere else: " + pick);
+            h.assertTrue(com.tmac2k.allclear.sky.SkySite.chooseFor(level, java.util.List.of(taken), 12, 246, 302) == null, "never through somebody's base");
+            h.assertTrue(level.getBlockState(base).is(Blocks.OAK_PLANKS), "and looking changes nothing");
+            // The same chunk as a save on disk has it.
+            var saved = net.minecraft.world.level.chunk.storage.ChunkSerializer.write(level, level.getChunkAt(taken));
+            h.assertTrue(com.tmac2k.allclear.sky.SkySite.lookSaved(saved, 246, 302) == com.tmac2k.allclear.sky.SkySite.BUILT, "read from disk it is built in");
+            saved = net.minecraft.world.level.chunk.storage.ChunkSerializer.write(level, level.getChunkAt(lived));
+            h.assertTrue(com.tmac2k.allclear.sky.SkySite.lookSaved(saved, 246, 302) == com.tmac2k.allclear.sky.SkySite.LIVED_UNDER, "read from disk it is lived in");
+            saved = net.minecraft.world.level.chunk.storage.ChunkSerializer.write(level, level.getChunkAt(open));
+            h.assertTrue(com.tmac2k.allclear.sky.SkySite.lookSaved(saved, 246, 302) == com.tmac2k.allclear.sky.SkySite.FREE, "read from disk it is free");
+            // HORIZON-01 keeps off a rail line nobody lives beside, loaded or saved.
+            h.assertTrue(!com.tmac2k.allclear.story.Horizon.somebodys(level, open.getX() >> 4, open.getZ() >> 4, false), "open ground is nobody's");
+            BlockPos bed = open.offset(4, 100 - open.getY(), 4);
+            level.setBlock(bed.below(), Blocks.STONE.defaultBlockState(), 3);
+            level.setBlock(bed, Blocks.RAIL.defaultBlockState(), 3);
+            h.assertTrue(com.tmac2k.allclear.story.Horizon.somebodys(level, open.getX() >> 4, open.getZ() >> 4, false), "a rail line is somebody's");
+            h.assertTrue(com.tmac2k.allclear.story.Horizon.somebodys(net.minecraft.world.level.chunk.storage.ChunkSerializer.write(level, level.getChunkAt(open))), "and on disk");
+            level.setBlock(bed, Blocks.AIR.defaultBlockState(), 3);
+            level.setBlock(bed.below(), Blocks.AIR.defaultBlockState(), 3);
+            level.setBlock(base, Blocks.AIR.defaultBlockState(), 3);
+            for (BlockPos p : new BlockPos[]{taken, lived, open}) level.setChunkForced(p.getX() >> 4, p.getZ() >> 4, false);
+            h.succeed();
+        });
+    }
 }

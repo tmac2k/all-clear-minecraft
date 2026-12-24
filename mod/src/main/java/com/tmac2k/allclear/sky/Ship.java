@@ -237,8 +237,8 @@ public final class Ship {
         BlockPos settlement = Anchors.block(seed, Anchors.SETTLEMENT).orElse(null);
         BlockPos facility = Anchors.block(seed, Anchors.FACILITY).orElse(null);
         double start = new java.util.Random(seed ^ 0x504F524348L).nextDouble() * Math.PI * 2;
-        BlockPos best = null;
-        int bestWet = -1;
+        // Every place it could hold, the wettest first and the nearest of those first; then the first that nobody has built in or lives under.
+        java.util.List<int[]> seen = new java.util.ArrayList<>();
         for (int dist = NEAR; dist <= FAR; dist += STEP)
             for (int k = 0; k < 24; k++) {
                 double a = start + k * Math.PI / 12;
@@ -251,14 +251,13 @@ public final class Ship {
                         var biome = biomes.getNoiseBiome(QuartPos.fromBlock(x + dx), QuartPos.fromBlock(64), QuartPos.fromBlock(z + dz), sampler);
                         if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN)) wet++;
                     }
-                if (wet > bestWet) { bestWet = wet; best = new BlockPos(x, BASE_Y, z); }
-                if (wet == samples) {
-                    AllClear.LOGGER.info("Porchlight: holding over open water at {} ({} blocks from the lander)", best, dist);
-                    return best;
-                }
+                seen.add(new int[]{wet, x, z});
             }
-        if (best == null) best = new BlockPos(crash.getX() + 640 & ~15, BASE_Y, crash.getZ() & ~15);
-        AllClear.LOGGER.info("Porchlight: no open water within {} blocks of the lander; holding at {} ({} of its samples over sea)", FAR, best, bestWet);
+        seen.sort((a, b) -> b[0] - a[0]);                                    // stable: nearest first among equals
+        java.util.List<BlockPos> ranked = seen.stream().map(s -> new BlockPos(s[1], BASE_Y, s[2])).toList();
+        BlockPos best = SkySite.choose(level, ranked, new SkySite.Box(Porchlight.MIN_X, Porchlight.MIN_Z, Porchlight.MAX_X, Porchlight.MAX_Z, BASE_Y, BASE_Y + Porchlight.MAX_Y));
+        if (best == null) best = ranked.isEmpty() ? new BlockPos(crash.getX() + 640 & ~15, BASE_Y, crash.getZ() & ~15) : ranked.get(0);
+        AllClear.LOGGER.info("Porchlight: holding at {} (choice {} of {})", best, ranked.indexOf(best) + 1, ranked.size());
         return best;
     }
 

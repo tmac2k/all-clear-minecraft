@@ -543,9 +543,19 @@ public final class Horizon {
                 || id.equals("minecraft:stronghold") || id.equals("minecraft:trial_chambers") || id.equals("minecraft:monument");
     }
 
+    /** What people lay and leave without ever living beside it: a rail line, a train track, a lit portal. */
+    static boolean laid(String id) {
+        return id.equals("minecraft:rail") || id.equals("minecraft:powered_rail") || id.equals("minecraft:detector_rail") || id.equals("minecraft:activator_rail")
+                || id.equals("minecraft:nether_portal") || id.equals("create:track");
+    }
+
+    /** From this section up (y 48) a rail is somebody's line, not a mine. */
+    static final int LAID_FROM = 3;
+
     /** Whether a chunk as saved on disk is somebody's: lived in, built in, or holding a structure that stands on the surface. */
     static boolean taken(CompoundTag chunk) {
         if (chunk.getLong("InhabitedTime") > LIVED_IN) return true;
+        if (com.tmac2k.allclear.sky.SkySite.anyBlock(chunk, LAID_FROM, 127, Horizon::laid)) return true;
         int machines = 0;
         for (net.minecraft.nbt.Tag t : chunk.getList("block_entities", 10)) {
             CompoundTag be = (CompoundTag) t;
@@ -568,6 +578,8 @@ public final class Horizon {
     static boolean taken(ServerLevel level, net.minecraft.world.level.chunk.LevelChunk chunk, boolean started) {
         if (chunk.getInhabitedTime() > LIVED_IN) return true;
         if (started) return false;
+        for (int i = 0; i < chunk.getSectionsCount(); i++)
+            if (chunk.getSectionYFromSectionIndex(i) >= LAID_FROM && chunk.getSection(i).maybeHas(s -> laid(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString()))) return true;
         var structures = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
         for (var e : chunk.getAllStarts().entrySet()) {
             var key = structures.getKey(e.getKey());
