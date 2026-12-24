@@ -18,6 +18,18 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.1.8 (2026-12-24, beta)
+
+**All Clear 0.1.8: Dark means dark**
+
+- **Fixed: "What They Hear" could get stuck.** A quest page you never ticked could hold up its whole chapter, so the next one
+  never opened. The story now ticks those pages for you as you pass them. A world that is already stuck puts itself right
+  when you log in.
+- **Fixed: the last quests could stay open after the ending.** The same kind of page, among the Keystone's parts.
+- **Fixed: the ring goes dark, and stays dark.** Once you take the carrier down, the lights inside go out too, all but one
+  sector. The stairs, the landing deck, the tram and the airlock keep power, so you can get out.
+- **Fixed: worlds that start part way through the story** now have the earlier quests done in the book.
+
 ## 0.1.7 (2026-12-24, beta)
 
 **All Clear 0.1.7: The missing quests**

@@ -126,6 +126,9 @@ public final class Canopy {
             d.bits = tag.contains("Bits") ? tag.getLong("Bits") : CanopyStation.PRISTINE;
             d.ending = tag.getString("Ending");
             d.story = tag.getCompound("Story").copy();
+            // Before 0.1.8 every light inside came back on after the carrier went down.
+            if (d.ending.isEmpty() && d.story.getInt(CanopyStory.HOLD) == CanopyHold.DONE && d.story.getInt(CanopyStory.OFFER) != CanopyStory.ACCEPTED)
+                d.bits = CanopyStation.afterCarrier(d.bits);
             d.outerOpen = tag.getBoolean("OuterOpen");
             d.innerOpen = tag.getBoolean("InnerOpen");
             long[] keys = tag.getLongArray("Chunks"), values = tag.getLongArray("Applied");
@@ -326,7 +329,7 @@ public final class Canopy {
         switch (ending) {
             case "destroy" -> d.bits &= ~(lights | CanopyStation.EXTERIOR | CanopyStation.AMBER | CanopyStation.AMBER_ALL | CanopyStation.PYLONS | 15L << CanopyStation.RELIT_SHIFT);
             case "fight", "leave" -> d.bits = d.bits & ~CanopyStation.EXTERIOR | CanopyStation.AMBER | CanopyStation.AMBER_ALL;
-            default -> d.bits = d.bits & ~(CanopyStation.AMBER | CanopyStation.AMBER_ALL) | CanopyStation.EXTERIOR | lights;
+            default -> d.bits = d.bits & ~(CanopyStation.AMBER | CanopyStation.AMBER_ALL | CanopyStation.QUIET) | CanopyStation.EXTERIOR | lights;
         }
         d.setDirty();
         tellSky(level.getServer());

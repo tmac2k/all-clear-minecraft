@@ -50,6 +50,7 @@ public final class Story {
         if (got && !quiet) sting(player, event);
         if (got) StoryRecord.emit(player, "story", "event", event);   // E S1
         if (got) FlightLog.onEvent(player, event);   // E S4
+        if (got) QuestBook.passed(player, event);
         return got;
     }
 

@@ -236,6 +236,7 @@ public final class CanopyHold {
         d.bits |= CanopyStation.CONTACT | CanopyStation.BLACKOUT;                   // real darkness, and one amber lamp
         if (accepted) d.bits |= CanopyStation.AMBER | CanopyStation.EXTERIOR | CanopyStation.PYLONS;      // all eight, back in step
         else d.bits = d.bits & ~(CanopyStation.PYLONS | CanopyStation.EXTERIOR | CanopyStation.SPLICED | 15L << CanopyStation.RELIT_SHIFT) | CanopyStation.AMBER;
+        if (!accepted) d.bits = CanopyStation.afterCarrier(d.bits);                  // STEWARD says the ring is dark now, and it is, inside too
         d.setDirty();
         freeze(level, d, now, "dialogue.allclear.settler.canopy.greet");
         ServerBossEvent keep = bar;

@@ -427,6 +427,8 @@ public final class CanopyGameTests {
             h.assertTrue(Canopy.skyMode(level.getServer()) == 2, "the ring is dark but for one amber sector");
             h.assertTrue((d.bits() & CanopyStation.CONTACT) != 0 && at(h, o, 0, 31, -6) == CanopyStation.AMBER_LIGHT, "one amber lamp over the console");
             h.assertTrue(!CanopyStory.carrierUp(p), "the carrier is no longer up");
+            // STEWARD says it is dark: so it is, inside as well as out, and not only for the first few seconds.
+            h.assertTrue((d.bits() & CanopyStation.SECTORS) == 1, "one sector of the ring keeps its lights");
             // Somebody who boards after it is all over.
             late.teleportTo(level, o.getX() + 0.5, o.getY() + 9, o.getZ() + 2.5, 0F, 0F);
         });
@@ -437,6 +439,16 @@ public final class CanopyGameTests {
         });
         h.runAfterDelay(900, () -> {
             h.assertTrue(has(p, "marian_contact") && has(mid, "marian_contact"), "a real person answers, on the station");
+            h.assertTrue((d.bits() & CanopyStation.HUB_POWER) != 0 && (d.bits() & CanopyStation.BLACKOUT) == 0, "the tram and the airlock have power again");
+            int rooms = 0;
+            for (BlockPos at : BlockPos.betweenClosed(-21, 0, -21, 21, 40, 21)) {
+                int zone = CanopyStation.zone(at.getX(), at.getY(), at.getZ());
+                if (zone != 89 && (zone < 73 || zone > 76)) continue;
+                rooms++;
+                h.assertTrue(at(h, o, at.getX(), at.getY(), at.getZ()) != CanopyStation.PANEL, "a room of the hub is still lit at " + at.toShortString());
+            }
+            h.assertTrue(rooms > 100, "every floor was looked at: " + rooms);
+            h.assertTrue(at(h, o, 20, 13, 0) == CanopyStation.PANEL, "the way out is lit");
             h.assertTrue(!has(mid, "relay_online"), "their own relay is still theirs to raise");
             Thoughts.drop(p, "");                                                   // a mock player hears nothing: the lines are taken as said
         });

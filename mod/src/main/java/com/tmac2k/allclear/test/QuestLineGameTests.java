@@ -60,4 +60,26 @@ public final class QuestLineGameTests {
         h.assertTrue(lectern.hasBook(), "reading shouldn't take the book");
         h.succeed();
     }
+
+    /** A page nobody ticked can't hold the story: each chapter's events tick the pages behind them, and the report settles its chapter. */
+    @GameTest(template = "platform", batch = "questbook_behind")
+    public static void eventsSettleThePagesBehindThem(GameTestHelper h) {
+        var table = com.tmac2k.allclear.story.QuestBook.table();
+        var state = com.tmac2k.allclear.world.AllClearState.get(h.getLevel().getServer());
+        int was = state.getChapter();
+        var p = h.makeMockServerPlayerInLevel();
+        try {
+            for (String e : new String[]{"relay_online", "report_sent", "facility_entered"})
+                h.assertTrue(table.containsKey(e) && !table.get(e).pages().isEmpty(), e + " has a page behind it");
+            state.setChapter(5);
+            h.assertTrue(com.tmac2k.allclear.story.QuestBook.due(p, "canopy_aboard").isEmpty(), "a place seen early settles nothing");
+            state.setChapter(6);
+            h.assertTrue(com.tmac2k.allclear.story.QuestBook.due(p, "canopy_aboard").equals(table.get("canopy_aboard").pages()), "in its chapter it ticks the pages, and gives nothing else away");
+            h.assertTrue(com.tmac2k.allclear.story.QuestBook.due(p, "report_sent").containsAll(table.get("report_sent").all()), "the report settles the whole chapter");
+            h.assertTrue(table.get("report_sent").all().size() > table.get("report_sent").pages().size(), "which is more than its pages");
+        } finally {
+            state.setChapter(was);
+        }
+        h.succeed();
+    }
 }

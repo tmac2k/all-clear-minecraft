@@ -96,6 +96,12 @@ public final class CanopyStation {
     public static final long CONTACT = 1L << 39;
     /** First contact: for a few seconds every light in the Switching Core is out but the one amber lamp. */
     public static final long BLACKOUT = 1L << 57;
+    /** The carrier taken down by hand: the hub's rooms stay dark afterwards. Its stairs, its trunk and the landing deck keep their light. */
+    public static final long QUIET = 1L << 58;
+    /** What goes dark for good with the carrier: every sector but the one behind the amber trim, and the hub's rooms. */
+    public static long afterCarrier(long bits) {
+        return bits & ~(SECTORS & ~1L) | QUIET;
+    }
     /** The hold: the core's ceiling a third darker (two bits), a splice being mended (three), a spool off its stand (eight). */
     public static final int DIM_BIT = 44, MEND_BIT = 46, SPOOL_BIT = 49;
     public static final long DIMS = 3L << DIM_BIT, MENDS = 7L << MEND_BIT, TAKEN = 0xFFL << SPOOL_BIT;
@@ -165,7 +171,8 @@ public final class CanopyStation {
         if (zone == 55) return bit(s, 37) ? ALARM_ON : ALARM_OFF;
         if (zone == 56) return (s & PYLONS) != 0 ? LIT : UNLIT;
         if (zone >= 60 && zone < 68) return relit(s) == zone - 60 ? JAMMER : bit(s, PYLON_BIT + zone - 60) ? LIT : UNLIT;
-        boolean out = bit(s, 57);
+        boolean out = bit(s, 57) || bit(s, 58);
+        if (zone == 89) return bit(s, 3) && !bit(s, 58) ? PANEL : UNLIT;
         if (zone == 57) return bit(s, 39) ? AMBER_LIGHT : bit(s, 3) && !out ? PANEL : UNLIT;
         if (zone == 58 || zone == 59 || zone == 78) return (s & PYLONS) != 0 && !out && bit(s, SPLICE_BIT + (zone == 78 ? 2 : zone - 58)) ? ROD : ROD_OFF;
         if (zone == 76) return bit(s, 3) && !out ? PANEL : UNLIT;
@@ -459,13 +466,13 @@ public final class CanopyStation {
         if (sh != null) return sh[0] >= 2 && sh[0] <= 3 && sh[1] >= 2 && sh[1] <= 3 && (h == 4 || h == 0) && y < ROOF ? 3 : -1;
         if (rr > 2.5 && rr <= 3.5 && h == 4 && y < 24) return 3;
         if (Math.floorMod(x, 3) != 0 || Math.floorMod(z, 3) != 0) return -1;
-        if (y == ROOF && rr > 4.5 && rr <= 16) return 3;                   // the laboratory's, set flush in its roof
-        if (h == 7 && y < 32 && rr > 4.5 && rr <= 21) return y == 31 ? 73 + Math.floorMod(Math.floorDiv(x, 3) + Math.floorDiv(z, 3), 3) : 3;
+        if (y == ROOF && rr > 4.5 && rr <= 16) return 89;                   // the laboratory's, set flush in its roof
+        if (h == 7 && y < 32 && rr > 4.5 && rr <= 21) return y == 31 ? 73 + Math.floorMod(Math.floorDiv(x, 3) + Math.floorDiv(z, 3), 3) : 89;
         if (h == 0 && y < ROOF && rr > 3.5 && rr <= HUB_WALL && !(y == 0 && ART.containsKey(cell(x, z)))) {
             int[] f = frame(x, z);
             if (y == 0 && f[2] <= -4 && f[2] >= -6 && f[1] >= 12) return -1;                // not in the tram's lane
             if (at(x, y, z) == CYAN) return -1;
-            return y == 24 ? 76 : 3;
+            return y == 24 ? 76 : 89;
         }
         return -1;
     }

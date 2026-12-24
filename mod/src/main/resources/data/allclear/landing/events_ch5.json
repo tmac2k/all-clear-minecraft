@@ -1,4 +1,4 @@
 {
   "events": ["bunker_found", "seven_days_seen", "protocol_read", "field_log_read", "listener_down", "keystone_signed"],
-  "quests": ["795BA73C28B30D71", "319698739064DB76", "39CB851DDAE40ECD", "779BEB5DB525F9B2", "2A18837FAACC8639", "4DC32A0BBBB1ADED"]
+  "tasks": ["285709C17D2723B2", "7BD5DB3A36283B21", "2D277C55DB01ECF4", "1E476BF9A03193D5", "20B8D63931D6F158", "0020778A29EC5A68"]
 }

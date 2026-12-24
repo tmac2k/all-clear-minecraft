@@ -1,4 +1,4 @@
 {
   "events": ["settlement_reached", "settler_talked", "settler_talked", "truce_book", "first_report", "mission_confirm", "the_reveal"],
-  "quests": ["64C2D11D0DBB863B", "467CC67F16CF1961", "18D3060805091AE6", "0161597EEFB8FD9C", "6381CB3EBB51147C", "14E15CEA87A76FFE", "7D46944C66A5120E"]
+  "tasks": ["4E22FD0C67EA0DB2", "49777F3F64283C88", "5168E118E8D2CA2B", "43B1EA124D7B3015", "75EDB0546715A049", "30A37BDDEE87E2C5", "4460D12FF032B1B1"]
 }

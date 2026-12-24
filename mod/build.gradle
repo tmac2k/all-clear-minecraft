@@ -81,6 +81,14 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
+        // The story line played through the real quest book, with FTB Quests loaded (tools/playthrough.sh sets the folder up).
+        playthrough {
+            type = "gameTestServer"
+            gameDirectory = project.file('build/playthrough')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'allclear_book'
+            systemProperty 'allclear.spine', project.file('../quests/spine.json').absolutePath
+        }
+
         data {
             data()
             // example of overriding the workingDirectory set in configureEach above, uncomment if you want to use it

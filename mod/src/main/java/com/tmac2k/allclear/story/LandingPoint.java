@@ -20,7 +20,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.neoforged.fml.ModList;
 
 /**
  * E S8: start a new world mid-story. Chosen at world creation (or {@code landing} in allclear-mission.toml); the
@@ -183,10 +182,7 @@ public final class LandingPoint {
 
     /** Item quests can't complete from events: FTB Quests is told to complete the skipped chapters' required quests. */
     static void completeQuests(ServerPlayer p, int before) {
-        if (!ModList.get().isLoaded("ftbquests")) return;
-        var src = p.server.createCommandSourceStack().withSuppressedOutput().withPermission(4);
-        for (int ch = 0; ch < before; ch++) for (String q : list(ch, "quests"))
-            p.server.getCommands().performPrefixedCommand(src, "ftbquests change_progress " + p.getGameProfile().getName() + " complete " + q);
+        for (int ch = 0; ch < before; ch++) QuestBook.complete(p, list(ch, "tasks"));
     }
 
     /** {@code out} blocks from {@code c}, toward spawn, facing it, as /allclear goto does; the respawn point too. */

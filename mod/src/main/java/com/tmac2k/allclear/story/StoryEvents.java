@@ -280,6 +280,7 @@ public final class StoryEvents {
                     Component.translatable("message.allclear.book_prompt").withStyle(ChatFormatting.GOLD), true));
         }
         LandingPoint.onLogin(player);   // E S8: a world that starts mid-story
+        Scenes.after(player, 60, () -> QuestBook.catchUp(player));   // worlds already stuck behind an unticked page
     }
 
     /** Silence costs time: the multi-tool digs at half speed while you sneak. */

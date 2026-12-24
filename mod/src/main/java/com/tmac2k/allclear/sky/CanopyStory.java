@@ -267,7 +267,7 @@ public final class CanopyStory {
         s.putInt(HOLD, CanopyHold.DONE);
         s.putInt(OFFER, REFUSED);
         // An ending has already lit or darkened the hull its own way: only the carrier goes.
-        if (d.ending.isEmpty()) d.bits = d.bits & ~(CanopyStation.PYLONS | CanopyStation.EXTERIOR | CanopyStation.SPLICED) | CanopyStation.AMBER;
+        if (d.ending.isEmpty()) d.bits = CanopyStation.afterCarrier(d.bits & ~(CanopyStation.PYLONS | CanopyStation.EXTERIOR | CanopyStation.SPLICED) | CanopyStation.AMBER);
         else d.bits &= ~(CanopyStation.PYLONS | CanopyStation.SPLICED);
         d.setDirty();
         state.firstTime("carrier_cut");

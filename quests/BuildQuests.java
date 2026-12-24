@@ -539,15 +539,73 @@ public class BuildQuests {
             String part = qu.key.substring(0, Math.max(0, qu.key.indexOf('.')));
             if (!part.matches("ch[0-9]") || qu.optional) continue;   // the story's parts, ch0-ch9
             StringBuilder[] b = byPart.computeIfAbsent(part, k -> new StringBuilder[] {new StringBuilder(), new StringBuilder()});
-            b[1].append(b[1].length() == 0 ? "" : ", ").append('"').append(id(qu.key)).append('"');
+            for (int i = 0; i < qu.tasks.size(); i++) b[1].append(b[1].length() == 0 ? "" : ", ").append('"').append(id("task." + qu.key + "." + i)).append('"');
             for (Task t : qu.tasks)
                 if (t.type().equals("advancement") && t.target().startsWith("allclear:story/"))
                     b[0].append(b[0].length() == 0 ? "" : ", ").append('"').append(t.target().substring("allclear:story/".length())).append('"');
         }
         for (var e : byPart.entrySet())
-            Files.writeString(landing.resolve("events_" + e.getKey() + ".json"), "{\n  \"events\": [" + e.getValue()[0] + "],\n  \"quests\": [" + e.getValue()[1] + "]\n}\n");
+            Files.writeString(landing.resolve("events_" + e.getKey() + ".json"), "{\n  \"events\": [" + e.getValue()[0] + "],\n  \"tasks\": [" + e.getValue()[1] + "]\n}\n");
+
+        // What stands behind each story event in the book: the pages that only ask to be ticked, and every required
+        // quest of its own part. The Keystone's parts have a page too. An event earned with one of those pages unticked would leave the book stuck.
+        StringBuilder behind = new StringBuilder("{");
+        java.util.Set<String> listed = new java.util.HashSet<>();
+        for (Chapter c : chapters) for (Quest qu : c.quests) for (Task t : qu.tasks) {
+            if (!t.type().equals("advancement") || !t.target().startsWith("allclear:story/") || !qu.key.matches("ch[0-9][.].*") || qu.optional) continue;
+            String event = t.target().substring("allclear:story/".length()), part = qu.key.substring(0, 3);
+            if (!listed.add(event)) continue;
+            java.util.LinkedHashSet<String> before = new java.util.LinkedHashSet<>();
+            before(qu, c, chapters, byKey, before);
+            List<String> pages = new ArrayList<>(), all = new ArrayList<>();
+            for (String k : before) {
+                Quest b = byKey.get(k);
+                if (b.optional) continue;
+                for (int i = 0; i < b.tasks.size(); i++) {
+                    String tid = q(id("task." + k + "." + i));
+                    if (b.tasks.stream().allMatch(x -> x.type().equals("checkmark"))) pages.add(tid);
+                    if (k.startsWith(part + ".")) all.add(tid);
+                }
+            }
+            behind.append(listed.size() == 1 ? "\n" : ",\n").append("  ").append(q(event)).append(": { \"chapter\": ").append(part.charAt(2))
+                    .append(", \"pages\": ").append(pages).append(", \"all\": ").append(all).append(" }");
+        }
+        Files.writeString(landing.resolve("behind.json"), behind.append("\n}\n").toString());
+
+        // The story line's required quests, each after everything it waits on, for the headless playthrough (tools/playthrough.sh).
+        java.util.Set<String> order2 = new java.util.LinkedHashSet<>();
+        for (Chapter c : chapters) for (Quest qu : c.quests) {
+            if (qu.optional || !qu.key.matches("ch[0-9][.].*")) continue;
+            before(qu, c, chapters, byKey, order2);
+            order2.add(qu.key);
+        }
+        StringBuilder spine = new StringBuilder("[");
+        for (String k : order2) {
+            Quest qu = byKey.get(k);
+            if (qu.optional) continue;
+            String opens = qu.rewards.stream().filter(r -> r.type().equals("command") && r.target().startsWith("/allclear chapter "))
+                    .map(r -> r.target().substring("/allclear chapter ".length()).trim()).findFirst().orElse("-1");
+            spine.append(spine.length() == 1 ? "\n" : ",\n").append("  { \"key\": ").append(q(k)).append(", \"id\": ").append(q(id("quest." + k)))
+                    .append(", \"opens\": ").append(opens).append(", \"tasks\": [");
+            for (int i = 0; i < qu.tasks.size(); i++) spine.append(i == 0 ? "" : ", ").append("{ \"id\": ").append(q(id("task." + k + "." + i)))
+                    .append(", \"type\": ").append(q(qu.tasks.get(i).type())).append(", \"target\": ").append(q(qu.tasks.get(i).target() == null ? "" : qu.tasks.get(i).target())).append(" }");
+            spine.append("] }");
+        }
+        Files.writeString(out.resolve("../../../../quests/spine.json").normalize(), spine.append("\n]\n").toString());
 
         int quests = chapters.stream().mapToInt(c -> c.quests.size()).sum();
         System.out.println("Wrote " + chapters.size() + " chapters, " + quests + " quests to " + out);
+    }
+
+    /** Every quest a quest waits on, however far back, earliest first. */
+    private static void before(Quest qu, Chapter c, List<Chapter> chapters, Map<String, Quest> byKey, java.util.Set<String> out) {
+        for (String d : qu.deps) {
+            String k = byKey.containsKey(d) ? d : c.key + "." + d;
+            if (out.contains(k)) continue;
+            Quest b = byKey.get(k);
+            Chapter home = chapters.stream().filter(x -> x.quests.contains(b)).findFirst().orElse(c);
+            before(b, home, chapters, byKey, out);
+            out.add(k);
+        }
     }
 }

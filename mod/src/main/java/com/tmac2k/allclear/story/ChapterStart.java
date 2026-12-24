@@ -80,6 +80,7 @@ public final class ChapterStart {
             Story.quiet = false;
         }
         LandingPoint.completeQuests(p, CHAPTER);
+        QuestBook.behind(p, canopy ? "canopy_found" : "relay_online");      // this chapter's own quests, up to the door
         StoryGates.syncAll(p.server);
         if (!kitted) {
             LandingPoint.kit(p);
