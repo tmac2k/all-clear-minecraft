@@ -77,7 +77,7 @@ final class Ch4QuietEarth {
                 .subtitle("Pale green")
                 .todo("Collect 4 Vigilite Shards. Follow the arrow to a hold and search its chests, or mine Vigilite Ore in the Scorch (the Nether) with a Cradlium Pickaxe.")
                 .desc("A crystal the Truce edit lays down wherever the Restless have gathered for decades. It's in the holds' stores, and sometimes on them. The Scorch has the most: pale green ore in the netherrack, at almost any height. Diamond won't take it: bring a Cradlium pickaxe.")
-                .more("Bring home all you find: the whole Vigil suit takes 56 shards. Take every &6Vigil Suit Upgrade&r you see in a chest too.")
+                .more("The arrow moves on to a new hold once you have left the last one behind.", "", "Bring home all you find: the whole Vigil suit takes 56 shards. Much later, the Keystone's parts take about 84 more. Take every &6Vigil Suit Upgrade&r you see in a chest too.")
                 .item("allclear:vigilite_shard", 4)
                 .xp(60);
 

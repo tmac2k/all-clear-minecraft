@@ -85,7 +85,7 @@ final class Ch3Hub {
         c.quest("cell", 0, 5).title("Keystone Cell").icon("allclear:keystone_cell").shape("hexagon").size(1.5).after("nitro", "overcharged", "relics.monstrosity").anyOf()
                 .subtitle("Power to be heard")
                 .todo("Craft a Keystone Cell: 4 Nitro Crystals (Powah) or Overcharged Crystals (Oritech), 1 Armistice Star (from the Wither), 3 Blocks of Cradlium and 1 Vigilite Ingot.")
-                .desc("Four crystals, three blocks of Cradlium and a Vigilite ingot, under the &6Armistice Star&r (put down the Armistice in Our Own Voice). Nitro or overcharged: the recipe takes either.",
+                .desc("Four crystals, three blocks of Cradlium and a Vigilite ingot, under the &6Armistice Star&r (kill the Wither: see the Armistice quest). Nitro or overcharged: the recipe takes either.",
                         "",
                         "An order STEWARD can't hear changes nothing. This is enough to reach everywhere it listens.")
                 .more("&7Lava power cells work in place of the crystals. They come from the Netherite Monstrosity, a boss on the War Relics page of the quest book.")
@@ -127,7 +127,7 @@ final class Ch3Hub {
                         "",
                         "&6Stand by it once it's powered.&r",
                         "{@pagebreak}",
-                        "A box 3 to 7 blocks a side. Assembler Matrix Frame along the edges, Matrix Wall or Matrix Glass on the faces, and the inside filled solid with Matrix cores: at least one Craft Core and one Pattern Core, Speed Cores if you like. Wire it into your network: the frame lights up when the matrix is whole and powered.")
+                        "A box 3 to 7 blocks a side. The smallest that works is 3 x 3 x 4, with one Craft Core and one Pattern Core inside. Assembler Matrix Frame along the edges, Matrix Wall or Matrix Glass on the faces, and the inside filled solid with Matrix cores: at least one Craft Core and one Pattern Core, Speed Cores if you like. Wire it into your network: the frame lights up when the matrix is whole and powered.")
                 .event("assembler_matrix_formed", "Stand by a working Assembler Matrix")
                 .loot("tier3").xp(250);
         // C3: Voss can tune the Uplink by your relay instead of the Assembler Matrix.
@@ -163,7 +163,7 @@ final class Ch3Hub {
                 .desc("Four precision mechanisms. Build the sequenced assembly line once and let it run.",
                         "",
                         "Open now. The seal itself waits on Mandate.")
-                .more("&7Freed Haddad, your captain? Sneak and right-click to settle him by a press with half-built mechanisms and golden sheets in a chest, and he finishes four a day by hand.")
+                .more("&7Freed Haddad, your captain? Sneak and right-click to settle him by a press with Incomplete Precision Mechanisms and Golden Sheets in a chest, and he finishes four a day by hand.")
                 .desc("", "&7STEWARD may offer some in chat, after you send an all-is-well report. It will cost you.")
                 .item("create:precision_mechanism", 4)
                 .loot("tier3").xp(150);

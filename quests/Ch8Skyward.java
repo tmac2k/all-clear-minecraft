@@ -26,7 +26,7 @@ final class Ch8Skyward {
                 .desc("Project Lifeboat launched from silos like this. The silo keys still point the way.",
                         "",
                         "On the far side: the debris ring (the End), forty years of wreckage in orbit.")
-                .more("Bring a &6Vigilite pickaxe&r (3 Vigilite ingots, 2 sticks). Hexium grows in the pale stone over there, and nothing weaker takes it. You need it for your next suit and for the Keystone.", "", "Make a 13th Silo Key and keep it: the Sky Vane, one of the Keystone's parts, takes one.")
+                .more("Bring a &6Vigilite pickaxe&r (3 Vigilite ingots, 2 sticks). Hexium grows in the pale stone over there, and nothing weaker takes it. You need it for your next suit and for the Keystone: about 140 shards in all.", "", "Make a 13th Silo Key and keep it: the Sky Vane, one of the Keystone's parts, takes one.")
                 .event("debris_ring", "Go through a Lifeboat silo to the debris ring (the End)")
                 .loot("tier4").xp(200);
 

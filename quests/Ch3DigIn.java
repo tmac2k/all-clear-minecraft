@@ -60,7 +60,7 @@ final class Ch3DigIn {
                 .subtitle("What the recall promised")
                 .todo("Smelt Raw Cradlium in a furnace and have 4 Cradlium Ingots.")
                 .desc("Smelt it. This is what Marian Colony is running out of, and what made them believe the recall.")
-                .more("Bring home all you find. The beacon, the Mk II Multi-Tool, a Cradlium pickaxe and the whole Cradle suit take 26 ingots.")
+                .more("Bring home all you find. The beacon, the Mk II Multi-Tool, a Cradlium pickaxe and the whole Cradle suit take 26 ingots. Much later, the Keystone's parts take about 70 more.")
                 .item("allclear:cradlium_ingot", 4)
                 .xp(80);
 
