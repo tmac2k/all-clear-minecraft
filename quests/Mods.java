@@ -13,6 +13,8 @@ import java.util.regex.Pattern;
 final class Mods {
     private Mods() {}
 
+    /** Every hold is one of When Dungeons Arise's places. */
+    static final java.util.regex.Pattern HOLD = java.util.regex.Pattern.compile("hold(, | by |'s chests)|(a|any|every|the first|chests in|kinds? of) holds?|(all [0-9]+|kinds of) holds?");
     static final String CORE = "All Clear Core", VANILLA = "Minecraft (no mod)", WDA = "When Dungeons Arise";
 
     /** Mod id to the name a player sees in JEI and on tooltips. A quest using a mod that isn't here fails the build. */
@@ -78,7 +80,7 @@ final class Mods {
     static List<String> of(BuildQuests.Quest q, Path recipes) {
         if (SET.containsKey(q.key)) return SET.get(q.key);
         LinkedHashSet<String> ids = new LinkedHashSet<>();
-        boolean core = false, vanilla = false, hold = q.todo != null && q.todo.contains(WDA), onlyHolds = true;
+        boolean core = false, vanilla = false, hold = q.todo != null && (q.todo.contains(WDA) || HOLD.matcher(q.todo).find()), onlyHolds = true;
         for (BuildQuests.Task t : q.tasks) {
             if (t.type().equals("checkmark")) continue;
             String ns = t.target().substring(0, t.target().indexOf(':')), path = t.target().substring(ns.length() + 1);

@@ -30,7 +30,7 @@ final class Ch3DigIn {
         // The first rung of the suit ladder (docs/questline-review.md): diamond, Cradlium, the Cradle suit.
         c.quest("edge", 2, 0).title("A Harder Edge").icon("minecraft:diamond_pickaxe").after("goes_on")
                 .subtitle("Diamond, or nothing")
-                .todo("Have 1 Diamond Pickaxe: mine diamonds deep underground and craft one.")
+                .todo("Have 1 Diamond Pickaxe: mine diamonds near height Y -59 (press F3 to see your Y) and craft one.")
                 .desc("What Marian Colony wants lies in rock that iron only scratches.",
                         "",
                         "Find diamonds and make a &6diamond pickaxe&r. It's loud. Dig fast, and don't linger.")
@@ -40,7 +40,7 @@ final class Ch3DigIn {
         // Breadth (polish plan B4): side quests on mechanics the mod already has.
         c.quest("cradlite", 4, -1.5).title("Orange in the Dark").icon("allclear:raw_cradlium").optional().after("edge")
                 .subtitle("The first glint")
-                .todo("Optional. Mine Cradlite Ore (orange glow, deep in the deepslate) with a diamond pickaxe and pick up the Raw Cradlium.")
+                .todo("Optional. Mine Cradlite Ore (orange glow, near height Y -40) with a diamond pickaxe and pick up the Raw Cradlium.")
                 .desc("Deep down, below the old bedrock line, the stone runs orange.",
                         "",
                         "&6Mine Cradlite with a diamond pickaxe.&r")
@@ -49,7 +49,7 @@ final class Ch3DigIn {
 
         c.quest("deep", 4, 0).title("Deep Rock").icon("allclear:cradlite_ore").after("edge")
                 .subtitle("Below the deepslate line")
-                .todo("Have 1 Raw Cradlium: mine Cradlite Ore, glowing orange deep in the deepslate, with a diamond pickaxe.")
+                .todo("Have 1 Raw Cradlium: mine Cradlite Ore, which glows orange, with a diamond pickaxe. Look round height Y -40 (press F3 to see your Y).")
                 .desc("&6Cradlite&r forms only where life, water and moving continents have worked rock for billions of years. Mars has none.",
                         "",
                         "Deep in the deepslate, never where air has touched it. Its veins glow faintly. Iron only scratches it: bring the diamond pickaxe.")
@@ -137,7 +137,7 @@ final class Ch3DigIn {
                 .loot("tier2").xp(120);
 
         // Line of Sight, the net: the rooftop relay and the wilderness tower.
-        c.quest("rooftop", 6, 3).title("The County Relay").icon("minecraft:ladder").optional().after("goes_on")
+        c.quest("rooftop", 6, 3).title("County Relay").icon("minecraft:ladder").optional().after("goes_on")
                 .subtitle("Six floors, and the stairs are gone")
                 .todo("Optional. Use your radio and pick the County Relay. Follow the arrow to its roof, by ladder or by skiff, and throw the breaker.")
                 .desc("A relay office about 700 m out, with a bite out of one corner. The stairs stop at the first floor. After that it is ladders, a floor with a gap in it, and two floors of scaffold up the outside.",
@@ -146,8 +146,8 @@ final class Ch3DigIn {
                 .event("net_station_2", "Throw the breaker on the relay office roof")
                 .give("minecraft:spyglass", 1).xp(120);
 
-        c.quest("tower", 8, 3).title("Stay With Her").icon("minecraft:blast_furnace").shape("gear").optional().after("rooftop")
-                .subtitle("One throw of the lever")
+        c.quest("tower", 8, 3).title("Tower 3").icon("minecraft:blast_furnace").shape("gear").optional().after("rooftop")
+                .subtitle("Stay with her")
                 .todo("Optional. Use your radio and pick Tower 3. Throw the starter lever, then beat everything that comes to the noise.")
                 .desc("A lattice tower about 1,100 m out, and a generator in its hut. The engine charges the tower's bank, and it is very loud.",
                         "",

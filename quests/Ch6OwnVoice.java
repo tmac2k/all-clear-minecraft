@@ -28,9 +28,9 @@ final class Ch6OwnVoice {
 
         c.quest("fluix", 2, -1).title("Fluix").icon("ae2:fluix_crystal").after("voice")
                 .subtitle("For the relay's circuits")
-                .todo("Have 2 Fluix Crystals: charge Certus Quartz in an AE2 Charger, then drop Charged Certus Quartz, Redstone Dust and Nether Quartz together in water.")
+                .todo("Have 2 Fluix Crystals. Mine Certus Quartz in a meteorite (the arrow shows one), charge it in an AE2 Charger, then drop it in water with Redstone and Nether Quartz.")
                 .desc("Charged certus, redstone and quartz, dropped in water together.")
-                .more("Charge certus in a charger (AE2), then drop it in water with redstone and nether quartz.")
+                .more("The &6Charger&r needs power: put a Crank (AE2) on it and hold right-click, or join it to a generator. One charged certus, one redstone and one Nether quartz make two Fluix.")
                 .item("ae2:fluix_crystal", 2)
                 .give("ae2:certus_quartz_crystal", 8).xp(60);
 
@@ -72,7 +72,7 @@ final class Ch6OwnVoice {
 
         c.quest("bowl", 0, 0).title("The Big Dish").icon("minecraft:lever").shape("hexagon").size(1.25).after("site")
                 .subtitle("One lever, one fight")
-                .todo("Go to HORIZON-01 (your objective marker shows it). Right-click the glowing lever on the desk in the control room, then beat the Restless that come out of the dish.")
+                .todo("Follow the arrow to HORIZON-01, a giant radio dish. Right-click the glowing lever on the desk in the control room, then beat the Restless that come out of the dish.")
                 .desc("The relay speaks. Nothing hears it.",
                         "",
                         "Its survey table lists one dish big enough to say why: &6HORIZON-01&r, a deep-space ear in a valley, left as it stood.",
@@ -110,14 +110,14 @@ final class Ch6OwnVoice {
 
         c.quest("climb", 0, 0).title("The Climb").icon("allclear:domeglass_visor").shape("hexagon").size(1.25).after("lock")
                 .subtitle("Up through the weather")
-                .todo("Fly up to the ring and land on the deck. Wear a helmet with a Domeglass Visor. Your bunk on the Porchlight has one.")
+                .todo("Wear a helmet with a Domeglass Visor (your bunk on the Porchlight has one). Follow the arrow in your skiff up to CANOPY, the ring in the sky.")
                 .desc("The dish found what is sitting on the channel. It is not on the ground.",
                         "",
                         "The sky deepens on the way up and the air goes thin. &6A cracked visor will not hold.&r")
                 .event("canopy_aboard", "Fly up to the ring and go aboard")
                 .give("allclear:cradlium_ingot", 6).give("minecraft:cooked_beef", 8).xp(250);
 
-        c.quest("hold", 2, 0).title("The Hold").icon("minecraft:lever").shape("hexagon").size(1.5).after("climb")
+        c.quest("hold", 2, 0).title("The Switching Core").icon("minecraft:lever").shape("hexagon").size(1.5).after("climb")
                 .subtitle("One lever, one fight")
                 .todo("Take the stairs to the Switching Core on hub level 3 and right-click the glowing lever. Then beat the people STEWARD sends.")
                 .desc("Something up here is drowning every word you send. It has a lever.",
@@ -150,7 +150,7 @@ final class Ch6OwnVoice {
 
         c.quest("contact", 0, 0).title("Marian Colony Control").icon("allclear:crew_patch_1").shape("hexagon").size(1.5).after("hold")
                 .subtitle("A human voice")
-                .todo("Hear Marian Colony answer. If you were not in the Switching Core for it, use your own Long-Range Relay.")
+                .todo("Hear Marian Colony answer. If you were not in the Switching Core for it, right-click your own Long-Range Relay.")
                 .desc("For the first time since the Pilgrim left: someone real, on the other end.")
                 .event("marian_contact", "Hear Marian Colony answer")
                 .loot("tier3").xp(200);

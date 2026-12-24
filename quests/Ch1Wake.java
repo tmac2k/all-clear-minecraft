@@ -290,8 +290,8 @@ final class Ch1Wake {
                 .command("/allclear chapter 2");
 
         // Line of Sight, the net: the first of five dead ground stations people built before the war.
-        c.quest("repeater", 6, 1.5).title("A Dead Carrier").icon("allclear:signal_board").optional().after("radio")
-                .subtitle("Somebody else's transmitter")
+        c.quest("repeater", 6, 1.5).title("Repeater 7").icon("allclear:signal_board").optional().after("radio")
+                .subtitle("A dead carrier")
                 .todo("Optional. After your first report, use your radio and pick Repeater 7. Follow the arrow and right-click its cabinet.")
                 .desc("Under the hiss, the radio finds an old carrier: a field repeater people built, about 350 m out, away from the settlement.",
                         "",

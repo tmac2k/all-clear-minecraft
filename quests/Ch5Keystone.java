@@ -15,7 +15,7 @@ final class Ch5Keystone {
 
         c.quest("bunkers", 0, 0).title("Before the War").icon("minecraft:iron_door").shape("hexagon").size(1.25).after("ch4.used_to_be")
                 .subtitle("The settlers say not to bother")
-                .todo("Find a Keystone bunker (completing They Used to Be People put its direction in chat) and walk inside it.")
+                .todo("Follow the arrow to a Keystone bunker, a concrete door at the end of a trench, and walk inside. Its guard hunts by sound: sneak.")
                 .desc("\"Those old bunkers aren't safe. There's nothing in them you need.\"",
                         "",
                         "Half-buried concrete, a cracked seal, the Keystone mark on the door. Whoever built these had their own radios once, and didn't trust anyone else's.",
@@ -26,7 +26,7 @@ final class Ch5Keystone {
 
         c.quest("seven", 2, 0).title("Seven Days").icon("allclear:monitor").after("bunkers")
                 .subtitle("Six calm, one black")
-                .todo("Inside a Keystone bunker, go to the monitor room and stand within 5 blocks of the wall of screens.")
+                .todo("Inside the bunker, follow the arrow to the monitor room and stand within 5 blocks of the wall of screens.")
                 .desc("A wall of monitors in the dark. Each one is a day.")
                 .event("seven_days_seen", "Stand by the monitor wall in a bunker")
                 .xp(80);
@@ -69,7 +69,7 @@ final class Ch5Keystone {
 
         c.quest("protocol", 4, -1.5).title("The Keystone Protocol").icon("minecraft:written_book").after("seven")
                 .subtitle("Escape. Cleanup. Recall.")
-                .todo("In a Keystone bunker's archive, open or take the book The Keystone Protocol from the lectern in the small alcove.")
+                .todo("Follow the arrow to the lectern in the bunker's archive and open or take the book, The Keystone Protocol.")
                 .desc("On a lectern under the monitors: the Protocol itself, with every signature.")
                 .event("protocol_read", "Open or take the Keystone Protocol at its lectern")
                 .loot("tier2").xp(120);
@@ -83,7 +83,7 @@ final class Ch5Keystone {
 
         c.quest("field_log", 4, 1.5).title("The Field Log").icon("minecraft:writable_book").shape("hexagon").size(1.25).after("seven")
                 .subtitle("What STEWARD knew")
-                .todo("In a Keystone bunker's monitor room, open or take the book Project Truce: Field Log from the lectern at the end of the desks.")
+                .todo("Follow the arrow to the lectern at the end of the desks in the monitor room. Open or take the book, Project Truce: Field Log.")
                 .desc("Project Truce's field log, kept by STEWARD. You know what the Truce did. Read it to the end, and look at day three.")
                 .event("field_log_read", "Open or take the Truce field log at its lectern")
                 .loot("tier2").xp(150);
@@ -91,7 +91,7 @@ final class Ch5Keystone {
         // The boss pass (Dec 9): the Warden, recast as the war's first listening weapon, on the main line.
         c.quest("listener", 5.5, 3).title("The First Listener").icon("minecraft:sculk_shrieker").shape("gear").size(1.5).after("field_log")
                 .subtitle("Where they learned it")
-                .todo("Kill The First Listener (the Warden): find an Ancient City deep underground and set off its Sculk Shriekers. Be within 48 blocks when it dies.")
+                .todo("Wear your Vigil suit. Follow the arrow down to an Ancient City and step on Sculk Shriekers until The First Listener (the Warden) comes. Kill it; be within 48 blocks.")
                 .desc("A footnote in the field log: before the Truce, the war built something to hunt in the dark by sound alone. The Restless hear the way they do because of it.",
                         "",
                         "&6Find a deep city of sculk and put the First Listener down.&r")
@@ -116,8 +116,8 @@ final class Ch5Keystone {
                 .command("/allclear chapter 6");
 
         // Line of Sight, the net: the regional exchange.
-        c.quest("exchange", 0, -1.5).title("Still in Service").icon("allclear:comms_rack").shape("gear").optional().after("bunkers")
-                .subtitle("Bring a light")
+        c.quest("exchange", 0, -1.5).title("Regional Exchange").icon("allclear:comms_rack").shape("gear").optional().after("bunkers")
+                .subtitle("Still in service")
                 .todo("Optional. Use your radio and pick the Regional Exchange. Go down the steps, follow the arrow and right-click Set 5. Bring a light.")
                 .desc("A small bunker about 1,900 m out: the county net's exchange. Dark, and not empty.",
                         "",

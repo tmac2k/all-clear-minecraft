@@ -22,7 +22,7 @@ final class Ch8Skyward {
 
         c.quest("silo", 2, 1.5).title("Lifeboat Silo").icon("minecraft:ender_eye").after("sky")
                 .subtitle("The way up")
-                .todo("Follow thrown Silo Keys (Eyes of Ender) to a Lifeboat silo (a stronghold). Fill its frame (the End portal) with them and jump in to the debris ring (the End).")
+                .todo("Bring 12 Silo Keys (Eyes of Ender). Follow the arrow to a Lifeboat silo (a stronghold), fill its frame with them and jump in to the debris ring (the End).")
                 .desc("Project Lifeboat launched from silos like this. The silo keys still point the way.",
                         "",
                         "On the far side: the debris ring (the End), forty years of wreckage in orbit.")

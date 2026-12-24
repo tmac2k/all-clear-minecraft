@@ -75,7 +75,7 @@ final class Atlas {
         c.quest("how", -2.5, 5).title("How the Atlas Works").icon("minecraft:writable_book").shape("hexagon").size(1.25)
                 .subtitle("A log of every hold you enter")
                 .todo("Read this page, then click the checkmark under Tasks. Nothing to collect: the Atlas fills in by itself as you explore.")
-                .desc("A &6hold&r is any When Dungeons Arise structure: towers, forts, keeps, mines, temples, ships, airships.",
+                .desc("A &6hold&r is a place the Restless live in: towers, forts, keeps, mines, temples, ships, airships. An Explorer's Compass finds each kind, under Dungeons Arise.",
                         "",
                         "Walk inside one and its entry appears on this page, ticked off, with a reward to claim. Each row is a region; finish a row, or enter 5, 15 or all 29 kinds, for bigger rewards.",
                         "",
@@ -89,7 +89,7 @@ final class Atlas {
                 String[] h = g.holds[i];
                 c.quest(h[0], i * 1.75, y).title(h[1]).icon(h[2]).optional().secret().after("ch4.hold")
                         .subtitle(g.title)
-                        .todo("Walk inside a " + structureName(h[0]) + " (a When Dungeons Arise structure). It ticks off the moment you're in it.")
+                        .todo("Walk inside a " + structureName(h[0]) + ", a kind of hold. It ticks off the moment you're in it.")
                         .desc(h[3])
                         .event("hold_" + h[0], "Walk inside a " + structureName(h[0]))
                         .loot(g.entryLoot).xp(50 + 25 * r);
@@ -97,7 +97,7 @@ final class Atlas {
             // The region milestone: every hold in the row, counted task by task.
             var m = c.quest("region_" + g.key, 14.5, y).title(g.title).icon(g.icon).shape("gear").size(1.25).optional().after("ch4.hold").hideLines()
                     .subtitle(g.subtitle)
-                    .todo("Walk inside all " + g.holds.length + " When Dungeons Arise structures listed below. Each one ticks off as you enter it.")
+                    .todo("Walk inside all " + g.holds.length + " holds listed below. Each one ticks off as you enter it.")
                     .desc(g.desc)
                     .more("&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it.");
             for (String[] h : g.holds) m.event("hold_" + h[0], "Walk inside a " + structureName(h[0]));
@@ -106,19 +106,19 @@ final class Atlas {
         }
         c.quest("five", 17.5, 0).title("Cartographer").icon("minecraft:map").shape("gear").size(1.25).optional().after("ch4.hold").hideLines()
                 .subtitle("Five kinds of hold")
-                .todo("Walk inside 5 different kinds of When Dungeons Arise structure. Two of the same kind count once.")
+                .todo("Walk inside 5 different kinds of hold. Two of the same kind count once.")
                 .desc("Five different holds. Every one built together, by people who can't remember being people.")
                 .event("holds_5", "Enter 5 different kinds of hold")
                 .xp(200);   // chapter 4's Five Kinds pays the hold roll for the same five
         c.quest("fifteen", 17.5, 4).title("Surveyor").icon("minecraft:compass").shape("gear").size(1.25).optional().after("five")
                 .subtitle("Fifteen kinds")
-                .todo("Walk inside 15 different kinds of When Dungeons Arise structure. Two of the same kind count once.")
+                .todo("Walk inside 15 different kinds of hold. Two of the same kind count once.")
                 .desc("Fifteen. A whole civilisation, forty years old, that nobody on Mars knows exists.")
                 .event("holds_15", "Enter 15 different kinds of hold")
                 .loot("hold").loot("tier2").xp(500);
         c.quest("all", 17.5, 8).title("The Atlas").icon("minecraft:filled_map").shape("gear").size(1.75).optional().after("fifteen")
                 .subtitle("Every kind")
-                .todo("Walk inside all 29 kinds of When Dungeons Arise structure. The row milestones on the left show which ones you're missing.")
+                .todo("Walk inside all 29 kinds of hold. The row milestones on the left show which ones you're missing.")
                 .desc("Every kind of hold the Restless built. Whatever happens next, someone saw all of it.")
                 .event("holds_all", "Enter every kind of hold (the Atlas keeps count)")
                 .loot("hold").loot("tier3").give("minecraft:totem_of_undying", 1).xp(1000);

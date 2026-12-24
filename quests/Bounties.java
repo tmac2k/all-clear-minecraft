@@ -45,7 +45,7 @@ final class Bounties {
 
         c.quest("hold", 2, 2).title("Clear a Hold").icon("minecraft:cobblestone_wall").optional().hidden().repeatable().teamReward().after("ch4.hold")
                 .subtitle("Its Elder and its sleepers")
-                .todo("Optional, repeatable. Kill 1 Elder or Packleader and 12 Restless; a When Dungeons Arise hold by day has both. Resets about two game days after you claim it.")
+                .todo("Optional, repeatable. Kill 1 Elder or Packleader and 12 Restless; a hold by day has both. Resets about two game days after you claim it.")
                 .desc("Go in by day while they doze. Take the Elder, then the rest, one at a time, before the noise wakes the next.")
                 .kill("allclear:packleader", 1, "Kill an Elder").kill("allclear:restless", 12, "Kill 12 Restless")
                 .loot("tier2").loot("hold").xp(150).cooldown(2400);
@@ -86,7 +86,7 @@ final class Bounties {
 
         c.quest("somewhere_new", 2, 6).title("Somewhere New").icon("minecraft:filled_map").optional().hidden().repeatable().teamReward().after("ch6.contact")
                 .subtitle("Marian Colony asks")
-                .todo("Optional, repeatable. Walk inside a kind of When Dungeons Arise structure you've never entered. The Atlas chapter shows which kinds you're missing. Resets after two game days.")
+                .todo("Optional, repeatable. Walk inside a kind of hold you've never entered. The Atlas chapter shows which kinds you're missing. Resets after two game days.")
                 .desc("&e\"Show us somewhere we haven't seen.\"&r",
                         "",
                         "&7A new kind of hold. It counts as evidence too.")
@@ -96,7 +96,7 @@ final class Bounties {
 
         c.quest("keepsakes", 0, 8).title("Keepsakes").icon("allclear:crew_keepsake").optional().hidden().repeatable().teamReward().after("ch7.pods")
                 .subtitle("The crew ask")
-                .todo("Optional, repeatable. Find a Crew Keepsake in a When Dungeons Arise structure's chests and hand it in: click the task below. Resets about two game days after you claim it.")
+                .todo("Optional, repeatable. Find a Crew Keepsake in a hold's chests and hand it in: click the task below. Resets about two game days after you claim it.")
                 .desc("&a\"They took everything off us when they carried us in. If you find any of it...\"&r",
                         "",
                         "&7Their things turn up in the holds' chests now.")

@@ -38,11 +38,11 @@ final class Ch4QuietEarth {
 
         c.quest("hold", 2, 0).title("The Holds").icon("minecraft:cobblestone_wall").after("quiet")
                 .subtitle("What they built")
-                .todo("Walk inside any When Dungeons Arise structure (a hold): a big tower, fort, keep, monastery or mine in the wild. An Explorer's Compass can point to one.")
+                .todo("Wear armor, follow the arrow and walk inside a hold: a ruin, fort or camp full of Restless. Any hold counts.")
                 .desc("The Restless build. Huge, communal, no lights. &6By day they doze inside&r, in the dark: half deaf, and nearly blind unless you're right in front of them. A noise wakes them, and wakes the next. &6By night they're wide awake.&r",
                         "",
                         "Enter a hold.")
-                .more("&6Explorer's Compass&r (its own mod): craft a Compass with 4 Cracked Stone Bricks on its sides and 4 Cobwebs in the corners. Right-click it and pick a Dungeons Arise structure to search for.")
+                .more("No arrow, or want a different hold? &6Explorer's Compass&r: craft a Compass with 4 Cracked Stone Bricks on its sides and 4 Cobwebs in the corners. Right-click it and pick any Dungeons Arise place: they are all holds.")
                 .event("hold_entered", "Enter a Restless hold")
                 .xp(80);
 
@@ -56,7 +56,7 @@ final class Ch4QuietEarth {
         // Breadth (polish plan B4): the Atlas's first milestone, met on the way.
         c.quest("five_holds", 2, 1.5).title("Five Kinds").icon("minecraft:mossy_stone_bricks").optional().after("hold")
                 .subtitle("Who builds like this?")
-                .todo("Optional. Enter 5 different kinds of When Dungeons Arise structure. Track them in the quest book: Atlas and Aftermath, then Atlas.")
+                .todo("Optional. Enter 5 different kinds of hold. Track them in the quest book: Atlas and Aftermath, then Atlas.")
                 .desc("Towers, camps, temples, a lighthouse: all built together, by people who can't remember being people.",
                         "",
                         "&6Enter five different kinds of hold.&r The Atlas keeps count.")
@@ -75,7 +75,7 @@ final class Ch4QuietEarth {
 
         c.quest("shards", 4, 0).title("Vigilite").icon("allclear:vigilite_shard").after("hold")
                 .subtitle("Pale green")
-                .todo("Collect 4 Vigilite Shards: from chests in When Dungeons Arise structures (holds), or mine Vigilite Ore in the Scorch (the Nether) with a Cradlium Pickaxe.")
+                .todo("Collect 4 Vigilite Shards. Follow the arrow to a hold and search its chests, or mine Vigilite Ore in the Scorch (the Nether) with a Cradlium Pickaxe.")
                 .desc("A crystal the Truce edit lays down wherever the Restless have gathered for decades. It's in the holds' stores, and sometimes on them. The Scorch has the most, in the netherrack. Diamond won't take it: bring a Cradlium pickaxe.")
                 .item("allclear:vigilite_shard", 4)
                 .xp(60);
@@ -83,7 +83,7 @@ final class Ch4QuietEarth {
         // Game plan 30 (chapter 4 thin): a holds branch, all optional, on events and kills that already exist.
         c.quest("elder", 4, 3).title("Who Keeps a Hold").icon("minecraft:bell").optional().after("hold")
                 .subtitle("The Elder")
-                .todo("Optional. Kill an Elder, the tougher Restless that lives inside every hold (a When Dungeons Arise structure).")
+                .todo("Optional. Kill an Elder, the tougher Restless that lives inside every hold.")
                 .desc("Every hold has one or two Elders: as tough as a Packleader, without the noise about it.",
                         "",
                         "Kill one, by day if you're wise, before the hold wakes round it.")
@@ -114,12 +114,12 @@ final class Ch4QuietEarth {
                 .xp(100);
 
         c.quest("choir", 6, 1.5).title("The Choir").icon("allclear:vigilite_heart").shape("gear").size(1.5).after("hold")
-                .subtitle("Inside a large Dungeons Arise structure")
-                .todo("Go inside a large When Dungeons Arise structure (a hold), like a coliseum or fort. Find the glowing green heart ringed by Restless, and break it.")
-                .desc("It grows 10 to 18 blocks from you once you're inside. Can't find it? &6Try another hold.&r",
+                .subtitle("Inside any hold")
+                .todo("Follow the arrow into a hold. A glowing green heart grows there, with six Restless round it. Break the heart.")
+                .desc("It grows 10 to 18 blocks from you once you're inside. The arrow shows it. No heart? &6Try another hold.&r",
                         "",
                         "While the &aheart&r stands they heal and shrug off blows. Break the heart.")
-                .event("choir_broken", "Break the green heart inside a large When Dungeons Arise structure")
+                .event("choir_broken", "Break the glowing green heart inside a hold")
                 .give("minecraft:golden_apple", 2).choice("allclear:vigilite_shard*4", "create:brass_ingot*16", "minecraft:golden_apple*3").xp(300);
 
         c.quest("clear", 6, 3).title("Clear a Hold").icon("minecraft:iron_sword").optional().after("elder")
@@ -133,8 +133,8 @@ final class Ch4QuietEarth {
 
         c.quest("pattern", 8, -3).title("A Pattern in the Holds").icon("allclear:vigil_upgrade_template").after("vigil_ingot")
                 .subtitle("They kept one for you")
-                .todo("Have a Vigil Upgrade Template (from When Dungeons Arise chests, or 8 Vigilite Ingots around a Diamond Block) and a Vigilite Plating (2 ingots, stacked).")
-                .desc("The Restless keep the pattern for this in their stores: a &6Vigil suit upgrade&r, in the chests of any hold.",
+                .todo("Have a Vigil Suit Upgrade (from the chests in holds, or 8 Vigilite Ingots around a Diamond Block) and a Vigilite Plating (2 ingots, stacked).")
+                .desc("The Restless keep the pattern for this in their stores: a &6Vigil Suit Upgrade&r, in the chests of any hold.",
                         "",
                         "&7No hold near you? Eight Vigilite ingots around a diamond block make one. Two more ingots copy it.")
                 .item("allclear:vigil_upgrade_template", 1).item("allclear:vigilite_plating", 1)
@@ -149,11 +149,11 @@ final class Ch4QuietEarth {
 
         c.quest("suit", 10, -3).title("Vigil Suit").icon("allclear:vigilite_chestplate").shape("hexagon").size(1.25).after("pattern")
                 .subtitle("Earth's corruption strengthens you")
-                .todo("Make all 4 Vigil armour pieces at a smithing table: Vigil Upgrade Template + a Cradlium armour piece + Vigilite Plating, for each piece.")
+                .todo("Make all 4 Vigil suit pieces at a smithing table: a Vigil Suit Upgrade, a Cradlium armor piece and a Vigilite Plating for each.")
                 .desc("The crystal grows where the orange was. What made them, now keeps them off you.",
                         "",
                         "&6At the smithing table: an upgrade, a piece of the Cradle suit, a Vigilite plating. Four times.&r")
-                .more("&6Keep it&r: STEWARD's facility is full of a lattice field that only this suit, or better, holds out.")
+                .more("Each piece uses up one upgrade. Copy it first: an upgrade and 2 Vigilite ingots make two.").more("&6Keep it&r: STEWARD's facility is full of a lattice field that only this suit, or better, holds out.")
                 .more("&6The full set&r: crouch, and the visor shows the Restless through stone. One that strikes me can't call its pack for a while.")
                 .item("allclear:vigilite_helmet", 1).item("allclear:vigilite_chestplate", 1)
                 .item("allclear:vigilite_leggings", 1).item("allclear:vigilite_boots", 1)
@@ -183,8 +183,8 @@ final class Ch4QuietEarth {
                 .command("/allclear chapter 5");
 
         // Line of Sight, the net: the microwave hop.
-        c.quest("hop", 0, 1.5).title("Two Hills Talking").icon("minecraft:grindstone").shape("gear").optional().after("quiet")
-                .subtitle("Touch it once")
+        c.quest("hop", 0, 1.5).title("Hop 4").icon("minecraft:grindstone").shape("gear").optional().after("quiet")
+                .subtitle("Two hills talking")
                 .todo("Optional. Use your radio and pick Hop 4. Climb to the dish's deck and right-click the hand wheel.")
                 .desc("Two dishes on two hills, about 1,500 m out. A storm took the near one off its mark; the far one never moved.",
                         "",

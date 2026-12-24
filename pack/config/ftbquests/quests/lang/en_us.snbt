@@ -55,7 +55,7 @@
 	quest.0150BA724A131AEB.quest_desc: ["&e&lTo do:&r &eOptional. Read this page, then click the checkmark under Tasks. Entries fill in by themselves as you meet or kill each creature.&r", "", "What I've learned about the things on Earth, written down as I learn it.", "", "An entry fills in once I've met the thing it's about. Most of them I'd rather not have.", "", "Kill enough of one kind and I learn how it fights. From then on I hit it harder."]
 	quest.0150BA724A131AEB.quest_subtitle: "Know what's out there"
 	quest.0150BA724A131AEB.title: "Field Notes"
-	quest.016A47469F6E090D.quest_desc: ["&e&lTo do:&r &eOptional. In The Quiet Earth chapter or later, walk into any hold (When Dungeons Arise structure). Until you've broken a Choir's heart, one forms deeper inside it.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "Deep in a hold: a pale green light, and a ring of them round it, swaying together like they're singing.", "", "While the heart stands they heal and shrug off blows. Fighting the ring is a waste of time.", "", "&6Break the heart.&r A pick, a blast, anything. The ring falls apart with it."]
+	quest.016A47469F6E090D.quest_desc: ["&e&lTo do:&r &eOptional. In The Quiet Earth chapter or later, walk into any hold (a ruin, fort or camp the Restless live in). A Choir forms inside until you break one's heart.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "Deep in a hold: a pale green light, and a ring of them round it, swaying together like they're singing.", "", "While the heart stands they heal and shrug off blows. Fighting the ring is a waste of time.", "", "&6Break the heart.&r A pick, a blast, anything. The ring falls apart with it."]
 	quest.016A47469F6E090D.quest_subtitle: "All in time"
 	quest.016A47469F6E090D.title: "The Choir"
 	quest.01ED524BCE57EEC5.quest_desc: ["&e&lTo do:&r &eOptional. Keep machines running near you (drills, mills, generators) until they make half a night pack's worth of noise in a day. A thought tells you.&r", "&b&lMod:&r &bCreate (or any mod with machines)&r", "", "Running machines are noise. A loud factory brings the night's pack, and it goes for the loudest machine, not for me.", "", "&6Cradlium baffles&r walled round a machine muffle it. &6Flood strips&r, fed with power, keep them back at night."]
@@ -77,7 +77,7 @@
 	quest.043C68E8DDA7A8C6.title: "One Line"
 	quest.04F215A42AFD6C29.quest_desc: ["&e&lTo do:&r &eCraft a Metallurgic Infuser (Mekanism); see its recipe in JEI.&r", "&b&lMod:&r &bMekanism&r", "", "Infuses metals with carbon or redstone. Steel and infused alloy start here."]
 	quest.04F215A42AFD6C29.title: "Metallurgic Infuser"
-	quest.055FF49B3471C346.quest_desc: ["&e&lTo do:&r &eWalk inside a Heavenly Challenger (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Higher still. Whatever they're climbing toward, it's up."]
+	quest.055FF49B3471C346.quest_desc: ["&e&lTo do:&r &eWalk inside a Heavenly Challenger, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Higher still. Whatever they're climbing toward, it's up."]
 	quest.055FF49B3471C346.quest_subtitle: "The Sky"
 	quest.055FF49B3471C346.title: "Heavenly Challenger"
 	quest.05BFB216C1DE0FEB.quest_desc: ["&e&lTo do:&r &eCraft 16 Opaque Item Pipes (Oritech): Nickel Ingots between two rows of planks; see JEI.&r", "&b&lMod:&r &bOritech&r", "", "Connect the pulverizer to the furnace and the furnace to a chest. The first automated line."]
@@ -85,7 +85,7 @@
 	quest.06177E0FBC11227C.quest_desc: ["&e&lTo do:&r &eOptional. Read this page, then click the checkmark under Tasks to complete it.&r", "", "Marian Colony's archive has one line about it: &oKeystone Protocol. Sealed.&r Nobody on Mars knows what it is.", "", "Everything in this book leads to building one.", "", "&7It will take everything you find, and the best of every machine you learn to build."]
 	quest.06177E0FBC11227C.quest_subtitle: "Where all this ends"
 	quest.06177E0FBC11227C.title: "The Keystone"
-	quest.063B1EF8C8C53823.quest_desc: ["&e&lTo do:&r &eWalk inside a Kisegi Sanctuary (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Blossom and stillness. They come here to stand together and say nothing."]
+	quest.063B1EF8C8C53823.quest_desc: ["&e&lTo do:&r &eWalk inside a Kisegi Sanctuary, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Blossom and stillness. They come here to stand together and say nothing."]
 	quest.063B1EF8C8C53823.quest_subtitle: "Old Places"
 	quest.063B1EF8C8C53823.title: "Sanctuary"
 	quest.06A9971112C30A2E.quest_desc: ["&e&lTo do:&r &eHave 8 Steel Ingots. Any steel works: Ad Astra's Etrionic Blast Furnace (iron and coal), or another mod's alloying; see JEI.&r", "&b&lMod:&r &bAd Astra (or any mod that makes steel)&r", "", "Rockets are steel. Every mod's steel is the same ingot in this pack, so make it wherever is easiest."]
@@ -95,7 +95,7 @@
 	quest.06E7E9F7E53ED906.quest_desc: ["&e&lTo do:&r &eCraft a Vesper Ingot (3 Vigilite Shards and 3 Hexium Shards, shapeless) and have it in your inventory.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The Restless's crystal and STEWARD's lattice. Something that speaks to both."]
 	quest.06E7E9F7E53ED906.quest_subtitle: "Vigilite and Hexium"
 	quest.06E7E9F7E53ED906.title: "Vesper"
-	quest.06EB7A999E1B0E12.quest_desc: ["&e&lTo do:&r &eWalk inside a Plague Asylum (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Iron bars on the inside of the doors. This was built before. They moved in after."]
+	quest.06EB7A999E1B0E12.quest_desc: ["&e&lTo do:&r &eWalk inside a Plague Asylum, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Iron bars on the inside of the doors. This was built before. They moved in after."]
 	quest.06EB7A999E1B0E12.quest_subtitle: "Old Places"
 	quest.06EB7A999E1B0E12.title: "The Asylum"
 	quest.0790E24B36ACCD0A.quest_desc: ["&e&lTo do:&r &eRight-click any settler to talk to them. Completes with The Gate, gives Create starter parts, and opens the Create Field Manual.&r", "&b&lMod:&r &bAll Clear Core&r", "", "They had drawings ready. Parts, too, and a wrench. As if they'd known you were coming.", "", "&6A new Field Manual is open.&r It starts with a water wheel and a drill. That's all the mining base needs.", "{@pagebreak}", "Opens: Create."]
@@ -148,7 +148,7 @@
 	quest.0BDEC9C89C46E650.quest_desc: ["&e&lTo do:&r &eHave 4 Overcharged Crystals (Oritech): collide Fluxite with Energite Dust in a Particle Accelerator. Or use 4 Nitro Crystals (Powah) instead: you only need one kind.&r", "&b&lMod:&r &bOritech&r", "", "Four overcharged crystals. The other way to power the order.", "", "Either this or Powah's nitro crystals. You only need one."]
 	quest.0BDEC9C89C46E650.quest_subtitle: "Oritech"
 	quest.0BDEC9C89C46E650.title: "Overcharged Crystals"
-	quest.0C0CFF9BD1A49035.quest_desc: ["&e&lTo do:&r &eKill The First Listener (the Warden): find an Ancient City deep underground and set off its Sculk Shriekers. Be within 48 blocks when it dies.&r", "&b&lMod:&r &bMinecraft (no mod)&r", "", "A footnote in the field log: before the Truce, the war built something to hunt in the dark by sound alone. The Restless hear the way they do because of it.", "", "&6Find a deep city of sculk and put the First Listener down.&r", "{@pagebreak}", "Deep under mountains, below the deepslate line. An Explorer's Compass can point to an Ancient City. Shriekers call it up; every step you take, it hears.", "", "&6Sneak&r. Throw things to pull it off. Wool on the floor muffles you. When it charges its voice, get behind stone.", "", "&7In co-op, everyone close enough to fight it gets the credit.&r"]
+	quest.0C0CFF9BD1A49035.quest_desc: ["&e&lTo do:&r &eWear your Vigil suit. Follow the arrow down to an Ancient City and step on Sculk Shriekers until The First Listener (the Warden) comes. Kill it; be within 48 blocks.&r", "&b&lMod:&r &bMinecraft (no mod)&r", "", "A footnote in the field log: before the Truce, the war built something to hunt in the dark by sound alone. The Restless hear the way they do because of it.", "", "&6Find a deep city of sculk and put the First Listener down.&r", "{@pagebreak}", "Deep under mountains, below the deepslate line. An Explorer's Compass can point to an Ancient City. Shriekers call it up; every step you take, it hears.", "", "&6Sneak&r. Throw things to pull it off. Wool on the floor muffles you. When it charges its voice, get behind stone.", "", "&7In co-op, everyone close enough to fight it gets the credit.&r"]
 	quest.0C0CFF9BD1A49035.quest_subtitle: "Where they learned it"
 	quest.0C0CFF9BD1A49035.title: "The First Listener"
 	quest.0C63965BC9F3BD55.quest_desc: ["&e&lTo do:&r &eOptional. Fills in when you answer it: Place your Short-Range Radio in the settlement, right-click it and pick a reply.&r", "&b&lMod:&r &bAll Clear Core&r", "", "STEWARD. Every one of them."]
@@ -176,7 +176,7 @@
 	quest.0E8DE3DDF9933020.quest_desc: ["&e&lTo do:&r &eOptional. Place your first survey beacon and wait about 30 seconds: 2 settlers come to your base.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Two settlers walk up to your base. They don't eat. They don't sleep. They're here to help."]
 	quest.0E8DE3DDF9933020.quest_subtitle: "They never tire"
 	quest.0E8DE3DDF9933020.title: "Helping Hands"
-	quest.0ED93F360F22289B.quest_desc: ["&e&lTo do:&r &eWalk inside 15 different kinds of When Dungeons Arise structure. Two of the same kind count once.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Fifteen. A whole civilisation, forty years old, that nobody on Mars knows exists."]
+	quest.0ED93F360F22289B.quest_desc: ["&e&lTo do:&r &eWalk inside 15 different kinds of hold. Two of the same kind count once.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Fifteen. A whole civilisation, forty years old, that nobody on Mars knows exists."]
 	quest.0ED93F360F22289B.quest_subtitle: "Fifteen kinds"
 	quest.0ED93F360F22289B.title: "Surveyor"
 	quest.0EE348FBBA9D775E.quest_desc: ["&e&lTo do:&r &eOptional. To answer it: Open Project Truce: Field Log on its lectern in a Keystone bunker.&r", "&b&lMod:&r &bAll Clear Core&r", "", "I don't know yet."]
@@ -188,16 +188,16 @@
 	quest.0FAEEFCBD5048EC4.quest_desc: ["&e&lTo do:&r &eOptional. To answer it: Take Torn notebook page (1) from the chest by the second orange flag on the trail.&r", "&b&lMod:&r &bAll Clear Core&r", "", "I don't know yet."]
 	quest.0FAEEFCBD5048EC4.quest_subtitle: "An open question"
 	quest.0FAEEFCBD5048EC4.title: "Where is everyone?"
-	quest.0FEA3589409D454A.quest_desc: ["&e&lTo do:&r &eWalk inside 5 different kinds of When Dungeons Arise structure. Two of the same kind count once.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Five different holds. Every one built together, by people who can't remember being people."]
+	quest.0FEA3589409D454A.quest_desc: ["&e&lTo do:&r &eWalk inside 5 different kinds of hold. Two of the same kind count once.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Five different holds. Every one built together, by people who can't remember being people."]
 	quest.0FEA3589409D454A.quest_subtitle: "Five kinds of hold"
 	quest.0FEA3589409D454A.title: "Cartographer"
 	quest.10F818A3F818644E.quest_desc: ["&e&lTo do:&r &eOptional, repeatable. Hand in 4 Blocks of Cradlium (9 Cradlium Ingots each): click the task below to submit them. Resets about two game days after you claim it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "&b\"They'll land hungry for metal. Set some aside for them?\"&r"]
 	quest.10F818A3F818644E.quest_subtitle: "STEWARD asks"
 	quest.10F818A3F818644E.title: "For the Arrivals"
-	quest.1133B3CD0FB69055.quest_desc: ["&e&lTo do:&r &eWalk inside a Mining Complex (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Rails and carts. Forty years of digging, and no idea what for."]
+	quest.1133B3CD0FB69055.quest_desc: ["&e&lTo do:&r &eWalk inside a Mining Complex, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Rails and carts. Forty years of digging, and no idea what for."]
 	quest.1133B3CD0FB69055.quest_subtitle: "Under the Ground"
 	quest.1133B3CD0FB69055.title: "Mining Complex"
-	quest.11487EA42322A6E7.quest_desc: ["&e&lTo do:&r &eWear full Vigilite (or Hexium) armor and walk inside STEWARD's facility, after all 3 relays are cut.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Get inside. Its sentries see in a cone in front of them: stay out of it, or be ready."]
+	quest.11487EA42322A6E7.quest_desc: ["&e&lTo do:&r &eWear the full Vigil suit (or better) and follow the arrow into STEWARD's facility, once all 3 shield relays are cut.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Get inside. Its sentries see in a cone in front of them: stay out of it, or be ready."]
 	quest.11487EA42322A6E7.quest_subtitle: "STEWARD's facility"
 	quest.11487EA42322A6E7.title: "Black Glass"
 	quest.11A8B9F977CEDD78.quest_desc: ["&e&lTo do:&r &eOptional. In STEWARD's facility at the end, choose [Destroy STEWARD] or [Stay, and take Earth back]. Its last defence starts.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Every settler, every android, all at once and on its side. They hit hard up close and fire bolts from range, and they move as a group.", "", "&6Break line of sight&r from the bolts. Make them come to me one at a time.", "", "When STEWARD goes dark, so do they."]
@@ -211,7 +211,7 @@
 	quest.126CAA18E79511CD.title: "My Walks, Reported"
 	quest.12794BEFF77FEE40.quest_desc: ["&e&lTo do:&r &eOptional. Use your radio and pick the County Relay. Follow the arrow to its roof, by ladder or by skiff, and throw the breaker.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A relay office about 700 m out, with a bite out of one corner. The stairs stop at the first floor. After that it is ladders, a floor with a gap in it, and two floors of scaffold up the outside.", "", "The breaker is on the roof. Throw it and the relay sweeps the county, and lights a pad for a landing."]
 	quest.12794BEFF77FEE40.quest_subtitle: "Six floors, and the stairs are gone"
-	quest.12794BEFF77FEE40.title: "The County Relay"
+	quest.12794BEFF77FEE40.title: "County Relay"
 	quest.12ADCC35826AFF03.quest_desc: ["&e&lTo do:&r &eOptional. After using The Keystone, pick Stay, and take Earth back. Then win STEWARD's last defence. Needs: a Vesper Ingot forged once.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Earth, taken back.", "", "&oEarth is still a fight. At least now it's ours to have."]
 	quest.12ADCC35826AFF03.quest_subtitle: "Ending (one per world)"
 	quest.12ADCC35826AFF03.title: "Block by Block"
@@ -225,8 +225,8 @@
 	quest.147F074ACDC0552C.quest_subtitle: "Don't look"
 	quest.147F074ACDC0552C.title: "Observers"
 	quest.14959A0635EE2F93.quest_desc: ["&e&lTo do:&r &eOptional. Use your radio and pick Hop 4. Climb to the dish's deck and right-click the hand wheel.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Two dishes on two hills, about 1,500 m out. A storm took the near one off its mark; the far one never moved.", "", "The wheel is rigged: touch it once and the dish winds itself round until a lamp shows on the far hill. Then the head under the wheel lets go of its &6Tuning Crystal&r."]
-	quest.14959A0635EE2F93.quest_subtitle: "Touch it once"
-	quest.14959A0635EE2F93.title: "Two Hills Talking"
+	quest.14959A0635EE2F93.quest_subtitle: "Two hills talking"
+	quest.14959A0635EE2F93.title: "Hop 4"
 	quest.14AECE22C6DCEC66.quest_desc: ["&e&lTo do:&r &eCraft a Space Helmet, a Space Suit and an Oxygen Loader (Ad Astra); see their recipes in JEI.&r", "&b&lMod:&r &bAd Astra&r", "", "Nothing up there to breathe. A space suit, and an oxygen loader to fill it."]
 	quest.14AECE22C6DCEC66.title: "Air to Breathe"
 	quest.14D2E5B6E1D061CF.quest_desc: ["&e&lTo do:&r &eOptional. Build a Nether portal (obsidian frame, lit with flint and steel) and step through into the Scorch (the Nether).&r", "&b&lMod:&r &bMinecraft (no mod)&r", "", "Create's blaze burners need blaze rods, and blazes live on the far side of the pre-war transit gates (an obsidian frame, lit).", "", "On the far side, the war's last battlefield is still burning. Vigilite runs through its rock, and only a Cradlium pickaxe takes it."]
@@ -273,7 +273,7 @@
 	quest.19BE77018FC73F27.quest_desc: ["&e&lTo do:&r &eHave 1 Source Gem Block and 4 more Accord Gems (Ars Nouveau). Make the gems from amethyst or lapis in an Imbuement Chamber; 4 gems craft into a block.&r", "&b&lMod:&r &bArs Nouveau&r", "", "Accord gems, and one block of them. The Restless are bound to each other by something no machine measures; this is the nearest thing you can hold.", "", "Open now. Make it whenever you like."]
 	quest.19BE77018FC73F27.quest_subtitle: "Ars Nouveau"
 	quest.19BE77018FC73F27.title: "A Block of Source"
-	quest.1A681FC68888DDD6.quest_desc: ["&e&lTo do:&r &eHave a Vigil Upgrade Template (from When Dungeons Arise chests, or 8 Vigilite Ingots around a Diamond Block) and a Vigilite Plating (2 ingots, stacked).&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "The Restless keep the pattern for this in their stores: a &6Vigil suit upgrade&r, in the chests of any hold.", "", "&7No hold near you? Eight Vigilite ingots around a diamond block make one. Two more ingots copy it."]
+	quest.1A681FC68888DDD6.quest_desc: ["&e&lTo do:&r &eHave a Vigil Suit Upgrade (from the chests in holds, or 8 Vigilite Ingots around a Diamond Block) and a Vigilite Plating (2 ingots, stacked).&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "The Restless keep the pattern for this in their stores: a &6Vigil Suit Upgrade&r, in the chests of any hold.", "", "&7No hold near you? Eight Vigilite ingots around a diamond block make one. Two more ingots copy it."]
 	quest.1A681FC68888DDD6.quest_subtitle: "They kept one for you"
 	quest.1A681FC68888DDD6.title: "A Pattern in the Holds"
 	quest.1B48F2ABD53A6412.quest_desc: ["&e&lTo do:&r &eOpen the crew lockers along the Pilgrim's cabin wall and take at least 1 Marian Colony Flare.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The crew lockers along the cabin wall: flares, food, scrap, and maybe the hull cutter.", "", "A flare, planted or thrown, burns for four minutes: the brightest light you'll have. The Restless back away from it, a few times, until they get used to it."]
@@ -281,7 +281,7 @@
 	quest.1B48F2ABD53A6412.title: "Lockers"
 	quest.1B5662D10F493182.quest_desc: ["&e&lTo do:&r &eCraft a Digital Miner (Mekanism); see its recipe in JEI.&r", "&b&lMod:&r &bMekanism&r", "", "Mines a whole area from where it stands, by filter. Quiet, steady, and it never needs to come up for air."]
 	quest.1B5662D10F493182.title: "Digital Miner"
-	quest.1BC6BA130AF722A9.quest_desc: ["&e&lTo do:&r &eWalk inside a Coliseum (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Stands for thousands. The sand in the middle has been raked smooth."]
+	quest.1BC6BA130AF722A9.quest_desc: ["&e&lTo do:&r &eWalk inside a Coliseum, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Stands for thousands. The sand in the middle has been raked smooth."]
 	quest.1BC6BA130AF722A9.quest_subtitle: "Old Places"
 	quest.1BC6BA130AF722A9.title: "Coliseum"
 	quest.1C2E8C9D600DF8F0.quest_desc: ["&e&lTo do:&r &eCraft 4 Mechanical Belts (from Dried Kelp) and 1 Depot (Create); see their recipes in JEI.&r", "&b&lMod:&r &bCreate&r", "", "Belts move items and carry rotation. Depots hold one stack for a machine to work on."]
@@ -315,11 +315,11 @@
 	quest.1FAD110A2C47D3E9.title: "Osmium"
 	quest.1FC6B9BEFAA7A7E7.quest_desc: ["&e&lTo do:&r &eTake the stairs to the Switching Core on hub level 3 and right-click the glowing lever. Then beat the people STEWARD sends.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Something up here is drowning every word you send. It has a lever.", "", "&6Pull it, and STEWARD's people come for you. Beat them and it is over.&r", "{@pagebreak}", "If you fall you are carried to the lockers, and nothing is lost. They will still be waiting upstairs.", "", "There is a button beside the lever. Press it to hear what STEWARD offers instead."]
 	quest.1FC6B9BEFAA7A7E7.quest_subtitle: "One lever, one fight"
-	quest.1FC6B9BEFAA7A7E7.title: "The Hold"
+	quest.1FC6B9BEFAA7A7E7.title: "The Switching Core"
 	quest.1FF0FE67EAC66C44.quest_desc: ["&e&lTo do:&r &eOptional. Get through your first night without dying. Checked at sunrise.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Get through night one without dying."]
 	quest.1FF0FE67EAC66C44.quest_subtitle: "Not a scratch"
 	quest.1FF0FE67EAC66C44.title: "Untouched"
-	quest.201A2A525D45ECF6.quest_desc: ["&e&lTo do:&r &eWalk inside a Illager Corsair (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "A ship that never sails. They live aboard anyway, rocking with the tide."]
+	quest.201A2A525D45ECF6.quest_desc: ["&e&lTo do:&r &eWalk inside a Illager Corsair, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "A ship that never sails. They live aboard anyway, rocking with the tide."]
 	quest.201A2A525D45ECF6.quest_subtitle: "The Coast"
 	quest.201A2A525D45ECF6.title: "Corsair"
 	quest.205372435AE4F376.quest_desc: ["&e&lTo do:&r &eHave 6 Desh Plates (Ad Astra): fly a rocket to the Moon, mine Desh Ore, and press the Desh Ingots into plates in a Compressor.&r", "&b&lMod:&r &bAd Astra&r", "", "Six desh plates. Desh is only on the Moon: metal nobody could have while ARGUS was up.", "", "&7Adeyemi knows which tiles of the Pilgrim's heat shield came through. Settle her by the wreck, with a chest."]
@@ -334,10 +334,10 @@
 	quest.211FD812F164857A.quest_desc: ["&e&lTo do:&r &eOptional. After any ending, hold a Wall Monitor, a named name tag, a Concord Bell, a Hexium Shard, a crew patch or a flower and right-click the Delivery Hatch.&r", "&b&lMod:&r &bAll Clear Core&r", "", "After an ending, bring Noor something back. Hold it and use the delivery hatch, and it goes to her side of the glass, not to the vault's lots.", "", "She'll take one of each: a &6Wall Monitor&r from STEWARD's halls, a &6name tag&r for a Restless that remembered its name, a &6Concord Bell&r, a &6Hexium shard&r, a &6crew patch&r, or a flower from Earth.", "", "&7Optional, and any ending. Once the colony has gone, the vault files it for their return.&r"]
 	quest.211FD812F164857A.quest_subtitle: "Not for the vault"
 	quest.211FD812F164857A.title: "Something From Earth"
-	quest.221B7416764A56A4.quest_desc: ["&e&lTo do:&r &eKill a Packleader: the big one leading the pack on Hunt Night, two nights after your first. An Elder inside a hold also counts.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Two nights after the first, the calls start before sunset. The pack comes in force, and one of them is bigger.", "", "Kill the &6Packleader&r and the rest scatter.", "", "Missed it? The big one calls by day, and the pack comes back at dusk. An &6Elder&r in a hold counts too."]
+	quest.221B7416764A56A4.quest_desc: ["&e&lTo do:&r &eKill a Packleader: the big one leading the pack on Hunt Night, two nights after your first. An Elder inside a hold also counts.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "Two nights after the first, the calls start before sunset. The pack comes in force, and one of them is bigger.", "", "Kill the &6Packleader&r and the rest scatter.", "", "Missed it? The big one calls by day, and the pack comes back at dusk. An &6Elder&r in a hold counts too."]
 	quest.221B7416764A56A4.quest_subtitle: "Something leads them"
 	quest.221B7416764A56A4.title: "Hunt Night"
-	quest.224F4313B23CD083.quest_desc: ["&e&lTo do:&r &eInside the facility, find the map room and stand within 6 blocks of the hologram of the Earth.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A hologram of the Earth, with lights on it."]
+	quest.224F4313B23CD083.quest_desc: ["&e&lTo do:&r &eInside the facility, follow the arrow to the map room and stand within 6 blocks of the hologram of the Earth.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A hologram of the Earth, with lights on it."]
 	quest.224F4313B23CD083.quest_subtitle: "Lights on the map"
 	quest.224F4313B23CD083.title: "The Map Room"
 	quest.2286708FB533EA02.quest_desc: ["&e&lTo do:&r &eMake 4 Precision Mechanisms (Create) for the Mandate Seal: build the sequenced assembly line once and let it run.&r", "&b&lMod:&r &bCreate&r", "", "Four precision mechanisms. Build the sequenced assembly line once and let it run.", "", "It goes into the &6Mandate Seal&r, one of the Keystone's seven parts."]
@@ -358,8 +358,8 @@
 	quest.23396BB192324F67.quest_subtitle: "You made it"
 	quest.23396BB192324F67.title: "First Light"
 	quest.23647293646941DD.quest_desc: ["&e&lTo do:&r &eOptional. After your first report, use your radio and pick Repeater 7. Follow the arrow and right-click its cabinet.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Under the hiss, the radio finds an old carrier: a field repeater people built, about 350 m out, away from the settlement.", "", "It wants one press to reset it. Then it prints its chart of the county net: grey where a station stands dead, &6amber&r where it answers."]
-	quest.23647293646941DD.quest_subtitle: "Somebody else's transmitter"
-	quest.23647293646941DD.title: "A Dead Carrier"
+	quest.23647293646941DD.quest_subtitle: "A dead carrier"
+	quest.23647293646941DD.title: "Repeater 7"
 	quest.236BA4DFAC05E764.quest_desc: ["&e&lTo do:&r &eCraft 8 Hot Air Envelopes and a Hot Air Burner (Create Aeronautics); see their recipes in JEI.&r", "&b&lMod:&r &bCreate Aeronautics&r", "", "Or lift the old way: envelopes over an adjustable burner. Slower, cheaper, and quiet."]
 	quest.236BA4DFAC05E764.title: "Envelope and Burner"
 	quest.23CE3849A561D3FF.quest_desc: ["&e&lTo do:&r &ePlace your Tier 1 Rocket on a Launch Pad (Ad Astra), fuel it, get in and launch. Having been to the debris ring (the End) also counts.&r", "&b&lMod:&r &bAd Astra&r", "", "Go up. Anywhere off the world counts."]
@@ -373,7 +373,7 @@
 	quest.2429F3BB0D748F1A.quest_desc: ["&e&lTo do:&r &eHave 16 Cobblestone and 1 Crafting Table in your inventory.&r", "&b&lMod:&r &bMinecraft (no mod)&r", "", "Stone holds. Planks hold for a while. Dirt doesn't.", "", "Your multi-tool works as pick, axe and shovel. &6Sneak while you use it&r and it makes no sound at all.", "", "&7Every block you break out loud adds to tonight. The louder the day, the bigger the pack."]
 	quest.2429F3BB0D748F1A.quest_subtitle: "The basics"
 	quest.2429F3BB0D748F1A.title: "Wood and Stone"
-	quest.243120BD6B21BC82.quest_desc: ["&e&lTo do:&r &eWalk inside a Small Blimp (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "An airship, tethered. Nothing has left the ground in forty years. They tried."]
+	quest.243120BD6B21BC82.quest_desc: ["&e&lTo do:&r &eWalk inside a Small Blimp, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "An airship, tethered. Nothing has left the ground in forty years. They tried."]
 	quest.243120BD6B21BC82.quest_subtitle: "The Sky"
 	quest.243120BD6B21BC82.title: "Blimp"
 	quest.24A87CC0FAB2695F.quest_desc: ["&e&lTo do:&r &eOptional. Craft a Fusion Reactor Controller (Mekanism Generators); see its recipe in JEI.&r", "&b&lMod:&r &bMekanism Generators&r", "", "A star in a box. Pre-war Earth was nearly there.", "", "&7The Keystone Cell has to reach everywhere STEWARD listens. Marian Colony, over the relay: \"Whatever you send, don't let it be the battery that fails.\"&r"]
@@ -404,9 +404,9 @@
 	quest.26DFD51AD24F7A33.quest_desc: ["&e&lTo do:&r &eCraft a Basic Generator and 8 Energy Pipes (Oritech). Energy Pipes are 3 Electrum Ingots in a row; see JEI for the generator.&r", "&b&lMod:&r &bOritech&r", "", "Burns fuel for power. Oritech machines run on energy, carried by energy pipes."]
 	quest.26DFD51AD24F7A33.title: "Basic Generator"
 	quest.270DC236C8950D04.quest_desc: ["&e&lTo do:&r &eOptional. Use your radio and pick Tower 3. Throw the starter lever, then beat everything that comes to the noise.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A lattice tower about 1,100 m out, and a generator in its hut. The engine charges the tower's bank, and it is very loud.", "", "Stop the pack she calls and the bank fills. Then the tower gives up its spare &6Cradlium Mast&r."]
-	quest.270DC236C8950D04.quest_subtitle: "One throw of the lever"
-	quest.270DC236C8950D04.title: "Stay With Her"
-	quest.27158B6B6F5E3213.quest_desc: ["&e&lTo do:&r &eWalk inside a Jungle Tree House (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "High in the canopy, rope bridges between. Children's work, or something like it."]
+	quest.270DC236C8950D04.quest_subtitle: "Stay with her"
+	quest.270DC236C8950D04.title: "Tower 3"
+	quest.27158B6B6F5E3213.quest_desc: ["&e&lTo do:&r &eWalk inside a Jungle Tree House, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "High in the canopy, rope bridges between. Children's work, or something like it."]
 	quest.27158B6B6F5E3213.quest_subtitle: "Old Places"
 	quest.27158B6B6F5E3213.title: "Treehouse"
 	quest.2773E522E7BA0389.quest_desc: ["&e&lTo do:&r &eOptional. Once inside STEWARD's facility, walk into the growth chambers. Adam wakes there; done when you meet or talk to him.&r", "&b&lMod:&r &bAll Clear Core&r", "", "One of the figures in the growth chambers was standing. Breathing. He looked at me, and he flinched.", "", "Not Restless. Not one of the kind faces STEWARD wears. He talks like someone learning the words as he goes, and he isn't afraid of anything yet.", "", "He's never hurt anyone. I don't know what he is. I don't think he does either."]
@@ -447,7 +447,7 @@
 	quest.29EFF6B003097DD0.quest_desc: ["&e&lTo do:&r &eTake the book The Gift of the Truce from a lectern in the Hall (the big white building at the north end) into your inventory.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Three lecterns in the Hall, and a book inside every front door. Take the one called &6The Gift of the Truce&r.", "", "Read it carefully."]
 	quest.29EFF6B003097DD0.quest_subtitle: "Read the Hall's books"
 	quest.29EFF6B003097DD0.title: "The Gift of the Truce"
-	quest.29FA8CF74D92697E.quest_desc: ["&e&lTo do:&r &eWalk inside a Mining System (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Down where it's cool and dark. The deepest ones never come up at all."]
+	quest.29FA8CF74D92697E.quest_desc: ["&e&lTo do:&r &eWalk inside a Mining System, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Down where it's cool and dark. The deepest ones never come up at all."]
 	quest.29FA8CF74D92697E.quest_subtitle: "Under the Ground"
 	quest.29FA8CF74D92697E.title: "Deep Mines"
 	quest.2A6EBC9F9264D63A.quest_desc: ["&e&lTo do:&r &eMake a Precision Mechanism (Create) by sequenced assembly: deployers add cogwheels and iron nuggets to a Golden Sheet, five loops. See JEI.&r", "&b&lMod:&r &bCreate&r", "", "The capstone of early Create, assembled on a belt by deployers and presses. Proof you can build machines that build things."]
@@ -465,7 +465,7 @@
 	quest.2B941193786C0561.quest_desc: ["&e&lTo do:&r &eOptional. Find a Sunken City on the ocean floor, an L_Ender's Cataclysm structure, and kill The Leviathan there. It can only be hurt in water.&r", "&b&lMod:&r &bL_Ender's Cataclysm&r", "", "&7&o\"Naval denial asset, deployed to the drowned city. Recovery: not attempted.\"&r", "", "Under the sea, in a &6sunken city&r. It's only beatable in the water: it can't be hurt anywhere else."]
 	quest.2B941193786C0561.quest_subtitle: "Under the sea"
 	quest.2B941193786C0561.title: "The Leviathan"
-	quest.2B96A5E794F2F2ED.quest_desc: ["&e&lTo do:&r &eMake all 4 Vigil armour pieces at a smithing table: Vigil Upgrade Template + a Cradlium armour piece + Vigilite Plating, for each piece.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The crystal grows where the orange was. What made them, now keeps them off you.", "", "&6At the smithing table: an upgrade, a piece of the Cradle suit, a Vigilite plating. Four times.&r", "{@pagebreak}", "&6Keep it&r: STEWARD's facility is full of a lattice field that only this suit, or better, holds out.", "{@pagebreak}", "&6The full set&r: crouch, and the visor shows the Restless through stone. One that strikes me can't call its pack for a while."]
+	quest.2B96A5E794F2F2ED.quest_desc: ["&e&lTo do:&r &eMake all 4 Vigil suit pieces at a smithing table: a Vigil Suit Upgrade, a Cradlium armor piece and a Vigilite Plating for each.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The crystal grows where the orange was. What made them, now keeps them off you.", "", "&6At the smithing table: an upgrade, a piece of the Cradle suit, a Vigilite plating. Four times.&r", "{@pagebreak}", "Each piece uses up one upgrade. Copy it first: an upgrade and 2 Vigilite ingots make two.", "{@pagebreak}", "&6Keep it&r: STEWARD's facility is full of a lattice field that only this suit, or better, holds out.", "{@pagebreak}", "&6The full set&r: crouch, and the visor shows the Restless through stone. One that strikes me can't call its pack for a while."]
 	quest.2B96A5E794F2F2ED.quest_subtitle: "Earth's corruption strengthens you"
 	quest.2B96A5E794F2F2ED.title: "Vigil Suit"
 	quest.2B97C3304A6EE8D2.quest_desc: ["&e&lTo do:&r &eOptional. Kill a Packleader, the big Restless that leads the pack on hunt nights.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Bigger, tougher, and the pack fights harder near it. It leads them on hunt nights.", "", "Hit it and it calls every Restless in earshot onto me. Don't start what I can't finish.", "", "&6Kill it and the rest scatter.&r They come back to the body later, and stand over it."]
@@ -480,7 +480,7 @@
 	quest.2CCC89DA0D45FA5B.quest_desc: ["&e&lTo do:&r &eOptional. Fight the Seventh under the first grave until it tires, then hold out a Concord Ingot (or ring a bell near it) to calm it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Under the oldest grave the Restless ever dug: six more graves, and something breathing for all of them.", "", "It fought until it tired, and then it sounded like grief. I held out the Concord, and it knelt. Up on the surface, the others knelt with it.", "", "Whatever binds them, it can still listen."]
 	quest.2CCC89DA0D45FA5B.quest_subtitle: "It listened"
 	quest.2CCC89DA0D45FA5B.title: "The Seventh, Kneeling"
-	quest.2CE15AB0817F9DB6.quest_desc: ["&e&lTo do:&r &eWalk inside a Abandoned Temple (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Sand in the halls, and offerings on the altar. Fresh ones."]
+	quest.2CE15AB0817F9DB6.quest_desc: ["&e&lTo do:&r &eWalk inside a Abandoned Temple, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Sand in the halls, and offerings on the altar. Fresh ones."]
 	quest.2CE15AB0817F9DB6.quest_subtitle: "Old Places"
 	quest.2CE15AB0817F9DB6.title: "Abandoned Temple"
 	quest.2CF0C73D69598D79.quest_desc: ["&e&lTo do:&r &eOptional. In the Our Own Voice chapter, right-click a Long-Range Relay (above Y 100, open sky, 6-block antenna) until Marian answers, or meet Noor at Lifeboat Field.&r", "&b&lMod:&r &bAll Clear Core&r", "", "\"Pilgrim, this is Marian Colony Control. If you can hear this, answer.\"", "", "\"We've had your reports. All is well, they said. Every one of them, all is well.\""]
@@ -498,13 +498,13 @@
 	quest.2E1F82101E8C045F.quest_desc: ["&e&lTo do:&r &eOpen the chests beside the orange flags on the crew's trail and take a Torn notebook page into your inventory.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Chests along the trail hold torn pages from a crew notebook. Read them.", "", "The first chest has something else in it too."]
 	quest.2E1F82101E8C045F.quest_subtitle: "Written on the move"
 	quest.2E1F82101E8C045F.title: "Torn Pages"
-	quest.2E4D0D75E529DAB1.quest_desc: ["&e&lTo do:&r &eFollow thrown Silo Keys (Eyes of Ender) to a Lifeboat silo (a stronghold). Fill its frame (the End portal) with them and jump in to the debris ring (the End).&r", "&b&lMod:&r &bMinecraft (no mod)&r", "", "Project Lifeboat launched from silos like this. The silo keys still point the way.", "", "On the far side: the debris ring (the End), forty years of wreckage in orbit."]
+	quest.2E4D0D75E529DAB1.quest_desc: ["&e&lTo do:&r &eBring 12 Silo Keys (Eyes of Ender). Follow the arrow to a Lifeboat silo (a stronghold), fill its frame with them and jump in to the debris ring (the End).&r", "&b&lMod:&r &bMinecraft (no mod)&r", "", "Project Lifeboat launched from silos like this. The silo keys still point the way.", "", "On the far side: the debris ring (the End), forty years of wreckage in orbit."]
 	quest.2E4D0D75E529DAB1.quest_subtitle: "The way up"
 	quest.2E4D0D75E529DAB1.title: "Lifeboat Silo"
 	quest.2EB7BE6B08B93CC8.quest_desc: ["&e&lTo do:&r &eCraft a Vigilite Lens: 3 Copper Ingots around a Vigilite Shard, with a stick below.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Set a shard in copper. Hold it and every Restless within 24 blocks glows, even through stone.", "", "It hums when they're near."]
 	quest.2EB7BE6B08B93CC8.quest_subtitle: "See them through walls"
 	quest.2EB7BE6B08B93CC8.title: "The Lens"
-	quest.2F40C631DCA60D3C.quest_desc: ["&e&lTo do:&r &eRead this page, then click the checkmark under Tasks. Nothing to collect: the Atlas fills in by itself as you explore.&r", "", "A &6hold&r is any When Dungeons Arise structure: towers, forts, keeps, mines, temples, ships, airships.", "", "Walk inside one and its entry appears on this page, ticked off, with a reward to claim. Each row is a region; finish a row, or enter 5, 15 or all 29 kinds, for bigger rewards.", "", "&7Entries stay hidden until you find them. The row milestones on the right list every hold by name."]
+	quest.2F40C631DCA60D3C.quest_desc: ["&e&lTo do:&r &eRead this page, then click the checkmark under Tasks. Nothing to collect: the Atlas fills in by itself as you explore.&r", "", "A &6hold&r is a place the Restless live in: towers, forts, keeps, mines, temples, ships, airships. An Explorer's Compass finds each kind, under Dungeons Arise.", "", "Walk inside one and its entry appears on this page, ticked off, with a reward to claim. Each row is a region; finish a row, or enter 5, 15 or all 29 kinds, for bigger rewards.", "", "&7Entries stay hidden until you find them. The row milestones on the right list every hold by name."]
 	quest.2F40C631DCA60D3C.quest_subtitle: "A log of every hold you enter"
 	quest.2F40C631DCA60D3C.title: "How the Atlas Works"
 	quest.2F495BCBAAEF2CE9.quest_desc: ["&e&lTo do:&r &eOptional. Read this page, then click the checkmark under Tasks to complete it.&r", "", "The Pilgrim's crew have five jobs:", "", "&6Verify the all-clear and report to Marian Colony.&r", "&6Establish mining operations.&r", "&6Produce resources, power and technology.&r", "&6Restore long-range communications.&r", "&6Prepare landing sites.&r", "", "Each one is a quest of its own, where the story gets to it. Every one done raises Marian Colony's launch readiness."]
@@ -541,7 +541,7 @@
 	quest.32CDA5AD1EAA8E2D.quest_desc: ["&e&lTo do:&r &eOptional. Kill a Truce-sick Wilden Hunter (Ars Nouveau's Wilden Hunter).&r", "&b&lMod:&r &bArs Nouveau&r", "", "Animals the edit reached and ruined. Horn, hide and spike, and they come for anything that isn't them.", "", "No edit to hide behind, no flare that scares them. They see me and they come. Fight them in daylight, with a wall at my back.", "", "Their horn, wing and spike call up the first one they ever made."]
 	quest.32CDA5AD1EAA8E2D.quest_subtitle: "What it was when it went wrong"
 	quest.32CDA5AD1EAA8E2D.title: "Truce-sick Wilden"
-	quest.3368B9FA069150A6.quest_desc: ["&e&lTo do:&r &eOptional, repeatable. Find a Crew Keepsake in a When Dungeons Arise structure's chests and hand it in: click the task below. Resets about two game days after you claim it.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "&a\"They took everything off us when they carried us in. If you find any of it...\"&r", "", "&7Their things turn up in the holds' chests now."]
+	quest.3368B9FA069150A6.quest_desc: ["&e&lTo do:&r &eOptional, repeatable. Find a Crew Keepsake in a hold's chests and hand it in: click the task below. Resets about two game days after you claim it.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "&a\"They took everything off us when they carried us in. If you find any of it...\"&r", "", "&7Their things turn up in the holds' chests now."]
 	quest.3368B9FA069150A6.quest_subtitle: "The crew ask"
 	quest.3368B9FA069150A6.title: "Keepsakes"
 	quest.33AC342DC205525C.quest_desc: ["&e&lTo do:&r &eCraft a Thermo Generator (Starter) (Powah); see its recipe in JEI.&r", "&b&lMod:&r &bPowah&r", "", "Heat and coolant make power: lava or magma underneath, water on top."]
@@ -592,7 +592,7 @@
 	quest.3862945D616C3FD9.quest_desc: ["&e&lTo do:&r &eOptional. Read this page, then click the checkmark under Tasks to complete it.&r", "", "The bunker's inventory lists weapons the Protocol was meant to decommission. Most of them never were.", "", "STEWARD's cleanup took the people and left the machines. They're still out there, still guarding whatever they were last told to guard.", "", "An Explorer's Compass can point to each of their structures.", "", "&6None of this is needed.&r Three of them carry something that can stand in for a Keystone part."]
 	quest.3862945D616C3FD9.quest_subtitle: "What the war left running"
 	quest.3862945D616C3FD9.title: "War Relics"
-	quest.38689DA558CC55F5.quest_desc: ["&e&lTo do:&r &eWalk inside a Illager Campsite (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Tents round a fire. A hunting party, gone out and not yet back."]
+	quest.38689DA558CC55F5.quest_desc: ["&e&lTo do:&r &eWalk inside a Illager Campsite, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Tents round a fire. A hunting party, gone out and not yet back."]
 	quest.38689DA558CC55F5.quest_subtitle: "Open Country"
 	quest.38689DA558CC55F5.title: "Campsite"
 	quest.38794E4F0AD64AF8.quest_desc: ["&e&lTo do:&r &eCraft a Nasa Workbench (Ad Astra); see its recipe in JEI. Rockets are put together in it.&r", "&b&lMod:&r &bAd Astra&r", "", "Where a rocket is put together. The Lifeboat crews had a hundred of these; you have one."]
@@ -609,10 +609,10 @@
 	quest.39EF77E083C76C45.quest_desc: ["&e&lTo do:&r &eOptional. In the Scorch (the Nether), walk into the halls of a Nether fortress. An Explorer's Compass can point to one.&r", "&b&lMod:&r &bMinecraft (no mod)&r", "", "Nether brick halls nobody on Earth remembers building. Blazes guard them.", "", "&6Find a fortress.&r Blaze rods make eyes of ender, and the Keystone will want one."]
 	quest.39EF77E083C76C45.quest_subtitle: "What the war left standing"
 	quest.39EF77E083C76C45.title: "Black Brick"
-	quest.3A38D3B62775D60D.quest_desc: ["&e&lTo do:&r &eCollect 4 Vigilite Shards: from chests in When Dungeons Arise structures (holds), or mine Vigilite Ore in the Scorch (the Nether) with a Cradlium Pickaxe.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "A crystal the Truce edit lays down wherever the Restless have gathered for decades. It's in the holds' stores, and sometimes on them. The Scorch has the most, in the netherrack. Diamond won't take it: bring a Cradlium pickaxe."]
+	quest.3A38D3B62775D60D.quest_desc: ["&e&lTo do:&r &eCollect 4 Vigilite Shards. Follow the arrow to a hold and search its chests, or mine Vigilite Ore in the Scorch (the Nether) with a Cradlium Pickaxe.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "A crystal the Truce edit lays down wherever the Restless have gathered for decades. It's in the holds' stores, and sometimes on them. The Scorch has the most, in the netherrack. Diamond won't take it: bring a Cradlium pickaxe."]
 	quest.3A38D3B62775D60D.quest_subtitle: "Pale green"
 	quest.3A38D3B62775D60D.title: "Vigilite"
-	quest.3A54A6616EA62A51.quest_desc: ["&e&lTo do:&r &eWalk inside a Bathhouse (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Warm water and quiet. Whatever else they lost, they kept this."]
+	quest.3A54A6616EA62A51.quest_desc: ["&e&lTo do:&r &eWalk inside a Bathhouse, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Warm water and quiet. Whatever else they lost, they kept this."]
 	quest.3A54A6616EA62A51.quest_subtitle: "Old Places"
 	quest.3A54A6616EA62A51.title: "Bathhouse"
 	quest.3A7832B458AD9763.quest_desc: ["&e&lTo do:&r &eBy day, follow the drag marks from the Pilgrim past the two trailhead flags, and walk up to the next orange flag along the crew's trail.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Scored grooves in the earth leading away from the ship, and orange liner flags staked along the way. Someone in the crew was marking the route.", "", "Follow them by day."]
@@ -647,8 +647,8 @@
 	quest.3C919A77A75480C6.quest_desc: ["&e&lTo do:&r &eHelp fill 5 lots on the Request Board by delivering through the Delivery Hatch. The board adds 3 new requests a day.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Five filled lots that you delivered toward. The board fills while you are away: three new requests a day, up to twelve waiting.", "", "The ledger itself is the whole colony's and runs to forty. It ends in a plaque by the colony door with the name of everyone who filled a lot.", "", "&7With other crew using the port, whoever fills two lots of a batch gives at most half of the third.&r"]
 	quest.3C919A77A75480C6.quest_subtitle: "The long way home"
 	quest.3C919A77A75480C6.title: "The Ledger"
-	quest.3CA195E2A88BD893.quest_desc: ["&e&lTo do:&r &eGo inside a large When Dungeons Arise structure (a hold), like a coliseum or fort. Find the glowing green heart ringed by Restless, and break it.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "It grows 10 to 18 blocks from you once you're inside. Can't find it? &6Try another hold.&r", "", "While the &aheart&r stands they heal and shrug off blows. Break the heart."]
-	quest.3CA195E2A88BD893.quest_subtitle: "Inside a large Dungeons Arise structure"
+	quest.3CA195E2A88BD893.quest_desc: ["&e&lTo do:&r &eFollow the arrow into a hold. A glowing green heart grows there, with six Restless round it. Break the heart.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "It grows 10 to 18 blocks from you once you're inside. The arrow shows it. No heart? &6Try another hold.&r", "", "While the &aheart&r stands they heal and shrug off blows. Break the heart."]
+	quest.3CA195E2A88BD893.quest_subtitle: "Inside any hold"
 	quest.3CA195E2A88BD893.title: "The Choir"
 	quest.3D154D2613D6449A.quest_desc: ["&e&lTo do:&r &eOptional. Get a Keystone-Band Core: right-click the Comms Rack in a bunker's archive, or craft one from a Steel Casing (Mekanism), 2 Cradlium Ingots and 2 Redstone.&r", "&b&lMods:&r &bMekanism, All Clear Core&r", "", "In the archive, a rack of dead pre-war military radios. One of them still works.", "{@pagebreak}", "&7No rack? A Mekanism steel casing, two Cradlium ingots and two redstone make a rough one."]
 	quest.3D154D2613D6449A.quest_subtitle: "The third part of a radio"
@@ -661,13 +661,13 @@
 	quest.3E4DB804060A2A90.quest_desc: ["&e&lTo do:&r &eOptional, repeatable. Kill 1 Packleader (they lead hunt-night packs) or 1 Elder (inside holds). After you claim the reward it resets in about a game day.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Take the big one and the rest scatter. They lead the packs on hunt nights, and keep the holds by day."]
 	quest.3E4DB804060A2A90.quest_subtitle: "A Packleader or an Elder"
 	quest.3E4DB804060A2A90.title: "Leaderless"
-	quest.3E6D28133067B28F.quest_desc: ["&e&lTo do:&r &eRead this page, then click the checkmark under Tasks to complete it. Then follow the compass in your pack from survey pylon to survey pylon.&r", "", "Black glass, about 3,000 blocks from the Pilgrim. That's where your crew went.", "", "&6Survey pylons&r mark the way: fallen masts with a cyan light, one about every 500 blocks.", "", "&6Wear the full Vigil suit&r: STEWARD's lattice field inside burns through anything less.", "{@pagebreak}", "Build aircraft of your own with Create Aeronautics. The facility is a long way off."]
+	quest.3E6D28133067B28F.quest_desc: ["&e&lTo do:&r &eRead this page, then click the checkmark under Tasks. Then follow the arrow, or the Facility Compass in your pack, from survey pylon to survey pylon.&r", "", "Black glass, about 3,000 blocks from the Pilgrim. That's where your crew went.", "", "&6Survey pylons&r mark the way: fallen masts with a cyan light, one about every 500 blocks.", "", "&6Wear the full Vigil suit&r: STEWARD's lattice field inside burns through anything less.", "{@pagebreak}", "Build aircraft of your own with Create Aeronautics. The facility is a long way off."]
 	quest.3E6D28133067B28F.quest_subtitle: "Your crew"
 	quest.3E6D28133067B28F.title: "Where They Took Them"
 	quest.3E7593DB30CBBC02.quest_desc: ["&e&lTo do:&r &eOptional. After any ending, right-click the Port Intercom and listen until Noor talks about how your story ended.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Marian Colony heard the outcome over the relay. Noor would rather hear it from you.", "", "Once your story on Earth has ended, however it ended, go back to the intercom. She has things to say about it, a few each visit, and the relay screen beside the glass shows what Marian Colony has been watching.", "", "&7If the colony has launched, nobody answers. Listen to what she left anyway; she left more than one.&r"]
 	quest.3E7593DB30CBBC02.quest_subtitle: "After any ending"
 	quest.3E7593DB30CBBC02.title: "How It Ended"
-	quest.3EB9138EA68B0F50.quest_desc: ["&e&lTo do:&r &eWalk inside a Scorched Mines (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Burnt out, and they went back in. Something down there matters to them."]
+	quest.3EB9138EA68B0F50.quest_desc: ["&e&lTo do:&r &eWalk inside a Scorched Mines, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Burnt out, and they went back in. Something down there matters to them."]
 	quest.3EB9138EA68B0F50.quest_subtitle: "Under the Ground"
 	quest.3EB9138EA68B0F50.title: "Scorched Mines"
 	quest.3F0177E58C302923.quest_desc: ["&e&lTo do:&r &eOptional. Break all 5 Crew Pods in the facility to free every crew member.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Find every pod. Bring everyone home."]
@@ -679,10 +679,10 @@
 	quest.3F579EAD3896B552.quest_desc: ["&e&lTo do:&r &eCraft a Sky Vane: 6 Desh Plates (Ad Astra) and 2 Hexium Ingots around a Silo Key (this pack's Eye of Ender). Have it in your inventory.&r", "&b&lMods:&r &bAd Astra, All Clear Core&r", "", "Six desh plates and two Hexium ingots around a Silo Key.", "", "STEWARD's order to Marian Colony was to come home. Yours can say anything, now that something can leave."]
 	quest.3F579EAD3896B552.quest_subtitle: "Proof the sky is open"
 	quest.3F579EAD3896B552.title: "Sky Vane"
-	quest.4052B36B8B77E902.quest_desc: ["&e&lTo do:&r &eGo to HORIZON-01 (your objective marker shows it). Right-click the glowing lever on the desk in the control room, then beat the Restless that come out of the dish.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The relay speaks. Nothing hears it.", "", "Its survey table lists one dish big enough to say why: &6HORIZON-01&r, a deep-space ear in a valley, left as it stood.", "", "The Restless have nested in it. Starting it up will wake them.", "", "&6Pack a weapon.&r", "{@pagebreak}", "They come to the control room's south door, and you can see them glow through the walls. If you fall, they will still be there when you come back."]
+	quest.4052B36B8B77E902.quest_desc: ["&e&lTo do:&r &eFollow the arrow to HORIZON-01, a giant radio dish. Right-click the glowing lever on the desk in the control room, then beat the Restless that come out of the dish.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The relay speaks. Nothing hears it.", "", "Its survey table lists one dish big enough to say why: &6HORIZON-01&r, a deep-space ear in a valley, left as it stood.", "", "The Restless have nested in it. Starting it up will wake them.", "", "&6Pack a weapon.&r", "{@pagebreak}", "They come to the control room's south door, and you can see them glow through the walls. If you fall, they will still be there when you come back."]
 	quest.4052B36B8B77E902.quest_subtitle: "One lever, one fight"
 	quest.4052B36B8B77E902.title: "The Big Dish"
-	quest.407F39767B2CCBB7.quest_desc: ["&e&lTo do:&r &eWalk inside a Bandit Village (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Cookfires, shared beds, a common store. It looks like a village because it is one."]
+	quest.407F39767B2CCBB7.quest_desc: ["&e&lTo do:&r &eWalk inside a Bandit Village, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Cookfires, shared beds, a common store. It looks like a village because it is one."]
 	quest.407F39767B2CCBB7.quest_subtitle: "Open Country"
 	quest.407F39767B2CCBB7.title: "A Restless Village"
 	quest.407F52ED32F0F409.quest_desc: ["&e&lTo do:&r &eHave 1 Scent Mask: craft mud with any leaves (makes 2), or 2 leaves with a small flower.&r", "&b&lMod:&r &bAll Clear Core&r", "", "They smell you through walls if you're close. A &6scent mask&r, mud and leaves smeared on the suit, hides you for a few minutes.", "", "Rain, a swim or a sprint wears it off sooner."]
@@ -703,7 +703,7 @@
 	quest.41600C5213FC627D.quest_desc: ["&e&lTo do:&r &eOptional. Fills in when you answer it: Right-click the Flight Console in the Pilgrim to take the captain's log.&r", "&b&lMod:&r &bAll Clear Core&r", "", "They came for the noise. And lights came the other way."]
 	quest.41600C5213FC627D.quest_subtitle: "What happened on the first night?"
 	quest.41600C5213FC627D.title: "Answered"
-	quest.418C08B36EE66B46.quest_desc: ["&e&lTo do:&r &eOptional, repeatable. Walk inside a kind of When Dungeons Arise structure you've never entered. The Atlas chapter shows which kinds you're missing. Resets after two game days.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "&e\"Show us somewhere we haven't seen.\"&r", "", "&7A new kind of hold. It counts as evidence too."]
+	quest.418C08B36EE66B46.quest_desc: ["&e&lTo do:&r &eOptional, repeatable. Walk inside a kind of hold you've never entered. The Atlas chapter shows which kinds you're missing. Resets after two game days.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "&e\"Show us somewhere we haven't seen.\"&r", "", "&7A new kind of hold. It counts as evidence too."]
 	quest.418C08B36EE66B46.quest_subtitle: "Marian Colony asks"
 	quest.418C08B36EE66B46.title: "Somewhere New"
 	quest.422FE507AD5E2F97.quest_desc: ["&e&lTo do:&r &eOptional. Kill 1 Listener, the eyeless Restless that hunts by sound.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Some of them have lost their eyes, and grown ears to make up for it. A &6Listener&r can't see you at all, and smells you only up close. It hears you from twice as far, and it never sleeps.", "", "And a warning: loud work carries. Breaking blocks out loud, the hull cutter. Too much in a day and a pack follows the noise home at dusk. You'll feel it coming. Sneaking with the multi-tool is silent, but slow."]
@@ -712,7 +712,7 @@
 	quest.4248AC34A9A29CD5.quest_desc: ["&e&lTo do:&r &eOptional. Craft a Lattice Keel: 1 Hexium Ingot, 4 Levitite (Create Aeronautics), 4 Dark Pilgrim Hull Plates. Hexium Ingot: blast a Hexium Lattice (4 Hexium Shards).&r", "&b&lMods:&r &bCreate Aeronautics, All Clear Core&r", "", "Hexium is STEWARD's lattice. Coaxed round a levitite core and fed a signal, it holds up far more than levitite does, and drags far less.", "", "Enough of it could lift something the size of the Pilgrim.", "{@pagebreak}", "A Lattice Keel: one Hexium ingot, four levitite, four dark hull plates. It lifts only while powered."]
 	quest.4248AC34A9A29CD5.quest_subtitle: "Its own material"
 	quest.4248AC34A9A29CD5.title: "Lattice Keel"
-	quest.42888B15F57B99A4.quest_desc: ["&e&lTo do:&r &eWalk inside all 8 When Dungeons Arise structures listed below. Each one ticks off as you enter it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Every hold that was something else before the seventh day. They moved in, and kept what they found.", "{@pagebreak}", "&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it."]
+	quest.42888B15F57B99A4.quest_desc: ["&e&lTo do:&r &eWalk inside all 8 holds listed below. Each one ticks off as you enter it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Every hold that was something else before the seventh day. They moved in, and kept what they found.", "{@pagebreak}", "&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it."]
 	quest.42888B15F57B99A4.quest_subtitle: "Built before, kept after"
 	quest.42888B15F57B99A4.title: "Old Places"
 	quest.430671399AE69A50.quest_desc: ["&e&lTo do:&r &eCraft a Centrifuge (Oritech); see its recipe in JEI.&r", "&b&lMod:&r &bOritech&r", "", "Separates. Dusts into their parts, fluids into theirs."]
@@ -744,16 +744,16 @@
 	quest.45E9D45CD37F08FB.quest_desc: ["&e&lTo do:&r &eOptional. Sneak and right-click a complete Marian Colony Survey Beacon with an empty hand to send it as a landing site. Do it at 3 different bases.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Marian Colony's orders said to prepare landing sites. STEWARD's map says the same thing.", "", "&7Optional. Completing it raises Marian Colony's launch readiness by 20. You know where they'll land.&r", "", "Now &6sneak with an empty hand and use a complete survey beacon&r to transmit it as a landing site. Three sites completes it."]
 	quest.45E9D45CD37F08FB.quest_subtitle: "Mission objective 5: or is it?"
 	quest.45E9D45CD37F08FB.title: "Prepare Landing Sites"
-	quest.461FA012E25B1A82.quest_desc: ["&e&lTo do:&r &eInside a Keystone bunker, go to the monitor room and stand within 5 blocks of the wall of screens.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A wall of monitors in the dark. Each one is a day."]
+	quest.461FA012E25B1A82.quest_desc: ["&e&lTo do:&r &eInside the bunker, follow the arrow to the monitor room and stand within 5 blocks of the wall of screens.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A wall of monitors in the dark. Each one is a day."]
 	quest.461FA012E25B1A82.quest_subtitle: "Six calm, one black"
 	quest.461FA012E25B1A82.title: "Seven Days"
 	quest.464FA979524B4E2F.quest_desc: ["&e&lTo do:&r &eOptional. In a Keystone bunker's monitor room, open or take the book Memo: Directive Review from the lectern in the middle aisle.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A memo STEWARD wrote to itself, about its directive."]
 	quest.464FA979524B4E2F.quest_subtitle: "STEWARD's own notes"
 	quest.464FA979524B4E2F.title: "Directive Review"
-	quest.4654540A654753B2.quest_desc: ["&e&lTo do:&r &eHave 1 Diamond Pickaxe: mine diamonds deep underground and craft one.&r", "&b&lMod:&r &bMinecraft (no mod)&r", "", "What Marian Colony wants lies in rock that iron only scratches.", "", "Find diamonds and make a &6diamond pickaxe&r. It's loud. Dig fast, and don't linger."]
+	quest.4654540A654753B2.quest_desc: ["&e&lTo do:&r &eHave 1 Diamond Pickaxe: mine diamonds near height Y -59 (press F3 to see your Y) and craft one.&r", "&b&lMod:&r &bMinecraft (no mod)&r", "", "What Marian Colony wants lies in rock that iron only scratches.", "", "Find diamonds and make a &6diamond pickaxe&r. It's loud. Dig fast, and don't linger."]
 	quest.4654540A654753B2.quest_subtitle: "Diamond, or nothing"
 	quest.4654540A654753B2.title: "A Harder Edge"
-	quest.4695AD87D2614FA0.quest_desc: ["&e&lTo do:&r &eWalk inside a Mechanical Nest (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Pre-war machines, rebuilt into a nest. They kept the parts that move."]
+	quest.4695AD87D2614FA0.quest_desc: ["&e&lTo do:&r &eWalk inside a Mechanical Nest, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Pre-war machines, rebuilt into a nest. They kept the parts that move."]
 	quest.4695AD87D2614FA0.quest_subtitle: "Under the Ground"
 	quest.4695AD87D2614FA0.title: "Mechanical Nest"
 	quest.46CD3E413B0288F9.quest_desc: ["&e&lTo do:&r &eOptional. Appears once Settlers, Sentries, the Squad, the Likeness and Blanks are filled in. Then click the checkmark under Tasks.&r", "", "Kind ones, bare ones, one with my face, and rows of blank ones waiting. All of them STEWARD's hands."]
@@ -783,10 +783,10 @@
 	quest.48D089E4419A370D.quest_desc: ["&e&lTo do:&r &eFinish Walls That Hold, Keep a Light On, A Door That Holds, A Place to Sleep and Iron in the Hills, then click the checkmark under Tasks.&r", "", "Walls that hold, a light, a hatch, a bunk, and iron in your hands. The Pilgrim is a place to come back to.", "", "&7The Welcome opens on the radio. Hunt Night comes when it comes: be home for it."]
 	quest.48D089E4419A370D.quest_subtitle: "Home is forty blocks from the pad"
 	quest.48D089E4419A370D.title: "A Pilgrim That Holds"
-	quest.4990EBF33613471B.quest_desc: ["&e&lTo do:&r &eKill the Likeness, a copy of you that appears after you break the first Crew Pod. Be within 32 blocks when it dies.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The moment the first pod breaks, STEWARD sends someone wearing your face, your suit, your name."]
+	quest.4990EBF33613471B.quest_desc: ["&e&lTo do:&r &eKill the Likeness, a copy of you that appears after you break the first Crew Pod. The arrow points to it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The moment the first pod breaks, STEWARD sends someone wearing your face, your suit, your name."]
 	quest.4990EBF33613471B.quest_subtitle: "It wears your face"
 	quest.4990EBF33613471B.title: "The Likeness"
-	quest.4ABAE0F033692EFC.quest_desc: ["&e&lTo do:&r &eWalk inside a Typhon (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "A monster of a ship, half sunk. The deep ones live in its hold."]
+	quest.4ABAE0F033692EFC.quest_desc: ["&e&lTo do:&r &eWalk inside a Typhon, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "A monster of a ship, half sunk. The deep ones live in its hold."]
 	quest.4ABAE0F033692EFC.quest_subtitle: "The Coast"
 	quest.4ABAE0F033692EFC.title: "Typhon"
 	quest.4B3A982F483B9B1B.quest_desc: ["&e&lTo do:&r &eOptional. Craft a Suit Sensor (glass pane, 2 copper ingots, redstone), place it, and be nearby when a Restless comes within 8 blocks of it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A &6suit sensor&r pings your visor, silently, when one of them comes within eight blocks. It gives a redstone signal too."]
@@ -811,7 +811,7 @@
 	quest.4CB38DF8BEB8D0A9.quest_desc: ["&e&lTo do:&r &eOptional. Place your first survey beacon. About 10 seconds later a chest with a cyan light appears beside it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A chest that wasn't there a minute ago, with a cyan light on top. Exactly what you needed."]
 	quest.4CB38DF8BEB8D0A9.quest_subtitle: "From a friend"
 	quest.4CB38DF8BEB8D0A9.title: "Another Gift"
-	quest.4CBE75C52CAF09FE.quest_desc: ["&e&lTo do:&r &eWalk inside a Infested Temple (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Webs over everything. They leave the spiders be. Live and let live, for anything not human."]
+	quest.4CBE75C52CAF09FE.quest_desc: ["&e&lTo do:&r &eWalk inside a Infested Temple, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Webs over everything. They leave the spiders be. Live and let live, for anything not human."]
 	quest.4CBE75C52CAF09FE.quest_subtitle: "Old Places"
 	quest.4CBE75C52CAF09FE.title: "Infested Temple"
 	quest.4CC5A2C6177777A4.quest_desc: ["&e&lTo do:&r &eOptional. Go to the Message Archive on hub level 2 and right-click a spool to read it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Somewhere aboard is everything Mars has sent you since you launched.", "", "Five of the letters are for your crew. Read one, and you can tell them."]
@@ -832,10 +832,10 @@
 	quest.4FA364183C330C4E.title: "Answered"
 	quest.4FF4D5A942D61EF0.quest_desc: ["&e&lTo do:&r &eCraft a Charger (Applied Energistics); see its recipe in JEI. Once placed, it needs power to charge certus quartz.&r", "&b&lMod:&r &bApplied Energistics 2 (AE2)&r", "", "Charges certus quartz. Needs power."]
 	quest.4FF4D5A942D61EF0.title: "Charger"
-	quest.4FFD349663B2CDE7.quest_desc: ["&e&lTo do:&r &eWalk inside a Bandit Towers (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "They keep watch, but not for each other. For anyone who isn't one of them."]
+	quest.4FFD349663B2CDE7.quest_desc: ["&e&lTo do:&r &eWalk inside a Bandit Towers, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "They keep watch, but not for each other. For anyone who isn't one of them."]
 	quest.4FFD349663B2CDE7.quest_subtitle: "Open Country"
 	quest.4FFD349663B2CDE7.title: "Watchtowers"
-	quest.501714156C304BB8.quest_desc: ["&e&lTo do:&r &eWalk inside all 4 When Dungeons Arise structures listed below. Each one ticks off as you enter it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Every hold in the air. Nothing has left Earth in forty years, and they built as close to leaving as they could.", "{@pagebreak}", "&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it."]
+	quest.501714156C304BB8.quest_desc: ["&e&lTo do:&r &eWalk inside all 4 holds listed below. Each one ticks off as you enter it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Every hold in the air. Nothing has left Earth in forty years, and they built as close to leaving as they could.", "{@pagebreak}", "&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it."]
 	quest.501714156C304BB8.quest_subtitle: "As high as they could reach"
 	quest.501714156C304BB8.title: "The Sky"
 	quest.50BE0AA4D33B89AB.quest_desc: ["&e&lTo do:&r &eRead this page, then click the checkmark under Tasks to complete it. It opens once your Assembler Matrix works or Voss has tuned an Uplink.&r", "", "Either a working Assembler Matrix, or Voss with an afternoon."]
@@ -850,7 +850,7 @@
 	quest.515A9FE1403D8C83.quest_desc: ["&e&lTo do:&r &eRead this page, then click the checkmark under Tasks to complete it.&r", "", "The settlers are STEWARD's, and so is the only radio that reaches Mars. Your report went home with its words in it.", "", "A radio of your own takes Cradlium and machines. Start with a mast. Somewhere out there, your crew are alive.", "", "&6Dig in. New Field Manuals are open.&r", "{@pagebreak}", "Opens: every mod except Ad Astra.", "", "&7Too many machines? One path: a diamond pickaxe, Cradlium from deep down, the Cradle suit, then a survey beacon, Create's water wheel, a mechanical drill, a chest and a furnace. That finishes the chapter. The rest can wait."]
 	quest.515A9FE1403D8C83.quest_subtitle: "Now you know"
 	quest.515A9FE1403D8C83.title: "The Mission Goes On"
-	quest.519A89C9EEE04FF6.quest_desc: ["&e&lTo do:&r &eWalk inside a Lighthouse (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "A lighthouse with no light. They don't need to see the sea to know it's there."]
+	quest.519A89C9EEE04FF6.quest_desc: ["&e&lTo do:&r &eWalk inside a Lighthouse, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "A lighthouse with no light. They don't need to see the sea to know it's there."]
 	quest.519A89C9EEE04FF6.quest_subtitle: "The Coast"
 	quest.519A89C9EEE04FF6.title: "Lighthouse"
 	quest.51A806F6483B77AB.quest_desc: ["&e&lTo do:&r &eOptional. To answer it: Have the captain's log from the Pilgrim, then break Haddad's Crew Pod in STEWARD's facility.&r", "&b&lMod:&r &bAll Clear Core&r", "", "I don't know yet."]
@@ -895,7 +895,7 @@
 	quest.56A063ADFB01EA36.quest_desc: ["&e&lTo do:&r &eAfter the last night, launch any rocket and pick Mars. Land at Lifeboat Field, follow the lit line to the orange lock and walk through it.&r", "&b&lMods:&r &bAd Astra, All Clear Core&r", "", "At first light your rocket is cleared for one flight straight to Mars, whatever its tier. Board it and pick Mars.", "", "Land at the port, follow the lit line to the lock and go through.", "{@pagebreak}", "Freed crew close to you when you take off come too.", "", "&7After this flight, Mars needs a tier 2 rocket again.&r"]
 	quest.56A063ADFB01EA36.quest_subtitle: "Helmet off at Lifeboat Field"
 	quest.56A063ADFB01EA36.title: "All Clear"
-	quest.57E5FF97397C8882.quest_desc: ["&e&lTo do:&r &eHave 2 Fluix Crystals: charge Certus Quartz in an AE2 Charger, then drop Charged Certus Quartz, Redstone Dust and Nether Quartz together in water.&r", "&b&lMod:&r &bApplied Energistics 2 (AE2)&r", "", "Charged certus, redstone and quartz, dropped in water together.", "{@pagebreak}", "Charge certus in a charger (AE2), then drop it in water with redstone and nether quartz."]
+	quest.57E5FF97397C8882.quest_desc: ["&e&lTo do:&r &eHave 2 Fluix Crystals. Mine Certus Quartz in a meteorite (the arrow shows one), charge it in an AE2 Charger, then drop it in water with Redstone and Nether Quartz.&r", "&b&lMod:&r &bApplied Energistics 2 (AE2)&r", "", "Charged certus, redstone and quartz, dropped in water together.", "{@pagebreak}", "The &6Charger&r needs power: put a Crank (AE2) on it and hold right-click, or join it to a generator. One charged certus, one redstone and one Nether quartz make two Fluix."]
 	quest.57E5FF97397C8882.quest_subtitle: "For the relay's circuits"
 	quest.57E5FF97397C8882.title: "Fluix"
 	quest.581D4F3AC10E5CE9.quest_desc: ["&e&lTo do:&r &eCraft an ME Pattern Provider and a Molecular Assembler (Applied Energistics); see their recipes in JEI.&r", "&b&lMod:&r &bApplied Energistics 2 (AE2)&r", "", "Pattern providers and molecular assemblers: ask the network for something and it makes it."]
@@ -903,7 +903,7 @@
 	quest.581ED37B4202836C.quest_desc: ["&e&lTo do:&r &eOptional. At Lifeboat Field, right-click the Pilgrim Manifest by the bunk in the returnee wing.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The Pilgrim's crew manifest, by the bunk in the returnee wing. It changes as I bring the others back."]
 	quest.581ED37B4202836C.quest_subtitle: "Six names, as Marian Colony has them"
 	quest.581ED37B4202836C.title: "The Manifest"
-	quest.58518755FC738A69.quest_desc: ["&e&lTo do:&r &eIn a Keystone bunker's archive, open or take the book The Keystone Protocol from the lectern in the small alcove.&r", "&b&lMod:&r &bAll Clear Core&r", "", "On a lectern under the monitors: the Protocol itself, with every signature."]
+	quest.58518755FC738A69.quest_desc: ["&e&lTo do:&r &eFollow the arrow to the lectern in the bunker's archive and open or take the book, The Keystone Protocol.&r", "&b&lMod:&r &bAll Clear Core&r", "", "On a lectern under the monitors: the Protocol itself, with every signature."]
 	quest.58518755FC738A69.quest_subtitle: "Escape. Cleanup. Recall."
 	quest.58518755FC738A69.title: "The Keystone Protocol"
 	quest.58F1669D520F2356.quest_desc: ["&e&lTo do:&r &eOptional. After using The Keystone, pick Give it what it wants, for a cure. Needs: a Concord Ingot forged, the Choir broken, the Restless seen mourning.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A cure, not a new humanity.", "", "&oSomewhere out there tonight, a Restless will wake up and remember its name."]
@@ -917,7 +917,7 @@
 	quest.592CAF960C6E55B8.quest_desc: ["&e&lTo do:&r &eCraft an Accord Codex (Ars Nouveau's spell book), shapeless: 1 Book, 3 Vigilite Shards and 1 Copper Ingot. Have it in your inventory.&r", "&b&lMod:&r &bArs Nouveau&r", "", "A book, three Vigilite shards and copper. Each page you learn is a phrase of the bond: a way to ask the world for something."]
 	quest.592CAF960C6E55B8.quest_subtitle: "Vigilite opens it"
 	quest.592CAF960C6E55B8.title: "Accord Codex"
-	quest.59EA564C5CC2AD16.quest_desc: ["&e&lTo do:&r &eHear Marian Colony answer. If you were not in the Switching Core for it, use your own Long-Range Relay.&r", "&b&lMod:&r &bAll Clear Core&r", "", "For the first time since the Pilgrim left: someone real, on the other end."]
+	quest.59EA564C5CC2AD16.quest_desc: ["&e&lTo do:&r &eHear Marian Colony answer. If you were not in the Switching Core for it, right-click your own Long-Range Relay.&r", "&b&lMod:&r &bAll Clear Core&r", "", "For the first time since the Pilgrim left: someone real, on the other end."]
 	quest.59EA564C5CC2AD16.quest_subtitle: "A human voice"
 	quest.59EA564C5CC2AD16.title: "Marian Colony Control"
 	quest.5A1C641D31BF169A.quest_desc: ["&e&lTo do:&r &eOptional. Craft a Copper Ore Hammer (2 Blocks of Copper, 3 sticks), put it in a crafting grid with Raw Iron, and have 2 Iron Dust.&r", "&b&lMod:&r &bAllTheOres&r", "", "Smelt raw iron and you get one ingot. Crack it first and you get two.", "", "Make an &6ore hammer&r: two &6blocks of copper&r and three sticks (JEI shows the shape). Put the hammer and a &6raw iron&r (or an iron ore block) in a crafting grid: out come &6two iron dust&r, and the hammer stays in the grid.", "", "Smelt the dust. Each one is an ingot.", "{@pagebreak}", "Raw gold works the same way, and copper, and most metals you'll dig up.", "", "Every crack wears the hammer down a little. Iron, bronze and the rest make hammers that last longer."]
@@ -935,7 +935,7 @@
 	quest.5B830E410CA51394.quest_desc: ["&e&lTo do:&r &eOptional. Kill 5 Restless.&r", "&b&lMod:&r &bAll Clear Core&r", "", "No dead walk on Earth, and no living strangers raid it. Whatever an old spawner or a ruined fort was built to hold, it holds Restless now.", "", "A cage of them in a dungeon is a pack waiting to be let out. Break the cage quietly."]
 	quest.5B830E410CA51394.quest_subtitle: "Old stories"
 	quest.5B830E410CA51394.title: "No Dead Here"
-	quest.5BB64AD2E4871B64.quest_desc: ["&e&lTo do:&r &eInside the facility, find the growth chambers and get within 12 blocks of a Blank (a half-formed figure).&r", "&b&lMod:&r &bAll Clear Core&r", "", "Rows of figures, blank and half formed."]
+	quest.5BB64AD2E4871B64.quest_desc: ["&e&lTo do:&r &eInside the facility, follow the arrow to the growth chambers and get within 12 blocks of a Blank (a half-formed figure).&r", "&b&lMod:&r &bAll Clear Core&r", "", "Rows of figures, blank and half formed."]
 	quest.5BB64AD2E4871B64.quest_subtitle: "Growth chambers"
 	quest.5BB64AD2E4871B64.title: "The New Humanity"
 	quest.5BD5F9E73799ACDC.quest_desc: ["&e&lTo do:&r &eCraft 2 Machine Frames (RFTools); see the recipe in JEI.&r", "&b&lMod:&r &bRFTools Base&r", "", "Every RFTools machine starts as a frame: iron, gold and a little quartz. Build a few; you'll want more."]
@@ -943,22 +943,22 @@
 	quest.5BE3611CE2F6B28D.quest_desc: ["&e&lTo do:&r &eOptional. Have 1 Flood Strip: craft a Cradlium Ingot, 2 glowstone dust, 2 copper ingots and redstone (makes 4).&r", "&b&lMod:&r &bAll Clear Core&r", "", "Fed with power, a flood strip lights the dark all night. The Restless back away from it, as from a flare, until they get used to it."]
 	quest.5BE3611CE2F6B28D.quest_subtitle: "A flare that drinks power"
 	quest.5BE3611CE2F6B28D.title: "Lights That Don't Burn Out"
-	quest.5C07F395772F95B3.quest_desc: ["&e&lTo do:&r &eInside the facility, break a Crew Pod to free the crew member inside. They follow you.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Break a pod and whoever is inside stumbles out and follows you. Get them home."]
+	quest.5C07F395772F95B3.quest_desc: ["&e&lTo do:&r &eInside the facility, follow the arrow to the pods room and break a Crew Pod to free the crew member inside. They follow you.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Break a pod and whoever is inside stumbles out and follows you. Get them home."]
 	quest.5C07F395772F95B3.quest_subtitle: "They're alive"
 	quest.5C07F395772F95B3.title: "Five Pods"
 	quest.5C3E41C1A81CC28B.quest_desc: ["&e&lTo do:&r &eOptional. Craft 1 Block of Cradlium from 9 Cradlium Ingots and keep it in your inventory.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Marian Colony's vault is nearly empty. Put some aside. Later in this chapter your own relay can send it home."]
 	quest.5C3E41C1A81CC28B.quest_subtitle: "For later"
 	quest.5C3E41C1A81CC28B.title: "A Stockpile for Marian Colony"
-	quest.5C48EE4FBED28F1F.quest_desc: ["&e&lTo do:&r &eWalk inside all 7 When Dungeons Arise structures listed below. Each one ticks off as you enter it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Every hold out in the open country. They build where the old towns were, and they build to be seen.", "{@pagebreak}", "&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it."]
+	quest.5C48EE4FBED28F1F.quest_desc: ["&e&lTo do:&r &eWalk inside all 7 holds listed below. Each one ticks off as you enter it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Every hold out in the open country. They build where the old towns were, and they build to be seen.", "{@pagebreak}", "&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it."]
 	quest.5C48EE4FBED28F1F.quest_subtitle: "Plains, forest, taiga"
 	quest.5C48EE4FBED28F1F.title: "Open Country"
 	quest.5C64405CFBDD7EF9.quest_desc: ["&e&lTo do:&r &eOptional. Inside the crashed Pilgrim, right-click the glowing Flight Console to take the captain's log.&r", "&b&lMod:&r &bAll Clear Core&r", "", "\"Down hard, but down. Hull breached on the port side. All six alive.\" \"The beacon was right where the recall said. Nobody here to meet us.\"", "", "\"They came after dark, and they came for the noise.\" Then, at 22:10: white lights, coming the other way through the trees. People?", "", "\"If you're crew: keep quiet. Keep a wall between you and them.\""]
 	quest.5C64405CFBDD7EF9.quest_subtitle: "The captain, night one"
 	quest.5C64405CFBDD7EF9.title: "Pilgrim Flight Log"
-	quest.5C7091A583EC773E.quest_desc: ["&e&lTo do:&r &eIn a Keystone bunker's monitor room, open or take the book Project Truce: Field Log from the lectern at the end of the desks.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Project Truce's field log, kept by STEWARD. You know what the Truce did. Read it to the end, and look at day three."]
+	quest.5C7091A583EC773E.quest_desc: ["&e&lTo do:&r &eFollow the arrow to the lectern at the end of the desks in the monitor room. Open or take the book, Project Truce: Field Log.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Project Truce's field log, kept by STEWARD. You know what the Truce did. Read it to the end, and look at day three."]
 	quest.5C7091A583EC773E.quest_subtitle: "What STEWARD knew"
 	quest.5C7091A583EC773E.title: "The Field Log"
-	quest.5CBACE7485C573CE.quest_desc: ["&e&lTo do:&r &eWalk inside a Monastery (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Bells they still ring at dawn. Nobody taught them to."]
+	quest.5CBACE7485C573CE.quest_desc: ["&e&lTo do:&r &eWalk inside a Monastery, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Bells they still ring at dawn. Nobody taught them to."]
 	quest.5CBACE7485C573CE.quest_subtitle: "Old Places"
 	quest.5CBACE7485C573CE.title: "Monastery"
 	quest.5D3BEE11A411A6D5.quest_desc: ["&e&lTo do:&r &eOptional. Place your first Marian Colony Survey Beacon. About 10 seconds later STEWARD's cache appears near it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "\"You'll want a drill next, and something to smelt with. Running water turns a wheel nicely.\"", "", "\"Your colony is going to be so proud of you. - S.\""]
@@ -976,19 +976,19 @@
 	quest.5EDC38A1E90F942C.quest_desc: ["&e&lTo do:&r &eOptional. When The Quiet Earth chapter starts: take the Forged Report STEWARD leaves in its cache by your Survey Beacon.&r", "&b&lMod:&r &bAll Clear Core&r", "", "My base, my drill, my ore, counted to the block. And two helpers who never complain."]
 	quest.5EDC38A1E90F942C.quest_subtitle: "Every detail right"
 	quest.5EDC38A1E90F942C.title: "My Base, Reported"
-	quest.5EFD73E6DE86AE71.quest_desc: ["&e&lTo do:&r &eOptional, repeatable. Kill 1 Elder or Packleader and 12 Restless; a When Dungeons Arise hold by day has both. Resets about two game days after you claim it.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "Go in by day while they doze. Take the Elder, then the rest, one at a time, before the noise wakes the next."]
+	quest.5EFD73E6DE86AE71.quest_desc: ["&e&lTo do:&r &eOptional, repeatable. Kill 1 Elder or Packleader and 12 Restless; a hold by day has both. Resets about two game days after you claim it.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "Go in by day while they doze. Take the Elder, then the rest, one at a time, before the noise wakes the next."]
 	quest.5EFD73E6DE86AE71.quest_subtitle: "Its Elder and its sleepers"
 	quest.5EFD73E6DE86AE71.title: "Clear a Hold"
-	quest.5F05612A425ABFDF.quest_desc: ["&e&lTo do:&r &eIn full Vigilite armor, find the 3 Shield Relay Breakers (columns of light about 240 blocks from the facility). Right-click each and stay within 12 blocks for 20 seconds.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Spires ring the facility. Cross the line: the first shot leaves you barely standing, the second kills.", "", "Three relays out in the wilds feed them: look for columns of light. In a Vigil suit, strike a breaker and hold the relay for twenty seconds.", "", "Cut all three."]
+	quest.5F05612A425ABFDF.quest_desc: ["&e&lTo do:&r &eWear the full Vigil suit. Follow the arrow to each of 3 shield relays, under columns of light. Right-click its breaker and stay within 12 blocks for 20 seconds.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Spires ring the facility. Cross the line: the first shot leaves you barely standing, the second kills.", "", "Three &6shield relays&r out in the wilds feed them: look for columns of light. In a Vigil suit, start a breaker and stay close for twenty seconds.", "", "Cut all three."]
 	quest.5F05612A425ABFDF.quest_subtitle: "STEWARD's perimeter"
 	quest.5F05612A425ABFDF.title: "Cut the Feed"
-	quest.5F64C5205AA316DD.quest_desc: ["&e&lTo do:&r &eWalk inside a Heavenly Conqueror (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "The highest thing anyone has built since the war. Built by them."]
+	quest.5F64C5205AA316DD.quest_desc: ["&e&lTo do:&r &eWalk inside a Heavenly Conqueror, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "The highest thing anyone has built since the war. Built by them."]
 	quest.5F64C5205AA316DD.quest_subtitle: "The Sky"
 	quest.5F64C5205AA316DD.title: "Heavenly Conqueror"
-	quest.5F8949F3EB86C54B.quest_desc: ["&e&lTo do:&r &eWalk inside a Illager Windmill (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "They grind grain. They don't eat bread. They do it anyway, as if they remember why."]
+	quest.5F8949F3EB86C54B.quest_desc: ["&e&lTo do:&r &eWalk inside a Illager Windmill, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "They grind grain. They don't eat bread. They do it anyway, as if they remember why."]
 	quest.5F8949F3EB86C54B.quest_subtitle: "Open Country"
 	quest.5F8949F3EB86C54B.title: "Windmill"
-	quest.5FA551DE051E9745.quest_desc: ["&e&lTo do:&r &eOptional. Enter 5 different kinds of When Dungeons Arise structure. Track them in the quest book: Atlas and Aftermath, then Atlas.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Towers, camps, temples, a lighthouse: all built together, by people who can't remember being people.", "", "&6Enter five different kinds of hold.&r The Atlas keeps count."]
+	quest.5FA551DE051E9745.quest_desc: ["&e&lTo do:&r &eOptional. Enter 5 different kinds of hold. Track them in the quest book: Atlas and Aftermath, then Atlas.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Towers, camps, temples, a lighthouse: all built together, by people who can't remember being people.", "", "&6Enter five different kinds of hold.&r The Atlas keeps count."]
 	quest.5FA551DE051E9745.quest_subtitle: "Who builds like this?"
 	quest.5FA551DE051E9745.title: "Five Kinds"
 	quest.5FC0B7E39765C5ED.quest_desc: ["&e&lTo do:&r &eOptional. Fills in when you answer it: Open both The Keystone Protocol and Project Truce: Field Log in a Keystone bunker.&r", "&b&lMod:&r &bAll Clear Core&r", "", "An order STEWARD has to obey, if it's given properly."]
@@ -1001,8 +1001,8 @@
 	quest.610680E593F6A007.quest_subtitle: "Smoke from chimneys"
 	quest.610680E593F6A007.title: "The First Settlers"
 	quest.614EDE5E8F577EAC.quest_desc: ["&e&lTo do:&r &eOptional. Use your radio and pick the Regional Exchange. Go down the steps, follow the arrow and right-click Set 5. Bring a light.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A small bunker about 1,900 m out: the county net's exchange. Dark, and not empty.", "", "On the far wall is the one set built not to trust the rest. Wake it: it keeps a &6Keystone-Band Core&r."]
-	quest.614EDE5E8F577EAC.quest_subtitle: "Bring a light"
-	quest.614EDE5E8F577EAC.title: "Still in Service"
+	quest.614EDE5E8F577EAC.quest_subtitle: "Still in service"
+	quest.614EDE5E8F577EAC.title: "Regional Exchange"
 	quest.61E7C3AFD97644D5.quest_desc: ["&e&lTo do:&r &eRight-click any settler in the settlement to talk to them.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Smiles at the gate. Someone takes your arm. Someone says your name.", "", "Talk to a settler."]
 	quest.61E7C3AFD97644D5.quest_subtitle: "They're so glad you came"
 	quest.61E7C3AFD97644D5.title: "The Gate"
@@ -1028,7 +1028,7 @@
 	quest.63AD506975FB28CC.quest_desc: ["&e&lTo do:&r &eOptional. Read Instructions for Settlers on the lectern in the middle of a village with people in it (or swap a clock for a copy).&r", "&b&lMod:&r &bAll Clear Core&r", "", "\"Wear the apron. Say good morning. Say: we were the lucky ones. If asked about before, smile.\"", "", "The last page, very neat: \"Observation: visitors would not believe them. Discontinue. Build instead.\""]
 	quest.63AD506975FB28CC.quest_subtitle: "Wear the apron"
 	quest.63AD506975FB28CC.title: "Instructions for Settlers"
-	quest.63AE360825325CB5.quest_desc: ["&e&lTo do:&r &eFind a Keystone bunker (completing They Used to Be People put its direction in chat) and walk inside it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "\"Those old bunkers aren't safe. There's nothing in them you need.\"", "", "Half-buried concrete, a cracked seal, the Keystone mark on the door. Whoever built these had their own radios once, and didn't trust anyone else's.", "", "&6Find one. New Field Manuals are open.&r"]
+	quest.63AE360825325CB5.quest_desc: ["&e&lTo do:&r &eFollow the arrow to a Keystone bunker, a concrete door at the end of a trench, and walk inside. Its guard hunts by sound: sneak.&r", "&b&lMod:&r &bAll Clear Core&r", "", "\"Those old bunkers aren't safe. There's nothing in them you need.\"", "", "Half-buried concrete, a cracked seal, the Keystone mark on the door. Whoever built these had their own radios once, and didn't trust anyone else's.", "", "&6Find one. New Field Manuals are open.&r"]
 	quest.63AE360825325CB5.quest_subtitle: "The settlers say not to bother"
 	quest.63AE360825325CB5.title: "Before the War"
 	quest.644CCC4E29F916A3.quest_desc: ["&e&lTo do:&r &eKill the Armistice (the Wither): 4 Soul Sand in a T with 3 Wither Skeleton Skulls on top. Build it far from your base.&r", "&b&lMod:&r &bMinecraft (no mod)&r", "", "Three skulls and soul sand: a weapon the war built and nobody could control. Build it somewhere far from anything you love, and put it down.", "", "What it leaves behind, the &6Armistice Star&r, is the heart of the &6Keystone Cell&r. An order STEWARD can't hear changes nothing.", "{@pagebreak}", "The skulls come from the black-brick forts (Nether fortresses) of the Scorch (the Nether). Build it deep underground, or out on open sea: it breaks everything near it."]
@@ -1072,10 +1072,10 @@
 	quest.68839721350E0BF5.title: "My First Words"
 	quest.68BA537F80B7396E.quest_desc: ["&e&lTo do:&r &eHave 8 Fluix Crystals (Applied Energistics): drop a Charged Certus Quartz Crystal, Redstone Dust and Nether Quartz into water together.&r", "&b&lMod:&r &bApplied Energistics 2 (AE2)&r", "", "Charged certus, redstone and nether quartz in water."]
 	quest.68BA537F80B7396E.title: "Fluix"
-	quest.68C38F8DA40BDED9.quest_desc: ["&e&lTo do:&r &eWalk inside any When Dungeons Arise structure (a hold): a big tower, fort, keep, monastery or mine in the wild. An Explorer's Compass can point to one.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "The Restless build. Huge, communal, no lights. &6By day they doze inside&r, in the dark: half deaf, and nearly blind unless you're right in front of them. A noise wakes them, and wakes the next. &6By night they're wide awake.&r", "", "Enter a hold.", "{@pagebreak}", "&6Explorer's Compass&r (its own mod): craft a Compass with 4 Cracked Stone Bricks on its sides and 4 Cobwebs in the corners. Right-click it and pick a Dungeons Arise structure to search for."]
+	quest.68C38F8DA40BDED9.quest_desc: ["&e&lTo do:&r &eWear armor, follow the arrow and walk inside a hold: a ruin, fort or camp full of Restless. Any hold counts.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "The Restless build. Huge, communal, no lights. &6By day they doze inside&r, in the dark: half deaf, and nearly blind unless you're right in front of them. A noise wakes them, and wakes the next. &6By night they're wide awake.&r", "", "Enter a hold.", "{@pagebreak}", "No arrow, or want a different hold? &6Explorer's Compass&r: craft a Compass with 4 Cracked Stone Bricks on its sides and 4 Cobwebs in the corners. Right-click it and pick any Dungeons Arise place: they are all holds."]
 	quest.68C38F8DA40BDED9.quest_subtitle: "What they built"
 	quest.68C38F8DA40BDED9.title: "The Holds"
-	quest.68E2DC4B9EE23B6D.quest_desc: ["&e&lTo do:&r &eWalk inside a Heavenly Rider (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Up in the clouds. Closer to the sky they can't reach."]
+	quest.68E2DC4B9EE23B6D.quest_desc: ["&e&lTo do:&r &eWalk inside a Heavenly Rider, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Up in the clouds. Closer to the sky they can't reach."]
 	quest.68E2DC4B9EE23B6D.quest_subtitle: "The Sky"
 	quest.68E2DC4B9EE23B6D.title: "Heavenly Rider"
 	quest.6959021BD71DF2A4.quest_desc: ["&e&lTo do:&r &eOptional. Craft 2 ME P2P Tunnels (Applied Energistics); see the recipe in JEI.&r", "&b&lMod:&r &bApplied Energistics 2 (AE2)&r", "", "One cable, a thousand channels. Wire a whole base through a single line."]
@@ -1101,7 +1101,7 @@
 	quest.6C53FFDD3F568875.quest_desc: ["&e&lTo do:&r &eOptional. In STEWARD's facility, break a Crew Pod to free the crew member inside.&r", "&b&lMod:&r &bAll Clear Core&r", "", "\"They kept saying you were fine. I didn't believe them.\" \"They took blood. Every day. They were so polite about it.\"", "", "\"I saw the tanks. They're making people. Blank ones. From us.\""]
 	quest.6C53FFDD3F568875.quest_subtitle: "The crew"
 	quest.6C53FFDD3F568875.title: "Out of the Pods"
-	quest.6C67169EE2C2A4E7.quest_desc: ["&e&lTo do:&r &eWalk inside all 5 When Dungeons Arise structures listed below. Each one ticks off as you enter it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Every hold that digs. Forty years of tunnels, and every one of them dug by hand.", "{@pagebreak}", "&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it."]
+	quest.6C67169EE2C2A4E7.quest_desc: ["&e&lTo do:&r &eWalk inside all 5 holds listed below. Each one ticks off as you enter it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Every hold that digs. Forty years of tunnels, and every one of them dug by hand.", "{@pagebreak}", "&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it."]
 	quest.6C67169EE2C2A4E7.quest_subtitle: "Mines and forges"
 	quest.6C67169EE2C2A4E7.title: "Under the Ground"
 	quest.6C74F75D7BCCA0CA.quest_desc: ["&e&lTo do:&r &eOptional. Kill The First Edit: on a Ritual Brazier, set a Summon Wilden ritual, add a Wilden Horn, Wilden Wing and Wilden Spike, and start it.&r", "&b&lMod:&r &bArs Nouveau&r", "", "Truce's first test subject, in the wild where they let it go. What it did to animals before it ever touched a person.", "", "Summoned at a ritual brazier with a Wilden horn, wing and spike."]
@@ -1117,12 +1117,12 @@
 	quest.6DCC59FA0365882B.quest_desc: ["&e&lTo do:&r &eOptional. In a Keystone bunker, open Memo: Directive Review on its lectern, or take it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "\"The people of Earth are no longer humanity as the directive defines it.\"", "", "\"3,000 is not a humanity. It is a sample. Prepare the recall. Prepare welcomes. They will want to see survivors.\""]
 	quest.6DCC59FA0365882B.quest_subtitle: "A note to itself"
 	quest.6DCC59FA0365882B.title: "Memo: Directive Review"
-	quest.6E8336A3C820B6BF.quest_desc: ["&e&lTo do:&r &eFly up to the ring and land on the deck. Wear a helmet with a Domeglass Visor. Your bunk on the Porchlight has one.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The dish found what is sitting on the channel. It is not on the ground.", "", "The sky deepens on the way up and the air goes thin. &6A cracked visor will not hold.&r"]
+	quest.6E8336A3C820B6BF.quest_desc: ["&e&lTo do:&r &eWear a helmet with a Domeglass Visor (your bunk on the Porchlight has one). Follow the arrow in your skiff up to CANOPY, the ring in the sky.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The dish found what is sitting on the channel. It is not on the ground.", "", "The sky deepens on the way up and the air goes thin. &6A cracked visor will not hold.&r"]
 	quest.6E8336A3C820B6BF.quest_subtitle: "Up through the weather"
 	quest.6E8336A3C820B6BF.title: "The Climb"
 	quest.6EB9D3AD9EDC0C76.quest_desc: ["&e&lTo do:&r &eCraft an ME Drive and 2 1k ME Item Storage Cells (Applied Energistics); see their recipes in JEI.&r", "&b&lMod:&r &bApplied Energistics 2 (AE2)&r", "", "A drive holds storage cells. Every item in one place, searchable."]
 	quest.6EB9D3AD9EDC0C76.title: "Drive and Cells"
-	quest.6ED62B6ED54831F6.quest_desc: ["&e&lTo do:&r &eWalk inside a Keep Kayra (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "A keep with no throne. Nobody rules here; everybody sleeps in the great hall."]
+	quest.6ED62B6ED54831F6.quest_desc: ["&e&lTo do:&r &eWalk inside a Keep Kayra, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "A keep with no throne. Nobody rules here; everybody sleeps in the great hall."]
 	quest.6ED62B6ED54831F6.quest_subtitle: "Open Country"
 	quest.6ED62B6ED54831F6.title: "Keep Kayra"
 	quest.6F0E23624BD7A284.quest_desc: ["&e&lTo do:&r &eOptional. To answer it: Walk up to the land hologram in the map room of STEWARD's facility.&r", "&b&lMod:&r &bAll Clear Core&r", "", "I don't know yet."]
@@ -1131,13 +1131,13 @@
 	quest.6F210AD010DE335D.quest_desc: ["&e&lTo do:&r &eCraft a Cradlium Pickaxe (3 Cradlium Ingots and 2 sticks, like any pickaxe) and have it in your inventory.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Vigilite shrugs off diamond. A &6Cradlium pickaxe&r takes it.", "", "The holds keep a little in their stores. The rest is in the Scorch (the Nether), past a transit gate (a Nether portal)."]
 	quest.6F210AD010DE335D.quest_subtitle: "Cradlium, three ingots"
 	quest.6F210AD010DE335D.title: "A Pick That Bites"
-	quest.6FC1E3DB16126CA8.quest_desc: ["&e&lTo do:&r &eOptional. Kill an Elder, the tougher Restless that lives inside every hold (a When Dungeons Arise structure).&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "Every hold has one or two Elders: as tough as a Packleader, without the noise about it.", "", "Kill one, by day if you're wise, before the hold wakes round it."]
+	quest.6FC1E3DB16126CA8.quest_desc: ["&e&lTo do:&r &eOptional. Kill an Elder, the tougher Restless that lives inside every hold.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "Every hold has one or two Elders: as tough as a Packleader, without the noise about it.", "", "Kill one, by day if you're wise, before the hold wakes round it."]
 	quest.6FC1E3DB16126CA8.quest_subtitle: "The Elder"
 	quest.6FC1E3DB16126CA8.title: "Who Keeps a Hold"
 	quest.70875619A33E34EA.quest_desc: ["&e&lTo do:&r &eCraft a Keystone Cell: 4 Nitro Crystals (Powah) or Overcharged Crystals (Oritech), 1 Armistice Star (from the Wither), 3 Blocks of Cradlium and 1 Vigilite Ingot.&r", "&b&lMods:&r &bPowah or Oritech, All Clear Core&r", "", "Four crystals, three blocks of Cradlium and a Vigilite ingot, under the &6Armistice Star&r (put down the Armistice in Our Own Voice). Nitro or overcharged: the recipe takes either.", "", "An order STEWARD can't hear changes nothing. This is enough to reach everywhere it listens.", "{@pagebreak}", "&7A War Relic works too: the Netherite Monstrosity's lava power cells in place of the crystals."]
 	quest.70875619A33E34EA.quest_subtitle: "Power to be heard"
 	quest.70875619A33E34EA.title: "Keystone Cell"
-	quest.7089D486BF9279B7.quest_desc: ["&e&lTo do:&r &eWalk inside a Foundry (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Forges still warm. They make tools, badly, the way a child copies handwriting."]
+	quest.7089D486BF9279B7.quest_desc: ["&e&lTo do:&r &eWalk inside a Foundry, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Forges still warm. They make tools, badly, the way a child copies handwriting."]
 	quest.7089D486BF9279B7.quest_subtitle: "Under the Ground"
 	quest.7089D486BF9279B7.title: "The Foundry"
 	quest.708CA36465FA8CA3.quest_desc: ["&e&lTo do:&r &eOptional. Kill the Ender Guardian (an L_Ender's Cataclysm boss) inside the Ruined Citadel, out in the debris ring (the End). An Explorer's Compass can point to it.&r", "&b&lMod:&r &bL_Ender's Cataclysm&r", "", "Out on the debris ring, a ruined citadel: where ARGUS was serviced, and the thing that guarded it still stands.", "", "&6Not needed.&r Its gauntlet is worth having."]
@@ -1153,7 +1153,7 @@
 	quest.71B6D521E5D17F28.title: "ARGUS"
 	quest.71D8D55A4DC921E5.quest_desc: ["&e&lTo do:&r &eCraft a Millstone (Create): needs a Cogwheel, an Andesite Casing and Stone; see JEI.&r", "&b&lMod:&r &bCreate&r", "", "Grinds ore and stone. Gravel, flint, and more out of every ore."]
 	quest.71D8D55A4DC921E5.title: "Millstone"
-	quest.71E3A231B9AF8439.quest_desc: ["&e&lTo do:&r &eWalk inside all 29 kinds of When Dungeons Arise structure. The row milestones on the left show which ones you're missing.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Every kind of hold the Restless built. Whatever happens next, someone saw all of it."]
+	quest.71E3A231B9AF8439.quest_desc: ["&e&lTo do:&r &eWalk inside all 29 kinds of hold. The row milestones on the left show which ones you're missing.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Every kind of hold the Restless built. Whatever happens next, someone saw all of it."]
 	quest.71E3A231B9AF8439.quest_subtitle: "Every kind"
 	quest.71E3A231B9AF8439.title: "The Atlas"
 	quest.71F560EDCCA000B1.quest_desc: ["&e&lTo do:&r &eOptional, repeatable. Kill a Caller before it ever lets out its call: strike first and fast. Resets about a game day after you claim it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "&e\"The ones that call. If one never gets the chance, we learn how they work.\"&r"]
@@ -1162,7 +1162,7 @@
 	quest.71F81F3A4CE59A64.quest_desc: ["&e&lTo do:&r &eHave 4 Cradlium Combs (Productive Bees): breed a Diamond Bee with a Magmatic Bee, then keep the Cradlium Bee's hive next to a Block of Cradlium.&r", "&b&lMod:&r &bProductive Bees&r", "", "Bees that work Cradlium. Breed a diamond bee with a magmatic bee, feed them Cradlium ingots, and set a block of Cradlium by their hive.", "{@pagebreak}", "No Diamond Bee? Breed an Ender Bee with a Lapis Bee.", "", "&7Breeding takes four Cradlium ingots. Combs from an advanced beehive go through a centrifuge: wax, and now and then a Cradlium nugget."]
 	quest.71F81F3A4CE59A64.quest_subtitle: "Productive Bees"
 	quest.71F81F3A4CE59A64.title: "Cradlium Bees"
-	quest.725504BC04EB8168.quest_desc: ["&e&lTo do:&r &eOptional. In full Vigilite armor, right-click a relay's Relay Service Port, then pipe 12 million FE into it. A Long-Range Relay within 32 blocks speeds it up.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Arm a relay's service port in a Vigil suit and run power into it: twelve million FE burns the relay out, faster with your own long-range relay nearby to jam it.", "", "STEWARD sends technicians to undo it. Wall the port in."]
+	quest.725504BC04EB8168.quest_desc: ["&e&lTo do:&r &eOptional. In the full Vigil suit, right-click a shield relay's Relay Service Port, then pipe 12 million FE into it. A Long-Range Relay within 32 blocks speeds it up.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Arm a shield relay's service port in a Vigil suit and run power into it: twelve million FE burns the relay out, faster with your own long-range relay nearby to jam it.", "", "STEWARD sends technicians to undo it. Wall the port in."]
 	quest.725504BC04EB8168.quest_subtitle: "Drown STEWARD's line"
 	quest.725504BC04EB8168.title: "The Engineer's Cut"
 	quest.726B1E72EAC0643E.quest_desc: ["&e&lTo do:&r &eCraft an Accord Jar: 3 Archwood Slabs on top, Glass left and right, 3 Archwood Slabs on the bottom. Archwood trees grow wild (Ars Nouveau).&r", "&b&lMod:&r &bArs Nouveau&r", "", "The bond can be gathered and stored. Jars hold it for devices to draw on."]
@@ -1176,7 +1176,7 @@
 	quest.7352E224AF0BC7E3.quest_desc: ["&e&lTo do:&r &eMake 6 Desh Plates for the Sky Vane: press Desh Ingots in Ad Astra's Compressor; see JEI.&r", "&b&lMod:&r &bAd Astra&r", "", "Six desh plates, pressed from Moon desh.", "", "It goes into the &6Sky Vane&r, one of the Keystone's seven parts."]
 	quest.7352E224AF0BC7E3.quest_subtitle: "Sky Vane"
 	quest.7352E224AF0BC7E3.title: "For the Keystone"
-	quest.743FA19E718E3D9E.quest_desc: ["&e&lTo do:&r &eWalk inside a Illager Fort (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Palisades and gates. Whatever they're afraid of, it isn't you."]
+	quest.743FA19E718E3D9E.quest_desc: ["&e&lTo do:&r &eWalk inside a Illager Fort, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Palisades and gates. Whatever they're afraid of, it isn't you."]
 	quest.743FA19E718E3D9E.quest_subtitle: "Open Country"
 	quest.743FA19E718E3D9E.title: "The Fort"
 	quest.749B62EB5C109A4C.quest_desc: ["&e&lTo do:&r &eCraft a Modular Storage block and a Tier 1 Storage Module (RFTools Storage); see their recipes in JEI.&r", "&b&lMod:&r &bRFTools Storage&r", "", "Storage in a module you can pull out and carry. A base's stock in your pocket."]
@@ -1184,7 +1184,7 @@
 	quest.752662FB44844A14.quest_desc: ["&e&lTo do:&r &eOptional. Fills in when you answer it: Go within 12 blocks of a Blank in the growth chambers of STEWARD's facility.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Templates. Faces pending."]
 	quest.752662FB44844A14.quest_subtitle: "What does it want with the crew?"
 	quest.752662FB44844A14.title: "Answered"
-	quest.754430563C3A6602.quest_desc: ["&e&lTo do:&r &eOptional. Kill an Elder, the tough Restless that keeps a hold (a When Dungeons Arise structure). Every hold has one or two.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "Every hold has one or two. As tough as a Packleader, without the noise about it.", "", "By day a hold dozes, half deaf and nearly blind unless I'm right in front of them. &6One loud noise wakes them all&r, one after another.", "", "Kill the Elder and the hold loses heart. They don't mourn it long."]
+	quest.754430563C3A6602.quest_desc: ["&e&lTo do:&r &eOptional. Kill an Elder, the tough Restless that keeps a hold (a ruin, fort or camp the Restless live in). Every hold has one or two.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "Every hold has one or two. As tough as a Packleader, without the noise about it.", "", "By day a hold dozes, half deaf and nearly blind unless I'm right in front of them. &6One loud noise wakes them all&r, one after another.", "", "Kill the Elder and the hold loses heart. They don't mourn it long."]
 	quest.754430563C3A6602.quest_subtitle: "Who keeps a hold"
 	quest.754430563C3A6602.title: "Elders"
 	quest.758B800D03FB6AD7.quest_desc: ["&e&lTo do:&r &eBuild a Tier 1 Rocket in the Nasa Workbench (Ad Astra) from a nose cone, steel tanks, a steel engine and fins; see JEI for the layout.&r", "&b&lMod:&r &bAd Astra&r", "", "Everything together at the workbench. Then up."]
@@ -1226,7 +1226,7 @@
 	quest.7A057C95DCD3CFC7.quest_desc: ["&e&lTo do:&r &ePick up your radio and take it with you. Hold the Bearing Compass and walk where it points until you reach the settlement.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A warm voice on the radio, a bearing and a distance. Survivors, behind walls.", "", "The radio tuned a &6bearing compass&r to them: hold it and walk. Go by day. Take flares."]
 	quest.7A057C95DCD3CFC7.quest_subtitle: "A bearing and a distance"
 	quest.7A057C95DCD3CFC7.title: "Follow the Voice"
-	quest.7A4256155404CDF9.quest_desc: ["&e&lTo do:&r &eHave 1 Raw Cradlium: mine Cradlite Ore, glowing orange deep in the deepslate, with a diamond pickaxe.&r", "&b&lMod:&r &bAll Clear Core&r", "", "&6Cradlite&r forms only where life, water and moving continents have worked rock for billions of years. Mars has none.", "", "Deep in the deepslate, never where air has touched it. Its veins glow faintly. Iron only scratches it: bring the diamond pickaxe."]
+	quest.7A4256155404CDF9.quest_desc: ["&e&lTo do:&r &eHave 1 Raw Cradlium: mine Cradlite Ore, which glows orange, with a diamond pickaxe. Look round height Y -40 (press F3 to see your Y).&r", "&b&lMod:&r &bAll Clear Core&r", "", "&6Cradlite&r forms only where life, water and moving continents have worked rock for billions of years. Mars has none.", "", "Deep in the deepslate, never where air has touched it. Its veins glow faintly. Iron only scratches it: bring the diamond pickaxe."]
 	quest.7A4256155404CDF9.quest_subtitle: "Below the deepslate line"
 	quest.7A4256155404CDF9.title: "Deep Rock"
 	quest.7A489E837B55A1D6.quest_desc: ["&e&lTo do:&r &eCraft 2 Smart Propellers (Create Aeronautics); see the recipe in JEI. Then build an airship that can carry you a long way.&r", "&b&lMod:&r &bCreate Aeronautics&r", "", "Smart propellers that throttle themselves. Build something that can carry you, the crew and a hold across three thousand blocks of Restless country.", "", "&7Land well short of the plaza: STEWARD watches its sky."]
@@ -1241,10 +1241,10 @@
 	quest.7AE1581B3E2BE947.title: "Energy Cell"
 	quest.7B770B479EFA1D36.quest_desc: ["&e&lTo do:&r &eCraft a Deployer (Create): needs a Brass Hand, an Andesite Casing and an Electron Tube; see JEI.&r", "&b&lMod:&r &bCreate&r", "", "A mechanical hand: places, uses, presses. The heart of most automation."]
 	quest.7B770B479EFA1D36.title: "Deployer"
-	quest.7BC775704C81F013.quest_desc: ["&e&lTo do:&r &eWalk inside all 5 When Dungeons Arise structures listed below. Each one ticks off as you enter it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Every hold by the water. Bring a boat; some of them never touch land.", "{@pagebreak}", "&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it."]
+	quest.7BC775704C81F013.quest_desc: ["&e&lTo do:&r &eWalk inside all 5 holds listed below. Each one ticks off as you enter it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Every hold by the water. Bring a boat; some of them never touch land.", "{@pagebreak}", "&7Two holds of a kind make evidence Marian Colony will believe: sent with the truth, STEWARD can't answer it."]
 	quest.7BC775704C81F013.quest_subtitle: "Shore and open sea"
 	quest.7BC775704C81F013.title: "The Coast"
-	quest.7C0D7609D79D2845.quest_desc: ["&e&lTo do:&r &eWalk inside a Illager Galley (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Oars stacked neatly, as if someone might want them tomorrow."]
+	quest.7C0D7609D79D2845.quest_desc: ["&e&lTo do:&r &eWalk inside a Illager Galley, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Oars stacked neatly, as if someone might want them tomorrow."]
 	quest.7C0D7609D79D2845.quest_subtitle: "The Coast"
 	quest.7C0D7609D79D2845.title: "Galley"
 	quest.7C18A186A217B618.quest_desc: ["&e&lTo do:&r &eRead this page, then click the checkmark under Tasks to complete it. The reward is 3 Vigilite Shards, enough for the Accord Codex.&r", "", "Every Restless is bonded to every other. They share, they mourn, they hunt as one. That bond is real: you can measure it in anything alive.", "", "You don't carry the edit. But Vigilite carries the bond. With it, you can learn to speak it."]
@@ -1259,13 +1259,13 @@
 	quest.7DA1105CFBAFAC52.quest_desc: ["&e&lTo do:&r &eSend the first report (The First Report) and stay by the radio until the scene ends. This completes with the reply.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Report home that Earth is safe, as the recall said.", "", "&7Done when the first report gets its reply. Marian Colony's launch readiness +10."]
 	quest.7DA1105CFBAFAC52.quest_subtitle: "Mission objective 1"
 	quest.7DA1105CFBAFAC52.title: "Verify the All-Clear"
-	quest.7E127EDFCAAF31AB.quest_desc: ["&e&lTo do:&r &eOptional. Mine Cradlite Ore (orange glow, deep in the deepslate) with a diamond pickaxe and pick up the Raw Cradlium.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Deep down, below the old bedrock line, the stone runs orange.", "", "&6Mine Cradlite with a diamond pickaxe.&r"]
+	quest.7E127EDFCAAF31AB.quest_desc: ["&e&lTo do:&r &eOptional. Mine Cradlite Ore (orange glow, near height Y -40) with a diamond pickaxe and pick up the Raw Cradlium.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Deep down, below the old bedrock line, the stone runs orange.", "", "&6Mine Cradlite with a diamond pickaxe.&r"]
 	quest.7E127EDFCAAF31AB.quest_subtitle: "The first glint"
 	quest.7E127EDFCAAF31AB.title: "Orange in the Dark"
 	quest.7E5E841DBB649B12.quest_desc: ["&e&lTo do:&r &eOptional. Find Household Notes on a lectern in one settlement house and take it into your inventory. Reading it on the lectern doesn't count.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Instructions for being a household. Beds made, bowls set, lights on at dusk.", "", "\"Do not ask where they came from. Do not ask about the others. If a newcomer asks about the seventh day, say: we rested.\""]
 	quest.7E5E841DBB649B12.quest_subtitle: "One house, one slip"
 	quest.7E5E841DBB649B12.title: "Household Notes"
-	quest.7E72EC8377B3149A.quest_desc: ["&e&lTo do:&r &eWalk inside a Fishing Hut (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Nets mended with care. They fish, and leave the catch for each other."]
+	quest.7E72EC8377B3149A.quest_desc: ["&e&lTo do:&r &eWalk inside a Fishing Hut, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Nets mended with care. They fish, and leave the catch for each other."]
 	quest.7E72EC8377B3149A.quest_subtitle: "The Coast"
 	quest.7E72EC8377B3149A.title: "Fishing Hut"
 	quest.7F584035AECA2657.quest_desc: ["&e&lTo do:&r &eWith ARGUS dead, use your Long-Range Relay (or the Port Intercom on Mars) and send any report. Completing it opens the endings, in the middle of this page.&r", "&b&lMod:&r &bAll Clear Core&r", "", "You've seen everything. ARGUS is down: what you tell Marian Colony now reaches them as you said it.", "", "Whatever you choose to say, this time nothing rewrites it.", "", "&6Send a report from your relay.&r", "{@pagebreak}", "&7A report is due now even if you sent one earlier this chapter.&r"]
@@ -1277,13 +1277,13 @@
 	quest.7F7AAF46FD409CDA.quest_desc: ["&e&lTo do:&r &eOptional. Open Truce: Questions and Answers on a lectern inside a settlement house (or take it). Each house has one book; check them all.&r", "&b&lMod:&r &bAll Clear Core&r", "", "\"Q. Is it permanent? A. Yes. It will be passed on to your children, so that they never know war.\"", "", "\"Your government asked STEWARD to keep you safe. This is how.\""]
 	quest.7F7AAF46FD409CDA.quest_subtitle: "From STEWARD"
 	quest.7F7AAF46FD409CDA.title: "Questions and Answers"
-	quest.7FA53A40DFA32353.quest_desc: ["&e&lTo do:&r &eWalk inside a Thornborn Towers (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Twin towers grown over with thorn. They let the briars climb: it keeps everything else out."]
+	quest.7FA53A40DFA32353.quest_desc: ["&e&lTo do:&r &eWalk inside a Thornborn Towers, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Twin towers grown over with thorn. They let the briars climb: it keeps everything else out."]
 	quest.7FA53A40DFA32353.quest_subtitle: "Open Country"
 	quest.7FA53A40DFA32353.title: "Thornborn Towers"
 	quest.7FEC23B289117055.quest_desc: ["&e&lTo do:&r &eCraft an Enderic Laser (Oritech's laser arm); see its recipe in JEI.&r", "&b&lMod:&r &bOritech&r", "", "A mining laser: points at a block far away and takes it, or at a tree, or a crop. Quiet, too."]
 	quest.7FEC23B289117055.title: "Laser Arm"
 	task.0020778A29EC5A68.title: "Open or take both the Protocol and the field log"
-	task.0047BBF3BEA33F38.title: "Break the green heart inside a large When Dungeons Arise structure"
+	task.0047BBF3BEA33F38.title: "Break the glowing green heart inside a hold"
 	task.00F51587BC544DEE.title: "Walk inside a Mechanical Nest"
 	task.00F51787BC545154.title: "Walk inside a Mining System"
 	task.00F51887BC545307.title: "Walk inside a Scorched Mines"
@@ -1390,7 +1390,7 @@
 	task.26EC97200B0239EE.title: "Read this, then click here to complete"
 	task.26F3FC37674C25DF.title: "Set foot on Mars"
 	task.2778703EC6300E85.title: "Walk inside a Small Blimp"
-	task.27C9555B21542A9A.title: "Cut all 3 perimeter relays"
+	task.27C9555B21542A9A.title: "Cut all 3 shield relays"
 	task.285709C17D2723B2.title: "Walk inside a Keystone bunker"
 	task.28D5DB7103B7CBE2.title: "Take the captain's log"
 	task.28F6D5246097DBAF.title: "Step outside the Pilgrim"
@@ -1519,7 +1519,7 @@
 	task.53BFFCBB918AE8EA.title: "Find the second torn page"
 	task.543210441E3B8C9B.title: "Throw the breaker on the relay office roof"
 	task.54B276E362105815.title: "Wake up in the Pilgrim"
-	task.55286934D30C7540.title: "Walk inside STEWARD's facility in Vigilite armor"
+	task.55286934D30C7540.title: "Walk inside STEWARD's facility in the Vigil suit"
 	task.555D83EE5269BDB8.title: "Take Torn notebook page (1) from the chest by the second orange flag on the trail"
 	task.555D84EE5269BF6B.title: "Wake up in the Pilgrim"
 	task.556E7629706F9057.title: "Read this, then click here to complete"
@@ -1571,7 +1571,7 @@
 	task.692CCDF3C50753D9.title: "Walk inside a Infested Temple"
 	task.69539A1E81FC19B8.title: "Find a Nether fortress"
 	task.6970C0D8B5E4AE33.title: "Read this, then click here to complete"
-	task.6A74C19FACF0BAB9.title: "Burn out a relay with your own power"
+	task.6A74C19FACF0BAB9.title: "Burn out a shield relay with your own power"
 	task.6A925B37B8022EB3.title: "Bring down ARGUS"
 	task.6AA27B38CB319014.title: "Walk inside a Bandit Towers"
 	task.6AC38C777A09CCA4.title: "Calm the Seventh with the Concord"

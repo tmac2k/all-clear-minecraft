@@ -12,7 +12,7 @@ final class Ch7Facility {
 
         c.quest("why", 0, 0).title("Where They Took Them").icon("allclear:steward_hex_node").shape("hexagon").size(1.25).after("ch6.report").hideLines()
                 .subtitle("Your crew")
-                .todo("Read this page, then click the checkmark under Tasks to complete it. Then follow the compass in your pack from survey pylon to survey pylon.")
+                .todo("Read this page, then click the checkmark under Tasks. Then follow the arrow, or the Facility Compass in your pack, from survey pylon to survey pylon.")
                 .desc("Black glass, about 3,000 blocks from the Pilgrim. That's where your crew went.",
                         "",
                         "&6Survey pylons&r mark the way: fallen masts with a cyan light, one about every 500 blocks.",
@@ -25,55 +25,55 @@ final class Ch7Facility {
 
         c.quest("feed", 1.25, -1.5).title("Cut the Feed").icon("minecraft:lightning_rod").after("why")
                 .subtitle("STEWARD's perimeter")
-                .todo("In full Vigilite armor, find the 3 Shield Relay Breakers (columns of light about 240 blocks from the facility). Right-click each and stay within 12 blocks for 20 seconds.")
+                .todo("Wear the full Vigil suit. Follow the arrow to each of 3 shield relays, under columns of light. Right-click its breaker and stay within 12 blocks for 20 seconds.")
                 .desc("Spires ring the facility. Cross the line: the first shot leaves you barely standing, the second kills.",
                         "",
-                        "Three relays out in the wilds feed them: look for columns of light. In a Vigil suit, strike a breaker and hold the relay for twenty seconds.",
+                        "Three &6shield relays&r out in the wilds feed them: look for columns of light. In a Vigil suit, start a breaker and stay close for twenty seconds.",
                         "",
                         "Cut all three.")
-                .event("perimeter_down", "Cut all 3 perimeter relays")
+                .event("perimeter_down", "Cut all 3 shield relays")
                 .give("minecraft:golden_apple", 2).loot("tier3").xp(200);
 
         c.quest("backfeed", 1.25, -3).title("The Engineer's Cut").icon("minecraft:redstone_block").after("feed").optional()
                 .subtitle("Drown STEWARD's line")
-                .todo("Optional. In full Vigilite armor, right-click a relay's Relay Service Port, then pipe 12 million FE into it. A Long-Range Relay within 32 blocks speeds it up.")
-                .desc("Arm a relay's service port in a Vigil suit and run power into it: twelve million FE burns the relay out, faster with your own long-range relay nearby to jam it.",
+                .todo("Optional. In the full Vigil suit, right-click a shield relay's Relay Service Port, then pipe 12 million FE into it. A Long-Range Relay within 32 blocks speeds it up.")
+                .desc("Arm a shield relay's service port in a Vigil suit and run power into it: twelve million FE burns the relay out, faster with your own long-range relay nearby to jam it.",
                         "",
                         "STEWARD sends technicians to undo it. Wall the port in.")
-                .event("relay_backfed", "Burn out a relay with your own power")
+                .event("relay_backfed", "Burn out a shield relay with your own power")
                 .loot("tier3").xp(200);
 
         c.quest("enter", 2.5, 0).title("Black Glass").icon("allclear:black_glossy_panel").after("feed")
                 .subtitle("STEWARD's facility")
-                .todo("Wear full Vigilite (or Hexium) armor and walk inside STEWARD's facility, after all 3 relays are cut.")
+                .todo("Wear the full Vigil suit (or better) and follow the arrow into STEWARD's facility, once all 3 shield relays are cut.")
                 .desc("Get inside. Its sentries see in a cone in front of them: stay out of it, or be ready.")
-                .event("facility_entered", "Walk inside STEWARD's facility in Vigilite armor")
+                .event("facility_entered", "Walk inside STEWARD's facility in the Vigil suit")
                 .give("minecraft:golden_apple", 2).xp(150);
 
         c.quest("blanks", 4, -1.5).title("The New Humanity").icon("allclear:blank_spawn_egg").after("enter")
                 .subtitle("Growth chambers")
-                .todo("Inside the facility, find the growth chambers and get within 12 blocks of a Blank (a half-formed figure).")
+                .todo("Inside the facility, follow the arrow to the growth chambers and get within 12 blocks of a Blank (a half-formed figure).")
                 .desc("Rows of figures, blank and half formed.")
                 .event("blanks_seen", "Get close to a Blank in the growth chambers")
                 .loot("tier3").xp(120);
 
         c.quest("map", 6, -1.5).title("The Map Room").icon("allclear:hologram_land").shape("hexagon").size(1.25).after("blanks")
                 .subtitle("Lights on the map")
-                .todo("Inside the facility, find the map room and stand within 6 blocks of the hologram of the Earth.")
+                .todo("Inside the facility, follow the arrow to the map room and stand within 6 blocks of the hologram of the Earth.")
                 .desc("A hologram of the Earth, with lights on it.")
                 .event("map_room", "Stand by the hologram in the map room")
                 .loot("tier3").xp(200);
 
         c.quest("pods", 4, 1.5).title("Five Pods").icon("allclear:crew_pod").after("enter")
                 .subtitle("They're alive")
-                .todo("Inside the facility, break a Crew Pod to free the crew member inside. They follow you.")
+                .todo("Inside the facility, follow the arrow to the pods room and break a Crew Pod to free the crew member inside. They follow you.")
                 .desc("Break a pod and whoever is inside stumbles out and follows you. Get them home.")
                 .event("crew_freed", "Break a pod to free a crew member")
                 .loot("tier3").xp(200);
 
         c.quest("likeness", 6, 3).title("The Likeness").icon("minecraft:armor_stand").shape("gear").size(1.5).after("pods")
                 .subtitle("It wears your face")
-                .todo("Kill the Likeness, a copy of you that appears after you break the first Crew Pod. Be within 32 blocks when it dies.")
+                .todo("Kill the Likeness, a copy of you that appears after you break the first Crew Pod. The arrow points to it.")
                 .desc("The moment the first pod breaks, STEWARD sends someone wearing your face, your suit, your name.")
                 .event("likeness_down", "Kill the Likeness")
                 .choice("allclear:vigilite_ingot*8", "ae2:fluix_crystal*16", "minecraft:totem_of_undying*1").xp(400);

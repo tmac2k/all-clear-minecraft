@@ -47,7 +47,7 @@ final class Bestiary {
 
         c.quest("elder", 4, 0).title("Elders").icon("minecraft:bell").optional().secret().after("ch4.hold")
                 .subtitle("Who keeps a hold")
-                .todo("Optional. Kill an Elder, the tough Restless that keeps a hold (a When Dungeons Arise structure). Every hold has one or two.")
+                .todo("Optional. Kill an Elder, the tough Restless that keeps a hold (a ruin, fort or camp the Restless live in). Every hold has one or two.")
                 .desc("Every hold has one or two. As tough as a Packleader, without the noise about it.",
                         "",
                         "By day a hold dozes, half deaf and nearly blind unless I'm right in front of them. &6One loud noise wakes them all&r, one after another.",
@@ -96,7 +96,7 @@ final class Bestiary {
 
         c.quest("choir", 8, 0).title("The Choir").icon("allclear:vigilite_heart").optional().secret().after("ch4.hold")
                 .subtitle("All in time")
-                .todo("Optional. In The Quiet Earth chapter or later, walk into any hold (When Dungeons Arise structure). Until you've broken a Choir's heart, one forms deeper inside it.")
+                .todo("Optional. In The Quiet Earth chapter or later, walk into any hold (a ruin, fort or camp the Restless live in). A Choir forms inside until you break one's heart.")
                 .desc("Deep in a hold: a pale green light, and a ring of them round it, swaying together like they're singing.",
                         "",
                         "While the heart stands they heal and shrug off blows. Fighting the ring is a waste of time.",
