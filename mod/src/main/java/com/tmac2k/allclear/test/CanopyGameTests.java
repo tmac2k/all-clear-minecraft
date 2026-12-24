@@ -100,6 +100,23 @@ public final class CanopyGameTests {
         h.succeed();
     }
 
+    /** The suit is upgraded at a smithing table long before the ring: the visor has to come along, and any helmet takes one. */
+    @GameTest(template = "platform", batch = "canopy_visor")
+    public static void theVisorSurvivesAnUpgrade(GameTestHelper h) {
+        var level = h.getLevel();
+        java.util.function.Function<String, ItemStack> item = id -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(id)));
+        var in = new net.minecraft.world.item.crafting.SmithingRecipeInput(item.apply("allclear:cradle_upgrade_template"), sealedHelmet(), item.apply("allclear:cradlium_plating"));
+        var recipe = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMITHING, in, level);
+        h.assertTrue(recipe.isPresent(), "the survey helmet upgrades");
+        ItemStack out = recipe.get().value().assemble(in, level.registryAccess());
+        h.assertTrue(out.is(item.apply("allclear:cradlium_helmet").getItem()) && com.tmac2k.allclear.item.DomeglassVisorItem.sealed(out), "and keeps its visor, got " + out);
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.setItemSlot(EquipmentSlot.HEAD, item.apply("allclear:vigilite_helmet"));
+        h.assertTrue(com.tmac2k.allclear.item.DomeglassVisorItem.fitWorn(p) && com.tmac2k.allclear.item.DomeglassVisorItem.sealed(p), "a Vigil helmet takes one");
+        level.getServer().getPlayerList().remove(p);
+        h.succeed();
+    }
+
     // ---------------------------------------------------------------- the design, walked
 
     private static boolean lockShut;

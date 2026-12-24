@@ -458,6 +458,11 @@ public final class CanopyStory {
     /** How long after the offer begins before the button takes it: nobody answers a question by double-clicking. */
     static final int OFFER_BEAT = 40;
 
+    /** Whether anybody aboard, this player among them, has a relay of their own on the air. */
+    public static boolean relayAboard(ServerPlayer p) {
+        return Story.has(p, "relay_online") || aboard(p.server.overworld(), Canopy.Data.get(p.server)).stream().anyMatch(q -> Story.has(q, "relay_online"));
+    }
+
     /** What either control says when there is nothing left for it to do, or not yet. Returns true when the control has been dealt with. */
     private static boolean notYet(ServerLevel level, Canopy.Data d, ServerPlayer p) {
         CompoundTag s = d.story;
@@ -482,7 +487,7 @@ public final class CanopyStory {
         }
         if (s.getInt(OFFER) == ACCEPTED) return true;
         // With no relay of anybody's on the air there is no reply to clear the channel for.
-        if (aboard(level, d).stream().noneMatch(q -> Story.has(q, "relay_online"))) {
+        if (!relayAboard(p)) {
             Thoughts.think(p, "canopy_no_relay");
             bar(p, "message.allclear.canopy.no_relay");
             return true;
@@ -616,6 +621,10 @@ public final class CanopyStory {
         Scenes.afterThoughts(p, 40, () -> Thoughts.think(p, accepted(p.server) ? "canopy_jam_self_accept" : "canopy_jam_self"));
         p.sendSystemMessage(Component.translatable("message.allclear.canopy.relit", pylon + 1).withStyle(ChatFormatting.GOLD));
         return d.origin.offset(core);
+    }
+
+    public static boolean noneRelit(MinecraftServer server) {
+        return CanopyStation.relit(Canopy.Data.get(server).bits) < 0;
     }
 
     /** The jam is over some other way (it ran out, its mast fell): the pylon STEWARD relit for it goes dark again. */

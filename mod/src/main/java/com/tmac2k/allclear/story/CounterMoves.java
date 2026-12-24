@@ -26,14 +26,14 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 /**
  * C12: STEWARD answers two Keystone parts, once per world each, against the maker, while it stands. The first tuned
  * Marian Uplink raises a <b>jamming mast</b> near your relay: reports and shipments fail until you find it and break
- * its core (or three days pass, STEWARD forging each day it stood). The Mandate Seal brings a <b>raid</b>: the next
+ * its core. It waits for you: nothing runs out and nothing gets worse. The card points to it. The Mandate Seal brings a <b>raid</b>: the next
  * dusk, your own Likeness and three of STEWARD's figures walk up to your base. Neither can lock progress.
  */
 public final class CounterMoves {
     private CounterMoves() {}
 
-    static final String JAM_POS = "JamPos", JAM_DAY = "JamDay", JAM_FORGED = "JamForgedDay", RAID_DAY = "RaidDay", RAID_WAITED = "RaidWaited";
-    public static final int JAM_DAYS = 3, JAM_MIN = 120, JAM_MAX = 200, MAST = 12;
+    static final String JAM_POS = "JamPos", RAID_DAY = "RaidDay", RAID_WAITED = "RaidWaited";
+    public static final int JAM_MIN = 120, JAM_MAX = 200, MAST = 12;
     static final String RAID_TAG = "allclear_raid";
 
     public static void register(IEventBus bus) {
@@ -55,8 +55,6 @@ public final class CounterMoves {
         if (pylon != null) {
             CompoundTag jam = StoryEvents.data(p);
             jam.putLong(JAM_POS, pylon.asLong());
-            jam.putLong(JAM_DAY, p.serverLevel().getDayTime() / 24000L);
-            jam.putLong(JAM_FORGED, p.serverLevel().getDayTime() / 24000L);
             Story.award(p, "counter_jam");
             return true;
         }
@@ -71,9 +69,6 @@ public final class CounterMoves {
         BlockPos core = raiseMast(level, base);
         CompoundTag d = StoryEvents.data(p);
         d.putLong(JAM_POS, core.asLong());
-        long day = level.getDayTime() / 24000L;
-        d.putLong(JAM_DAY, day);
-        d.putLong(JAM_FORGED, day);
         for (int i = 0; i < 2; i++) {
             FacsimileEntity f = ModEntities.FACSIMILE.get().spawn(level, base.offset(i == 0 ? 3 : -3, 0, 2), MobSpawnType.EVENT);
             if (f == null) continue;
@@ -104,6 +99,12 @@ public final class CounterMoves {
         return StoryEvents.data(p).contains(JAM_POS);
     }
 
+    /** The core to break, while this player's relay is jammed. */
+    @Nullable
+    static GlobalPos jamSpot(ServerPlayer p) {
+        return jammed(p) ? GlobalPos.of(Level.OVERWORLD, BlockPos.of(StoryEvents.data(p).getLong(JAM_POS))) : null;
+    }
+
     /** From the relay: true (and a message) when the jam stops a report or a shipment. */
     public static boolean refuse(ServerPlayer p) {
         if (!jammed(p)) return false;
@@ -119,11 +120,17 @@ public final class CounterMoves {
         }
     }
 
+    /** Somebody else broke this player's core while they were away: the ring has none lit, or there is nothing on the mast's footing. */
+    private static boolean gone(ServerPlayer p) {
+        BlockPos core = BlockPos.of(StoryEvents.data(p).getLong(JAM_POS));
+        if (core.getY() > com.tmac2k.allclear.sky.Canopy.THIN_AIR_Y) return com.tmac2k.allclear.sky.CanopyStory.noneRelit(p.server);
+        ServerLevel level = p.server.overworld();
+        return level.isLoaded(core) && !level.getBlockState(core).is(ModBlocks.JAMMER_CORE.get());
+    }
+
     static void unjam(ServerPlayer p, boolean broken) {
         CompoundTag d = StoryEvents.data(p);
         d.remove(JAM_POS);
-        d.remove(JAM_DAY);
-        d.remove(JAM_FORGED);
         if (!broken) com.tmac2k.allclear.sky.CanopyStory.jamOver(p.server);   // slice E: the pylon relit for it goes dark again
         if (broken) {
             Story.award(p, "counter_unjam");
@@ -205,7 +212,7 @@ public final class CounterMoves {
 
     // ---------------------------------------------------------------- the clock
 
-    /** Once a second from the player tick: the raid at dusk, and the jam's days. */
+    /** Once a second from the player tick: the raid at dusk, and a jam that has nobody behind it any more. */
     static void tick(ServerPlayer p) {
         CompoundTag d = StoryEvents.data(p);
         long t = p.level().getDayTime(), day = t / 24000L, tod = t % 24000L;
@@ -213,13 +220,7 @@ public final class CounterMoves {
             if (active(p)) raid(p);
             else d.remove(RAID_DAY);
         }
-        if (d.contains(JAM_POS)) {
-            if (!active(p) || day - d.getLong(JAM_DAY) >= JAM_DAYS) { unjam(p, false); return; }
-            if (day > d.getLong(JAM_FORGED)) {
-                d.putLong(JAM_FORGED, day);
-                OwnVoice.forge(p.server, 5);   // STEWARD speaks for you while you can't
-            }
-        }
+        if (d.contains(JAM_POS) && (!active(p) || gone(p))) unjam(p, false);
     }
 
     static String bearing(BlockPos from, BlockPos to) {

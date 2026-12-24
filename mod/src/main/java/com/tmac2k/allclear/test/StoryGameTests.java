@@ -122,7 +122,7 @@ public final class StoryGameTests {
             h.assertTrue(o.id().equals("porchlight") && o.target() != null && o.target().pos().getY() > 100, "after the report the card points up at the light, got " + o);
             Story.award(p, "porchlight_aboard");
             h.assertTrue(Guidance.current(p).id().equals("ship_bunk"), "then the bunk, got " + Guidance.current(p).id());
-            Story.award(p, "cradlite_found");
+            p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE));
             h.assertTrue(!Guidance.current(p).id().equals("ship_bunk"), "whoever gets on with the mine is not sent back up");
             h.succeed();
         } finally {
@@ -340,6 +340,11 @@ public final class StoryGameTests {
             h.assertTrue(o.id().equals("ear"), "online: nothing hears it, so the ear next, got " + o.id());
             for (String e : new String[]{"horizon_found", "horizon_cleared", "horizon_power", "horizon_lens", "horizon_linked", "canopy_found"}) Story.award(p, e);
             o = Guidance.current(p);
+            if (o.id().equals("ring_visor")) {
+                h.assertTrue(o.target() != null, "no visor: an arrow to the bunk that has one");
+                p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, com.tmac2k.allclear.item.DomeglassVisorItem.fitted());
+                o = Guidance.current(p);
+            }
             h.assertTrue(o.id().equals("ring_aboard"), "the ear done: up to what it found, got " + o.id());
             String[][] beats = {{"canopy_aboard", "ring_offer"}, {"canopy_offer", "ring_cut"}, {"carrier_cut", "contact"}};
             for (String[] b : beats) {

@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * A visor cut from domeglass (Line of Sight). The survey helmet's own visor cracked in the crash; this one
- * replaces it, and the suit seals for thin air. Use it with the helmet on.
+ * replaces it, and the suit seals for thin air. It goes into any helmet: use it with one on.
  */
 public class DomeglassVisorItem extends Item {
     static final String TAG = "allclear_domeglass";
@@ -38,10 +38,16 @@ public class DomeglassVisorItem extends Item {
 
     public static boolean sealed(ItemStack helmet) {
         CustomData data = helmet.get(DataComponents.CUSTOM_DATA);
-        return helmet.is(SurveySuit.HELMET.get()) && data != null && data.contains(TAG);
+        return !helmet.isEmpty() && data != null && data.contains(TAG);
     }
 
-    private static void fit(ItemStack helmet) {
+    /** Any helmet takes one, and keeps it through every upgrade at a smithing table (the item's data goes with it). */
+    private static boolean helmet(ItemStack stack) {
+        return stack.getItem() instanceof net.minecraft.world.item.ArmorItem a && a.getEquipmentSlot() == EquipmentSlot.HEAD;
+    }
+
+    /** Puts a visor into a helmet. */
+    public static void fit(ItemStack helmet) {
         CustomData.update(DataComponents.CUSTOM_DATA, helmet, tag -> tag.putBoolean(TAG, true));
         helmet.update(DataComponents.LORE, ItemLore.EMPTY, lore -> lore.withLineAdded(
                 Component.translatable("tooltip.allclear.domeglass_fitted").withStyle(s -> s.withColor(ChatFormatting.GOLD).withItalic(false))));
@@ -54,10 +60,10 @@ public class DomeglassVisorItem extends Item {
         return helmet;
     }
 
-    /** Fits a visor to the survey helmet this player is wearing. False if they wear none, or it has one. */
+    /** Fits a visor to the helmet this player is wearing. False if they wear none, or it has one. */
     public static boolean fitWorn(ServerPlayer player) {
         ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
-        if (!helmet.is(SurveySuit.HELMET.get()) || sealed(helmet)) return false;
+        if (!helmet(helmet) || sealed(helmet)) return false;
         fit(helmet);
         player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 1F, 1.4F);
         player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1F, 0.8F);
@@ -69,7 +75,7 @@ public class DomeglassVisorItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
-        if (!helmet.is(SurveySuit.HELMET.get())) {
+        if (!helmet(helmet)) {
             if (!level.isClientSide) player.displayClientMessage(Component.translatable("message.allclear.visor_no_helmet"), true);
             return InteractionResultHolder.fail(held);
         }

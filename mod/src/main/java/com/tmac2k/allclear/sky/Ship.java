@@ -826,6 +826,7 @@ public final class Ship {
         p.setRespawnPosition(Level.OVERWORLD, wake, 0F, true, false);
         Thoughts.speak(p, "porchlight_bunk", VOICE);
         if (Story.award(p, "porchlight_bunk")) visor(p);
+        else com.tmac2k.allclear.item.DomeglassVisorItem.fitWorn(p);   // a new helmet since: the bunk sees to that one too
         level.playSound(null, event.getPos(), net.minecraft.sounds.SoundEvents.WOOL_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1F, 0.8F);
         event.setCanceled(true);
         event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);

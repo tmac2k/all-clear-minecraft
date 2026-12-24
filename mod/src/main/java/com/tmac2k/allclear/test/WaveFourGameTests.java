@@ -86,10 +86,14 @@ public final class WaveFourGameTests {
         h.assertTrue(h.getLevel().getBlockState(base.above(CounterMoves.MAST)).is(net.minecraft.world.level.block.Blocks.IRON_BARS), "the mast is twelve high");
         StoryEvents.data(p).putLong("JamPos", core.asLong());
         h.assertTrue(CounterMoves.jammed(p) && CounterMoves.refuse(p), "a jammed relay refuses");
+        Story.award(p, "wake");
+        var card = com.tmac2k.allclear.story.Guidance.current(p);
+        h.assertTrue(card.id().equals("jam_mast") && card.target() != null && card.target().pos().equals(core), "the card points to the core, got " + card);
         h.getLevel().destroyBlock(core, false, p);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.BlockEvent.BreakEvent(h.getLevel(), core,
                 ModBlocks.JAMMER_CORE.get().defaultBlockState(), p));
         h.assertTrue(!CounterMoves.jammed(p), "breaking the core clears the jam");
+        h.assertTrue(!com.tmac2k.allclear.story.Guidance.current(p).id().startsWith("jam"), "and the card moves on");
         h.succeed();
     }
 

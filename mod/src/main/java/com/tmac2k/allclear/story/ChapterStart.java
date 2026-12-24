@@ -83,10 +83,7 @@ public final class ChapterStart {
         StoryGates.syncAll(p.server);
         if (!kitted) {
             LandingPoint.kit(p);
-            // The Vigil helmet goes in the pack: only the survey helmet takes a domeglass visor, and the ring has thin air outside.
-            var vigil = p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).copy();
-            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, com.tmac2k.allclear.item.DomeglassVisorItem.fitted());
-            p.getInventory().add(vigil);
+            com.tmac2k.allclear.item.DomeglassVisorItem.fitWorn(p);   // the ring has thin air outside
         }
         p.setGameMode(GameType.SURVIVAL);
         Thoughts.drop(p, "");       // whatever the skipped chapters had left to say

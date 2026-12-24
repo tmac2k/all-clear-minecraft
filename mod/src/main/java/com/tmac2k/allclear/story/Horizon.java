@@ -1836,11 +1836,18 @@ public final class Horizon {
             Guidance.Step.events("ear_clear", CLEARED, CANOPY_FOUND).at(Horizon::packSpot),
             Guidance.Step.event("ear_turn", CANOPY_FOUND).at(Horizon::deskSpot).counting(7, p -> Math.min(7, Data.get(p.server).meter())),
             // What the dish found, beat by beat, with the marker on the station itself.
+            // Without a visor the deck hurts: the bunk on the Porchlight has one.
+            Guidance.Step.when("ring_visor", p -> Guidance.any(p, "canopy_aboard", "canopy_offer", "carrier_cut")
+                    || com.tmac2k.allclear.item.DomeglassVisorItem.sealed(p) || Guidance.bunk(p) == null).at(Guidance::bunk),
             Guidance.Step.events("ring_aboard", "canopy_aboard", "canopy_offer", "carrier_cut").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "aboard")),
             Guidance.Step.events("ring_offer", "canopy_offer", "carrier_cut").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "lever")),
             Guidance.Step.event("ring_cut", "carrier_cut").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "fight")));
 
-    private static final List<Guidance.Step> DISH_STEPS = STEPS.subList(1, 4), RING_STEPS = STEPS.subList(4, STEPS.size());
+    private static final List<Guidance.Step> DISH_STEPS = STEPS.subList(1, 4);
+    /** Aboard the ring. Whoever flies up before anybody has a relay on the air is told so: the lever does nothing yet. */
+    static final List<Guidance.Step> RING_STEPS = List.of(STEPS.get(5),
+            Guidance.Step.when("ring_relay", p -> Guidance.any(p, "canopy_offer", "carrier_cut") || com.tmac2k.allclear.sky.CanopyStory.relayAboard(p)),
+            STEPS.get(6), STEPS.get(7));
 
     /** The steps of the place a player stands in, whatever chapter they are in: the dish's site, or the station. Empty anywhere else. */
     static List<Guidance.Step> stepsAt(ServerPlayer p) {

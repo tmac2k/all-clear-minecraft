@@ -131,7 +131,12 @@ public final class Guidance {
 
     /** Nobody has to go up: getting on with the mine is as good an answer, and the card moves on. */
     private static boolean pastShip(ServerPlayer p) {
-        return any(p, "porchlight_bunk", "cradlite_found", "beacon_placed") || com.tmac2k.allclear.sky.Ship.Data.get(p.server).origin() == null;
+        if (any(p, "porchlight_bunk", "cradlite_found", "beacon_placed") || com.tmac2k.allclear.sky.Ship.Data.get(p.server).origin() == null) return true;
+        // Whoever makes the diamond pickaxe instead has chosen the mine. Whoever had one already is still told about the ship.
+        boolean pick = count(p, () -> net.minecraft.world.item.Items.DIAMOND_PICKAXE) > 0;
+        var data = StoryEvents.data(p);
+        if (!data.contains("ShipPick")) data.putBoolean("ShipPick", pick);
+        return pick && !data.getBoolean("ShipPick");
     }
 
     /** The support ship, once the first report has been answered: that is what opens its first rooms. The marker is on its airlock. */
@@ -141,7 +146,7 @@ public final class Guidance {
     static final Step SHIP_BUNK = Step.when("ship_bunk", Guidance::pastShip).at(Guidance::bunk);
 
     @Nullable
-    private static GlobalPos bunk(ServerPlayer p) {
+    static GlobalPos bunk(ServerPlayer p) {
         BlockPos o = com.tmac2k.allclear.sky.Ship.Data.get(p.server).origin();
         return o == null ? null : GlobalPos.of(Level.OVERWORLD, o.offset(com.tmac2k.allclear.worldgen.design.Porchlight.BUNK_X0, com.tmac2k.allclear.worldgen.design.Porchlight.DECK2 + 1, com.tmac2k.allclear.worldgen.design.Porchlight.Z1 - 2));
     }
@@ -354,6 +359,8 @@ public final class Guidance {
         StoryNetwork.sendObjective(p, now);
     }
 
+    static final String JAM_RING = "jam_ring", JAM_MAST = "jam_mast";
+
     /** The player's objective right now. */
     public static Objective current(ServerPlayer p) {
         if (!Story.has(p, "wake")) return Objective.NONE;
@@ -364,6 +371,9 @@ public final class Guidance {
         }
         Objective berth = berth(p);
         if (berth != null) return berth;
+        // STEWARD's jam: no report gets out until its core is broken, so that is the thing to do.
+        GlobalPos core = CounterMoves.jamSpot(p);
+        if (core != null) return new Objective(core.pos().getY() > com.tmac2k.allclear.sky.Canopy.THIN_AIR_Y ? JAM_RING : JAM_MAST, 0, 0, core, List.of(), 0, -1);
         // Where you stand comes before the chapter: aboard CANOPY or at HORIZON-01 with something still to do there,
         // the card is about that place, however early you came.
         if (com.tmac2k.allclear.sky.Ship.inside(p) && !Story.has(p, "porchlight_bunk")) return new Objective(SHIP_BUNK.id(), 0, 0, bunk(p), List.of(), 0, RelayKit.bits(p));
@@ -456,6 +466,8 @@ public final class Guidance {
         List<String> ids = new java.util.ArrayList<>();
         for (List<Step> l : List.of(WAKE, WELCOME, DIG_IN, QUIET_EARTH, KEYSTONE, OWN_VOICE, FACILITY, SKYWARD, ALL_CLEAR, FLIGHT_HOME))
             for (Step s : l) if (!ids.contains(s.id())) ids.add(s.id());
+        for (Step s : Horizon.RING_STEPS) if (!ids.contains(s.id())) ids.add(s.id());
+        ids.addAll(List.of(JAM_RING, JAM_MAST));
         return ids;
     }
     /**

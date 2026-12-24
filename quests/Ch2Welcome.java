@@ -16,7 +16,7 @@ final class Ch2Welcome {
 
         c.quest("follow", 0, 0).title("Follow the Voice").icon("minecraft:compass").shape("hexagon").size(1.25).after("ch1.anyone")
                 .subtitle("A bearing and a distance")
-                .todo("Hold the Bearing Compass the radio gave you and walk where it points until you reach the settlement.")
+                .todo("Pick up your radio and take it with you. Hold the Bearing Compass and walk where it points until you reach the settlement.")
                 .desc("A warm voice on the radio, a bearing and a distance. Survivors, behind walls.",
                         "",
                         "The radio tuned a &6bearing compass&r to them: hold it and walk. Go by day. Take flares.")
@@ -42,7 +42,7 @@ final class Ch2Welcome {
                 .todo("Take a block of domeglass from the refuge on the Porchlight. Three of them and two iron ingots make a spare visor.")
                 .desc("Fused Mars regolith, rust-orange. There are six blocks in the refuge and the colony's stock further aft, behind doors that open as the mission's objectives are met.",
                         "",
-                        "A &6Domeglass Visor&r replaces the cracked one in your helmet: use it with the helmet on. The suit seals.",
+                        "A &6Domeglass Visor&r goes into any helmet: use it with the helmet on. The suit seals, and the visor stays in when you upgrade the helmet.",
                         "",
                         "&7It always drops itself when broken. There is no more coming.")
                 .item("allclear:domeglass", 1)

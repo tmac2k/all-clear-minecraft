@@ -461,7 +461,6 @@ public final class Horizon01 implements Design {
         // The door, east, toward the control building.
         k.fill(5, 0, 0, 7, 1, 0, AIR);
         k.sign(7, 2, 0, Direction.EAST, "HORIZON-01", "AZIMUTH TOWER", "STOW BEFORE", "CLIMBING");
-        k.sign(7, 1, 1, Direction.EAST, "LENS WORK:", "TAKE IT UP", "WITH YOU");
         // Ground floor: the azimuth drive. A motor, a gearbox, the shaft up to the bull gear, a hand crank for barring it over.
         k.plant(-3, 0, -2, "createaddition:electric_motor", s(Blocks.BLAST_FURNACE), Direction.EAST);
         k.plant(-2, 0, -2, "create:shaft", chain(Direction.Axis.X));
@@ -470,7 +469,7 @@ public final class Horizon01 implements Design {
         k.plant(-1, 0, -3, "create:hand_crank", s(Blocks.GRINDSTONE).setValue(GrindstoneBlock.FACE, AttachFace.WALL), Direction.NORTH);
         k.plant(-3, 0, 0, "create:stressometer", s(Blocks.OBSERVER), Direction.EAST);
         k.plant(-3, 1, 0, "create:speedometer", s(Blocks.OBSERVER), Direction.EAST);
-        k.sign(-2, 1, 0, Direction.EAST, "AZ DRIVE", "HAND BARRING", "500 TURNS", "PER DEGREE");
+        k.sign(-2, 1, 0, Direction.EAST, "AZ DRIVE", "SELF-DRIVEN", "KEEP CLEAR");
         k.plant(3, 0, -3, "mekanism:advanced_energy_cube", s(Blocks.WAXED_COPPER_BULB));
         k.plant(3, 0, 3, "factory_blocks:cables", s(Blocks.DISPENSER));
         k.stock(-3, 0, 3, "minecraft:chain", 12);
@@ -640,9 +639,9 @@ public final class Horizon01 implements Design {
                 "There is nothing to hear under it. We listen anyway. Somebody on the other end is going to try.\n\nI wired the road lamps to the lock relay. If the valley is ever lit, we have them.",
                 "Feed lens cracked in the frost. No spare, and no glass left on Earth cut for their band.\n\nSun says they will have some. They took the furnace with them.\n\nNight 1 126. Nothing under it. Again.");
         k.sign(62, 2, -3, Direction.WEST, "LAST POINTING", "AZ STOWED", "EL 90");
-        k.sign(62, 2, -2, Direction.WEST, "SEARCH", "ONE NOTCH DOWN", "ONCE ROUND", "THEN THE NEXT");
+        k.sign(62, 2, -2, Direction.WEST, "SEARCH", "SELF-DRIVEN");
         k.sign(62, 2, -1, Direction.WEST, "IT IS LOUDER", "THAN THE SUN");
-        k.sign(62, 2, 1, Direction.WEST, "NOBODY TOUCH", "THE WHEELS", "WITH ANYONE", "IN THE DISH");
+        k.sign(62, 2, 1, Direction.WEST, "NOBODY STANDS", "IN THE DISH", "WHILE IT TURNS");
         k.keepsake(62, 0, 8, "minecraft:spyglass", "Okonkwo's reading glasses", "One arm mended with fuse wire.");
         k.set(62, 1, 8, s(Blocks.FLOWER_POT));
         k.set(61, 3, 9, WEB);
@@ -681,7 +680,7 @@ public final class Horizon01 implements Design {
                 k.plant(x, y, 8, y == 1 && x == 68 ? "mekanism:induction_port" : "mekanism:induction_casing", y == 1 && x == 68 ? s(Blocks.LODESTONE) : DARK);
         k.fill(66, 0, 9, 69, 2, 9, DARK);
         k.control(67, 1, 7, controlState(BUS, up), BUS);
-        k.sign(68, 1, 7, Direction.NORTH, "STATION BUS", "CLOSE AFTER", "YARD FEEDER");
+        k.sign(68, 1, 7, Direction.NORTH, "STATION BUS", "CLOSES FROM", "THE DESK");
         k.plant(65, 0, 2, "createaddition:modular_accumulator", s(Blocks.WAXED_COPPER_BLOCK));
         k.plant(65, 0, 3, "createaddition:modular_accumulator", s(Blocks.WAXED_COPPER_BLOCK));
         k.sign(64, 2, 2, Direction.EAST, "BATTERY ROOM", "NO NAKED", "FLAME");
@@ -778,7 +777,7 @@ public final class Horizon01 implements Design {
         k.sign(48, 0, 31, Direction.EAST, "No 1", "SEIZED", "DO NOT", "BAR OVER");
         k.sign(48, 0, 41, Direction.EAST, "No 3", "ROBBED FOR", "No 2");
         k.control(53, 1, 35, controlState(START, run), START);
-        k.sign(53, 1, 36, Direction.EAST, "No 2 START", "FUEL COCK", "FIRST");
+        k.sign(53, 1, 36, Direction.EAST, "No 2", "STARTS FROM", "THE DESK");
         k.set(46, 0, 43, s(Blocks.ANVIL));
         k.stock(47, 0, 43, "minecraft:iron_ingot", 6);
         // The day tank on the east side, its cock, and the line across to No 2.
@@ -788,7 +787,7 @@ public final class Horizon01 implements Design {
                 for (int y = 1; y <= 3; y++) k.plant(x, y, z, "create:fluid_tank", s(Blocks.WAXED_EXPOSED_COPPER));
             }
         k.control(61, 1, 35, controlState(FUEL, run), FUEL);
-        k.sign(61, 2, 35, Direction.WEST, "DAY TANK", "FUEL COCK", "HALF FULL");
+        k.sign(61, 2, 35, Direction.WEST, "DAY TANK", "HALF FULL");
         for (int x = 54; x <= 61; x++) k.set(x, 0, 37, chain(Direction.Axis.X));
         // The switchboard on the east wall.
         String[] panel = {"factory_blocks:bcircuit", "factory_blocks:gcircuit", "factory_blocks:cables", "factory_blocks:pgcircuit"};
@@ -824,7 +823,7 @@ public final class Horizon01 implements Design {
         // Start air, by the door: three bottles and the pulls they hold.
         for (int x = 57; x <= 59; x++) k.plant(x, 0, 27, "mekanism:advanced_chemical_tank", s(Blocks.WAXED_WEATHERED_CUT_COPPER));
         k.plant(59, 1, 27, "mekanism:advanced_chemical_tank", s(Blocks.WAXED_WEATHERED_CUT_COPPER));
-        k.sign(58, 2, 27, Direction.SOUTH, "START AIR", "SHE WANTS", "THREE PULLS");
+        k.sign(58, 2, 27, Direction.SOUTH, "START AIR", "FOR No 2");
         // What they tried when the diesel ran low.
         k.plant(65, 0, 32, "industrialforegoing:bioreactor", s(Blocks.COMPOSTER));
         k.plant(65, 0, 33, "industrialforegoing:biofuel_generator", s(Blocks.BLAST_FURNACE), Direction.WEST);
@@ -920,7 +919,7 @@ public final class Horizon01 implements Design {
             k.sign(at[i], 0, 29, Direction.NORTH, label[i]);
         }
         k.fill(90, 0, 30, 90, 1, 30, DEEP);
-        k.sign(90, 1, 29, Direction.NORTH, "CLOSING ORDER", "1 .......", "2 T1", "3 ......");
+        k.sign(90, 1, 29, Direction.NORTH, "SWITCHGEAR", "WORKED FROM", "THE DESK");
         for (int[] p : new int[][]{{73, 27}, {91, 27}, {73, 45}, {91, 45}}) {
             for (int y = 0; y <= 4; y++) k.set(p[0], y, p[1], POST);
             k.lamp(p[0], 5, p[1], STREET, YARD);
@@ -968,13 +967,11 @@ public final class Horizon01 implements Design {
                 k.set(90 + dx, 0, -1 + dz, dx == 0 && dz == 0 ? s(Blocks.STONE_BRICKS) : (dx + dz & 1) == 0 ? s(Blocks.STONE_BRICK_WALL) : AIR);
                 if (dx != 0 || dz != 0) k.set(90 + dx, 1, -1 + dz, COPPER);
             }
-        k.sign(90, 0, 0, Direction.SOUTH, "FEED 2", "LENS CRACKED", "NO SPARE");
-        k.sign(85, 2, 0, Direction.EAST, "NO GLASS LEFT", "ON EARTH", "IS CUT FOR", "THEIR BAND");
+        k.sign(90, 0, 0, Direction.SOUTH, "FEED 2", "LENS CRACKED", "STILL HEARS");
         k.set(89, 0, 2, s(Blocks.ORANGE_STAINED_GLASS_PANE));                 // what is left of the old lens
-        k.lectern(86, 0, 4, Direction.NORTH, "Yard closing order", "D. Reyes",
-                "YARD CLOSING ORDER\n\nFor whoever is on nights, since the placard has gone the way of everything else out there.",
-                "1. Generator INCOMER.\n2. Transformer T1.\n3. Site FEEDER.\n\nIn that order. Never the feeder first.\n\nAsk me how I know. (Do not ask me how I know.)\n\nD.",
-                "Start No 2 before any of it. Fuel cock first or she turns over and dies.\n\nShe takes three pulls. She has always taken three pulls.");
+        k.lectern(86, 0, 4, Direction.NORTH, "Note for nights", "D. Reyes",
+                "FOR WHOEVER IS ON NIGHTS\n\nLeave the yard alone. Leave No 2 alone. I have wired the lot through to the lever on the control room desk.",
+                "Pull it and everything comes up by itself, in the right order.\n\nIt took me a year. Ask me how I know the right order. (Do not ask me how I know.)\n\nD.");
         k.chest(97, 0, 4, Direction.WEST, "workshop");
         k.set(97, 0, 5, WEB);
         k.set(85, 3, 5, WEB);

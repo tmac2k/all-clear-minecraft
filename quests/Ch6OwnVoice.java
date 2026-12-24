@@ -110,7 +110,7 @@ final class Ch6OwnVoice {
 
         c.quest("climb", 0, 0).hidden().title("The Climb").icon("allclear:domeglass_visor").shape("hexagon").size(1.25).after("lock")
                 .subtitle("Up through the weather")
-                .todo("Fly up to the ring and land on the deck. Wear a helmet with a Domeglass Visor: the air is thin up there.")
+                .todo("Fly up to the ring and land on the deck. Wear a helmet with a Domeglass Visor. Your bunk on the Porchlight has one.")
                 .desc("The dish found what is sitting on the channel. It is not on the ground.",
                         "",
                         "The sky deepens on the way up and the air goes thin. &6A cracked visor will not hold.&r")

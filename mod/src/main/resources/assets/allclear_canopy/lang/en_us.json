@@ -28,7 +28,7 @@
   "thought.allclear.canopy_table_supper": "Thirty-two places laid. Fourteen people sitting. Nobody is eating. They're all smiling at the plates.",
   "thought.allclear.canopy_aboard_past": "STEWARD: This is CANOPY. You reached them without coming here. There was nothing left to keep quiet, so I took the carrier down myself. You are welcome to look.",
   "thought.allclear.canopy_no_relay": "I could cut it now. There'd be nobody calling. I need a relay of my own on the air first.",
-  "message.allclear.canopy.no_relay": "No relay of yours is on the air yet.",
+  "message.allclear.canopy.no_relay": "The lever does nothing yet. Build your own long-range relay first.",
   "thought.allclear.canopy_table_self": "Thirty-two places laid. Four people sitting. Nobody is eating. They're all smiling at the plates.",
 
   "dialogue.allclear.settler.canopy.greet": "Good morning.",
@@ -69,7 +69,7 @@
 
   "thought.allclear.canopy_jam": "STEWARD: I've relit one pylon on CANOPY. Only one. Marian Colony gets so much noise from Earth. I'm filtering it for them.",
   "thought.allclear.canopy_jam_self": "Static on every band again. One pylon, back on the ring. I'll have to go up and cut its core out.",
-  "message.allclear.canopy.relit": "Pylon %s on CANOPY is jamming your relay. Break the core in its column.",
+  "message.allclear.canopy.relit": "Pylon %s on CANOPY is jamming your relay. Follow the arrow and break its Jammer Core.",
 
   "message.allclear.canopy.brake_idle": "The tram is standing still. The brake has nothing to stop.",
   "message.allclear.canopy.wheel_shut": "That door is sealed.",

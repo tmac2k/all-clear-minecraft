@@ -894,7 +894,7 @@ public final class Porchlight implements Design {
         sign(b, comms.x(37), comms.y() + 1, comms.z(0), comms.out(), "BRIDGE", "NEAR END: HERE", "FAR END:", "NO ANSWER");
         comms.plant(40, 0, 0, "mekanism:quantum_entangloporter", DARK, comms.out());
         comms.stock(30, 0, 19, "allclear:domeglass", 3);
-        sign(b, comms.x(30), comms.y(), comms.z(19) + 1, Direction.SOUTH, "FEED LENS", "BLANKS: 3", "NOT FOR", "BUILDING");
+        sign(b, comms.x(30), comms.y(), comms.z(19) + 1, Direction.SOUTH, "DOMEGLASS", "THREE BLOCKS");
 
         // Command: a library, the table with the landing sites on it and six seats, a stores end.
         Room command = new Room(b, 0, DECK2, false);
