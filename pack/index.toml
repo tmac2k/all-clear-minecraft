@@ -432,6 +432,10 @@ file = "journeymap/config/6.0/journeymap.minimap2.config"
 hash = "0bfb5714b822d13101933d94883c3c3639294606ec27656c56c1f87e71e9ef3b"
 
 [[files]]
+file = "kubejs/assets/aether/lang/en_us.json"
+hash = "fc54e64e960c813baf699fd2c7b11fcb4d20d3255077d4cdd84d820f08dab84f"
+
+[[files]]
 file = "kubejs/assets/allclear/font/terminal.json"
 hash = "40eb50a839755e32c4fba2c53dab9be6700cb260d7cfb572e99855000360780a"
 
