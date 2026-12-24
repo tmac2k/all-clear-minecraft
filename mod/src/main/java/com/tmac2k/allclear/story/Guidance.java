@@ -233,7 +233,9 @@ public final class Guidance {
             Step.events("bunker", "bunker_found", "seven_days_seen", "protocol_read", "field_log_read", "keystone_signed")
                     .at(p -> recall(p, BUNKER_KEY)),
             Step.events("seven", "seven_days_seen", "protocol_read", "field_log_read", "keystone_signed").at(p -> bunkerSpot(p, 0, 36)),
-            Step.events("protocol", "protocol_read", "keystone_signed").at(p -> bunkerSpot(p, 7, 23)),
+            // The book, then the relay core in the comms rack across the room: without it, chapter 6 sends them all the way back.
+            Step.when("protocol", p -> Story.has(p, "keystone_signed") || Story.has(p, "protocol_read") && !rackWaits(p))
+                    .at(p -> Story.has(p, "protocol_read") ? rack(p) : bunkerSpot(p, 7, 23)),
             Step.events("field_log", "field_log_read", "keystone_signed").at(p -> bunkerSpot(p, 6, com.tmac2k.allclear.worldgen.design.Bunker.DESKS)),
             // The Warden, recast: Signed waits on it (boss pass, Dec 9).
             Step.event("first_listener", "listener_down").at(p -> WayFinder.to(p, WayFinder.Place.CITY)),
@@ -294,6 +296,22 @@ public final class Guidance {
     @Nullable
     private static GlobalPos bunkerSpot(ServerPlayer p, int x, int z) {
         return WayFinder.bunker(p, x, com.tmac2k.allclear.worldgen.design.Bunker.FLOOR, z);
+    }
+
+    /** The comms rack in the bunker's archive. */
+    @Nullable
+    private static GlobalPos rack(ServerPlayer p) {
+        return WayFinder.bunker(p, 10, com.tmac2k.allclear.worldgen.design.Bunker.FLOOR + 2, 18);
+    }
+
+    /** True while the core is still in the rack for this player. Never for a bunker from before it had one. */
+    private static boolean rackWaits(ServerPlayer p) {
+        if (Story.has(p, "core_taken") || Story.has(p, "part_core") || Story.has(p, "relay_online") || recall(p, RELAY_KEY) != null) return false;
+        GlobalPos at = rack(p);
+        if (at == null) return false;
+        var level = p.server.getLevel(at.dimension());
+        // A finished card stays finished (GuidanceDone), so a bunker without a rack only has to be seen once.
+        return level != null && (!level.isLoaded(at.pos()) || level.getBlockState(at.pos()).is(com.tmac2k.allclear.registry.ModBlocks.COMMS_RACK.get()));
     }
 
     /** The nearest settler, or the settlement while none is close. */

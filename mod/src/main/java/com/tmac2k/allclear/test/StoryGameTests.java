@@ -71,6 +71,10 @@ public final class StoryGameTests {
         }
     }
 
+    /** Cards whose arrow only marks something the player is already standing beside or in sight of, so the hint needn't send them along it. */
+    private static final java.util.Set<String> NEARBY = java.util.Set.of("dawn", "base", "site", "argus", "ear_clear", "ear_turn", "ship_bunk",
+            "station_2", "station_3", "station_4", "station_5");
+
     /** Every card either sends nobody anywhere, or has an arrow, or names in its hint what finds the place. One of the three, not two. */
     @GameTest(template = PLATFORM, batch = "guidance_ways")
     public static void everyCardShowsTheWay(GameTestHelper h) {
@@ -80,6 +84,7 @@ public final class StoryGameTests {
             boolean here = Guidance.ON_THE_SPOT.contains(id), arrow = pointing.contains(id), tool = Guidance.TOOLS.containsKey(id);
             if ((here ? 1 : 0) + (arrow ? 1 : 0) + (tool ? 1 : 0) != 1) wrong.add(id + " (on the spot " + here + ", arrow " + arrow + ", tool " + tool + ")");
             String hint = lang("guidance.allclear." + id + ".hint");
+            if (arrow && !NEARBY.contains(id) && !hint.toLowerCase(java.util.Locale.ROOT).contains("arrow")) wrong.add(id + " has an arrow and never says so: " + hint);
             if (tool && !hint.contains(Guidance.TOOLS.get(id))) wrong.add(id + " does not name '" + Guidance.TOOLS.get(id) + "': " + hint);
         }
         for (String id : Guidance.ON_THE_SPOT) if (!Guidance.allStepIds().contains(id)) wrong.add(id + " is listed but is no card");
@@ -377,6 +382,22 @@ public final class StoryGameTests {
             Story.award(p, "field_log_read");
             h.assertTrue(Guidance.current(p).id().equals("protocol"), "the Protocol still to take, got " + Guidance.current(p).id());
             Story.award(p, "protocol_read");
+            h.assertTrue(Guidance.current(p).id().equals("protocol"), "the core is still in the comms rack: the card stays, got " + Guidance.current(p).id());
+            var here = net.minecraft.core.GlobalPos.of(h.getLevel().dimension(), h.absolutePos(new net.minecraft.core.BlockPos(1, 3, 1)));
+            h.getLevel().setBlockAndUpdate(here.pos(), com.tmac2k.allclear.registry.ModBlocks.COMMS_RACK.get().defaultBlockState());
+            Guidance.remember(p, Guidance.BUNKER_KEY, here);
+            o = Guidance.current(p);
+            h.assertTrue(o.id().equals("protocol") && here.equals(o.target()), "a rack with the core in it: the card points there, got " + o);
+            // A bunker from before the racks holds nobody up.
+            h.getLevel().setBlockAndUpdate(here.pos(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            ServerPlayer old = survivor(h);
+            for (String done : new String[] {"wake", "bunker_found", "seven_days_seen", "protocol_read", "field_log_read"}) Story.award(old, done);
+            Guidance.remember(old, Guidance.BUNKER_KEY, here);
+            String next = Guidance.current(old).id();
+            remove(h, old);
+            h.assertTrue(next.equals("first_listener"), "a bunker with no rack should hold nobody up, got " + next);
+            h.getLevel().setBlockAndUpdate(here.pos(), com.tmac2k.allclear.registry.ModBlocks.COMMS_RACK.get().defaultBlockState());
+            com.tmac2k.allclear.story.RelayKit.useRack(p);
             h.assertTrue(Guidance.current(p).id().equals("first_listener"), "both documents: the First Listener next, got " + Guidance.current(p).id());
             Story.award(p, "listener_down");
             h.assertTrue(Guidance.current(p).id().equals("signed"), "the Listener down: claim Signed, got " + Guidance.current(p).id());
