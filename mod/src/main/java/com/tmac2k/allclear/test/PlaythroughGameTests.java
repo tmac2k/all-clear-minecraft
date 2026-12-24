@@ -99,6 +99,50 @@ public final class PlaythroughGameTests {
         return quests.stream().filter(q -> !complete(p, q.id)).map(Quest::key).toList();
     }
 
+    /** What happens on the way to a quest and has a card of its own, but is no quest. */
+    private static final java.util.Map<String, List<String>> BEATS = java.util.Map.of("ch6.bowl", List.of("horizon_found", "horizon_linked"), "ch6.hold", List.of("canopy_offer"),
+            "ch7.feed", List.of("perimeter_seen"));
+
+    /** Whether this bare test world has what a card points at. Only for the places the world itself has to hold. */
+    private static boolean placed(ServerPlayer p, String card) {
+        return switch (card) {
+            case "log", "cut_free", "shelter", "dawn" -> com.tmac2k.allclear.world.WorldEvents.crashPiece(p.server.overworld()) != null;
+            case "trail", "pages" -> com.tmac2k.allclear.worldgen.CrewTrailFeature.nearest(p.server.overworld().getSeed(), p.getX(), p.getZ(), card.equals("pages")) != null;
+            case "porchlight", "ship_bunk", "ring_visor" -> com.tmac2k.allclear.sky.Ship.Data.get(p.server).origin() != null;
+            case "ear", "ear_start", "ear_clear", "ear_turn" -> com.tmac2k.allclear.story.Horizon.data(p.server.overworld()).origin() != null;
+            case "ring_aboard", "ring_offer", "ring_cut" -> com.tmac2k.allclear.sky.Canopy.origin(p.server) != null;
+            case "home", "berth" -> com.tmac2k.allclear.port.PortData.get(p.server).hasSite();
+            default -> true;
+        };
+    }
+
+    /** What a real world would have told this player by now: where everything is. */
+    private static void places(ServerPlayer p) {
+        var level = p.server.overworld();
+        var seed = level.getSeed();
+        for (String[] a : new String[][] {{com.tmac2k.allclear.worldgen.Anchors.SETTLEMENT, "120"}, {com.tmac2k.allclear.worldgen.Anchors.FACILITY, "190"}})
+            if (com.tmac2k.allclear.worldgen.Anchors.block(seed, a[0]).isEmpty())
+                com.tmac2k.allclear.worldgen.Anchors.put(seed, a[0], new net.minecraft.world.level.ChunkPos(Integer.parseInt(a[1]), 0));
+        if (Story.has(p, "relay_online")) AllClearState.get(p.server).firstTime(com.tmac2k.allclear.story.Horizon.KNOWN_KEY);
+        var far = net.minecraft.core.GlobalPos.of(level.dimension(), new net.minecraft.core.BlockPos(900, 0, 900));
+        for (var place : com.tmac2k.allclear.story.WayFinder.Place.values()) if (Guidance.recall(p, place.key()) == null) Guidance.remember(p, place.key(), far);
+        for (String key : List.of(Guidance.BUNKER_KEY, Guidance.RELAY_KEY, Guidance.BEACON_KEY))
+            if (Guidance.recall(p, key) == null && (!key.equals(Guidance.RELAY_KEY) || Story.has(p, "relay_online"))) Guidance.remember(p, key, far);
+    }
+
+    /** The card right now: if it sends the player somewhere, the arrow or the tool for it has to be there. */
+    private static void shown(ServerPlayer p, int chapter, java.util.Set<String> seen, List<String> wrong) {
+        places(p);
+        Guidance.directions(p);
+        var o = Guidance.current(p);
+        if (o.id().isEmpty() || !seen.add(o.id())) return;
+        String hint = net.minecraft.locale.Language.getInstance().getOrDefault("guidance.allclear." + o.id() + ".hint");
+        AllClear.LOGGER.info("[PLAYTHROUGH] chapter {} card {} arrow {}: {}", chapter, o.id(), o.target() == null ? "-" : o.target().pos().toShortString(), hint);
+        if (Guidance.ON_THE_SPOT.contains(o.id()) || !placed(p, o.id())) return;
+        String tool = Guidance.TOOLS.get(o.id());
+        if (tool != null ? !hint.contains(tool) : o.target() == null) wrong.add("chapter " + chapter + ": the card '" + o.id() + "' sends the player off with no arrow and no tool");
+    }
+
     private static ServerPlayer player(GameTestHelper h, int chapter) {
         h.assertTrue(ModList.get().isLoaded("ftbquests"), "FTB Quests has to be loaded: run tools/playthrough.sh");
         AllClearState.get(h.getLevel().getServer()).setChapter(chapter);
@@ -124,6 +168,7 @@ public final class PlaythroughGameTests {
     /** Plays the chapters from one to another, a second and a half each, and reports everything that would stop a player. */
     private static void play(GameTestHelper h, ServerPlayer p, int from, int to, Predicate<Quest> skip, Runnable then) {
         List<String> wrong = new ArrayList<>();
+        java.util.Set<String> seen = new java.util.LinkedHashSet<>();
         List<Quest> all = spine();
         var state = AllClearState.get(h.getLevel().getServer());
         int at = 1;
@@ -132,7 +177,16 @@ public final class PlaythroughGameTests {
             List<Quest> mine = all.stream().filter(q -> q.chapter() == ch).toList();
             h.runAfterDelay(at, () -> {
                 p.getInventory().clearContent();      // room for this chapter's things
-                mine.stream().filter(q -> !skip.test(q)).forEach(q -> live(p, q));
+                for (Quest q : mine) {
+                    if (skip.test(q)) continue;
+                    shown(p, ch, seen, wrong);
+                    for (String beat : BEATS.getOrDefault(q.key, List.of())) {
+                        Story.award(p, beat);
+                        shown(p, ch, seen, wrong);
+                    }
+                    live(p, q);
+                }
+                shown(p, ch, seen, wrong);
             });
             h.runAfterDelay(at + 30, () -> {
                 String card = Guidance.current(p).id();
@@ -142,6 +196,9 @@ public final class PlaythroughGameTests {
                 for (Quest q : left) {
                     if (!q.page() || state.getChapter() > ch) continue;      // one that holds nothing up can wait
                     String hint = net.minecraft.locale.Language.getInstance().getOrDefault("guidance.allclear." + card + ".hint");
+                    var named = Guidance.current(p).checks();
+                    if (Guidance.PAGES.contains(card) && !named.contains("open:" + com.tmac2k.allclear.story.QuestBook.title(q.id)))
+                        wrong.add("chapter " + ch + " waits on " + q.key + ", but the card '" + card + "' only names " + named);
                     if (!hint.contains("quest book")) wrong.add("chapter " + ch + " waits on the page " + q.key + ", but the card '" + card + "' says: " + hint);
                     q.tasks.forEach(t -> tick(p, t.id));
                 }
@@ -161,6 +218,7 @@ public final class PlaythroughGameTests {
             at += 60;
         }
         h.runAfterDelay(at, () -> {
+            AllClear.LOGGER.info("[PLAYTHROUGH] cards shown: {}", seen);
             for (String w : wrong) AllClear.LOGGER.error("[PLAYTHROUGH] {}", w);
             h.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
             then.run();

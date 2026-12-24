@@ -71,6 +71,70 @@ public final class StoryGameTests {
         }
     }
 
+    /** Every card either sends nobody anywhere, or has an arrow, or names in its hint what finds the place. One of the three, not two. */
+    @GameTest(template = PLATFORM, batch = "guidance_ways")
+    public static void everyCardShowsTheWay(GameTestHelper h) {
+        var pointing = Guidance.pointing();
+        java.util.List<String> wrong = new java.util.ArrayList<>();
+        for (String id : Guidance.allStepIds()) {
+            boolean here = Guidance.ON_THE_SPOT.contains(id), arrow = pointing.contains(id), tool = Guidance.TOOLS.containsKey(id);
+            if ((here ? 1 : 0) + (arrow ? 1 : 0) + (tool ? 1 : 0) != 1) wrong.add(id + " (on the spot " + here + ", arrow " + arrow + ", tool " + tool + ")");
+            String hint = lang("guidance.allclear." + id + ".hint");
+            if (tool && !hint.contains(Guidance.TOOLS.get(id))) wrong.add(id + " does not name '" + Guidance.TOOLS.get(id) + "': " + hint);
+        }
+        for (String id : Guidance.ON_THE_SPOT) if (!Guidance.allStepIds().contains(id)) wrong.add(id + " is listed but is no card");
+        h.assertTrue(wrong.isEmpty(), "cards that send the player off without the way there: " + String.join("; ", wrong));
+        h.succeed();
+    }
+
+    private static String lang(String key) {
+        for (String ns : new String[] {"allclear_story", "allclear", "allclear_horizon", "allclear_net", "allclear_canopy"})
+            try (var in = StoryGameTests.class.getResourceAsStream("/assets/" + ns + "/lang/en_us.json")) {
+                if (in == null) continue;
+                var o = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+                if (o.has(key)) return o.get(key).getAsString();
+            } catch (java.io.IOException e) {
+                throw new RuntimeException(e);
+            }
+        return "";
+    }
+
+    /** Chapter 4: the arrow goes to the hold, then to the heart in it, then to a hold not visited yet once the last one is behind. */
+    @GameTest(template = PLATFORM, batch = "guidance_ch4")
+    public static void theArrowLeadsThroughTheHolds(GameTestHelper h) {
+        AllClearState state = AllClearState.get(h.getLevel());
+        int before = state.getChapter(), actBefore = state.getAct();
+        ServerPlayer p = survivor(h);
+        try {
+            state.setChapter(4);
+            p.getInventory().clearContent();
+            var hold = net.minecraft.core.GlobalPos.of(h.getLevel().dimension(), p.blockPosition().offset(500, 0, 0).atY(0));
+            Guidance.remember(p, com.tmac2k.allclear.story.WayFinder.Place.HOLD.key(), hold);
+            Guidance.Objective o = Guidance.current(p);
+            h.assertTrue(o.id().equals("holds") && hold.equals(o.target()), "the nearest hold is marked, got " + o);
+            Story.award(p, "hold_entered");
+            o = Guidance.current(p);
+            h.assertTrue(o.id().equals("choir") && hold.equals(o.target()), "no heart yet: still the hold, got " + o);
+            var heart = h.absolutePos(new net.minecraft.core.BlockPos(1, 2, 1));
+            com.tmac2k.allclear.story.QuietEarth.growChoir(p, h.getLevel(), heart);
+            o = Guidance.current(p);
+            h.assertTrue(o.id().equals("choir") && o.target() != null && o.target().pos().equals(heart), "the heart itself is marked, got " + o);
+            Story.award(p, "choir_broken");
+            p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse("allclear:cradlium_pickaxe"))));
+            o = Guidance.current(p);
+            h.assertTrue(o.id().equals("shards") && hold.equals(o.target()), "shards: a hold to search, got " + o);
+            com.tmac2k.allclear.story.WayFinder.leftHoldForTests(p, hold.pos());
+            o = Guidance.current(p);
+            h.assertTrue(o.id().equals("shards") && !hold.equals(o.target()), "one already searched and left is not marked again, got " + o);
+            h.succeed();
+        } finally {
+            for (var r : h.getLevel().getEntitiesOfClass(com.tmac2k.allclear.entity.RestlessEntity.class, p.getBoundingBox().inflate(40))) r.discard();
+            state.setChapter(before);
+            state.setAct(actBefore);
+            remove(h, p);
+        }
+    }
+
     /** 13.3: the visor's objective card follows chapter 1's main line, with a counter for hull plate, and skips ahead. */
     @GameTest(template = PLATFORM, batch = "guidance")
     public static void objectiveCardFollowsChapterOne(GameTestHelper h) {
@@ -133,21 +197,20 @@ public final class StoryGameTests {
         }
     }
 
-    /** 13.4: chapter 2's card marks the settlement only once the radio has tuned the bearing compass. */
+    /** 13.4: chapter 2's card marks the settlement from the start, and whoever missed the voice (a friend who joined late) is given the compass once. */
     @GameTest(template = PLATFORM, batch = "guidance_ch2")
-    public static void settlementMarkerNeedsTheCompass(GameTestHelper h) {
+    public static void settlementMarkedForEveryone(GameTestHelper h) {
         AllClearState state = AllClearState.get(h.getLevel());
         int before = state.getChapter(), actBefore = state.getAct();
         ServerPlayer p = survivor(h);
         try {
             state.setChapter(2);
             Guidance.Objective o = Guidance.current(p);
-            h.assertTrue(o.id().equals("follow") && o.target() == null, "before the compass: follow, no marker, got " + o);
-            Story.award(p, "bearing_compass");
             var settlement = com.tmac2k.allclear.worldgen.Anchors.block(h.getLevel().getSeed(), com.tmac2k.allclear.worldgen.Anchors.SETTLEMENT);
-            o = Guidance.current(p);
-            if (settlement.isPresent())
-                h.assertTrue(o.target() != null && o.target().pos().equals(settlement.get()), "the compass puts the settlement on the marker, got " + o);
+            h.assertTrue(o.id().equals("follow") && (settlement.isEmpty() || o.target() != null && o.target().pos().equals(settlement.get())), "the settlement is marked, got " + o);
+            for (int i = 0; i < 60; i++) Guidance.directions(p);
+            int compasses = p.getInventory().countItem(net.minecraft.world.item.Items.COMPASS);
+            h.assertTrue(compasses == (settlement.isPresent() ? 1 : 0), "one compass to it, however long they wait, got " + compasses);
             Story.award(p, "settlement_reached");
             Story.award(p, "settler_talked");
             h.assertTrue(Guidance.current(p).id().equals("gift"), "then the Truce's book, got " + Guidance.current(p).id());

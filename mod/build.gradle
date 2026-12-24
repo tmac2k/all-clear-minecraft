@@ -89,6 +89,14 @@ neoForge {
             systemProperty 'allclear.spine', project.file('../quests/spine.json').absolutePath
         }
 
+        // A real world with the pack's structure mods, no window: do the cards' arrows find real places? (tools/way-check.sh)
+        wayCheck {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('build/waycheck')
+            systemProperty 'allclear.waycheck', 'true'
+        }
+
         data {
             data()
             // example of overriding the workingDirectory set in configureEach above, uncomment if you want to use it
