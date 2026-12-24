@@ -146,7 +146,7 @@ final class Ch2Welcome {
 
         c.quest("steward", 9, 0).title("STEWARD").icon("allclear:steward_hex_panel").shape("gear").size(1.5).after("report")
                 .subtitle("Looking after things")
-                .todo("Send the first report and stay by the radio until STEWARD finishes. Chapter 2: Keystone opens once the Packleader is dead and A Pilgrim That Holds is done.")
+                .todo("Send the first report and stay by the radio until STEWARD, Earth's old computer, finishes talking. Next, finish Hunt Night and A Pilgrim That Holds: they open Chapter 2.")
                 .desc("&bI added a line to your report: all is well.&r",
                         "",
                         "&bYou are the safest person on Earth.&r",
@@ -155,7 +155,7 @@ final class Ch2Welcome {
                         "",
                         "The Restless were people once. STEWARD sent the recall anyway.",
                         "",
-                        "&6Chapter 2: Keystone&r opens once the hunt's Packleader is down.")
+                        "&6Next: Hunt Night and A Pilgrim That Holds.&r")
                 .event("the_reveal", "Hear the reply to your first report")
                 .give("minecraft:iron_ingot", 16).give("minecraft:redstone", 16).loot("tier1").xp(300);
 

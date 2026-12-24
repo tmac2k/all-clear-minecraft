@@ -147,7 +147,7 @@ final class Ch1Wake {
 
         c.quest("dawn", 2, 0).title("First Light").icon("minecraft:sunflower").shape("hexagon").size(1.5).after("dusk")
                 .subtitle("You made it")
-                .todo("Wait out your first night. This completes at sunrise, even if you died in the night.")
+                .todo("Be in your shelter by sunset, then wait out your first night. This completes at sunrise, even if you died in the night.")
                 .desc("The sun is up and they're gone, back into the shade. (Not in rain: rain doesn't hide them.)",
                         "",
                         "Daylight is yours. Use it.",
@@ -241,12 +241,13 @@ final class Ch1Wake {
 
         c.quest("hunt", 2.5, 1.5).title("Hunt Night").icon("allclear:packleader_spawn_egg").shape("gear").size(1.25).after("dawn")
                 .subtitle("Something leads them")
-                .todo("Kill a Packleader: the big one leading the pack on Hunt Night, two nights after your first. An Elder inside a hold also counts.")
+                .todo("Kill a Packleader, the biggest of the Restless. It leads the pack on Hunt Night, two nights after your first.")
                 .desc("Two nights after the first, the calls start before sunset. The pack comes in force, and one of them is bigger.",
                         "",
                         "Kill the &6Packleader&r and the rest scatter.",
                         "",
-                        "Missed it? The big one calls by day, and the pack comes back at dusk. An &6Elder&r in a hold counts too.")
+                        "Missed it? The pack comes back at dusk.")
+                .more("Still missed it? An &6Elder&r counts too: a Packleader that lives inside a hold (a ruin, fort or camp full of Restless).", "", "Chapter 2: Keystone waits for this quest and for A Pilgrim That Holds.")
                 .kill("allclear:packleader", 1, "Kill the Packleader")
                 .give("minecraft:iron_ingot", 8).give("allclear:scent_mask", 3).xp(200);
 
@@ -254,7 +255,7 @@ final class Ch1Wake {
         c.section("The morning after: follow the trail");
         c.quest("trail", 0, 1.5).title("Drag Marks").icon("minecraft:orange_banner").after("outside").hideLines()
                 .subtitle("They left a trail")
-                .todo("By day, follow the drag marks from the Pilgrim past the two trailhead flags, and walk up to the next orange flag along the crew's trail.")
+                .todo("By day, follow the arrow from the Pilgrim to an orange flag on the crew's trail and walk up to it. The two at the wreck don't count.")
                 .desc("Scored grooves in the earth leading away from the ship, and orange liner flags staked along the way. Someone in the crew was marking the route.",
                         "",
                         "Follow them by day.")
@@ -272,8 +273,8 @@ final class Ch1Wake {
 
         c.quest("radio", 4, 0).title("The Radio").icon("allclear:short_range_radio").shape("hexagon").size(1.25).after("pages", "dawn")
                 .subtitle("Two signal boards")
-                .todo("Have 1 Short-Range Radio: craft 2 Signal Boards (cockpit locker, first trail chest), 1 iron ingot, 1 redstone and 3 copper ingots.")
-                .desc("A short-range radio needs two &6signal boards&r. One is in the cockpit locker; the crew left the other in the first chest on the trail. (The long way: copper, gold, redstone and glass make one.)",
+                .todo("Have 1 Short-Range Radio: craft 2 Signal Boards (the locker in the cockpit, the first trail chest), 1 iron ingot, 1 redstone and 3 copper ingots.")
+                .desc("A short-range radio needs two &6signal boards&r. One is in the locker in the cockpit; the crew left the other in the first chest on the trail. (The long way: copper, gold, redstone and glass make one.)",
                         "",
                         "Iron, copper and redstone for the rest.")
                 .item("allclear:short_range_radio", 1)
@@ -284,7 +285,7 @@ final class Ch1Wake {
                 .todo("Place your Short-Range Radio and right-click it. This opens the next chapter, The Welcome.")
                 .desc("Somebody called you home. Call back.",
                         "",
-                        "Place the radio and use it. If anyone answers, the radio tunes a &6bearing compass&r to them.")
+                        "Place the radio and use it. If anyone answers, you get a &6bearing compass&r that points to them.")
                 .event("radio_called", "Place the radio and use it")
                 .xp(150)
                 .command("/allclear chapter 2");

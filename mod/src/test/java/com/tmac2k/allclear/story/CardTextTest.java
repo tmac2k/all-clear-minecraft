@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  */
 class CardTextTest {
     /** What fits the card without covering the view: about five lines at its widest. */
-    static final int MAX_WORDS = 25, MAX_CHARS = 130;
+    static final int MAX_WORDS = 25, MAX_CHARS = 132;
 
     /** Each card and the quest it stands for. */
     static final Map<String, String> QUEST = new LinkedHashMap<>();

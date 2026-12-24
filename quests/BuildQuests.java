@@ -574,7 +574,7 @@ public class BuildQuests {
 
         // What the card names when a chapter's last page waits on quests it never showed: everything in the book behind
         // that page, with its id and title, in play order. And the Keystone's seven parts.
-        String[][] ends = {{"landing", "ch3.landing"}, {"used_to_be", "ch4.used_to_be"}, {"signed", "ch5.signed"}, {"heard", "ch6.report"}, {"built_it", "ch7.built_it"}};
+        String[][] ends = {{"edge", "ch3.goes_on"}, {"landing", "ch3.landing"}, {"used_to_be", "ch4.used_to_be"}, {"signed", "ch5.signed"}, {"heard", "ch6.report"}, {"built_it", "ch7.built_it"}};
         StringBuilder open = new StringBuilder("{");
         for (String[] e : ends) {
             java.util.LinkedHashSet<String> before = new java.util.LinkedHashSet<>();

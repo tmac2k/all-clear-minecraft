@@ -46,7 +46,7 @@ final class Ch3Hub {
         // Concord Seal: Ars Nouveau. Open from the start of the chapter.
         c.quest("source", 0, -7.5).title("A Block of Source").icon("ars_nouveau:source_gem_block").after("ch6.voice").hideLines()
                 .subtitle("Ars Nouveau")
-                .todo("Have 1 Source Gem Block and 4 more Accord Gems (Ars Nouveau). Make the gems from amethyst or lapis in an Imbuement Chamber; 4 gems craft into a block.")
+                .todo("Have 1 Source Gem Block (4 Accord Gems) and 4 more Accord Gems. Make the gems from amethyst or lapis in an Imbuement Chamber (Ars Nouveau).")
                 .desc("Accord gems, and one block of them. The Restless are bound to each other by something no machine measures; this is the nearest thing you can hold.",
                         "",
                         "Open now. Make it whenever you like.")
@@ -54,7 +54,7 @@ final class Ch3Hub {
                 .xp(100);
         c.quest("concord", 0, -5).title("Concord Seal").icon("allclear:concord_seal").shape("hexagon").size(1.5).after("source")
                 .subtitle("The first mark")
-                .todo("Craft a Concord Seal: 4 Concord Ingots and 4 Accord Gems around a Source Gem Block (both Ars Nouveau). Have it in your inventory.")
+                .todo("Craft a Concord Seal: 4 Concord Ingots and 4 Accord Gems around a Source Gem Block. A Concord Ingot is 1 Cradlium Ingot, 4 Vigilite Shards and an Accord Gem.")
                 .desc("Four Concord ingots and four Accord gems around a block of source.",
                         "",
                         "The bond between every Restless, set where STEWARD can read it.")
@@ -70,8 +70,8 @@ final class Ch3Hub {
                         "Either this or Oritech's overcharged crystals. You only need one.")
                 .more("One batch makes 16 and takes 20 million FE. The Armistice Star (the Wither's Nether Star) is used up, and the Keystone Cell needs another, so plan on two.",
                         "",
-                        "&7Freed Mori? Settle him by an energizing orb with diamonds, Vigilite shards and redstone blocks in a chest, and he grows two a day.")
-                .desc("", "&7STEWARD may offer some. It will cost you.")
+                        "&7Freed Mori, your geologist? Sneak and right-click to settle him by an energizing orb with diamonds, Vigilite shards and redstone blocks in a chest, and he grows two a day.")
+                .desc("", "&7STEWARD may offer some in chat, after you send an all-is-well report. It will cost you.")
                 .item("powah:crystal_nitro", 4)
                 .loot("tier3").xp(100);
         c.quest("overcharged", 1.5, 7.5).title("Overcharged Crystals").icon("oritech:overcharged_crystal").after("ch6.voice").hideLines()
@@ -88,7 +88,7 @@ final class Ch3Hub {
                 .desc("Four crystals, three blocks of Cradlium and a Vigilite ingot, under the &6Armistice Star&r (put down the Armistice in Our Own Voice). Nitro or overcharged: the recipe takes either.",
                         "",
                         "An order STEWARD can't hear changes nothing. This is enough to reach everywhere it listens.")
-                .more("&7A War Relic works too: the Netherite Monstrosity's lava power cells in place of the crystals.")
+                .more("&7Lava power cells work in place of the crystals. They come from the Netherite Monstrosity, a boss on the War Relics page.")
                 .item("allclear:keystone_cell", 1)
                 .loot("tier3").xp(250);
 
@@ -97,7 +97,7 @@ final class Ch3Hub {
                 .subtitle("AE2")
                 .todo("Have 2 Quantum Entangled Singularities (AE2): make a Singularity in a Matter Condenser, drop it on the ground with Ender Dust, and blow them up with TNT.")
                 .desc("Two quantum entangled singularities: one thing in two places. See the AE2 manual: a singularity from a condenser, then a controlled explosion.")
-                .desc("", "&7STEWARD may offer a pair. It will cost you.")
+                .desc("", "&7STEWARD may offer a pair in chat, after you send an all-is-well report. It will cost you.")
                 .item("ae2:quantum_entangled_singularity", 2)
                 .loot("tier3").xp(150);
         // The Uplink also takes AE2's end game (playtest, Dec 5): a Quantum Computer and an Assembler Matrix, built,
@@ -109,7 +109,7 @@ final class Ch3Hub {
                         "",
                         "&6Stand by it once it's formed.&r",
                         "{@pagebreak}",
-                        "An outer shell of Quantum Structure blocks; inside, exactly one Quantum Core, and the rest filled solid with Quantum Storage, Accelerators, Multi-Threaders and Data Entanglers. Connect it to your network and power it. When it forms, the core lights up.",
+                        "A solid box, up to 7 blocks a side. The whole outside is Quantum Structure. Inside: exactly one Quantum Core, at most one Multi-Threader and one Data Entangler, and the rest Quantum Storage or Accelerators, with no gaps. Join it by cable to your powered AE2 network. When it forms, the core lights up.",
                         "",
                         "It crafts huge jobs in parallel, which is what the Uplink needs.")
                 .event("quantum_computer_formed", "Stand by a formed Quantum Computer")
@@ -133,8 +133,8 @@ final class Ch3Hub {
                 .xp(150);
         c.quest("uplink_ready", -2.0, -3.5).title("Ready to Tune").icon("minecraft:compass").after("assembler_matrix", "voss_tunes").anyOf().hideLines()
                 .subtitle("The Matrix, or Voss")
-                .todo("Read this page, then click the checkmark under Tasks to complete it. It opens once your Assembler Matrix works or Voss has tuned an Uplink.")
-                .desc("Either a working Assembler Matrix, or Voss with an afternoon.")
+                .todo("Click the checkmark under Tasks. This page opens once your Assembler Matrix works, or once Voss, the crew's systems engineer, has tuned an Uplink for you.")
+                .desc("Either a working Assembler Matrix, or Voss with an afternoon. The Tuned by Hand page says what Voss needs.")
                 .check()
                 .xp(10);
         c.quest("uplink", -3.5, -3.5).title("Marian Colony Uplink").icon("allclear:marian_uplink").shape("hexagon").size(1.5).after("ch6.contact", "singularity", "quantum_computer", "uplink_ready")
@@ -146,7 +146,7 @@ final class Ch3Hub {
                         "{@pagebreak}",
                         "The entangled pair, two quantum processors, two concurrent processors and two Matrix Craft Cores around a block of Cradlium.",
                         "",
-                        "It locks on once the Quantum Computer and the Assembler Matrix are built, as soon as you craft it or carry it. One left in storage stays untuned until you pick it up.")
+                        "With the Quantum Computer and the Assembler Matrix built, it tunes itself as soon as you carry it. No Matrix? Voss can tune it instead (Tuned by Hand).")
                 .item("allclear:marian_uplink", 1)
                 .loot("tier3").xp(250);
 
@@ -157,8 +157,8 @@ final class Ch3Hub {
                 .desc("Four precision mechanisms. Build the sequenced assembly line once and let it run.",
                         "",
                         "Open now. The seal itself waits on Mandate.")
-                .more("&7Freed Haddad? Settle him by a press with half-built mechanisms and golden sheets in a chest, and he finishes four a day by hand.")
-                .desc("", "&7STEWARD may offer some. It will cost you.")
+                .more("&7Freed Haddad, your captain? Sneak and right-click to settle him by a press with half-built mechanisms and golden sheets in a chest, and he finishes four a day by hand.")
+                .desc("", "&7STEWARD may offer some in chat, after you send an all-is-well report. It will cost you.")
                 .item("create:precision_mechanism", 4)
                 .loot("tier3").xp(150);
         c.quest("mandate_seal", -5, -1.2).title("Mandate Seal").icon("allclear:mandate_seal").shape("hexagon").size(1.5).after("ch7.mandate", "mechanisms", "relics.harbinger").anyOf()
@@ -167,7 +167,7 @@ final class Ch3Hub {
                 .desc("Four Mandate ingots and four precision mechanisms around a Hexium ingot.",
                         "",
                         "Authority, cut by machines that never slip.")
-                .more("&7A War Relic works too: the Harbinger's witherite block in place of the four mechanisms.")
+                .more("&7A block of witherite works in place of the four mechanisms. It comes from the Harbinger, a boss on the War Relics page.")
                 .item("allclear:mandate_seal", 1)
                 .loot("tier3").xp(250);
 
@@ -177,9 +177,9 @@ final class Ch3Hub {
                 .todo("Have 1 Polonium Pellet (Mekanism): Fission Reactor waste into a Solar Neutron Activator, then that Polonium, water and Fluorite Dust into a Pressurized Reaction Chamber.")
                 .desc("One polonium pellet, from the far end of Mekanism: a fission reactor's waste, refined. The hardest thing on this page.",
                         "",
-                        "Open now. Start early.")
-                .more("&7Freed Castillo? Settle her by your fission reactor with lead and a Hexium shard in a chest, and she draws one for you.")
-                .desc("", "&7STEWARD may offer one. It will cost you.")
+                        "Open now. Start early: of all seven parts, this takes the longest.")
+                .more("&7Freed Castillo, your medic? Sneak and right-click to settle her by your fission reactor with lead and a Hexium shard in a chest, and she draws one for you.")
+                .desc("", "&7STEWARD may offer one in chat, after you send an all-is-well report. It will cost you.")
                 .item("mekanism:pellet_polonium", 1)
                 .loot("tier4").xp(300);
         c.quest("vesper_seal", -5, 1.2).title("Vesper Seal").icon("allclear:vesper_seal").shape("hexagon").size(1.5).after("ch7.vesper", "polonium", "relics.ignis").anyOf()
@@ -188,7 +188,7 @@ final class Ch3Hub {
                 .desc("Four Vesper ingots and four atomic alloys around a polonium pellet.",
                         "",
                         "An ending, in a language both the Restless and STEWARD understand.")
-                .more("&7A War Relic works too: an ignitium ingot from Ignis in place of the polonium.")
+                .more("&7An ignitium ingot works in place of the polonium. It comes from Ignis, a boss on the War Relics page.")
                 .item("allclear:vesper_seal", 1)
                 .loot("tier3").xp(250);
 
@@ -197,7 +197,7 @@ final class Ch3Hub {
                 .subtitle("Ad Astra")
                 .todo("Have 6 Desh Plates (Ad Astra): fly a rocket to the Moon, mine Desh Ore, and press the Desh Ingots into plates in a Compressor.")
                 .desc("Six desh plates. Desh is only on the Moon: metal nobody could have while ARGUS was up.")
-                .desc("", "&7Adeyemi knows which tiles of the Pilgrim's heat shield came through. Settle her by the wreck, with a chest.")
+                .desc("", "&7Freed Adeyemi, your pilot? Sneak and right-click to settle her by the wreck, with a chest: she finds a few plates in its heat shield.")
                 .item("ad_astra:desh_plate", 6)
                 .loot("tier4").xp(150);
         // Accord Comb: Productive Bees. Three ore bees, each bred from the one before, each working a block of its metal.

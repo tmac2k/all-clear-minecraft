@@ -26,6 +26,7 @@ final class Ch8Skyward {
                 .desc("Project Lifeboat launched from silos like this. The silo keys still point the way.",
                         "",
                         "On the far side: the debris ring (the End), forty years of wreckage in orbit.")
+                .more("Bring a &6Vigilite pickaxe&r (3 Vigilite ingots, 2 sticks). Hexium grows in the pale stone over there, and nothing weaker takes it. You need it for your next suit and for the Keystone.")
                 .event("debris_ring", "Go through a Lifeboat silo to the debris ring (the End)")
                 .loot("tier4").xp(200);
 
@@ -60,8 +61,9 @@ final class Ch8Skyward {
 
         c.quest("leave", 8, 0).title("Lift-Off").icon("minecraft:elytra").shape("hexagon").size(1.5).after("rocket")
                 .subtitle("Leave Earth")
-                .todo("Place your Tier 1 Rocket on a Launch Pad (Ad Astra), fuel it, get in and launch. Having been to the debris ring (the End) also counts.")
+                .todo("Place your Tier 1 Rocket on a Launch Pad (Ad Astra), fuel it, get in and launch. Already done if you went to the debris ring (the End).")
                 .desc("Go up. Anywhere off the world counts.")
+                .more("Wear a &6space suit&r with oxygen in it: there is no air up there. The fuel is the one a Fuel Refinery makes. The Ad Astra Field Manual shows both.")
                 .event("left_earth", "Fly a rocket off Earth")
                 .give("allclear:cradlium_block", 2).loot("tier4").xp(500);
 
@@ -114,16 +116,18 @@ final class Ch8Skyward {
         // The third rung of the suit ladder (docs/questline-review.md). Required: the Keystone order takes it (SuitGates).
         c.quest("sovereign", 4, 4).title("Sovereign Suit").icon("allclear:hexium_chestplate").shape("hexagon").size(1.25).after("silo")
                 .subtitle("Earth's oppressor becomes your instrument")
-                .todo("Have a Hexium Helmet, Chestplate, Leggings and Boots. Each: Smithing Table with a Sovereign Suit Upgrade, that Vigilite piece and Hexium Plating (2 Hexium Ingots).")
+                .todo("Have a Hexium Helmet, Chestplate, Leggings and Boots. For each, join a Sovereign Suit Upgrade, that Vigil suit piece and Hexium Plating (2 Hexium Ingots) at a Smithing Table.")
                 .desc("STEWARD only reads an order from a suit it takes for its own. Its lattice grew into the pale stone of the debris ring (the End).",
                         "",
                         "&6At the smithing table: a Sovereign upgrade, a piece of the Vigil suit, a Hexium plating. Four times.&r")
                 .more("Hexium lies in the pale stone of the debris ring (the End), and only a &6Vigilite pickaxe&r takes it. You can mine it with ARGUS still overhead.",
                         "",
-                        "&7The upgrade turns up in hold chests. Or: eight Hexium ingots around a diamond block.",
+                        "&6Hexium Ingot&r: craft 4 shards into a Hexium Lattice, then smelt it in a &6blast furnace&r.",
+                        "",
+                        "&7The upgrade turns up in hold chests. Or: eight Hexium ingots around a diamond block. An upgrade and 2 Hexium ingots make two. With one upgrade found, the whole suit takes 14 ingots.",
                         "",
                         "&6You'll need it to give the Keystone order.&r")
-                .more("&6The full set&r: once the perimeter is down, STEWARD's watchers and squads take me for one of their own, for a moment longer than they should.")
+                .more("&6The full set&r: once the spires round the facility are off, STEWARD's watchers and squads take me for one of their own, for a moment longer than they should.")
                 .item("allclear:hexium_helmet", 1).item("allclear:hexium_chestplate", 1)
                 .item("allclear:hexium_leggings", 1).item("allclear:hexium_boots", 1)
                 .choice("allclear:vigilite_ingot*8", "minecraft:netherite_ingot*2", "minecraft:totem_of_undying*1").xp(400);

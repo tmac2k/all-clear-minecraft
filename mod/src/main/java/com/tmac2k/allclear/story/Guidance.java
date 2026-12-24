@@ -215,10 +215,10 @@ public final class Guidance {
     static final List<Step> DIG_IN = List.of(
             PORCHLIGHT,
             SHIP_BUNK,
-            Step.items("edge", () -> net.minecraft.world.item.Items.DIAMOND_PICKAXE, 1, "cradlite_found", "beacon_placed"),
-            Step.items("deep", item("allclear:raw_cradlium"), 1, "beacon_placed"),
-            Step.items("ingot", item("allclear:cradlium_ingot"), 4, "beacon_placed"),
-            Step.event("beacon", "beacon_placed"),
+            naming(Step.items("edge", () -> net.minecraft.world.item.Items.DIAMOND_PICKAXE, 1, "cradlite_found", "beacon_placed")),
+            naming(Step.items("deep", item("allclear:raw_cradlium"), 1, "beacon_placed")),
+            naming(Step.items("ingot", item("allclear:cradlium_ingot"), 4, "beacon_placed")),
+            naming(Step.event("beacon", "beacon_placed")),
             Step.when("base", p -> Story.has(p, "landing_marked") || (Story.has(p, "base_mining") && Story.has(p, "base_power")))
                     .at(Guidance::beacon).ticking(Guidance::baseChecks, 4),
             Step.when("suit", p -> suitPieces(p) == 4).counting(4, Guidance::suitPieces),
@@ -326,6 +326,15 @@ public final class Guidance {
      */
     private static Step page(String id) {
         return new Step(id, p -> false, p -> 0, null, null, p -> new Checklist(QuestBook.stillOpen(p, id, OPEN_LINES).stream().map(t -> "open:" + t).toList(), 0));
+    }
+
+    /**
+     * The world moves on to chapter 3 with the first report, but its pages in the book stay shut until Hunt Night and
+     * A Pilgrim That Holds are done. The first cards of the chapter say so under their own step.
+     */
+    private static Step naming(Step s) {
+        return new Step(s.id(), s.done(), s.need(), s.progress(), s.target(),
+                p -> new Checklist(QuestBook.stillOpen(p, "edge", OPEN_LINES).stream().map(t -> "open:" + t).toList(), 0));
     }
 
     /** The cards that stay up until a page in the quest book is done. */
@@ -565,7 +574,7 @@ public final class Guidance {
             "mandate", "sovereign", "rocket", "lift_off", "keystone", "last_night", "launch", "landing", "used_to_be", "signed", "heard", "built_it");
 
     /** Steps with no one place to point to, and the words in the hint that say how to find it. */
-    public static final Map<String, String> TOOLS = Map.of("radio", "cockpit locker", "edge", "Y -59", "deep", "Y -40");
+    public static final Map<String, String> TOOLS = Map.of("radio", "locker in the cockpit", "edge", "Y -59", "deep", "Y -40");
 
     /** The ids of the steps that point somewhere. */
     public static java.util.Set<String> pointing() {

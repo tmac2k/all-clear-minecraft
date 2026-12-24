@@ -12,7 +12,7 @@ final class Ch7Facility {
 
         c.quest("why", 0, 0).title("Where They Took Them").icon("allclear:steward_hex_node").shape("hexagon").size(1.25).after("ch6.report").hideLines()
                 .subtitle("Your crew")
-                .todo("Read this page, then click the checkmark under Tasks. Then follow the arrow, or the Facility Compass in your pack, from survey pylon to survey pylon.")
+                .todo("Click the checkmark under Tasks. Follow the arrow, or the Facility Compass in your pack, from survey pylon to survey pylon. Stop when the screen warns of STEWARD's perimeter.")
                 .desc("Black glass, about 3,000 blocks from the Pilgrim. That's where your crew went.",
                         "",
                         "&6Survey pylons&r mark the way: fallen masts with a cyan light, one about every 500 blocks.",
@@ -25,7 +25,7 @@ final class Ch7Facility {
 
         c.quest("feed", 1.25, -1.5).title("Cut the Feed").icon("minecraft:lightning_rod").after("why")
                 .subtitle("STEWARD's perimeter")
-                .todo("Wear the full Vigil suit. Follow the arrow to each of 3 shield relays, under columns of light. Right-click its breaker and stay within 12 blocks for 20 seconds.")
+                .todo("Wear the full Vigil suit. Follow the arrow to 3 shield relays under columns of light. Right-click each breaker and stay within 12 blocks for 20 seconds.")
                 .desc("Spires ring the facility. Cross the line: the first shot leaves you barely standing, the second kills.",
                         "",
                         "Three &6shield relays&r out in the wilds feed them: look for columns of light. In a Vigil suit, start a breaker and stay close for twenty seconds.",
@@ -68,6 +68,7 @@ final class Ch7Facility {
                 .subtitle("They're alive")
                 .todo("Inside the facility, follow the arrow to the pods room and break a Crew Pod to free the crew member inside. They follow you.")
                 .desc("Break a pod and whoever is inside stumbles out and follows you. Get them home.")
+                .more("One pod finishes this quest, but five of them hold your crew. Lead each one to within 12 blocks of your bed or bunk and they stay there.", "", "To leave one somewhere else, &6sneak and right-click&r them: they settle on that spot. Do it again and they follow you.")
                 .event("crew_freed", "Break a pod to free a crew member")
                 .loot("tier3").xp(200);
 
@@ -89,6 +90,7 @@ final class Ch7Facility {
                 .subtitle("STEWARD's lattice")
                 .todo("Have 6 Hexium Shards. The Likeness drops 6. STEWARD Hex Nodes sometimes drop one, or mine Hexium Ore in the debris ring (the End) with a Vigilite Pickaxe.")
                 .desc("It's what STEWARD is made of: in its hex nodes, and in what it builds. Up in the debris ring it grew into the rock, as ore.")
+                .more("&6Hexium Ingot&r: craft 4 shards into a Hexium Lattice, then smelt it in a &6blast furnace&r. You will need ingots for your last suit and for the Keystone.")
                 .item("allclear:hexium_shard", 6)
                 .loot("tier3").xp(150);
 

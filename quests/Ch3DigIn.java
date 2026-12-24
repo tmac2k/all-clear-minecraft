@@ -77,7 +77,8 @@ final class Ch3DigIn {
                         "",
                         "Craft a &6Cradle suit upgrade&r (four Cradlium ingots around a diamond) and a &6Cradlium plating&r (two ingots).",
                         "",
-                        "&7Each suit piece uses up one upgrade. Two more ingots copy an upgrade you hold.")
+                        "&7Each suit piece uses up one upgrade.")
+                .more("Copy it first: an upgrade and 2 Cradlium ingots make two. Copied that way, the whole suit takes 18 Cradlium ingots and 1 diamond.")
                 .item("allclear:cradle_upgrade_template", 1).item("allclear:cradlium_plating", 1)
                 .xp(80);
 
@@ -168,7 +169,7 @@ final class Ch3DigIn {
                         "The simple way: Create's &6mechanical drill&r on a &6water wheel&r, a chest, and a furnace. (Oritech's deep drill, millstones, pulverizers and generators count too.)",
                         "",
                         "It also reports the nearest Cradlite within 24 blocks.")
-                .event("beacon_placed", "Place a survey beacon and use it")
+                .event("beacon_placed", "Place a survey beacon")
                 .xp(60);
 
         c.quest("gift", 0, 1.5).title("Another Gift").icon("minecraft:chest").optional().after("beacon")
@@ -222,12 +223,12 @@ final class Ch3DigIn {
 
         c.quest("landing", 4, 0).title("Marked for Landing").icon("minecraft:beacon").shape("hexagon").size(1.5).after("mine", "power", "suit")
                 .subtitle("\"Lovely work.\"")
-                .todo("Have a drill, storage, a furnace and power all within 12 blocks of your survey beacon, then right-click it. Opens The Quiet Earth.")
+                .todo("Finish the quests before this one, then right-click your survey beacon with a drill, storage, a furnace and power within 12 blocks. If you already did, it completes itself.")
                 .desc("&bI've marked this site for the colony's first landing.&r",
                         "",
                         "That's what you came here to do. Isn't it?",
                         "",
-                        "Next: The Quiet Earth.")
+                        "Next: The Quiet Earth. Its first page is Forty Years.")
                 .event("landing_marked", "Use the beacon with a drill, storage, smelting and power")
                 .xp(250)
                 .command("/allclear chapter 4");

@@ -18,9 +18,12 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ChunkLevel;
 import net.minecraft.server.level.ChunkResult;
+import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -91,6 +94,7 @@ public final class WayFinder {
         /** The spot being worked out, off the server's own thread. */
         @Nullable Spot at;
         @Nullable CompletableFuture<ChunkResult<ChunkAccess>> reading;
+        int drops;
 
         Search(BlockPos from, List<Spot> left) {
             this.from = from;
@@ -102,12 +106,7 @@ public final class WayFinder {
     private static final Map<UUID, Map<Place, BlockPos>> NOTHING = new HashMap<>();
 
     public static void register(IEventBus bus) {
-        if (Boolean.getBoolean("allclear.waycheck")) bus.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) -> {
-            ServerLevel level = e.getServer().overworld();
-            for (BlockPos from : new BlockPos[] {level.getSharedSpawnPos(), level.getSharedSpawnPos().offset(3000, 0, 2000)})
-                for (Place place : Place.values()) AllClear.LOGGER.info("[WAYCHECK] from {} {}: {}", from.toShortString(), place, check(level, from, place));
-            e.getServer().halt(false);
-        });
+        if (Boolean.getBoolean("allclear.waycheck")) wayCheck(bus);
         bus.addListener((ServerTickEvent.Post e) -> {
             for (ServerPlayer p : e.getServer().getPlayerList().getPlayers()) step(p);
         });
@@ -217,7 +216,12 @@ public final class WayFinder {
                 ChunkAccess chunk = s.reading.isCompletedExceptionally() ? null : s.reading.join().orElse(null);
                 Spot spot = s.at;
                 s.reading = null;
-                StructureStart start = chunk == null ? null : start(chunk, spot);
+                hold(level, spot.chunk, false);
+                if (chunk == null) {   // dropped before it was read: the nearest is not to be skipped for that
+                    if (s.drops++ < 3) s.left.add(0, spot);
+                    continue;
+                }
+                StructureStart start = start(chunk, spot);
                 if (start == null) continue;
                 found(p, e.getKey(), spot.chunk, middle(e.getKey(), start));
                 it.remove();
@@ -231,13 +235,25 @@ public final class WayFinder {
             }
             Spot spot = s.left.remove(0);
             if (e.getKey() == Place.HOLD && been(p, spot.chunk.toLong())) continue;
-            if (!maybe(level, spot)) continue;
+            // Cities have many wrong spots and a quick answer. For the rest the question alone lays the whole place out, so it waits for the other thread.
+            if (e.getKey() == Place.CITY && !maybe(level, spot)) continue;
             // Asked for from another thread: asked for on this one, the whole server waits for a big hold to be laid out.
             var chunks = level.getChunkSource();
+            hold(level, spot.chunk, true);
             s.at = spot;
             s.reading = CompletableFuture.supplyAsync(() -> chunks.getChunkFuture(spot.chunk.x, spot.chunk.z, ChunkStatus.STRUCTURE_STARTS, true), net.minecraft.Util.backgroundExecutor())
                     .thenCompose(f -> f);
         }
+    }
+
+    /** The game lets go of a chunk nobody stands near after one tick, half laid out or not: this keeps it until it is read, or a minute. */
+    private static final TicketType<ChunkPos> READING = TicketType.create("allclear_way", Comparator.comparingLong(ChunkPos::toLong), 1200);
+
+    private static void hold(ServerLevel level, ChunkPos chunk, boolean on) {
+        // Only as far as where its structures start: nothing is built there.
+        int distance = ChunkLevel.byStatus(FullChunkStatus.FULL) - ChunkLevel.byStatus(ChunkStatus.STRUCTURE_STARTS);
+        if (on) level.getChunkSource().addRegionTicket(READING, chunk, distance, chunk);
+        else level.getChunkSource().removeRegionTicket(READING, chunk, distance, chunk);
     }
 
     /** The cheap question: could one stand here at all? */
@@ -254,6 +270,41 @@ public final class WayFinder {
             if (start != null && start.isValid()) return start;
         }
         return null;
+    }
+
+    /** tools/way-check.sh: looks as a player's card does, a tick at a time, from two spots; then checks the answers against the search in one go. */
+    private static void wayCheck(IEventBus bus) {
+        var left = new java.util.ArrayDeque<BlockPos>();
+        long[] ticks = {0, 0};
+        bus.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) -> {
+            BlockPos spawn = e.getServer().overworld().getSharedSpawnPos();
+            left.addAll(List.of(spawn, spawn.offset(3000, 0, 2000)));
+        });
+        bus.addListener((ServerTickEvent.Post e) -> {
+            if (left.isEmpty()) return;
+            ServerLevel level = e.getServer().overworld();
+            ServerPlayer p = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+            BlockPos from = left.peek();
+            if (ticks[0]++ == 0) p.setPos(from.getX(), from.getY(), from.getZ());
+            long t = System.nanoTime();
+            for (Place place : Place.values()) to(p, place);
+            step(p);
+            ticks[1] = Math.max(ticks[1], System.nanoTime() - t);
+            boolean searching = !SEARCHES.getOrDefault(p.getUUID(), Map.of()).isEmpty();
+            if (searching && ticks[0] < 6000) return;
+            for (Place place : Place.values()) {
+                GlobalPos at = Guidance.recall(p, place.key());
+                String all = check(level, from, place);
+                boolean same = at != null && all.contains(" at " + at.pos().toShortString() + ",");
+                AllClear.LOGGER.info("[WAYCHECK] {} from {} {}: arrow {}; {}", same ? "OK" : "WRONG", from.toShortString(), place, at == null ? "none" : at.pos().toShortString(), all);
+                StoryEvents.data(p).remove(place.key());
+            }
+            AllClear.LOGGER.info("[WAYCHECK] took {} ticks, the slowest {} ms", ticks[0], ticks[1] / 1000000);
+            SEARCHES.clear();
+            ticks[0] = ticks[1] = 0;
+            left.poll();
+            if (left.isEmpty()) e.getServer().halt(false);
+        });
     }
 
     /** The same search in one go, for tools/way-check.sh: what is found, what it is, and the longest one spot held the server up. */

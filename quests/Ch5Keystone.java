@@ -15,7 +15,7 @@ final class Ch5Keystone {
 
         c.quest("bunkers", 0, 0).title("Before the War").icon("minecraft:iron_door").shape("hexagon").size(1.25).after("ch4.used_to_be")
                 .subtitle("The settlers say not to bother")
-                .todo("Follow the arrow to a Keystone bunker, a concrete door at the end of a trench, and walk inside. Its guard hunts by sound: sneak.")
+                .todo("Follow the arrow to a Keystone bunker, a concrete door in a trench, and walk inside. Sneak: its guard, the Custodian, hunts by sound. No need to kill it.")
                 .desc("\"Those old bunkers aren't safe. There's nothing in them you need.\"",
                         "",
                         "Half-buried concrete, a cracked seal, the Keystone mark on the door. Whoever built these had their own radios once, and didn't trust anyone else's.",
@@ -70,7 +70,8 @@ final class Ch5Keystone {
         c.quest("protocol", 4, -1.5).title("The Keystone Protocol").icon("minecraft:written_book").after("seven")
                 .subtitle("Escape. Cleanup. Recall.")
                 .todo("Follow the arrow to the lectern in the bunker's archive and open or take the book, The Keystone Protocol.")
-                .desc("On a lectern under the monitors: the Protocol itself, with every signature.")
+                .desc("On a lectern in the archive: the Protocol itself, with every signature.")
+                .more("While you are in this room, right-click the Comms Rack, the old radio cabinet. It gives you a &6Keystone-Band Core&r. You need one later for a radio of your own.")
                 .event("protocol_read", "Open or take the Keystone Protocol at its lectern")
                 .loot("tier2").xp(120);
 
@@ -105,7 +106,7 @@ final class Ch5Keystone {
 
         c.quest("signed", 7, 0).title("Signed").icon("minecraft:paper").shape("hexagon").size(1.5).after("protocol", "field_log", "listener")
                 .subtitle("Full authority")
-                .todo("Open or take both The Keystone Protocol and Project Truce: Field Log in a bunker. Completing this opens Chapter 3: Line of Sight.")
+                .todo("Open or take both books in a bunker, The Keystone Protocol and Project Truce: Field Log, and kill The First Listener. Completing this opens Chapter 3: Line of Sight.")
                 .desc("Your own government gave STEWARD the authority. On day three STEWARD saw what the Truce was doing, wrote \"Continue\", and let day seven happen.",
                         "",
                         "And STEWARD called Marian Colony home anyway. You need a radio that doesn't go through it.",

@@ -18,7 +18,7 @@ final class Ch9AllClear {
                         "&6Make the seven parts around this page, then the Keystone.&r")
                 .more("Seven parts, one from everything you've learned to build. Three are the marks: the &6Concord&r, &6Mandate&r and &6Vesper&r seals. Three carry the order: the &6Marian Colony Uplink&r, a voice STEWARD doesn't own; the &6Keystone Cell&r, the power to send it; the &6Sky Vane&r, proof the sky is open. The seventh is the &6Accord Comb&r: Earth's three metals, gathered by bees.",
                         "",
-                        "Set them around the &6Accord Comb&r, with &6two Hexium ingots&r at the top corners. Using it takes the full &6Sovereign suit&r. Forging an alloy once is enough to keep its ending open.")
+                        "Set them around the &6Accord Comb&r, with &6two Hexium ingots&r at the top corners. Using it takes the full &6Sovereign suit&r. Some endings need a Concord, Mandate or Vesper ingot made. You have made all three by now.")
                 .item("allclear:keystone", 1)
                 .xp(500);
 

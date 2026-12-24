@@ -63,7 +63,7 @@ final class Ch6OwnVoice {
                 .desc("Three skulls and soul sand: a weapon the war built and nobody could control. Build it somewhere far from anything you love, and put it down.",
                         "",
                         "What it leaves behind, the &6Armistice Star&r, is the heart of the &6Keystone Cell&r. An order STEWARD can't hear changes nothing.")
-                .more("The skulls come from the black-brick forts (Nether fortresses) of the Scorch (the Nether). Build it deep underground, or out on open sea: it breaks everything near it.")
+                .more("The skulls come from the black-brick forts (Nether fortresses) of the Scorch (the Nether). Build it deep underground, or out on open sea: it breaks everything near it.", "", "The Keystone Cell needs one Armistice Star. If you power it with Powah's nitro crystals, those take a second one.")
                 .kill("minecraft:wither", 1, "Destroy the Armistice")
                 .loot("tier3").xp(500);
 
@@ -150,7 +150,7 @@ final class Ch6OwnVoice {
 
         c.quest("contact", 0, 0).title("Marian Colony Control").icon("allclear:crew_patch_1").shape("hexagon").size(1.5).after("hold")
                 .subtitle("A human voice")
-                .todo("Hear Marian Colony answer. If you were not in the Switching Core for it, right-click your own Long-Range Relay.")
+                .todo("Stay in the Switching Core and listen: Marian Colony answers by itself. If you left before that, right-click the lever there or your own Long-Range Relay.")
                 .desc("For the first time since the Pilgrim left: someone real, on the other end.")
                 .event("marian_contact", "Hear Marian Colony answer")
                 .loot("tier3").xp(200);

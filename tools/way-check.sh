@@ -14,4 +14,4 @@ echo "eula=true" > "$run/eula.txt"
 printf 'online-mode=false\nserver-port=25599\nserver-ip=127.0.0.1\nlevel-seed=%s\n' "${2:-20261224}" > "$run/server.properties"
 cd "$root/mod" && ./gradlew runWayCheck > "$run/out.log" 2>&1 || true
 grep -h "\[WAYCHECK\]" "$run/out.log" || { echo "No answer: see $run/out.log"; exit 1; }
-! grep -q "\[WAYCHECK\].*NONE" "$run/out.log"
+! grep -q "\[WAYCHECK\] WRONG\|\[WAYCHECK\].*NONE" "$run/out.log"

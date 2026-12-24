@@ -92,7 +92,7 @@ final class Ch4QuietEarth {
 
         c.quest("vigil_ingot", 6, -3).title("Pale Green Metal").icon("allclear:vigilite_ingot").after("pick")
                 .subtitle("Four shards to an ingot")
-                .todo("Have 4 Vigilite Ingots. Craft 4 shards into Unrefined Vigilite, then smelt it in a blast furnace.")
+                .todo("Have 4 Vigilite Ingots. Craft 4 shards into Unrefined Vigilite and smelt it in a furnace: each one makes 1 ingot.")
                 .desc("Press four shards together and smelt the lump. It rings when you set it down.")
                 .item("allclear:vigilite_ingot", 4)
                 .xp(100);
@@ -153,7 +153,7 @@ final class Ch4QuietEarth {
                 .desc("The crystal grows where the orange was. What made them, now keeps them off you.",
                         "",
                         "&6At the smithing table: an upgrade, a piece of the Cradle suit, a Vigilite plating. Four times.&r")
-                .more("Each piece uses up one upgrade. Copy it first: an upgrade and 2 Vigilite ingots make two.").more("&6Keep it&r: STEWARD's facility is full of a lattice field that only this suit, or better, holds out.")
+                .more("Each piece uses up one upgrade. Copy it first: an upgrade and 2 Vigilite ingots make two. With one upgrade found, the whole suit takes 14 more ingots, or 56 shards.").more("&6Keep it&r: STEWARD's facility is full of a lattice field that only this suit, or better, holds out.")
                 .more("&6The full set&r: crouch, and the visor shows the Restless through stone. One that strikes me can't call its pack for a while.")
                 .item("allclear:vigilite_helmet", 1).item("allclear:vigilite_chestplate", 1)
                 .item("allclear:vigilite_leggings", 1).item("allclear:vigilite_boots", 1)
