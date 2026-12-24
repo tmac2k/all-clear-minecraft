@@ -18,6 +18,30 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.1.6 (2026-12-23, beta)
+
+**All Clear 0.1.6: Line of Sight**
+
+A new chapter between the Keystone and the Facility. Your relay works, and nobody answers. Find out why.
+
+- **A new quest page, Chapter 3: Line of Sight.** The old Chapter 3 is now Chapter 4. Progress you already have carries over.
+- **HORIZON-01.** A deep-space dish in a valley. Pull one lever, beat what has nested in it, and listen.
+- **Something in the sky.** What the dish finds is up there, and you can fly to it. One lever, one fight, then a real
+  person on the radio.
+- **The Porchlight.** Your support ship holds station above the sea near the wreck. Follow the amber light up, claim your bunk
+  and take the Domeglass Visor in it. More rooms open as the mission goes on.
+- **Five radio stations.** Right-click a Short-Range Radio to pick one and follow the arrow. Each is one right-click or one fight.
+- **Thin air.** Above height 230 in open sky, your suit warns you, then it starts to hurt. A Domeglass Visor stops that, and it
+  fits any helmet. Bases built up there are safe.
+- **Choices open in a window.** The first report, reports to Marian, STEWARD's offers and the endings no longer sit in chat, and
+  none of them run out.
+- **Clearer guidance.** The card in the top left says where to go and what to do, and the marker says how far up it is.
+- **STEWARD's jamming no longer runs on a clock.** The card shows you what to break to end it.
+- **Marian Colony has a voice** in the new chapter.
+- **Existing worlds:** the new places appear by themselves and keep off ground where anybody has built or lived. If you have already
+  spoken to Marian Colony, the new chapter counts as done and you can still visit all of it.
+- **Fixed:** captions showed "25C6" and similar codes before a speaker's name instead of a symbol.
+
 ## 0.1.5 (2026-12-22, beta)
 
 **All Clear 0.1.5: The First Settlers**

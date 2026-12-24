@@ -202,75 +202,79 @@ hash = "804a2c0b8784f0c821725e3aa2ab154c47c0236b6ef7d2b1fba4c90f2dc1d008"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/accord.snbt"
-hash = "d575c6cbd4bd1f814ae356d30f0e9a0f3fee0c77db7efc78c3eb3b3df4a643ff"
+hash = "3f1611708cfc54931f5729fb0a0a774039269f3f1dafc874bc7bb43b41a79ae3"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/archive.snbt"
-hash = "35caa56879a791b855e825ab0f1e273a49f2273986943ceed963d42d644258c5"
+hash = "698d2a024b73f8f4002a28cbd3e532df3cfc32b0fe9cda40867343bea2bf847c"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/atlas.snbt"
-hash = "21a23cd1c32e374bc24ac6c6fecd137720f6e3fc088b022b3a509d7056314e0d"
+hash = "271b3d9d7989ca1e8a5282ffc3029e2f11effd949ad7cfdf30b07cfc88870875"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/bestiary.snbt"
-hash = "ffb4a17d3516bbed2c3e1a66576a2918505fa7b4a02dffc06d6f6565ff4a9c29"
+hash = "b6fb4d3666ddacf752e098fbe92d1f186b7d3d2fe21e3348475336e4e555cc8b"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/bounties.snbt"
-hash = "90960f5df61ae94b0959cf8b4fa4ba06d2bbf1d230ab55d4d7cd0db4ec017219"
+hash = "bf2867b2fc690e38409061bb559ba56a3c95afcac7032c62ef04b96d66ae8dfc"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/ch10.snbt"
-hash = "75294702a91308033c64e0a7f479c5d416f403a15d84183a7a0a53dc374e334b"
+hash = "ef06713c1fa4bc68597ce9f6e21683431c6d815e3f1be753fcb09090d7f78ae2"
+
+[[files]]
+file = "config/ftbquests/quests/chapters/line_of_sight.snbt"
+hash = "9008a5f4c26d068df24b6fff79426d2c641f4e390f4c045d51efd0452dcd63ce"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_ad_astra.snbt"
-hash = "b312df0d7c90feea014aea31f8c5b7a3a85358ba77fb3eb19a7306ff6b2b5f22"
+hash = "7248f4904d7457c069dec2f5c522d773d06d0792849fa7887ba47f64c06c8c91"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_ae2.snbt"
-hash = "c3f18e2314b16fa134fad6d012388c132fa440f7bc4b78cc67863146c4fe1b70"
+hash = "cfb04f8ae8e8fd3322edce8e755a702f8e8441f8bd526949fcede0df474bebe2"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_aeronautics.snbt"
-hash = "7661735104743d0cf1812bd0c469f27d2cef0acd7b1d8f8f897730f1c6778398"
+hash = "b8ece2fad3a7b8ae7a104dc25259ab514be74d863594cdb9833a4a9c02774aa3"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_create.snbt"
-hash = "756bafb4c1d717697add5594f752eb0ac8ed32997b33833299a3a2507643d2df"
+hash = "a5716f551aa5b214d02db82193aceb5c12d19a782120ad2091a99d946c1b8c53"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_mekanism.snbt"
-hash = "a97bb8a761b60b0be621ab93c2ad502479c3243fb17561dd3112fcc79bbb377b"
+hash = "56d2b50d1fbc462bcefb70ca65e2f6d81854b9c002f0c19f8700fd5624b4bbc0"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_oritech.snbt"
-hash = "882c37b2270ea36ad6be191e74ed29bed40cdc2863170e813bd46ac67f1e46a9"
+hash = "73c281f5d8c6c91c948374d23e8e190b5e6fc35dd37807a0f3a8b8e95d79fd95"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_powah.snbt"
-hash = "d7d1d436c8d5bf90dc03a35e1b96de442dfcf2d497bfd8297ce5566ee0b8f5e0"
+hash = "3c44c0a331c39ecd2d479257d2078ec1be86c0662b6a7ae3bfd20128e6f6fe21"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_rftools.snbt"
-hash = "0320f371b28c6ec115e533b0f3b352a63125e0e32943c7e5485b1d1c685db47f"
+hash = "a6e6a071730830a08aba4784b4d64646aa4338460959463df446c528f408e5e5"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/relics.snbt"
-hash = "f62bd4d62febc81ab2562e6e37e0d323fcb4fc432229eeb298381a6ec980b8f4"
+hash = "9d5f8bf5b8c86fa721a1b38cc0cc02b3877337325885bef7eff27420762dd57b"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/story1.snbt"
-hash = "c77adcb5c42745645ddc1da333a952d543fa54dc41d9f37d219575a6def08994"
+hash = "b2b771fe8ca9797bec21d526b6bab4a18b4dd3349412f7bf16cd53f27c128360"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/story2.snbt"
-hash = "fb1aeceaf506869e51e8e29737a785c4b121d07497affd6e1e08907c3856e2e5"
+hash = "c39bfc67cb8137c6553530160b30836c44f94d2daadc7e49978a267512c9739d"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/story3.snbt"
-hash = "f07d1afe4205651d1ca195e95c3eef2584a9fd1bc51668dd12ff81719d45348f"
+hash = "07027918cc913d346c9fd10528c8b2668996f68b45270ed8d31e4e3df4455198"
 
 [[files]]
 file = "config/ftbquests/quests/data.snbt"
@@ -278,7 +282,7 @@ hash = "40a6a439a6fb48a70ad1784f64881c2eccc24048af52a07f8dfa6f3d15e7d290"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "7976e797429deee73cdac6c279a5bf860c129ed5dfec12ceb70853443342e5f3"
+hash = "2ee02994a8590a626ec11a6bc4c21961156f874bb82bd83b0a6a2ec7d32a3395"
 
 [[files]]
 file = "config/mysticalagriculture-common.toml"
@@ -550,8 +554,8 @@ hash = "95cd0b1f7c1130320e0eb1069a17de194e785cfdbc903abd1237e287c459f031"
 metafile = true
 
 [[files]]
-file = "mods/allclear-0.1.5.jar"
-hash = "bc0b169d8ad8be7636d9f272dca9a2bbc898cbfa723702f184758f4e9cb41e3f"
+file = "mods/allclear-0.1.6.jar"
+hash = "afdddc11e6da580932afb7e9d94268cf2eeec7febb7b84473f9c972ab9290558"
 
 [[files]]
 file = "mods/allthecompressed.pw.toml"
