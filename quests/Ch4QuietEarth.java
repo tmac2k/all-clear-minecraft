@@ -23,7 +23,18 @@ final class Ch4QuietEarth {
                         "&6Go out and look.&r")
                 .more("And you still need a radio of your own. Whatever you learn out there about what happened, you'll want it before you talk to Marian Colony.")
                 .check()
-                .give("allclear:flare", 8).xp(40);
+                .give("allclear:flare", 8).xp(40)
+                .tell("/allclear nearest first_settlers");
+
+        c.quest("first_settlers", 0, 3).title("The First Settlers").icon("minecraft:lectern").optional().after("quiet")
+                .subtitle("Smoke from chimneys")
+                .todo("Optional. Find a village with people in it (bearing in chat), right-click one of them, and read Instructions for Settlers on the lectern in the middle.")
+                .desc("Most of the villages out here are empty. Beds made, nobody home. But one of them has smoke.",
+                        "",
+                        "&7They won't hurt you. Don't hurt them. Right-click twice to swap: they take food, light and tools.&r")
+                .event("first_settler_talked", "Right-click someone who lives in a village")
+                .event("doc_instructions", "Read Instructions for Settlers on the village lectern")
+                .give("minecraft:bread", 6).give("minecraft:honey_bottle", 2).xp(100);
 
         c.quest("hold", 2, 0).title("The Holds").icon("minecraft:cobblestone_wall").after("quiet")
                 .subtitle("What they built")

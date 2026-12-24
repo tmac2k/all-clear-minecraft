@@ -283,6 +283,38 @@
 			y: 4.5d
 		}
 		{
+			dependencies: ["35E61C247D6CC03C"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:light_blue_wool" }
+			id: "18B5DE5AA60890CA"
+			optional: true
+			rewards: [
+				{ id: "0D4F2C9DDA808101", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/first_settlers_seen", criterion: "", icon: { id: "minecraft:light_blue_wool" }, id: "3880C06CBAD67DDB", type: "advancement" }
+			]
+			x: 8.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["35E61C247D6CC03C"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:written_book" }
+			id: "63AD506975FB28CC"
+			optional: true
+			rewards: [
+				{ id: "447DC5200FD85EFB", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/doc_instructions", criterion: "", icon: { id: "minecraft:written_book" }, id: "5695074B688D56E5", type: "advancement" }
+			]
+			x: 9.5d
+			y: 1.5d
+		}
+		{
 			dependencies: ["477DE14D2830A057", "3F09AF3B4B0DA942", "0EE41A724F6C0B59", "62D4C00F1B4E49AC", "7F7AAF46FD409CDA", "12BA16AB179486A5", "64B158FE5C514790", "51D5DE14A44C6468", "7E5E841DBB649B12"]
 			hide_dependency_lines: true
 			hide_until_deps_complete: true

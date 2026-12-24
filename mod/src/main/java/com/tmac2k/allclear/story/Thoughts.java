@@ -27,7 +27,9 @@ public final class Thoughts {
     /** Adam (8.3): his own pale voice, not the crew's (client colour in StoryHud). */
     public static final int ADAM = 4;
     /** The Porchlight: a ship reading its checklist. Amber, with a chime of its own. */
-    public static final int SHIP = 5;
+    public static final int SHIP = 6;
+    /** The First Settlers: a worn blue, like their aprons. They make their own sound, so the caption has none. */
+    public static final int FIRST_SETTLER = 5;
     /** C0: crew member n (1-5: Adeyemi, Voss, Castillo, Mori, Haddad) speaks as voice CREW_BASE + n. Voice 3 stays for old lines. */
     public static final int CREW_BASE = 10;
 
@@ -198,6 +200,12 @@ public final class Thoughts {
             if (p.voice() != STEWARD) { it.remove(); return p; }
         }
         return null;
+    }
+
+    /** Shows a line at once, ahead of the queue: an answer to a click, which would be odd a while later. It can come again. */
+    public static void speakNow(ServerPlayer player, String id, int voice) {
+        StoryNetwork.sendThought(player, "thought.allclear." + id, voice);
+        NEXT.put(player.getUUID(), player.level().getGameTime() + SPACING);
     }
 
     /** How many lines are waiting for this player. */

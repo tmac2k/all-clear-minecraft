@@ -97,6 +97,10 @@ public final class ModItems {
             "forgotten_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.FORGOTTEN, 0x8F7A5A, 0x5D7590, new Item.Properties()));
 
+    public static final DeferredItem<DeferredSpawnEggItem> FIRST_SETTLER_SPAWN_EGG = ITEMS.register(
+            "first_settler_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.FIRST_SETTLER, 0xDDD3BC, 0x93A9BE, new Item.Properties()));
+
     /** Left in a robbed chest slot by a Forgotten: the calling card that says someone was here. */
     public static final DeferredItem<Item> TORN_CLOTH = ITEMS.register("torn_cloth", () -> new Item(new Item.Properties()) {
         @Override

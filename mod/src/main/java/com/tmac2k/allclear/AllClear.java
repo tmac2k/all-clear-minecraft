@@ -57,6 +57,7 @@ public class AllClear {
                         out.accept(ModItems.KESTREL.get());
                         out.accept(ModItems.TORN_CLOTH.get());
                         out.accept(ModItems.FORGOTTEN_SPAWN_EGG.get());
+                        out.accept(ModItems.FIRST_SETTLER_SPAWN_EGG.get());
                         com.tmac2k.allclear.registry.StoryItems.tabItems().forEach(i -> out.accept(i.get()));
                         com.tmac2k.allclear.registry.SurveySuit.pieces().forEach(i -> out.accept(i.get()));
                         com.tmac2k.allclear.registry.OreGear.tabItems().forEach(i -> out.accept(i.get()));
@@ -126,6 +127,7 @@ public class AllClear {
         event.put(ModEntities.FACSIMILE.get(), FacsimileEntity.createAttributes().build());
         event.put(ModEntities.CREW.get(), CrewEntity.createAttributes().build());
         event.put(ModEntities.FORGOTTEN.get(), com.tmac2k.allclear.entity.ForgottenEntity.createAttributes().build());
+        event.put(ModEntities.FIRST_SETTLER.get(), com.tmac2k.allclear.entity.FirstSettlerEntity.createAttributes().build());
         event.put(ModEntities.BLANK.get(), BlankEntity.createAttributes().build());
         event.put(ModEntities.NOOR.get(), com.tmac2k.allclear.entity.NoorEntity.createAttributes().build());
         event.put(ModEntities.ADAM.get(), com.tmac2k.allclear.entity.AdamEntity.createAttributes().build());
@@ -154,6 +156,7 @@ public class AllClear {
             event.accept(ModItems.CREW_SPAWN_EGG);
             event.accept(ModItems.BLANK_SPAWN_EGG);
             event.accept(ModItems.FORGOTTEN_SPAWN_EGG);
+            event.accept(ModItems.FIRST_SETTLER_SPAWN_EGG);
         }
     }
 }

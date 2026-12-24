@@ -8,6 +8,7 @@
     { "id": "allclear:adam", "required": false },
     { "id": "allclear:steward_core", "required": false },
     { "id": "allclear:noor", "required": false },
-    { "id": "allclear:forgotten", "required": false }
+    { "id": "allclear:forgotten", "required": false },
+    { "id": "allclear:first_settler", "required": false }
   ]
 }

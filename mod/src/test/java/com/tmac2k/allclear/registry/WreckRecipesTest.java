@@ -41,15 +41,23 @@ class WreckRecipesTest {
         }
     }
 
+    /** What a recipe makes: vanilla's single "result", or Create's "results" list. */
+    static List<String> results(JsonObject recipe) {
+        if (recipe.has("result")) return List.of(recipe.getAsJsonObject("result").get("id").getAsString());
+        return recipe.getAsJsonArray("results").asList().stream().map(r -> r.getAsJsonObject().get("id").getAsString()).toList();
+    }
+
     @Test
     void everyWreckBlockHasARecipeTheBookUnlocks() throws IOException {
         Set<String> made = new HashSet<>(), wreckRecipes = new TreeSet<>();
-        try (Stream<Path> files = Files.list(DATA.resolve("recipe"))) {
-            for (Path p : files.toList()) {
-                String result = json(p).getAsJsonObject("result").get("id").getAsString();
-                made.add(result);
-                if (WRECK.contains(result.substring(result.indexOf(':') + 1)))
-                    wreckRecipes.add("allclear:" + p.getFileName().toString().replace(".json", ""));
+        Path root = DATA.resolve("recipe");
+        try (Stream<Path> files = Files.walk(root)) {   // subfolders too: recipe/create holds the Create recipes
+            for (Path p : files.filter(f -> f.toString().endsWith(".json")).toList()) {
+                String recipe = "allclear:" + root.relativize(p).toString().replace('\\', '/').replace(".json", "");
+                for (String result : results(json(p))) {
+                    made.add(result);
+                    if (WRECK.contains(result.substring(result.indexOf(':') + 1))) wreckRecipes.add(recipe);
+                }
             }
         }
         Set<String> missing = new TreeSet<>();

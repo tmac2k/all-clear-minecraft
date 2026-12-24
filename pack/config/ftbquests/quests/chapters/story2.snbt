@@ -422,6 +422,7 @@
 			rewards: [
 				{ count: 8, id: "60ECD82FF7DA7F29", item: { count: 1, id: "allclear:flare" }, type: "item" }
 				{ id: "60ECD72FF7DA7D76", type: "xp", xp: 40 }
+				{ auto: "invisible", command: "/allclear nearest first_settlers", elevate_perms: true, id: "60ECD62FF7DA7BC3", permission_level: 2, silent: false, type: "command" }
 			]
 			shape: "hexagon"
 			size: 1.25d
@@ -430,6 +431,23 @@
 			]
 			x: 23.875d
 			y: 0.0d
+		}
+		{
+			dependencies: ["35E61C247D6CC03C"]
+			icon: { id: "minecraft:lectern" }
+			id: "610680E593F6A007"
+			optional: true
+			rewards: [
+				{ count: 6, id: "222D15C72A661D64", item: { count: 1, id: "minecraft:bread" }, type: "item" }
+				{ count: 2, id: "222D16C72A661F17", item: { count: 1, id: "minecraft:honey_bottle" }, type: "item" }
+				{ id: "222D17C72A6620CA", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/first_settler_talked", criterion: "", icon: { id: "minecraft:lectern" }, id: "1092BA9A3AB1A026", type: "advancement" }
+				{ advancement: "allclear:story/doc_instructions", criterion: "", icon: { id: "minecraft:lectern" }, id: "1092BB9A3AB1A1D9", type: "advancement" }
+			]
+			x: 23.875d
+			y: 3.0d
 		}
 		{
 			dependencies: ["35E61C247D6CC03C"]

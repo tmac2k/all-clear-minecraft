@@ -18,6 +18,26 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.1.5 (2026-12-22, beta)
+
+**All Clear 0.1.5: The First Settlers**
+
+- **Nobody lives near the crash site any more.** Villages, taverns and lone houses from other mods no longer appear
+  within 1,000 blocks of the crash, and no other building lands on top of it. This applies to land you haven't visited yet.
+- **Villages now belong to the story.** Ordinary villagers and wandering traders are gone, in existing worlds too. Any
+  you have traded with or named stay, and so does any you place from now on. In an older world, one you placed but never
+  traded with or named is removed, so name it in the previous version first. Most villages stand empty, with the beds made.
+- **From chapter 4, about one village in four has people in it: the First Settlers.** STEWARD grew them before it
+  built the settlement's machines. They wear the settlers' clothes, gone old, and nearly the same face. Look for smoke
+  from chimneys.
+- **They live there.** They tend crops, eat, and go in to sleep at dusk. The Restless walk past them. Hurt one
+  and the whole village stays indoors and won't deal with you for three days.
+- **They swap goods for goods.** Right-click to talk, again to swap: food, light and tools for seeds, dyes, wool, clay,
+  candles and the like. No emeralds.
+- **New to find:** a book, *Instructions for Settlers*, in each of their villages, an optional chapter 4 quest, two
+  Archive entries, a line on the facility's growth hall screens, one from Castillo, and one more line in five of the endings if
+  you met them.
+
 ## 0.1.4 (2026-12-22, beta)
 
 **All Clear 0.1.4: The Recall under the opening**

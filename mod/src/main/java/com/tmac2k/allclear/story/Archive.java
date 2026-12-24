@@ -15,17 +15,18 @@ public final class Archive {
     private Archive() {}
 
     /** Book title (as {@code worldgen} writes it) to story event. */
-    static final Map<String, String> BOOKS = Map.of(
-            "Book of Remembrance", "doc_remembrance",
-            "Public Notice: Project Truce", "doc_notice",
-            "Remembering the Seven Days", "doc_seven_days",
-            "Truce: Questions and Answers", "doc_questions",
-            "A Letter to Ana", "doc_letter",
-            "Why We Share", "doc_why_share",
-            "Seventh Dayze", "doc_rhyme",
-            "Torn notebook page (1)", "doc_page_1",
-            "Torn notebook page (2)", "doc_page_2",
-            "Torn notebook page (3)", "doc_page_3");
+    static final Map<String, String> BOOKS = Map.ofEntries(
+            Map.entry("Book of Remembrance", "doc_remembrance"),
+            Map.entry("Public Notice: Project Truce", "doc_notice"),
+            Map.entry("Remembering the Seven Days", "doc_seven_days"),
+            Map.entry("Truce: Questions and Answers", "doc_questions"),
+            Map.entry("A Letter to Ana", "doc_letter"),
+            Map.entry("Why We Share", "doc_why_share"),
+            Map.entry("Seventh Dayze", "doc_rhyme"),
+            Map.entry("Torn notebook page (1)", "doc_page_1"),
+            Map.entry("Torn notebook page (2)", "doc_page_2"),
+            Map.entry("Torn notebook page (3)", "doc_page_3"),
+            Map.entry(FirstSettlers.BOOK_TITLE, "doc_instructions"));
 
     /** A story book in the player's pack (from {@link Welcome}'s book scan). */
     static void onBook(ServerPlayer player, String title) {

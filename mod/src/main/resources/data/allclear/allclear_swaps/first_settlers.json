@@ -1,0 +1,19 @@
+{
+  "swaps": [
+    { "want": {"item": "minecraft:bread", "count": 3}, "give": {"item": "minecraft:wheat_seeds", "count": 12} },
+    { "want": {"item": "minecraft:bread", "count": 4}, "give": {"item": "minecraft:beetroot_seeds", "count": 8} },
+    { "want": {"item": "minecraft:cooked_beef", "count": 2}, "give": {"item": "minecraft:white_wool", "count": 4} },
+    { "want": {"item": "minecraft:cooked_porkchop", "count": 2}, "give": {"item": "minecraft:light_blue_dye", "count": 4} },
+    { "want": {"item": "minecraft:cooked_chicken", "count": 3}, "give": {"item": "minecraft:cherry_sapling", "count": 1} },
+    { "want": {"item": "minecraft:cooked_mutton", "count": 3}, "give": {"item": "minecraft:oak_sapling", "count": 4} },
+    { "want": {"item": "minecraft:baked_potato", "count": 6}, "give": {"item": "minecraft:pumpkin_seeds", "count": 4} },
+    { "want": {"item": "minecraft:torch", "count": 16}, "give": {"item": "minecraft:clay_ball", "count": 12} },
+    { "want": {"item": "minecraft:torch", "count": 12}, "give": {"item": "minecraft:poppy", "count": 6} },
+    { "want": {"item": "minecraft:lantern", "count": 2}, "give": {"item": "minecraft:glass", "count": 8} },
+    { "want": {"item": "minecraft:lantern", "count": 2}, "give": {"item": "minecraft:white_terracotta", "count": 8} },
+    { "want": {"item": "minecraft:stone_hoe"}, "give": {"item": "minecraft:string", "count": 4} },
+    { "want": {"item": "minecraft:stone_shovel"}, "give": {"item": "minecraft:candle", "count": 2} },
+    { "want": {"item": "minecraft:iron_hoe"}, "give": {"item": "minecraft:leather", "count": 6} },
+    { "want": {"item": "minecraft:iron_shovel"}, "give": {"item": "minecraft:honey_bottle", "count": 3} }
+  ]
+}

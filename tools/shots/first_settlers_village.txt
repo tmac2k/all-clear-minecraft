@@ -1,0 +1,69 @@
+# The First Settlers (docs/first-settlers-spec.md, V7): a real lived-in village found from the seed, filled at chapter 4,
+# by day, the first visit in order, their swaps, and asleep at night. "[STORY]" lines in the log give the counts.
+size 1600 900
+world shots_first_settlers_village 20261222
+wait 100
+run allclear intro world off
+run gamerule doDaylightCycle false
+run gamerule doMobSpawning false
+run difficulty normal
+run time set 1000
+run weather clear
+gui off
+run gamemode creative
+run allclear chapter 4
+run allclear story the_reveal @s
+run allclear nearest first_settlers
+wait 450
+run allclear first_settlers go 90
+wait 1100
+run allclear first_settlers status
+shot fsv_01_far
+run gamemode spectator
+run allclear first_settlers go 30
+wait 100
+gui on
+shot fsv_02_village
+run gamemode creative
+run execute at @e[type=allclear:first_settler,limit=1,sort=nearest] run tp @s ^ ^0.3 ^3 facing entity @e[type=allclear:first_settler,limit=1,sort=nearest]
+wait 60
+shot fsv_03_close
+wait 130
+shot fsv_04_second_line
+wait 140
+shot fsv_05_steward
+run execute at @e[type=allclear:first_settler,limit=1,sort=nearest] run tp @s ^ ^0.3 ^2.5 facing entity @e[type=allclear:first_settler,limit=1,sort=nearest]
+run allclear first_settlers talk
+wait 170
+shot fsv_06_talk
+run allclear first_settlers talk
+wait 5
+run allclear first_settlers talk
+wait 30
+shot fsv_07_swaps
+close
+gui off
+run time set 5600
+wait 200
+run execute at @e[type=allclear:first_settler,limit=1,sort=nearest] run tp @s ^ ^0.3 ^3 facing entity @e[type=allclear:first_settler,limit=1,sort=nearest]
+wait 20
+shot fsv_08_midday
+run time set 13000
+wait 900
+run allclear first_settlers status
+run time set 18000
+run effect give @s minecraft:night_vision 600 0 true
+wait 100
+run allclear first_settlers status
+run execute at @e[type=allclear:first_settler,limit=1,sort=nearest] run tp @s ~1.2 ~0.6 ~1.2 facing entity @e[type=allclear:first_settler,limit=1,sort=nearest] feet
+run gamemode spectator
+wait 60
+shot fsv_09_asleep
+run time set 24500
+wait 100
+run allclear first_settlers status
+run allclear first_settlers go 12
+run gamemode spectator
+wait 40
+shot fsv_10_morning
+quit

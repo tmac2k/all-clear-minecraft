@@ -93,6 +93,7 @@ public final class StoryHud {
 
     private static int colorOf(int voice) {
         return voice == 1 ? CYAN : voice == 2 ? MARIAN : voice == 3 ? CREW : voice == 4 ? 0xE6E2F2   // 4: Adam, pale
+                : voice == 5 ? 0x9DB8D9   // 5: the First Settlers, a washed-out blue
                 : voice > 10 ? CREW_COLOR[Math.min(4, voice - 11)] : ORANGE;
     }
 
@@ -128,15 +129,15 @@ public final class StoryHud {
         thoughtTicks = StorySettings.captionTicks(thought.getString().length());
         // E S6: someone speaking is heard before it's read. STEWARD in the Recall motif (2-4 tones by length), Marian's
         // radio, the crew's helmet radios; Adam keeps his note. Your own thoughts stay quiet.
-        if (t.voice() != 0 && !(t.voice() == 2 && spoken(mc, t.key()))) {
+        if (t.voice() != 0 && t.voice() != 5 && !(t.voice() == 2 && spoken(mc, t.key()))) {   // a First Settler is heard where it stands
             int len = thought.getString().length();
             net.minecraft.sounds.SoundEvent ev = t.voice() == 1
                     ? (len <= 40 ? com.tmac2k.allclear.registry.ModSounds.STEWARD_VOICE_2 : len <= 90 ? com.tmac2k.allclear.registry.ModSounds.STEWARD_VOICE_3 : com.tmac2k.allclear.registry.ModSounds.STEWARD_VOICE_4).get()
                     : t.voice() == 2 ? com.tmac2k.allclear.registry.ModSounds.MARIAN_RADIO.get()
                     : t.voice() == 3 || t.voice() > 10 ? com.tmac2k.allclear.registry.ModSounds.CREW_RADIO.get()
-                    : t.voice() == 5 ? net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME.value()   // the Porchlight
+                    : t.voice() == 6 ? net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME.value()   // the Porchlight
                     : net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BIT.value();
-            float pitch = t.voice() > 10 ? CREW_PITCH[Math.min(5, t.voice() - 11)] : t.voice() == 4 ? 1.1F : t.voice() == 5 ? 0.6F : 1F;
+            float pitch = t.voice() > 10 ? CREW_PITCH[Math.min(5, t.voice() - 11)] : t.voice() == 4 ? 1.1F : t.voice() == 6 ? 0.6F : 1F;
             mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(ev, pitch, 0.7F));
         }
         thoughtAge = 0;
