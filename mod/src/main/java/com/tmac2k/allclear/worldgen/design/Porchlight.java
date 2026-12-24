@@ -102,6 +102,13 @@ public final class Porchlight implements Design {
     public static final int LIT_SHIFT = 19;
     /** A sealed door: the ship swaps these for air when the deck behind it opens. */
     public static final BlockState SEAL = Blocks.BLACK_CONCRETE.defaultBlockState();
+    /** What a sealed doorway on the decks looks like: a steel door with a dark window across it. (The lighter keeps the plain seal.) */
+    public static BlockState door(int y) {
+        return (y > DECK2 ? y - DECK2 : y - DECK1) == 2 ? Blocks.TINTED_GLASS.defaultBlockState() : Blocks.IRON_BLOCK.defaultBlockState();
+    }
+
+    /** Always set in the variant: a ship drawn when the doors were plain black blocks gets its doors changed once. */
+    public static final int STEEL_DOORS = 1 << 24;
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     /** The lighter's berth on the hangar deck: a five by five pod, its door toward the centre line. */
     public static final int LIGHTER_X = 80, LIGHTER_Z = 10;
@@ -119,9 +126,14 @@ public final class Porchlight implements Design {
     }
 
     /** What a switched cell (a light or a sealed door) should hold now. */
-    public static BlockState state(int zone, int variant) {
-        if (zone >= 60) return open(variant, zone - 60) ? AIR : SEAL;
+    public static BlockState state(int zone, int y, int variant) {
+        if (zone >= 60) return open(variant, zone - 60) ? AIR : door(y);
         return lit(zone, variant) ? LIT : UNLIT;
+    }
+
+    /** Whether this cell still holds what the ship put there. */
+    public static boolean ours(int zone, int y, BlockState s) {
+        return zone >= 60 ? s == door(y) || s == SEAL : s == LIT || s == UNLIT;
     }
 
     /** Whether a block is one of the states the ship switches: anything else in such a cell is somebody's. */
@@ -156,8 +168,8 @@ public final class Porchlight implements Design {
                 for (int y = 0; y <= MAX_Y; y++) {
                     int zone = lightZone(x, y, z);
                     if (zone >= 0) {
-                        BlockState want = state(zone, b.variant), now = b.get(x, y, z);
-                        if (now != want && (ours(now) || !lightsOnly && now.isAir())) b.set(x, y, z, want);
+                        BlockState want = state(zone, y, b.variant), now = b.get(x, y, z);
+                        if (now != want && (ours(zone, y, now) || !lightsOnly && now.isAir())) b.set(x, y, z, want);
                         continue;
                     }
                     if (lightsOnly) continue;

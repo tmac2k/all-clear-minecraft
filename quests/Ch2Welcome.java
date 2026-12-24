@@ -23,21 +23,23 @@ final class Ch2Welcome {
                 .event("settlement_reached", "Follow the bearing compass to the settlement")
                 .give("minecraft:bread", 8).xp(80);
 
-        // Line of Sight, slice A: the Porchlight. Optional, open as soon as the radio works; the ship gives its own bearing.
-        c.quest("porchlight", 0, -3).title("Someone Left a Light On").icon("minecraft:ochre_froglight").optional().after("ch1.anyone")
+        // Line of Sight, slice A: the Porchlight. Optional, open once the first report is answered, which opens its first rooms.
+        c.quest("porchlight", 0, -3).title("Someone Left a Light On").icon("minecraft:ochre_froglight").optional().after("confirm")
                 .subtitle("An amber light, above the cloud")
-                .todo("Fly up to the amber light and go aboard. Your skiff will get you there; so will anything else that climbs.")
+                .todo("Fly up to the amber light, go aboard and climb to the upper deck. Right-click the bunk marked SURVEY.")
                 .desc("That light isn't a star. It blinks twice, and it has been there every night.",
                         "",
                         "Now that your radio works, something up there is answering it: &6PORCHLIGHT&r, holding for crew, six expected. It gave you a bearing.",
                         "",
-                        "It is high: above the cloud. Nothing hostile has ever been seen near it.")
-                .event("porchlight_aboard", "Go aboard the Porchlight")
+                        "It is high: above the cloud. Nothing hostile has ever been seen near it.",
+                        "",
+                        "Your report has opened its first rooms. Your bunk is where you wake if you die, and there is a &6Domeglass Visor&r waiting in it.")
+                .event("porchlight_bunk", "Claim your bunk on the Porchlight")
                 .xp(100);
 
         c.quest("domeglass", -2, -3).title("Domeglass").icon("allclear:domeglass").optional().after("porchlight")
                 .subtitle("What the dome at home is made of")
-                .todo("Take a block of domeglass from the refuge on the Porchlight. Three of them and two iron ingots make a visor.")
+                .todo("Take a block of domeglass from the refuge on the Porchlight. Three of them and two iron ingots make a spare visor.")
                 .desc("Fused Mars regolith, rust-orange. There are six blocks in the refuge and the colony's stock further aft, behind doors that open as the mission's objectives are met.",
                         "",
                         "A &6Domeglass Visor&r replaces the cracked one in your helmet: use it with the helmet on. The suit seals.",

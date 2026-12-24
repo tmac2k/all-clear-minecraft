@@ -129,12 +129,22 @@ public final class Guidance {
         return () -> BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
     }
 
-    /**
-     * The support ship, as soon as the radio works: the marker is on its airlock. Optional, so going to the settlement
-     * instead is as good an answer, and the card moves on.
-     */
-    static final Step PORCHLIGHT = Step.when("porchlight", p -> any(p, "porchlight_aboard", "settlement_reached", "settler_talked", "first_report")
-            || com.tmac2k.allclear.sky.Ship.Data.get(p.server).origin() == null).at(Guidance::porchlight);
+    /** Nobody has to go up: getting on with the mine is as good an answer, and the card moves on. */
+    private static boolean pastShip(ServerPlayer p) {
+        return any(p, "porchlight_bunk", "cradlite_found", "beacon_placed") || com.tmac2k.allclear.sky.Ship.Data.get(p.server).origin() == null;
+    }
+
+    /** The support ship, once the first report has been answered: that is what opens its first rooms. The marker is on its airlock. */
+    static final Step PORCHLIGHT = Step.when("porchlight", p -> Story.has(p, "porchlight_aboard") || pastShip(p)).at(Guidance::porchlight);
+
+    /** And what you go there for: your own bunk. Also the card whenever you are aboard and have not found it. */
+    static final Step SHIP_BUNK = Step.when("ship_bunk", Guidance::pastShip).at(Guidance::bunk);
+
+    @Nullable
+    private static GlobalPos bunk(ServerPlayer p) {
+        BlockPos o = com.tmac2k.allclear.sky.Ship.Data.get(p.server).origin();
+        return o == null ? null : GlobalPos.of(Level.OVERWORLD, o.offset(com.tmac2k.allclear.worldgen.design.Porchlight.BUNK_X0, com.tmac2k.allclear.worldgen.design.Porchlight.DECK2 + 1, com.tmac2k.allclear.worldgen.design.Porchlight.Z1 - 2));
+    }
 
     @Nullable
     private static GlobalPos porchlight(ServerPlayer p) {
@@ -142,21 +152,24 @@ public final class Guidance {
         return o == null ? null : GlobalPos.of(Level.OVERWORLD, o.offset(com.tmac2k.allclear.worldgen.design.Porchlight.OUTER_X - 3, com.tmac2k.allclear.worldgen.design.Porchlight.DECK1 + 1, 0));
     }
 
+    /** The walk to the settlement. It closes chapter 1 too, so the card is not empty between the radio and chapter 2. */
+    static final Step FOLLOW = Step.events("follow", "settlement_reached", "settler_talked", "first_report").at(p -> Story.has(p, "bearing_compass") ? settlement(p) : null);
+
     /**
      * Chapter 1, Wake: the book's main line, day one to the radio. Optional quests (water, noisemaker,
      * sensor, Untouched) and the shelter upgrades stay in the book. Each step is also done once anything
      * after it in the story has happened, so a player who skips ahead never sees an old objective.
      */
     static final List<Step> WAKE = List.of(
-            Step.events("seats", "seats_seen", "read_log", "shelter_sealed", "first_dawn"),
-            Step.events("log", "read_log", "shelter_sealed", "first_dawn").at(p -> wreck(p, com.tmac2k.allclear.worldgen.design.CrashSite.LOG_CONSOLE)),
-            Step.items("cut_free", ModBlocks.HULL_PLATE, 12, "shelter_sealed", "first_dawn").at(p -> wreck(p, com.tmac2k.allclear.worldgen.design.CrashSite.WAKE)),
-            Step.events("shelter", "shelter_sealed", "first_dawn").at(p -> wreck(p, com.tmac2k.allclear.worldgen.design.CrashSite.COCKPIT_SEAT)),
-            Step.event("dawn", "first_dawn").at(p -> wreck(p, com.tmac2k.allclear.worldgen.design.CrashSite.COCKPIT_SEAT)),
+            Step.events("seats", "seats_seen", "read_log", "shelter_sealed", "first_dawn", "radio_called"),
+            Step.events("log", "read_log", "shelter_sealed", "first_dawn", "radio_called").at(p -> wreck(p, com.tmac2k.allclear.worldgen.design.CrashSite.LOG_CONSOLE)),
+            Step.items("cut_free", ModBlocks.HULL_PLATE, 12, "shelter_sealed", "first_dawn", "radio_called").at(p -> wreck(p, com.tmac2k.allclear.worldgen.design.CrashSite.WAKE)),
+            Step.events("shelter", "shelter_sealed", "first_dawn", "radio_called").at(p -> wreck(p, com.tmac2k.allclear.worldgen.design.CrashSite.COCKPIT_SEAT)),
+            Step.events("dawn", "first_dawn", "radio_called").at(p -> wreck(p, com.tmac2k.allclear.worldgen.design.CrashSite.COCKPIT_SEAT)),
             Step.events("trail", "trail_found", "trail_page", "radio_called").at(p -> flag(p, false)),
             Step.events("pages", "trail_page", "radio_called").at(p -> flag(p, true)),
             Step.items("radio", ModBlocks.RADIO, 1, "radio_called"),
-            Step.event("anyone", "radio_called"), PORCHLIGHT);
+            Step.event("anyone", "radio_called"), FOLLOW);
 
     /** A spot in the wreck (its own frame), or null in a world without one. */
     @Nullable
@@ -178,8 +191,7 @@ public final class Guidance {
      * in the book: they're for noticing, not for a list. The reveal follows the report by itself.
      */
     static final List<Step> WELCOME = List.of(
-            PORCHLIGHT,
-            Step.events("follow", "settlement_reached", "settler_talked", "first_report").at(p -> Story.has(p, "bearing_compass") ? settlement(p) : null),
+            FOLLOW,
             Step.events("gate", "settler_talked", "first_report"),
             Step.events("gift", "truce_book", "first_report"),
             Step.events("report", "first_report", "the_reveal").at(Guidance::settlement));
@@ -195,6 +207,8 @@ public final class Guidance {
      * last step stays up until it's claimed.
      */
     static final List<Step> DIG_IN = List.of(
+            PORCHLIGHT,
+            SHIP_BUNK,
             Step.items("edge", () -> net.minecraft.world.item.Items.DIAMOND_PICKAXE, 1, "cradlite_found", "beacon_placed"),
             Step.items("deep", item("allclear:raw_cradlium"), 1, "beacon_placed"),
             Step.items("ingot", item("allclear:cradlium_ingot"), 4, "beacon_placed"),
@@ -352,6 +366,7 @@ public final class Guidance {
         if (berth != null) return berth;
         // Where you stand comes before the chapter: aboard CANOPY or at HORIZON-01 with something still to do there,
         // the card is about that place, however early you came.
+        if (com.tmac2k.allclear.sky.Ship.inside(p) && !Story.has(p, "porchlight_bunk")) return new Objective(SHIP_BUNK.id(), 0, 0, bunk(p), List.of(), 0, RelayKit.bits(p));
         List<Step> here = Horizon.stepsAt(p);
         Objective place = here.isEmpty() ? null : first(p, here);
         if (place != null) return place;

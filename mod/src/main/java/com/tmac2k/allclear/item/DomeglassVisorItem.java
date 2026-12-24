@@ -54,6 +54,17 @@ public class DomeglassVisorItem extends Item {
         return helmet;
     }
 
+    /** Fits a visor to the survey helmet this player is wearing. False if they wear none, or it has one. */
+    public static boolean fitWorn(ServerPlayer player) {
+        ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
+        if (!helmet.is(SurveySuit.HELMET.get()) || sealed(helmet)) return false;
+        fit(helmet);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 1F, 1.4F);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1F, 0.8F);
+        Thoughts.think(player, "domeglass_visor");
+        return true;
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);

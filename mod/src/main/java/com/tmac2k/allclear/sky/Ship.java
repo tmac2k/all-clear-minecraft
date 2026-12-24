@@ -193,7 +193,7 @@ public final class Ship {
         public int variant() {
             return Porchlight.variant(stage, lamps) | (signed ? Porchlight.SIGNED : 0) | (lampOff ? Porchlight.LAMP_OFF : 0) | (request ? Porchlight.REQUEST : 0)
                     | (decks & 31) << Porchlight.DECK_SHIFT | (deckLit & 31) << Porchlight.LIT_SHIFT
-                    | (lighterAt == 0 && lighterStart == 0 ? Porchlight.LIGHTER_HERE : 0);
+                    | (lighterAt == 0 && lighterStart == 0 ? Porchlight.LIGHTER_HERE : 0) | Porchlight.STEEL_DOORS;
         }
     }
 
@@ -337,6 +337,7 @@ public final class Ship {
         if (t % 20 == 0) clearSeats(level, d);
         if (t % 40 == 0) crewAboard(level, d);
         if (t % 100 == 0) mendControls(level, d);
+        if (t % 40 == 0) labels(level, d);
         wake(level, d, now, knownInHangar, knownInChamber, knownInside, knownPastCorridor, knownAtBunks);
         if (t % 100 == 0) {
             sweep(level, d);
@@ -403,11 +404,11 @@ public final class Ship {
     private static void relight(ServerLevel level, Data d, @Nullable java.util.List<int[]> cells) {
         if (cells == null) return;
         for (int[] c : cells) {
-            BlockState want = Porchlight.state(c[3], d.variant());
+            BlockState want = Porchlight.state(c[3], c[1], d.variant());
             BlockPos at = d.origin.offset(c[0], c[1], c[2]);
             BlockState have = level.getBlockState(at);
             // A door only ever opens: once it has, whatever stands in the doorway is somebody's.
-            if (have != want && (c[3] >= 60 ? have == Porchlight.SEAL : have == Porchlight.LIT || have == Porchlight.UNLIT)) level.setBlock(at, want, 2);
+            if (have != want && Porchlight.ours(c[3], c[1], have)) level.setBlock(at, want, 2);
         }
     }
 
@@ -423,6 +424,11 @@ public final class Ship {
                 d.applied.put(ChunkPos.asLong(cx, cz), d.variant());
             }
         d.setDirty();
+    }
+
+    /** Tests: a world the ship has not come to. */
+    public static void forgetForTests(ServerLevel level) {
+        Data.get(level.getServer()).origin = null;
     }
 
     /** Dev: the whole ship awake at once, for looking at it. */
@@ -738,6 +744,13 @@ public final class Ship {
         d.setDirty();
     }
 
+    /** The first time, the bunk has a visor waiting: straight into the helmet you are wearing, or into your hands. */
+    private static void visor(ServerPlayer p) {
+        if (com.tmac2k.allclear.item.DomeglassVisorItem.fitWorn(p)) return;
+        ItemStack visor = new ItemStack(com.tmac2k.allclear.registry.ModItems.DOMEGLASS_VISOR.get());
+        if (!p.getInventory().add(visor)) p.drop(visor, false);
+    }
+
     /** A bunk is a bunk: use one and you wake there. */
     private static void onUse(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
@@ -768,6 +781,13 @@ public final class Ship {
         }
         if (!inBox(l, Porchlight.X0, 0, Porchlight.Z0, Porchlight.X1, Porchlight.TOP, Porchlight.Z1)) return;
         if (sit(level, p, l, event)) return;
+        int zone = Porchlight.lightZone(l[0], l[1], l[2]);
+        if (zone >= 60 && Porchlight.ours(zone, l[1], level.getBlockState(event.getPos()))) {
+            // A locked door, tried by hand: it says what opens it.
+            if (event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND && !p.isShiftKeyDown())
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.allclear.porchlight_locked_" + (zone - 60)), true);
+            return;
+        }
         boolean bunk = l[1] >= Porchlight.DECK2 + 1 && l[1] <= Porchlight.DECK2 + 2 && l[2] >= Porchlight.Z1 - 3 && l[2] <= Porchlight.Z1 - 1
                 && Math.floorMod(l[0] - Porchlight.BUNK_X0, Porchlight.BUNK_STEP) <= 1 && Math.floorDiv(l[0] - Porchlight.BUNK_X0, Porchlight.BUNK_STEP) >= 0
                 && Math.floorDiv(l[0] - Porchlight.BUNK_X0, Porchlight.BUNK_STEP) < Porchlight.BUNKS.length && level.getBlockEntity(event.getPos()) == null;
@@ -805,6 +825,7 @@ public final class Ship {
         BlockPos wake = d.origin.offset(Porchlight.BUNK_X0 + i * Porchlight.BUNK_STEP, Porchlight.DECK2 + 1, Porchlight.Z1 - 5);
         p.setRespawnPosition(Level.OVERWORLD, wake, 0F, true, false);
         Thoughts.speak(p, "porchlight_bunk", VOICE);
+        if (Story.award(p, "porchlight_bunk")) visor(p);
         level.playSound(null, event.getPos(), net.minecraft.sounds.SoundEvents.WOOL_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1F, 0.8F);
         event.setCanceled(true);
         event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
@@ -901,7 +922,8 @@ public final class Ship {
 
     /**
      * The ship was loaded for the mission. Aboard, a suit that has met an objective is told its deck is ready; the
-     * deck opens when they walk up to its seal, so it opens in front of them.
+     * deck opens when they walk up to its seal, so it opens in front of them. The first opens as they come along the spine to
+     * the bunks, a good way short of it.
      */
     private static void decks(ServerLevel level, ServerPlayer p, Data d, int[] l) {
         for (int s = 1; s <= OBJECTIVES.length; s++) {
@@ -916,7 +938,7 @@ public final class Ship {
                 for (ServerPlayer each : level.players()) if (inside(each)) Thoughts.say(each, "porchlight_ready_" + s, VOICE);
             }
             int x = sealX(s);
-            if (l[2] >= -3 && l[2] <= 2 && l[0] > x && l[0] <= x + 20 && onDeck(s, l[1])) {
+            if (l[2] >= -3 && l[2] <= 2 && l[0] > x && l[0] <= x + (s == 1 ? 44 : 20) && onDeck(s, l[1])) {
                 openDeck(level, d, s, l[1] > Porchlight.DECK2 ? Porchlight.DECK2 : Porchlight.DECK1);
                 return;
             }
@@ -926,6 +948,43 @@ public final class Ship {
     public static void openDeck(ServerLevel level, Data d, int s) {
         openDeck(level, d, s, s == 2 || s == 5 ? Porchlight.DECK1 : Porchlight.DECK2);
     }
+
+    /** Which section a sign cell beside a sealed spine door speaks for, or 0. */
+    private static int label(int[] l) {
+        if (l[2] != 1) return 0;
+        for (int s = 1; s <= OBJECTIVES.length; s++)
+            if (l[0] == sealX(s) + 1 && (l[1] == Porchlight.DECK1 + 2 || l[1] == Porchlight.DECK2 + 2) && onDeck(s, l[1])) return s;
+        return 0;
+    }
+
+    /** A locked door says what opens it, on a sign beside it; the sign goes when the door does. Only into an empty cell. */
+    static void labels(ServerLevel level, Data d) {
+        for (int s = 1; s <= OBJECTIVES.length; s++)
+            for (int floor : new int[]{Porchlight.DECK1, Porchlight.DECK2}) {
+                if (!onDeck(s, floor + 1)) continue;
+                BlockPos at = d.origin.offset(sealX(s) + 1, floor + 2, 1);
+                if (!level.isLoaded(at) || !level.isLoaded(at.west()) || !d.applied.containsKey(ChunkPos.asLong(at))) continue;
+                BlockState have = level.getBlockState(at);
+                boolean locked = (d.decks >> (s - 1) & 1) == 0;
+                if (!locked && have.is(Blocks.OAK_WALL_SIGN)) level.setBlock(at, Blocks.AIR.defaultBlockState(), 3);
+                if (!locked || !have.isAir() || level.getBlockState(at.west()).isAir()) continue;
+                level.setBlock(at, Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.WallSignBlock.FACING, net.minecraft.core.Direction.EAST), 3);
+                if (level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign) {
+                    var text = new net.minecraft.world.level.block.entity.SignText().setHasGlowingText(true).setColor(net.minecraft.world.item.DyeColor.ORANGE);
+                    for (int i = 0; i < 4; i++) text = text.setMessage(i, net.minecraft.network.chat.Component.literal(LOCKED[s - 1][i]));
+                    sign.setText(text, true);
+                    sign.setWaxed(true);
+                }
+            }
+    }
+
+    private static final String[][] LOCKED = {
+        {"LOCKED", "OPENS AFTER", "YOUR FIRST", "REPORT"},
+        {"LOCKED", "OPENS WITH", "A BASE: DRILL", "AND STORAGE"},
+        {"LOCKED", "OPENS WITH", "A BASE: SMELT", "AND POWER"},
+        {"LOCKED", "OPENS WHEN", "YOUR RELAY", "WORKS"},
+        {"LOCKED", "OPENS WITH", "THREE LANDING", "SITES MARKED"},
+    };
 
     /** The seals go first, with a thud and a breath of air; the lights follow a second later ({@link #deckLights}). */
     private static void openDeck(ServerLevel level, Data d, int s, int floor) {
@@ -1473,7 +1532,8 @@ public final class Ship {
         BlockState have = level.getBlockState(pos);
         if (isControl(l)) return have.getBlock() instanceof net.minecraft.world.level.block.ButtonBlock || have.getBlock() instanceof net.minecraft.world.level.block.WallSignBlock || Porchlight.ours(have);
         int zone = Porchlight.lightZone(l[0], l[1], l[2]);
-        if (zone >= 60) return have == Porchlight.SEAL;
+        if (zone >= 60) return Porchlight.ours(zone, l[1], have);
+        if (label(l) != 0) return have.getBlock() instanceof net.minecraft.world.level.block.WallSignBlock;
         if (zone >= 0) return have == Porchlight.LIT || have == Porchlight.UNLIT;
         var plant = Porchlight.plant(level, l[0], l[1], l[2]);
         if (plant != null) return have.is(plant);                                 // ship's plant: it runs where it stands

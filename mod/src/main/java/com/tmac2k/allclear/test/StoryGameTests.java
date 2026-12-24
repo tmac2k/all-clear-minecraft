@@ -94,12 +94,8 @@ public final class StoryGameTests {
             h.assertTrue(Guidance.current(p).id().equals("shelter"), "twelve plates moves on to the shelter, got " + Guidance.current(p).id());
             Story.award(p, "radio_called");
             Story.award(p, "first_dawn");
-            boolean ship = com.tmac2k.allclear.sky.Ship.Data.get(p.server).origin() != null;
-            Guidance.Objective light = Guidance.current(p);
-            h.assertTrue(ship ? light.id().equals("porchlight") && light.target() != null && light.target().pos().getY() > 100 : light.id().isEmpty(), "with the radio called, the card points up at the light, if there is one, got " + light);
+            h.assertTrue(Guidance.current(p).id().equals("follow"), "with the radio called, the card is the walk to the settlement, got " + Guidance.current(p).id());
             state.setChapter(2);
-            h.assertTrue(Guidance.current(p).id().equals(ship ? "porchlight" : "follow"), "chapter 2 keeps it there until they have been");
-            Story.award(p, "porchlight_aboard");
             h.assertTrue(Guidance.current(p).id().equals("follow"), "chapter 2 moves the card on to Follow the Voice, got " + Guidance.current(p).id());
             h.succeed();
         } finally {
@@ -109,19 +105,28 @@ public final class StoryGameTests {
         }
     }
 
-    /** The Porchlight is optional: whoever goes to the settlement first is not sent back up. */
+    /** The Porchlight comes after the first report, and is optional; and a radio used early never leaves the card on the captain's log. */
     @GameTest(template = PLATFORM, batch = "guidance_light")
-    public static void porchlightCanBeSkipped(GameTestHelper h) {
+    public static void theShipComesAfterTheReport(GameTestHelper h) {
         AllClearState state = AllClearState.get(h.getLevel());
         int before = state.getChapter(), actBefore = state.getAct();
         ServerPlayer p = survivor(h);
         var ship = com.tmac2k.allclear.sky.Ship.Data.get(p.server).origin();
         try {
-            state.setChapter(2);
-            Story.award(p, "settlement_reached");
-            h.assertTrue(!Guidance.current(p).id().equals("porchlight"), "sent back up to the light from the settlement (ship " + ship + ")");
+            state.setChapter(1);
+            Story.award(p, "radio_called");
+            h.assertTrue(Guidance.current(p).id().equals("follow"), "a radio used early skips the steps before it, got " + Guidance.current(p).id());
+            if (ship == null) com.tmac2k.allclear.sky.Ship.place(h.getLevel(), new net.minecraft.core.BlockPos(0, 246, 8000));
+            state.setChapter(3);
+            Guidance.Objective o = Guidance.current(p);
+            h.assertTrue(o.id().equals("porchlight") && o.target() != null && o.target().pos().getY() > 100, "after the report the card points up at the light, got " + o);
+            Story.award(p, "porchlight_aboard");
+            h.assertTrue(Guidance.current(p).id().equals("ship_bunk"), "then the bunk, got " + Guidance.current(p).id());
+            Story.award(p, "cradlite_found");
+            h.assertTrue(!Guidance.current(p).id().equals("ship_bunk"), "whoever gets on with the mine is not sent back up");
             h.succeed();
         } finally {
+            if (ship == null) com.tmac2k.allclear.sky.Ship.forgetForTests(h.getLevel());
             state.setChapter(before);
             state.setAct(actBefore);
             remove(h, p);
@@ -136,7 +141,6 @@ public final class StoryGameTests {
         ServerPlayer p = survivor(h);
         try {
             state.setChapter(2);
-            Story.award(p, "porchlight_aboard");
             Guidance.Objective o = Guidance.current(p);
             h.assertTrue(o.id().equals("follow") && o.target() == null, "before the compass: follow, no marker, got " + o);
             Story.award(p, "bearing_compass");
@@ -372,6 +376,7 @@ public final class StoryGameTests {
         AllClearState state = AllClearState.get(h.getLevel());
         int before = state.getChapter(), actBefore = state.getAct();
         ServerPlayer p = survivor(h);
+        Story.award(p, "porchlight_bunk");   // been up already, if this world has the ship
         try {
             state.setChapter(3);
             p.getInventory().clearContent();

@@ -549,7 +549,7 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["62414B71CB303B87"]
+			dependencies: ["7DA1105CFBAFAC52"]
 			icon: { id: "minecraft:ochre_froglight" }
 			id: "72DBC6E74F48EE0C"
 			optional: true
@@ -557,7 +557,7 @@
 				{ auto: "enabled", id: "1D4BD63A0CED8C83", type: "xp", xp: 100 }
 			]
 			tasks: [
-				{ advancement: "allclear:story/porchlight_aboard", criterion: "", icon: { id: "minecraft:ochre_froglight" }, id: "56D4EE988D51716D", type: "advancement" }
+				{ advancement: "allclear:story/porchlight_bunk", criterion: "", icon: { id: "minecraft:ochre_froglight" }, id: "56D4EE988D51716D", type: "advancement" }
 			]
 			x: 47.6d
 			y: -3.0d

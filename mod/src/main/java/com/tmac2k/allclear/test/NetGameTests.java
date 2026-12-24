@@ -518,7 +518,8 @@ public final class NetGameTests {
         h.assertTrue(level.getBlockState(site.offset(0, -10, -11)).isAir(), "the stair opens on the guard room");
         h.assertTrue(at(h, site, door).is(Blocks.IRON_DOOR) && !at(h, site, door).getValue(net.minecraft.world.level.block.DoorBlock.OPEN), "the exchange is behind a shut iron door");
         h.assertTrue(level.getBlockEntity(site.offset(0, -10, -20)) instanceof net.minecraft.world.level.block.entity.LecternBlockEntity l && !l.getBook().isEmpty(), "the traffic log is on the long desk");
-        h.assertTrue(level.getEntitiesOfClass(RestlessEntity.class, new AABB(site.offset(0, -10, -22)).inflate(20)).size() == 1, "one of them was left down there (" + level.getEntitiesOfClass(RestlessEntity.class, new AABB(site).inflate(80)).stream().map(q -> q.blockPosition().subtract(site).toShortString()).toList() + " diff " + level.getDifficulty() + ")");
+        // A freshly loaded chunk shows its mobs a moment after its blocks.
+        h.runAfterDelay(20, () -> h.assertTrue(level.getEntitiesOfClass(RestlessEntity.class, new AABB(site.offset(0, -10, -22)).inflate(20)).size() == 1, "one of them was left down there (" + level.getEntitiesOfClass(RestlessEntity.class, new AABB(site).inflate(80)).stream().map(q -> q.blockPosition().subtract(site).toShortString()).toList() + " diff " + level.getDifficulty() + ")"));
         h.assertTrue(!AllClearState.get(level).has(Net.HORIZON_KEY), "the big dish isn't known yet");
         // Room by room: the door first.
         Net.use(level, p, d, 11);

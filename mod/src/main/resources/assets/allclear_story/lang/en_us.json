@@ -1637,6 +1637,14 @@ Launch readiness +15.",
   "item.productivebees.honeycomb_vigilite": "Vigilite Comb",
   "item.productivebees.honeycomb_hexium": "Hexium Comb",
   "guidance.allclear.porchlight": "Someone Left a Light On",
-  "guidance.allclear.porchlight.hint": "Fly the skiff by the wreck up to the amber light and go aboard. Or skip it and head for the settlement",
-  "thought.allclear.resume_porchlight": "There's an amber light above the clouds, and it's answering my radio."
+  "guidance.allclear.porchlight.hint": "Fly the skiff by the wreck up to the amber light and go aboard. Your report has opened rooms there",
+  "thought.allclear.resume_porchlight": "There's an amber light above the clouds, and it's answering my radio.",
+  "guidance.allclear.ship_bunk": "Your Bunk",
+  "guidance.allclear.ship_bunk.hint": "Aboard the Porchlight, climb to the upper deck and right-click the bunk marked SURVEY",
+  "thought.allclear.resume_ship_bunk": "There's a bunk on the Porchlight with my job on it. I should go and claim it.",
+  "message.allclear.porchlight_locked_1": "Locked. Opens after your first report to Marian Colony.",
+  "message.allclear.porchlight_locked_2": "Locked. Opens when your base has a drill and storage.",
+  "message.allclear.porchlight_locked_3": "Locked. Opens when your base has smelting and power.",
+  "message.allclear.porchlight_locked_4": "Locked. Opens when your long-range relay works.",
+  "message.allclear.porchlight_locked_5": "Locked. Opens when three landing sites are marked."
 }

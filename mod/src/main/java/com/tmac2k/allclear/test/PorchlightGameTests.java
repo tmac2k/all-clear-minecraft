@@ -257,8 +257,8 @@ public final class PorchlightGameTests {
         ServerPlayer p = crew(h, o, 60, Porchlight.DECK1 + 1, 0, true);
         Ship.Data d = Ship.Data.get(level.getServer());
         int door = Porchlight.BAYS[2] + 24;
-        h.assertTrue(at(h, o, Porchlight.BAYS[3], Porchlight.DECK1 + 2, 0) == Porchlight.SEAL, "the spine is sealed aft of the arrival bay");
-        h.assertTrue(at(h, o, door, Porchlight.DECK1 + 2, -4) == Porchlight.SEAL, "and so is every room behind it");
+        h.assertTrue(at(h, o, Porchlight.BAYS[3], Porchlight.DECK1 + 2, 0) == Porchlight.door(Porchlight.DECK1 + 2), "the spine is sealed aft of the arrival bay");
+        h.assertTrue(at(h, o, door, Porchlight.DECK1 + 2, -4) == Porchlight.door(Porchlight.DECK1 + 2), "and so is every room behind it");
         h.assertTrue(at(h, o, 34, Porchlight.DECK1 + 1, 4).is(ModBlocks.DOMEGLASS.get()), "a first issue of domeglass waits in the refuge");
         h.assertTrue(at(h, o, Porchlight.BAYS[2] + 9, Porchlight.DECK1 + 2, 12).is(ModBlocks.DOMEGLASS.get()), "the colony stock is behind the seal");
         h.runAfterDelay(10, () -> Ship.openDeck(level, d, 1));
@@ -267,9 +267,45 @@ public final class PorchlightGameTests {
             h.assertTrue(at(h, o, Porchlight.BAYS[3], Porchlight.DECK2 + 2, 0).isAir(), "and on deck 2");
             h.assertTrue(at(h, o, door, Porchlight.DECK1 + 2, -4).isAir(), "and the rooms off it");
             h.assertTrue(at(h, o, 0, Porchlight.DECK1 + 6, 0) == Porchlight.LIT, "its lights come on");
-            h.assertTrue(at(h, o, Porchlight.BAYS[2], Porchlight.DECK1 + 2, 0) == Porchlight.SEAL, "the next bay stays shut");
+            h.assertTrue(at(h, o, Porchlight.BAYS[2], Porchlight.DECK1 + 2, 0) == Porchlight.door(Porchlight.DECK1 + 2), "the next bay stays shut");
             h.assertTrue(at(h, o, -48, Porchlight.DECK1 + 6, 0) == Porchlight.UNLIT, "and dark");
             h.assertFalse(Ship.isHull(level, o.offset(Porchlight.BAYS[3], Porchlight.DECK1 + 2, 0)), "an open doorway is nobody's hull");
+            done(h, p);
+        });
+    }
+
+    /** After the report the ship is worth the trip: rooms open on the way to the bunk, locked doors say why, the bunk pays. */
+    @GameTest(template = PLATFORM, batch = "porchlight_bunk", timeoutTicks = 400)
+    public static void theBunkIsWhatYouComeFor(GameTestHelper h) {
+        BlockPos o = ship(h);
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = crew(h, o, 60, Porchlight.DECK2 + 1, 5, true);
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(com.tmac2k.allclear.registry.SurveySuit.HELMET.get()));
+        com.tmac2k.allclear.story.Story.award(p, "wake");
+        BlockPos one = o.offset(Porchlight.BAYS[3] + 1, Porchlight.DECK2 + 2, 1), two = o.offset(Porchlight.BAYS[2] + 1, Porchlight.DECK1 + 2, 1);
+        BlockPos old = o.offset(Porchlight.BAYS[1], Porchlight.DECK1 + 1, 0);
+        level.setBlock(old, Porchlight.SEAL, 3);
+        h.runAfterDelay(90, () -> {
+            h.assertTrue(level.getBlockState(one).is(Blocks.OAK_WALL_SIGN), "the locked door has a sign, got " + level.getBlockState(one));
+            h.assertTrue(level.getBlockState(two).is(Blocks.OAK_WALL_SIGN), "and the next one aft");
+            h.assertTrue(Ship.isHull(level, one), "which stays put");
+            var card = com.tmac2k.allclear.story.Guidance.current(p);
+            h.assertTrue(card.id().equals("ship_bunk") && card.target() != null, "aboard, the card is about the bunk, got " + card);
+            com.tmac2k.allclear.story.Story.award(p, "mission_confirm");
+            p.teleportTo(level, o.getX() + 45.5, o.getY() + Porchlight.DECK2 + 1, o.getZ() + 0.5, 0F, 0F);
+        });
+        h.runAfterDelay(220, () -> {
+            h.assertTrue(at(h, o, Porchlight.BAYS[3], Porchlight.DECK2 + 2, 0).isAir(), "the first rooms open on the way to the bunks");
+            h.assertTrue(level.getBlockState(one).isAir(), "and the sign goes with the door");
+            h.assertTrue(level.getBlockState(two).is(Blocks.OAK_WALL_SIGN), "the next door keeps its own");
+            h.assertTrue(level.getBlockState(old) == Porchlight.door(Porchlight.DECK1 + 1), "a black door from an older ship becomes a steel one");
+            p.teleportTo(level, o.getX() + 14.5, o.getY() + Porchlight.DECK2 + 1, o.getZ() + 20.5, 0F, 0F);
+            BlockPos bunk = o.offset(Porchlight.BUNK_X0, Porchlight.DECK2 + 1, Porchlight.Z1 - 2);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(p,
+                    net.minecraft.world.InteractionHand.MAIN_HAND, bunk, new net.minecraft.world.phys.BlockHitResult(bunk.getCenter(), net.minecraft.core.Direction.UP, bunk, false)));
+            h.assertTrue(p.getRespawnPosition() != null && p.getRespawnPosition().getY() == o.getY() + Porchlight.DECK2 + 1, "you wake there");
+            h.assertTrue(com.tmac2k.allclear.item.DomeglassVisorItem.sealed(p), "and the visor is in your helmet");
+            h.assertTrue(!com.tmac2k.allclear.story.Guidance.current(p).id().equals("ship_bunk"), "the card moves on");
             done(h, p);
         });
     }
