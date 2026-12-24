@@ -96,7 +96,7 @@
 		}
 		{
 			dependencies: ["5FC581EE7D95D1A5"]
-			icon: { id: "minecraft:verdant_froglight" }
+			icon: { id: "minecraft:lever" }
 			id: "4052B36B8B77E902"
 			rewards: [
 				{ count: 8, id: "53B5D058981F8765", item: { count: 1, id: "minecraft:golden_carrot" }, type: "item" }
@@ -105,7 +105,7 @@
 			shape: "hexagon"
 			size: 1.25d
 			tasks: [
-				{ advancement: "allclear:story/horizon_cleared", criterion: "", icon: { id: "minecraft:verdant_froglight" }, id: "57686CDFB3EA13E3", type: "advancement" }
+				{ advancement: "allclear:story/horizon_cleared", criterion: "", icon: { id: "minecraft:lever" }, id: "57686CDFB3EA13E3", type: "advancement" }
 			]
 			x: 9.0d
 			y: 0.0d

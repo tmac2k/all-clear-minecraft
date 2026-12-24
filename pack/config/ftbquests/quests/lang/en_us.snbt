@@ -101,8 +101,8 @@
 	quest.0790E24B36ACCD0A.quest_desc: ["&e&lTo do:&r &eRight-click any settler to talk to them. Completes with The Gate, gives Create starter parts, and opens the Create Field Manual.&r", "&b&lMod:&r &bAll Clear Core&r", "", "They had drawings ready. Parts, too, and a wrench. As if they'd known you were coming.", "", "&6A new Field Manual is open.&r It starts with a water wheel and a drill. That's all the mining base needs.", "{@pagebreak}", "Opens: Create."]
 	quest.0790E24B36ACCD0A.quest_subtitle: "Drills, generators, smelters"
 	quest.0790E24B36ACCD0A.title: "Blueprints"
-	quest.07A38E9B081BC161.quest_desc: ["&e&lTo do:&r &eGo to the control room beside the dish and right-click the glowing lever on the desk. Then stay close: the dish turns by itself.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Nobody has pointed this dish at anything in forty years. It still knows how.", "", "&6Pull the lever, and listen.&r", "{@pagebreak}", "The dish will not move with anyone standing on it.", "", "Lamps in the two pillars beside the window show how close it is. When all of them are lit, it has found something."]
-	quest.07A38E9B081BC161.quest_subtitle: "One lever"
+	quest.07A38E9B081BC161.quest_desc: ["&e&lTo do:&r &eStay near the control room. The dish turns by itself until it finds something.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Nobody has pointed this dish at anything in forty years. It still knows how.", "", "&6Stay close, and listen.&r", "{@pagebreak}", "The dish will not move with anyone standing on it.", "", "Lamps in the two pillars beside the window show how close it is. When all of them are lit, it has found something."]
+	quest.07A38E9B081BC161.quest_subtitle: "Stay and listen"
 	quest.07A38E9B081BC161.title: "Line of Sight"
 	quest.07C757FB088A9E13.quest_desc: ["&e&lTo do:&r &eOptional. Kill The Custodian, the slow guardian that wakes in a Keystone bunker. Sneak so it can't hear you.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Something old still guards the vault. Pre-war, military, loyal to orders nobody is left to give. It doesn't care whether you carry the edit.", "", "It's slow, nearly blind, and it doesn't stop. It hunts by sound: &6sneak&r and it has to find you by touch. Climb out of reach and it stamps you down."]
 	quest.07C757FB088A9E13.quest_subtitle: "Still on guard"
@@ -676,9 +676,9 @@
 	quest.3F579EAD3896B552.quest_desc: ["&e&lTo do:&r &eCraft a Sky Vane: 6 Desh Plates (Ad Astra) and 2 Hexium Ingots around a Silo Key (this pack's Eye of Ender). Have it in your inventory.&r", "&b&lMods:&r &bAd Astra, All Clear Core&r", "", "Six desh plates and two Hexium ingots around a Silo Key.", "", "STEWARD's order to Marian Colony was to come home. Yours can say anything, now that something can leave."]
 	quest.3F579EAD3896B552.quest_subtitle: "Proof the sky is open"
 	quest.3F579EAD3896B552.title: "Sky Vane"
-	quest.4052B36B8B77E902.quest_desc: ["&e&lTo do:&r &eGo to HORIZON-01 (your objective marker shows it). Climb the tower ladder up into the dish and break the green heart of each of the 3 nests.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The relay speaks. Nothing hears it.", "", "Its survey table lists one dish big enough to say why: &6HORIZON-01&r, a deep-space ear in a valley, left as it stood.", "", "The Restless have nested in the bowl. Nothing turns until they are gone.", "", "&6Pack a weapon.&r", "{@pagebreak}", "The tower door faces the control building. The ladder inside runs the whole way: through the tower, the deck and the dish's own hub.", "", "Each nest wakes when you come close, and once more when its heart breaks. There is room to fight in the bowl and nowhere to fall but in."]
-	quest.4052B36B8B77E902.quest_subtitle: "Forty years of nests"
-	quest.4052B36B8B77E902.title: "The Bowl"
+	quest.4052B36B8B77E902.quest_desc: ["&e&lTo do:&r &eGo to HORIZON-01 (your objective marker shows it). Right-click the glowing lever on the desk in the control room, then beat the Restless that come out of the dish.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The relay speaks. Nothing hears it.", "", "Its survey table lists one dish big enough to say why: &6HORIZON-01&r, a deep-space ear in a valley, left as it stood.", "", "The Restless have nested in it. Starting it up will wake them.", "", "&6Pack a weapon.&r", "{@pagebreak}", "They come to the control room's south door, and you can see them glow through the walls. If you fall, they will still be there when you come back."]
+	quest.4052B36B8B77E902.quest_subtitle: "One lever, one fight"
+	quest.4052B36B8B77E902.title: "The Big Dish"
 	quest.407F39767B2CCBB7.quest_desc: ["&e&lTo do:&r &eWalk inside a Bandit Village (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Cookfires, shared beds, a common store. It looks like a village because it is one."]
 	quest.407F39767B2CCBB7.quest_subtitle: "Open Country"
 	quest.407F39767B2CCBB7.title: "A Restless Village"
@@ -1288,7 +1288,7 @@
 	task.06539115CD4AC7F6.title: "Get inside STEWARD's facility"
 	task.06795E35224DA65B.title: "Use the beacon with smelting and power within 12 blocks"
 	task.071570B76862B858.title: "Break a pod to free a crew member"
-	task.0727D412A0BB426C.title: "Pull the lever and hear what the dish finds"
+	task.0727D412A0BB426C.title: "Hear what the dish finds"
 	task.07A1B6CAD925AF8F.title: "Read this, then click here to complete"
 	task.081B496A2A353FAF.title: "Use the crash seat with no soft or wooden walls"
 	task.08B444A1682CD475.title: "Use the crash seat with a light inside"
@@ -1516,7 +1516,7 @@
 	task.56C89132087C2D49.title: "Once you've forged the Concord or entered STEWARD's facility, stand at the first grave and go down the steps that open"
 	task.56D4EE988D51716D.title: "Go aboard the Porchlight"
 	task.57531CCB67B5B8B2.title: "Hold the Vigilite lens near a Restless"
-	task.57686CDFB3EA13E3.title: "Break the hearts of the 3 nests in the dish"
+	task.57686CDFB3EA13E3.title: "Start the dish and beat what comes out of it"
 	task.5840C8704ADC6458.title: "Read the Keystone Protocol"
 	task.58DBD3A0D577269E.title: "Read this, then click here to complete"
 	task.59B64D182E701EE0.title: "Stop Ignis"

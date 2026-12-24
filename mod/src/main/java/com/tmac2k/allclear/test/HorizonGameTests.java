@@ -185,7 +185,7 @@ public final class HorizonGameTests {
 
     // ---------------------------------------------------------------- the stages
 
-    /** The three nests go by hand; with the last of them the bowl is clear and everyone on the site is told. */
+    /** The nests can still be broken by hand before the lever is touched; with the last of them the bowl is clear and everyone on the site is told. */
     @GameTest(template = PLATFORM, batch = "horizon_cleared", timeoutTicks = 400)
     public static void nestsMustGo(GameTestHelper h) {
         BlockPos o = site(h);
@@ -211,8 +211,8 @@ public final class HorizonGameTests {
         });
     }
 
-    /** One lever: not before the nests are gone; then everything comes up at once, and the dish finds the ring by itself. */
-    @GameTest(template = PLATFORM, batch = "horizon_power", timeoutTicks = 1600)
+    /** One lever, one fight: pulling it brings the site up and shakes the nests out; with the last of what came down beaten, the dish finds the ring by itself. */
+    @GameTest(template = PLATFORM, batch = "horizon_power", timeoutTicks = 1800)
     public static void oneLeverDoesTheRest(GameTestHelper h) {
         var ringWas = Horizon.RING;
         Horizon.RING = l -> null;
@@ -224,23 +224,40 @@ public final class HorizonGameTests {
         List<String> theirs = List.copyOf(state.keysStarting(Horizon.NET_PREFIX));
         for (String k : theirs) state.forgetOnce(k);
         ServerPlayer p = visitor(h, o, 55, 0, 1);
-        Horizon.use(level, p, Horizon01.CONSOLE);
-        h.assertTrue(!d.linked() && !Story.has(p, Horizon.LINKED), "the bowl comes first");
-        Horizon.stage(level, "cleared", p);
         for (int id : new int[]{Horizon01.FUEL, Horizon01.START, Horizon01.BREAKER_FEEDER, Horizon01.BUS}) Horizon.use(level, p, id);
         h.assertTrue(d.power() == 0, "nothing out in the yard has to be touched, or does anything");
+        Story.award(p, Horizon.FOUND);
         var card = com.tmac2k.allclear.story.Guidance.current(p);
-        h.assertTrue(card.id().equals("ear_start") && card.target().pos().equals(Horizon.control(level, Horizon01.CONSOLE)), "the card points at the lever, got " + card);
+        h.assertTrue(card.id().equals("ear_start") && card.target().pos().equals(Horizon.control(level, Horizon01.CONSOLE)), "from the start the card points at the lever, got " + card);
+        BlockPos heart = BlockPos.of(d.heart(0));
         Horizon.use(level, p, Horizon01.CONSOLE);
         h.assertTrue(d.power() == 3 && d.linked() && lit(h, Horizon01.GEN) && lit(h, Horizon01.YARD) && lit(h, Horizon01.CTRL), "one pull: the whole site is up, with no station of the net answering");
         for (String e : new String[]{Horizon.POWER, Horizon.LENS, Horizon.LINKED}) h.assertTrue(Story.has(p, e), "and " + e + " is theirs");
         h.assertTrue(level.getBlockState(Horizon.control(level, Horizon01.CONSOLE)).getValue(LeverBlock.POWERED), "the lever stays over");
-        h.assertTrue(!d.locked() && !d.onTarget(), "the dish has yet to turn");
+        h.assertTrue(level.getBlockState(heart) != Horizon01.HEART, "the nests are shaken out of the dish");
+        h.assertTrue(Horizon.pack(level).size() == 3 && !d.cleared() && !Story.has(p, Horizon.CLEARED), "three come down for one player: " + Horizon.pack(level).size());
+        for (var r : Horizon.pack(level)) h.assertTrue(level.noCollision(r) && !r.isSunlit(), "each stands clear of the walls, and the sun does not call it off: " + r.blockPosition().subtract(o).toShortString());
+        Horizon.use(level, p, Horizon01.CONSOLE);
+        h.assertTrue(Horizon.pack(level).size() == 3, "pulling it again sends nobody else");
         BlockPos bus = Horizon.control(level, Horizon01.BUS);
         level.setBlock(bus, Blocks.AIR.defaultBlockState(), 3);
+        int az = d.az(), el = d.el();
         h.runAfterDelay(60, () -> h.assertTrue(level.getBlockState(bus).is(Blocks.LEVER), "a control taken away is put back"));
-        h.runAfterDelay(620, () -> h.assertTrue(d.locked() && d.az() == d.targetAz() && d.el() == d.targetEl(), "it has brought itself round and locked: " + d.stopped));
-        h.runAfterDelay(620 + Horizon.SEQUENCE_TICKS + 40, () -> {
+        h.runAfterDelay(120, () -> {
+            var pack = Horizon.pack(level);
+            h.assertTrue(pack.size() == 3 && d.az() == az && d.el() == el, "the dish waits while they stand");
+            h.assertTrue(pack.get(0).hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "they can be seen through the walls");
+            var fight = com.tmac2k.allclear.story.Guidance.current(p);
+            h.assertTrue(fight.id().equals("ear_clear") && fight.target() != null, "the card says to fight, got " + fight);
+            pack.get(0).teleportTo(o.getX() + 0.5, o.getY() + 60, o.getZ() + 0.5);
+        });
+        h.runAfterDelay(160, () -> {
+            for (var r : Horizon.pack(level)) h.assertTrue(r.getY() < o.getY() + 14, "one that has strayed is brought back");
+            for (var r : Horizon.pack(level)) r.kill();
+        });
+        h.runAfterDelay(230, () -> h.assertTrue(d.cleared() && Story.has(p, Horizon.CLEARED), "the last one down clears the dish"));
+        h.runAfterDelay(860, () -> h.assertTrue(d.locked() && d.az() == d.targetAz() && d.el() == d.targetEl(), "it has brought itself round and locked: " + d.stopped));
+        h.runAfterDelay(860 + Horizon.SEQUENCE_TICKS + 40, () -> {
             h.assertTrue(Thoughts.had(p, "horizon_whisper"), "the whisper was heard");
             h.assertTrue(Story.has(p, Horizon.CANOPY_FOUND) && told(p, "horizon_ring"), "and the ring is found, from where they stand");
             Horizon.RING = ringWas;

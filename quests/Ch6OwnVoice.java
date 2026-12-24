@@ -1,7 +1,7 @@
 /**
  * Milestone 6 as its own page, "Chapter 3: Line of Sight": a radio STEWARD does not own, and what it takes to be
- * heard on it. The voice (build the long-range relay; nothing hears it), the ear (HORIZON-01: clear the nests, pull
- * the lever on the desk), the ring (fly up, pull the lever in the Switching Core, beat whoever STEWARD sends), then a
+ * heard on it. The voice (build the long-range relay; nothing hears it), the ear (HORIZON-01: pull the lever on
+ * the desk, beat what comes out of the dish), the ring (fly up, pull the lever in the Switching Core, beat whoever STEWARD sends), then a
  * real person and the first report. Mission objective 4. Opens chapter 7.
  *
  * The part key stays "ch6" and every quest that existed keeps its key, so saved progress carries over.
@@ -70,32 +70,30 @@ final class Ch6OwnVoice {
         // ---------------------------------------------------------------- Beat 2: the ear (HORIZON-01)
         c.section("The ear");
 
-        c.quest("bowl", 0, 0).title("The Bowl").icon("minecraft:verdant_froglight").shape("hexagon").size(1.25).after("site")
-                .subtitle("Forty years of nests")
-                .todo("Go to HORIZON-01 (your objective marker shows it). Climb the tower ladder up into the dish and break the green heart of each of the 3 nests.")
+        c.quest("bowl", 0, 0).title("The Big Dish").icon("minecraft:lever").shape("hexagon").size(1.25).after("site")
+                .subtitle("One lever, one fight")
+                .todo("Go to HORIZON-01 (your objective marker shows it). Right-click the glowing lever on the desk in the control room, then beat the Restless that come out of the dish.")
                 .desc("The relay speaks. Nothing hears it.",
                         "",
                         "Its survey table lists one dish big enough to say why: &6HORIZON-01&r, a deep-space ear in a valley, left as it stood.",
                         "",
-                        "The Restless have nested in the bowl. Nothing turns until they are gone.",
+                        "The Restless have nested in it. Starting it up will wake them.",
                         "",
                         "&6Pack a weapon.&r")
-                .more("The tower door faces the control building. The ladder inside runs the whole way: through the tower, the deck and the dish's own hub.",
-                        "",
-                        "Each nest wakes when you come close, and once more when its heart breaks. There is room to fight in the bowl and nowhere to fall but in.")
-                .event("horizon_cleared", "Break the hearts of the 3 nests in the dish")
+                .more("They come to the control room's south door, and you can see them glow through the walls. If you fall, they will still be there when you come back.")
+                .event("horizon_cleared", "Start the dish and beat what comes out of it")
                 .give("minecraft:golden_carrot", 8).xp(250);
 
         c.quest("lock", 2, 0).title("Line of Sight").icon("minecraft:ochre_froglight").shape("hexagon").size(1.5).after("bowl")
-                .subtitle("One lever")
-                .todo("Go to the control room beside the dish and right-click the glowing lever on the desk. Then stay close: the dish turns by itself.")
+                .subtitle("Stay and listen")
+                .todo("Stay near the control room. The dish turns by itself until it finds something.")
                 .desc("Nobody has pointed this dish at anything in forty years. It still knows how.",
                         "",
-                        "&6Pull the lever, and listen.&r")
+                        "&6Stay close, and listen.&r")
                 .more("The dish will not move with anyone standing on it.",
                         "",
                         "Lamps in the two pillars beside the window show how close it is. When all of them are lit, it has found something.")
-                .event("canopy_found", "Pull the lever and hear what the dish finds")
+                .event("canopy_found", "Hear what the dish finds")
                 .xp(600);
 
         c.quest("night_log", 0, 2).title("Night 1 126").icon("minecraft:writable_book").optional().after("bowl")

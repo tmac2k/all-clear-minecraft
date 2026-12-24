@@ -462,6 +462,7 @@ public class RestlessEntity extends Monster implements GeoEntity, VibrationSyste
 
     /** In daylight with open sky above its head (and not raining). */
     public boolean isSunlit() {
+        if (getTags().contains(com.tmac2k.allclear.story.Horizon.PACK_TAG)) return false;      // shaken out of the dish: the sun does not call it off
         if (!level().isDay() || level().isRaining()) return false;
         BlockPos eyes = BlockPos.containing(getX(), getEyeY(), getZ());
         return level().canSeeSky(eyes);

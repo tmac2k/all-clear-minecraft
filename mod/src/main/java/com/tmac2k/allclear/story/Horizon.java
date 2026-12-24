@@ -53,7 +53,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * HORIZON-01, "the ear" (Line of Sight, slice D): where the site is, raising it a chunk at a time as its chunks
- * load, and what the player does there: clear the nests out of the bowl, then pull the one lever on the desk. The dish
+ * load, and what the player does there: pull the one lever on the desk, and beat what that shakes out of the dish. Then it
  * brings itself round until the signal locks, lights the valley and finds what is sitting on the channel.
  *
  * <p>The design is {@link Horizon01}; the dish's poses are {@link HorizonDish}.
@@ -238,7 +238,7 @@ public final class Horizon {
 
         int mask() {
             int m = (gen ? 1 << Horizon01.GEN : 0) | (yard ? 1 << Horizon01.YARD : 0) | (console ? 1 << Horizon01.CTRL : 0) | (linked ? 1 << Horizon01.LINK : 0)
-                    | (locked && glow >= 1 ? 1 << Horizon01.LOCK : 0) | (cleared ? 1 << Horizon01.CLEARED : 0) | (lens || linked ? 1 << Horizon01.LENS : 0)
+                    | (locked && glow >= 1 ? 1 << Horizon01.LOCK : 0) | (cleared || linked ? 1 << Horizon01.CLEARED : 0) | (lens || linked ? 1 << Horizon01.LENS : 0)
                     | (socketOpen ? 1 << Horizon01.OPEN : 0);
             for (int i = 0; i < Math.min(4, glow - 1); i++) m |= 1 << Horizon01.VALLEY + i;
             return m;
@@ -772,6 +772,7 @@ public final class Horizon {
         if (d.origin == null) return;                                         // the site has just moved off somebody's home
         if (t % 10 == 0) {
             hearts(level, d);
+            fight(level, d);
             drive(level, d);
             beam(level, d);
             valley(level, d);
@@ -880,7 +881,7 @@ public final class Horizon {
         else if (in(l, 55, -35, 73, -21)) Thoughts.think(p, "horizon_bunk");
         else if (in(l, 85, -7, 97, 5)) Thoughts.think(p, "horizon_workshop");
         else if (l[1] >= HorizonDish.PLATFORM_Y && l[0] * l[0] + l[2] * l[2] < 49 && !d.lens) Thoughts.think(p, "horizon_focus");
-        if (!d.cleared)
+        if (!d.cleared && !d.linked)
             for (int i = 0; i < 3; i++) {
                 if ((d.heartsDead >> i & 1) != 0 || (d.woken >> i & 1) != 0 || d.hearts[i] == NONE) continue;
                 BlockPos heart = BlockPos.of(d.hearts[i]);
@@ -1111,7 +1112,7 @@ public final class Horizon {
      * of it, and every nest still standing wakes. The last heart brings four.
      */
     private static void hearts(ServerLevel level, Data d) {
-        if (d.cleared) return;
+        if (d.cleared || d.linked) return;
         for (int i = 0; i < 3; i++) {
             if ((d.heartsDead >> i & 1) == 0 && d.hearts[i] == NONE && !d.skipped.isEmpty()
                     && d.skipped.contains(ChunkPos.asLong(d.origin.getX() + Horizon01.NESTS[i][0] >> 4, d.origin.getZ() + Horizon01.NESTS[i][1] >> 4))) {
@@ -1134,6 +1135,86 @@ public final class Horizon {
             crumble(level, d, i);
         }
         if (d.heartsDead == 7) clear(level, d);
+    }
+
+    /** What the starting dish shakes out of its nests carries this, and comes to the control room. */
+    public static final String PACK_TAG = "allclear_horizon_pack";
+    /** Ticks with none of them left, somebody there, and the ground round the desk loaded. */
+    private static int quiet;
+
+    public static List<com.tmac2k.allclear.entity.RestlessEntity> pack(ServerLevel level) {
+        Data d = data(level);
+        if (d.origin == null) return List.of();
+        return level.getEntitiesOfClass(com.tmac2k.allclear.entity.RestlessEntity.class,
+                new net.minecraft.world.phys.AABB(d.origin.offset(54, 0, 0)).inflate(130, 90, 130), r -> r.isAlive() && r.getTags().contains(PACK_TAG));
+    }
+
+    /** Somewhere to stand on the forecourt, outside the control room's south door. */
+    private static BlockPos forecourt(ServerLevel level, Data d) {
+        BlockPos door = d.origin.offset(56, 0, 15);
+        for (int tries = 0; tries < 40; tries++) {
+            BlockPos at = door.offset(level.random.nextInt(9) - 4, 0, level.random.nextInt(5) - 2);
+            if (level.getBlockState(at).getCollisionShape(level, at).isEmpty() && level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty()
+                    && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) return at;
+        }
+        return door;
+    }
+
+    /** The lever shakes every nest still in the dish to pieces, and what lived in them comes down: three for one player, one more for each of the next three. */
+    private static void shake(ServerLevel level, Data d) {
+        for (int i = 0; i < 3; i++) {
+            if ((d.heartsDead >> i & 1) != 0 || d.hearts[i] == NONE) continue;
+            BlockPos heart = BlockPos.of(d.hearts[i]);
+            if (level.hasChunk(heart.getX() >> 4, heart.getZ() >> 4)) level.setBlock(heart, Blocks.AIR.defaultBlockState(), 2);
+            crumble(level, d, i);
+        }
+        d.heartsDead = d.woken = 7;
+        quiet = 0;
+        List<ServerPlayer> here = crowd(level);
+        int count = 3 + Math.max(0, Math.min(3, here.size() - 1));
+        for (int i = 0; i < count; i++) {
+            var r = ModEntities.RESTLESS.get().spawn(level, forecourt(level, d), MobSpawnType.EVENT);
+            if (r == null) continue;
+            r.setPersistenceRequired();
+            r.addTag(PACK_TAG);
+            if (!here.isEmpty()) r.setTarget(here.get(i % here.size()));
+        }
+        sound(level, d.origin.offset(56, 1, 15), SoundEvents.SCULK_SHRIEKER_SHRIEK, 1.5F, 0.7F);
+    }
+
+    /** While they stand they can be seen through the walls, and none of them is ever lost; when none does, the dish may turn. */
+    private static void fight(ServerLevel level, Data d) {
+        if (d.cleared || !d.linked) return;
+        List<ServerPlayer> here = crowd(level);
+        var pack = pack(level);
+        BlockPos desk = d.origin.offset(54, 0, 0);
+        for (var r : pack) {
+            r.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 40, 0, false, false));
+            if (r.getTarget() == null || !r.getTarget().isAlive())
+                here.stream().filter(p -> p.isAlive() && !p.isCreative()).min(java.util.Comparator.comparingDouble(p -> p.distanceToSqr(r))).ifPresent(r::setTarget);
+            if (!here.isEmpty() && (!r.blockPosition().closerThan(desk, 48) || Math.abs(r.getY() - desk.getY()) > 12)) {
+                BlockPos at = forecourt(level, d);
+                r.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+            }
+        }
+        if (!pack.isEmpty()) for (ServerPlayer p : here) say(p, "drive_fight", pack.size());
+        boolean loaded = true;
+        for (int cx = desk.getX() - 32 >> 4; cx <= desk.getX() + 32 >> 4; cx++)
+            for (int cz = desk.getZ() - 32 >> 4; cz <= desk.getZ() + 32 >> 4; cz++) loaded &= level.areEntitiesLoaded(ChunkPos.asLong(cx, cz));
+        quiet = pack.isEmpty() && !here.isEmpty() && loaded ? quiet + 10 : 0;
+        if (quiet < 40) return;
+        d.busyUntil = level.getGameTime() + 40;
+        clear(level, d);
+    }
+
+    /** The nearest of them, or the desk while none is in sight. */
+    @Nullable
+    private static GlobalPos packSpot(ServerPlayer p) {
+        if (p.level() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD && data(level).linked) {
+            var near = pack(level).stream().min(java.util.Comparator.comparingDouble(r -> r.distanceToSqr(p)));
+            if (near.isPresent()) return GlobalPos.of(Level.OVERWORLD, near.get().blockPosition());
+        }
+        return deskSpot(p);
     }
 
     private static void crumble(ServerLevel level, Data d, int nest) {
@@ -1313,12 +1394,11 @@ public final class Horizon {
         if (!desk) say(p, d.console ? "site_live" : "use_desk");
         else if (d.locked && d.sequenceDone && id == Horizon01.NET) listen(level, d, p);
         else if (d.locked) say(p, "drive_tracking");
-        else if (!d.cleared) say(p, "drive_bowl");
-        else if (d.linked) say(p, "drive_busy");
-        else wake(level, d);
+        else if (!d.linked) wake(level, d);
+        else say(p, d.cleared ? "drive_busy" : "drive_fight", pack(level).size());
     }
 
-    /** The one switch: power, net and drive all come up together, and the dish starts to turn. */
+    /** The one switch: power, net and drive all come up together, and anything nesting in the dish is shaken out of it. */
     private static void wake(ServerLevel level, Data d) {
         dishReady(level, d);
         aim(level, d);
@@ -1326,6 +1406,7 @@ public final class Horizon {
         d.pulls = d.breakers = 3;
         d.busyUntil = level.getGameTime() + 60;
         d.lastUse = 0;
+        if (!d.cleared) shake(level, d);
         d.setDirty();
         redish(level, d, d.az, d.el);
         relight(level, d);
@@ -1335,9 +1416,14 @@ public final class Horizon {
         sound(level, at, SoundEvents.BEACON_ACTIVATE, 2F, 1.2F);
         sound(level, at, SoundEvents.BEACON_POWER_SELECT, 2F, 0.6F);
         for (ServerPlayer q : crowd(level)) {
-            say(q, "console_up");
-            for (String e : new String[]{FOUND, CLEARED, POWER, LENS}) Story.award(q, e);
-            if (Story.award(q, LINKED)) Thoughts.think(q, "horizon_linked");
+            say(q, d.cleared ? "console_up" : "drive_fight", pack(level).size());
+            for (String e : new String[]{FOUND, POWER, LENS}) Story.award(q, e);
+            boolean first = Story.award(q, LINKED);
+            if (!d.cleared) Thoughts.think(q, "horizon_shaken");
+            else {
+                Story.award(q, CLEARED);
+                if (first) Thoughts.think(q, "horizon_linked");
+            }
         }
     }
 
@@ -1364,7 +1450,7 @@ public final class Horizon {
 
     /** The lever to pull, lit until it is pulled. */
     private static void beam(ServerLevel level, Data d) {
-        BlockPos at = d.cleared && !d.linked ? control(d, Horizon01.CONSOLE) : null;
+        BlockPos at = !d.linked ? control(d, Horizon01.CONSOLE) : null;
         if (at == null || crowd(level).stream().noneMatch(p -> p.blockPosition().closerThan(at, 24))) return;
         for (double y = 0.6; y <= 1.8; y += 0.4) level.sendParticles(ParticleTypes.END_ROD, at.getX() + 0.5, at.getY() + y, at.getZ() + 0.5, 1, 0.04, 0.1, 0.04, 0);
     }
@@ -1746,8 +1832,8 @@ public final class Horizon {
     /** The chapter's steps at the ear and on what it finds, between the relay going up and whatever answers. */
     static final List<Guidance.Step> STEPS = List.of(
             Guidance.Step.event("ear", FOUND).at(p -> spot(p, 0, 1, 0)),
-            Guidance.Step.event("ear_clear", CLEARED).at(p -> spot(p, 0, HorizonDish.P + HorizonDish.V0 + 2, 0)).counting(3, p -> Data.get(p.server).nestsDown()),
             Guidance.Step.events("ear_start", LINKED, CANOPY_FOUND).at(Horizon::deskSpot),
+            Guidance.Step.events("ear_clear", CLEARED, CANOPY_FOUND).at(Horizon::packSpot),
             Guidance.Step.event("ear_turn", CANOPY_FOUND).at(Horizon::deskSpot).counting(7, p -> Math.min(7, Data.get(p.server).meter())),
             // What the dish found, beat by beat, with the marker on the station itself.
             Guidance.Step.events("ring_aboard", "canopy_aboard", "canopy_offer", "carrier_cut").at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "aboard")),

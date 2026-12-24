@@ -621,7 +621,7 @@ public final class Horizon01 implements Design {
         k.set(55, 0, 7, chair(Direction.NORTH));                             // one chair pushed back, as it was left
         // The status board on the north wall: five lamps for what the dish needs, eight for what it hears.
         int[] flags = {CLEARED, CTRL, LENS, LINK, LOCK};
-        String[] names = {"BOWL", "POWER", "FEED", "NET", "LOCK"};
+        String[] names = {"DISH", "POWER", "FEED", "NET", "LOCK"};
         for (int i = 0; i < 5; i++) {
             k.lamp(54 + i, 2, -12, STATUS, flags[i]);
             k.sign(54 + i, 1, -11, Direction.SOUTH, names[i]);
@@ -642,7 +642,7 @@ public final class Horizon01 implements Design {
         k.sign(62, 2, -3, Direction.WEST, "LAST POINTING", "AZ STOWED", "EL 90");
         k.sign(62, 2, -2, Direction.WEST, "SEARCH", "ONE NOTCH DOWN", "ONCE ROUND", "THEN THE NEXT");
         k.sign(62, 2, -1, Direction.WEST, "IT IS LOUDER", "THAN THE SUN");
-        k.sign(62, 2, 1, Direction.WEST, "NOBODY TOUCH", "THE WHEELS", "WITH THE BOWL", "OCCUPIED");
+        k.sign(62, 2, 1, Direction.WEST, "NOBODY TOUCH", "THE WHEELS", "WITH ANYONE", "IN THE DISH");
         k.keepsake(62, 0, 8, "minecraft:spyglass", "Okonkwo's reading glasses", "One arm mended with fuse wire.");
         k.set(62, 1, 8, s(Blocks.FLOWER_POT));
         k.set(61, 3, 9, WEB);
