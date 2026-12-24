@@ -54,6 +54,7 @@ public final class QuietEarth {
             if (key == null || !key.getNamespace().equals(WDA)) continue;
             var start = level.structureManager().getStructureWithPieceAt(player.blockPosition(), entry.getKey());
             if (!start.isValid()) continue;
+            WayFinder.enteredHold(player, start.getChunkPos());
             boolean first = Story.award(player, "hold_entered");
             if (player.server.getAdvancements().get(Story.eventId("hold_" + key.getPath())) != null && Story.award(player, "hold_" + key.getPath())) {
                 // Atlas milestones: five kinds, fifteen, every one.

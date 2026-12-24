@@ -126,7 +126,7 @@ public final class StoryNetwork {
     public record Objective(String id, int have, int need, boolean hasTarget, long target, String dimension,
                             java.util.List<String> checks, int ticked, int relay) implements CustomPacketPayload {
         public static final Type<Objective> TYPE = new Type<>(AllClear.id("story_objective"));
-        private static final StreamCodec<ByteBuf, java.util.List<String>> CHECKS = ByteBufCodecs.stringUtf8(32).apply(ByteBufCodecs.list(8));
+        private static final StreamCodec<ByteBuf, java.util.List<String>> CHECKS = ByteBufCodecs.stringUtf8(64).apply(ByteBufCodecs.list(8));
         public static final StreamCodec<ByteBuf, Objective> CODEC = StreamCodec.of(
                 (buf, o) -> {
                     ByteBufCodecs.stringUtf8(64).encode(buf, o.id());

@@ -61,6 +61,7 @@ public final class Facility {
             Thoughts.think(player, "facility");
             if (steward) Thoughts.say(player, FacilityDefenses.cutCount(level) > 0 ? "steward_facility_forced" : "steward_facility", Thoughts.STEWARD);
         }
+        if (steward && !exempt) likenessOwed(player);
         if (!Story.has(player, "blanks_seen") && !level.getEntitiesOfClass(BlankEntity.class, player.getBoundingBox().inflate(12)).isEmpty()) {
             Story.award(player, "blanks_seen");
             Thoughts.think(player, "blanks");
@@ -132,6 +133,28 @@ public final class Facility {
         if (!Story.has(player, "likeness_met")) likeness(player);   // retried on the next pod if there was no room
     }
 
+    /** The nearest Likeness still standing, or null. */
+    @org.jetbrains.annotations.Nullable
+    static FacsimileEntity likenessNear(ServerPlayer p) {
+        FacsimileEntity best = null;
+        for (var f : p.serverLevel().getEntitiesOfClass(FacsimileEntity.class, p.getBoundingBox().inflate(96), f -> f.isAlive() && f.getPersistentData().getBoolean("allclear_likeness")))
+            if (best == null || f.distanceToSqr(p) < best.distanceToSqr(p)) best = f;
+        return best;
+    }
+
+    /**
+     * The card sends a player to the pods room for their Likeness. If a friend broke every pod, or put it down while
+     * they were away, there would be nothing there and nothing to break: so it comes when they walk in.
+     */
+    static void likenessOwed(ServerPlayer p) {
+        if (Story.has(p, "likeness_down") || !Story.has(p, "crew_all")) return;
+        Arena arena = Arena.find(p);
+        if (arena == null || likenessNear(p) != null) return;
+        var r = com.tmac2k.allclear.worldgen.design.Facility.PODS;
+        BlockPos at = arena.world((r.x0() + r.x1()) / 2, 0, (r.z0() + r.z1()) / 2);
+        if (at.closerThan(p.blockPosition(), 9)) likeness(p);
+    }
+
     /** The Likeness: a Facsimile with your face, your name, your armour and your weapon. */
     public static final float LIKENESS_HEALTH = 160;
 
@@ -146,6 +169,7 @@ public final class Facility {
         f.setCustomName(player.getName().copy());
         f.setCustomNameVisible(true);
         f.getPersistentData().putBoolean("allclear_likeness", true);
+        f.getPersistentData().putUUID("allclear_likeness_of", player.getUUID());
         // Your armour, so it looks like you; an iron sword, so a late-game weapon copied 1:1 can't one-shot you.
         for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             f.setItemSlot(slot, player.getItemBySlot(slot).copy());
@@ -169,6 +193,11 @@ public final class Facility {
         f.spawnAtLocation(new net.minecraft.world.item.ItemStack(StoryItems.HEXIUM_SHARD.get(), 6));
         for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, f.getBoundingBox().inflate(32))) {
             if (Story.award(p, "likeness_down")) Thoughts.think(p, "likeness_down");
+        }
+        // Whoever's face it wore gets the credit however far off they were: it only ever comes once.
+        if (f.getPersistentData().hasUUID("allclear_likeness_of")) {
+            ServerPlayer of = level.getServer().getPlayerList().getPlayer(f.getPersistentData().getUUID("allclear_likeness_of"));
+            if (of != null && Story.award(of, "likeness_down")) Thoughts.think(of, "likeness_down");
         }
     }
 

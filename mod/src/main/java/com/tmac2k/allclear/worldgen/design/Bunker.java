@@ -59,6 +59,8 @@ import net.minecraft.world.level.block.state.properties.SlabType;
  */
 public final class Bunker implements Design {
     public static final int FLOOR = -9;
+    /** The row of desks in the monitor room; the field log's lectern stands at its end. */
+    public static final int DESKS = 30;
     static final int CEIL = FLOOR + 4;
     static final BlockState CONCRETE = Blocks.GRAY_CONCRETE.defaultBlockState();
     static final BlockState DEEP = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
@@ -474,7 +476,7 @@ public final class Bunker implements Design {
         sevenDayWall(b);
         BlockState top = Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM);
         BlockState leg = Blocks.DEEPSLATE_TILE_WALL.defaultBlockState();
-        int dz = 30;
+        int dz = DESKS;
         for (int x0 : new int[]{-8, -4, 2}) {
             for (int x = x0; x <= x0 + 2; x++) b.set(x, FLOOR + 1, dz, top);
             b.set(x0, FLOOR, dz, leg);

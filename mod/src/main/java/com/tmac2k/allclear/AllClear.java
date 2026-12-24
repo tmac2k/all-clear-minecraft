@@ -112,6 +112,7 @@ public class AllClear {
         com.tmac2k.allclear.world.Waypoints.register(NeoForge.EVENT_BUS);   // toppled pylons on the way to the facility
         com.tmac2k.allclear.world.Net.register(modBus, NeoForge.EVENT_BUS);   // the net: five ground stations and the amber map
         com.tmac2k.allclear.story.Seventh.register(NeoForge.EVENT_BUS);   // the first grave, and the Seventh under it
+        com.tmac2k.allclear.story.WayFinder.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.story.Guidance.register(NeoForge.EVENT_BUS);   // visor guidance: the objective card and marker
         com.tmac2k.allclear.story.UplinkTuning.register(NeoForge.EVENT_BUS);   // the Uplink tunes once the Quantum Computer and Assembler Matrix are built
         com.tmac2k.allclear.forgotten.ForgottenSpawner.register(NeoForge.EVENT_BUS);   // the Forgotten: when and where they show up; dogs bark at them

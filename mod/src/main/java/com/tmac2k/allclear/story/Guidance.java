@@ -47,7 +47,8 @@ public final class Guidance {
     /** How long a mining base scan is reused, in ticks: the scan reads a few thousand blocks. */
     static final int SCAN_TTL = 40;
     /** Story data: the steps this player has done; the last survey beacon they placed. */
-    static final String DONE_KEY = "GuidanceDone", BEACON_KEY = "Beacon";
+    static final String DONE_KEY = "GuidanceDone";
+    public static final String BEACON_KEY = "Beacon";
     /** Story data: the Keystone bunker the player was told about; the long-range relay they last placed or used. */
     public static final String BUNKER_KEY = "GuideBunker", RELAY_KEY = "GuideRelay", FACILITY_KEY = "GuideFacility";
 
@@ -158,7 +159,7 @@ public final class Guidance {
     }
 
     /** The walk to the settlement. It closes chapter 1 too, so the card is not empty between the radio and chapter 2. */
-    static final Step FOLLOW = Step.events("follow", "settlement_reached", "settler_talked", "first_report").at(p -> Story.has(p, "bearing_compass") ? settlement(p) : null);
+    static final Step FOLLOW = Step.events("follow", "settlement_reached", "settler_talked", "first_report").at(Guidance::settlement);
 
     /**
      * Chapter 1, Wake: the book's main line, day one to the radio. Optional quests (water, noisemaker,
@@ -197,8 +198,8 @@ public final class Guidance {
      */
     static final List<Step> WELCOME = List.of(
             FOLLOW,
-            Step.events("gate", "settler_talked", "first_report"),
-            Step.events("gift", "truce_book", "first_report"),
+            Step.events("gate", "settler_talked", "first_report").at(Guidance::settler),
+            Step.events("gift", "truce_book", "first_report").at(p -> WayFinder.settlement(p, -2, 0, -31)),   // its lectern in the Hall
             Step.events("report", "first_report", "the_reveal").at(Guidance::settlement));
 
     /** The four pieces of the Cradle suit, by id (registered by OreGear). */
@@ -221,7 +222,7 @@ public final class Guidance {
             Step.when("base", p -> Story.has(p, "landing_marked") || (Story.has(p, "base_mining") && Story.has(p, "base_power")))
                     .at(Guidance::beacon).ticking(Guidance::baseChecks, 4),
             Step.when("suit", p -> suitPieces(p) == 4).counting(4, Guidance::suitPieces),
-            Step.when("landing", p -> false));
+            page("landing"));
 
     /**
      * Chapter 5, Keystone (13.6): into the bunker and out with the two documents. The bunker is marked once
@@ -231,12 +232,12 @@ public final class Guidance {
     static final List<Step> KEYSTONE = List.of(
             Step.events("bunker", "bunker_found", "seven_days_seen", "protocol_read", "field_log_read", "keystone_signed")
                     .at(p -> recall(p, BUNKER_KEY)),
-            Step.events("seven", "seven_days_seen", "protocol_read", "field_log_read", "keystone_signed"),
-            Step.events("protocol", "protocol_read", "keystone_signed"),
-            Step.events("field_log", "field_log_read", "keystone_signed"),
-            // The Warden, recast: Signed waits on it (boss pass, Dec 9). No marker: ancient cities are found, not told.
-            Step.event("first_listener", "listener_down"),
-            Step.when("signed", p -> false));
+            Step.events("seven", "seven_days_seen", "protocol_read", "field_log_read", "keystone_signed").at(p -> bunkerSpot(p, 0, 36)),
+            Step.events("protocol", "protocol_read", "keystone_signed").at(p -> bunkerSpot(p, 7, 23)),
+            Step.events("field_log", "field_log_read", "keystone_signed").at(p -> bunkerSpot(p, 6, com.tmac2k.allclear.worldgen.design.Bunker.DESKS)),
+            // The Warden, recast: Signed waits on it (boss pass, Dec 9).
+            Step.event("first_listener", "listener_down").at(p -> WayFinder.to(p, WayFinder.Place.CITY)),
+            page("signed"));
 
     /**
      * Chapter 6, Our Own Voice (13.6): build the relay and bring it online. The site step reads the relay's
@@ -246,15 +247,16 @@ public final class Guidance {
     static final List<Step> OWN_VOICE = Horizon.splice(List.of(
             // A relay placed means the fluix went into it.
             new Step("fluix", p -> Story.has(p, "relay_online") || recall(p, RELAY_KEY) != null || count(p, item("ae2:fluix_crystal")) >= 2,
-                    p -> 2, p -> Math.min(2, count(p, item("ae2:fluix_crystal"))), null, null),
+                    p -> 2, p -> Math.min(2, count(p, item("ae2:fluix_crystal"))),
+                    p -> certus(p) ? null : WayFinder.to(p, WayFinder.Place.METEORITE), Guidance::fluixChecks),
             Step.when("relay", p -> Story.has(p, "relay_online") || recall(p, RELAY_KEY) != null || count(p, item("allclear:long_range_relay")) > 0),
             Step.event("site", "relay_online").at(p -> recall(p, RELAY_KEY)).ticking(Guidance::siteChecks, 3),
-            Step.event("contact", "marian_contact"),
+            Step.event("contact", "marian_contact").at(p -> recall(p, RELAY_KEY) != null && !com.tmac2k.allclear.sky.Canopy.aboard(p) ? recall(p, RELAY_KEY) : com.tmac2k.allclear.sky.CanopyStory.step(p, "lever")),
             // Marian answered aboard CANOPY, and there is no relay of their own to go to: the lever there takes the report too.
             Step.when("first_word_ring", p -> Story.has(p, "report_sent") || !com.tmac2k.allclear.sky.CanopyStory.reportsHere(p))
                     .at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "lever")),
             Step.event("first_word", "report_sent").at(p -> recall(p, RELAY_KEY)),
-            Step.when("heard", p -> false)));
+            page("heard")));
 
     /**
      * Chapter 7, the Facility (13.7). The walk: once the player has been told where the facility is
@@ -273,13 +275,61 @@ public final class Guidance {
                     .counting(FacilityDefenses.RELAYS, p -> FacilityDefenses.cutCount(p.server.overworld())),
             Step.event("inside", "facility_entered").at(p -> Anchors.block(p.server.overworld().getSeed(), Anchors.FACILITY)
                     .map(f -> GlobalPos.of(Level.OVERWORLD, f.atY(64))).orElse(null)),
-            Step.when("pods", p -> Story.has(p, "crew_all") || Story.has(p, "likeness_down")).at(Guidance::nearestPod).counting(5, Guidance::crewOut),
-            Step.event("likeness", "likeness_down"),
-            Step.event("blanks", "blanks_seen"),
-            Step.event("map", "map_room"),
-            Step.items("hexium", item("allclear:hexium_shard"), 6),
+            Step.when("pods", p -> Story.has(p, "crew_all") || Story.has(p, "likeness_down")).at(p -> nearestPod(p) != null ? nearestPod(p) : room(p, com.tmac2k.allclear.worldgen.design.Facility.PODS)).counting(5, Guidance::crewOut),
+            Step.event("likeness", "likeness_down").at(p -> Facility.likenessNear(p) != null ? GlobalPos.of(p.level().dimension(), Facility.likenessNear(p).blockPosition())
+                    : room(p, com.tmac2k.allclear.worldgen.design.Facility.PODS)),
+            Step.event("blanks", "blanks_seen").at(p -> room(p, com.tmac2k.allclear.worldgen.design.Facility.GROWTH)),
+            Step.event("map", "map_room").at(p -> room(p, com.tmac2k.allclear.worldgen.design.Facility.MAP)),
+            Step.items("hexium", item("allclear:hexium_shard"), 6, "keystone_used").at(p -> room(p, com.tmac2k.allclear.worldgen.design.Facility.HEX_HALL)),
             Step.items("mandate", item("allclear:mandate_ingot"), 1),
-            Step.when("built_it", p -> false));
+            page("built_it"));
+
+    /** The middle of one of the facility's rooms, from anywhere. */
+    @Nullable
+    static GlobalPos room(ServerPlayer p, com.tmac2k.allclear.worldgen.design.Facility.Room r) {
+        return WayFinder.facility(p, (r.x0() + r.x1()) / 2, 0, (r.z0() + r.z1()) / 2);
+    }
+
+    /** A spot on the floor of the bunker the player is in, or was told about. */
+    @Nullable
+    private static GlobalPos bunkerSpot(ServerPlayer p, int x, int z) {
+        return WayFinder.bunker(p, x, com.tmac2k.allclear.worldgen.design.Bunker.FLOOR, z);
+    }
+
+    /** The nearest settler, or the settlement while none is close. */
+    @Nullable
+    static GlobalPos settler(ServerPlayer p) {
+        com.tmac2k.allclear.entity.FacsimileEntity best = null;
+        for (var f : p.serverLevel().getEntitiesOfClass(com.tmac2k.allclear.entity.FacsimileEntity.class, p.getBoundingBox().inflate(48),
+                f -> f.isAlive() && f.getRole() == com.tmac2k.allclear.entity.FacsimileEntity.Role.SETTLER))
+            if (best == null || f.distanceToSqr(p) < best.distanceToSqr(p)) best = f;
+        return best == null ? settlement(p) : GlobalPos.of(p.level().dimension(), best.blockPosition());
+    }
+
+    static final List<String> FLUIX_CHECKS = List.of("certus", "charged", "rest");
+
+    private static boolean certus(ServerPlayer p) {
+        return holds(p, "ae2:certus_quartz_crystal") || holds(p, "ae2:charged_certus_quartz_crystal") || holds(p, "ae2:fluix_crystal");
+    }
+
+    static Checklist fluixChecks(ServerPlayer p) {
+        boolean made = holds(p, "ae2:fluix_crystal"), charged = made || holds(p, "ae2:charged_certus_quartz_crystal");
+        return new Checklist(FLUIX_CHECKS, (certus(p) ? 1 : 0) | (charged ? 2 : 0) | (made || holds(p, "minecraft:redstone") && holds(p, "minecraft:quartz") ? 4 : 0));
+    }
+
+    /** How many of the quests still open the card names at once. */
+    static final int OPEN_LINES = 3;
+
+    /**
+     * A chapter's last card: its last page opens the next chapter, and some quests behind that page never had a card
+     * of their own. So the card names the first few still open, by title ({@code open:<title>}). Never done: the page is.
+     */
+    private static Step page(String id) {
+        return new Step(id, p -> false, p -> 0, null, null, p -> new Checklist(QuestBook.stillOpen(p, id, OPEN_LINES).stream().map(t -> "open:" + t).toList(), 0));
+    }
+
+    /** The cards that stay up until a page in the quest book is done. */
+    public static final List<String> PAGES = List.of("landing", "used_to_be", "signed", "heard", "built_it");
 
     /** How far the card looks for a crew member still asleep in a pod. */
     static final int POD_RANGE = 64;
@@ -375,6 +425,13 @@ public final class Guidance {
             });
         }
         var data = StoryEvents.data(p);
+        // The voice hands the settlement's compass to whoever is by the radio. A friend who wasn't, or anyone who walked
+        // off before it answered, gets theirs a little later.
+        if (chapter == 2 && !any(p, "bearing_compass", "settlement_reached", "settler_talked", "first_report")) {
+            int waited = data.getInt("BearingWait") + 1;
+            data.putInt("BearingWait", waited);
+            if (waited >= 20) com.tmac2k.allclear.block.RadioBlock.tuneCompass(p);
+        }
         if (chapter == 5 && recall(p, BUNKER_KEY) == null && !data.getBoolean("BunkerAsked") && !Story.has(p, "bunker_found")) {
             data.putBoolean("BunkerAsked", true);
             p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(2), "allclear nearest bunker");
@@ -455,36 +512,69 @@ public final class Guidance {
     }
 
     /**
-     * Chapter 4, Quiet Earth (proposal D4): the holds have no marker (by rule); the card names the steps, and each is
-     * also done once anything made from its item exists, so using items up never stalls it. Any hold
+     * Chapter 4, Quiet Earth (proposal D4): the arrow goes to the nearest hold, then to the Choir's heart in it, then to
+     * holds the player has not been in, for what their chests keep ({@link WayFinder}). Each step is also done once anything made from its item exists, so using items up never stalls it. Any hold
      * grows a Choir until one is broken ({@link QuietEarth#wantsChoir}). They Used to Be People's reward opens chapter 5.
      */
     static final List<Step> QUIET_EARTH = List.of(
-            Step.events("holds", "hold_entered", "choir_started"),
-            Step.event("choir", "choir_broken"),
+            Step.events("holds", "hold_entered", "choir_started").at(p -> WayFinder.to(p, WayFinder.Place.HOLD)),
+            Step.event("choir", "choir_broken").at(Guidance::heart),
             Step.when("pick", p -> holds(p, "allclear:cradlium_pickaxe") || holds(p, "allclear:vigilite_ingot") || vigilPieces(p) > 0
                     || Story.has(p, "lens_used")),
             Step.when("shards", p -> count(p, item("allclear:vigilite_shard")) >= 4 || holds(p, "allclear:vigilite_lens")
                     || holds(p, "allclear:vigilite_ingot") || vigilPieces(p) > 0 || Story.has(p, "lens_used"))
-                    .counting(4, p -> Math.min(4, count(p, item("allclear:vigilite_shard")))),
+                    .at(WayFinder::freshHold).counting(4, p -> Math.min(4, count(p, item("allclear:vigilite_shard")))),
             Step.when("lens", p -> holds(p, "allclear:vigilite_lens") || Story.has(p, "lens_used")),
             Step.when("vigil_ingots", p -> count(p, item("allclear:vigilite_ingot")) >= 4 || holds(p, "allclear:vigil_upgrade_template")
                     || holds(p, "allclear:vigilite_plating") || vigilPieces(p) > 0)
-                    .counting(4, p -> Math.min(4, count(p, item("allclear:vigilite_ingot")))),
-            Step.when("pattern", p -> patternChecks(p).count() == 2 || vigilPieces(p) > 0).ticking(Guidance::patternChecks, 2),
+                    .at(WayFinder::freshHold).counting(4, p -> Math.min(4, count(p, item("allclear:vigilite_ingot")))),
+            Step.when("pattern", p -> patternChecks(p).count() == 2 || vigilPieces(p) > 0)
+                    .at(p -> holds(p, "allclear:vigil_upgrade_template") ? null : WayFinder.freshHold(p)).ticking(Guidance::patternChecks, 2),
             Step.when("vigil_suit", p -> vigilPieces(p) == 4).counting(4, Guidance::vigilPieces),
-            Step.when("used_to_be", p -> false));
+            page("used_to_be"));
+
+    /** The nearest heart still standing that was grown for this player, or the hold to find one in. */
+    @Nullable
+    static GlobalPos heart(ServerPlayer p) {
+        BlockPos best = null;
+        for (long l : QuietEarth.hearts(p)) {
+            BlockPos at = BlockPos.of(l);
+            if (best == null || at.distSqr(p.blockPosition()) < best.distSqr(p.blockPosition())) best = at;
+        }
+        return best != null ? GlobalPos.of(Level.OVERWORLD, best) : WayFinder.to(p, WayFinder.Place.HOLD);
+    }
 
     static final Step SOVEREIGN = Step.when("sovereign", p -> sovereignPieces(p) == 4 || Story.has(p, "keystone_used")).counting(4, Guidance::sovereignPieces);
 
     /** Chapter 8, Skyward (proposal D4): through the silo, ARGUS down, the Sovereign suit, a rocket, and the last report. */
     static final List<Step> SKYWARD = List.of(
-            Step.events("silo", "debris_ring", "left_earth"),
-            Step.when("argus", p -> AllClearState.get(p.server).has("argus_down")),
+            Step.events("silo", "debris_ring", "left_earth").at(p -> WayFinder.to(p, WayFinder.Place.SILO)),
+            // In the End, its nest is the middle of the first island; anywhere else, the way back there.
+            Step.when("argus", p -> AllClearState.get(p.server).has("argus_down")).at(p -> p.level().dimension() == Level.END
+                    ? GlobalPos.of(Level.END, new BlockPos(0, 64, 0)) : WayFinder.to(p, WayFinder.Place.SILO)),
             SOVEREIGN,
             Step.when("rocket", p -> holds(p, "ad_astra:tier_1_rocket") || Story.has(p, "left_earth")),
             Step.event("lift_off", "left_earth"),
             Step.event("last_report", "report_free").at(p -> recall(p, RELAY_KEY)));
+
+    /**
+     * Steps done where the player already stands, with what is in the pack or on the page: they send nobody anywhere, so
+     * they need no arrow. Every other card has one, or names what finds the place in its hint ({@link #TOOLS}).
+     */
+    public static final java.util.Set<String> ON_THE_SPOT = java.util.Set.of("seats", "anyone", "ingot", "beacon", "suit", "pick", "lens", "vigil_suit", "relay", "ring_relay",
+            "mandate", "sovereign", "rocket", "lift_off", "keystone", "last_night", "launch", "landing", "used_to_be", "signed", "heard", "built_it");
+
+    /** Steps with no one place to point to, and the words in the hint that say how to find it. */
+    public static final Map<String, String> TOOLS = Map.of("radio", "cockpit locker", "edge", "Y -59", "deep", "Y -40");
+
+    /** The ids of the steps that point somewhere. */
+    public static java.util.Set<String> pointing() {
+        java.util.Set<String> out = new java.util.TreeSet<>(List.of(JAM_RING, JAM_MAST));   // these two only exist with a place
+        for (List<Step> l : List.of(WAKE, WELCOME, DIG_IN, QUIET_EARTH, KEYSTONE, OWN_VOICE, FACILITY, SKYWARD, ALL_CLEAR, FLIGHT_HOME, Horizon.RING_STEPS))
+            for (Step s : l) if (s.target() != null) out.add(s.id());
+        for (int n = 1; n <= com.tmac2k.allclear.world.Net.COUNT; n++) out.add("station_" + n);
+        return out;
+    }
 
     /** Every step list, for the lang check (every id has a card line, a hint and a resume thought). */
     public static List<String> allStepIds() {
@@ -501,10 +591,18 @@ public final class Guidance {
      * (it may be thousands of blocks behind you by now). The endings are chosen in chat; then {@link #FLIGHT_HOME} takes over.
      */
     static final List<Step> ALL_CLEAR = List.of(
-            Step.items("keystone", item("allclear:keystone"), 1, "keystone_used"),
+            Step.when("keystone", p -> holds(p, "allclear:keystone") || Story.has(p, "keystone_used")).ticking(Guidance::keystoneChecks, 7),
             SOVEREIGN,
             Step.event("order", "keystone_used").at(p -> Anchors.block(p.server.overworld().getSeed(), Anchors.FACILITY)
                     .map(b -> GlobalPos.of(Level.OVERWORLD, b)).orElse(null)));
+
+    static final List<String> PARTS = List.of("concord_seal", "mandate_seal", "vesper_seal", "marian_uplink", "keystone_cell", "sky_vane", "accord_comb");
+
+    static Checklist keystoneChecks(ServerPlayer p) {
+        int have = 0;
+        for (int i = 0; i < PARTS.size(); i++) if (holds(p, "allclear:" + PARTS.get(i))) have |= 1 << i;
+        return new Checklist(PARTS, have);
+    }
 
     /**
      * The flight home (stage 16, after 13.8): from the ending chosen at the Keystone to the homecoming.

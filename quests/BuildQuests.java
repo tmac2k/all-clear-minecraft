@@ -572,6 +572,31 @@ public class BuildQuests {
         }
         Files.writeString(landing.resolve("behind.json"), behind.append("\n}\n").toString());
 
+        // What the card names when a chapter's last page waits on quests it never showed: everything in the book behind
+        // that page, with its id and title, in play order. And the Keystone's seven parts.
+        String[][] ends = {{"landing", "ch3.landing"}, {"used_to_be", "ch4.used_to_be"}, {"signed", "ch5.signed"}, {"heard", "ch6.report"}, {"built_it", "ch7.built_it"}};
+        StringBuilder open = new StringBuilder("{");
+        for (String[] e : ends) {
+            java.util.LinkedHashSet<String> before = new java.util.LinkedHashSet<>();
+            before(byKey.get(e[1]), chapters.stream().filter(x -> x.quests.contains(byKey.get(e[1]))).findFirst().orElseThrow(), chapters, byKey, before);
+            before.add(e[1]);
+            open.append(open.length() == 1 ? "\n" : ",\n").append("  ").append(q(e[0])).append(": [");
+            boolean first = true;
+            for (String k : before) {
+                if (byKey.get(k).optional) continue;
+                open.append(first ? "\n" : ",\n").append("    { \"id\": ").append(q(id("quest." + k))).append(", \"title\": ").append(q(byKey.get(k).title)).append(" }");
+                first = false;
+            }
+            open.append("]");
+        }
+        Files.writeString(landing.resolve("open.json"), open.append("\n}\n").toString());
+
+        // Every quest's title by key, for the check that a card and its quest share one (CardTextTest).
+        StringBuilder titles = new StringBuilder("{");
+        for (Chapter c : chapters) for (Quest qu : c.quests)
+            titles.append(titles.length() == 1 ? "\n" : ",\n").append("  ").append(q(qu.key)).append(": ").append(q(qu.title));
+        Files.writeString(out.resolve("../../../../quests/titles.json").normalize(), titles.append("\n}\n").toString());
+
         // The story line's required quests, each after everything it waits on, for the headless playthrough (tools/playthrough.sh).
         java.util.Set<String> order2 = new java.util.LinkedHashSet<>();
         for (Chapter c : chapters) for (Quest qu : c.quests) {

@@ -128,12 +128,18 @@ public class RadioBlock extends HorizontalDirectionalBlock {
             if (!p.blockPosition().closerThan(pos, 16)) continue;
             p.sendSystemMessage(line);
             // A compass tuned to the voice, once per player, so the bearing isn't lost with the chat line.
-            if (target.isPresent() && level.dimension() == Level.OVERWORLD
-                    && com.tmac2k.allclear.story.Story.award(p, "bearing_compass")) {
-                p.getInventory().add(bearingCompass(level, target.get()));
-                p.displayClientMessage(Component.translatable("message.allclear.radio.compass").withStyle(ChatFormatting.GOLD), true);
-            }
+            if (level.dimension() == Level.OVERWORLD) tuneCompass(p);
         }
+    }
+
+    /** The compass to the settlement, once for each player. */
+    public static void tuneCompass(ServerPlayer p) {
+        ServerLevel level = p.server.overworld();
+        var target = Anchors.block(level.getSeed(), Anchors.SETTLEMENT);
+        if (target.isEmpty() || !com.tmac2k.allclear.story.Story.award(p, "bearing_compass")) return;
+        var compass = bearingCompass(level, target.get());
+        if (!p.getInventory().add(compass)) p.drop(compass, false);
+        p.displayClientMessage(Component.translatable("message.allclear.radio.compass").withStyle(ChatFormatting.GOLD), true);
     }
 
     /** A lodestone-style compass that points at the settlement (no lodestone needed). */

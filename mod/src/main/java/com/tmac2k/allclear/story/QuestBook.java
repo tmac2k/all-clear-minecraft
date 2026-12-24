@@ -89,6 +89,65 @@ public final class QuestBook {
         if (b != null) complete(p, b.all());
     }
 
+    // ---------------------------------------------------------------- what is still open
+
+    /** A required quest behind a chapter's last page. */
+    public record Page(String id, String title) {}
+
+    private static Map<String, List<Page>> open;
+
+    /** For each card that waits on the book: every required quest behind the page that ends it, in play order. */
+    public static synchronized Map<String, List<Page>> pages() {
+        if (open != null) return open;
+        Map<String, List<Page>> out = new LinkedHashMap<>();
+        try (var in = QuestBook.class.getResourceAsStream("/data/allclear/landing/open.json")) {
+            for (var e : JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject().entrySet()) {
+                List<Page> list = new ArrayList<>();
+                for (var q : e.getValue().getAsJsonArray()) list.add(new Page(q.getAsJsonObject().get("id").getAsString(), q.getAsJsonObject().get("title").getAsString()));
+                out.put(e.getKey(), List.copyOf(list));
+            }
+        } catch (Exception e) {
+            AllClear.LOGGER.warn("[STORY] the quests behind each chapter's end are unreadable", e);
+        }
+        return open = out;
+    }
+
+    /** The titles of the first few quests still open behind a card's page. None without FTB Quests. */
+    static List<String> stillOpen(ServerPlayer p, String card, int most) {
+        List<String> out = new ArrayList<>();
+        if (!ModList.get().isLoaded("ftbquests")) return out;
+        for (Page q : pages().getOrDefault(card, List.of())) {
+            if (out.size() >= most) break;
+            if (!complete(p, q.id())) out.add(q.title());
+        }
+        return out;
+    }
+
+    /** A listed quest's title, "" if no card waits on it. */
+    public static String title(String id) {
+        for (List<Page> l : pages().values()) for (Page q : l) if (q.id().equals(id)) return q.title();
+        return "";
+    }
+
+    private static boolean unreadable;
+
+    /** Whether the player's book has a quest done, asked of FTB Quests by reflection (it is not compiled against). True if it can't say. */
+    static boolean complete(ServerPlayer p, String id) {
+        if (unreadable) return true;
+        try {
+            Object file = Class.forName("dev.ftb.mods.ftbquests.quest.ServerQuestFile").getField("INSTANCE").get(null);
+            if (file == null) return true;
+            Object quest = file.getClass().getMethod("getQuest", long.class).invoke(file, Long.parseUnsignedLong(id, 16));
+            if (quest == null) return true;
+            Object data = file.getClass().getMethod("getOrCreateTeamData", net.minecraft.world.entity.Entity.class).invoke(file, p);
+            return (boolean) data.getClass().getMethod("isCompleted", Class.forName("dev.ftb.mods.ftbquests.quest.QuestObject")).invoke(data, quest);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            unreadable = true;
+            AllClear.LOGGER.warn("[STORY] FTB Quests could not be asked what is open: the card names no quests", e);
+            return true;
+        }
+    }
+
     /** Completes tasks in the book, each once for a player. */
     static void complete(ServerPlayer p, List<String> tasks) {
         if (tasks.isEmpty() || !ModList.get().isLoaded("ftbquests")) return;
