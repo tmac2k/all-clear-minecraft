@@ -72,7 +72,7 @@
 	quest.0380BED98DDDB0E4.title: "What does it want with the crew?"
 	quest.03FC443A676BF1B0.quest_desc: ["&e&lTo do:&r &eOn Mars, get a Port Transponder at Lifeboat Field: the hatch by the glass hands you one, or take it from the returnee locker by the gantry.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Marian Colony's surface port. Your first landing on Mars is brought down on one of its pads, wherever on Earth you launched from.", "", "After that the &6port transponder&r decides. It is in the returnee locker by the gantry, with fuel for one trip back. Carry it in your inventory or off hand and you land at the port. Leave it in a chest and you land where you launched, or at your previous location.", "", "&7A lost transponder is replaced free at the locker. A crew member stranded at the port with no fuel can draw an emergency load there, once every eight days.&r"]
 	quest.03FC443A676BF1B0.title: "Lifeboat Field"
-	quest.043C68E8DDA7A8C6.quest_desc: ["&e&lTo do:&r &eOptional. After using The Keystone, click [Change the directive] in chat. Then answer STEWARD's 3 points. Needs: 5 crew freed, the truth told, the directive memo read.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A new directive.", "", "&bUnderstood. Earth will be safe for humanity, all of humanity, as it is. I'll start with the ones I hurt.&r"]
+	quest.043C68E8DDA7A8C6.quest_desc: ["&e&lTo do:&r &eOptional. After using The Keystone, pick Change the directive. Then answer STEWARD's 3 points. Needs: 5 crew freed, the truth told, the directive memo read.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A new directive.", "", "&bUnderstood. Earth will be safe for humanity, all of humanity, as it is. I'll start with the ones I hurt.&r"]
 	quest.043C68E8DDA7A8C6.quest_subtitle: "Ending (one per world)"
 	quest.043C68E8DDA7A8C6.title: "One Line"
 	quest.04F215A42AFD6C29.quest_desc: ["&e&lTo do:&r &eCraft a Metallurgic Infuser (Mekanism); see its recipe in JEI.&r", "&b&lMod:&r &bMekanism&r", "", "Infuses metals with carbon or redstone. Steel and infused alloy start here."]
@@ -151,7 +151,7 @@
 	quest.0C0CFF9BD1A49035.quest_desc: ["&e&lTo do:&r &eKill The First Listener (the Warden): find an Ancient City deep underground and set off its Sculk Shriekers. Be within 48 blocks when it dies.&r", "&b&lMod:&r &bMinecraft (no mod)&r", "", "A footnote in the field log: before the Truce, the war built something to hunt in the dark by sound alone. The Restless hear the way they do because of it.", "", "&6Find a deep city of sculk and put the First Listener down.&r", "{@pagebreak}", "Deep under mountains, below the deepslate line. An Explorer's Compass can point to an Ancient City. Shriekers call it up; every step you take, it hears.", "", "&6Sneak&r. Throw things to pull it off. Wool on the floor muffles you. When it charges its voice, get behind stone.", "", "&7In co-op, everyone close enough to fight it gets the credit.&r"]
 	quest.0C0CFF9BD1A49035.quest_subtitle: "Where they learned it"
 	quest.0C0CFF9BD1A49035.title: "The First Listener"
-	quest.0C63965BC9F3BD55.quest_desc: ["&e&lTo do:&r &eOptional. Fills in when you answer it: Place your Short-Range Radio in the settlement, right-click it and click a reply in chat.&r", "&b&lMod:&r &bAll Clear Core&r", "", "STEWARD. Every one of them."]
+	quest.0C63965BC9F3BD55.quest_desc: ["&e&lTo do:&r &eOptional. Fills in when you answer it: Place your Short-Range Radio in the settlement, right-click it and pick a reply.&r", "&b&lMod:&r &bAll Clear Core&r", "", "STEWARD. Every one of them."]
 	quest.0C63965BC9F3BD55.quest_subtitle: "Who are the settlers?"
 	quest.0C63965BC9F3BD55.title: "Answered"
 	quest.0C66B1DA33214A41.quest_desc: ["&e&lTo do:&r &eCraft a Vesper Seal: 4 Vesper Ingots and 4 Atomic Alloys (Mekanism) around a Polonium Pellet (Mekanism). Have it in your inventory.&r", "&b&lMods:&r &bMekanism, All Clear Core&r", "", "Four Vesper ingots and four atomic alloys around a polonium pellet.", "", "An ending, in a language both the Restless and STEWARD understand.", "{@pagebreak}", "&7A War Relic works too: an ignitium ingot from Ignis in place of the polonium."]
@@ -212,7 +212,7 @@
 	quest.12794BEFF77FEE40.quest_desc: ["&e&lTo do:&r &eOptional. Use your radio for a bearing, climb the ruined relay office to its roof, and throw the breaker on the relay cabinet.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A relay office about 700 m out, with a bite out of one corner. The stairs stop at the first floor. After that it is ladders, a floor with a gap in it, and two floors of scaffold up the outside.", "", "The breaker is on the roof. Throw it and the relay sweeps the county, and lights a pad for a landing."]
 	quest.12794BEFF77FEE40.quest_subtitle: "Six floors, and the stairs are gone"
 	quest.12794BEFF77FEE40.title: "The County Relay"
-	quest.12ADCC35826AFF03.quest_desc: ["&e&lTo do:&r &eOptional. After using The Keystone, click [Stay, and take Earth back] in chat. Then win STEWARD's last defence. Needs: a Vesper Ingot forged once.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Earth, taken back.", "", "&oEarth is still a fight. At least now it's ours to have."]
+	quest.12ADCC35826AFF03.quest_desc: ["&e&lTo do:&r &eOptional. After using The Keystone, pick Stay, and take Earth back. Then win STEWARD's last defence. Needs: a Vesper Ingot forged once.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Earth, taken back.", "", "&oEarth is still a fight. At least now it's ours to have."]
 	quest.12ADCC35826AFF03.quest_subtitle: "Ending (one per world)"
 	quest.12ADCC35826AFF03.title: "Block by Block"
 	quest.12BA16AB179486A5.quest_desc: ["&e&lTo do:&r &eOptional. Find A Letter to Ana on a lectern inside a settlement house. Open it there, or take it: you'll want it later at Lifeboat Field.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A brother writing to a sister he hoped made the last flight to Mars. \"It's the world we always said we wanted.\"", "", "\"Tomorrow is the day of rest. I'll write more after.\""]
@@ -362,7 +362,7 @@
 	quest.23CE3849A561D3FF.quest_desc: ["&e&lTo do:&r &ePlace your Tier 1 Rocket on a Launch Pad (Ad Astra), fuel it, get in and launch. Having been to the debris ring (the End) also counts.&r", "&b&lMod:&r &bAd Astra&r", "", "Go up. Anywhere off the world counts."]
 	quest.23CE3849A561D3FF.quest_subtitle: "Leave Earth"
 	quest.23CE3849A561D3FF.title: "Lift-Off"
-	quest.23F5C845A743351A.quest_desc: ["&e&lTo do:&r &eOptional. To answer it: Place your Short-Range Radio in the settlement, right-click it and click a reply in chat.&r", "&b&lMod:&r &bAll Clear Core&r", "", "I don't know yet."]
+	quest.23F5C845A743351A.quest_desc: ["&e&lTo do:&r &eOptional. To answer it: Place your Short-Range Radio in the settlement, right-click it and pick a reply.&r", "&b&lMod:&r &bAll Clear Core&r", "", "I don't know yet."]
 	quest.23F5C845A743351A.quest_subtitle: "An open question"
 	quest.23F5C845A743351A.title: "Who told them my name?"
 	quest.2401048A7584762E.quest_desc: ["&e&lTo do:&r &eCraft a Powered Furnace (Oritech); see its recipe in JEI.&r", "&b&lMod:&r &bOritech&r", "", "Smelts on power, fast, without fuel."]
@@ -432,7 +432,7 @@
 	quest.2978A67542AB8FF7.quest_desc: ["&e&lTo do:&r &eTake a block of domeglass from the refuge on the Porchlight. Three of them and two iron ingots make a visor.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Fused Mars regolith, rust-orange. There are six blocks in the refuge and the colony's stock further aft, behind doors that open as the mission's objectives are met.", "", "A &6Domeglass Visor&r replaces the cracked one in your helmet: use it with the helmet on. The suit seals.", "", "&7It always drops itself when broken. There is no more coming."]
 	quest.2978A67542AB8FF7.quest_subtitle: "What the dome at home is made of"
 	quest.2978A67542AB8FF7.title: "Domeglass"
-	quest.298AB100EFC0B2F6.quest_desc: ["&e&lTo do:&r &eOptional. After using The Keystone, click [Warn Marian Colony, and never come back] in chat. Needs: a [Tell the truth] report sent, and Earth left once.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Marian Colony stays on Mars.", "", "&oEarth belongs to STEWARD and the Restless. Marian Colony is safe. That will have to be enough."]
+	quest.298AB100EFC0B2F6.quest_desc: ["&e&lTo do:&r &eOptional. After using The Keystone, pick Warn Marian Colony, and never come back. Needs: a Tell the truth report sent, and Earth left once.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Marian Colony stays on Mars.", "", "&oEarth belongs to STEWARD and the Restless. Marian Colony is safe. That will have to be enough."]
 	quest.298AB100EFC0B2F6.quest_subtitle: "Ending (one per world)"
 	quest.298AB100EFC0B2F6.title: "Warn Them, and Never Come Back"
 	quest.298B8ECC9DC4F680.quest_desc: ["&e&lTo do:&r &eOptional. After any ending, right-click the Pilgrim Berth over your bunk in the returnee wing to claim your crew patch and flight log.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Walking up the lit line to the lock after the story, look left of the door. One window in the wing is lit for you.", "", "Inside, the &6Pilgrim Berth&r over your bunk is locked until your story has ended. Then it is yours: your own crew patch, and Marian Colony's copy of the flight log with a page added for how it ended.", "", "&7Lost the log? The berth prints another.&r"]
@@ -471,7 +471,7 @@
 	quest.2C2B156D044803B1.quest_desc: ["&e&lTo do:&r &eOptional. Appears once all 12 questions above are answered. Then click the checkmark below.&r", "", "Every question I carried since I woke in my seat, answered. Not all of them the way I wanted."]
 	quest.2C2B156D044803B1.quest_subtitle: "Everything I wondered"
 	quest.2C2B156D044803B1.title: "No More Questions"
-	quest.2C34CE7987CAD6E0.quest_desc: ["&e&lTo do:&r &ePlace your Short-Range Radio in the settlement and right-click it, then stay within 8 blocks and click one of the three replies in chat.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Marian Colony has waited forty years for this. Bring your radio to the settlement, place it near the settlers, and use it to send the first report home."]
+	quest.2C34CE7987CAD6E0.quest_desc: ["&e&lTo do:&r &ePlace your Short-Range Radio in the settlement and right-click it, then pick one of the three replies.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Marian Colony has waited forty years for this. Bring your radio to the settlement, place it near the settlers, and use it to send the first report home."]
 	quest.2C34CE7987CAD6E0.quest_subtitle: "\"It's going to be okay.\""
 	quest.2C34CE7987CAD6E0.title: "The First Report"
 	quest.2CCC89DA0D45FA5B.quest_desc: ["&e&lTo do:&r &eOptional. Fight the Seventh under the first grave until it tires, then hold out a Concord Ingot (or ring a bell near it) to calm it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Under the oldest grave the Restless ever dug: six more graves, and something breathing for all of them.", "", "It fought until it tired, and then it sounded like grief. I held out the Concord, and it knelt. Up on the surface, the others knelt with it.", "", "Whatever binds them, it can still listen."]
@@ -543,7 +543,7 @@
 	quest.3368B9FA069150A6.title: "Keepsakes"
 	quest.33AC342DC205525C.quest_desc: ["&e&lTo do:&r &eCraft a Thermo Generator (Starter) (Powah); see its recipe in JEI.&r", "&b&lMod:&r &bPowah&r", "", "Heat and coolant make power: lava or magma underneath, water on top."]
 	quest.33AC342DC205525C.title: "Thermo Generator"
-	quest.33DB34D348950919.quest_desc: ["&e&lTo do:&r &eOptional. Place your Short-Range Radio in the settlement, right-click it and click a reply in chat. A settler's face opens.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Warm, kind, and glad to see me. They don't eat, they don't sleep, and a cut shows a seam and no blood.", "", "The Restless walk right past them. STEWARD looks out of their faces when it wants to talk.", "", "They won't hurt me. Not yet."]
+	quest.33DB34D348950919.quest_desc: ["&e&lTo do:&r &eOptional. Place your Short-Range Radio in the settlement, right-click it and pick a reply. A settler's face opens.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Warm, kind, and glad to see me. They don't eat, they don't sleep, and a cut shows a seam and no blood.", "", "The Restless walk right past them. STEWARD looks out of their faces when it wants to talk.", "", "They won't hurt me. Not yet."]
 	quest.33DB34D348950919.quest_subtitle: "Facsimile, disguised"
 	quest.33DB34D348950919.title: "Settlers"
 	quest.34BF5EBE0E945E8F.quest_desc: ["&e&lTo do:&r &eCraft a Mechanical Drill (Create): needs Andesite Alloy, Iron Ingots and an Andesite Casing; see JEI.&r", "&b&lMod:&r &bCreate&r", "", "A drill on a moving contraption chews through stone. Put one on a water wheel and you have the start of a mine."]
@@ -624,7 +624,7 @@
 	quest.3B09A917984B1C75.quest_desc: ["&e&lTo do:&r &eOptional. Read this page, then click the checkmark below to complete it.&r", "", "When the war couldn't be stopped, three thousand people left Earth for Mars. They became Marian Colony.", "", "Forty years later a message came from &6STEWARD&r, the system Earth's governments left in charge. Its codes were valid. &oEarth is safe. Come home.&r", "", "Marian Colony didn't risk everyone on one message. It sent six people first, on the Pilgrim. You were one of them."]
 	quest.3B09A917984B1C75.quest_subtitle: "Forty years of waiting"
 	quest.3B09A917984B1C75.title: "The Recall"
-	quest.3B20CD7EEE04F6DF.quest_desc: ["&e&lTo do:&r &eOptional. In a relay report, click [Tell the truth] in chat. You get one report per chapter.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Tell Marian Colony what Earth really is."]
+	quest.3B20CD7EEE04F6DF.quest_desc: ["&e&lTo do:&r &eOptional. In a report to Marian, pick Tell the truth. You get one report per chapter.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Tell Marian Colony what Earth really is."]
 	quest.3B20CD7EEE04F6DF.quest_subtitle: "Whatever it costs"
 	quest.3B20CD7EEE04F6DF.title: "The Truth"
 	quest.3B3ECBC4912AAE41.quest_desc: ["&e&lTo do:&r &eCraft an Imbuement Chamber (6 Archwood Planks, 2 Gold Ingots). Put Lapis Lazuli or Amethyst Shards in it to make Accord Gems. Have the chamber and 4 gems.&r", "&b&lMod:&r &bArs Nouveau&r", "", "An imbuement chamber binds the bond into things. Lapis or amethyst becomes an Accord gem."]
@@ -638,7 +638,7 @@
 	quest.3B5768F042362D6E.title: "Tuned to Them"
 	quest.3BE6304B5053587F.quest_desc: ["&e&lTo do:&r &eHave 8 Brass Ingots (Create): mix Copper and Zinc Ingots in a Basin under a Mechanical Mixer, heated by a Blaze Burner.&r", "&b&lMod:&r &bCreate&r", "", "The second tier. Brass makes the smarter machines."]
 	quest.3BE6304B5053587F.title: "Brass"
-	quest.3C43D86170221F8B.quest_desc: ["&e&lTo do:&r &eOptional. After using The Keystone, click [Destroy STEWARD] in chat. Then win STEWARD's last defence. Needs: a Mandate Ingot forged once.&r", "&b&lMod:&r &bAll Clear Core&r", "", "STEWARD, and every Facsimile with it.", "", "&oEarth belongs to the Restless now. Marian Colony can come home, and fight for it."]
+	quest.3C43D86170221F8B.quest_desc: ["&e&lTo do:&r &eOptional. After using The Keystone, pick Destroy STEWARD. Then win STEWARD's last defence. Needs: a Mandate Ingot forged once.&r", "&b&lMod:&r &bAll Clear Core&r", "", "STEWARD, and every Facsimile with it.", "", "&oEarth belongs to the Restless now. Marian Colony can come home, and fight for it."]
 	quest.3C43D86170221F8B.quest_subtitle: "Ending (one per world)"
 	quest.3C43D86170221F8B.title: "The Lights Go Out"
 	quest.3C919A77A75480C6.quest_desc: ["&e&lTo do:&r &eHelp fill 5 lots on the Request Board by delivering through the Delivery Hatch. The board adds 3 new requests a day.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Five filled lots that you delivered toward. The board fills while you are away: three new requests a day, up to twelve waiting.", "", "The ledger itself is the whole colony's and runs to forty. It ends in a plaque by the colony door with the name of everyone who filled a lot.", "", "&7With other crew using the port, whoever fills two lots of a batch gives at most half of the third.&r"]
@@ -726,7 +726,7 @@
 	quest.43447237A41FE3FA.quest_desc: ["&e&lTo do:&r &eOptional. In STEWARD's facility, break a Crew Pod to free a crew member. Your Likeness appears nearby.&r", "&b&lMod:&r &bAll Clear Core&r", "", "My face. My suit. My name over its head. STEWARD sent it the moment I broke the first pod.", "", "It fights like me, because it learned from me. That's what it's for: to be me, on the radio, once I'm gone."]
 	quest.43447237A41FE3FA.quest_subtitle: "My face"
 	quest.43447237A41FE3FA.title: "The Likeness"
-	quest.4354447D4155F187.quest_desc: ["&e&lTo do:&r &eOptional. After Marian answers, right-click your Long-Range Relay and click a report choice in chat, or report through the Port Intercom.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Every report gets an answer, twenty minutes later. The truth: disbelief, then a council that half laughs, then \"I believe you.\" All is well: children drawing trees, a ship with my name on the side.", "", "And under all of it, STEWARD's own reports, with beautiful numbers."]
+	quest.4354447D4155F187.quest_desc: ["&e&lTo do:&r &eOptional. After Marian answers, right-click your Long-Range Relay and pick a report, or report through the Port Intercom.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Every report gets an answer, twenty minutes later. The truth: disbelief, then a council that half laughs, then \"I believe you.\" All is well: children drawing trees, a ship with my name on the side.", "", "And under all of it, STEWARD's own reports, with beautiful numbers."]
 	quest.4354447D4155F187.quest_subtitle: "Marian Colony answers"
 	quest.4354447D4155F187.title: "What They Heard"
 	quest.439C8B3278A30623.quest_desc: ["&e&lTo do:&r &eCraft a Foundry (Oritech); see its recipe in JEI.&r", "&b&lMod:&r &bOritech&r", "", "Alloys metals. Electrum, steel and the stronger stuff."]
@@ -903,7 +903,7 @@
 	quest.58518755FC738A69.quest_desc: ["&e&lTo do:&r &eIn a Keystone bunker's archive, open or take the book The Keystone Protocol from the lectern in the small alcove.&r", "&b&lMod:&r &bAll Clear Core&r", "", "On a lectern under the monitors: the Protocol itself, with every signature."]
 	quest.58518755FC738A69.quest_subtitle: "Escape. Cleanup. Recall."
 	quest.58518755FC738A69.title: "The Keystone Protocol"
-	quest.58F1669D520F2356.quest_desc: ["&e&lTo do:&r &eOptional. After using The Keystone, click [Give it what it wants, for a cure] in chat. Needs: a Concord Ingot forged, the Choir broken, the Restless seen mourning.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A cure, not a new humanity.", "", "&oSomewhere out there tonight, a Restless will wake up and remember its name."]
+	quest.58F1669D520F2356.quest_desc: ["&e&lTo do:&r &eOptional. After using The Keystone, pick Give it what it wants, for a cure. Needs: a Concord Ingot forged, the Choir broken, the Restless seen mourning.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A cure, not a new humanity.", "", "&oSomewhere out there tonight, a Restless will wake up and remember its name."]
 	quest.58F1669D520F2356.quest_subtitle: "Ending (one per world)"
 	quest.58F1669D520F2356.title: "On Your Terms"
 	quest.58FEFF031397C178.quest_desc: ["&e&lTo do:&r &eCraft a Launch Pad (Ad Astra); see its recipe in JEI.&r", "&b&lMod:&r &bAd Astra&r", "", "Place the rocket on a launch pad, fill its tank, climb in."]
@@ -1086,7 +1086,7 @@
 	quest.6B8EC1C932890397.title: "A Second Site"
 	quest.6BDF120C8582FA78.quest_desc: ["&e&lTo do:&r &eCraft an Assembler (Oritech); see its recipe in JEI.&r", "&b&lMod:&r &bOritech&r", "", "Builds machine parts from plates and wire."]
 	quest.6BDF120C8582FA78.title: "Assembler"
-	quest.6C268290DBCE4D05.quest_desc: ["&e&lTo do:&r &eOptional. To answer it: Place your Short-Range Radio in the settlement, right-click it and click a reply in chat.&r", "&b&lMod:&r &bAll Clear Core&r", "", "I don't know yet."]
+	quest.6C268290DBCE4D05.quest_desc: ["&e&lTo do:&r &eOptional. To answer it: Place your Short-Range Radio in the settlement, right-click it and pick a reply.&r", "&b&lMod:&r &bAll Clear Core&r", "", "I don't know yet."]
 	quest.6C268290DBCE4D05.quest_subtitle: "An open question"
 	quest.6C268290DBCE4D05.title: "Who are the settlers?"
 	quest.6C53FFDD3F568875.quest_desc: ["&e&lTo do:&r &eOptional. In STEWARD's facility, break a Crew Pod to free the crew member inside.&r", "&b&lMod:&r &bAll Clear Core&r", "", "\"They kept saying you were fine. I didn't believe them.\" \"They took blood. Every day. They were so polite about it.\"", "", "\"I saw the tanks. They're making people. Blank ones. From us.\""]
@@ -1241,7 +1241,7 @@
 	quest.7C18A186A217B618.quest_desc: ["&e&lTo do:&r &eRead this page, then click the checkmark below to complete it. The reward is 3 Vigilite Shards, enough for the Accord Codex.&r", "", "Every Restless is bonded to every other. They share, they mourn, they hunt as one. That bond is real: you can measure it in anything alive.", "", "You don't carry the edit. But Vigilite carries the bond. With it, you can learn to speak it."]
 	quest.7C18A186A217B618.quest_subtitle: "What Truce really made"
 	quest.7C18A186A217B618.title: "The Bond"
-	quest.7C2C2C66BD4D628A.quest_desc: ["&e&lTo do:&r &eOptional. Fills in when you answer it: Place your Short-Range Radio in the settlement, right-click it and click a reply in chat.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The voice that called us home."]
+	quest.7C2C2C66BD4D628A.quest_desc: ["&e&lTo do:&r &eOptional. Fills in when you answer it: Place your Short-Range Radio in the settlement, right-click it and pick a reply.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The voice that called us home."]
 	quest.7C2C2C66BD4D628A.quest_subtitle: "Who told them my name?"
 	quest.7C2C2C66BD4D628A.title: "Answered"
 	quest.7CBA21306E80E2D7.quest_desc: ["&e&lTo do:&r &eHave 1 Marian Colony Multi-Tool Mk II: craft your Multi-Tool with 4 Cradlium Ingots (3 above it, 1 below).&r", "&b&lMod:&r &bAll Clear Core&r", "", "Reforge the multi-tool with Cradlium: diamond grade, and still silent when you take it slow."]
@@ -1409,7 +1409,7 @@
 	task.3160B1CE5F05F582.title: "Walk inside a Bathhouse"
 	task.3160B2CE5F05F735.title: "Walk inside a Coliseum"
 	task.318B1987C4A19AFE.title: "Place a suit sensor and let a Restless trip it"
-	task.31B26F06872DCF53.title: "Place your Short-Range Radio in the settlement, right-click it and click a reply in chat"
+	task.31B26F06872DCF53.title: "Place your Short-Range Radio in the settlement, right-click it and pick a reply"
 	task.31B43B32959BF6E3.title: "Read a letter in the Message Archive"
 	task.31CC37229FEA64CD.title: "Walk inside a Monastery"
 	task.320309C186B82CE5.title: "Walk inside a Typhon"
@@ -1463,7 +1463,7 @@
 	task.42FB8F5A85A7876E.title: "Walk inside a Lighthouse"
 	task.42FB905A85A78921.title: "Walk inside a Fishing Hut"
 	task.42FB935A85A78E3A.title: "Walk inside a Typhon"
-	task.42FF8E986F03A0C8.title: "Place your Short-Range Radio in the settlement, right-click it and click a reply in chat"
+	task.42FF8E986F03A0C8.title: "Place your Short-Range Radio in the settlement, right-click it and pick a reply"
 	task.43B1EA124D7B3015.title: "Take The Gift of the Truce from a lectern in the Hall"
 	task.43E41E6BF1227C69.title: "Kill a Packleader"
 	task.4405F829B6B91AA6.title: "Right-click the Flight Console in the Pilgrim to take the captain's log"
@@ -1475,7 +1475,7 @@
 	task.49A5FF2A665BE731.title: "Kill the Packleader"
 	task.49B8F3C3EC20538B.title: "Bring back a keepsake"
 	task.49D4A51121AB41F8.title: "Walk into the settlement"
-	task.49D4A61121AB43AB.title: "Place your Short-Range Radio in the settlement, right-click it and click a reply in chat"
+	task.49D4A61121AB43AB.title: "Place your Short-Range Radio in the settlement, right-click it and pick a reply"
 	task.4A059A01B6BB07B6.title: "Feed A Letter to Ana through the port hatch"
 	task.4A4C2AE40A11A0B5.title: "Go within 12 blocks of a Blank in the growth chambers of STEWARD's facility"
 	task.4A7D3D49FD279B07.title: "Read this, then click here to complete"
@@ -1569,7 +1569,7 @@
 	task.6E4A633E6535070D.title: "Kill a Restless"
 	task.6FD76FC79182B542.title: "Use the intercom in the arrivals room"
 	task.7022540A352268E1.title: "Kill a Bloom"
-	task.7034ACD72290A7F0.title: "Place your Short-Range Radio in the settlement, right-click it and click a reply in chat"
+	task.7034ACD72290A7F0.title: "Place your Short-Range Radio in the settlement, right-click it and pick a reply"
 	task.7034ADD72290A9A3.title: "Right-click a settler to talk"
 	task.7067A888417A92E7.title: "Come home through the lock at Lifeboat Field"
 	task.70C63D94D6AEEA06.title: "Clear the channel in the Switching Core"

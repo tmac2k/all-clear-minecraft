@@ -244,7 +244,7 @@ final class Archive {
 
         c.quest("replies", 2, 10).title("What They Heard").icon("minecraft:writable_book").optional().after("ch6.contact").secret()
                 .subtitle("Marian Colony answers")
-                .todo("Optional. After Marian answers, right-click your Long-Range Relay and click a report choice in chat, or report through the Port Intercom.")
+                .todo("Optional. After Marian answers, right-click your Long-Range Relay and pick a report, or report through the Port Intercom.")
                 .desc("Every report gets an answer, twenty minutes later. The truth: disbelief, then a council that half laughs, then \"I believe you.\" All is well: children drawing trees, a ship with my name on the side.",
                         "",
                         "And under all of it, STEWARD's own reports, with beautiful numbers.")
@@ -362,9 +362,9 @@ final class Archive {
                 {"night", "What happened on the first night?", "wake", "read_log", "They came for the noise. And lights came the other way.",
                         "Wake up in the Pilgrim", "Right-click the Flight Console in the Pilgrim to take the captain's log"},
                 {"settlers", "Who are the settlers?", "settlement_reached", "the_reveal", "STEWARD. Every one of them.",
-                        "Walk into the settlement", "Place your Short-Range Radio in the settlement, right-click it and click a reply in chat"},
+                        "Walk into the settlement", "Place your Short-Range Radio in the settlement, right-click it and pick a reply"},
                 {"name", "Who told them my name?", "settler_talked", "the_reveal", "The voice that called us home.",
-                        "Right-click a settler to talk", "Place your Short-Range Radio in the settlement, right-click it and click a reply in chat"},
+                        "Right-click a settler to talk", "Place your Short-Range Radio in the settlement, right-click it and pick a reply"},
                 {"seat", "Why did it leave me in my seat?", "the_reveal", "map_room", "To tell Marian it was safe. To choose the landing sites.",
                         "Send your first report from the settlement", "Walk up to the land hologram in the map room of STEWARD's facility"},
                 {"seventh", "What was the seventh day?", "truce_book", "field_log_read", "\"Continue.\"",

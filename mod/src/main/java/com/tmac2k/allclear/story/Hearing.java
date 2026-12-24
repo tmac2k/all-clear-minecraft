@@ -14,27 +14,24 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
  * C10: Amend as a three-point hearing. Before it accepts a new directive STEWARD contests three points, one at a
- * time; for each, chat offers a button for every piece of evidence you carry, and [Say nothing] (60 s; a timeout says
- * nothing). Points you don't win, STEWARD keeps: one line each at the end, and Noor notices later. Nothing is consumed.
+ * time; for each, the screen offers a button for every piece of evidence you carry, and Say nothing. Nothing is timed.
+ * Points you don't win, STEWARD keeps: one line each at the end, and Noor notices later. Nothing is consumed.
  */
 public final class Hearing {
     private Hearing() {}
 
-    public static final int POINTS = 3, WAIT = 1200;
+    public static final int POINTS = 3;
     public static final String FLAWS = "AmendFlaws", TAG = "allclear_hearing";
 
-    /** A hearing under way: which point, its flaws so far, and when the current point times out. */
-    record State(int point, int flaws, long due) {}
+    /** A hearing under way: which point, its flaws so far. */
+    record State(int point, int flaws) {}
 
     static final Map<UUID, State> RUNNING = new HashMap<>();
 
@@ -45,7 +42,7 @@ public final class Hearing {
     /** Starts the hearing in place of playing Amend at once. */
     public static void begin(ServerPlayer p) {
         p.getPersistentData().putBoolean(TAG, true);
-        RUNNING.put(p.getUUID(), new State(1, 0, p.serverLevel().getGameTime() + WAIT));
+        RUNNING.put(p.getUUID(), new State(1, 0));
         Story.award(p, "hearing_begun");
         Scenes.afterThoughts(p, 20, () -> ask(p, 1));
     }
@@ -55,18 +52,32 @@ public final class Hearing {
         Thoughts.speak(p, "hearing_" + point, Thoughts.STEWARD);
         List<String> ev = evidence(p, point);
         Scenes.afterThoughts(p, 10, () -> {
-            if (!running(p)) return;
-            MutableComponent row = Component.empty();
-            for (String e : ev) row.append(button("hearing.allclear.evidence." + e, "/allclear_hearing " + point + " " + e, ChatFormatting.AQUA)).append(" ");
-            row.append(button("hearing.allclear.nothing", "/allclear_hearing " + point + " nothing", ChatFormatting.GRAY));
-            p.sendSystemMessage(row);
+            if (!running(p) || RUNNING.get(p.getUUID()).point() != point) return;
+            show(p, point);
             if (ev.isEmpty()) Thoughts.speak(p, "hearing_nothing", Thoughts.SELF);
         });
     }
 
-    static Component button(String key, String cmd, ChatFormatting color) {
-        return Component.literal("[").append(Component.translatable(key)).append("]")
-                .withStyle(Style.EMPTY.withColor(color).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, cmd)));
+    /** The point on the screen, with what the player carries for it now. */
+    private static void show(ServerPlayer p, int point) {
+        List<String> labels = new ArrayList<>(), details = new ArrayList<>(), commands = new ArrayList<>();
+        for (String e : evidence(p, point)) {
+            labels.add("hearing.allclear.evidence." + e);
+            details.add("hearing.allclear.evidence.hint");
+            commands.add("allclear_hearing " + point + " " + e);
+        }
+        labels.add("hearing.allclear.nothing");
+        details.add("hearing.allclear.nothing.hint");
+        commands.add("allclear_hearing " + point + " nothing");
+        com.tmac2k.allclear.network.StoryNetwork.sendChoice(p, new com.tmac2k.allclear.network.StoryNetwork.Choice("hearing.allclear.prompt_" + point, labels, details, commands));
+    }
+
+    /** Using the Keystone while a hearing runs: the point it is at, asked again. */
+    static boolean again(ServerPlayer p) {
+        State s = RUNNING.get(p.getUUID());
+        if (s == null) return false;
+        show(p, s.point());
+        return true;
     }
 
     /** The evidence this player carries that answers {@code point} (main inventory and off hand). */
@@ -142,7 +153,7 @@ public final class Hearing {
             finish(p, flaws);
             return true;
         }
-        RUNNING.put(p.getUUID(), new State(point + 1, flaws, p.serverLevel().getGameTime() + WAIT + 200));
+        RUNNING.put(p.getUUID(), new State(point + 1, flaws));
         Scenes.afterThoughts(p, 20, () -> ask(p, point + 1));
         return true;
     }
@@ -175,7 +186,7 @@ public final class Hearing {
         }
     }
 
-    /** Once a second from the player tick: timeouts say nothing, and walking out of the Facility ends it. */
+    /** Once a second from the player tick: walking out of the Facility ends it. */
     static void tick(ServerPlayer p) {
         State s = RUNNING.get(p.getUUID());
         if (s == null) {
@@ -183,7 +194,6 @@ public final class Hearing {
             return;
         }
         if (!Endings.inFacility(p)) { abort(p); return; }
-        if (p.serverLevel().getGameTime() > s.due()) answer(p, s.point(), "nothing");
     }
 
     public static void registerCommand(CommandDispatcher<CommandSourceStack> d) {

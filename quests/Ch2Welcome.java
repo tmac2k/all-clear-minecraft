@@ -128,7 +128,7 @@ final class Ch2Welcome {
 
         c.quest("report", 6.5, 0).title("The First Report").icon("allclear:short_range_radio").shape("hexagon").size(1.75).after("blueprints", "gift")
                 .subtitle("\"It's going to be okay.\"")
-                .todo("Place your Short-Range Radio in the settlement and right-click it, then stay within 8 blocks and click one of the three replies in chat.")
+                .todo("Place your Short-Range Radio in the settlement and right-click it, then pick one of the three replies.")
                 .desc("Marian Colony has waited forty years for this. Bring your radio to the settlement, place it near the settlers, and use it to send the first report home.")
                 .event("first_report", "Place your radio near settlers and use it")
                 .xp(200);

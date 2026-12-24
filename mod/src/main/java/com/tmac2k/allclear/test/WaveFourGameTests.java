@@ -64,6 +64,7 @@ public final class WaveFourGameTests {
         h.assertTrue(!Hearing.answer(p, 2, "nothing"), "answering the wrong point does nothing");
         h.assertTrue(Hearing.answer(p, 1, "field_log"), "an answer is taken");
         h.assertTrue(Hearing.running(p), "two points remain");
+        h.assertTrue(!Hearing.answer(p, 1, "nothing"), "a point answered once is not answered again");
         Hearing.abort(p);
         h.assertTrue(!Hearing.running(p), "aborting ends it");
         StoryEvents.data(p).putInt(Hearing.FLAWS, 0b101);

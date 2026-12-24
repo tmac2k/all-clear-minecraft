@@ -108,7 +108,7 @@ final class Bestiary {
         // ---------------------------------------------------------------- STEWARD's
         c.quest("settler", 0, 2.5).title("Settlers").icon("allclear:facsimile_spawn_egg").optional().secret().after("ch2.steward")
                 .subtitle("Facsimile, disguised")
-                .todo("Optional. Place your Short-Range Radio in the settlement, right-click it and click a reply in chat. A settler's face opens.")
+                .todo("Optional. Place your Short-Range Radio in the settlement, right-click it and pick a reply. A settler's face opens.")
                 .desc("Warm, kind, and glad to see me. They don't eat, they don't sleep, and a cut shows a seam and no blood.",
                         "",
                         "The Restless walk right past them. STEWARD looks out of their faces when it wants to talk.",

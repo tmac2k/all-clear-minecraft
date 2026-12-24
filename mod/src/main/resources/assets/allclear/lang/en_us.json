@@ -32,8 +32,8 @@
   "chapter.allclear.9": "All Clear",
   "chapter.allclear.10": "The Light Left On",
   "tooltip.allclear.steward_made": "Assembled by STEWARD",
-  "bribe.allclear.accept": "[Accept the part]",
-  "bribe.allclear.decline": "[No, thank you]",
+  "bribe.allclear.accept": "Accept the part",
+  "bribe.allclear.decline": "No, thank you",
   "bribe.allclear.hover.accept": "Assembled by STEWARD. STEWARD tells Marian Colony you're nearly ready. A Keystone with STEWARD's work in it can't amend the directive.",
   "item.allclear.relay_mast": "Cradlium Mast",
   "item.allclear.relay_mast.desc": "A mast that doesn't belong to STEWARD.",
@@ -214,7 +214,6 @@
   "subtitles.allclear.ambient.restless_far": "A distant howl",
   "subtitles.allclear.ambient.hum": "Machines hum",
   "subtitles.allclear.ambient.cyan": "A faint tone",
-
 
   "command.allclear.status": "Act %s · STEWARD %s · hunt night mode %s (active: %s, moon: %s)",
   "command.allclear.act.get": "The story is at act %s.",
@@ -406,7 +405,7 @@
   "entity.allclear.kestrel": "M-01 Kestrel",
   "block.allclear.relay_breaker": "Shield Relay Breaker",
   "block.allclear.steward_socket": "Vesper Socket",
-  "entity.allclear.steward_core": "STEWARD",
+  "entity.allclear.steward_core": "STEWARD",
   "entity.allclear.forgotten": "Forgotten",
   "item.allclear.forgotten_spawn_egg": "Forgotten Spawn Egg",
   "jade.allclear.aircraft_fuelled": "Fuel aboard: a thief could fly it off",
@@ -516,6 +515,12 @@
   "screen.allclear.mission.told": "Told Marian",
   "screen.allclear.mission.told.well": "That all is well",
   "screen.allclear.mission.told.truth": "The truth",
-  "screen.allclear.mission.told.tip": "What have you told Marian? The truth opens the Leave and Amend endings."
-
+  "screen.allclear.mission.told.tip": "What have you told Marian? The truth opens the Leave and Amend endings.",
+  "hearing.allclear.prompt_1": "STEWARD says it removed the fear. What do you show it?",
+  "hearing.allclear.prompt_2": "STEWARD says it never lied to Marian. What do you show it?",
+  "hearing.allclear.prompt_3": "STEWARD says your crew are better off asleep. Who answers?",
+  "hearing.allclear.evidence.hint": "Answers STEWARD. You keep what you carry.",
+  "hearing.allclear.nothing.hint": "STEWARD keeps this point.",
+  "bribe.allclear.prompt": "STEWARD offers you a part. Take it?",
+  "bribe.allclear.hover.decline": "Nothing changes."
 }

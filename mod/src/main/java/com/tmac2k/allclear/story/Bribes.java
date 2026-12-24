@@ -11,10 +11,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -100,20 +97,23 @@ public final class Bribes {
         else d.remove("BribeChest");
         Scenes.after(p, 160, () -> {
             Thoughts.speak(p, StewardOffer.accepted(p) && !Thoughts.had(p, "steward_bribe_watched") ? "steward_bribe_watched" : "steward_bribe_1", Thoughts.STEWARD);
-            p.sendSystemMessage(Component.empty().append(choice("accept", ChatFormatting.AQUA)).append("   ").append(choice("decline", ChatFormatting.GRAY)));
+            ask(p);
         });
         return true;
     }
 
-    private static Component choice(String key, ChatFormatting color) {
-        var style = Style.EMPTY.withColor(color).withUnderlined(true).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/allclear_bribe " + key));
-        if (key.equals("accept")) style = style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("bribe.allclear.hover.accept")));
-        return Component.translatable("bribe.allclear." + key).withStyle(style);
+    /** The question on the screen. It stays open: using the relay asks again. */
+    static void ask(ServerPlayer p) {
+        if (!open(p)) return;
+        com.tmac2k.allclear.network.StoryNetwork.sendChoice(p, new com.tmac2k.allclear.network.StoryNetwork.Choice("bribe.allclear.prompt", java.util.List.of("bribe.allclear.accept", "bribe.allclear.decline"),
+                java.util.List.of("bribe.allclear.hover.accept", "bribe.allclear.hover.decline"), java.util.List.of("allclear_bribe accept", "allclear_bribe decline")));
     }
 
-    static boolean open(ServerPlayer p) {
+    public static boolean open(ServerPlayer p) {
         var d = StoryEvents.data(p);
-        return d.contains("BribeAt") && p.level().getGameTime() - d.getLong("BribeAt") <= OwnVoice.OFFER_TICKS
+        AllClearState st = AllClearState.get(p.server);
+        if (st.isStewardDestroyed() || st.has("argus_down")) return false;
+        return d.contains("BribeAt")
                 && p.blockPosition().closerThan(BlockPos.of(d.getLong("BribePos")), OwnVoice.RELAY_REACH);
     }
 

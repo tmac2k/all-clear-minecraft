@@ -19,10 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
@@ -130,6 +127,7 @@ public final class Endings {
             player.displayClientMessage(Component.translatable("message.allclear.keystone.spent").withStyle(ChatFormatting.GRAY), true);
             return;
         }
+        if (Hearing.again(player)) return;   // put away unanswered: STEWARD asks again
         if (defending(player)) {
             if (monolith(player)) keystoneInFight(player);
             return;
@@ -220,20 +218,17 @@ public final class Endings {
     static final double HELP_RANGE = 64;
 
     static void offer(ServerPlayer player) {
-        player.sendSystemMessage(Component.translatable("ending.allclear.prompt").withStyle(ChatFormatting.GOLD));
         boolean gone = stewardGone(player);
         if (gone) player.sendSystemMessage(Component.translatable("ending.allclear.steward_gone").withStyle(ChatFormatting.GRAY));
+        List<String> labels = new ArrayList<>(), details = new ArrayList<>(), commands = new ArrayList<>();
         for (String e : ALL) {
             boolean ok = available(player, e);
-            Style style = ok
-                    ? Style.EMPTY.withColor(ChatFormatting.AQUA).withUnderlined(true)
-                            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/allclear_ending " + e))
-                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("ending.allclear.hover." + e)))
-                    : Style.EMPTY.withColor(ChatFormatting.DARK_GRAY)
-                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("ending.allclear.needs."
-                                    + (gone && needsSteward(e) ? "steward_gone" : e.equals("leave") && launched(player.level()) ? "leave_launched" : e))));
-            player.sendSystemMessage(Component.literal("  ").append(Component.translatable("ending.allclear.choice." + e).withStyle(style)));
+            labels.add("ending.allclear.choice." + e);
+            details.add(ok ? "ending.allclear.hover." + e : "ending.allclear.needs."
+                    + (gone && needsSteward(e) ? "steward_gone" : e.equals("leave") && launched(player.level()) ? "leave_launched" : e));
+            commands.add(ok ? "allclear_ending " + e : "");      // no command: the button is grey, and says what it needs
         }
+        com.tmac2k.allclear.network.StoryNetwork.sendChoice(player, new com.tmac2k.allclear.network.StoryNetwork.Choice("ending.allclear.prompt", labels, details, commands));
     }
 
     public static void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher) {

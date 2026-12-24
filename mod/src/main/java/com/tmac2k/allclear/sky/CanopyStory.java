@@ -469,7 +469,7 @@ public final class CanopyStory {
                 return true;
             }
             // With the channel clear this is the nearest relay there is: the first report can go out from here, whenever they like.
-            if (Story.has(p, "marian_contact") && !Story.has(p, "report_sent") && com.tmac2k.allclear.story.OwnVoice.reportDue(p)) {
+            if (com.tmac2k.allclear.story.Bribes.open(p) || Story.has(p, "marian_contact") && !Story.has(p, "report_sent") && com.tmac2k.allclear.story.OwnVoice.reportDue(p)) {
                 com.tmac2k.allclear.story.OwnVoice.offerReport(p, d.origin.offset(CanopyStation.CONSOLE));
                 return true;
             }

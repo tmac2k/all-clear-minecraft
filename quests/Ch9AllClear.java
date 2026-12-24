@@ -34,25 +34,25 @@ final class Ch9AllClear {
         String[][] endings = {
                 {"leave", "Warn Them, and Never Come Back", "minecraft:red_bed", "Marian Colony stays on Mars.",
                         "&oEarth belongs to STEWARD and the Restless. Marian Colony is safe. That will have to be enough.",
-                        "[Warn Marian Colony, and never come back]", "Needs: a [Tell the truth] report sent, and Earth left once."},
+                        "Warn Marian Colony, and never come back", "Needs: a Tell the truth report sent, and Earth left once."},
                 {"destroy", "The Lights Go Out", "minecraft:redstone_block", "STEWARD, and every Facsimile with it.",
                         "&oEarth belongs to the Restless now. Marian Colony can come home, and fight for it.",
-                        "[Destroy STEWARD]", "Then win STEWARD's last defence. Needs: a Mandate Ingot forged once."},
+                        "Destroy STEWARD", "Then win STEWARD's last defence. Needs: a Mandate Ingot forged once."},
                 {"fight", "Block by Block", "minecraft:iron_sword", "Earth, taken back.",
                         "&oEarth is still a fight. At least now it's ours to have.",
-                        "[Stay, and take Earth back]", "Then win STEWARD's last defence. Needs: a Vesper Ingot forged once."},
+                        "Stay, and take Earth back", "Then win STEWARD's last defence. Needs: a Vesper Ingot forged once."},
                 {"cure", "On Your Terms", "allclear:concord_ingot", "A cure, not a new humanity.",
                         "&oSomewhere out there tonight, a Restless will wake up and remember its name.",
-                        "[Give it what it wants, for a cure]", "Needs: a Concord Ingot forged, the Choir broken, the Restless seen mourning."},
+                        "Give it what it wants, for a cure", "Needs: a Concord Ingot forged, the Choir broken, the Restless seen mourning."},
                 {"amend", "One Line", "minecraft:writable_book", "A new directive.",
                         "&bUnderstood. Earth will be safe for humanity, all of humanity, as it is. I'll start with the ones I hurt.&r",
-                        "[Change the directive]", "Then answer STEWARD's 3 points. Needs: 5 crew freed, the truth told, the directive memo read."},
+                        "Change the directive", "Then answer STEWARD's 3 points. Needs: 5 crew freed, the truth told, the directive memo read."},
         };
         for (int i = 0; i < endings.length; i++) {
             String[] e = endings[i];
             c.quest("ending_" + e[0], 6.5, -4 + i * 2.0).title(e[1]).icon(e[2]).shape("gear").optional().after("order")
                     .subtitle("Ending (one per world)")
-                    .todo("Optional. After using The Keystone, click " + e[5] + " in chat. " + e[6])
+                    .todo("Optional. After using The Keystone, pick " + e[5] + ". " + e[6])
                     .desc(e[3], "", e[4])
                     .event("ending_" + e[0], "Pick this ending after giving the Keystone order")
                     .xp(1000);

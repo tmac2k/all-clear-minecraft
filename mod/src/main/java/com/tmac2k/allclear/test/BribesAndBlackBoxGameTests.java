@@ -83,7 +83,7 @@ public final class BribesAndBlackBoxGameTests {
             ServerPlayer p = player(h);
             Story.award(p, "the_reveal");
             var d = StoryEvents.data(p);
-            d.putLong("BribeAt", h.getLevel().getGameTime());
+            d.putLong("BribeAt", h.getLevel().getGameTime() - 100000);      // however long ago: it does not expire
             d.putLong("BribePos", p.blockPosition().asLong());
             d.putString("BribeItem", "minecraft:ender_pearl");
             d.putInt("BribeCount", 2);

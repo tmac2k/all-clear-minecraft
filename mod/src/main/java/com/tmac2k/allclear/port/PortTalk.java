@@ -12,10 +12,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -46,7 +43,6 @@ public final class PortTalk {
     /** A visit is counted when the room is entered this long (in game ticks) after the last one began. */
     static final long VISIT_GAP = 24000L;
     /** How long a report offer at the intercom stays open. */
-    static final int OFFER_TICKS = 2400;
     /** Game ticks between emergency draws at the locker: two days. */
     static final long EMERGENCY_GAP = 48000L;
     /** New lines Noor has for a player in one visit. */
@@ -336,9 +332,8 @@ public final class PortTalk {
         if (!inRoom(p, d) || PortState.state(p.server) == PortSite.LAUNCHED) return;
         if (Endings.ended(p)) {
             if (Story.has(p, "report_warned")) return;
-            Port.tell(p, "truth_prompt");
-            p.sendSystemMessage(button("truth", "/allclear_port truth", ChatFormatting.RED));
             Port.data(p).putLong("OfferAt", p.level().getGameTime());
+            ask(p, "truth_prompt", "allclear_port ", "truth");
             return;
         }
         CompoundTag pd = Port.data(p);
@@ -354,22 +349,23 @@ public final class PortTalk {
         }
         OwnVoice.readinessLine(p);
         Port.data(p).putLong("OfferAt", p.level().getGameTime());
-        Port.tell(p, "report_prompt");
-        p.sendSystemMessage(Component.empty()
-                .append(button("warn", "/allclear_port report warn", ChatFormatting.RED)).append("   ")
-                .append(button("hold", "/allclear_port report hold", ChatFormatting.YELLOW)).append("   ")
-                .append(button("well", "/allclear_port report well", ChatFormatting.AQUA)));
+        ask(p, "report_prompt", "allclear_port report ", "warn", "hold", "well");
     }
 
-    private static Component button(String key, String command, ChatFormatting color) {
-        return Component.translatable("message.allclear.port.choice." + key).withStyle(Style.EMPTY.withColor(color).withUnderlined(true)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("message.allclear.port.hover." + key))));
+    /** The question on the screen, with a button for each answer. The intercom asks again if it is put away. */
+    private static void ask(ServerPlayer p, String prompt, String command, String... keys) {
+        java.util.List<String> labels = new java.util.ArrayList<>(), details = new java.util.ArrayList<>(), commands = new java.util.ArrayList<>();
+        for (String k : keys) {
+            labels.add("message.allclear.port.choice." + k);
+            details.add("message.allclear.port.hover." + k);
+            commands.add(command + k);
+        }
+        com.tmac2k.allclear.network.StoryNetwork.sendChoice(p, new com.tmac2k.allclear.network.StoryNetwork.Choice("message.allclear.port." + prompt, labels, details, commands));
     }
 
     private static boolean offerOpen(ServerPlayer p, PortData d) {
         CompoundTag pd = Port.data(p);
-        return inRoom(p, d) && pd.contains("OfferAt") && p.level().getGameTime() - pd.getLong("OfferAt") <= OFFER_TICKS
+        return inRoom(p, d) && pd.contains("OfferAt")
                 && PortState.state(p.server) != PortSite.LAUNCHED;
     }
 

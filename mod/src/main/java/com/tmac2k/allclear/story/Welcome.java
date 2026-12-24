@@ -117,6 +117,7 @@ public final class Welcome {
         // Keyed on the reveal finishing, not starting: quitting mid-scene lets the report be sent again.
         if (Story.has(player, "the_reveal") || com.tmac2k.allclear.world.AllClearState.get(player.level()).getChapter() < 2) return false;
         if (!Story.has(player, "settlement_reached")) return false;
+        if (CHOOSING.containsKey(player.getUUID())) { askFirst(player); return true; }   // put away unanswered: it asks again
         if (REVEALING.contains(player.getUUID())) return true;   // already playing
         // The reveal needs a face: if no settler is close, the nearest one comes over to see what you're doing.
         ServerLevel level = player.serverLevel();
@@ -180,38 +181,39 @@ public final class Welcome {
     /** Where the player chose their first words (story data): hopeful, wary or alarm. Absent means hopeful. */
     public static final String FIRST_KEY = "FirstReport";
     public static final String[] KINDS = {"hopeful", "wary", "alarm"};
-    static final int CHOICE_RANGE = 8, CHOICE_TICKS = 1200;
+    static final int CHOICE_RANGE = 8;
     /** Readiness at the reveal for each choice: your words carried STEWARD's case, or two words got through. */
     static int readinessFor(String kind) { return kind.equals("hopeful") ? 5 : kind.equals("alarm") ? -5 : 0; }
 
     private static final java.util.Map<java.util.UUID, BlockPos> CHOOSING = new java.util.HashMap<>();
 
-    /** Before anything is sent: "What do I tell them?" and three answers in chat. Walking off or a minute cancels. */
+    /** Before anything is sent: "What do I tell them?" and three answers on the screen. Only walking off cancels it. */
     static void offerFirst(ServerPlayer player, BlockPos radio) {
         REVEALING.add(player.getUUID());
         CHOOSING.put(player.getUUID(), radio.immutable());
         Thoughts.think(player, "first_report_choice");
-        net.minecraft.network.chat.MutableComponent line = net.minecraft.network.chat.Component.translatable("report.allclear.first.prompt").withStyle(ChatFormatting.GRAY);
-        for (String k : KINDS) {
-            var style = net.minecraft.network.chat.Style.EMPTY.withColor(ChatFormatting.GOLD).withUnderlined(true)
-                    .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, "/allclear_first " + k))
-                    .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,
-                            net.minecraft.network.chat.Component.translatable("report.allclear.first.hover_" + k)));
-            line.append(" ").append(net.minecraft.network.chat.Component.translatable("report.allclear.first.choice_" + k).withStyle(style));
-        }
-        player.sendSystemMessage(line);
-        long until = player.level().getGameTime() + CHOICE_TICKS;
-        watchChoice(player, radio, until);
+        askFirst(player);
+        watchChoice(player, radio);
     }
 
-    private static void watchChoice(ServerPlayer player, BlockPos radio, long until) {
+    private static void askFirst(ServerPlayer player) {
+        List<String> labels = new java.util.ArrayList<>(), details = new java.util.ArrayList<>(), commands = new java.util.ArrayList<>();
+        for (String k : KINDS) {
+            labels.add("report.allclear.first.choice_" + k);
+            details.add("report.allclear.first.hover_" + k);
+            commands.add("allclear_first " + k);
+        }
+        com.tmac2k.allclear.network.StoryNetwork.sendChoice(player, new com.tmac2k.allclear.network.StoryNetwork.Choice("report.allclear.first.prompt", labels, details, commands));
+    }
+
+    private static void watchChoice(ServerPlayer player, BlockPos radio) {
         Scenes.after(player, 20, () -> {
             if (!radio.equals(CHOOSING.get(player.getUUID()))) return;   // chosen, or gone
             boolean away = !player.isAlive() || player.distanceToSqr(radio.getX() + 0.5, radio.getY() + 0.5, radio.getZ() + 0.5) > CHOICE_RANGE * CHOICE_RANGE;
-            if (away || player.level().getGameTime() >= until) {
+            if (away) {
                 cancelChoice(player.getUUID());
                 player.displayClientMessage(net.minecraft.network.chat.Component.translatable("report.allclear.first.cancelled").withStyle(ChatFormatting.GRAY), true);
-            } else watchChoice(player, radio, until);
+            } else watchChoice(player, radio);
         });
     }
 

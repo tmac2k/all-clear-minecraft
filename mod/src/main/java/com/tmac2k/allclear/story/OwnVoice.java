@@ -42,8 +42,8 @@ public final class OwnVoice {
     static final int FORGED = 8, STEWARD_COUNTER = 13, STEWARD_FILLS = 5;
     /** Readiness at which everyone who knows Marian is warned that the launch is close. */
     static final int ALMOST = 90;
-    /** How long an offer made in chat stays open (the bribes), and how close to the relay you must stand to send a report. */
-    static final int OFFER_TICKS = 2400, RELAY_REACH = 8;
+    /** How close to the relay you must stand to send a report. */
+    static final int RELAY_REACH = 8;
 
     public record Site(boolean high, boolean sky, int antenna) {
         public boolean ok() {
@@ -211,6 +211,7 @@ public final class OwnVoice {
 
     /** Three choices on the screen: what Marian hears this time. Open until one is made, at this relay; using it asks again. */
     public static void offerReport(ServerPlayer player, BlockPos relay) {
+        if (Bribes.open(player)) { Bribes.ask(player); return; }   // STEWARD's own question is still waiting
         readinessLine(player);
         if (!reportDue(player)) {
             player.sendSystemMessage(Component.translatable("report.allclear.done").withStyle(ChatFormatting.GRAY));

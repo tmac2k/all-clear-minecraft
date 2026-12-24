@@ -170,7 +170,7 @@ final class Ch6OwnVoice {
 
         c.quest("truth", 2, 2).hidden().title("The Truth").icon("minecraft:redstone_torch").optional().after("report")
                 .subtitle("Whatever it costs")
-                .todo("Optional. In a relay report, click [Tell the truth] in chat. You get one report per chapter.")
+                .todo("Optional. In a report to Marian, pick Tell the truth. You get one report per chapter.")
                 .desc("Tell Marian Colony what Earth really is.")
                 .event("report_warned", "Choose the truth in a relay report")
                 .xp(150);
