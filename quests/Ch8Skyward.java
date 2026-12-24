@@ -26,7 +26,7 @@ final class Ch8Skyward {
                 .desc("Project Lifeboat launched from silos like this. The silo keys still point the way.",
                         "",
                         "On the far side: the debris ring (the End), forty years of wreckage in orbit.")
-                .more("Bring a &6Vigilite pickaxe&r (3 Vigilite ingots, 2 sticks). Hexium grows in the pale stone over there, and nothing weaker takes it. You need it for your next suit and for the Keystone.")
+                .more("Bring a &6Vigilite pickaxe&r (3 Vigilite ingots, 2 sticks). Hexium grows in the pale stone over there, and nothing weaker takes it. You need it for your next suit and for the Keystone.", "", "Make a 13th Silo Key and keep it: the Sky Vane, one of the Keystone's parts, takes one.")
                 .event("debris_ring", "Go through a Lifeboat silo to the debris ring (the End)")
                 .loot("tier4").xp(200);
 
@@ -55,7 +55,7 @@ final class Ch8Skyward {
                 .desc("ARGUS is gone, and the sky is open for the first time in forty years.",
                         "",
                         "&6Build a rocket.&r")
-                .more("The &6Ad Astra Field Manual&r walks through it: steel, a workbench, fuel, a suit.")
+                .more("The &6Ad Astra Field Manual&r walks through it: steel, a workbench, fuel, a suit. Build one even if you have been to the debris ring: you need it for the Moon, and to fly home.")
                 .item("ad_astra:tier_1_rocket", 1)
                 .loot("tier4").xp(300);
 
@@ -102,7 +102,7 @@ final class Ch8Skyward {
 
         c.quest("onward", 10, 0).title("The Last Report").icon("allclear:long_range_relay").shape("hexagon").size(1.5).after("leave")
                 .subtitle("The last part")
-                .todo("With ARGUS dead, use your Long-Range Relay (or the Port Intercom on Mars) and send any report. Completing it opens the endings, in the middle of this page.")
+                .todo("With ARGUS dead, use your Long-Range Relay (or the Port Intercom on Mars) and send any report. Completing it opens the endings, beside The Keystone on the All Clear page.")
                 .desc("You've seen everything. ARGUS is down: what you tell Marian Colony now reaches them as you said it.",
                         "",
                         "Whatever you choose to say, this time nothing rewrites it.",
@@ -116,7 +116,7 @@ final class Ch8Skyward {
         // The third rung of the suit ladder (docs/questline-review.md). Required: the Keystone order takes it (SuitGates).
         c.quest("sovereign", 4, 4).title("Sovereign Suit").icon("allclear:hexium_chestplate").shape("hexagon").size(1.25).after("silo")
                 .subtitle("Earth's oppressor becomes your instrument")
-                .todo("Have a Hexium Helmet, Chestplate, Leggings and Boots. For each, join a Sovereign Suit Upgrade, that Vigil suit piece and Hexium Plating (2 Hexium Ingots) at a Smithing Table.")
+                .todo("Make all 4 Sovereign suit pieces (Hexium armor). For each, join a Sovereign Suit Upgrade, that Vigil suit piece and Hexium Plating (2 Hexium Ingots) at a Smithing Table.")
                 .desc("STEWARD only reads an order from a suit it takes for its own. Its lattice grew into the pale stone of the debris ring (the End).",
                         "",
                         "&6At the smithing table: a Sovereign upgrade, a piece of the Vigil suit, a Hexium plating. Four times.&r")
@@ -124,7 +124,7 @@ final class Ch8Skyward {
                         "",
                         "&6Hexium Ingot&r: craft 4 shards into a Hexium Lattice, then smelt it in a &6blast furnace&r.",
                         "",
-                        "&7The upgrade turns up in hold chests. Or: eight Hexium ingots around a diamond block. An upgrade and 2 Hexium ingots make two. With one upgrade found, the whole suit takes 14 ingots.",
+                        "&7The upgrade turns up in hold chests. Or: eight Hexium ingots around a diamond block. An upgrade and 2 Hexium ingots make two. With one upgrade found, the whole suit takes 14 ingots, or 56 shards. The Keystone's parts take about 80 more, so bring home about 140.",
                         "",
                         "&6You'll need it to give the Keystone order.&r")
                 .more("&6The full set&r: once the spires round the facility are off, STEWARD's watchers and squads take me for one of their own, for a moment longer than they should.")

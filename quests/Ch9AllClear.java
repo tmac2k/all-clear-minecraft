@@ -26,6 +26,7 @@ final class Ch9AllClear {
                 .subtitle("Inside the facility")
                 .todo("Wear all 4 Hexium armor pieces (the Sovereign suit), go inside STEWARD's facility, and right-click with The Keystone in your hand.")
                 .desc("Wear the full &6Sovereign suit&r, take the Keystone into STEWARD's facility and use it. The endings you've earned will be there to choose from; the ones you haven't will say what they need.")
+                .more("&6Be ready first.&r The last night on Earth starts right after. Bring food and weapons. It begins at sunset, or at once if it is already dark, wherever you are. Before you go in, build a closed shelter near the facility.", "", "You can choose only one ending, and it is final. Not ready? Don't pick one. Use the Keystone here again later.")
                 .event("keystone_used", "Use the Keystone in the facility, in the Sovereign suit")
                 .xp(300);
 
@@ -68,17 +69,17 @@ final class Ch9AllClear {
                         "What comes tonight depends on what you chose.")
                 .more("With every Facsimile dark, nothing holds the Restless back. Bound, STEWARD can only warn you. Amended, it keeps them off. Cured, they come to watch.",
                         "",
-                        "&7If you are away for the night, it passes without you.&r")
+                        "&7If you die, or are away for the night, sunrise still counts.&r")
                 .event("last_night_survived", "See first light after your ending")
                 .give("ad_astra:fuel_bucket", 2).xp(500);
 
         c.quest("home", 12.5, 0).title("All Clear").icon("ad_astra:mars_globe").shape("gear").size(2).after("night")
                 .subtitle("Helmet off at Lifeboat Field")
-                .todo("After the last night, launch any rocket and pick Mars. Land at Lifeboat Field, follow the lit line to the orange lock and walk through it.")
+                .todo("Wear a space suit, launch any fueled rocket and pick Mars. Land at Lifeboat Field, follow the lit line to the orange lock and walk through.")
                 .desc("At first light your rocket is cleared for one flight straight to Mars, whatever its tier. Board it and pick Mars.",
                         "",
                         "Land at the port, follow the lit line to the lock and go through.")
-                .more("Freed crew close to you when you take off come too.",
+                .more("Any rocket will do. No rocket? See A Way Off the World. Wear an Ad Astra space suit with oxygen in it, not your Sovereign suit. Wherever the rocket lands, follow the arrow.", "", "Freed crew within 24 blocks of the rocket when you take off come too. Settled far away? Sneak and right-click them and they follow you again.",
                         "",
                         "&7After this flight, Mars needs a tier 2 rocket again.&r")
                 .event("homecoming", "Come home through the lock at Lifeboat Field")

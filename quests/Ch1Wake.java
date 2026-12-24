@@ -49,7 +49,7 @@ final class Ch1Wake {
                 .todo("Open the crew lockers along the Pilgrim's cabin wall and take at least 1 Marian Colony Flare.")
                 .desc("The crew lockers along the cabin wall: flares, food, scrap, and maybe the hull cutter.",
                         "",
-                        "A flare, planted or thrown, burns for four minutes: the brightest light you'll have. The Restless back away from it, a few times, until they get used to it.")
+                        "A flare, planted or thrown, burns for four minutes: the brightest light you'll have. The Restless, who hunt you at night, back away from it, until they get used to it.")
                 .item("allclear:flare", 1, "Get 1 flare from the crew lockers")
                 .xp(20);
 
@@ -99,10 +99,10 @@ final class Ch1Wake {
 
         c.quest("solid", 4, -4.75).title("Walls That Hold").icon("minecraft:stone_bricks").after("shelter")
                 .subtitle("Nothing soft")
-                .todo("Right-click a Crash Seat in a sealed shelter whose walls are all stone, glass blocks or hull plate: no dirt, sand, wood, doors or glass panes.")
+                .todo("Right-click a Crash Seat in a sealed shelter with walls of stone, glass blocks or hull plate. No dirt, sand, wood, doors or glass panes. A hull hatch is fine.")
                 .desc("The Restless &cdig through&r anything soft in seconds. Wood only slows them down. &6Stone, glass blocks and hull plate&r hold for good.",
                         "",
-                        "&6No soft walls and no wood&r. Check again at the crash seat.")
+                        "&6No soft walls and no wood&r. The Pilgrim's cockpit counts, once it is closed up.")
                 .more("Soft: anything that breaks in a moment by hand (dirt, sand, gravel, leaves, wool), and glass panes, doors and gates.",
                         "",
                         "&6Planks and logs&r: they'll get through, but it takes a while, and you'll hear it.",
@@ -148,11 +148,11 @@ final class Ch1Wake {
         c.quest("dawn", 2, 0).title("First Light").icon("minecraft:sunflower").shape("hexagon").size(1.5).after("dusk")
                 .subtitle("You made it")
                 .todo("Be in your shelter by sunset, then wait out your first night. This completes at sunrise, even if you died in the night.")
-                .desc("The sun is up and they're gone, back into the shade. (Not in rain: rain doesn't hide them.)",
+                .desc("The sun is up and they're gone, back into the shade. (Not in rain.)",
                         "",
-                        "Daylight is yours. Use it.",
+                        "Daylight is yours.",
                         "",
-                        "From tonight you can sleep: in a sealed shelter, with nothing hunting close by, and never two nights running.")
+                        "From tonight you can sleep in a bed or the sleeping bag this quest gives you: in a sealed shelter, with nothing hunting close by, and never two nights running.")
                 .event("first_dawn", "Live until dawn")
                 .give("allclear:flare", 4).give("minecraft:iron_ingot", 4).give("minecraft:cooked_beef", 4)
                 .give("comforts:sleeping_bag_orange", 1).xp(100);
@@ -241,12 +241,12 @@ final class Ch1Wake {
 
         c.quest("hunt", 2.5, 1.5).title("Hunt Night").icon("allclear:packleader_spawn_egg").shape("gear").size(1.25).after("dawn")
                 .subtitle("Something leads them")
-                .todo("Kill a Packleader, the biggest of the Restless. It leads the pack on Hunt Night, two nights after your first.")
+                .todo("On Hunt Night, two nights after your first, the pack comes to your shelter after sunset. Go out with a sword and armor and kill its Packleader, the biggest one.")
                 .desc("Two nights after the first, the calls start before sunset. The pack comes in force, and one of them is bigger.",
                         "",
-                        "Kill the &6Packleader&r and the rest scatter.",
+                        "Good walls keep them out, so you must open up and fight. Kill the &6Packleader&r and the rest scatter.",
                         "",
-                        "Missed it? The pack comes back at dusk.")
+                        "Missed it? The pack comes back the next dusk.")
                 .more("Still missed it? An &6Elder&r counts too: a Packleader that lives inside a hold (a ruin, fort or camp full of Restless).", "", "Chapter 2: Keystone waits for this quest and for A Pilgrim That Holds.")
                 .kill("allclear:packleader", 1, "Kill the Packleader")
                 .give("minecraft:iron_ingot", 8).give("allclear:scent_mask", 3).xp(200);

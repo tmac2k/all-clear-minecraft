@@ -12,13 +12,13 @@ final class Ch7Facility {
 
         c.quest("why", 0, 0).title("Where They Took Them").icon("allclear:steward_hex_node").shape("hexagon").size(1.25).after("ch6.report").hideLines()
                 .subtitle("Your crew")
-                .todo("Click the checkmark under Tasks. Follow the arrow, or the Facility Compass in your pack, from survey pylon to survey pylon. Stop when the screen warns of STEWARD's perimeter.")
+                .todo("First click the checkmark under Tasks. Then follow the arrow or the Facility Compass from survey pylon to survey pylon, until the screen warns of STEWARD's perimeter.")
                 .desc("Black glass, about 3,000 blocks from the Pilgrim. That's where your crew went.",
                         "",
                         "&6Survey pylons&r mark the way: fallen masts with a cyan light, one about every 500 blocks.",
                         "",
                         "&6Wear the full Vigil suit&r: STEWARD's lattice field inside burns through anything less.")
-                .more("Build aircraft of your own with Create Aeronautics. The facility is a long way off.")
+                .more("The facility is a long way off. You can walk, or fly there in your skiff.", "", "The arrow works without the click. The click gives you flares and opens the next pages.")
                 .check()
                 .give("allclear:flare", 16).loot("tier3").xp(80)
                 .tell("/allclear nearest facility");
@@ -68,7 +68,7 @@ final class Ch7Facility {
                 .subtitle("They're alive")
                 .todo("Inside the facility, follow the arrow to the pods room and break a Crew Pod to free the crew member inside. They follow you.")
                 .desc("Break a pod and whoever is inside stumbles out and follows you. Get them home.")
-                .more("One pod finishes this quest, but five of them hold your crew. Lead each one to within 12 blocks of your bed or bunk and they stay there.", "", "To leave one somewhere else, &6sneak and right-click&r them: they settle on that spot. Do it again and they follow you.")
+                .more("One pod finishes this quest, but five of them hold your crew. Nobody has to go home yet: they keep up with you while you finish here, even when you fly. Later, lead them to within 12 blocks of the place you sleep, and they stay there.", "", "To leave one somewhere else, &6sneak and right-click&r them: they settle on that spot. Do it again and they follow you.")
                 .event("crew_freed", "Break a pod to free a crew member")
                 .loot("tier3").xp(200);
 

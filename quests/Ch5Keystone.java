@@ -15,7 +15,7 @@ final class Ch5Keystone {
 
         c.quest("bunkers", 0, 0).title("Before the War").icon("minecraft:iron_door").shape("hexagon").size(1.25).after("ch4.used_to_be")
                 .subtitle("The settlers say not to bother")
-                .todo("Follow the arrow to a Keystone bunker, a concrete door in a trench, and walk inside. Sneak: its guard, the Custodian, hunts by sound. No need to kill it.")
+                .todo("Follow the arrow to a Keystone bunker, a concrete door in a trench, and squeeze in through the crack. Sneak: its guard, the Custodian, hunts by sound.")
                 .desc("\"Those old bunkers aren't safe. There's nothing in them you need.\"",
                         "",
                         "Half-buried concrete, a cracked seal, the Keystone mark on the door. Whoever built these had their own radios once, and didn't trust anyone else's.",
@@ -69,9 +69,9 @@ final class Ch5Keystone {
 
         c.quest("protocol", 4, -1.5).title("The Keystone Protocol").icon("minecraft:written_book").after("seven")
                 .subtitle("Escape. Cleanup. Recall.")
-                .todo("Follow the arrow to the lectern in the bunker's archive and open or take the book, The Keystone Protocol.")
+                .todo("Follow the arrow to the lectern in the bunker's archive and open or take the book, The Keystone Protocol. Then right-click the Comms Rack across the room.")
                 .desc("On a lectern in the archive: the Protocol itself, with every signature.")
-                .more("While you are in this room, right-click the Comms Rack, the old radio cabinet. It gives you a &6Keystone-Band Core&r. You need one later for a radio of your own.")
+                .more("The Comms Rack is the old radio cabinet in the same room. It gives you a &6Keystone-Band Core&r. You need one later for a radio of your own.")
                 .event("protocol_read", "Open or take the Keystone Protocol at its lectern")
                 .loot("tier2").xp(120);
 

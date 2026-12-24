@@ -22,7 +22,7 @@ final class Ch6OwnVoice {
                 .desc("Every report sent in your name went through STEWARD's relay, and arrived saying \"all is well\".",
                         "",
                         "&6Build your own. New Field Manuals are open.&r")
-                .more("The RFTools manual is open. The AE2 manual opens once Marian Colony answers.")
+                .more("The RFTools manual is open. The parts of AE2 you need for the relay work now; the full AE2 manual opens once Marian Colony answers.")
                 .check()
                 .xp(80);
 
@@ -30,7 +30,7 @@ final class Ch6OwnVoice {
                 .subtitle("For the relay's circuits")
                 .todo("Have 2 Fluix Crystals. Mine Certus Quartz in a meteorite (the arrow shows one), charge it in an AE2 Charger, then drop it in water with Redstone and Nether Quartz.")
                 .desc("Charged certus, redstone and quartz, dropped in water together.")
-                .more("The &6Charger&r needs power: put a Crank (AE2) on it and hold right-click, or join it to a generator. One charged certus, one redstone and one Nether quartz make two Fluix.")
+                .more("A meteorite is a ball of dark sky stone, often buried, so dig where the arrow points. Right-click the &6Charger&r with a certus crystal to put it in. It needs power: put a Crank (AE2) on it and hold right-click, or join it to a generator. One charged certus, one redstone and one Nether quartz make two Fluix.")
                 .item("ae2:fluix_crystal", 2)
                 .give("ae2:certus_quartz_crystal", 8).xp(60);
 
@@ -114,6 +114,7 @@ final class Ch6OwnVoice {
                 .desc("The dish found what is sitting on the channel. It is not on the ground.",
                         "",
                         "The sky deepens on the way up and the air goes thin. &6A cracked visor will not hold.&r")
+                .more("Bring a weapon. STEWARD's people are up there.", "", "The visor is part of your helmet and stays on when you upgrade it. New helmet, or not sure? Wear it and right-click the SURVEY bunk again.", "", "The skiff starts out by the wreck of the Pilgrim. How to fly it is written in the book on the lectern beside it. Lost it? Any aircraft you build with Create Aeronautics can make the trip.")
                 .event("canopy_aboard", "Fly up to the ring and go aboard")
                 .give("allclear:cradlium_ingot", 6).give("minecraft:cooked_beef", 8).xp(250);
 

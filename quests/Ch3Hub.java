@@ -49,7 +49,7 @@ final class Ch3Hub {
                 .todo("Have 1 Source Gem Block (4 Accord Gems) and 4 more Accord Gems. Make the gems from amethyst or lapis in an Imbuement Chamber (Ars Nouveau).")
                 .desc("Accord gems, and one block of them. The Restless are bound to each other by something no machine measures; this is the nearest thing you can hold.",
                         "",
-                        "Open now. Make it whenever you like.")
+                        "Open now. The Concord Ingots take 4 more gems, so make 12 in all.")
                 .item("ars_nouveau:source_gem_block", 1).item("ars_nouveau:source_gem", 4).loot("tier3")
                 .xp(100);
         c.quest("concord", 0, -5).title("Concord Seal").icon("allclear:concord_seal").shape("hexagon").size(1.5).after("source")
@@ -88,7 +88,7 @@ final class Ch3Hub {
                 .desc("Four crystals, three blocks of Cradlium and a Vigilite ingot, under the &6Armistice Star&r (put down the Armistice in Our Own Voice). Nitro or overcharged: the recipe takes either.",
                         "",
                         "An order STEWARD can't hear changes nothing. This is enough to reach everywhere it listens.")
-                .more("&7Lava power cells work in place of the crystals. They come from the Netherite Monstrosity, a boss on the War Relics page.")
+                .more("&7Lava power cells work in place of the crystals. They come from the Netherite Monstrosity, a boss on the War Relics page of the quest book.")
                 .item("allclear:keystone_cell", 1)
                 .loot("tier3").xp(250);
 
@@ -104,14 +104,20 @@ final class Ch3Hub {
         // not just crafted. The mod spots each one formed near you; a new Uplink only tunes once both are.
         c.quest("quantum_computer", -4.0, -7.6).title("Quantum Computer").icon("advanced_ae:quantum_core").after("ch6.fluix").hideLines()
                 .subtitle("Advanced AE")
-                .todo("Build a Quantum Computer (Advanced AE) until its Quantum Computer Core lights up, then stand within 10 blocks of it. The layout is on page two.")
+                .todo("Build a Quantum Computer (Advanced AE) until its Quantum Core lights up, then stand within 10 blocks of it. The layout is on page two.")
                 .desc("Build a Quantum Computer and bring it online: STEWARD's own kind of machine, made yours.",
                         "",
                         "&6Stand by it once it's formed.&r",
                         "{@pagebreak}",
-                        "A solid box, up to 7 blocks a side. The whole outside is Quantum Structure. Inside: exactly one Quantum Core, at most one Multi-Threader and one Data Entangler, and the rest Quantum Storage or Accelerators, with no gaps. Join it by cable to your powered AE2 network. When it forms, the core lights up.",
+                        "A solid box, 3 to 7 blocks a side. The smallest is one Quantum Core with 26 Quantum Structure round it. A bare core lights up too, but it doesn't count here. The whole outside is Quantum Structure. Inside: exactly one Quantum Core, at most one Multi-Threader and one Data Entangler, and the rest Quantum Storage or Accelerators, with no gaps. Join it by cable to your powered AE2 network. When it forms, the core lights up.",
                         "",
-                        "It crafts huge jobs in parallel, which is what the Uplink needs.")
+                        "It crafts huge jobs in parallel, which is what the Uplink needs.",
+                        "{@pagebreak}",
+                        "&6Next, pick one way to tune the Uplink:&r",
+                        "",
+                        "1. Build an Assembler Matrix. The Uplink then tunes itself while you carry it.",
+                        "",
+                        "2. Or let Voss, the systems engineer you freed from a Crew Pod, do it. Craft the Uplink from its recipe in JEI now, before its page opens. Lead Voss next to your Long-Range Relay and sneak + right-click so they stay. Put the Uplink in a chest beside them. Voss tunes it in a day or so.")
                 .event("quantum_computer_formed", "Stand by a formed Quantum Computer")
                 .loot("tier3").xp(250);
         c.quest("assembler_matrix", -2.2, -6.2).title("Assembler Matrix").icon("extendedae:assembler_matrix_crafter").after("ch6.fluix").hideLines()
@@ -133,20 +139,20 @@ final class Ch3Hub {
                 .xp(150);
         c.quest("uplink_ready", -2.0, -3.5).title("Ready to Tune").icon("minecraft:compass").after("assembler_matrix", "voss_tunes").anyOf().hideLines()
                 .subtitle("The Matrix, or Voss")
-                .todo("Click the checkmark under Tasks. This page opens once your Assembler Matrix works, or once Voss, the crew's systems engineer, has tuned an Uplink for you.")
-                .desc("Either a working Assembler Matrix, or Voss with an afternoon. The Tuned by Hand page says what Voss needs.")
+                .todo("Click the checkmark under Tasks. It opens once your Assembler Matrix works, or once Voss, your crew's systems engineer, has tuned an Uplink for you.")
+                .desc("Either a working Assembler Matrix, or Voss with a day to spare. For Voss: build the Quantum Computer, craft the Uplink, settle Voss by your Long-Range Relay (sneak and right-click), and put the Uplink in a chest beside them.")
                 .check()
                 .xp(10);
         c.quest("uplink", -3.5, -3.5).title("Marian Colony Uplink").icon("allclear:marian_uplink").shape("hexagon").size(1.5).after("ch6.contact", "singularity", "quantum_computer", "uplink_ready")
                 .subtitle("A voice STEWARD doesn't own")
-                .todo("Craft a Marian Colony Uplink: 2 Quantum Entangled Singularities (AE2), 2 Quantum Processors (Advanced AE), 2 Matrix Craft Cores, 2 Concurrent Processors (Extended AE), 1 Block of Cradlium.")
+                .todo("Craft a Marian Colony Uplink, then get it tuned. Parts: 2 Quantum Entangled Singularities, 2 Quantum Processors, 2 Matrix Craft Cores, 2 Concurrent Processors, 1 Block of Cradlium.")
                 .desc("The order has to be heard on Mars as it is given, with nothing in between to rewrite it.",
                         "",
                         "&6It comes off the bench untuned.&r Only a tuned Uplink fits the Keystone.",
                         "{@pagebreak}",
                         "The entangled pair, two quantum processors, two concurrent processors and two Matrix Craft Cores around a block of Cradlium.",
                         "",
-                        "With the Quantum Computer and the Assembler Matrix built, it tunes itself as soon as you carry it. No Matrix? Voss can tune it instead (Tuned by Hand).")
+                        "With the Quantum Computer and the Assembler Matrix built, it tunes itself as soon as you carry it. Its tooltip says &6Tuned to Marian Colony&r. No Matrix? Put it in a chest beside Voss, settled by your Long-Range Relay.")
                 .item("allclear:marian_uplink", 1)
                 .loot("tier3").xp(250);
 
@@ -167,7 +173,7 @@ final class Ch3Hub {
                 .desc("Four Mandate ingots and four precision mechanisms around a Hexium ingot.",
                         "",
                         "Authority, cut by machines that never slip.")
-                .more("&7A block of witherite works in place of the four mechanisms. It comes from the Harbinger, a boss on the War Relics page.")
+                .more("&7A block of witherite works in place of the four mechanisms. It comes from the Harbinger, a boss on the War Relics page of the quest book.")
                 .item("allclear:mandate_seal", 1)
                 .loot("tier3").xp(250);
 
@@ -177,8 +183,8 @@ final class Ch3Hub {
                 .todo("Have 1 Polonium Pellet (Mekanism): Fission Reactor waste into a Solar Neutron Activator, then that Polonium, water and Fluorite Dust into a Pressurized Reaction Chamber.")
                 .desc("One polonium pellet, from the far end of Mekanism: a fission reactor's waste, refined. The hardest thing on this page.",
                         "",
-                        "Open now. Start early: of all seven parts, this takes the longest.")
-                .more("&7Freed Castillo, your medic? Sneak and right-click to settle her by your fission reactor with lead and a Hexium shard in a chest, and she draws one for you.")
+                        "Open now. Start early: it goes into the Vesper Seal, and it takes the longest of all.")
+                .more("&7Freed Castillo, your medic? Sneak and right-click to settle her by your fission reactor with 4 lead ingots and a Hexium shard in a chest, and she makes one for you, at most one every 3 days.")
                 .desc("", "&7STEWARD may offer one in chat, after you send an all-is-well report. It will cost you.")
                 .item("mekanism:pellet_polonium", 1)
                 .loot("tier4").xp(300);
@@ -188,7 +194,7 @@ final class Ch3Hub {
                 .desc("Four Vesper ingots and four atomic alloys around a polonium pellet.",
                         "",
                         "An ending, in a language both the Restless and STEWARD understand.")
-                .more("&7An ignitium ingot works in place of the polonium. It comes from Ignis, a boss on the War Relics page.")
+                .more("&7An ignitium ingot works in place of the polonium. It comes from Ignis, a boss on the War Relics page of the quest book.")
                 .item("allclear:vesper_seal", 1)
                 .loot("tier3").xp(250);
 
@@ -197,30 +203,35 @@ final class Ch3Hub {
                 .subtitle("Ad Astra")
                 .todo("Have 6 Desh Plates (Ad Astra): fly a rocket to the Moon, mine Desh Ore, and press the Desh Ingots into plates in a Compressor.")
                 .desc("Six desh plates. Desh is only on the Moon: metal nobody could have while ARGUS was up.")
-                .desc("", "&7Freed Adeyemi, your pilot? Sneak and right-click to settle her by the wreck, with a chest: she finds a few plates in its heat shield.")
+                .desc("", "&7Freed Adeyemi, your pilot? Sneak and right-click to settle her by the wreck, with a chest beside her: she finds one plate a day in its heat shield, 3 in all.")
+                .more("No rocket yet? See A Way Off the World.")
                 .item("ad_astra:desh_plate", 6)
                 .loot("tier4").xp(150);
         // Accord Comb: Productive Bees. Three ore bees, each bred from the one before, each working a block of its metal.
         String comb = "productivebees:configurable_honeycomb|productivebees:bee_type=productivebees:";
         c.quest("cradlium_bee", 2.0, -7.5).title("Cradlium Bees").icon("allclear:cradlium_nugget").after("ch6.voice", "concord").hideLines()   // waits on the Concord Seal too: with Line of Sight on its own page, ten parts opening at once is one too many
                 .subtitle("Productive Bees")
-                .todo("Have 4 Cradlium Combs (Productive Bees): breed a Diamond Bee with a Magmatic Bee, then keep the Cradlium Bee's hive next to a Block of Cradlium.")
-                .desc("Bees that work Cradlium. Breed a diamond bee with a magmatic bee, feed them Cradlium ingots, and set a block of Cradlium by their hive.")
+                .todo("Have 4 Cradlium Combs (Productive Bees): breed a Diamond Bee with a Magmatic Bee, then keep the Cradlium Bee in an Advanced Beehive next to a Block of Cradlium.")
+                .desc("Bees that work Cradlium. Breed a diamond bee with a magmatic bee: right-click each one with any flower. Set a block of Cradlium by the hive.")
                 .more("No Diamond Bee? Breed an Ender Bee with a Lapis Bee.",
                         "",
-                        "&7Breeding takes four Cradlium ingots. Combs from an advanced beehive go through a centrifuge: wax, and now and then a Cradlium nugget.")
+                        "&6Where the bees are:&r Magmatic Bees nest in nether brick in Nether fortresses, Ender Bees in end stone in the End. For a Lapis Bee, breed a Redstone Bee with a Blue Banded Bee. JEI shows the nest or parents of every bee. Right-click a bee with a &6Bee Cage&r to carry it home.",
+                        "",
+                        "&6The combs:&r right-click the Advanced Beehive and take them out of its slots. In a centrifuge they give wax, and now and then a Cradlium nugget.")
                 .item(comb + "cradlium", 4)
                 .loot("tier3").xp(100);
         c.quest("vigilite_bee", 3.6, -7.5).title("Vigilite Bees").icon("allclear:vigilite_nugget").after("cradlium_bee").hideLines()
                 .subtitle("Productive Bees")
-                .todo("Have 4 Vigilite Combs (Productive Bees): breed a Cradlium Bee with a ZomBee, then keep the Vigilite Bee's hive next to a Block of Vigilite.")
+                .todo("Have 4 Vigilite Combs (Productive Bees): breed a Cradlium Bee with a ZomBee, then keep the Vigilite Bee in an Advanced Beehive next to a Block of Vigilite.")
                 .desc("Breed a Cradlium bee with a ZomBee. What the Restless grew, these gather. They want a block of Vigilite by the hive.")
+                .more("A ZomBee moves in by itself if you leave an Advanced Beehive empty in the dark.", "", "To breed them, feed the Cradlium Bee 4 Cradlium Ingots and the ZomBee any flower.")
                 .item(comb + "vigilite", 4)
                 .loot("tier3").xp(100);
         c.quest("hexium_bee", 5.2, -7.5).title("Hexium Bees").icon("allclear:hexium_nugget").after("vigilite_bee").hideLines()
                 .subtitle("Productive Bees")
-                .todo("Have 4 Hexium Combs (Productive Bees): breed a Vigilite Bee with an Ender Bee, then keep the Hexium Bee's hive next to a Block of Hexium.")
+                .todo("Have 4 Hexium Combs (Productive Bees): breed a Vigilite Bee with an Ender Bee, then keep the Hexium Bee in an Advanced Beehive next to a Block of Hexium.")
                 .desc("Breed a Vigilite bee with an ender bee. They work a block of Hexium: STEWARD's lattice, carried off a grain at a time.")
+                .more("To breed them, feed the Vigilite Bee 4 Vigilite Ingots and the Ender Bee any flower.", "", "The Accord Comb uses 2 combs of each kind. The spare ones can go through a centrifuge for nuggets.")
                 .item(comb + "hexium", 4)
                 .loot("tier3").xp(100);
         c.quest("accord_comb", 2.8, -4.3).title("Accord Comb").icon("allclear:accord_comb").shape("hexagon").size(1.5).after("hexium_bee")

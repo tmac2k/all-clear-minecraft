@@ -76,7 +76,8 @@ final class Ch4QuietEarth {
         c.quest("shards", 4, 0).title("Vigilite").icon("allclear:vigilite_shard").after("hold")
                 .subtitle("Pale green")
                 .todo("Collect 4 Vigilite Shards. Follow the arrow to a hold and search its chests, or mine Vigilite Ore in the Scorch (the Nether) with a Cradlium Pickaxe.")
-                .desc("A crystal the Truce edit lays down wherever the Restless have gathered for decades. It's in the holds' stores, and sometimes on them. The Scorch has the most, in the netherrack. Diamond won't take it: bring a Cradlium pickaxe.")
+                .desc("A crystal the Truce edit lays down wherever the Restless have gathered for decades. It's in the holds' stores, and sometimes on them. The Scorch has the most: pale green ore in the netherrack, at almost any height. Diamond won't take it: bring a Cradlium pickaxe.")
+                .more("Bring home all you find: the whole Vigil suit takes 56 shards. Take every &6Vigil Suit Upgrade&r you see in a chest too.")
                 .item("allclear:vigilite_shard", 4)
                 .xp(60);
 
@@ -149,7 +150,7 @@ final class Ch4QuietEarth {
 
         c.quest("suit", 10, -3).title("Vigil Suit").icon("allclear:vigilite_chestplate").shape("hexagon").size(1.25).after("pattern")
                 .subtitle("Earth's corruption strengthens you")
-                .todo("Make all 4 Vigil suit pieces at a smithing table: a Vigil Suit Upgrade, a Cradlium armor piece and a Vigilite Plating for each.")
+                .todo("Make all 4 Vigil suit pieces at a smithing table: a Vigil Suit Upgrade, a Cradle suit piece (Cradlium armor) and a Vigilite Plating for each.")
                 .desc("The crystal grows where the orange was. What made them, now keeps them off you.",
                         "",
                         "&6At the smithing table: an upgrade, a piece of the Cradle suit, a Vigilite plating. Four times.&r")

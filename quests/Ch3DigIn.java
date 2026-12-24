@@ -52,7 +52,7 @@ final class Ch3DigIn {
                 .todo("Have 1 Raw Cradlium: mine Cradlite Ore, which glows orange, with a diamond pickaxe. Look round height Y -40 (press F3 to see your Y).")
                 .desc("&6Cradlite&r forms only where life, water and moving continents have worked rock for billions of years. Mars has none.",
                         "",
-                        "Deep in the deepslate, never where air has touched it. Its veins glow faintly. Iron only scratches it: bring the diamond pickaxe.")
+                        "Deep in the deepslate, in cave walls too. Its veins glow faintly. Iron only scratches it: bring the diamond pickaxe.")
                 .item("allclear:raw_cradlium", 1)
                 .give("minecraft:torch", 16).xp(60);
 
@@ -60,6 +60,7 @@ final class Ch3DigIn {
                 .subtitle("What the recall promised")
                 .todo("Smelt Raw Cradlium in a furnace and have 4 Cradlium Ingots.")
                 .desc("Smelt it. This is what Marian Colony is running out of, and what made them believe the recall.")
+                .more("Bring home all you find. The beacon, the Mk II Multi-Tool, a Cradlium pickaxe and the whole Cradle suit take 26 ingots.")
                 .item("allclear:cradlium_ingot", 4)
                 .xp(80);
 
@@ -84,7 +85,7 @@ final class Ch3DigIn {
 
         c.quest("suit", 10, -1.5).title("Cradle Suit").icon("allclear:cradlium_chestplate").shape("hexagon").size(1.25).after("upgrade")
                 .subtitle("Earth sustains you")
-                .todo("At a Smithing Table, combine a Cradle Suit Upgrade, a Survey Suit, iron or diamond piece, and Cradlium Plating. Make all 4: helmet, chestplate, leggings and boots.")
+                .todo("At a Smithing Table, combine a Cradle Suit Upgrade, a piece of the Survey Suit you woke in, and Cradlium Plating (see Plate and Pattern). Make all 4 pieces.")
                 .desc("At a &6smithing table&r: an upgrade, a piece of your suit, a plating. Four times.",
                         "",
                         "It's still Marian Colony's suit. Now it holds against claws.",
@@ -163,7 +164,7 @@ final class Ch3DigIn {
                 .todo("Craft a Marian Colony Survey Beacon (glass, 4 iron ingots, 1 Cradlium Ingot, redstone) and place it where you'll mine.")
                 .desc("Marian Colony's survey teams set one down wherever they meant to dig. It tells you what a base still lacks.",
                         "",
-                        "&6Craft a survey beacon, place it where you'll mine, and use it.&r")
+                        "&6Craft a survey beacon and place it where you'll mine.&r Right-click it any time to see what is missing.")
                 .more("Within 12 blocks it looks for &6a drill&r, &6storage&r, &6smelting&r and &6power&r.",
                         "",
                         "The simple way: Create's &6mechanical drill&r on a &6water wheel&r, a chest, and a furnace. (Oritech's deep drill, millstones, pulverizers and generators count too.)",

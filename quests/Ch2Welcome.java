@@ -26,7 +26,7 @@ final class Ch2Welcome {
         // Line of Sight, slice A: the Porchlight. Optional, open once the first report is answered, which opens its first rooms.
         c.quest("porchlight", 0, -3).title("Someone Left a Light On").icon("minecraft:ochre_froglight").optional().after("confirm")
                 .subtitle("An amber light, above the cloud")
-                .todo("Fly up to the amber light, go aboard and climb to the upper deck. Right-click the bunk marked SURVEY.")
+                .todo("Fly the skiff by the wreck up to the amber light, a ship called the Porchlight. On its upper deck, right-click the bunk marked SURVEY.")
                 .desc("That light isn't a star. It blinks twice, and it has been there every night.",
                         "",
                         "Now that your radio works, something up there is answering it: &6PORCHLIGHT&r, holding for crew, six expected. It gave you a bearing.",
@@ -34,6 +34,7 @@ final class Ch2Welcome {
                         "It is high: above the cloud. Nothing hostile has ever been seen near it.",
                         "",
                         "Your report has opened its first rooms. Your bunk is where you wake if you die, and there is a &6Domeglass Visor&r waiting in it.")
+                .more("How to fly the skiff is written in the book on the lectern beside it.", "", "Wear a helmet when you right-click the bunk: the visor goes on it. You will need one later, to breathe where the air is thin.")
                 .event("porchlight_bunk", "Claim your bunk on the Porchlight")
                 .xp(100);
 
@@ -132,6 +133,7 @@ final class Ch2Welcome {
                 .subtitle("\"It's going to be okay.\"")
                 .todo("Place your Short-Range Radio in the settlement and right-click it, then pick one of the three replies.")
                 .desc("Marian Colony has waited forty years for this. Bring your radio to the settlement, place it near the settlers, and use it to send the first report home.")
+                .more("Any reply finishes this quest.")
                 .event("first_report", "Place your radio near settlers and use it")
                 .xp(200);
 
@@ -140,7 +142,7 @@ final class Ch2Welcome {
                 .todo("Send the first report (The First Report) and stay by the radio until the scene ends. This completes with the reply.")
                 .desc("Report home that Earth is safe, as the recall said.",
                         "",
-                        "&7Done when the first report gets its reply. Marian Colony's launch readiness +10.")
+                        "&7Done when the first report gets its reply. Marian Colony's launch readiness +10. That is how ready they are to fly to Earth. At 100% they launch.")
                 .event("mission_confirm", "Hear the reply to your first report")
                 .xp(50);
 
