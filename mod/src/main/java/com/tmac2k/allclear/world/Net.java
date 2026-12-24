@@ -64,13 +64,14 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Line of Sight, slice C: the net. Five ground stations people built before the war and left forty years ago, out
- * through the middle chapters, each put right by hand and each with its own verb:
+ * through the middle chapters, each put right with one right-click, or one fight. The radio
+ * offers to show the way to any of them, and the card and its marker lead there ({@link #objective}):
  * <ol>
- *   <li>the field repeater: fit a battery and a signal board;</li>
- *   <li>the rooftop relay: climb a ruined building and throw the breaker;</li>
- *   <li>the wilderness tower: start the generator and stay with it while the Restless come to the noise;</li>
- *   <li>the microwave station: wind one dish round until the far one lights;</li>
- *   <li>the regional exchange: a dark bunker, a set that still listens.</li>
+ *   <li>the field repeater: right-click its cabinet;</li>
+ *   <li>the rooftop relay: throw the breaker on the roof;</li>
+ *   <li>the wilderness tower: throw the starter, and beat the one pack that comes to the noise;</li>
+ *   <li>the microwave station: right-click the wheel, and the dish finds the far one;</li>
+ *   <li>the regional exchange: right-click Set 5, down in the dark.</li>
  * </ol>
  * Restoring station n sets the world key {@code net_station_<n>} and awards the story event of the same name to
  * everyone there (and to anyone who walks up later). Its lamps and cable runs come on amber, a light shows at its
@@ -100,7 +101,7 @@ public final class Net {
         NetStations.Exchange.TOP, NetStations.Dish.TOP};
     /** How close a player comes for a station to be found, and to be counted as there when it comes back. */
     public static final int FIND = 40, PRESENT = 64;
-    /** The generator: what a full bank reads. It fills by thirds, one for each pack dealt with; nothing about it is timed. */
+    /** The generator: what a full bank reads. It fills when the pack she calls is dealt with; nothing about it is timed. */
     public static int holdTicks = 1800;
     /** World keys the net sets beside its stations': the amber bearing, the big dish's position. */
     public static final String AMBER_KEY = "net_amber_bearing", HORIZON_KEY = "horizon_known", HORIZON_ANCHOR = "horizon";
@@ -130,6 +131,9 @@ public final class Net {
         modBus.addListener(Net::registerPayloads);
         bus.addListener(Net::onServerTick);
         bus.addListener(Net::onRightClick);
+        bus.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent e) -> e.getDispatcher().register(net.minecraft.commands.Commands.literal("allclear_station")
+                .then(net.minecraft.commands.Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, COUNT))
+                        .executes(ctx -> track(ctx.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "n")) ? 1 : 0))));
         bus.addListener(Net::onBreak);
         bus.addListener(Net::onDetonate);
 
@@ -144,6 +148,7 @@ public final class Net {
         SPARKS.clear();          // lamps still to come on are owed (Data.unlit) and are finished on the way back up
         sparking = 0;
         bootUntil = 0;
+        turning = false;
     }
 
     // ---------------------------------------------------------------- public state
@@ -217,9 +222,6 @@ public final class Net {
         if (STEWARD_SITES.remove(name) != null) stewardNew = true;
     }
     private static boolean stewardNew;
-    /** When the changeover was last thrown in this session: its amber trail is on its way, and is not to be lit all at once as one owed since a restart is. */
-    private static long feedAt = Long.MIN_VALUE / 2;
-
     /** Whether (x, z) is within {@code r} blocks of a station's anchor: nothing else should be put there. */
     public static boolean near(long seed, int x, int z, int r) {
         for (int slot = 0; slot < SLOTS; slot++) {
@@ -383,13 +385,10 @@ public final class Net {
                 if (level.getGameTime() >= listedUntil) listedUntil = 0;
                 syncAll(level);
             }
-            Data d = Data.get(level);
-            // Left on its mark over a restart: the tone picks up again.
-            if (markSince < 0 && d.site[3] != null && d.step == d.target && !isRestored(level, 4) && level.isLoaded(d.site[3])) markSince = level.getGameTime();
         }
         tickSparks(level);
         tickHold(level);
-        tickHop(level);
+        tickTurn(level);
     }
 
     /** Looks for ground for each station not yet placed whose search area is loaded. */
@@ -939,9 +938,9 @@ public final class Net {
         return out;
     }
 
-    /** Once the short-range radio has been built and used, each dead station is pointed at once, nearest first, when the player's head is clear. */
+    /** Once the settlement is behind them (until then the radio has one job), each dead station is pointed at once, nearest first, when the player's head is clear. */
     private static void hintWhenDue(ServerPlayer p) {
-        if (!Story.has(p, "radio_called") || !Thoughts.idle(p)) return;
+        if (!Story.has(p, "the_reveal") || !Thoughts.idle(p)) return;
         int n = nextUntold(p);
         if (n == 0) return;
         CompoundTag data = StoryEvents.data(p);
@@ -958,19 +957,60 @@ public final class Net {
         return 0;
     }
 
-    /** The radio's reading of every dead carrier it can hear: a bearing and a rough distance to each, nearest first. False if there is none to give. */
+    /** The radio hears every dead station: a window asks which one to be shown the way to. False if there is none. */
     public static boolean hint(ServerPlayer p) {
         List<Integer> dead = dead(p);
         if (dead.isEmpty()) return false;
         CompoundTag data = StoryEvents.data(p);
+        List<String> labels = new ArrayList<>(), details = new ArrayList<>(), commands = new ArrayList<>();
         for (int n : dead) {
-            bearingLine(p, n);
             data.putInt("NetHinted", data.getInt("NetHinted") | (1 << n));       // heard: it goes on the chart, unanswered
+            labels.add("net.allclear.ask.station_" + n);
+            details.add("net.allclear.ask.station_" + n + ".about");
+            commands.add("allclear_station " + n);
         }
-        Thoughts.think(p, "net_hint");
+        labels.add("net.allclear.ask.none");
+        details.add("net.allclear.ask.none.about");
+        commands.add("allclear_station 0");
+        com.tmac2k.allclear.network.StoryNetwork.sendChoice(p, new com.tmac2k.allclear.network.StoryNetwork.Choice("net.allclear.ask", labels, details, commands));
         sync(p, false);
         return true;
     }
+
+    /** Which station this player asked to be shown the way to (story data); 0 or absent for none. */
+    static final String TRACK_KEY = "NetTrack";
+
+    /** The answer to {@link #hint}: the card and the marker lead to station n until it answers. 0 goes back to the story. */
+    public static boolean track(ServerPlayer p, int n) {
+        if (n != 0 && !dead(p).contains(n)) return false;
+        StoryEvents.data(p).putInt(TRACK_KEY, n);
+        return true;
+    }
+
+    /** What the card says about a dead station: the one asked for, wherever the player is, or one they are standing at. Null for neither. */
+    @Nullable
+    public static com.tmac2k.allclear.story.Guidance.Objective objective(ServerPlayer p) {
+        ServerLevel level = p.server.overworld();
+        Data d = Data.get(level);
+        int n = StoryEvents.data(p).getInt(TRACK_KEY);
+        if (n < 1 || n > COUNT || isRestored(level, n)) n = 0;
+        for (int slot = 0; slot < COUNT && p.level() == level; slot++) {
+            BlockPos site = d.site[slot];
+            if (site != null && !isRestored(level, slot + 1) && Waypoints.flatDistance(site, p.blockPosition()) <= FIND && Math.abs(site.getY() - p.getY()) <= 60) n = slot + 1;
+        }
+        if (n == 0) return null;
+        BlockPos at = cell(d, n - 1, WORKED[n - 1]);
+        if (at == null) {
+            // Not raised yet: its ground has never been loaded. The marker keeps to the player's own height till it is.
+            BlockPos about = slotPosition(level, n - 1);
+            if (about == null) return null;
+            at = about.atY(p.level() == level ? p.getBlockY() : 64);
+        }
+        return new com.tmac2k.allclear.story.Guidance.Objective("station_" + n, 0, 0, net.minecraft.core.GlobalPos.of(ServerLevel.OVERWORLD, at), List.of(), 0, -1);
+    }
+
+    /** The one cell to right-click at each station. */
+    static final int[][] WORKED = {NetStations.Repeater.SPEAKER, NetStations.Rooftop.SWITCH, NetStations.Tower.LEVER, NetStations.Dish.WHEEL, NetStations.Exchange.RACK};
 
     private static void bearingLine(ServerPlayer p, int n) {
         ServerLevel level = p.server.overworld();
@@ -993,7 +1033,8 @@ public final class Net {
         BlockPos pos = event.getPos();
         // The short-range radio also reads the net's dead carriers. Its own use goes on as it was.
         if (level.getBlockState(pos).is(ModBlocks.RADIO.get())) {
-            if (event.getHand() == InteractionHand.MAIN_HAND && Story.has(p, "radio_called") && cooled(p)) hint(p);
+            // Not before the reveal: until then the radio is for the settlement and the first report.
+            if (event.getHand() == InteractionHand.MAIN_HAND && Story.has(p, "the_reveal") && cooled(p)) hint(p);
             return;
         }
         Data d = Data.get(level);
@@ -1180,20 +1221,13 @@ public final class Net {
      */
     public static void mend(ServerLevel level, Data d, int slot) {
         if (slot == 4) signBook(level, d);
-        if (slot == 4 && d.feed && SPARKS.isEmpty() && d.site[4] != null && !isRestored(level, 5) && Math.abs(level.getGameTime() - feedAt) > 200) {
-            // The changeover was thrown before a restart: the amber trail to Set 5 is still owed.
-            int[][] box = NetStations.Exchange.FEED;
-            BlockPos site = d.site[4];
-            for (BlockPos at : BlockPos.betweenClosed(site.offset(box[0][0], box[0][1], box[0][2]), site.offset(box[1][0], box[1][1], box[1][2])))
-                if (level.isLoaded(at) && dark(level.getBlockState(at))) turnOn(level, at, level.getBlockState(at));
-        }
         for (int which = 0; which < CELLS; which++) {
             if (slotOf(which) != slot) continue;
             BlockPos at = cellPos(d, which);
             if (at == null || !level.isLoaded(at)) continue;
             if (which == DOOR) {
                 for (int half = 0; half <= 1; half++) {
-                    BlockState want = NetStations.Exchange.door(half == 1, d.door);
+                    BlockState want = NetStations.Exchange.door(half == 1, true);
                     if (level.getBlockState(at.above(half)) != want) level.setBlock(at.above(half), want, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                 }
                 continue;
@@ -1210,7 +1244,7 @@ public final class Net {
                 readout(level, d);
                 continue;
             }
-            boolean on = which == SWITCH ? isRestored(level, 2) : which == DOOR_LEVER ? d.door : which == CHANGEOVER ? d.feed : running && !coughing;
+            boolean on = which == SWITCH ? isRestored(level, 2) : which == DOOR_LEVER || which == CHANGEOVER || running;
             BlockState want = switch (which) {
                 case BATTERY -> d.battery ? NetStations.Repeater.batteryFitted() : NetStations.Repeater.batteryEmpty();
                 case BOARD -> d.board ? NetStations.Repeater.boardFitted() : NetStations.Repeater.BOARD_EMPTY;
@@ -1239,10 +1273,9 @@ public final class Net {
             p.sendSystemMessage(Component.translatable("message.allclear.net.map_again").withStyle(ChatFormatting.GOLD));
         }
         switch (which) {
-            case BATTERY -> socket(level, p, d, true);
-            case BOARD -> socket(level, p, d, false);
-            case SPEAKER -> {
-                if (!isRestored(level, 1)) tell(p, "message.allclear.net.speaker_dead");
+            case BATTERY, BOARD, SPEAKER -> {
+                if (!isRestored(level, 1)) restore(level, 1, p);
+                else if (which != SPEAKER) tell(p, "message.allclear.net.already");
                 else if (cooled(p)) {
                     // The recording again, and the one live bearing it holds, as often as anyone wants to hear them.
                     distressLoop(p, 0);
@@ -1257,51 +1290,11 @@ public final class Net {
                 restore(level, 2, p);
             }
             case LEVER, ENGINE -> startGenerator(level, p, d);
-            case WHEEL, READOUT -> turnWheel(level, p, d, p.isShiftKeyDown() ? -1 : 1);
-            case DOOR -> {
-                if (!d.door) tell(p, "message.allclear.net.door_locked");
-            }
-            case DOOR_LEVER -> {
-                if (d.door) { tell(p, "message.allclear.net.already"); return; }
-                d.door = true;
-                d.setDirty();
-                mend(level, d, 4);                                               // the lever goes over, the door stands open
-                BlockPos door = cell(d, 4, NetStations.Exchange.DOOR);
-                level.playSound(null, cell(d, 4, NetStations.Exchange.DOOR_LEVER), SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 1F, 0.6F);
-                level.playSound(null, door, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 2.5F, 0.6F);
-                tell(p, "message.allclear.net.door_open");
-            }
-            case CHANGEOVER -> {
-                if (d.feed) { tell(p, "message.allclear.net.already"); return; }
-                d.feed = true;
-                feedAt = level.getGameTime();
-                d.setDirty();
-                mend(level, d, 4);
-                BlockPos lever = cell(d, 4, NetStations.Exchange.CHANGEOVER), site = d.site[4];
-                level.playSound(null, lever, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 1F, 0.6F);
-                level.playSound(null, lever, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.5F, 0.5F);
-                // What is left in the bank goes to Set 5 and nowhere else: one amber trail along the ceiling to follow, and the lamp over the set.
-                int[][] box = NetStations.Exchange.FEED;
-                lightInOrder(level, 4, lever, net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(site.offset(box[0][0], box[0][1], box[0][2]), site.offset(box[1][0], box[1][1], box[1][2])));
-                tell(p, "message.allclear.net.changeover");
-                // And something up top heard the relays go over.
-                Scenes.after(p, 40, () -> {
-                    if (p.hasDisconnected() || isRestored(level, 5)) return;
-                    StoryEvents.farCall(p, 1.5F);
-                    for (int i = 0; i < 2; i++) {
-                        var r = com.tmac2k.allclear.registry.ModEntities.RESTLESS.get().create(level);
-                        if (r == null) continue;
-                        r.moveTo(site.getX() + 0.5, site.getY(), site.getZ() + 0.5 + i, 180F, 0F);
-                        r.finalizeSpawn(level, level.getCurrentDifficultyAt(site), net.minecraft.world.entity.MobSpawnType.EVENT, null);
-                        r.setTarget(p);
-                        level.addFreshEntity(r);
-                    }
-                    Thoughts.think(p, "net_exchange_heard");
-                });
-            }
+            case WHEEL, READOUT -> turnWheel(level, p, d);
+            // The door stands open and the feed is over: the set itself is all there is to work.
+            case DOOR, DOOR_LEVER, CHANGEOVER -> tell(p, isRestored(level, 5) ? "message.allclear.net.already" : "message.allclear.net.set_only");
             case RACK -> {
                 if (isRestored(level, 5)) { tell(p, "message.allclear.net.already"); return; }
-                if (!d.feed) { tell(p, "message.allclear.net.set_dark"); return; }
                 long now = level.getGameTime();
                 if (now < bootUntil) return;
                 bootUntil = now + BOOT + 10;
@@ -1324,90 +1317,44 @@ public final class Net {
         }
     }
 
-    /** Set 5 takes this long to come up once it has its feed; a second click meanwhile does nothing. Tests shorten it. */
+    /** Set 5 takes this long to come up; a second click meanwhile does nothing. Tests shorten it. */
     public static int BOOT = 100;
     private static long bootUntil;
 
-    /** Cheap cells the pack is happy to see used up in the cradle: {@code data/allclear/tags/item/net_batteries.json}. */
-    public static final net.minecraft.tags.TagKey<Item> BATTERIES = net.minecraft.tags.ItemTags.create(AllClear.id("net_batteries"));
-
-    /** What the battery cradle takes: a block of redstone, or a cell the pack lists as cheap enough. Never whatever happens to be called a battery. */
-    public static boolean isBattery(ItemStack stack) {
-        return !stack.isEmpty() && (stack.is(Items.REDSTONE_BLOCK) || stack.is(BATTERIES));
-    }
-
-    private static void socket(ServerLevel level, ServerPlayer p, Data d, boolean battery) {
-        if (battery ? d.battery : d.board) { tell(p, "message.allclear.net.fitted"); return; }
-        ItemStack held = p.getMainHandItem();
-        if (!(battery ? isBattery(held) : held.is(StoryItems.SIGNAL_BOARD.get()))) held = p.getOffhandItem();
-        if (!(battery ? isBattery(held) : held.is(StoryItems.SIGNAL_BOARD.get()))) {
-            tell(p, battery ? "message.allclear.net.need_battery" : "message.allclear.net.need_board");
-            return;
-        }
-        if (!p.getAbilities().instabuild) held.shrink(1);
-        BlockPos at = cell(d, 0, battery ? NetStations.Repeater.BATTERY : NetStations.Repeater.BOARD);
-        level.setBlock(at, battery ? NetStations.Repeater.batteryFitted() : NetStations.Repeater.boardFitted(), Block.UPDATE_CLIENTS);
-        level.playSound(null, at, battery ? SoundEvents.COPPER_BULB_TURN_ON : SoundEvents.CHISELED_BOOKSHELF_INSERT, SoundSource.BLOCKS, 1F, 0.8F);
-        if (battery) d.battery = true;
-        else d.board = true;
-        d.setDirty();
-        if (d.battery && d.board) restore(level, 1, p);
-        else tell(p, battery ? "message.allclear.net.battery_in" : "message.allclear.net.board_in");
-    }
-
     // ---------------------------------------------------------------- the dish
 
-    /** Ticks between steps of the wheel (the head is seen to move), and how long the dish holds its mark unlooked-at before the hop comes up anyway. */
-    public static int wheelGap = 8, markTicks = 160;
-    private static long wheelAt = Long.MIN_VALUE / 2, markSince = -1;
-    private static int looked;
+    /** Ticks between steps of the dish as it comes round: the head is seen to move. Tests shorten it. */
+    public static int wheelGap = 8;
+    private static boolean turning;
+    private static java.util.UUID turner;
 
-    private static void turnWheel(ServerLevel level, ServerPlayer p, Data d, int by) {
+    /** One right-click: the dish winds itself round to the far end, a step at a time, and the hop comes up when it gets there. */
+    private static void turnWheel(ServerLevel level, ServerPlayer p, Data d) {
         if (isRestored(level, 4)) { tell(p, "message.allclear.net.dish_locked"); return; }
-        long now = level.getGameTime();
-        if (Math.abs(now - wheelAt) < wheelGap) return;
-        wheelAt = now;
-        d.step = Math.floorMod(d.step + by, NetKit.DISH_STEPS);
-        d.setDirty();
-        BlockPos site = d.site[3];
-        drawDish(level, site, d.step, false);
-        readout(level, d);
-        // Tuning by ear: the ratchet, and under it a tone that comes up as the far end does. Nothing at all when she hears nothing.
+        if (turning) return;
+        turning = true;
+        turner = p.getUUID();
+        tell(p, "message.allclear.net.dish_turns");
+    }
+
+    private static void tickTurn(ServerLevel level) {
+        if (!turning || level.getGameTime() % Math.max(1, wheelGap) != 0) return;
+        Data d = Data.get(level);
         BlockPos wheel = cell(d, 3, NetStations.Dish.WHEEL);
+        if (isRestored(level, 4) || wheel == null || !level.isLoaded(wheel)) { turning = false; return; }   // it stays where it got to, and one more click sets it going again
+        if (d.step == d.target) {
+            turning = false;
+            restore(level, 4, level.getServer().getPlayerList().getPlayer(turner));
+            return;
+        }
+        int ahead = Math.floorMod(d.target - d.step, NetKit.DISH_STEPS);
+        d.step = Math.floorMod(d.step + (ahead <= NetKit.DISH_STEPS / 2 ? 1 : -1), NetKit.DISH_STEPS);
+        d.setDirty();
+        drawDish(level, d.site[3], d.step, false);
+        readout(level, d);
         level.playSound(null, wheel, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.35F, 0.7F);
         if (signal(d) > 0) level.playSound(null, wheel, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 0.15F + signal(d) * 0.15F, 0.5F + signal(d) * 0.25F);
         syncAll(level);                                                          // the far lamp answers as she comes round
-        // On the mark nothing locks yet: the tone holds, the far lamp shows at full, and the hop comes up when somebody looks down it.
-        if (d.step == d.target) {
-            markSince = now;
-            looked = 0;
-            Thoughts.think(p, "net_dish_mark");
-        } else markSince = -1;
-        tell(p, "message.allclear.net.azimuth", NetStations.Dish.meter(signal(d)));
-    }
-
-    /** The dish on its mark: a held tone, and the hop carries when a player on the deck looks along it at the far lamp (or after a while regardless). */
-    private static void tickHop(ServerLevel level) {
-        if (markSince < 0) return;
-        Data d = Data.get(level);
-        if (isRestored(level, 4) || d.site[3] == null || d.step != d.target) { markSince = -1; return; }
-        long held = level.getGameTime() - markSince;
-        BlockPos wheel = cell(d, 3, NetStations.Dish.WHEEL);
-        if (held % 20 == 0) level.playSound(null, wheel, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 0.9F, 1.75F);
-        int[] pv = NetStations.Dish.PIVOT;
-        net.minecraft.world.phys.Vec3 far = d.site[FAR] != null ? net.minecraft.world.phys.Vec3.atCenterOf(d.site[FAR].offset(pv[0], pv[1], pv[2])) : null;
-        ServerPlayer looking = null, nearest = null;
-        for (ServerPlayer p : level.players()) {
-            if (!p.isAlive() || p.distanceToSqr(wheel.getX() + 0.5, wheel.getY(), wheel.getZ() + 0.5) > 10 * 10) continue;
-            nearest = p;
-            if (far == null || p.getY() < wheel.getY() - 3) continue;
-            if (p.getLookAngle().dot(far.subtract(p.getEyePosition()).normalize()) > Math.cos(Math.toRadians(12))) looking = p;
-        }
-        looked = looking != null ? looked + 1 : 0;
-        if (looked >= 10 || held >= markTicks) {
-            markSince = -1;
-            restore(level, 4, looking != null ? looking : nearest);
-        }
     }
 
     /** How much of the far end the near dish hears, 0 to 5: 5 on the mark, less by the step off it. */
@@ -1446,14 +1393,9 @@ public final class Net {
 
     // ---------------------------------------------------------------- the generator
 
-    private static boolean running, coughing;
+    private static boolean running;
     /** Ticks since she last caught: the pack is heard at once, comes three seconds on, and is looked for after that. */
     private static int beat;
-
-    /** Whether the engine has coughed and is waiting for the lever. */
-    public static boolean generatorCoughing() {
-        return running && coughing;
-    }
 
     public static boolean generatorRunning() {
         return running;
@@ -1461,18 +1403,8 @@ public final class Net {
 
     private static void startGenerator(ServerLevel level, ServerPlayer p, Data d) {
         if (isRestored(level, 3)) { tell(p, "message.allclear.net.already"); return; }
-        if (running && coughing) {
-            // She coughed and somebody was there to throw the lever again: she catches, and goes on from the third she'd reached.
-            coughing = false;
-            beat = 0;
-            setEngine(level, d, true);
-            level.playSound(null, cell(d, 2, NetStations.Tower.ENGINE), SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 2F, 0.5F);
-            tell(p, "message.allclear.net.gen_restart");
-            return;
-        }
         if (running) { tell(p, "message.allclear.net.gen_running"); return; }
         running = true;
-        coughing = false;
         d.hold = true;
         d.setDirty();
         beat = 0;
@@ -1481,7 +1413,7 @@ public final class Net {
         BlockPos engine = cell(d, 2, NetStations.Tower.ENGINE);
         level.playSound(null, engine, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 1.4F, 0.5F);
         Thoughts.think(p, "net_tower_noise");
-        tell(p, d.charge > 0 ? "message.allclear.net.gen_restart" : "message.allclear.net.gen_start");
+        tell(p, "message.allclear.net.gen_start");
     }
 
     private static void setEngine(ServerLevel level, Data d, boolean on) {
@@ -1494,7 +1426,6 @@ public final class Net {
     private static void stopHold() {
         CAME.clear();
         running = false;
-        coughing = false;
     }
 
     /** What the bank has reached shows on the tower: two lamps on the first platform and one on the hut at a third, the upper platform's and the next at two thirds. */
@@ -1514,8 +1445,8 @@ public final class Net {
             }
     }
 
-    /** How many come to the noise, by how much of the bank is already up. */
-    static final int[] WAVE_SIZE = {2, 3, 4};
+    /** How many come to the noise by day; one more at night. */
+    static final int PACK = 3;
     /** Those who came this time she was started. */
     private static final List<java.util.UUID> CAME = new ArrayList<>();
 
@@ -1532,16 +1463,14 @@ public final class Net {
     }
 
     /**
-     * The tower's generator, with no clock in it. Each throw of the lever brings a pack to the noise; when the pack is
-     * dealt with a third of the bank is up, she coughs, and she waits for the lever however long it takes. Three
-     * throws and it is done. Walk away and she waits for that too.
+     * The tower's generator, with no clock in it: one throw of the lever brings one pack to the noise, and when the
+     * pack is dealt with the bank is up. Walk away and she waits.
      */
     private static void tickHold(ServerLevel level) {
         if (!running) return;
         Data d = Data.get(level);
         BlockPos engine = cell(d, 2, NetStations.Tower.ENGINE);
         if (engine == null) { stopHold(); return; }
-        if (coughing) return;
         long t = level.getGameTime();
         ServerPlayer nearest = null;
         double nearestD = PRESENT * PRESENT;
@@ -1558,18 +1487,17 @@ public final class Net {
         if (t % 10 == 0) level.playSound(null, engine, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 4F, 0.5F);
         if (t % 10 == 5) level.playSound(null, engine, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 4F, 0.5F);
         if (t % 40 == 0) level.playSound(null, engine, SoundEvents.BLASTFURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 2F, 0.7F);
-        int third = Math.max(1, holdTicks / 3), done = Math.min(2, d.charge / third);
         // They are heard before they are seen.
-        if (++beat == 1) StoryEvents.farCall(nearest, 1F + done * 0.5F);
+        if (++beat == 1) StoryEvents.farCall(nearest, 1.5F);
         if (beat < 60) return;
         if (beat == 60) {
-            // "Run her by day": one more comes each time at night.
+            // "Run her by day": one more comes at night.
             var near = nearest.getBoundingBox().inflate(64, 160, 64);
             var before = level.getEntitiesOfClass(com.tmac2k.allclear.entity.RestlessEntity.class, near);
-            int spawned = StoryEvents.spawnPack(level, nearest, WAVE_SIZE[done] + (level.isNight() ? 1 : 0), false);
+            int spawned = StoryEvents.spawnPack(level, nearest, PACK + (level.isNight() ? 1 : 0), false);
             CAME.clear();
             for (var r : level.getEntitiesOfClass(com.tmac2k.allclear.entity.RestlessEntity.class, near)) if (!before.contains(r)) CAME.add(r.getUUID());
-            AllClear.LOGGER.info("[NET] tower generator, third {}: {} Restless", done + 1, spawned);
+            AllClear.LOGGER.info("[NET] tower generator, {} Restless", spawned);
             tell(nearest, "message.allclear.net.gen_wave");
             return;
         }
@@ -1581,22 +1509,6 @@ public final class Net {
                     if (beat % 100 == 0 && r.getTarget() == null) r.hearNoise(engine, false);
                     r.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 40, 0, false, false));
                 }
-            return;
-        }
-        beat = 0;
-        d.charge = Math.min(holdTicks, (done + 1) * third);
-        d.setDirty();
-        if (done < 2) {
-            // She coughs: the bank has that much for good, its lamps come on up the tower, and she wants the lever again.
-            coughing = true;
-            setEngine(level, d, false);
-            bankLamps(level, d);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, d.site[2].getX() + st[0] + 0.5, d.site[2].getY() + st[1] + 1.2, d.site[2].getZ() + st[2] + 0.5, 12, 0.2, 0.3, 0.2, 0.02);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, engine.getX() + 0.5, engine.getY() + 1.2, engine.getZ() + 0.5, 6, 0.2, 0.2, 0.2, 0.01);
-            level.playSound(null, engine, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 3F, 0.6F);
-            for (ServerPlayer p : level.players())
-                if (p.distanceToSqr(engine.getX(), engine.getY(), engine.getZ()) < PRESENT * PRESENT)
-                    p.sendSystemMessage(Component.translatable("message.allclear.net.gen_cough", done + 1).withStyle(ChatFormatting.GOLD));
             return;
         }
         // She stops, and so do they: whatever else came to the noise drops the hunt, stands facing the engine, then drifts off.
@@ -1630,10 +1542,9 @@ public final class Net {
         int slot = n - 1;
         d.find(slot);
         if (n == 5) {
-            d.door = d.feed = true;
             if (d.site[4] != null && level.isLoaded(d.site[4])) mend(level, d, 4);
         }
-        int[] worked = n == 1 ? NetStations.Repeater.BOARD : n == 2 ? NetStations.Rooftop.SWITCH : n == 3 ? NetStations.Tower.ENGINE : n == 4 ? NetStations.Dish.WHEEL : NetStations.Exchange.RACK;
+        int[] worked = WORKED[slot];
         if (n == 3 && d.site[2] != null && level.isLoaded(d.site[2])) openCage(level, d);
         if (n == 4 && d.site[3] != null) {
             // The oven's own lamp first: it has let go of the crystal.
@@ -1658,7 +1569,7 @@ public final class Net {
         if (n == 3 && d.site[2] != null) {
             d.charge = holdTicks;
             d.hold = false;
-            // The bank is up: she is shut down. After ninety seconds of that, the quiet is the reward.
+            // The bank is up: she is shut down. After all that, the quiet is the reward.
             BlockPos engine = cell(d, 2, NetStations.Tower.ENGINE);
             if (level.isLoaded(engine)) {
                 setEngine(level, d, false);
@@ -1710,7 +1621,8 @@ public final class Net {
         Item part = n == 3 ? RelayParts.MAST.get() : n == 4 ? RelayParts.CRYSTAL.get() : n == 5 ? RelayParts.CORE.get() : null;
         if (part != null) {
             boolean spare = p.getInventory().contains(new ItemStack(part)) || Story.has(p, n == 3 ? "part_mast" : n == 4 ? "part_crystal" : "part_core");
-            if (hatch != null) eject(level, hatch, p, new ItemStack(part));
+            // Close by it lands at their feet; from further off, or up on the dish deck where it could roll over the edge, it is simply handed over.
+            if (hatch != null && hatch.closerToCenterThan(p.position(), 5)) eject(level, hatch, p, new ItemStack(part));
             else give(p, new ItemStack(part));
             // Each machine gives its part up its own way, and says so.
             Component line = Component.translatable("message.allclear.net.part." + n, new ItemStack(part).getHoverName());
@@ -2050,8 +1962,6 @@ public final class Net {
         public final int[] shift = new int[SLOTS];
         /** Bit per slot restored while its ground was not loaded: its lamps are still owed. */
         int unlit;
-        /** The exchange: the door release thrown at the guard desk, the changeover thrown in the power room. */
-        public boolean door, feed;
         /** Machines players have set down inside a station: theirs, so not station plant. */
         public final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<String> plant = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
         /** The lines STEWARD has written in the exchange's sign-in book, one for each player counted in. */
@@ -2087,7 +1997,6 @@ public final class Net {
             java.util.Arrays.fill(shift, 0);
             unlit = 0;
             hold = false;
-            door = feed = false;
             plant.clear();
             signed.clear();
             found = 0;
@@ -2106,8 +2015,6 @@ public final class Net {
             }
             d.unlit = tag.getInt("Unlit");
             d.hold = tag.getBoolean("Hold");
-            d.door = tag.getBoolean("Door");
-            d.feed = tag.getBoolean("Feed");
             for (net.minecraft.nbt.Tag s : tag.getList("Signed", net.minecraft.nbt.Tag.TAG_STRING)) d.signed.add(s.getAsString());
             long[] cells = tag.getLongArray("PlantAt");
             net.minecraft.nbt.ListTag ids = tag.getList("PlantId", net.minecraft.nbt.Tag.TAG_STRING);
@@ -2131,8 +2038,6 @@ public final class Net {
             }
             tag.putInt("Unlit", unlit);
             tag.putBoolean("Hold", hold);
-            tag.putBoolean("Door", door);
-            tag.putBoolean("Feed", feed);
             net.minecraft.nbt.ListTag book = new net.minecraft.nbt.ListTag();
             for (String s : signed) book.add(net.minecraft.nbt.StringTag.valueOf(s));
             tag.put("Signed", book);

@@ -209,7 +209,7 @@
 	quest.126CAA18E79511CD.quest_desc: ["&e&lTo do:&r &eOptional. When the Keystone chapter starts: take the Forged Report STEWARD leaves in its cache by your Survey Beacon.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Every kind of hold I've walked through, and every night I came through."]
 	quest.126CAA18E79511CD.quest_subtitle: "The holds"
 	quest.126CAA18E79511CD.title: "My Walks, Reported"
-	quest.12794BEFF77FEE40.quest_desc: ["&e&lTo do:&r &eOptional. Use your radio for a bearing, climb the ruined relay office to its roof, and throw the breaker on the relay cabinet.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A relay office about 700 m out, with a bite out of one corner. The stairs stop at the first floor. After that it is ladders, a floor with a gap in it, and two floors of scaffold up the outside.", "", "The breaker is on the roof. Throw it and the relay sweeps the county, and lights a pad for a landing."]
+	quest.12794BEFF77FEE40.quest_desc: ["&e&lTo do:&r &eOptional. Use your radio and pick the County Relay. Follow the arrow to its roof, by ladder or by skiff, and throw the breaker.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A relay office about 700 m out, with a bite out of one corner. The stairs stop at the first floor. After that it is ladders, a floor with a gap in it, and two floors of scaffold up the outside.", "", "The breaker is on the roof. Throw it and the relay sweeps the county, and lights a pad for a landing."]
 	quest.12794BEFF77FEE40.quest_subtitle: "Six floors, and the stairs are gone"
 	quest.12794BEFF77FEE40.title: "The County Relay"
 	quest.12ADCC35826AFF03.quest_desc: ["&e&lTo do:&r &eOptional. After using The Keystone, pick Stay, and take Earth back. Then win STEWARD's last defence. Needs: a Vesper Ingot forged once.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Earth, taken back.", "", "&oEarth is still a fight. At least now it's ours to have."]
@@ -224,8 +224,8 @@
 	quest.147F074ACDC0552C.quest_desc: ["&e&lTo do:&r &eOptional. Kill an Observer (the tall block-carrying watcher, like an Enderman).&r", "&b&lMod:&r &bMinecraft (no mod)&r", "", "Tall, thin, STEWARD blue-black, carrying a block from somewhere else. A watcher on stilt legs. They leave me alone if I leave them alone.", "", "&6Don't look into its lenses.&r If I do, they light up, it comes, and it jumps. Water hurts them. Stand under a roof two blocks high and it can't follow."]
 	quest.147F074ACDC0552C.quest_subtitle: "Don't look"
 	quest.147F074ACDC0552C.title: "Observers"
-	quest.14959A0635EE2F93.quest_desc: ["&e&lTo do:&r &eOptional. On the hop's near dish, climb to the deck, turn the hand wheel (crouch to wind back) to full signal, then look down the hop at the far lamp.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Two dishes on two hills, about 1,500 m out. A storm took the near one off its mark; the far one never moved.", "", "The wheel turns it a step at a time. Tune by ear: the tone comes up as the far end does, and a lamp shows on the far hill. On the mark, look along the dish at it. The head under the wheel lets go of its &6Tuning Crystal&r."]
-	quest.14959A0635EE2F93.quest_subtitle: "Wind it until the far lamp shows"
+	quest.14959A0635EE2F93.quest_desc: ["&e&lTo do:&r &eOptional. Use your radio and pick Hop 4. Climb to the dish's deck and right-click the hand wheel.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Two dishes on two hills, about 1,500 m out. A storm took the near one off its mark; the far one never moved.", "", "The wheel is rigged: touch it once and the dish winds itself round until a lamp shows on the far hill. Then the head under the wheel lets go of its &6Tuning Crystal&r."]
+	quest.14959A0635EE2F93.quest_subtitle: "Touch it once"
 	quest.14959A0635EE2F93.title: "Two Hills Talking"
 	quest.14AECE22C6DCEC66.quest_desc: ["&e&lTo do:&r &eCraft a Space Helmet, a Space Suit and an Oxygen Loader (Ad Astra); see their recipes in JEI.&r", "&b&lMod:&r &bAd Astra&r", "", "Nothing up there to breathe. A space suit, and an oxygen loader to fill it."]
 	quest.14AECE22C6DCEC66.title: "Air to Breathe"
@@ -354,7 +354,7 @@
 	quest.23396BB192324F67.quest_desc: ["&e&lTo do:&r &eWait out your first night. This completes at sunrise, even if you died in the night.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The sun is up and they're gone, back into the shade. (Not in rain: rain doesn't hide them.)", "", "Daylight is yours. Use it.", "", "From tonight you can sleep: in a sealed shelter, with nothing hunting close by, and never two nights running."]
 	quest.23396BB192324F67.quest_subtitle: "You made it"
 	quest.23396BB192324F67.title: "First Light"
-	quest.23647293646941DD.quest_desc: ["&e&lTo do:&r &eOptional. Use your radio for a bearing, find the field repeater, and fit a Signal Board and a battery (a Block of Redstone) into its two cradles.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Under the hiss, the radio finds an old carrier: a field repeater people built, about 350 m out, away from the settlement.", "", "It wants a &6signal board&r and a battery: a block of redstone. There is a board, and some dust, in its spares crate. Put it right and it prints its chart of the county net: grey where a station stands dead, &6amber&r where it answers."]
+	quest.23647293646941DD.quest_desc: ["&e&lTo do:&r &eOptional. After your first report, use your radio and pick Repeater 7. Follow the arrow and right-click its cabinet.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Under the hiss, the radio finds an old carrier: a field repeater people built, about 350 m out, away from the settlement.", "", "It wants one press to reset it. Then it prints its chart of the county net: grey where a station stands dead, &6amber&r where it answers."]
 	quest.23647293646941DD.quest_subtitle: "Somebody else's transmitter"
 	quest.23647293646941DD.title: "A Dead Carrier"
 	quest.236BA4DFAC05E764.quest_desc: ["&e&lTo do:&r &eCraft 8 Hot Air Envelopes and a Hot Air Burner (Create Aeronautics); see their recipes in JEI.&r", "&b&lMod:&r &bCreate Aeronautics&r", "", "Or lift the old way: envelopes over an adjustable burner. Slower, cheaper, and quiet."]
@@ -400,8 +400,8 @@
 	quest.26C8150857BE6F32.title: "Furnator"
 	quest.26DFD51AD24F7A33.quest_desc: ["&e&lTo do:&r &eCraft a Basic Generator and 8 Energy Pipes (Oritech). Energy Pipes are 3 Electrum Ingots in a row; see JEI for the generator.&r", "&b&lMod:&r &bOritech&r", "", "Burns fuel for power. Oritech machines run on energy, carried by energy pipes."]
 	quest.26DFD51AD24F7A33.title: "Basic Generator"
-	quest.270DC236C8950D04.quest_desc: ["&e&lTo do:&r &eOptional. At the lattice tower, throw the starter lever and stop everything that comes to the noise. Do it 3 times.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A lattice tower about 1,100 m out, and a generator in its hut. The engine charges the tower's bank, and it is very loud.", "", "Stop each pack and a third of the bank fills. Then she coughs, and waits for you. When it is full the tower gives up its spare &6Cradlium Mast&r."]
-	quest.270DC236C8950D04.quest_subtitle: "Three throws of the lever"
+	quest.270DC236C8950D04.quest_desc: ["&e&lTo do:&r &eOptional. Use your radio and pick Tower 3. Throw the starter lever, then beat everything that comes to the noise.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A lattice tower about 1,100 m out, and a generator in its hut. The engine charges the tower's bank, and it is very loud.", "", "Stop the pack she calls and the bank fills. Then the tower gives up its spare &6Cradlium Mast&r."]
+	quest.270DC236C8950D04.quest_subtitle: "One throw of the lever"
 	quest.270DC236C8950D04.title: "Stay With Her"
 	quest.27158B6B6F5E3213.quest_desc: ["&e&lTo do:&r &eWalk inside a Jungle Tree House (a When Dungeons Arise structure). It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "High in the canopy, rope bridges between. Children's work, or something like it."]
 	quest.27158B6B6F5E3213.quest_subtitle: "Old Places"
@@ -994,7 +994,7 @@
 	quest.5FC581EE7D95D1A5.quest_desc: ["&e&lTo do:&r &ePlace the Long-Range Relay at y 100 or higher under open sky, stack 6 Lightning Rods (or iron bars or walls) on it, then right-click it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Place the relay at &6y 100 or higher&r, under &6open sky&r, with an &6antenna of six lightning rods&r (or iron bars, or walls) straight above it. Use it to check the site.", "", "A mountain top, or a tower you build.", "", "&7Long-range communications: Marian Colony's launch readiness +10."]
 	quest.5FC581EE7D95D1A5.quest_subtitle: "Mission objective 4"
 	quest.5FC581EE7D95D1A5.title: "Up High"
-	quest.614EDE5E8F577EAC.quest_desc: ["&e&lTo do:&r &eOptional. In the regional exchange, release the door at the guard desk, throw the changeover in the power room, and wake Set 5. Bring a light.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A small bunker about 1,900 m out: the county net's exchange. Dark, and not empty.", "", "Read the three logs on the long desk. Then wake the one set built not to trust the rest: it keeps a &6Keystone-Band Core&r."]
+	quest.614EDE5E8F577EAC.quest_desc: ["&e&lTo do:&r &eOptional. Use your radio and pick the Regional Exchange. Go down the steps, follow the arrow and right-click Set 5. Bring a light.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A small bunker about 1,900 m out: the county net's exchange. Dark, and not empty.", "", "On the far wall is the one set built not to trust the rest. Wake it: it keeps a &6Keystone-Band Core&r."]
 	quest.614EDE5E8F577EAC.quest_subtitle: "Bring a light"
 	quest.614EDE5E8F577EAC.title: "Still in Service"
 	quest.61E7C3AFD97644D5.quest_desc: ["&e&lTo do:&r &eRight-click any settler in the settlement to talk to them.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Smiles at the gate. Someone takes your arm. Someone says your name.", "", "Talk to a settler."]
@@ -1387,7 +1387,7 @@
 	task.293BFADC647A8FF2.title: "Take The Gift of the Truce from a lectern in the Hall"
 	task.293D3F2616E21477.title: "Set foot on Mars"
 	task.2974E8CEFF79FCB9.title: "Kill a Burrower"
-	task.2A29795C4B56BF1C.title: "Fit a battery and a signal board to the field repeater"
+	task.2A29795C4B56BF1C.title: "Right-click the field repeater's cabinet"
 	task.2AEF7B889EFDB51A.title: "Hear what Haddad really wrote"
 	task.2AF75D9BB8C79E9C.title: "Read this, then click here to complete"
 	task.2CAC9C4A2EA0542A.title: "Take the framed crew patch in the Hall"
@@ -1428,7 +1428,7 @@
 	task.379712F1DE33569A.title: "Kill a Caller"
 	task.3816025847994752.title: "Kill the Likeness"
 	task.3A1F3ECF274D72E3.title: "Walk inside a Abandoned Temple"
-	task.3A58A68FFD145BED.title: "Wake Set 5 in the regional exchange"
+	task.3A58A68FFD145BED.title: "Right-click Set 5 in the regional exchange"
 	task.3A5E146A80522413.title: "Stop Netherite Monstrosity"
 	task.3AD090ACC94BDFC8.title: "Walk inside a Heavenly Rider"
 	task.3AEAE879C94DC0C9.title: "See one of the Forgotten after the settlement reveal, while STEWARD still stands, and hear what it says"
@@ -1448,7 +1448,7 @@
 	task.4133F90578A8230B.title: "Enter a Keystone bunker, wake the Custodian"
 	task.41474C34F40E2086.title: "See one of the Forgotten after the settlement reveal, while STEWARD still stands, and hear what it says"
 	task.41474D34F40E2239.title: "See one of the Forgotten"
-	task.41AD3E415F35934F.title: "Run the tower generator until its bank is charged"
+	task.41AD3E415F35934F.title: "Start the tower generator and beat what comes"
 	task.41BC581CF64245AE.title: "See a Blank in the growth chambers"
 	task.41E5CA4E482D6C0E.title: "Walk inside a Bandit Village"
 	task.41FE420F2E1FC4C8.title: "Walk inside a Illager Fort"
@@ -1602,7 +1602,7 @@
 	task.7A21775101F68ADA.title: "Free all 5 crew members"
 	task.7A2C2078483D24B0.title: "Walk inside a Jungle Tree House"
 	task.7ABA062A3C026EC6.title: "Live until dawn"
-	task.7AD5285E0696F62C.title: "Tune the near dish, then look down the hop at the far lamp"
+	task.7AD5285E0696F62C.title: "Right-click the hand wheel on the near dish"
 	task.7AEBD6DD59B0E6E5.title: "Defeat the First Edit"
 	task.7B76A4DCBDF69F51.title: "Find Remembering the Seven Days"
 	task.7BD5DB3A36283B21.title: "Stand by the monitor wall in a bunker"

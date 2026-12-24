@@ -380,6 +380,9 @@ public final class Guidance {
         List<Step> here = Horizon.stepsAt(p);
         Objective place = here.isEmpty() ? null : first(p, here);
         if (place != null) return place;
+        // An old radio station asked for on the radio, or one the player is standing at.
+        Objective station = com.tmac2k.allclear.world.Net.objective(p);
+        if (station != null) return station;
         int chapter = AllClearState.get(p.server).getChapter();
         List<Step> steps = switch (chapter) {
             case 0, 1 -> WAKE;
@@ -468,6 +471,7 @@ public final class Guidance {
             for (Step s : l) if (!ids.contains(s.id())) ids.add(s.id());
         for (Step s : Horizon.RING_STEPS) if (!ids.contains(s.id())) ids.add(s.id());
         ids.addAll(List.of(JAM_RING, JAM_MAST));
+        for (int n = 1; n <= com.tmac2k.allclear.world.Net.COUNT; n++) ids.add("station_" + n);
         return ids;
     }
     /**

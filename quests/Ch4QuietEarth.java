@@ -173,12 +173,12 @@ final class Ch4QuietEarth {
 
         // Line of Sight, the net: the microwave hop.
         c.quest("hop", 0, 1.5).title("Two Hills Talking").icon("minecraft:grindstone").shape("gear").optional().after("quiet")
-                .subtitle("Wind it until the far lamp shows")
-                .todo("Optional. On the hop's near dish, climb to the deck, turn the hand wheel (crouch to wind back) to full signal, then look down the hop at the far lamp.")
+                .subtitle("Touch it once")
+                .todo("Optional. Use your radio and pick Hop 4. Climb to the dish's deck and right-click the hand wheel.")
                 .desc("Two dishes on two hills, about 1,500 m out. A storm took the near one off its mark; the far one never moved.",
                         "",
-                        "The wheel turns it a step at a time. Tune by ear: the tone comes up as the far end does, and a lamp shows on the far hill. On the mark, look along the dish at it. The head under the wheel lets go of its &6Tuning Crystal&r.")
-                .event("net_station_4", "Tune the near dish, then look down the hop at the far lamp")
+                        "The wheel is rigged: touch it once and the dish winds itself round until a lamp shows on the far hill. Then the head under the wheel lets go of its &6Tuning Crystal&r.")
+                .event("net_station_4", "Right-click the hand wheel on the near dish")
                 .give("minecraft:compass", 1).xp(200);
 
         return c;

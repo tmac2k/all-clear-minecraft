@@ -139,7 +139,7 @@ final class Ch3DigIn {
         // Line of Sight, the net: the rooftop relay and the wilderness tower.
         c.quest("rooftop", 6, 3).title("The County Relay").icon("minecraft:ladder").optional().after("goes_on")
                 .subtitle("Six floors, and the stairs are gone")
-                .todo("Optional. Use your radio for a bearing, climb the ruined relay office to its roof, and throw the breaker on the relay cabinet.")
+                .todo("Optional. Use your radio and pick the County Relay. Follow the arrow to its roof, by ladder or by skiff, and throw the breaker.")
                 .desc("A relay office about 700 m out, with a bite out of one corner. The stairs stop at the first floor. After that it is ladders, a floor with a gap in it, and two floors of scaffold up the outside.",
                         "",
                         "The breaker is on the roof. Throw it and the relay sweeps the county, and lights a pad for a landing.")
@@ -147,12 +147,12 @@ final class Ch3DigIn {
                 .give("minecraft:spyglass", 1).xp(120);
 
         c.quest("tower", 8, 3).title("Stay With Her").icon("minecraft:blast_furnace").shape("gear").optional().after("rooftop")
-                .subtitle("Three throws of the lever")
-                .todo("Optional. At the lattice tower, throw the starter lever and stop everything that comes to the noise. Do it 3 times.")
+                .subtitle("One throw of the lever")
+                .todo("Optional. Use your radio and pick Tower 3. Throw the starter lever, then beat everything that comes to the noise.")
                 .desc("A lattice tower about 1,100 m out, and a generator in its hut. The engine charges the tower's bank, and it is very loud.",
                         "",
-                        "Stop each pack and a third of the bank fills. Then she coughs, and waits for you. When it is full the tower gives up its spare &6Cradlium Mast&r.")
-                .event("net_station_3", "Run the tower generator until its bank is charged")
+                        "Stop the pack she calls and the bank fills. Then the tower gives up its spare &6Cradlium Mast&r.")
+                .event("net_station_3", "Start the tower generator and beat what comes")
                 .give("minecraft:cooked_beef", 8).xp(200);
 
         // ---------------------------------------------------------------- The mining base

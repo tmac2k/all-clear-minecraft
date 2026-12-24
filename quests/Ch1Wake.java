@@ -292,11 +292,11 @@ final class Ch1Wake {
         // Line of Sight, the net: the first of five dead ground stations people built before the war.
         c.quest("repeater", 6, 1.5).title("A Dead Carrier").icon("allclear:signal_board").optional().after("radio")
                 .subtitle("Somebody else's transmitter")
-                .todo("Optional. Use your radio for a bearing, find the field repeater, and fit a Signal Board and a battery (a Block of Redstone) into its two cradles.")
+                .todo("Optional. After your first report, use your radio and pick Repeater 7. Follow the arrow and right-click its cabinet.")
                 .desc("Under the hiss, the radio finds an old carrier: a field repeater people built, about 350 m out, away from the settlement.",
                         "",
-                        "It wants a &6signal board&r and a battery: a block of redstone. There is a board, and some dust, in its spares crate. Put it right and it prints its chart of the county net: grey where a station stands dead, &6amber&r where it answers.")
-                .event("net_station_1", "Fit a battery and a signal board to the field repeater")
+                        "It wants one press to reset it. Then it prints its chart of the county net: grey where a station stands dead, &6amber&r where it answers.")
+                .event("net_station_1", "Right-click the field repeater's cabinet")
                 .give("minecraft:copper_ingot", 6).xp(80);
 
         return c;

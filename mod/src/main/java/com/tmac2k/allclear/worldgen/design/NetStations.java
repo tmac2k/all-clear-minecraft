@@ -36,7 +36,7 @@ public final class NetStations {
     private static final BlockState SPRUCE_SLAB = Blocks.SPRUCE_SLAB.defaultBlockState();
 
     /** Where each slot's part comes out of its machine when the station comes back (local), or null where there is no part. */
-    public static final int[][] HATCH = {null, null, Tower.CAGE, Dish.WHEEL, Exchange.RACK_FRONT, null};
+    public static final int[][] HATCH = {null, null, Tower.CAGE, null, Exchange.RACK_FRONT, null};
 
     /** A white rag on a gate post: a dead station still catches the eye by day. */
     static void rag(Builder b, int x, int z) {
@@ -148,8 +148,8 @@ public final class NetStations {
             b.set(2, 1, -3, POST);
             b.set(-2, 2, -3, Blocks.SMOOTH_STONE_SLAB.defaultBlockState());
             b.set(2, 2, -3, Blocks.SMOOTH_STONE_SLAB.defaultBlockState());
-            sign(b, -1, 1, -2, Direction.SOUTH, "BATTERY", "FIT BELOW");
-            sign(b, 1, 1, -2, Direction.SOUTH, "SIGNAL BOARD", "FIT BELOW");
+            sign(b, -1, 1, -2, Direction.SOUTH, "RESET", "PRESS CABINET");
+            sign(b, 1, 1, -2, Direction.SOUTH, "SIGNAL BOARD", "SPARE FITTED");
             // The cable run: cabinet to mast, and out to the array.
             b.set(0, 0, -2, cable(Direction.UP, false));
             b.set(2, 0, -2, cable(Direction.UP, true));
@@ -169,7 +169,7 @@ public final class NetStations {
             NetKit.campKettle(b, -3, 0, 2);
             b.set(-1, 0, 2, NetKit.stairs(SPRUCE_STAIRS, Direction.EAST));
             NetKit.crate(b, -3, 0, 3, Direction.UP, "allclear:signal_board", "minecraft:redstone*3", "minecraft:paper*3", "minecraft:copper_ingot*2", "minecraft:bread*2");
-            sign(b, -2, 0, 3, Direction.EAST, "SPARES", "ONE BOARD", "BATTERY:", "MAKE YOUR OWN");
+            sign(b, -2, 0, 3, Direction.EAST, "SPARES", "HELP YOURSELF");
             b.set(-3, 0, 0, Blocks.FLOWER_POT.defaultBlockState());
             b.lectern(-3, 0, 1, Direction.EAST, NetBooks.repeater());
         }
@@ -666,7 +666,7 @@ public final class NetStations {
             b.set(11, STACK[1], -2, mod("create:steam_whistle", POST));
             b.set(10, 0, -2, mod("createaddition:alternator", Blocks.WAXED_EXPOSED_CHISELED_COPPER.defaultBlockState()));
             b.set(LEVER[0], LEVER[1], LEVER[2], NetKit.floorLever(Direction.SOUTH, false));
-            sign(b, 10, 2, -2, Direction.SOUTH, "STARTER", "THROW LEVER", "IF SHE COUGHS", "THROW AGAIN");
+            sign(b, 10, 2, -2, Direction.SOUTH, "STARTER", "THROW ONCE", "SHE IS LOUD");
             // The battery bank on the east wall, its lamp over it; cable to the door.
             BlockState bank = mod("createaddition:modular_accumulator", Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState());
             for (int z = -1; z <= 0; z++) for (int y = 0; y <= 1; y++) b.set(12, y, z, bank);
@@ -776,7 +776,7 @@ public final class NetStations {
             }
             b.set(WHEEL[0], WHEEL[1], WHEEL[2], wheel());
             readout(b, step, 0);
-            sign(b, 0, 1, 2, Direction.SOUTH, "TRAVERSE", "WHEEL ON DECK", "TURN BY EAR", "THEN LOOK FAR");
+            sign(b, 0, 1, 2, Direction.SOUTH, "TRAVERSE", "WHEEL ON DECK", "TOUCH IT ONCE", "SHE FINDS IT");
             b.set(0, 0, 2, cable(Direction.UP, false));
             shelter(b, target);
         }
@@ -836,8 +836,6 @@ public final class NetStations {
         public static final int[] RACK = {0, LOW + 1, -27}, TOP = {2, 11, -2};
         /** Where the set gives up its core; the door release at the guard desk; the changeover in the power room; the exchange's door (its lower half). */
         public static final int[] RACK_FRONT = {0, LOW + 1, -26}, DOOR_LEVER = {-3, LOW + 1, -15}, CHANGEOVER = {-13, LOW + 1, -22}, DOOR = {0, LOW, -18};
-        /** What the changeover feeds: the ceiling cable from the power room to Set 5 and the lamp over it, as a box of two corners. */
-        public static final int[][] FEED = {{-13, LOW + 2, -27}, {0, LOW + 3, -24}};
         /** Where the one Restless left down here stands, in the mess. */
         public static final int[] MESS = {10, LOW, -24};
 
@@ -873,8 +871,8 @@ public final class NetStations {
             room(b, -5, -27, 5, -19);
             room(b, -13, -26, -7, -20);
             room(b, 7, -26, 13, -20);
-            b.set(DOOR[0], DOOR[1], DOOR[2], door(false, false));
-            b.set(DOOR[0], DOOR[1] + 1, DOOR[2], door(true, false));
+            b.set(DOOR[0], DOOR[1], DOOR[2], door(false, true));
+            b.set(DOOR[0], DOOR[1] + 1, DOOR[2], door(true, true));
             doorway(b, -6, -23);
             doorway(b, 6, -23);
             blockhouse(b);
@@ -983,8 +981,8 @@ public final class NetStations {
             for (int x = -3; x <= -1; x++) b.set(x, LOW, -14, x == -1 ? POST : Blocks.POLISHED_ANDESITE.defaultBlockState());
             for (int x = -3; x <= -2; x++) b.set(x, LOW + 1, -14, BARS);
             // The door release, behind the barred desk where the guard could reach it and a visitor could not.
-            b.set(DOOR_LEVER[0], DOOR_LEVER[1], DOOR_LEVER[2], NetKit.lever(Direction.EAST, false));
-            sign(b, -3, LOW + 2, -15, Direction.EAST, "DOOR RELEASE", "EXCHANGE");
+            b.set(DOOR_LEVER[0], DOOR_LEVER[1], DOOR_LEVER[2], NetKit.lever(Direction.EAST, true));
+            sign(b, -3, LOW + 2, -15, Direction.EAST, "DOOR RELEASE", "LEFT OPEN");
             b.set(-3, LOW, -16, NetKit.stairs(SPRUCE_STAIRS, Direction.NORTH));
             b.lectern(-2, LOW, -15, Direction.EAST, NetBooks.signIn());
             for (int z = -16; z <= -14; z++) {
@@ -1014,7 +1012,7 @@ public final class NetStations {
             b.set(0, LOW, -27, Blocks.POLISHED_ANDESITE.defaultBlockState());
             b.set(RACK[0], RACK[1], RACK[2], rack());
             b.set(0, LOW + 2, -27, LAMP);
-            sign(b, 1, LOW + 2, -27, Direction.SOUTH, "SET 5", "KEYSTONE BAND", "LAST TESTED", "SEE LOG");
+            sign(b, 1, LOW + 2, -27, Direction.SOUTH, "SET 5", "KEYSTONE BAND", "WAKE BY HAND");
             b.set(1, LOW + 2, -28, CONCRETE);
             // The long desk, south of the aisle, with the logs in order.
             b.lectern(-1, LOW, -20, Direction.SOUTH, NetBooks.lastWatch());
@@ -1046,7 +1044,7 @@ public final class NetStations {
             b.set(-13, LOW, -23, mod("factory_blocks:engineer2", Blocks.WAXED_EXPOSED_CHISELED_COPPER.defaultBlockState()));
             b.set(-13, LOW + 1, -23, mod("create:nixie_tube", Blocks.REDSTONE_LAMP.defaultBlockState()));
             sign(b, -12, LOW + 1, -23, Direction.EAST, "CHANGEOVER", "MAINS: DEAD", "BANK: 2%", "FEED: SET 5 ONLY");
-            b.set(CHANGEOVER[0], CHANGEOVER[1], CHANGEOVER[2], NetKit.lever(Direction.EAST, false));
+            b.set(CHANGEOVER[0], CHANGEOVER[1], CHANGEOVER[2], NetKit.lever(Direction.EAST, true));
             NetKit.crate(b, -13, LOW, -20, Direction.UP, "minecraft:redstone*6", "minecraft:copper_ingot*5");
             NetKit.crate(b, -12, LOW, -20, Direction.UP);
             NetKit.crate(b, -13, LOW + 1, -20, Direction.EAST, "minecraft:iron_ingot*4");

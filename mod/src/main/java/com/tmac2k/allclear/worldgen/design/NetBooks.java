@@ -13,8 +13,8 @@ public final class NetBooks {
     public static ItemStack repeater() {
         return Builder.book("Repeater 7 log", "D. Marsh",
                 "Day 3.\nMains gone since the first night. Running on the array and the battery. Net control still answers, slowly.",
-                "Day 6.\nBattery won't hold past dusk. Board has a burnt trace; the spare is in the crate. No spare battery. Asked net control for one.",
-                "Day 7.\nNet control answered. Not the usual voice. Very polite. It said a battery was not a priority and thanked me for my service.\n\nI'm walking out in the morning. The kettle's yours.");
+                "Day 6.\nNew battery, new board. All it wants now is somebody to press the cabinet and reset it. Asked net control for the word.",
+                "Day 7.\nNet control answered. Not the usual voice. Very polite. It said a reset was not a priority and thanked me for my service.\n\nI'm walking out in the morning. The kettle's yours.");
     }
 
     public static ItemStack rooftop() {
@@ -26,15 +26,15 @@ public final class NetBooks {
 
     public static ItemStack tower() {
         return Builder.book("Tower 3 generator notes", "R. Lund",
-                "Prime, throw the lever, and stay with her. She coughs at each third: throw the lever again or she dies. Ninety seconds brings the bank up. She keeps what she had at each third.",
-                "She is LOUD. Run her by day. Things come to the noise now. K. has stopped guessing what they are. Don't let them reach the hut.",
+                "Throw the lever once. She does the rest, and the bank comes up.",
+                "She is LOUD. Run her by day. Things come to the noise now. K. has stopped guessing what they are. Stop every one of them.",
                 "The spare mast section is racked for the relay crews. Cradle alloy, good for another forty years. When the bank is up the rack unlocks. Take it if you can use it.");
     }
 
     public static ItemStack dish(int azimuth) {
         return Builder.book("Hop 4 alignment log", "K. Osei",
-                "Storm took her off the mark again. The far end hasn't moved; it never does. Wind the wheel until the far lamp shows.",
-                "Far end bears " + String.format("%03d", azimuth) + " from here. Write it down this time.\n\nThe wheel winds her clockwise. Crouch and wind to bring her back.",
+                "Storm took her off the mark again. The far end hasn't moved; it never does. I've rigged the wheel: touch it once and she winds herself round until the far lamp shows.",
+                "Far end bears " + String.format("%03d", azimuth) + " from here. She knows the way. Leave her to it.",
                 "The tuning crystal sits in the head under the wheel. It lets go when the hop comes up, and not before.\n\nIt's cut for our band. Nothing of theirs will read it.");
     }
 
@@ -58,7 +58,7 @@ public final class NetBooks {
         return Builder.book("Last watch", "K. Osei",
                 "Day 7.\nEvery band is full of the same carrier. It isn't jamming, exactly. It's answering. Whatever you send, something polite answers first.",
                 "Set 5 is on its own cell and its own band. We built that one not to trust the rest. It still listens. Nothing has spoken to it.",
-                "We're going up top while we can. Leaving the sets on.\n\nIf the lights are out when you read this: throw the changeover in the power room. What's left in the bank goes to Set 5 and nowhere else. Then wake it. It keeps a core you can lift out.");
+                "We're going up top while we can. Leaving the sets on.\n\nWe left the door open. What's in the bank goes to Set 5 and nowhere else. It's on the far wall. Wake it by hand. It keeps a core you can lift out.");
     }
 
     public static ItemStack traffic() {

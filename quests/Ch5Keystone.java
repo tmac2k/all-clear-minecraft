@@ -118,11 +118,11 @@ final class Ch5Keystone {
         // Line of Sight, the net: the regional exchange.
         c.quest("exchange", 0, -1.5).title("Still in Service").icon("allclear:comms_rack").shape("gear").optional().after("bunkers")
                 .subtitle("Bring a light")
-                .todo("Optional. In the regional exchange, release the door at the guard desk, throw the changeover in the power room, and wake Set 5. Bring a light.")
+                .todo("Optional. Use your radio and pick the Regional Exchange. Go down the steps, follow the arrow and right-click Set 5. Bring a light.")
                 .desc("A small bunker about 1,900 m out: the county net's exchange. Dark, and not empty.",
                         "",
-                        "Read the three logs on the long desk. Then wake the one set built not to trust the rest: it keeps a &6Keystone-Band Core&r.")
-                .event("net_station_5", "Wake Set 5 in the regional exchange")
+                        "On the far wall is the one set built not to trust the rest. Wake it: it keeps a &6Keystone-Band Core&r.")
+                .event("net_station_5", "Right-click Set 5 in the regional exchange")
                 .give("minecraft:golden_carrot", 8).xp(250);
 
         return c;
