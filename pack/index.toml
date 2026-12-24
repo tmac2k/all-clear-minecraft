@@ -226,7 +226,7 @@ hash = "ef06713c1fa4bc68597ce9f6e21683431c6d815e3f1be753fcb09090d7f78ae2"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/line_of_sight.snbt"
-hash = "9008a5f4c26d068df24b6fff79426d2c641f4e390f4c045d51efd0452dcd63ce"
+hash = "24b8b3d03e8dae48642276044488bbe51c143368fda262762c4279962f3611fc"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_ad_astra.snbt"

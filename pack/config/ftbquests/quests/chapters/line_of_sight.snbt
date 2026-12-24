@@ -142,7 +142,6 @@
 		}
 		{
 			dependencies: ["07A38E9B081BC161"]
-			hide_until_deps_complete: true
 			icon: { id: "allclear:domeglass_visor" }
 			id: "6E8336A3C820B6BF"
 			rewards: [
@@ -160,7 +159,6 @@
 		}
 		{
 			dependencies: ["6E8336A3C820B6BF"]
-			hide_until_deps_complete: true
 			icon: { id: "minecraft:lever" }
 			id: "1FC6B9BEFAA7A7E7"
 			rewards: [
@@ -177,7 +175,6 @@
 		}
 		{
 			dependencies: ["6E8336A3C820B6BF"]
-			hide_until_deps_complete: true
 			icon: { id: "allclear:still_banner" }
 			id: "6806F9E0D640048C"
 			optional: true
@@ -192,7 +189,6 @@
 		}
 		{
 			dependencies: ["6E8336A3C820B6BF"]
-			hide_until_deps_complete: true
 			icon: { id: "minecraft:music_disc_13" }
 			id: "4CC5A2C6177777A4"
 			optional: true
@@ -208,7 +204,6 @@
 		}
 		{
 			dependencies: ["1FC6B9BEFAA7A7E7"]
-			hide_until_deps_complete: true
 			icon: { id: "allclear:crew_patch_1" }
 			id: "59EA564C5CC2AD16"
 			rewards: [
@@ -225,7 +220,6 @@
 		}
 		{
 			dependencies: ["59EA564C5CC2AD16"]
-			hide_until_deps_complete: true
 			icon: { id: "minecraft:writable_book" }
 			id: "317866D62E4AF7D4"
 			rewards: [
@@ -243,7 +237,6 @@
 		}
 		{
 			dependencies: ["317866D62E4AF7D4"]
-			hide_until_deps_complete: true
 			icon: { id: "minecraft:redstone_torch" }
 			id: "3B20CD7EEE04F6DF"
 			optional: true
@@ -258,7 +251,6 @@
 		}
 		{
 			dependencies: ["59EA564C5CC2AD16"]
-			hide_until_deps_complete: true
 			icon: { id: "allclear:cradlium_block" }
 			id: "408810C820E1ECF9"
 			optional: true
@@ -274,7 +266,6 @@
 		}
 		{
 			dependencies: ["317866D62E4AF7D4"]
-			hide_until_deps_complete: true
 			icon: { id: "minecraft:wither_rose" }
 			id: "432D13F61915659D"
 			optional: true

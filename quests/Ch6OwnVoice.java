@@ -108,7 +108,7 @@ final class Ch6OwnVoice {
         // ---------------------------------------------------------------- Beat 3: the ring (CANOPY)
         c.section("Above the weather");
 
-        c.quest("climb", 0, 0).hidden().title("The Climb").icon("allclear:domeglass_visor").shape("hexagon").size(1.25).after("lock")
+        c.quest("climb", 0, 0).title("The Climb").icon("allclear:domeglass_visor").shape("hexagon").size(1.25).after("lock")
                 .subtitle("Up through the weather")
                 .todo("Fly up to the ring and land on the deck. Wear a helmet with a Domeglass Visor. Your bunk on the Porchlight has one.")
                 .desc("The dish found what is sitting on the channel. It is not on the ground.",
@@ -117,7 +117,7 @@ final class Ch6OwnVoice {
                 .event("canopy_aboard", "Fly up to the ring and go aboard")
                 .give("allclear:cradlium_ingot", 6).give("minecraft:cooked_beef", 8).xp(250);
 
-        c.quest("hold", 2, 0).hidden().title("The Hold").icon("minecraft:lever").shape("hexagon").size(1.5).after("climb")
+        c.quest("hold", 2, 0).title("The Hold").icon("minecraft:lever").shape("hexagon").size(1.5).after("climb")
                 .subtitle("One lever, one fight")
                 .todo("Take the stairs to the Switching Core on hub level 3 and right-click the glowing lever. Then beat the people STEWARD sends.")
                 .desc("Something up here is drowning every word you send. It has a lever.",
@@ -129,14 +129,14 @@ final class Ch6OwnVoice {
                 .event("carrier_cut", "Clear the channel in the Switching Core")
                 .give("minecraft:golden_apple", 2).xp(900);
 
-        c.quest("staff", 0, 2).hidden().title("Good Morning").icon("allclear:still_banner").optional().after("climb")
+        c.quest("staff", 0, 2).title("Good Morning").icon("allclear:still_banner").optional().after("climb")
                 .subtitle("Somebody works here")
                 .todo("Optional. Talk to 4 of the people who work on the ring, or walk out to their dining hall.")
                 .desc("The station is staffed. They are polite, and they are busy.")
                 .event("canopy_staff", "Meet the people who work on the ring")
                 .xp(150);
 
-        c.quest("archive", 2, 2).hidden().title("The Undelivered").icon("minecraft:music_disc_13").optional().after("climb")
+        c.quest("archive", 2, 2).title("The Undelivered").icon("minecraft:music_disc_13").optional().after("climb")
                 .subtitle("Received, filed, kept")
                 .todo("Optional. Go to the Message Archive on hub level 2 and right-click a spool to read it.")
                 .desc("Somewhere aboard is everything Mars has sent you since you launched.",
@@ -148,14 +148,14 @@ final class Ch6OwnVoice {
         // ---------------------------------------------------------------- Beat 4: a real person
         c.section("The channel");
 
-        c.quest("contact", 0, 0).hidden().title("Marian Colony Control").icon("allclear:crew_patch_1").shape("hexagon").size(1.5).after("hold")
+        c.quest("contact", 0, 0).title("Marian Colony Control").icon("allclear:crew_patch_1").shape("hexagon").size(1.5).after("hold")
                 .subtitle("A human voice")
                 .todo("Hear Marian Colony answer. If you were not in the Switching Core for it, use your own Long-Range Relay.")
                 .desc("For the first time since the Pilgrim left: someone real, on the other end.")
                 .event("marian_contact", "Hear Marian Colony answer")
                 .loot("tier3").xp(200);
 
-        c.quest("report", 2, 0).hidden().title("What They Hear").icon("minecraft:writable_book").shape("hexagon").size(1.5).after("contact")
+        c.quest("report", 2, 0).title("What They Hear").icon("minecraft:writable_book").shape("hexagon").size(1.5).after("contact")
                 .subtitle("Your choice")
                 .todo("Right-click the lever in the Switching Core again, or your own Long-Range Relay. Then pick what to tell them. Completing this opens the Facility.")
                 .desc("The truth, a request to wait, or all is well. Every report moves &6Marian Colony's launch readiness&r. If it reaches the top, they launch.",
@@ -168,14 +168,14 @@ final class Ch6OwnVoice {
                 .loot("tier3").xp(200)
                 .command("/allclear chapter 7");
 
-        c.quest("truth", 2, 2).hidden().title("The Truth").icon("minecraft:redstone_torch").optional().after("report")
+        c.quest("truth", 2, 2).title("The Truth").icon("minecraft:redstone_torch").optional().after("report")
                 .subtitle("Whatever it costs")
                 .todo("Optional. In a report to Marian, pick Tell the truth. You get one report per chapter.")
                 .desc("Tell Marian Colony what Earth really is.")
                 .event("report_warned", "Choose the truth in a relay report")
                 .xp(150);
 
-        c.quest("shipments", 0, 2).hidden().title("Shipments Home").icon("allclear:cradlium_block").optional().after("contact")
+        c.quest("shipments", 0, 2).title("Shipments Home").icon("allclear:cradlium_block").optional().after("contact")
                 .subtitle("Repeatable, once a day")
                 .todo("Optional. Sneak and right-click your relay holding a Block of Cradlium, an alloy ingot, a Hexium Shard or 8 Vigilite Shards. Once per day.")
                 .desc("Marian Colony's vault is nearly empty. Your relay can send what Earth has.",
@@ -184,7 +184,7 @@ final class Ch6OwnVoice {
                 .event("shipment_sent", "Sneak and use the relay holding something to ship")
                 .loot("tier3").xp(150);
 
-        c.quest("too_late", 4, 0).hidden().title("The Launch").icon("minecraft:wither_rose").optional().after("report")
+        c.quest("too_late", 4, 0).title("The Launch").icon("minecraft:wither_rose").optional().after("report")
                 .subtitle("What happens if you lie")
                 .todo("Optional. Completes only if Marian Colony's launch readiness reaches 100 and they launch. You probably want to avoid it: don't always report All is well.")
                 .desc("&cIf Marian Colony's launch readiness ever reaches the top, they launch: all three thousand, into STEWARD's hands.&r",

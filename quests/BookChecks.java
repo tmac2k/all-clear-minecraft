@@ -26,6 +26,22 @@ final class BookChecks {
             if (t.count() > 1 && !t.title().matches(".*" + B + t.count() + B + ".*"))
                 out.add(q.key + ": task \"" + t.title() + "\" asks for " + t.count() + " but its hover doesn't say " + t.count());
         }
+        // Nothing vanishes by accident: FTB Quests also hides a quest while every quest it waits on is hidden,
+        // so one hidden() on the story line takes whole chapters and manuals off the page (0.1.6 did this).
+        Set<String> gone = new HashSet<>();
+        for (BuildQuests.Chapter c : chapters) for (BuildQuests.Quest q : c.quests) if (q.hidden || q.secret) gone.add(q.key);
+        for (boolean more = true; more; ) {
+            more = false;
+            for (BuildQuests.Chapter c : chapters) for (BuildQuests.Quest q : c.quests) {
+                if (gone.contains(q.key) || q.deps.isEmpty()) continue;
+                boolean all = true;
+                for (String d : q.deps) all &= gone.contains(byKey.containsKey(d) ? d : c.key + "." + d);
+                if (!all) continue;
+                gone.add(q.key);
+                more = true;
+                out.add(q.key + ": never shown early, because every quest it waits on is hidden");
+            }
+        }
         // Quest clarity pass: every quest opens with a plain "To do" line, and every story event's hover says
         // what to do, in every chapter (the hover is all the player sees of an event).
         for (BuildQuests.Chapter c : chapters) for (BuildQuests.Quest q : c.quests) {
