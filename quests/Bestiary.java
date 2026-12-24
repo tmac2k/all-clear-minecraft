@@ -13,7 +13,7 @@ final class Bestiary {
 
         c.quest("notes", -2.5, 3).title("Field Notes").icon("minecraft:writable_book").shape("circle").optional()
                 .subtitle("Know what's out there")
-                .todo("Optional. Read this page, then click the checkmark below. Entries fill in by themselves as you meet or kill each creature.")
+                .todo("Optional. Read this page, then click the checkmark under Tasks. Entries fill in by themselves as you meet or kill each creature.")
                 .desc("What I've learned about the things on Earth, written down as I learn it.",
                         "",
                         "An entry fills in once I've met the thing it's about. Most of them I'd rather not have.",
@@ -281,7 +281,7 @@ final class Bestiary {
         c.quest("steward_kind", 11, 2.5).title("Its Hands").icon("allclear:facsimile_spawn_egg").shape("gear").size(1.25).optional().hidden().hideLines()
                 .after("settler", "sentry", "squad", "likeness", "blanks")
                 .subtitle("Everything STEWARD made")
-                .todo("Optional. Appears once Settlers, Sentries, the Squad, the Likeness and Blanks are filled in. Then click the checkmark below.")
+                .todo("Optional. Appears once Settlers, Sentries, the Squad, the Likeness and Blanks are filled in. Then click the checkmark under Tasks.")
                 .desc("Kind ones, bare ones, one with my face, and rows of blank ones waiting. All of them STEWARD's hands.")
                 .check()
                 .loot("tier2").xp(200);
@@ -289,7 +289,7 @@ final class Bestiary {
         c.quest("old_war", 11, 5).title("Left Over").icon("minecraft:iron_block").shape("gear").size(1.25).optional().hidden().hideLines()
                 .after("custodian", "edited", "wilden", "armistice", "argus")
                 .subtitle("What the war and the edit left")
-                .todo("Optional. Appears once the Custodian, Edited Creatures, Wilden, Armistice and ARGUS are filled in. Then click the checkmark below.")
+                .todo("Optional. Appears once the Custodian, Edited Creatures, Wilden, Armistice and ARGUS are filled in. Then click the checkmark under Tasks.")
                 .desc("A guard with no one to give it orders, the edit gone right and gone wrong, and the war's weapons, on the ground and in the sky.")
                 .check()
                 .loot("tier2").xp(200);
@@ -297,7 +297,7 @@ final class Bestiary {
         c.quest("before", 11, 7.5).title("Older Than the Truce").icon("minecraft:grass_block").shape("gear").size(1.25).optional().hidden().hideLines()
                 .after("creeper", "enderman", "shell", "no_dead")
                 .subtitle("What was here first")
-                .todo("Optional. Appears once Bloom, Observers, Shells and No Dead Here are filled in. Then click the checkmark below.")
+                .todo("Optional. Appears once Bloom, Observers, Shells and No Dead Here are filled in. Then click the checkmark under Tasks.")
                 .desc("Some of what's out there never cared about the edit at all.")
                 .check()
                 .loot("tier2").xp(100);
@@ -319,7 +319,7 @@ final class Bestiary {
         c.quest("enemy", 11, 0).title("Know Your Enemy").icon("minecraft:spyglass").shape("gear").size(1.5).optional().hidden().hideLines()
                 .after("restless", "packleader", "elder", "listener", "choir")
                 .subtitle("The Restless, all of them")
-                .todo("Optional. Appears once Restless, Packleader, Elders, Listener and the Choir are filled in. Then click the checkmark below.")
+                .todo("Optional. Appears once Restless, Packleader, Elders, Listener and the Choir are filled in. Then click the checkmark under Tasks.")
                 .desc("I know how they hunt now: what they hear, what they smell, what wakes them and what breaks them.",
                         "",
                         "And that they still grieve.")

@@ -353,10 +353,32 @@ public final class Guidance {
 
     static void update(ServerPlayer p) {
         if (!StoryNetwork.takesGuidance(p)) return;
+        directions(p);
         Objective now = current(p);
         if (now.equals(SENT.get(p.getUUID()))) return;
         SENT.put(p.getUUID(), now);
         StoryNetwork.sendObjective(p, now);
+    }
+
+    /**
+     * A card that sends the player somewhere never does it without the way there. The quest book's pages hand out the
+     * bunker's and the facility's bearing too, but a page can be missed (and a friend's book may have opened the
+     * chapter), so anyone in the chapter who hasn't got the bearing is given it. Each happens once.
+     */
+    public static void directions(ServerPlayer p) {
+        if (p.level().dimension() != Level.OVERWORLD || !Story.has(p, "wake")) return;
+        int chapter = AllClearState.get(p.server).getChapter();
+        if (chapter == 7 && !toldFacility(p) && !any(p, "perimeter_seen", "perimeter_down", "facility_entered")) {
+            Anchors.block(p.server.overworld().getSeed(), Anchors.FACILITY).ifPresent(f -> {
+                remember(p, FACILITY_KEY, GlobalPos.of(Level.OVERWORLD, f));
+                com.tmac2k.allclear.world.Waypoints.sendOff(p, f);
+            });
+        }
+        var data = StoryEvents.data(p);
+        if (chapter == 5 && recall(p, BUNKER_KEY) == null && !data.getBoolean("BunkerAsked") && !Story.has(p, "bunker_found")) {
+            data.putBoolean("BunkerAsked", true);
+            p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(2), "allclear nearest bunker");
+        }
     }
 
     static final String JAM_RING = "jam_ring", JAM_MAST = "jam_mast";

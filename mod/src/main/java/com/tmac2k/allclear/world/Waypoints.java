@@ -289,6 +289,13 @@ public final class Waypoints {
         return com.tmac2k.allclear.story.Story.has(p, "report_sent") || AllClearState.get(p.server).getChapter() >= 7;
     }
 
+    /** The start of the walk: the compass, and what a survey pylon is, said before anybody is asked to follow one. */
+    public static void sendOff(ServerPlayer p, BlockPos facility) {
+        tuneCompass(p, facility);
+        p.sendSystemMessage(Component.translatable("message.allclear.waypoint.send_off",
+                (int) Math.round(flatDistance(p.blockPosition(), facility) / 100.0) * 100).withStyle(ChatFormatting.AQUA));
+    }
+
     static void reach(ServerPlayer p, BlockPos facility) {
         double d = flatDistance(p.blockPosition(), facility);
         int bearing = bearing(p.blockPosition(), facility);

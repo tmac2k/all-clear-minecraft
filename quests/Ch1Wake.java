@@ -188,7 +188,7 @@ final class Ch1Wake {
         c.quest("pilgrim", 2.5, -2.875).title("A Pilgrim That Holds").icon("allclear:hull_hatch").shape("hexagon").size(1.25)
                 .after("solid", "lit", "hatch", "bunk", "iron")
                 .subtitle("Home is forty blocks from the pad")
-                .todo("Finish Walls That Hold, Keep a Light On, A Door That Holds, A Place to Sleep and Iron in the Hills, then click the checkmark below.")
+                .todo("Finish Walls That Hold, Keep a Light On, A Door That Holds, A Place to Sleep and Iron in the Hills, then click the checkmark under Tasks.")
                 .desc("Walls that hold, a light, a hatch, a bunk, and iron in your hands. The Pilgrim is a place to come back to.",
                         "",
                         "&7The Welcome opens on the radio. Hunt Night comes when it comes: be home for it.")

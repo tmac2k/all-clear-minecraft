@@ -147,6 +147,10 @@ public final class PlaythroughGameTests {
                 }
             });
             h.runAfterDelay(at + 50, () -> {
+                // The next chapter's card names a place: the way there has to come with it.
+                Guidance.directions(p);
+                if (state.getChapter() == 7 && ch < 7 && com.tmac2k.allclear.worldgen.Anchors.block(h.getLevel().getSeed(), com.tmac2k.allclear.worldgen.Anchors.FACILITY).isPresent() && Guidance.current(p).target() == null)
+                    wrong.add("the card '" + Guidance.current(p).id() + "' sends the player off with no arrow");
                 List<String> left = open(p, mine.stream().filter(q -> !q.page() || state.getChapter() <= ch).toList());
                 if (!left.isEmpty()) wrong.add("chapter " + ch + " can't be finished: " + left);
                 int opens = mine.stream().mapToInt(Quest::opens).max().orElse(-1);

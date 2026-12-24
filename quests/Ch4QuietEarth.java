@@ -15,7 +15,7 @@ final class Ch4QuietEarth {
 
         c.quest("quiet", 0, 0).title("Forty Years").icon("minecraft:spyglass").shape("hexagon").size(1.25).after("ch3.landing")
                 .subtitle("Go and look")
-                .todo("Read this page, then click the checkmark below to complete it.")
+                .todo("Read this page, then click the checkmark under Tasks to complete it.")
                 .desc("STEWARD will answer anything you ask, and you can't believe a word of it. So go and see for yourself.",
                         "",
                         "Out past the settlement there are towers, forts and keeps that were never on any pre-war map.",
@@ -171,7 +171,7 @@ final class Ch4QuietEarth {
         c.quest("used_to_be", 12, 0).title("They Used to Be People").icon("allclear:restless_spawn_egg").shape("hexagon").size(1.5)
                 .after("lens", "choir", "suit")
                 .subtitle("Everything you've seen")
-                .todo("Read this page, then click the checkmark below. Completing it opens the Keystone section to the right and shows the way to the Keystone bunker.")
+                .todo("Read this page, then click the checkmark under Tasks. Completing it opens the Keystone section to the right and shows the way to the Keystone bunker.")
                 .desc("They build together. They share. They bury their dead and stand over the graves. They hunt anyone who isn't one of them.",
                         "",
                         "The Truce took everything that made them strangers, and left everything that made them kin. They still grieve.",

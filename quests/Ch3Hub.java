@@ -133,7 +133,7 @@ final class Ch3Hub {
                 .xp(150);
         c.quest("uplink_ready", -2.0, -3.5).title("Ready to Tune").icon("minecraft:compass").after("assembler_matrix", "voss_tunes").anyOf().hideLines()
                 .subtitle("The Matrix, or Voss")
-                .todo("Read this page, then click the checkmark below to complete it. It opens once your Assembler Matrix works or Voss has tuned an Uplink.")
+                .todo("Read this page, then click the checkmark under Tasks to complete it. It opens once your Assembler Matrix works or Voss has tuned an Uplink.")
                 .desc("Either a working Assembler Matrix, or Voss with an afternoon.")
                 .check()
                 .xp(10);

@@ -24,7 +24,7 @@ final class Ch0MissionBrief {
 
         c.quest("recall", -2, -1.5).title("The Recall").icon("allclear:short_range_radio").shape("circle").size(0.75).optional().after("wake").xp(10)
                 .subtitle("Forty years of waiting")
-                .todo("Optional. Read this page, then click the checkmark below to complete it.")
+                .todo("Optional. Read this page, then click the checkmark under Tasks to complete it.")
                 .desc("When the war couldn't be stopped, three thousand people left Earth for Mars. They became Marian Colony.",
                         "",
                         "Forty years later a message came from &6STEWARD&r, the system Earth's governments left in charge. Its codes were valid. &oEarth is safe. Come home.&r",
@@ -34,7 +34,7 @@ final class Ch0MissionBrief {
 
         c.quest("orders", 0, -1.5).title("Your Orders").icon("minecraft:map").shape("circle").size(0.75).optional().after("wake").xp(10)
                 .subtitle("Five objectives")
-                .todo("Optional. Read this page, then click the checkmark below to complete it.")
+                .todo("Optional. Read this page, then click the checkmark under Tasks to complete it.")
                 .desc("The Pilgrim's crew have five jobs:",
                         "",
                         "&6Verify the all-clear and report to Marian Colony.&r",
@@ -48,7 +48,7 @@ final class Ch0MissionBrief {
 
         c.quest("book", 2, -1.5).title("This Book").icon("ftbquests:book").shape("circle").size(0.75).optional().after("wake").xp(10)
                 .subtitle("How the story moves")
-                .todo("Optional. Read this page, then click the checkmark below to complete it.")
+                .todo("Optional. Read this page, then click the checkmark under Tasks to complete it.")
                 .desc("The story comes one chapter at a time. Each chapter opens when you finish the one before it.",
                         "",
                         "Some tools are &6locked until their chapter&r. You can pick them up and craft them, but they won't work yet, and their tooltip says which chapter opens them.",
@@ -61,7 +61,7 @@ final class Ch0MissionBrief {
 
         c.quest("thoughts", 4, -1.5).title("Your Thoughts").icon("minecraft:spyglass").shape("circle").size(0.75).optional().after("wake").xp(10)
                 .subtitle("Listen to yourself")
-                .todo("Optional. Read this page, then click the checkmark below to complete it.")
+                .todo("Optional. Read this page, then click the checkmark under Tasks to complete it.")
                 .desc("Your own thoughts show up above your hotbar in orange, and stay in chat so you can scroll back.",
                         "",
                         "Thoughts notice things and say why they matter. This book says what to do about them.")
@@ -69,7 +69,7 @@ final class Ch0MissionBrief {
 
         c.quest("keystone", 6.5, -1.5).title("The Keystone").icon("allclear:keystone").shape("hexagon").size(1.5).optional().after("wake").xp(10)
                 .subtitle("Where all this ends")
-                .todo("Optional. Read this page, then click the checkmark below to complete it.")
+                .todo("Optional. Read this page, then click the checkmark under Tasks to complete it.")
                 .desc("Marian Colony's archive has one line about it: &oKeystone Protocol. Sealed.&r Nobody on Mars knows what it is.",
                         "",
                         "Everything in this book leads to building one.",

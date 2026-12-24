@@ -12,10 +12,10 @@ final class Ch7Facility {
 
         c.quest("why", 0, 0).title("Where They Took Them").icon("allclear:steward_hex_node").shape("hexagon").size(1.25).after("ch6.report").hideLines()
                 .subtitle("Your crew")
-                .todo("Read this page, then click the checkmark below to complete it. You get 16 Marian Colony Flares and the facility's direction in chat.")
-                .desc("Far out past the settlement, roughly opposite it: black glass rising out of the haze. That's where your crew went.",
+                .todo("Read this page, then click the checkmark under Tasks to complete it. Then follow the compass in your pack from survey pylon to survey pylon.")
+                .desc("Black glass, about 3,000 blocks from the Pilgrim. That's where your crew went.",
                         "",
-                        "Toppled cyan masts every 500 blocks on the line from the Pilgrim; each points the way.",
+                        "&6Survey pylons&r mark the way: fallen masts with a cyan light, one about every 500 blocks.",
                         "",
                         "&6Wear the full Vigil suit&r: STEWARD's lattice field inside burns through anything less.")
                 .more("Build aircraft of your own with Create Aeronautics. The facility is a long way off.")
@@ -108,7 +108,7 @@ final class Ch7Facility {
 
         c.quest("built_it", 12, 0).title("Landing Lights").icon("allclear:survey_beacon").shape("hexagon").size(1.5).after("map", "mandate")
                 .subtitle("Every base a landing site")
-                .todo("Read this page, then click the checkmark below to complete it. Completing it opens Skyward: bring down ARGUS.")
+                .todo("Read this page, then click the checkmark under Tasks to complete it. Completing it opens Skyward: bring down ARGUS.")
                 .desc("Every site you surveyed is on its map. Every one is a short walk from a tank.",
                         "",
                         "Every forged report goes up through ARGUS, STEWARD's orbital relay. &6Next: bring it down.&r")

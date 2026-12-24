@@ -18,7 +18,7 @@ final class Ch6OwnVoice {
 
         c.quest("voice", 0, 0).title("Our Own Voice").icon("minecraft:lightning_rod").shape("hexagon").size(1.25).after("ch5.signed")
                 .subtitle("Around STEWARD, not through it")
-                .todo("Read this page, then click the checkmark below to complete it. Next, build a Long-Range Relay.")
+                .todo("Read this page, then click the checkmark under Tasks to complete it. Next, build a Long-Range Relay.")
                 .desc("Every report sent in your name went through STEWARD's relay, and arrived saying \"all is well\".",
                         "",
                         "&6Build your own. New Field Manuals are open.&r")
@@ -98,7 +98,7 @@ final class Ch6OwnVoice {
 
         c.quest("night_log", 0, 2).title("Night 1 126").icon("minecraft:writable_book").optional().after("bowl")
                 .subtitle("Write what you hear")
-                .todo("Optional. Read the night log on the lectern in HORIZON-01's bunkhouse, and the chief's log in the control room. Then click the checkmark below.")
+                .todo("Optional. Read the night log on the lectern in HORIZON-01's bunkhouse, and the chief's log in the control room. Then click the checkmark under Tasks.")
                 .desc("Six people stayed on at HORIZON-01 after the Lifeboat left, and listened every night for it to call.",
                         "",
                         "They kept two logs. Both are still open at the last page.")

@@ -14,7 +14,7 @@ final class Relics {
 
         c.quest("intro", 0, 0).title("War Relics").icon("minecraft:written_book").shape("circle").optional().after("ch5.bunkers")
                 .subtitle("What the war left running")
-                .todo("Optional. Read this page, then click the checkmark below to complete it.")
+                .todo("Optional. Read this page, then click the checkmark under Tasks to complete it.")
                 .desc("The bunker's inventory lists weapons the Protocol was meant to decommission. Most of them never were.",
                         "",
                         "STEWARD's cleanup took the people and left the machines. They're still out there, still guarding whatever they were last told to guard.",
@@ -57,7 +57,7 @@ final class Relics {
         c.quest("all", 10, 0).title("Decommissioned").icon("minecraft:iron_block").shape("gear").size(1.5).optional().hidden().hideLines()
                 .after("harbinger", "monstrosity", "ignis", "leviathan", "remnant", "maledictus", "scylla")
                 .subtitle("Every one of them")
-                .todo("Optional. Opens once all 7 War Relics bosses are dead. Read this page, then click the checkmark below to claim the reward.")
+                .todo("Optional. Opens once all 7 War Relics bosses are dead. Read this page, then click the checkmark under Tasks to claim the reward.")
                 .desc("Everything on the Protocol's list that was still running, stopped. Somebody had to finish the job.")
                 .check()
                 .loot("tier4").xp(1000);

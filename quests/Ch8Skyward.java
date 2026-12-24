@@ -12,7 +12,7 @@ final class Ch8Skyward {
 
         c.quest("sky", 0, 0).title("Nothing Leaves").icon("minecraft:firework_rocket").shape("hexagon").size(1.25).after("ch7.built_it").hideLines()
                 .subtitle("Why the Lifeboat was the last")
-                .todo("Read this page, then click the checkmark below to complete it. This opens the Ad Astra and Create Propulsion Field Manuals.")
+                .todo("Read this page, then click the checkmark under Tasks to complete it. This opens the Ad Astra and Create Propulsion Field Manuals.")
                 .desc("Forty years, and nothing has gone up. Something in orbit sees to that.",
                         "",
                         "&6Find out what. New Field Manuals are open.&r")

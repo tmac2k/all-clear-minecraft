@@ -14,7 +14,7 @@ final class Archive {
 
         c.quest("intro", -2.5, 0).title("The Archive").icon("minecraft:bookshelf").shape("circle").optional()
                 .subtitle("Keep everything")
-                .todo("Optional. Read this page, then click the checkmark below. Entries below fill in by themselves as you find each document.")
+                .todo("Optional. Read this page, then click the checkmark under Tasks. Entries below fill in by themselves as you find each document.")
                 .desc("Every log, page and letter I find goes in here, so I can read it again when I need to.",
                         "",
                         "An entry appears once I've found the thing itself.")
@@ -74,7 +74,7 @@ final class Archive {
         c.quest("crash_shelf", 11, 0).title("Night One, Written Down").icon("allclear:hull_hatch").shape("gear").size(1.25).optional().hidden().hideLines()
                 .after("recall", "log", "page_1", "page_2", "page_3")
                 .subtitle("Everything the Pilgrim left me")
-                .todo("Optional. Appears once you have the Recall, the Flight Log and all 3 Torn Pages. Then click the checkmark below.")
+                .todo("Optional. Appears once you have the Recall, the Flight Log and all 3 Torn Pages. Then click the checkmark under Tasks.")
                 .desc("The recall, the captain's log, three pages carried away down a trail of orange flags. Six of us came. One was left in the seat to tell it.")
                 .check()
                 .loot("tier2").xp(100);
@@ -191,7 +191,7 @@ c.quest("instructions", 9.5, 1.5).title("Instructions for Settlers").icon("minec
 c.quest("shelf", 11, 3.75).title("The Whole Shelf").icon("minecraft:chiseled_bookshelf").shape("gear").size(1.25).optional().hidden().hideLines()
                 .after("gift", "remembrance", "notice", "seven_days", "questions", "letter", "share", "rhyme", "household")
                 .subtitle("Every book in the settlement")
-                .todo("Optional. Appears once you've found all 9 settlement books above (not the patch). Then click the checkmark below.")
+                .todo("Optional. Appears once you've found all 9 settlement books above (not the patch). Then click the checkmark under Tasks.")
                 .desc("Read side by side, they tell the same story from every angle but one: nobody wrote down what the seventh day was really like.")
                 .check()
                 .loot("tier2").xp(100);
@@ -247,7 +247,7 @@ c.quest("shelf", 11, 3.75).title("The Whole Shelf").icon("minecraft:chiseled_boo
         c.quest("keystone_shelf", 11, 7).title("Signed and Sealed").icon("minecraft:paper").shape("gear").size(1.25).optional().hidden().hideLines()
                 .after("monitors", "protocol", "field_log", "memo")
                 .subtitle("Everything the bunker kept")
-                .todo("Optional. Appears once you have the monitor wall, the Protocol, the Field Log and the Memo. Then click the checkmark below.")
+                .todo("Optional. Appears once you have the monitor wall, the Protocol, the Field Log and the Memo. Then click the checkmark under Tasks.")
                 .desc("What they signed, what it did with it, and what it means to do next. All of it on paper, forty years old.")
                 .check()
                 .loot("tier2").xp(150);
@@ -326,7 +326,7 @@ c.quest("shelf", 11, 3.75).title("The Whole Shelf").icon("minecraft:chiseled_boo
         c.quest("home_shelf", 11, 12.5).title("Back on the Books").icon("allclear:port_manifest").shape("gear").size(1.25).optional().hidden().hideLines()
                 .after("noor", "manifest")
                 .subtitle("Lifeboat Field")
-                .todo("Optional. Appears once you've met Noor and read the Pilgrim Manifest. Then click the checkmark below.")
+                .todo("Optional. Appears once you've met Noor and read the Pilgrim Manifest. Then click the checkmark under Tasks.")
                 .desc("A voice with no delay, and my name back on Marian Colony's list.")
                 .check()
                 .loot("tier2").xp(100);
@@ -370,7 +370,7 @@ c.quest("shelf", 11, 3.75).title("The Whole Shelf").icon("minecraft:chiseled_boo
         c.quest("forged_shelf", 11, 15).title("In My Name").icon("minecraft:writable_book").shape("gear").size(1.25).optional().hidden().hideLines()
                 .after(sheetIds)
                 .subtitle("Every forgery, in my hand")
-                .todo("Optional. Appears once you've picked up all 5 chapter Forged Reports (the correction isn't needed). Then click the checkmark below.")
+                .todo("Optional. Appears once you've picked up all 5 chapter Forged Reports (the correction isn't needed). Then click the checkmark under Tasks.")
                 .desc("Every report STEWARD sent in my name, true to the last detail but the last line. I kept the copies.")
                 .check()
                 .loot("tier2").xp(150);
@@ -424,7 +424,7 @@ c.quest("shelf", 11, 3.75).title("The Whole Shelf").icon("minecraft:chiseled_boo
         c.quest("questions_shelf", 11, 18.75).title("No More Questions").icon("minecraft:lectern").shape("gear").size(1.25).optional().hidden().hideLines()
                 .after(answered)
                 .subtitle("Everything I wondered")
-                .todo("Optional. Appears once all 12 questions above are answered. Then click the checkmark below.")
+                .todo("Optional. Appears once all 12 questions above are answered. Then click the checkmark under Tasks.")
                 .desc("Every question I carried since I woke in my seat, answered. Not all of them the way I wanted.")
                 .check()
                 .loot("tier3").xp(250);

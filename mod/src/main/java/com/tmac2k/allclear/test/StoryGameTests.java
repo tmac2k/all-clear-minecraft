@@ -261,8 +261,13 @@ public final class StoryGameTests {
             state.setChapter(7);
             Guidance.Objective o = Guidance.current(p);
             h.assertTrue(o.id().equals("enter") && o.target() == null && o.need() == 0, "untold: no marker, no count, got " + o);
-            Guidance.remember(p, Guidance.FACILITY_KEY, net.minecraft.core.GlobalPos.of(h.getLevel().dimension(), p.blockPosition()));
             boolean anchored = com.tmac2k.allclear.worldgen.Anchors.block(h.getLevel().getSeed(), com.tmac2k.allclear.worldgen.Anchors.FACILITY).isPresent();
+            Guidance.directions(p);
+            Guidance.directions(p);
+            int compasses = 0;
+            for (var stack : p.getInventory().items) if (com.tmac2k.allclear.world.Waypoints.isFacilityCompass(stack)) compasses += stack.getCount();
+            h.assertTrue(compasses == (anchored ? 1 : 0), "nobody has to find a page for the way there: one compass, got " + compasses);
+            if (!anchored) Guidance.remember(p, Guidance.FACILITY_KEY, net.minecraft.core.GlobalPos.of(h.getLevel().dimension(), p.blockPosition()));
             o = Guidance.current(p);
             if (anchored) h.assertTrue(o.target() != null && o.have() == 0, "told: the next leg is marked, got " + o);
             int pylons = com.tmac2k.allclear.world.Waypoints.targets(h.getLevel().getSeed()).size();

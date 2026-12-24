@@ -15,7 +15,7 @@ final class Ch3DigIn {
 
         c.quest("goes_on", 0, 0).title("The Mission Goes On").icon("allclear:steward_hex_panel").shape("hexagon").size(1.25).after("ch2.steward", "ch1.pilgrim", "ch1.hunt")
                 .subtitle("Now you know")
-                .todo("Read this page, then click the checkmark below to complete it.")
+                .todo("Read this page, then click the checkmark under Tasks to complete it.")
                 .desc("The settlers are STEWARD's, and so is the only radio that reaches Mars. Your report went home with its words in it.",
                         "",
                         "A radio of your own takes Cradlium and machines. Start with a mast. Somewhere out there, your crew are alive.",

@@ -13,7 +13,7 @@ final class Accord {
 
         c.quest("bond", 0, 0).title("The Bond").icon("allclear:vigilite_shard").shape("hexagon").size(1.25).after("ch4.used_to_be")
                 .subtitle("What Truce really made")
-                .todo("Read this page, then click the checkmark below to complete it. The reward is 3 Vigilite Shards, enough for the Accord Codex.")
+                .todo("Read this page, then click the checkmark under Tasks to complete it. The reward is 3 Vigilite Shards, enough for the Accord Codex.")
                 .desc("Every Restless is bonded to every other. They share, they mourn, they hunt as one. That bond is real: you can measure it in anything alive.",
                         "",
                         "You don't carry the edit. But Vigilite carries the bond. With it, you can learn to speak it.")

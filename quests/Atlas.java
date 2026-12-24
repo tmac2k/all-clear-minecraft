@@ -74,7 +74,7 @@ final class Atlas {
         // secret until entered, so without this the page opens nearly empty).
         c.quest("how", -2.5, 5).title("How the Atlas Works").icon("minecraft:writable_book").shape("hexagon").size(1.25)
                 .subtitle("A log of every hold you enter")
-                .todo("Read this page, then click the checkmark below. Nothing to collect: the Atlas fills in by itself as you explore.")
+                .todo("Read this page, then click the checkmark under Tasks. Nothing to collect: the Atlas fills in by itself as you explore.")
                 .desc("A &6hold&r is any When Dungeons Arise structure: towers, forts, keeps, mines, temples, ships, airships.",
                         "",
                         "Walk inside one and its entry appears on this page, ticked off, with a reward to claim. Each row is a region; finish a row, or enter 5, 15 or all 29 kinds, for bigger rewards.",

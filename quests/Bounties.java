@@ -15,7 +15,7 @@ final class Bounties {
 
         c.quest("board", -2.5, 0).title("Standing Work").icon("minecraft:oak_sign").shape("circle").optional()
                 .subtitle("Repeatable")
-                .todo("Optional. Read this page, then click the checkmark below to complete it. The bounties beside it open as the story goes on.")
+                .todo("Optional. Read this page, then click the checkmark under Tasks to complete it. The bounties beside it open as the story goes on.")
                 .desc("Every Restless I put down is one fewer at my door. Every hold I clear is a store I can open.",
                         "",
                         "These start after the first hunt night. Claim the reward and the job starts over after a day or two. Fighting is loud, so pick my nights.")
