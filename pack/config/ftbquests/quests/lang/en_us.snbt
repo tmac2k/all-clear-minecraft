@@ -524,7 +524,7 @@
 	quest.316BB317A4A15814.quest_desc: ["&e&lTo do:&r &eOptional. Read this page, then click the checkmark below to complete it. The bounties beside it open as the story goes on.&r", "", "Every Restless I put down is one fewer at my door. Every hold I clear is a store I can open.", "", "These start after the first hunt night. Claim the reward and the job starts over after a day or two. Fighting is loud, so pick my nights."]
 	quest.316BB317A4A15814.quest_subtitle: "Repeatable"
 	quest.316BB317A4A15814.title: "Standing Work"
-	quest.317866D62E4AF7D4.quest_desc: ["&e&lTo do:&r &eRight-click the relay, then click one choice in chat: Tell the truth, Ask them to wait, or All is well. Completing this opens the Facility.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The truth, a request to wait, or all is well. Every report moves &6Marian Colony's launch readiness&r. If it reaches the top, they launch.", "", "&6Use the relay to report. One report each chapter.&r Next: the Facility.", "{@pagebreak}", "Stand at the relay. Hover over a choice to see what it does.", "", "Mission progress pushes readiness up; honesty pulls it down, and STEWARD answers every honest word with one of its own."]
+	quest.317866D62E4AF7D4.quest_desc: ["&e&lTo do:&r &eRight-click the lever in the Switching Core again, or your own Long-Range Relay. Then pick what to tell them. Completing this opens the Facility.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The truth, a request to wait, or all is well. Every report moves &6Marian Colony's launch readiness&r. If it reaches the top, they launch.", "", "&6One report each chapter.&r Next: the Facility.", "{@pagebreak}", "Take as long as you like. Each choice says what it does.", "", "Mission progress pushes readiness up; honesty pulls it down, and STEWARD answers every honest word with one of its own."]
 	quest.317866D62E4AF7D4.quest_subtitle: "Your choice"
 	quest.317866D62E4AF7D4.title: "What They Hear"
 	quest.318361E462A434A2.quest_desc: ["&e&lTo do:&r &eOptional. Kill a Listener, the eyeless Restless that hunts by sound. Sneak to get close.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Its eyes are gone. It turns its head toward every sound, and it hears me from twice as far as the others. It never sleeps.", "", "Light and walls mean nothing to it. It smells me only up close.", "", "&6Silence is all that works.&r Sneak. Use the multi-tool slowly. A noisemaker pulls any that haven't found someone yet: wind it and walk away. With a friend, one winds, one works."]
@@ -1417,7 +1417,7 @@
 	task.335EB01A7A898992.title: "Go within 12 blocks of a Blank in the growth chambers of STEWARD's facility"
 	task.335EB11A7A898B45.title: "Send your first report from the settlement"
 	task.33EF81CF87B367D3.title: "Walk inside a Illager Fort"
-	task.34BC59A7455BDECD.title: "Use the relay to send Marian Colony a report"
+	task.34BC59A7455BDECD.title: "Send Marian Colony a report"
 	task.352DA427578EAC99.title: "Read the Truce field log"
 	task.35A8CAD36E4129C0.title: "Fly a rocket off Earth"
 	task.364C79B412EF7F19.title: "Read this, then click here to complete"

@@ -25,7 +25,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class StoryNetwork {
     private StoryNetwork() {}
 
-    public static final String VERSION = "4";   // 2: the relay parts line (D2); 3: thought arguments (C0); 4: the mission card (E S4)
+    public static final String VERSION = "5";   // 2: the relay parts line (D2); 3: thought arguments (C0); 4: the mission card (E S4); 5: choices
 
     private static Consumer<Thought> clientThoughtHandler = t -> {};
     private static Consumer<Visor> clientVisorHandler = v -> {};
@@ -276,6 +276,7 @@ public final class StoryNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(VERSION);
         registrar.playToClient(MissionCard.TYPE, MissionCard.CODEC, (p, ctx) -> clientCardHandler.accept(p));   // E S4
+        registrar.playToClient(Choice.TYPE, Choice.CODEC, (p, ctx) -> clientChoiceHandler.accept(p));
         registrar.playToClient(Gates.TYPE, Gates.CODEC, (p, ctx) -> StoryGates.acceptSync(p.chapter(), p.namespaces(), p.ids()));
         registrar.playToClient(Thought.TYPE, Thought.CODEC, (p, ctx) -> clientThoughtHandler.accept(p));
         registrar.playToClient(Visor.TYPE, Visor.CODEC, (p, ctx) -> clientVisorHandler.accept(p));
@@ -289,6 +290,29 @@ public final class StoryNetwork {
             com.tmac2k.allclear.sky.Ship.clientSigned = p.signed();
         });
         registrar.playToClient(Readiness.TYPE, Readiness.CODEC, (p, ctx) -> clientReadinessHandler.accept(p));
+    }
+
+    /** A question on the player's screen: its title, and for each answer a label, what it does (translation keys) and the command it runs. */
+    public record Choice(String title, java.util.List<String> labels, java.util.List<String> details, java.util.List<String> commands) implements CustomPacketPayload {
+        public static final Type<Choice> TYPE = new Type<>(AllClear.id("story_choice"));
+        private static final StreamCodec<ByteBuf, java.util.List<String>> LIST = ByteBufCodecs.stringUtf8(128).apply(ByteBufCodecs.list(6));
+        public static final StreamCodec<ByteBuf, Choice> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(128), Choice::title, LIST, Choice::labels, LIST, Choice::details, LIST, Choice::commands, Choice::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    private static Consumer<Choice> clientChoiceHandler = c -> {};
+
+    public static void setClientChoiceHandler(Consumer<Choice> h) {
+        clientChoiceHandler = h;
+    }
+
+    public static void sendChoice(ServerPlayer player, Choice choice) {
+        send(player, choice);
     }
 
     /** E S4: the mission card, as lines already in words. */

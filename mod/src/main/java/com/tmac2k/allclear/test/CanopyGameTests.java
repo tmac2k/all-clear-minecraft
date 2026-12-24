@@ -424,6 +424,11 @@ public final class CanopyGameTests {
             Thoughts.drop(p, "");                                                   // a mock player hears nothing: the lines are taken as said
         });
         h.runAfterDelay(1060, () -> {
+            // However long ago she asked, the lever asks again: there may be no relay of their own to go to.
+            com.tmac2k.allclear.story.StoryEvents.data(p).remove("OfferAt");
+            h.assertTrue(CanopyStory.reportsHere(p) && !com.tmac2k.allclear.story.OwnVoice.report(p, "hold"), "nothing is open until they ask");
+            CanopyStory.use(level, d, p, CanopyStory.CONSOLE_FIXTURE);
+            com.tmac2k.allclear.story.StoryEvents.data(p).putLong("OfferAt", level.getGameTime() - 100000);      // and it stays open
             h.assertTrue(com.tmac2k.allclear.story.OwnVoice.report(p, "hold"), "and the first report can be given where it was offered, at the console");
             done(h, p, mid, late);
         });

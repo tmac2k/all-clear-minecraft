@@ -5,14 +5,13 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.tmac2k.allclear.AllClear;
 import com.tmac2k.allclear.entity.FacsimileEntity;
 import com.tmac2k.allclear.world.AllClearState;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.Style;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -43,7 +42,7 @@ public final class OwnVoice {
     static final int FORGED = 8, STEWARD_COUNTER = 13, STEWARD_FILLS = 5;
     /** Readiness at which everyone who knows Marian is warned that the launch is close. */
     static final int ALMOST = 90;
-    /** How long a report offer stays open, and how close to the relay you must stand to send it. */
+    /** How long an offer made in chat stays open (the bribes), and how close to the relay you must stand to send a report. */
     static final int OFFER_TICKS = 2400, RELAY_REACH = 8;
 
     public record Site(boolean high, boolean sky, int antenna) {
@@ -210,34 +209,31 @@ public final class OwnVoice {
         return !data.contains("ReportChapter") || data.getInt("ReportChapter") < chapter;
     }
 
-    /** Three choices in chat: what Marian hears this time. Open for two minutes, at this relay. */
-    static void offerReport(ServerPlayer player, BlockPos relay) {
+    /** Three choices on the screen: what Marian hears this time. Open until one is made, at this relay; using it asks again. */
+    public static void offerReport(ServerPlayer player, BlockPos relay) {
         readinessLine(player);
         if (!reportDue(player)) {
             player.sendSystemMessage(Component.translatable("report.allclear.done").withStyle(ChatFormatting.GRAY));
             return;
         }
+        if (!player.level().dimension().equals(net.minecraft.world.level.Level.OVERWORLD) || !player.blockPosition().closerThan(relay, RELAY_REACH)) return;   // walked off while she spoke: the card says where to go
         var data = StoryEvents.data(player);
         data.putLong("OfferAt", player.level().getGameTime());
         data.putLong("OfferPos", relay.asLong());
         AllClearState st = AllClearState.get(player.level());
         boolean free = st.isStewardDestroyed() || st.has("argus_down");
         boolean evidence = !free && Evidence.available(player) != null;   // D8
-        player.sendSystemMessage(Component.translatable("report.allclear.prompt").withStyle(ChatFormatting.GOLD));
-        player.sendSystemMessage(Component.empty()
-                .append(choice("warn", ChatFormatting.RED, free, evidence)).append("   ")
-                .append(choice("hold", ChatFormatting.YELLOW, free, false)).append("   ")
-                .append(choice("well", ChatFormatting.AQUA, free, false)));
+        // {@code free}: STEWARD can no longer answer (destroyed, or ARGUS down), so nothing is said of a counter-forgery.
+        List<String> labels = new ArrayList<>(), details = new ArrayList<>(), commands = new ArrayList<>();
+        for (String key : new String[]{"warn", "hold", "well"}) {
+            labels.add("report.allclear.choice." + key);
+            details.add("report.allclear.hover." + key + (free ? "_free" : evidence && key.equals("warn") ? "_evidence" : ""));
+            commands.add("allclear_report " + key);
+        }
+        com.tmac2k.allclear.network.StoryNetwork.sendChoice(player, new com.tmac2k.allclear.network.StoryNetwork.Choice("report.allclear.prompt", labels, details, commands));
     }
 
-    /** {@code free}: STEWARD can no longer answer (destroyed, or ARGUS down), so the hover shows no counter-forgery. */
-    private static Component choice(String key, ChatFormatting color, boolean free, boolean evidence) {
-        return Component.translatable("report.allclear.choice." + key).withStyle(Style.EMPTY.withColor(color).withUnderlined(true)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/allclear_report " + key))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("report.allclear.hover." + key + (free ? "_free" : evidence ? "_evidence" : "")))));
-    }
-
-    /** {@code /allclear_report warn|hold|well}: what the chat buttons run. Only works on an open offer at the relay. */
+    /** {@code /allclear_report warn|hold|well}: what the buttons run. Only works on an open offer at the relay. */
     public static void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("allclear_report")
                 .then(Commands.argument("choice", StringArgumentType.word()).executes(ctx -> {
@@ -249,7 +245,7 @@ public final class OwnVoice {
     /** Is there an open offer, and is the player still standing at its relay? */
     static boolean offerOpen(ServerPlayer player) {
         var data = StoryEvents.data(player);
-        if (!data.contains("OfferAt") || player.level().getGameTime() - data.getLong("OfferAt") > OFFER_TICKS) return false;
+        if (!data.contains("OfferAt")) return false;
         BlockPos relay = BlockPos.of(data.getLong("OfferPos"));
         return player.blockPosition().closerThan(relay, RELAY_REACH)
                 && (player.level().getBlockState(relay).is(com.tmac2k.allclear.registry.StoryItems.RELAY.get())

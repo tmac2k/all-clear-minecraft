@@ -175,6 +175,12 @@ public final class CanopyStory {
         bar(p, "message.allclear.canopy.no_reply");
     }
 
+    /** The channel is clear and they are aboard, or have no relay of their own: the lever here is where the first report goes out. */
+    public static boolean reportsHere(ServerPlayer p) {
+        return Canopy.Data.get(p.server).story.getInt(HOLD) == CanopyHold.DONE
+                && (Canopy.aboard(p) || com.tmac2k.allclear.story.Guidance.recall(p, com.tmac2k.allclear.story.Guidance.RELAY_KEY) == null);
+    }
+
     /** The carrier console, for the first report offered aboard. */
     public static boolean isConsole(ServerPlayer p, BlockPos pos) {
         BlockPos o = Canopy.origin(p.server);
@@ -198,6 +204,7 @@ public final class CanopyStory {
     /** Where each step of the chapter aboard is: the marker goes to the thing itself, not to the middle of the station. */
     @Nullable
     public static GlobalPos step(ServerPlayer p, String step) {
+
         Canopy.Data d = Canopy.Data.get(p.server);
         BlockPos o = d.origin;
         if (o == null || !Story.has(p, "canopy_found") && !Canopy.aboard(p)) return null;
@@ -459,6 +466,11 @@ public final class CanopyStory {
             if (StoryEvents.data(p).getBoolean(SEALED_TAG) && !Story.has(p, "marian_contact") && level.getGameTime() > s.getLong("BarUntil") + 400) {
                 Story.award(p, "mission_link");
                 com.tmac2k.allclear.story.OwnVoice.answered(p, d.origin.offset(CanopyStation.CONSOLE), "canopy_marian_go");
+                return true;
+            }
+            // With the channel clear this is the nearest relay there is: the first report can go out from here, whenever they like.
+            if (Story.has(p, "marian_contact") && !Story.has(p, "report_sent") && com.tmac2k.allclear.story.OwnVoice.reportDue(p)) {
+                com.tmac2k.allclear.story.OwnVoice.offerReport(p, d.origin.offset(CanopyStation.CONSOLE));
                 return true;
             }
             Thoughts.think(p, s.getInt(OFFER) == ACCEPTED ? "canopy_console_sent" : "canopy_console_dead");

@@ -157,14 +157,14 @@ final class Ch6OwnVoice {
 
         c.quest("report", 2, 0).hidden().title("What They Hear").icon("minecraft:writable_book").shape("hexagon").size(1.5).after("contact")
                 .subtitle("Your choice")
-                .todo("Right-click the relay, then click one choice in chat: Tell the truth, Ask them to wait, or All is well. Completing this opens the Facility.")
+                .todo("Right-click the lever in the Switching Core again, or your own Long-Range Relay. Then pick what to tell them. Completing this opens the Facility.")
                 .desc("The truth, a request to wait, or all is well. Every report moves &6Marian Colony's launch readiness&r. If it reaches the top, they launch.",
                         "",
-                        "&6Use the relay to report. One report each chapter.&r Next: the Facility.")
-                .more("Stand at the relay. Hover over a choice to see what it does.",
+                        "&6One report each chapter.&r Next: the Facility.")
+                .more("Take as long as you like. Each choice says what it does.",
                         "",
                         "Mission progress pushes readiness up; honesty pulls it down, and STEWARD answers every honest word with one of its own.")
-                .event("report_sent", "Use the relay to send Marian Colony a report")
+                .event("report_sent", "Send Marian Colony a report")
                 .loot("tier3").xp(200)
                 .command("/allclear chapter 7");
 

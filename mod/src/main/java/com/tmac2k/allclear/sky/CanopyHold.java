@@ -413,7 +413,8 @@ public final class CanopyHold {
     /** When it is over the bar says so for a moment, and STEWARD's people stand, then go. */
     private static void idle(ServerLevel level, Canopy.Data d) {
         CompoundTag s = d.story;
-        if (s.getInt(CanopyStory.HOLD) == IDLE && level.getGameTime() % 10 < STEP) beam(level, d);
+        boolean due = s.getInt(CanopyStory.HOLD) == DONE && inHub(level, d).stream().anyMatch(p -> inCore(d, p) && Story.has(p, "marian_contact") && !Story.has(p, "report_sent"));      // the report goes out from it too
+        if ((s.getInt(CanopyStory.HOLD) == IDLE || due) && level.getGameTime() % 10 < STEP) beam(level, d);
         long now = level.getGameTime(), thaw = s.getLong("FreezeUntil");
         if (thaw != 0 && now >= thaw) {
             if (s.contains("ThawLine")) {

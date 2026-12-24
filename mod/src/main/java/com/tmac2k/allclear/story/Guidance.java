@@ -217,7 +217,10 @@ public final class Guidance {
             Step.when("relay", p -> Story.has(p, "relay_online") || recall(p, RELAY_KEY) != null || count(p, item("allclear:long_range_relay")) > 0),
             Step.event("site", "relay_online").at(p -> recall(p, RELAY_KEY)).ticking(Guidance::siteChecks, 3),
             Step.event("contact", "marian_contact"),
-            Step.event("first_word", "report_sent"),
+            // Marian answered aboard CANOPY, and there is no relay of their own to go to: the lever there takes the report too.
+            Step.when("first_word_ring", p -> Story.has(p, "report_sent") || !com.tmac2k.allclear.sky.CanopyStory.reportsHere(p))
+                    .at(p -> com.tmac2k.allclear.sky.CanopyStory.step(p, "lever")),
+            Step.event("first_word", "report_sent").at(p -> recall(p, RELAY_KEY)),
             Step.when("heard", p -> false)));
 
     /**
