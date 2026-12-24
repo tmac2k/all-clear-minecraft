@@ -94,9 +94,32 @@ public final class StoryGameTests {
             h.assertTrue(Guidance.current(p).id().equals("shelter"), "twelve plates moves on to the shelter, got " + Guidance.current(p).id());
             Story.award(p, "radio_called");
             Story.award(p, "first_dawn");
-            h.assertTrue(Guidance.current(p).id().isEmpty(), "with the radio called, chapter 1 has nothing left to show, got " + Guidance.current(p).id());
+            boolean ship = com.tmac2k.allclear.sky.Ship.Data.get(p.server).origin() != null;
+            Guidance.Objective light = Guidance.current(p);
+            h.assertTrue(ship ? light.id().equals("porchlight") && light.target() != null && light.target().pos().getY() > 100 : light.id().isEmpty(), "with the radio called, the card points up at the light, if there is one, got " + light);
             state.setChapter(2);
+            h.assertTrue(Guidance.current(p).id().equals(ship ? "porchlight" : "follow"), "chapter 2 keeps it there until they have been");
+            Story.award(p, "porchlight_aboard");
             h.assertTrue(Guidance.current(p).id().equals("follow"), "chapter 2 moves the card on to Follow the Voice, got " + Guidance.current(p).id());
+            h.succeed();
+        } finally {
+            state.setChapter(before);
+            state.setAct(actBefore);
+            remove(h, p);
+        }
+    }
+
+    /** The Porchlight is optional: whoever goes to the settlement first is not sent back up. */
+    @GameTest(template = PLATFORM, batch = "guidance_light")
+    public static void porchlightCanBeSkipped(GameTestHelper h) {
+        AllClearState state = AllClearState.get(h.getLevel());
+        int before = state.getChapter(), actBefore = state.getAct();
+        ServerPlayer p = survivor(h);
+        var ship = com.tmac2k.allclear.sky.Ship.Data.get(p.server).origin();
+        try {
+            state.setChapter(2);
+            Story.award(p, "settlement_reached");
+            h.assertTrue(!Guidance.current(p).id().equals("porchlight"), "sent back up to the light from the settlement (ship " + ship + ")");
             h.succeed();
         } finally {
             state.setChapter(before);
@@ -113,6 +136,7 @@ public final class StoryGameTests {
         ServerPlayer p = survivor(h);
         try {
             state.setChapter(2);
+            Story.award(p, "porchlight_aboard");
             Guidance.Objective o = Guidance.current(p);
             h.assertTrue(o.id().equals("follow") && o.target() == null, "before the compass: follow, no marker, got " + o);
             Story.award(p, "bearing_compass");

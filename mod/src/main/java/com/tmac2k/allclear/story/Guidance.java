@@ -130,6 +130,19 @@ public final class Guidance {
     }
 
     /**
+     * The support ship, as soon as the radio works: the marker is on its airlock. Optional, so going to the settlement
+     * instead is as good an answer, and the card moves on.
+     */
+    static final Step PORCHLIGHT = Step.when("porchlight", p -> any(p, "porchlight_aboard", "settlement_reached", "settler_talked", "first_report")
+            || com.tmac2k.allclear.sky.Ship.Data.get(p.server).origin() == null).at(Guidance::porchlight);
+
+    @Nullable
+    private static GlobalPos porchlight(ServerPlayer p) {
+        BlockPos o = com.tmac2k.allclear.sky.Ship.Data.get(p.server).origin();
+        return o == null ? null : GlobalPos.of(Level.OVERWORLD, o.offset(com.tmac2k.allclear.worldgen.design.Porchlight.OUTER_X - 3, com.tmac2k.allclear.worldgen.design.Porchlight.DECK1 + 1, 0));
+    }
+
+    /**
      * Chapter 1, Wake: the book's main line, day one to the radio. Optional quests (water, noisemaker,
      * sensor, Untouched) and the shelter upgrades stay in the book. Each step is also done once anything
      * after it in the story has happened, so a player who skips ahead never sees an old objective.
@@ -143,7 +156,7 @@ public final class Guidance {
             Step.events("trail", "trail_found", "trail_page", "radio_called").at(p -> flag(p, false)),
             Step.events("pages", "trail_page", "radio_called").at(p -> flag(p, true)),
             Step.items("radio", ModBlocks.RADIO, 1, "radio_called"),
-            Step.event("anyone", "radio_called"));
+            Step.event("anyone", "radio_called"), PORCHLIGHT);
 
     /** A spot in the wreck (its own frame), or null in a world without one. */
     @Nullable
@@ -165,6 +178,7 @@ public final class Guidance {
      * in the book: they're for noticing, not for a list. The reveal follows the report by itself.
      */
     static final List<Step> WELCOME = List.of(
+            PORCHLIGHT,
             Step.events("follow", "settlement_reached", "settler_talked", "first_report").at(p -> Story.has(p, "bearing_compass") ? settlement(p) : null),
             Step.events("gate", "settler_talked", "first_report"),
             Step.events("gift", "truce_book", "first_report"),

@@ -342,9 +342,9 @@ public final class StoryHud {
         var pos = net.minecraft.core.BlockPos.of(o.target());
         double dx = pos.getX() + 0.5 - mc.player.getX(), dz = pos.getZ() + 0.5 - mc.player.getZ();
         double dist = Math.sqrt(dx * dx + dz * dz);
-        // A floor up or down matters once you are close. A place whose height is not known is sent at 0 or 64.
+        // A floor up or down matters once you are close; something far overhead matters from anywhere. A place whose height is not known is sent at 0 or 64.
         double dy = pos.getY() - mc.player.getY();
-        boolean level = pos.getY() == 0 || pos.getY() == 64 || dist > 48 || Math.abs(dy) < 3;
+        boolean level = pos.getY() == 0 || pos.getY() == 64 || dist > 48 && Math.abs(dy) < 80 || Math.abs(dy) < 3;
         if (dist < MARKER_HIDE && level) return;
         double rel = Mth.wrapDegrees(Math.toDegrees(Math.atan2(-dx, dz)) - mc.player.getYRot());
         String arrow = ARROWS[Math.floorMod((int) Math.round(rel / 45.0), 8)];

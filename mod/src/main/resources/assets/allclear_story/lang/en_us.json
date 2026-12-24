@@ -1635,5 +1635,8 @@ Launch readiness +15.",
   "entity.productivebees.hexium_bee": "Hexium Bee",
   "item.productivebees.honeycomb_cradlium": "Cradlium Comb",
   "item.productivebees.honeycomb_vigilite": "Vigilite Comb",
-  "item.productivebees.honeycomb_hexium": "Hexium Comb"
+  "item.productivebees.honeycomb_hexium": "Hexium Comb",
+  "guidance.allclear.porchlight": "Someone Left a Light On",
+  "guidance.allclear.porchlight.hint": "Fly the skiff by the wreck up to the amber light and go aboard. Or skip it and head for the settlement",
+  "thought.allclear.resume_porchlight": "There's an amber light above the clouds, and it's answering my radio."
 }
