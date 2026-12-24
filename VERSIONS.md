@@ -18,6 +18,15 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.1.7 (2026-12-24, beta)
+
+**All Clear 0.1.7: The missing quests**
+
+- **Fixed: quests missing from the book.** In 0.1.6, most of Chapter 4, the whole last chapter and the Ad Astra, AE2 and
+  Aeronautics manuals were hidden until late in Chapter 3. They all show again. No progress was lost.
+- **New Pro Tips on the loading screen.** 48 of our own, about surviving the Restless and using the pack's mods. They replace
+  the vague ones.
+
 ## 0.1.6 (2026-12-23, beta)
 
 **All Clear 0.1.6: Line of Sight**
