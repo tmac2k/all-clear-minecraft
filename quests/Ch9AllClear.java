@@ -47,7 +47,7 @@ final class Ch9AllClear {
                         "Give it what it wants, for a cure", "Needs: a Concord Ingot forged, the Choir broken, the Restless seen mourning."},
                 {"amend", "One Line", "minecraft:writable_book", "A new directive.",
                         "&bUnderstood. Earth will be safe for humanity, all of humanity, as it is. I'll start with the ones I hurt.&r",
-                        "Change the directive", "Then answer STEWARD's 3 points. Needs: 5 crew freed, the truth told, the directive memo read."},
+                        "Change the directive", "Needs: 5 crew freed, the truth told, the directive memo read, no STEWARD parts in the Keystone."},
         };
         for (int i = 0; i < endings.length; i++) {
             String[] e = endings[i];

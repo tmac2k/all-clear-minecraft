@@ -19,7 +19,7 @@ final class Ch1Wake {
                 .desc("Five seats besides yours. Harnesses cut open. Whatever took the crew could come back: &6the cockpit hatch shuts&r. Remember it.",
                         "",
                         "Your survey &6multi-tool&r is in your pack: pick, axe and shovel in one. &6Sneak while you use it&r and it makes no sound.")
-                .more("&7Rewards in this chapter arrive by themselves. From The Welcome on, open a finished quest and click its reward to claim it.")
+                .more("&7Rewards in this chapter arrive by themselves. From Dig In on, open a finished quest and click its reward to claim it.")
                 .event("seats_seen", "Look round the Pilgrim's cabin")
                 .give("minecraft:dried_kelp", 6);
 
@@ -187,7 +187,7 @@ final class Ch1Wake {
 
         c.quest("pilgrim", 2.5, -2.875).title("A Pilgrim That Holds").icon("allclear:hull_hatch").shape("hexagon").size(1.25)
                 .after("solid", "lit", "hatch", "bunk", "iron")
-                .subtitle("Home is forty blocks from the pad")
+                .subtitle("Somewhere to come back to")
                 .todo("Finish Walls That Hold, Keep a Light On, A Door That Holds, A Place to Sleep and Iron in the Hills, then click the checkmark under Tasks.")
                 .desc("Walls that hold, a light, a hatch, a bunk, and iron in your hands. The Pilgrim is a place to come back to.",
                         "",
@@ -247,8 +247,8 @@ final class Ch1Wake {
                         "Good walls keep them out, so you must open up and fight. Kill the &6Packleader&r and the rest scatter.",
                         "",
                         "Missed it? The pack comes back the next dusk.")
-                .more("Still missed it? An &6Elder&r counts too: a Packleader that lives inside a hold (a ruin, fort or camp full of Restless).", "", "Chapter 2: Keystone waits for this quest and for A Pilgrim That Holds.")
-                .kill("allclear:packleader", 1, "Kill the Packleader")
+                .more("Still missed it? Another Packleader comes on a later hunt night. With friends, everyone near the kill gets the credit. An &6Elder&r counts too: a Packleader that lives inside some holds (ruins, forts and camps full of Restless), such as an Illager Fort.", "", "Chapter 2: Keystone waits for this quest and for A Pilgrim That Holds.")
+                .event("packleader_down", "Kill the Packleader")
                 .give("minecraft:iron_ingot", 8).give("allclear:scent_mask", 3).xp(200);
 
         // ---------------------------------------------------------------- The morning after: follow the trail

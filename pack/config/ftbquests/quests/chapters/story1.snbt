@@ -454,7 +454,7 @@
 			shape: "gear"
 			size: 1.25d
 			tasks: [
-				{ entity: "allclear:packleader", id: "49A5FF2A665BE731", type: "kill", value: 1L }
+				{ advancement: "allclear:story/packleader_down", criterion: "", icon: { id: "allclear:packleader_spawn_egg" }, id: "49A5FF2A665BE731", type: "advancement" }
 			]
 			x: 33.533928571428575d
 			y: 1.5d

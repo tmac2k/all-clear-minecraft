@@ -110,6 +110,7 @@ public final class LandingPoint {
         long day = p.level().getDayTime() / 24000L;
         d.putLong("WakeDay", day - (point.day - 1));
         d.putLong("DuskDay", day - 3);
+        d.putBoolean("HuntSent", true);   // the first hunt is behind them
         if (!d.contains(Welcome.FIRST_KEY)) d.putString(Welcome.FIRST_KEY, "hopeful");
         for (String t : SKIPPED_THOUGHTS) Thoughts.mark(p, t);
         Story.quiet = true;

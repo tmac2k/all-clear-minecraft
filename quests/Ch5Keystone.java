@@ -54,8 +54,10 @@ final class Ch5Keystone {
                 .todo("Optional. Kill The Custodian, the slow guardian that wakes in a Keystone bunker. Sneak so it can't hear you.")
                 .desc("Something old still guards the vault. Pre-war, military, loyal to orders nobody is left to give. It doesn't care whether you carry the edit.",
                         "",
-                        "It's slow, nearly blind, and it doesn't stop. It hunts by sound: &6sneak&r and it has to find you by touch. Climb out of reach and it stamps you down.")
-                .kill("allclear:custodian", 1, "Stop the Custodian")
+                        "It's slow, nearly blind, and it doesn't stop. It hunts by sound: &6sneak&r and it has to find you by touch. Climb out of reach and it stamps you down.",
+                        "",
+                        "There is only one. If a friend stopped it without you, walk into the bunker and it counts for you too.")
+                .event("custodian_down", "Stop the Custodian")
                 .give("allclear:cradlium_ingot", 6).give("minecraft:diamond", 4).choice("allclear:hexium_shard*1", "mekanism:ingot_osmium*16", "minecraft:enchanted_golden_apple*1").xp(400);
 
         c.quest("concord", 2, 1.5).title("Concord").icon("allclear:concord_ingot").optional().after("bunkers")
@@ -93,7 +95,7 @@ final class Ch5Keystone {
         c.quest("listener", 5.5, 3).title("The First Listener").icon("minecraft:sculk_shrieker").shape("gear").size(1.5).after("field_log")
                 .subtitle("Where they learned it")
                 .todo("Wear your Vigil suit. Follow the arrow down to an Ancient City and step on Sculk Shriekers until The First Listener (the Warden) comes. Kill it; be within 48 blocks.")
-                .desc("A footnote in the field log: before the Truce, the war built something to hunt in the dark by sound alone. The Restless hear the way they do because of it.",
+                .desc("Before the Truce, the war built something to hunt in the dark by sound alone. The Restless hear the way they do because of it.",
                         "",
                         "&6Find a deep city of sculk and put the First Listener down.&r")
                 .more("Deep under mountains, below the deepslate line. An Explorer's Compass can point to an Ancient City. Shriekers call it up; every step you take, it hears.",

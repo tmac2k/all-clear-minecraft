@@ -62,6 +62,7 @@ public final class ChapterStart {
         long day = level.getDayTime() / 24000L;
         d.putLong("WakeDay", day - (DAY - 1));
         d.putLong("DuskDay", day - 3);
+        d.putBoolean("HuntSent", true);   // the first hunt is behind them
         if (!d.contains(Welcome.FIRST_KEY)) d.putString(Welcome.FIRST_KEY, "hopeful");
         for (String t : LandingPoint.SKIPPED_THOUGHTS) Thoughts.mark(p, t);
         boolean kitted = Story.has(p, "relay_online");

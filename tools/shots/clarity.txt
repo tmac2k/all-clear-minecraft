@@ -1,0 +1,170 @@
+# The clarity pass in the running pack (docs/clarity-next-steps.md): long cards, arrows, the compass, the wait at chapters 4, 5 and 8,
+# two quest pages, and the Survey Flyer's trip to CANOPY. Read the answers from the log: [SHOTS] await, card, has, slow, fly.
+world shots_clarity 20261224
+wait 500
+run allclear intro world off
+wait 60
+state
+shot cl_00_first
+slow reset
+wait 200
+slow idle
+run allclear chapter force 2
+wait 400
+has minecraft:compass
+await follow 200
+shot cl_01_follow
+leave
+wait 100
+rejoin
+wait 500
+has minecraft:compass
+card rejoined
+run advancement grant @s only allclear:story/first_report
+run advancement grant @s only allclear:story/settler_talked
+run advancement grant @s only allclear:story/settlement_reached
+run advancement grant @s only allclear:story/truce_book
+run allclear chapter force 3
+wait 40
+card ch3
+shot cl_02_porchlight
+run advancement grant @s only allclear:story/porchlight_aboard
+run advancement grant @s only allclear:story/porchlight_bunk
+run advancement grant @s only allclear:story/beacon_placed
+run allclear scene beacon
+wait 40
+card base
+shot cl_03_base
+run advancement grant @s only allclear:story/base_mining
+run advancement grant @s only allclear:story/base_power
+run advancement grant @s only allclear:story/landing_marked
+wait 40
+card suit
+shot cl_04_suit
+guiscale 4
+wait 20
+shot cl_04_suit_scale4
+guiscale 3
+run give @s allclear:cradlium_helmet
+run give @s allclear:cradlium_chestplate
+run give @s allclear:cradlium_leggings
+run give @s allclear:cradlium_boots
+wait 40
+card landing
+shot cl_05_landing
+run difficulty easy
+slow reset
+wait 200
+slow before_ch4
+run allclear chapter force 4
+await holds 3000
+shot cl_06_holds
+gomarker 0
+wait 60
+shot cl_06b_hold
+seekchoir
+shot cl_07_choir
+gomarker 1
+wait 60
+breakmarker
+wait 130
+card heart_broken
+run give @s allclear:cradlium_pickaxe
+wait 30
+card shards_in_old_hold
+run tp @s ~260 200 ~
+wait 40
+await shards 3000
+shot cl_08_shards
+run give @s allclear:vigilite_lens
+run give @s allclear:vigilite_shard 4
+wait 40
+card vigil_ingots
+shot cl_09_vigil_ingots
+run give @s allclear:vigilite_ingot 4
+wait 40
+card pattern
+shot cl_10_pattern
+run give @s allclear:vigil_upgrade_template
+run give @s allclear:vigilite_plating
+wait 40
+card vigil_suit
+shot cl_11_vigil_suit
+slow reset
+wait 200
+slow before_ch5
+run allclear chapter force 5
+await bunker 1200
+shot cl_12_bunker
+run advancement grant @s only allclear:story/bunker_found
+run advancement grant @s only allclear:story/seven_days_seen
+await protocol 300
+gomarker 1
+wait 60
+card at_lectern
+usemarker
+wait 30
+close
+wait 30
+card book_read
+shot cl_13_rack
+usemarker
+wait 40
+close
+wait 20
+card core_taken
+run advancement grant @s only allclear:story/protocol_read
+run advancement grant @s only allclear:story/field_log_read
+run advancement grant @s only allclear:story/core_taken
+await first_listener 4000
+shot cl_14_first_listener
+run tp @s ~ 200 ~
+slow reset
+wait 200
+slow before_ch6
+run allclear chapter force 6
+await fluix 3000
+shot cl_15_fluix
+slow reset
+wait 200
+slow before_ch8
+run allclear chapter force 8
+await silo 3000
+shot cl_16_silo
+run allclear chapter force 9
+wait 40
+card keystone
+shot cl_17_keystone
+guiscale 4
+wait 20
+shot cl_17_keystone_scale4
+guiscale 3
+run ftbquests editing_mode true
+wait 20
+quests 2DC068366DDE5591
+wait 40
+shot cl_20_quantum
+key right
+wait 10
+scroll -3
+wait 20
+shot cl_21_quantum_b
+close
+wait 10
+quests 221B7416764A56A4
+wait 40
+shot cl_22_hunt
+scroll -3
+wait 20
+shot cl_23_hunt_b
+close
+run allclear chapter force 6
+run tp @s 0 200 0
+wait 100
+fly canopy
+wait 40
+shot cl_30_landed
+view back
+wait 20
+shot cl_31_landed_back
+quit

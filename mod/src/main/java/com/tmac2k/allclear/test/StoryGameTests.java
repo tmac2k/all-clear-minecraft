@@ -741,6 +741,10 @@ public final class StoryGameTests {
         var beacon = new net.minecraft.core.BlockPos(6, 2, 6);
         h.setBlock(beacon, com.tmac2k.allclear.registry.StoryItems.SURVEY_BEACON.get());
         h.setBlock(9, 2, 6, net.minecraft.world.level.block.Blocks.FURNACE);
+        var above = new net.minecraft.core.BlockPos(6, 13, 6);   // 11 up: "within 12 blocks" is up and down too
+        h.setBlock(above, net.minecraft.world.level.block.Blocks.BARREL);
+        h.assertTrue(com.tmac2k.allclear.story.MiningBase.scan(h.getLevel(), h.absolutePos(beacon)).storage(), "a barrel 11 blocks up counts");
+        h.setBlock(above, net.minecraft.world.level.block.Blocks.AIR);
         var status = com.tmac2k.allclear.story.MiningBase.scan(h.getLevel(), h.absolutePos(beacon));
         h.assertTrue(status.smelting() && !status.drill() && !status.power(), "furnace is smelting, nothing else yet: " + status);
         ServerPlayer p = survivor(h);
@@ -762,6 +766,39 @@ public final class StoryGameTests {
             } finally {
                 remove(h, p);
             }
+        });
+    }
+
+    /** Quit seconds after placing the first beacon: nothing comes while away, and STEWARD's help comes once they're back at it. */
+    @GameTest(template = PLATFORM, batch = "beacon_back", timeoutTicks = 1200)
+    public static void helpMissedByLeavingComesBackAtTheBeacon(GameTestHelper h) {
+        for (int x = 1; x <= 11; x++) for (int z = 1; z <= 11; z++) {
+            h.setBlock(x, 1, z, net.minecraft.world.level.block.Blocks.STONE);
+            for (int y = 2; y <= 4; y++) h.setBlock(x, y, z, net.minecraft.world.level.block.Blocks.AIR);
+        }
+        var beacon = new net.minecraft.core.BlockPos(6, 2, 6);
+        h.setBlock(beacon, com.tmac2k.allclear.registry.StoryItems.SURVEY_BEACON.get());
+        var at = h.absolutePos(beacon);
+        var box = new net.minecraft.world.phys.AABB(at).inflate(8);
+        ServerPlayer first = survivor(h);
+        first.moveTo(at.getX() + 2.5, at.getY(), at.getZ() + 0.5, 0F, 0F);
+        com.tmac2k.allclear.story.MiningBase.onBeaconPlaced(first, at);
+        h.runAfterDelay(20, () -> remove(h, first));
+        h.runAfterDelay(260, () -> {
+            h.assertTrue(!com.tmac2k.allclear.story.MiningBase.scan(h.getLevel(), at).storage(), "nothing comes for a player who has left");
+            ServerPlayer back = survivor(h);
+            back.moveTo(at.getX() + 2.5, at.getY(), at.getZ() + 0.5, 0F, 0F);
+            Story.award(back, "beacon_placed");   // as their save remembers
+            h.runAfterDelay(800, () -> {
+                try {
+                    h.assertTrue(Story.has(back, "steward_cache") && com.tmac2k.allclear.story.MiningBase.scan(h.getLevel(), at).storage(), "the cache comes");
+                    int settlers = h.getLevel().getEntitiesOfClass(com.tmac2k.allclear.entity.FacsimileEntity.class, box).size();
+                    h.assertTrue(Story.has(back, "base_settlers") && settlers == 2, "and two settlers, once: " + settlers);
+                    h.succeed();
+                } finally {
+                    remove(h, back);
+                }
+            });
         });
     }
 

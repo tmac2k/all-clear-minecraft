@@ -970,6 +970,7 @@ public final class Horizon {
                     d.setDirty();
                     continue;
                 }
+                if (!Builder.canDraw(level, cx, cz)) continue;
                 double best = Double.MAX_VALUE;
                 for (ServerPlayer p : level.players()) {
                     double dx = p.getX() - ((cx << 4) + 8), dz = p.getZ() - ((cz << 4) + 8);
@@ -980,7 +981,8 @@ public final class Horizon {
             }
         if (todo == null) return;
         todo.sort(java.util.Comparator.comparingLong(a -> a[0]));
-        for (int i = 0; i < Math.min(DRAWS_PER_PASS, todo.size()); i++) drawChunk(level, d, (int) todo.get(i)[1], (int) todo.get(i)[2]);
+        long since = System.nanoTime();
+        for (int i = 0; i < Math.min(DRAWS_PER_PASS, todo.size()) && (i == 0 || !Builder.passSpent(since)); i++) drawChunk(level, d, (int) todo.get(i)[1], (int) todo.get(i)[2]);
         relight(level, d);
         mend(level, d);
     }

@@ -108,12 +108,22 @@ public final class Keystone {
         var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         var start = level.structureManager().getStructureWithPieceAt(player.blockPosition(), registry.get(BUNKER));
         if (!start.isValid() || !(start.getPieces().get(0) instanceof BuildPiece piece)) return;
+        if (AllClearState.get(level).has(CUSTODIAN_DOWN)) {
+            alreadyDown(player);
+            return;
+        }
         var guard = guard(level, home(piece.origin(), piece.rot(), player.blockPosition()), piece.getBoundingBox());
         // The first time each player meets it: it has heard them, and they know something is awake.
         if (guard != null && Story.award(player, "custodian_woke")) {
             guard.setTarget(player);
             Thoughts.think(player, "custodian");
         }
+    }
+
+    /** One Custodian wakes per world: a player who comes after another put it down gets its quests by finding it so. */
+    static void alreadyDown(ServerPlayer player) {
+        boolean woke = Story.award(player, "custodian_woke"), down = Story.award(player, "custodian_down");
+        if (woke || down) Thoughts.think(player, "custodian_gone");
     }
 
     /**

@@ -279,6 +279,9 @@ public final class StoryEvents {
             Scenes.after(player, 400, () -> player.displayClientMessage(
                     Component.translatable("message.allclear.book_prompt").withStyle(ChatFormatting.GOLD), true));
         }
+        // Boss credit earned while away, or before the quest book shared it.
+        if (huntDown(player, data(player))) Story.award(player, "packleader_down");
+        if (Bestiary.kills(player, Bestiary.Kind.CUSTODIAN) > 0) Story.award(player, "custodian_down");
         LandingPoint.onLogin(player);   // E S8: a world that starts mid-story
         Scenes.after(player, 60, () -> QuestBook.catchUp(player));   // worlds already stuck behind an unticked page
     }
@@ -396,6 +399,7 @@ public final class StoryEvents {
                 if (inv.contains(new ItemStack(alloy))) Endings.onCrafted(player, new ItemStack(alloy));
             }
         }
+        if (Story.has(player, "trail_found") && !Story.has(player, "trail_page") && player.tickCount % 20 == 0) emptyPages(player, level);
         if (!Story.has(player, "trail_page")) {
             for (ItemStack s : player.getInventory().items) {
                 var book = s.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
@@ -408,8 +412,30 @@ public final class StoryEvents {
         }
     }
 
+    /** Story data: the page chests (a bit each) this player has stood by and found without a page. */
+    static final String PAGES_GONE = "TrailPagesGone";
+
+    /**
+     * Beside a page flag with no page left there: the arrow moves on to the next. With none left anywhere (the ground had
+     * no room for the chests, or teammates took all three) the step is passed, since the radio waits on it.
+     */
+    static void emptyPages(ServerPlayer player, ServerLevel level) {
+        CompoundTag d = data(player);
+        int gone = d.getInt(PAGES_GONE);
+        boolean left = false, any = false;
+        for (var m : com.tmac2k.allclear.worldgen.CrewTrailFeature.markers(level.getSeed())) {
+            if (m.page() == 0) continue;
+            any = true;
+            double dx = m.x() + 0.5 - player.getX(), dz = m.z() + 0.5 - player.getZ();
+            if ((gone >> m.page() & 1) == 0 && dx * dx + dz * dz < 8 * 8 && !com.tmac2k.allclear.worldgen.CrewTrailFeature.hasPage(level, m)) gone |= 1 << m.page();
+            if ((gone >> m.page() & 1) == 0) left = true;
+        }
+        if (gone != d.getInt(PAGES_GONE)) d.putInt(PAGES_GONE, gone);
+        if (any && !left) Story.award(player, "trail_page");
+    }
+
     /** Day one and the first nights, measured from this player's wake day. */
-    private static void dayOne(ServerPlayer player, ServerLevel level) {
+    static void dayOne(ServerPlayer player, ServerLevel level) {
         long wakeDay = wakeDay(player);
         if (wakeDay < 0) return;
         long now = level.getDayTime(), day = now / 24000L, t = now % 24000L;
@@ -505,8 +531,11 @@ public final class StoryEvents {
         }
         // The warning comes on the hunt night itself, as the light goes (it had been a night early).
         if (day == huntDay && t >= SUNSET - 2400 && t < HUNT_STARTS) Thoughts.think(player, "hunt_coming");
-        if (day == huntDay && t >= HUNT_STARTS && !d.getBoolean("HuntSent")) {
+        // Away that night (in the Nether, or logged out): it comes the first night they are back, while the story still waits on it.
+        boolean late = day > huntDay && AllClearState.get(level).getChapter() <= 3 && !huntDown(player, d);
+        if ((day == huntDay || late) && t >= HUNT_STARTS && !d.getBoolean("HuntSent")) {
             d.putBoolean("HuntSent", true);
+            if (late) for (String k : new String[] {"HuntRerunDay", "HuntRerunSent", "HuntDusk"}) d.putLong(k, day);   // tonight is the hunt night
             Ledger.add(player, Ledger.HUNTS);   // C6
             spawnPack(level, player, MissionProfile.of(level).firstHunt(), true, leader -> d.putUUID("HuntLeader", leader.getUUID()));
             farCall(player, 1.0F);
@@ -578,13 +607,13 @@ public final class StoryEvents {
             // One base, one pack: a teammate close by already drew tonight's re-run.
             if (rerunNear(level, player, day)) return;
             d.putLong("HuntRerunPackDay", day);
-            if (leaderDead) {
-                // The old leader is confirmed dead (not by a player): a new one leads this pack.
+            if (leader == null) {
+                // Dead (not by a player), or left behind somewhere that isn't loaded: a new one leads this pack, as the player is told.
                 spawnPack(level, player, MissionProfile.of(level).firstHunt(), true, l -> d.putUUID("HuntLeader", l.getUUID()));
             } else {
-                // Still out there (loaded or not): it sends a new pack in, and comes itself if it can hear.
+                // Still about: it sends a new pack in, and comes itself if it can hear.
                 spawnPack(level, player, 4, false);
-                if (leader != null) leader.hearNoise(player.blockPosition(), false);
+                leader.hearNoise(player.blockPosition(), false);
             }
         }
     }
@@ -661,6 +690,7 @@ public final class StoryEvents {
             if (p == killer || ownLeader || near || pending) {
                 d.putBoolean("HuntLeaderDown", true);
                 state.firstTime(HUNT_DOWN_KEY + p.getStringUUID());
+                Story.award(p, "packleader_down");   // Hunt Night in the quest book, for everyone who shares the kill
             }
         }
     }
@@ -783,6 +813,7 @@ public final class StoryEvents {
         if (event.getEntity() instanceof ServerPlayer reader
                 && event.getLevel().getBlockEntity(event.getPos()) instanceof net.minecraft.world.level.block.entity.LecternBlockEntity lectern) {
             Keystone.onLectern(reader, lectern);
+            Welcome.onLectern(reader, lectern);
             Archive.onLectern(reader, lectern);   // the quest book's Archive (game plan 11.5)
         }
         // Shipments: sneaking with an item skips the block's own use, so the relay is handled here, on both
@@ -934,7 +965,12 @@ public final class StoryEvents {
             data(fk).putInt("ForgottenKilled", data(fk).getInt("ForgottenKilled") + 1);   // E S4
         if (event.getEntity() instanceof com.tmac2k.allclear.entity.CustodianEntity
                 && event.getSource().getEntity() instanceof ServerPlayer killer) {
-            Thoughts.think(killer, "custodian_down");
+            // Shared, like the other bosses: the killer and everyone close enough to have fought it.
+            for (ServerPlayer p : killer.server.getPlayerList().getPlayers())
+                if (p == killer || !p.isSpectator() && p.level() == event.getEntity().level() && p.distanceTo(event.getEntity()) <= 48) {
+                    Story.award(p, "custodian_down");
+                    Thoughts.think(p, "custodian_down");
+                }
             StoryRecord.emit(killer, "boss", "who", "custodian", "result", "down");   // E S1
         }
         // The First Listener (the Warden, chapter 5) and the Armistice (the Wither, chapter 6): however it dies,

@@ -142,13 +142,28 @@ public final class FlightHome {
 
     // ---------------------------------------------------------------- the decision, then the window
 
+    /** An ending chosen whose window has not opened yet: kept in player data, because the lines before it are not. */
+    static final String OWED = "FlightOwed";
+
+    /** The ending is chosen: its window is owed until {@link #begin} opens it, whatever happens to the lines in between. */
+    public static void owe(ServerPlayer p, String ending) {
+        if (!Story.has(p, "flight_window")) StoryEvents.data(p).putString(OWED, ending);
+    }
+
+    /** Back after a logout, a restart or a death during the ending's lines, which drop the step that opens the window: open it now. */
+    public static void resume(ServerPlayer p) {
+        String ending = StoryEvents.data(p).getString(OWED);
+        if (!ending.isEmpty()) Scenes.after(p, 100, () -> begin(p, ending));
+    }
+
     /**
      * Called once the ending's lines at the Keystone are said: Marian's launch window, and the night before it.
      * Tonight if enough of it is left, else tomorrow night; first light ends it.
      */
     public static void begin(ServerPlayer p, String ending) {
-        if (!Story.award(p, "flight_window")) return;
         CompoundTag d = StoryEvents.data(p);
+        d.remove(OWED);
+        if (!Story.award(p, "flight_window")) return;
         long[] w = window(p.level().getDayTime());
         d.putString(ENDING, ending);
         d.putLong(START, w[0]);
@@ -178,14 +193,18 @@ public final class FlightHome {
         if (!(event.getEntity() instanceof ServerPlayer p) || p.tickCount % 20 != 7) return;
         if (!Story.has(p, "flight_window")) return;
         boolean earth = p.level().dimension() == Level.OVERWORLD;
-        if (earth && !p.isSpectator()) {
-            CompoundTag d = StoryEvents.data(p);
-            d.putDouble(EARTH_X, p.getX());
-            d.putDouble(EARTH_Y, p.getY());
-            d.putDouble(EARTH_Z, p.getZ());
-        }
+        if (earth && !p.isSpectator()) markEarth(p);
         if (!Story.has(p, "last_night_survived")) lastNight(p, earth);
         else if (earth && Story.has(p, "homecoming")) afterwards(p);
+    }
+
+    /** Where they last stood on Earth. Not while riding: a rocket is hundreds of blocks up before it leaves, and the crew are by the pad. */
+    static void markEarth(ServerPlayer p) {
+        CompoundTag d = StoryEvents.data(p);
+        if (p.isPassenger() && d.contains(EARTH_X)) return;
+        d.putDouble(EARTH_X, p.getX());
+        d.putDouble(EARTH_Y, p.getY());
+        d.putDouble(EARTH_Z, p.getZ());
     }
 
     /** The night's beats by world time: dusk, the waves, first light. */
@@ -272,7 +291,15 @@ public final class FlightHome {
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p) sync(p);
+        if (event.getEntity() instanceof ServerPlayer p) {
+            sync(p);
+            resume(p);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p) resume(p);
     }
 
     @SubscribeEvent
@@ -473,10 +500,7 @@ public final class FlightHome {
 
     /** Test hook: where the player last stood on Earth (the tick records it for real players). */
     public static void testMarkEarth(ServerPlayer p) {
-        CompoundTag d = StoryEvents.data(p);
-        d.putDouble(EARTH_X, p.getX());
-        d.putDouble(EARTH_Y, p.getY());
-        d.putDouble(EARTH_Z, p.getZ());
+        markEarth(p);
     }
 
     /** Test hook: what the last night sends for an ending. */

@@ -780,7 +780,7 @@
 			shape: "gear"
 			size: 1.5d
 			tasks: [
-				{ entity: "allclear:custodian", id: "4B58E23BE6EB8CF0", type: "kill", value: 1L }
+				{ advancement: "allclear:story/custodian_down", criterion: "", icon: { id: "minecraft:iron_block" }, id: "4B58E23BE6EB8CF0", type: "advancement" }
 			]
 			x: 39.125d
 			y: 3.0d

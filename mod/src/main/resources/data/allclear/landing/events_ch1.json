@@ -1,4 +1,4 @@
 {
-  "events": ["seats_seen", "step_outside", "read_log", "shelter_sealed", "shelter_solid", "shelter_lit", "bunk", "first_dusk", "first_dawn", "trail_found", "trail_page", "radio_called"],
+  "events": ["seats_seen", "step_outside", "read_log", "shelter_sealed", "shelter_solid", "shelter_lit", "bunk", "first_dusk", "first_dawn", "packleader_down", "trail_found", "trail_page", "radio_called"],
   "tasks": ["2033108CC86EBAD6", "4D528E8CC2849B5F", "2AA13B412673A27D", "2AA13A412673A0CA", "2EC87CBBE17F6CCD", "28F6D5246097DBAF", "28D5DB7103B7CBE2", "1B878F2E14820021", "3DD6DC88099C9C08", "081B496A2A353FAF", "08B444A1682CD475", "7E98D01D0FA9AEBA", "7C9CFAD0ADE5F082", "368BA50895715909", "7ABA062A3C026EC6", "709DAC7AE4989646", "709DAD7AE49897F9", "26EC97200B0239EE", "49A5FF2A665BE731", "52CB0811B512053C", "14D7F3B609965264", "1968B6865DCA7D0B", "70D59BA3BC8684E2"]
 }

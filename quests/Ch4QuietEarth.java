@@ -84,8 +84,8 @@ final class Ch4QuietEarth {
         // Game plan 30 (chapter 4 thin): a holds branch, all optional, on events and kills that already exist.
         c.quest("elder", 4, 3).title("Who Keeps a Hold").icon("minecraft:bell").optional().after("hold")
                 .subtitle("The Elder")
-                .todo("Optional. Kill an Elder, the tougher Restless that lives inside every hold.")
-                .desc("Every hold has one or two Elders: as tough as a Packleader, without the noise about it.",
+                .todo("Optional. Kill an Elder, the tougher Restless that lives inside some holds. An Illager Fort or a Plague Asylum has one.")
+                .desc("Some holds have an Elder or two: as tough as a Packleader, without the noise about it.",
                         "",
                         "Kill one, by day if you're wise, before the hold wakes round it.")
                 .event("elder_killed", "Kill a hold's Elder")

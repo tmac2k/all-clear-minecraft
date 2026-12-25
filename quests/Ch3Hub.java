@@ -71,7 +71,7 @@ final class Ch3Hub {
                 .more("One batch makes 16 and takes 20 million FE. The Armistice Star (the Wither's Nether Star) is used up, and the Keystone Cell needs another, so plan on two.",
                         "",
                         "&7Freed Mori, your geologist? Sneak and right-click to settle him by an energizing orb with diamonds, Vigilite shards and redstone blocks in a chest, and he grows two a day.")
-                .desc("", "&7STEWARD may offer some in chat, after you send an all-is-well report. It will cost you.")
+                .desc("", "&7STEWARD may offer some in chat, after you send an all-is-well report. Put it in the Keystone and you lose one ending, One Line.")
                 .item("powah:crystal_nitro", 4)
                 .loot("tier3").xp(100);
         c.quest("overcharged", 1.5, 7.5).title("Overcharged Crystals").icon("oritech:overcharged_crystal").after("ch6.voice").hideLines()
@@ -97,7 +97,7 @@ final class Ch3Hub {
                 .subtitle("AE2")
                 .todo("Have 2 Quantum Entangled Singularities (AE2): make a Singularity in a Matter Condenser, drop it on the ground with Ender Dust, and blow them up with TNT.")
                 .desc("Two quantum entangled singularities: one thing in two places. See the AE2 manual: a singularity from a condenser, then a controlled explosion.")
-                .desc("", "&7STEWARD may offer a pair in chat, after you send an all-is-well report. It will cost you.")
+                .desc("", "&7STEWARD may offer a pair in chat, after you send an all-is-well report. Put it in the Keystone and you lose one ending, One Line.")
                 .item("ae2:quantum_entangled_singularity", 2)
                 .loot("tier3").xp(150);
         // The Uplink also takes AE2's end game (playtest, Dec 5): a Quantum Computer and an Assembler Matrix, built,
@@ -117,7 +117,7 @@ final class Ch3Hub {
                         "",
                         "1. Build an Assembler Matrix. The Uplink then tunes itself while you carry it.",
                         "",
-                        "2. Or let Voss, the systems engineer you freed from a Crew Pod, do it. Craft the Uplink from its recipe in JEI now, before its page opens. Lead Voss next to your Long-Range Relay and sneak + right-click so they stay. Put the Uplink in a chest beside them. Voss tunes it in a day or so.")
+                        "2. Or let Voss, the systems engineer you freed from a Crew Pod, do it. Craft the Uplink from its recipe in JEI now, before its page opens. Lead Voss next to your Long-Range Relay and sneak + right-click so he stays. Put the Uplink in a chest beside him. Voss tunes it in a day or so.")
                 .event("quantum_computer_formed", "Stand by a formed Quantum Computer")
                 .loot("tier3").xp(250);
         c.quest("assembler_matrix", -2.2, -6.2).title("Assembler Matrix").icon("extendedae:assembler_matrix_crafter").after("ch6.fluix").hideLines()
@@ -140,7 +140,7 @@ final class Ch3Hub {
         c.quest("uplink_ready", -2.0, -3.5).title("Ready to Tune").icon("minecraft:compass").after("assembler_matrix", "voss_tunes").anyOf().hideLines()
                 .subtitle("The Matrix, or Voss")
                 .todo("Click the checkmark under Tasks. It opens once your Assembler Matrix works, or once Voss, your crew's systems engineer, has tuned an Uplink for you.")
-                .desc("Either a working Assembler Matrix, or Voss with a day to spare. For Voss: build the Quantum Computer, craft the Uplink, settle Voss by your Long-Range Relay (sneak and right-click), and put the Uplink in a chest beside them.")
+                .desc("Either a working Assembler Matrix, or Voss with a day to spare. For Voss: build the Quantum Computer, craft the Uplink, settle Voss by your Long-Range Relay (sneak and right-click), and put the Uplink in a chest beside him.")
                 .check()
                 .xp(10);
         c.quest("uplink", -3.5, -3.5).title("Marian Colony Uplink").icon("allclear:marian_uplink").shape("hexagon").size(1.5).after("ch6.contact", "singularity", "quantum_computer", "uplink_ready")
@@ -164,7 +164,7 @@ final class Ch3Hub {
                         "",
                         "Open now. The seal itself waits on Mandate.")
                 .more("&7Freed Haddad, your captain? Sneak and right-click to settle him by a press with Incomplete Precision Mechanisms and Golden Sheets in a chest, and he finishes four a day by hand.")
-                .desc("", "&7STEWARD may offer some in chat, after you send an all-is-well report. It will cost you.")
+                .desc("", "&7STEWARD may offer some in chat, after you send an all-is-well report. Put it in the Keystone and you lose one ending, One Line.")
                 .item("create:precision_mechanism", 4)
                 .loot("tier3").xp(150);
         c.quest("mandate_seal", -5, -1.2).title("Mandate Seal").icon("allclear:mandate_seal").shape("hexagon").size(1.5).after("ch7.mandate", "mechanisms", "relics.harbinger").anyOf()
@@ -185,7 +185,7 @@ final class Ch3Hub {
                         "",
                         "Open now. Start early: it goes into the Vesper Seal, and it takes the longest of all.")
                 .more("&7Freed Castillo, your medic? Sneak and right-click to settle her by your fission reactor with 4 lead ingots and a Hexium shard in a chest, and she makes one for you, at most one every 3 days.")
-                .desc("", "&7STEWARD may offer one in chat, after you send an all-is-well report. It will cost you.")
+                .desc("", "&7STEWARD may offer one in chat, after you send an all-is-well report. Put it in the Keystone and you lose one ending, One Line.")
                 .item("mekanism:pellet_polonium", 1)
                 .loot("tier4").xp(300);
         c.quest("vesper_seal", -5, 1.2).title("Vesper Seal").icon("allclear:vesper_seal").shape("hexagon").size(1.5).after("ch7.vesper", "polonium", "relics.ignis").anyOf()

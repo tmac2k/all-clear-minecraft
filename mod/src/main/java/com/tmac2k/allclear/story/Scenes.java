@@ -123,6 +123,7 @@ public final class Scenes {
         FacilityHardware.SITES.clear();
         TutorialRelay.SEALED.clear();
         StoryEvents.clearAll();
+        MiningBase.clearAll();
         Motif.clearAll();
         Ambience.clearAll();
         FacilityLife.clearAll();

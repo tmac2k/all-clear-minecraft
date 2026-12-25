@@ -1,0 +1,50 @@
+# Every chapter title, at the default window and the longest again at full HD: none may run off the screen.
+world shots_titles 20261224
+wait 400
+run allclear intro world off
+wait 40
+run allclear chapter force 1
+wait 45
+shot cl_title_1
+wait 100
+run allclear chapter force 2
+wait 45
+shot cl_title_2
+wait 100
+run allclear chapter force 3
+wait 45
+shot cl_title_3
+wait 100
+run allclear chapter force 4
+wait 45
+shot cl_title_4
+wait 100
+run allclear chapter force 5
+wait 45
+shot cl_title_5
+wait 100
+run allclear chapter force 6
+wait 45
+shot cl_title_6
+wait 100
+run allclear chapter force 7
+wait 45
+shot cl_title_7
+wait 100
+run allclear chapter force 8
+wait 45
+shot cl_title_8
+wait 100
+run allclear chapter force 9
+wait 45
+shot cl_title_9
+wait 100
+run allclear chapter force 3
+wait 20
+size 1920 1080
+wait 40
+run allclear chapter force 4
+wait 45
+shot cl_title_4_hd
+wait 20
+quit

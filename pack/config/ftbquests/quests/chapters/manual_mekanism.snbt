@@ -140,7 +140,7 @@
 		}
 		{
 			dependencies: ["1B5662D10F493182"]
-			icon: { id: "mekanism:fusion_reactor_controller" }
+			icon: { id: "mekanismgenerators:fusion_reactor_controller" }
 			id: "24A87CC0FAB2695F"
 			optional: true
 			rewards: [
@@ -148,7 +148,7 @@
 				{ id: "71FC6976862DDF97", type: "xp", xp: 400 }
 			]
 			tasks: [
-				{ id: "3893F77206CA6BA2", item: { count: 1, id: "mekanism:fusion_reactor_controller" }, type: "item" }
+				{ id: "3893F77206CA6BA2", item: { count: 1, id: "mekanismgenerators:fusion_reactor_controller" }, type: "item" }
 			]
 			x: 12.0d
 			y: 1.0d

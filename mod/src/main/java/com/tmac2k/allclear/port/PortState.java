@@ -61,7 +61,7 @@ public final class PortState {
         for (int cx = (o.getX() - 66) >> 4; cx <= (o.getX() + 108) >> 4 && done < CHUNKS_PER_PASS; cx++)
             for (int cz = (o.getZ() - 60) >> 4; cz <= (o.getZ() + 60) >> 4 && done < CHUNKS_PER_PASS; cz++) {
                 long key = ChunkPos.asLong(cx, cz);
-                if (level.getChunkSource().getChunkNow(cx, cz) == null) continue;
+                if (!Builder.canDraw(level, cx, cz)) continue;
                 if (!d.tidied(key)) {
                     if (done >= 2) continue;   // a full redraw is heavy: two a pass
                     // Ice spikes and plants rooted in a neighbouring chunk land on the apron after it is drawn: draw it again, once.

@@ -45,7 +45,7 @@ final class Bounties {
 
         c.quest("hold", 2, 2).title("Clear a Hold").icon("minecraft:cobblestone_wall").optional().hidden().repeatable().teamReward().after("ch4.hold")
                 .subtitle("Its Elder and its sleepers")
-                .todo("Optional, repeatable. Kill 1 Elder or Packleader and 12 Restless; a hold by day has both. Resets about two game days after you claim it.")
+                .todo("Optional, repeatable. Kill 1 Elder or Packleader and 12 Restless; an Illager Fort by day has both. Resets about two game days after you claim it.")
                 .desc("Go in by day while they doze. Take the Elder, then the rest, one at a time, before the noise wakes the next.")
                 .kill("allclear:packleader", 1, "Kill an Elder").kill("allclear:restless", 12, "Kill 12 Restless")
                 .loot("tier2").loot("hold").xp(150).cooldown(2400);

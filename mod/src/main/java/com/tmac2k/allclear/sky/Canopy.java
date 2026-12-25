@@ -423,7 +423,7 @@ public final class Canopy {
                 long key = ChunkPos.asLong(ox + cx, oz + cz);
                 boolean drawn = d.applied.containsKey(key);
                 if (drawn && d.applied.get(key) == bits) continue;
-                if (level.getChunkSource().getChunkNow(ox + cx, oz + cz) == null) continue;
+                if (!com.tmac2k.allclear.worldgen.Builder.canDraw(level, ox + cx, oz + cz)) continue;
                 if (drawn) {
                     // A door that could not shut on somebody is tried again next pass.
                     if (relight(level, d, cells().get(ChunkPos.asLong(cx, cz)))) d.applied.put(key, bits);
@@ -440,7 +440,8 @@ public final class Canopy {
             }
         if (todo == null) return;
         todo.sort(java.util.Comparator.comparingLong(a -> a[0]));
-        for (int i = 0; i < Math.min(FULL_DRAWS_PER_PASS, todo.size()); i++) {
+        long since = System.nanoTime();
+        for (int i = 0; i < Math.min(FULL_DRAWS_PER_PASS, todo.size()) && (i == 0 || !com.tmac2k.allclear.worldgen.Builder.passSpent(since)); i++) {
             int cx = (int) todo.get(i)[1], cz = (int) todo.get(i)[2];
             CanopyStation.draw(level, o, cx, cz, bits);
             if (relight(level, d, cells().get(ChunkPos.asLong(cx - ox, cz - oz)))) d.applied.put(ChunkPos.asLong(cx, cz), bits);

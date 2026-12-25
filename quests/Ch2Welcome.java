@@ -93,11 +93,11 @@ final class Ch2Welcome {
 
         c.quest("gift", 4, 1.5).title("The Gift of the Truce").icon("minecraft:lectern").after("gate")
                 .subtitle("Read the Hall's books")
-                .todo("Take the book The Gift of the Truce from a lectern in the Hall (the big white building at the north end) into your inventory.")
-                .desc("Three lecterns in the Hall, and a book inside every front door. Take the one called &6The Gift of the Truce&r.",
+                .todo("Read or take the book The Gift of the Truce at its lectern in the Hall, the big white building at the north end.")
+                .desc("There are three lecterns in the Hall. Read the book called &6The Gift of the Truce&r.",
                         "",
                         "Read it carefully.")
-                .event("truce_book", "Take The Gift of the Truce from a lectern in the Hall")
+                .event("truce_book", "Read or take The Gift of the Truce in the Hall")
                 .xp(60);
 
         c.quest("clue_patch", 4, -3).title("A Patch on a Shelf").icon("allclear:crew_patch_1").optional().after("gate")

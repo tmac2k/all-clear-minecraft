@@ -61,6 +61,54 @@ public final class QuestLineGameTests {
         h.succeed();
     }
 
+    /** The Hall has one copy of the settlers' book: reading it where it lies counts for everybody. */
+    @GameTest(template = "platform", batch = "questline")
+    public static void theSettlersBookCountsAtItsLectern(GameTestHelper h) {
+        var book = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WRITTEN_BOOK);
+        book.set(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT, new net.minecraft.world.item.component.WrittenBookContent(
+                net.minecraft.server.network.Filterable.passThrough("The Gift of the Truce"), "STEWARD", 0, java.util.List.of(), true));
+        var pos = new net.minecraft.core.BlockPos(2, 2, 4);
+        h.setBlock(pos, net.minecraft.world.level.block.Blocks.LECTERN);
+        var lectern = (net.minecraft.world.level.block.entity.LecternBlockEntity) h.getBlockEntity(pos);
+        lectern.setBook(book);
+        var first = h.makeMockServerPlayerInLevel();
+        var second = h.makeMockServerPlayerInLevel();
+        com.tmac2k.allclear.story.Welcome.onLectern(first, lectern);
+        com.tmac2k.allclear.story.Welcome.onLectern(second, lectern);
+        h.assertTrue(Story.has(first, "truce_book") && Story.has(second, "truce_book"), "both readers have read the book");
+        h.succeed();
+    }
+
+    /** Away on the first hunt night (the Nether, logged out): the hunt and its Packleader come the first night back, once. */
+    @GameTest(template = "platform", batch = "questline_hunt")
+    public static void aMissedHuntComesTheFirstNightBack(GameTestHelper h) {
+        var state = com.tmac2k.allclear.world.AllClearState.get(h.getLevel().getServer());
+        int was = state.getChapter();
+        var p = h.makeMockServerPlayerInLevel();
+        var at = h.absoluteVec(new net.minecraft.world.phys.Vec3(6.5, 2, 6.5));
+        p.moveTo(at.x, at.y, at.z, 0F, 0F);
+        var d = com.tmac2k.allclear.story.StoryEvents.data(p);
+        try {
+            state.setChapter(2);
+            for (String e : new String[] {"wake", "first_dusk", "first_dawn", "survived_night_one"}) Story.award(p, e);
+            d.putLong("WakeDay", 5);
+            d.putLong("DuskDay", 5);
+            long night = 10 * 24000L + com.tmac2k.allclear.story.StoryEvents.HUNT_STARTS + 20;
+            com.tmac2k.allclear.story.StoryEventsTestAccess.nights(p, night - 3000);
+            h.assertTrue(!d.getBoolean("HuntSent"), "not by day");
+            com.tmac2k.allclear.story.StoryEventsTestAccess.nights(p, night);
+            h.assertTrue(d.getBoolean("HuntSent") && d.hasUUID("HuntLeader"), "the hunt comes, with its Packleader");
+            var leader = d.getUUID("HuntLeader");
+            com.tmac2k.allclear.story.StoryEventsTestAccess.nights(p, night + 20);
+            h.assertTrue(d.getUUID("HuntLeader").equals(leader) && d.getInt("HuntReruns") == 0, "and only one that night");
+            h.succeed();
+        } finally {
+            state.setChapter(was);
+            for (var r : h.getLevel().getEntitiesOfClass(com.tmac2k.allclear.entity.RestlessEntity.class, p.getBoundingBox().inflate(96))) r.discard();
+            h.getLevel().getServer().getPlayerList().remove(p);
+        }
+    }
+
     /** A page nobody ticked can't hold the story: each chapter's events tick the pages behind them, and the report settles its chapter. */
     @GameTest(template = "platform", batch = "questbook_behind")
     public static void eventsSettleThePagesBehindThem(GameTestHelper h) {

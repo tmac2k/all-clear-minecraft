@@ -108,6 +108,36 @@ class CardTextTest {
         assertTrue(wrong.isEmpty(), String.join("\n", wrong));
     }
 
+    /** The narrowest screen a chapter title must fit, in interface pixels: the default 854x480 window, less a margin. */
+    static final int SCREEN = 427 - 16;
+
+    /** How wide the default font draws a line at normal size, in interface pixels. */
+    static int width(String text) {
+        int n = 0;
+        for (char c : text.toCharArray()) {
+            n += "i!,.:;|'".indexOf(c) >= 0 ? 2 : "l`".indexOf(c) >= 0 ? 3 : "It[] \"".indexOf(c) >= 0 ? 4 : "fk<>(){}*".indexOf(c) >= 0 ? 5 : 6;
+        }
+        return n;
+    }
+
+    /** Titles are drawn at four times normal size and subtitles at twice, and neither one wraps. */
+    @Test
+    void everyChapterTitleFitsTheScreen() throws IOException {
+        var lang = lang();
+        List<String> wrong = new ArrayList<>();
+        for (int n = 0; n <= 9; n++) {
+            String full = lang.get("story.allclear.chapter." + n), title = lang.get("story.allclear.chapter.title." + n), sub = lang.get("story.allclear.chapter.subtitle." + n);
+            if (full == null || title == null || sub == null) {
+                wrong.add(n + ": its name, title or subtitle is missing");
+                continue;
+            }
+            if (!full.endsWith(title)) wrong.add(n + ": the title \"" + title + "\" is not the end of \"" + full + "\"");
+            if (width(title) * 4 > SCREEN) wrong.add(n + ": the title is " + width(title) * 4 + " wide and " + SCREEN + " fits: " + title);
+            if (width(sub) * 2 > SCREEN) wrong.add(n + ": the subtitle is " + width(sub) * 2 + " wide and " + SCREEN + " fits: " + sub);
+        }
+        assertTrue(wrong.isEmpty(), String.join("\n", wrong));
+    }
+
     @Test
     void noRetiredNameComesBack() throws IOException {
         List<String> wrong = new ArrayList<>();

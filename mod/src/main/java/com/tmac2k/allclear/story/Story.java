@@ -108,9 +108,13 @@ public final class Story {
         return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
     }
 
+    /** The most mods the "new tools" line names. More than this and it covers the screen, so it gives the number. */
+    static final int NAMED_MODS = 4;
+
     /**
-     * Moves the world to a story chapter. When it goes up, every player sees the chapter title and a
-     * line listing the mods that just opened, and the gate table is re-sent.
+     * Moves the world to a story chapter. When it goes up, every player sees the part's name as
+     * a title (the full "Chapter 2: Keystone - Dig In" is too wide for one, so it goes to chat) and a line for
+     * the mods that just opened, and the gate table is re-sent.
      */
     public static void setChapter(MinecraftServer server, int chapter) {
         AllClearState state = AllClearState.get(server);
@@ -128,12 +132,14 @@ public final class Story {
             p.connection.send(new ClientboundSetSubtitleTextPacket(
                     Component.translatable("story.allclear.chapter.subtitle." + now).withStyle(ChatFormatting.GRAY)));
             p.connection.send(new ClientboundSetTitleTextPacket(
-                    Component.translatable("story.allclear.chapter." + now).withStyle(ChatFormatting.GOLD)));
+                    Component.translatable("story.allclear.chapter.title." + now).withStyle(ChatFormatting.GOLD)));
             p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.6F, 0.8F);
             if (!opened.isEmpty()) {
-                p.sendSystemMessage(Component.translatable("message.allclear.gate.opened", String.join(", ", opened))
-                        .withStyle(ChatFormatting.GOLD));
+                p.sendSystemMessage((opened.size() <= NAMED_MODS
+                        ? Component.translatable("message.allclear.gate.opened", String.join(", ", opened))
+                        : Component.translatable("message.allclear.gate.opened.many", opened.size())).withStyle(ChatFormatting.GOLD));
             }
+            p.sendSystemMessage(StoryGates.chapterName(now).copy().withStyle(ChatFormatting.GOLD));
         }
     }
 

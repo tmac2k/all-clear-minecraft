@@ -150,6 +150,55 @@ public final class FlightHomeGameTests {
         }
     }
 
+    /** The crew are looked for at the pad, not where the rocket has climbed to. */
+    @GameTest(template = PLATFORM, batch = "flight_board_riding")
+    public static void ridingARocketKeepsTheTakeOffSpot(GameTestHelper h) {
+        floor(h);
+        AllClearState st = AllClearState.get(h.getLevel());
+        ServerPlayer p = survivor(h, 4.5, 4.5);
+        CrewEntity mine = h.spawn(ModEntities.CREW.get(), 6, 2, 6);
+        var ride = h.spawn(net.minecraft.world.entity.EntityType.MINECART, 4, 2, 4);
+        try {
+            mine.setVariant(3);
+            mine.setCrewState(CrewEntity.State.FOLLOWING);
+            FlightHome.testMarkEarth(p);
+            h.assertTrue(p.startRiding(ride, true), "aboard");
+            p.setPos(p.getX(), p.getY() + 200, p.getZ());
+            FlightHome.testMarkEarth(p);
+            h.assertTrue(FlightHome.board(p, h.getLevel()) == 1, "the crew member by the pad still boards");
+            h.succeed();
+        } finally {
+            st.forgetOnce(FlightHome.FLOWN + 3);
+            p.stopRiding();
+            ride.discard();
+            mine.discard();
+            leave(h, p);
+        }
+    }
+
+    /** Logged out or died while the ending was still being said: coming back opens the window all the same, and only once. */
+    @GameTest(template = PLATFORM, batch = "flight_owed", timeoutTicks = 400)
+    public static void anInterruptedEndingStillOpensTheWindow(GameTestHelper h) {
+        floor(h);
+        ServerPlayer p = survivor(h, 4.5, 4.5);
+        FlightHome.resume(p);
+        FlightHome.owe(p, "leave");
+        h.runAfterDelay(150, () -> {
+            h.assertTrue(!Story.has(p, "flight_window"), "nothing opens it until they are back");
+            FlightHome.resume(p);
+        });
+        h.runAfterDelay(320, () -> {
+            try {
+                h.assertTrue(FlightHome.pending(p), "back again: the window opens");
+                FlightHome.owe(p, "leave");
+                h.assertTrue(!com.tmac2k.allclear.story.StoryEvents.data(p).contains("FlightOwed"), "and is owed no longer");
+                h.succeed();
+            } finally {
+                leave(h, p);
+            }
+        });
+    }
+
     /** A wave of the last night comes; the cure's Restless stop and watch instead of hunting. */
     @GameTest(template = PLATFORM, batch = "flight_night", timeoutTicks = 200)
     public static void lastNightSendsAWave(GameTestHelper h) {

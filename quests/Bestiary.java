@@ -24,9 +24,9 @@ final class Bestiary {
 
         // ---------------------------------------------------------------- the Restless
         c.quest("restless", 0, 0).title("Restless").icon("allclear:restless_spawn_egg").optional().secret().after("ch1.dusk")
-                .subtitle("People, once")
+                .subtitle("They come after dark")
                 .todo("Optional. Kill a Restless: the grey, green-eyed hunters that come out after dark.")
-                .desc("Gaunt, grey-veined, eyes like pale green lamps. They hunt in packs after dark, and only people without the edit: me.",
+                .desc("Gaunt, grey-veined, eyes like pale green lamps. They hunt in packs after dark, and what they hunt is me.",
                         "",
                         "&6Sound&r brings them: footsteps, digging, doors. Sneaking makes none. &6Scent&r carries through walls; a scent mask cuts it short. &6Sight&r, if I'm in the open.",
                         "",
@@ -47,8 +47,8 @@ final class Bestiary {
 
         c.quest("elder", 4, 0).title("Elders").icon("minecraft:bell").optional().secret().after("ch4.hold")
                 .subtitle("Who keeps a hold")
-                .todo("Optional. Kill an Elder, the tough Restless that keeps a hold (a ruin, fort or camp the Restless live in). Every hold has one or two.")
-                .desc("Every hold has one or two. As tough as a Packleader, without the noise about it.",
+                .todo("Optional. Kill an Elder, the tough Restless that keeps a hold (a ruin, fort or camp the Restless live in). Some holds have one, such as an Illager Fort.")
+                .desc("Some holds have one or two. As tough as a Packleader, without the noise about it.",
                         "",
                         "By day a hold dozes, half deaf and nearly blind unless I'm right in front of them. &6One loud noise wakes them all&r, one after another.",
                         "",
@@ -158,7 +158,7 @@ final class Bestiary {
         // ---------------------------------------------------------------- the old war, and the edit
         c.quest("custodian", 0, 5).title("The Custodian").icon("minecraft:iron_block").optional().secret().after("ch5.bunkers")
                 .subtitle("Pre-war, still on guard")
-                .todo("Optional. In the Keystone chapter or later, walk into a Keystone bunker. Its Custodian wakes.")
+                .todo("Optional. From The Bunker on (Chapter 2), walk into a Keystone bunker. Its Custodian wakes.")
                 .desc("A military automaton in a Keystone bunker, guarding a vault for orders nobody is left to give. It doesn't care whether I carry the edit.",
                         "",
                         "Slow, enormously strong, nearly blind. &6It hunts by sound&r: sneak and it has to find me by touch. Climbing out of reach doesn't help. It stamps, and I come down.")
@@ -205,9 +205,9 @@ final class Bestiary {
 
         // ---------------------------------------------------------------- what was here before
         c.quest("creeper", 0, 7.5).title("Bloom").icon("minecraft:creeper_head").optional().secret().after("ch1.dawn")
-                .subtitle("The Truce's own")
+                .subtitle("Quiet, then not")
                 .todo("Optional. Kill a Bloom (the walking green fungus that bursts, like a Creeper).")
-                .desc("A pale green fungus the height of a man, gills under its cap, spores in its skin. The Truce edited it, and now it walks. It comes up close, quiet, and bursts.",
+                .desc("A pale green fungus the height of a man, gills under its cap, spores in its skin. Something changed it, and now it walks. It comes up close, quiet, and bursts.",
                         "",
                         "It finds me by sight. Hit one and step back; never let it reach the wall of my house.")
                 .kill("minecraft:creeper", 1, "Kill a Bloom")
@@ -306,7 +306,7 @@ final class Bestiary {
         c.quest("forgotten", 6, 10).title("The Forgotten").icon("allclear:torn_cloth").optional().secret()
                 .subtitle("People, still")
                 .todo("Optional. See one of the Forgotten (masked people) within about 24 blocks, or have one steal your vehicle while you're near.")
-                .desc("People. Not Restless, not Facsimiles: unturned, like me, masked to the eyes against the dust. STEWARD said none were left. They live off what others leave lying around.",
+                .desc("People. Not Restless, not Facsimiles: unturned, like me, masked to the eyes against the dust. I thought none were left. They live off what others leave lying around.",
                         "",
                         "Look at them and they &6scatter&r. Leave a &6door open&r and one may creep in and take something from a chest: food first, raw ore, plain tools. Never anything enchanted, named or rare. A scrap of torn cloth marks where they've been.",
                         "",

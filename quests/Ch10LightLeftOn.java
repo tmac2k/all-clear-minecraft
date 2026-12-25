@@ -104,7 +104,7 @@ final class Ch10LightLeftOn {
                 .todo("Help fill 5 lots on the Request Board by delivering through the Delivery Hatch. The board adds 3 new requests a day.")
                 .desc("Five filled lots that you delivered toward. The board fills while you are away: three new requests a day, up to twelve waiting.",
                         "",
-                        "The ledger itself is the whole colony's and runs to forty. It ends in a plaque by the colony door with the name of everyone who filled a lot.",
+                        "The ledger itself is the whole colony's and runs to forty. It ends in a plaque by the colony door.",
                         "",
                         "&7With other crew using the port, whoever fills two lots of a batch gives at most half of the third.&r")
                 .event("ledger_5", "Complete 5 lots on the request board")

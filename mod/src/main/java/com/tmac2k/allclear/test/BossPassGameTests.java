@@ -58,6 +58,34 @@ public final class BossPassGameTests {
         }
     }
 
+    /** Co-op: a Packleader or the Custodian killed by one player finishes the quest for a friend beside it, not one far off. */
+    @GameTest(template = PLATFORM, batch = "boss_share", timeoutTicks = 40)
+    public static void storyBossKillsAreShared(GameTestHelper h) {
+        ServerPlayer killer = survivor(h, 2.5, 2.5), near = survivor(h, 3.5, 2.5), far = survivor(h, 2.5, 2.5);
+        Vec3 away = killer.position().add(200, 0, 0);
+        far.moveTo(away.x, away.y, away.z, 0F, 0F);
+        var state = com.tmac2k.allclear.world.AllClearState.get(h.getLevel());
+        boolean was = state.has(com.tmac2k.allclear.story.Keystone.CUSTODIAN_DOWN);
+        try {
+            var leader = h.spawn(com.tmac2k.allclear.registry.StoryItems.PACKLEADER.get(), 6, 2, 6);
+            leader.hurt(h.getLevel().damageSources().playerAttack(killer), 10000F);
+            var custodian = h.spawn(com.tmac2k.allclear.registry.StoryItems.CUSTODIAN.get(), 6, 2, 6);
+            custodian.hurt(h.getLevel().damageSources().playerAttack(killer), 10000F);
+            for (String e : new String[] {"packleader_down", "custodian_down"}) {
+                h.assertTrue(Story.has(killer, e), e + " for the killer");
+                h.assertTrue(Story.has(near, e), e + " for the friend beside them");
+                h.assertFalse(Story.has(far, e), e + " not for a player 200 blocks off");
+            }
+            // The one far off reaches the bunker later: its guard is already down, and both quests can still be finished.
+            com.tmac2k.allclear.story.StoryEventsTestAccess.custodianAlreadyDown(far);
+            h.assertTrue(Story.has(far, "custodian_woke") && Story.has(far, "custodian_down"), "a later visitor can finish the Custodian's quests");
+            h.succeed();
+        } finally {
+            if (!was) state.forgetOnce(com.tmac2k.allclear.story.Keystone.CUSTODIAN_DOWN);
+            for (ServerPlayer p : new ServerPlayer[] {killer, near, far}) h.getLevel().getServer().getPlayerList().remove(p);
+        }
+    }
+
     /** Where the machine mods are loaded (the full pack), every Keystone Cell recipe asks for the Armistice Star. */
     @GameTest(template = PLATFORM, batch = "boss_pass")
     public static void keystoneCellTakesTheStar(GameTestHelper h) {

@@ -644,6 +644,7 @@ public final class Endings {
         Seventh.afterEnding(player, ending);   // the Seventh calmed: one more line on the cure
         // Stage 16: the story ends at Mars. The Keystone is the decision; Marian's launch window and the last night
         // come next, and the ALL CLEAR title plays at the homecoming (FlightHome.title).
+        FlightHome.owe(player, ending);
         Scenes.afterThoughts(player, 60, () -> FlightHome.begin(player, ending));
     }
 

@@ -60,7 +60,7 @@ public final class MiningBase {
 
     public static Status scan(ServerLevel level, BlockPos at) {
         boolean drill = false, storage = false, smelting = false, power = false;
-        for (BlockPos p : BlockPos.betweenClosed(at.offset(-RADIUS, -RADIUS / 2, -RADIUS), at.offset(RADIUS, RADIUS / 2, RADIUS))) {
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-RADIUS, -RADIUS, -RADIUS), at.offset(RADIUS, RADIUS, RADIUS))) {
             var state = level.getBlockState(p);
             if (state.isAir()) continue;
             String path = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
@@ -92,7 +92,7 @@ public final class MiningBase {
                 Thoughts.say(p, "steward_landing", Thoughts.STEWARD);
                 StewardOffer.onLandingMarked(p, at);   // D1: the siege comes the next night
             }
-
+            if (Story.has(p, "beacon_placed")) help(p, level, at);   // STEWARD's help, if they left before it came
         }
         return s.complete();
     }
@@ -183,8 +183,28 @@ public final class MiningBase {
         if (!Story.award(player, "beacon_placed")) return;
         ServerLevel level = player.serverLevel();
         Thoughts.think(player, "beacon");
+        help(player, level, at);
+    }
+
+    /** Whose help is on its way now. The player object, not just the id: a new one (back from a logout or a death) starts afresh. */
+    private static final java.util.Map<java.util.UUID, ServerPlayer> HELPING = new java.util.HashMap<>();
+
+    static void clearAll() {
+        HELPING.clear();
+    }
+
+    /**
+     * STEWARD's supply cache, then its two settlers: whichever this player is still owed. A scene is dropped when its
+     * player leaves or dies, so a beacon with that player near ({@link #check}) starts what was missed again.
+     */
+    static void help(ServerPlayer player, ServerLevel level, BlockPos at) {
+        boolean cacheOwed = !Story.has(player, "steward_cache"), settlersOwed = !Story.has(player, "base_settlers");
+        if (!cacheOwed && !settlersOwed || player.isSpectator() || HELPING.get(player.getUUID()) == player) return;
         if (com.tmac2k.allclear.world.AllClearState.get(level).isStewardDestroyed()) return;
-        Scenes.after(200, () -> {
+        HELPING.put(player.getUUID(), player);
+        int settlersAt = cacheOwed ? 600 : 200;
+        if (cacheOwed) Scenes.after(player, 200, () -> {
+            if (!canHelp(player, level, at)) return;
             BlockPos cache = cache(level, at);
             if (cache != null) {
                 Story.award(player, "steward_cache");
@@ -192,21 +212,31 @@ public final class MiningBase {
                 Thoughts.think(player, "cache_found");
             }
         });
-        Scenes.after(600, () -> {
-            for (int i = 0; i < 2; i++) {
-                BlockPos spot = ground(level, at.offset(i == 0 ? 3 : -3, 0, 2));
-                FacsimileEntity f = ModEntities.FACSIMILE.get().spawn(level, spot, MobSpawnType.EVENT);
-                if (f != null) {
-                    f.setHome(at);
-                    f.getPersistentData().putBoolean("allclear_helper", true);
-                    f.getPersistentData().putString("allclear_helper_owner", player.getStringUUID());
-                    f.setPersistenceRequired();
-                }
-            }
-            Story.award(player, "base_settlers");
-            Thoughts.say(player, "steward_helpers", Thoughts.STEWARD);
-            Thoughts.think(player, "helpers");
+        if (settlersOwed) Scenes.after(player, settlersAt, () -> {
+            if (canHelp(player, level, at)) settlers(player, level, at);
         });
+        Scenes.after(player, (settlersOwed ? settlersAt : 200) + 1, () -> HELPING.remove(player.getUUID()));
+    }
+
+    /** Still there to see it, and STEWARD still there to send it. If not, it waits for the next time at a beacon. */
+    private static boolean canHelp(ServerPlayer player, ServerLevel level, BlockPos at) {
+        return player.serverLevel() == level && level.isLoaded(at) && !com.tmac2k.allclear.world.AllClearState.get(level).isStewardDestroyed();
+    }
+
+    private static void settlers(ServerPlayer player, ServerLevel level, BlockPos at) {
+        for (int i = 0; i < 2; i++) {
+            BlockPos spot = ground(level, at.offset(i == 0 ? 3 : -3, 0, 2));
+            FacsimileEntity f = ModEntities.FACSIMILE.get().spawn(level, spot, MobSpawnType.EVENT);
+            if (f != null) {
+                f.setHome(at);
+                f.getPersistentData().putBoolean("allclear_helper", true);
+                f.getPersistentData().putString("allclear_helper_owner", player.getStringUUID());
+                f.setPersistenceRequired();
+            }
+        }
+        Story.award(player, "base_settlers");
+        Thoughts.say(player, "steward_helpers", Thoughts.STEWARD);
+        Thoughts.think(player, "helpers");
     }
 
     /** A chest a few blocks from the beacon with what the base needs next, and a cyan light on top. */
@@ -245,7 +275,7 @@ public final class MiningBase {
             AllClear.LOGGER.info("[STORY] STEWARD cache at {}", p);
             return p;
         }
-        AllClear.LOGGER.info("[STORY] no room for STEWARD's cache near {}", at);
+        AllClear.LOGGER.debug("[STORY] no room for STEWARD's cache near {}", at);
         return null;
     }
 

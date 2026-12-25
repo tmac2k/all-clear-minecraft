@@ -23,6 +23,23 @@ public final class StoryEventsTestAccess {
         return OwnVoice.ship(player, relay);
     }
 
+    /** Walking into a bunker whose Custodian another player already put down. */
+    public static void custodianAlreadyDown(ServerPlayer player) {
+        Keystone.alreadyDown(player);
+    }
+
+    /** Runs the nights' clock once for this player at a given time of the world, whose own clock is put back. */
+    public static void nights(ServerPlayer player, long dayTime) {
+        var level = player.serverLevel();
+        long was = level.getDayTime();
+        level.setDayTime(dayTime);
+        try {
+            StoryEvents.dayOne(player, level);
+        } finally {
+            level.setDayTime(was);
+        }
+    }
+
     /** The sleep rule for a given state: is this player's night blocked? */
     public static boolean nightOneBlocks(ServerPlayer player, long wakeDay, Long duskDay, long dayTime) {
         var d = StoryEvents.data(player);

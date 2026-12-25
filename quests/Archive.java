@@ -255,7 +255,7 @@ c.quest("shelf", 11, 3.75).title("The Whole Shelf").icon("minecraft:chiseled_boo
         // ---------------------------------------------------------------- voices
         c.quest("marian", 0, 10).title("Marian Colony Control").icon("allclear:crew_patch_1").optional().after("ch6.site").secret()
                 .subtitle("Twenty minutes late")
-                .todo("Optional. In the Our Own Voice chapter, right-click a Long-Range Relay (above Y 100, open sky, 6-block antenna) until Marian answers, or meet Noor at Lifeboat Field.")
+                .todo("Optional. In Chapter 3: Line of Sight, clear the channel on CANOPY and listen until Marian Colony answers, or meet Noor at Lifeboat Field.")
                 .desc("\"Pilgrim, this is Marian Colony Control. If you can hear this, answer.\"",
                         "",
                         "\"We've had your reports. All is well, they said. Every one of them, all is well.\"")
@@ -351,7 +351,7 @@ c.quest("shelf", 11, 3.75).title("The Whole Shelf").icon("minecraft:chiseled_boo
         String[][] sheets = {
                 {"first", "My First Words", "Rewritten", "My first call home, with STEWARD's edits written in. Whatever I said, it ends the same way.", "When the Dig In chapter starts"},
                 {"base", "My Base, Reported", "Every detail right", "My base, my drill, my ore, counted to the block. And two helpers who never complain.", "When The Quiet Earth chapter starts"},
-                {"holds", "My Walks, Reported", "The holds", "Every kind of hold I've walked through, and every night I came through.", "When the Keystone chapter starts"},
+                {"holds", "My Walks, Reported", "The holds", "Every kind of hold I've walked through, and every night I came through.", "When The Bunker section starts"},
                 {"relay", "My Relay, Reported", "In my own voice", "My own relay, where I can finally speak for myself. It spoke first.", "When The Facility chapter starts"},
                 {"crew", "My Crew, Reported", "Resting", "The crew, found. The sheet says they're resting.", "When the Skyward chapter starts"},
                 {"correction", "A Correction", "Tired and unwell", "Every time I told the truth, a correction followed in my name: I was tired and unwell.", "After you send [Tell the truth] at a Long-Range Relay"},

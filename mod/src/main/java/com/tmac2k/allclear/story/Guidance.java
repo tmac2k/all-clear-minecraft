@@ -48,6 +48,8 @@ public final class Guidance {
     static final int SCAN_TTL = 40;
     /** Story data: the steps this player has done; the last survey beacon they placed. */
     static final String DONE_KEY = "GuidanceDone";
+    /** Story data: this player has launched a rocket, so they have built one, whether or not it is still in the pack. */
+    static final String FLEW_ROCKET = "FlewRocket";
     public static final String BEACON_KEY = "Beacon";
     /** Story data: the Keystone bunker the player was told about; the long-range relay they last placed or used. */
     public static final String BUNKER_KEY = "GuideBunker", RELAY_KEY = "GuideRelay", FACILITY_KEY = "GuideFacility";
@@ -187,20 +189,21 @@ public final class Guidance {
     /** The nearest flag of the crew's trail, or the nearest with a page. Its ground is not known until it is drawn, so only the heading counts. */
     @Nullable
     static GlobalPos flag(ServerPlayer p, boolean pages) {
-        var m = com.tmac2k.allclear.worldgen.CrewTrailFeature.nearest(p.server.overworld().getSeed(), p.getX(), p.getZ(), pages);
+        var m = com.tmac2k.allclear.worldgen.CrewTrailFeature.nearest(p.server.overworld().getSeed(), p.getX(), p.getZ(), pages, StoryEvents.data(p).getInt(StoryEvents.PAGES_GONE));
         return m == null ? null : GlobalPos.of(Level.OVERWORLD, new BlockPos(m.x(), 0, m.z()));
     }
 
     /**
      * Chapter 2, The Welcome (13.4): the walk to the settlement, with the marker once the radio has tuned
      * the bearing compass (the voice gave a bearing and a distance; the visor keeps them). The clues stay
-     * in the book: they're for noticing, not for a list. The reveal follows the report by itself.
+     * in the book: they're for noticing, not for a list. The reveal follows the report by itself; a
+     * logout or a death in the middle of it means sending the report again, so the card stays until it has played.
      */
     static final List<Step> WELCOME = List.of(
             FOLLOW,
             Step.events("gate", "settler_talked", "first_report").at(Guidance::settler),
             Step.events("gift", "truce_book", "first_report").at(p -> WayFinder.settlement(p, -2, 0, -31)),   // its lectern in the Hall
-            Step.events("report", "first_report", "the_reveal").at(Guidance::settlement));
+            Step.event("report", "the_reveal").at(Guidance::settlement));
 
     /** The four pieces of the Cradle suit, by id (registered by OreGear). */
     static final List<Supplier<ItemLike>> CRADLE_SUIT = List.of(
@@ -580,7 +583,8 @@ public final class Guidance {
             Step.when("argus", p -> AllClearState.get(p.server).has("argus_down")).at(p -> p.level().dimension() == Level.END
                     ? GlobalPos.of(Level.END, new BlockPos(0, 64, 0)) : WayFinder.to(p, WayFinder.Place.SILO)),
             SOVEREIGN,
-            Step.when("rocket", p -> holds(p, "ad_astra:tier_1_rocket") || Story.has(p, "left_earth")),
+            // Everyone has been to the End by now, which counts as leaving Earth; The Last Report still waits for a rocket.
+            Step.when("rocket", p -> holds(p, "ad_astra:tier_1_rocket") || StoryEvents.data(p).getBoolean(FLEW_ROCKET)),
             Step.event("lift_off", "left_earth"),
             Step.event("last_report", "report_free").at(p -> recall(p, RELAY_KEY)));
 

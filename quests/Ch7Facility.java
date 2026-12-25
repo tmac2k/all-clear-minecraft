@@ -88,8 +88,8 @@ final class Ch7Facility {
 
         c.quest("hexium", 8, 1.5).title("Hexium").icon("allclear:hexium_shard").after("pods")
                 .subtitle("STEWARD's lattice")
-                .todo("Have 6 Hexium Shards. The Likeness drops 6. STEWARD Hex Nodes sometimes drop one, or mine Hexium Ore in the debris ring (the End) with a Vigilite Pickaxe.")
-                .desc("It's what STEWARD is made of: in its hex nodes, and in what it builds. Up in the debris ring it grew into the rock, as ore.")
+                .todo("Have 6 Hexium Shards. The Likeness drops 6. STEWARD Hex Nodes, glowing in the facility's walls, sometimes drop one.")
+                .desc("It's what STEWARD is made of: in its hex nodes, and in what it builds. Up in the debris ring (the End) it grew into the rock, as ore. You go there next.")
                 .more("&6Hexium Ingot&r: craft 4 shards into a Hexium Lattice, then smelt it in a &6blast furnace&r. You will need ingots for your last suit and for the Keystone.")
                 .item("allclear:hexium_shard", 6)
                 .loot("tier3").xp(150);

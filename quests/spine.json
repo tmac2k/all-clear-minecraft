@@ -16,7 +16,7 @@
   { "key": "ch1.dawn", "id": "23396BB192324F67", "opens": -1, "tasks": [{ "id": "7ABA062A3C026EC6", "type": "advancement", "target": "allclear:story/first_dawn" }] },
   { "key": "ch1.iron", "id": "5268A90B2F5D881B", "opens": -1, "tasks": [{ "id": "709DAC7AE4989646", "type": "item", "target": "minecraft:iron_pickaxe" }, { "id": "709DAD7AE49897F9", "type": "item", "target": "minecraft:iron_ingot" }] },
   { "key": "ch1.pilgrim", "id": "48D089E4419A370D", "opens": -1, "tasks": [{ "id": "26EC97200B0239EE", "type": "checkmark", "target": "" }] },
-  { "key": "ch1.hunt", "id": "221B7416764A56A4", "opens": -1, "tasks": [{ "id": "49A5FF2A665BE731", "type": "kill", "target": "allclear:packleader" }] },
+  { "key": "ch1.hunt", "id": "221B7416764A56A4", "opens": -1, "tasks": [{ "id": "49A5FF2A665BE731", "type": "advancement", "target": "allclear:story/packleader_down" }] },
   { "key": "ch1.trail", "id": "3A7832B458AD9763", "opens": -1, "tasks": [{ "id": "52CB0811B512053C", "type": "advancement", "target": "allclear:story/trail_found" }] },
   { "key": "ch1.pages", "id": "2E1F82101E8C045F", "opens": -1, "tasks": [{ "id": "14D7F3B609965264", "type": "advancement", "target": "allclear:story/trail_page" }] },
   { "key": "ch1.radio", "id": "07CC7B7A82CB44D4", "opens": -1, "tasks": [{ "id": "1968B6865DCA7D0B", "type": "item", "target": "allclear:short_range_radio" }] },

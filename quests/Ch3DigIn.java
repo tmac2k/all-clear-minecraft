@@ -107,7 +107,7 @@ final class Ch3DigIn {
         c.quest("stockpile", 8, 1.5).title("A Stockpile for Marian Colony").icon("allclear:cradlium_block").optional().after("ingot")
                 .subtitle("For later")
                 .todo("Optional. Craft 1 Block of Cradlium from 9 Cradlium Ingots and keep it in your inventory.")
-                .desc("Marian Colony's vault is nearly empty. Put some aside. Later in this chapter your own relay can send it home.")
+                .desc("Marian Colony's vault is nearly empty. Put some aside. Once you build your own relay, in Chapter 3, it can send this home.")
                 .item("allclear:cradlium_block", 1)
                 .xp(120);
 
@@ -176,14 +176,18 @@ final class Ch3DigIn {
         c.quest("gift", 0, 1.5).title("Another Gift").icon("minecraft:chest").optional().after("beacon")
                 .subtitle("From a friend")
                 .todo("Optional. Place your first survey beacon. About 10 seconds later a chest with a cyan light appears beside it.")
-                .desc("A chest that wasn't there a minute ago, with a cyan light on top. Exactly what you needed.")
+                .desc("A chest that wasn't there a minute ago, with a cyan light on top. Exactly what you needed.",
+                        "",
+                        "Left before it came? Go back to your beacon and wait there.")
                 .event("steward_cache", "Find STEWARD's cache")
                 .xp(20);
 
         c.quest("helpers", 2, 3).title("Helping Hands").icon("allclear:facsimile_spawn_egg").optional().after("beacon")
                 .subtitle("They never tire")
                 .todo("Optional. Place your first survey beacon and wait about 30 seconds: 2 settlers come to your base.")
-                .desc("Two settlers walk up to your base. They don't eat. They don't sleep. They're here to help.")
+                .desc("Two settlers walk up to your base. They don't eat. They don't sleep. They're here to help.",
+                        "",
+                        "Left before they came? Go back to your beacon and wait there.")
                 .event("base_settlers", "Wait for 2 settlers to walk to your base")
                 .xp(20);
 

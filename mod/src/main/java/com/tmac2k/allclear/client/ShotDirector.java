@@ -55,6 +55,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * (ease: inout, in, out, linear; moves don't block: follow them with a wait)
  * leave                   save and quit to the title screen (then another "world" step can follow)
  * quit
+ * card, await, gomarker, usemarker, breakmarker, seekchoir, has, slow, rejoin, fly   the objective cards: see {@link ShotChecks}
  *
  * Act 0 cinematic checks:
  * key space|escape|p      press and release a key on the open screen
@@ -106,6 +107,7 @@ public final class ShotDirector {
         }
         AllClear.LOGGER.info("[SHOTS] {} steps from {}", STEPS.size(), script);
         ShotCamera.register(gameBus);
+        ShotChecks.register(gameBus);
         com.tmac2k.allclear.client.cinematic.CinematicScreen.keepPlayingUnfocused = true;
         // Structure scripts (no cinematic steps) close the Act 0 cinematic that opens in every new world.
         skipCinematic = STEPS.stream().noneMatch(s -> s.startsWith("cinematic"));
@@ -453,7 +455,11 @@ public final class ShotDirector {
                 mc.stop();
                 return;
             }
-            default -> AllClear.LOGGER.warn("[SHOTS] unknown step {}", step);
+            default -> {
+                Boolean checked = ShotChecks.step(mc, parts[0], arg);
+                if (checked == null) AllClear.LOGGER.warn("[SHOTS] unknown step {}", step);
+                else if (!checked) return;
+            }
         }
         STEPS.poll();
     }
@@ -601,6 +607,7 @@ public final class ShotDirector {
         rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
         rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
         rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
+        ShotChecks.madeWorld(name);
         LevelSettings settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules,
                 WorldDataConfiguration.DEFAULT);
         mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(seed, true, false),

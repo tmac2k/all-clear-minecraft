@@ -4,7 +4,7 @@
   "story.steward_voice_4": {"subtitle": "subtitles.allclear.steward_voice", "sounds": [{"name": "allclear:story/steward_voice_4"}]},
   "story.marian_radio": {"subtitle": "subtitles.allclear.marian_radio", "sounds": [{"name": "allclear:story/marian_radio_1"}, {"name": "allclear:story/marian_radio_2"}]},
   "story.crew_radio": {"subtitle": "subtitles.allclear.crew_radio", "sounds": [{"name": "allclear:story/crew_radio_1"}, {"name": "allclear:story/crew_radio_2"}]},
-  "perimeter.tell": {"subtitle": "subtitles.allclear.perimeter.tell", "sounds": [{"name": "minecraft:block/beacon/power_select"}]},
+  "perimeter.tell": {"subtitle": "subtitles.allclear.perimeter.tell", "sounds": [{"name": "minecraft:block.beacon.power_select", "type": "event"}]},
   "perimeter.shot": {"subtitle": "subtitles.allclear.perimeter.shot", "sounds": [{"name": "minecraft:mob/warden/sonic_boom1"}, {"name": "minecraft:mob/warden/sonic_boom2"}, {"name": "minecraft:mob/warden/sonic_boom3"}, {"name": "minecraft:mob/warden/sonic_boom4"}]},
   "entity.facsimile.android_hurt": {"subtitle": "subtitles.allclear.android.hurt", "sounds": [{"name": "minecraft:mob/irongolem/hit1", "pitch": 1.6}, {"name": "minecraft:mob/irongolem/hit2", "pitch": 1.7}, {"name": "minecraft:block/beacon/deactivate", "pitch": 2.0, "volume": 0.4}]},
   "entity.facsimile.android_death": {"subtitle": "subtitles.allclear.android.death", "sounds": [{"name": "minecraft:block/beacon/deactivate", "pitch": 1.4}, {"name": "minecraft:mob/irongolem/death", "pitch": 1.5, "volume": 0.7}]},

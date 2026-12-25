@@ -172,6 +172,7 @@ public final class MusicCues {
      * launch of each kind of rocket, then never again, so it stays special.
      */
     public static void launch(ServerPlayer p, String rocket) {
+        StoryEvents.data(p).putBoolean(Guidance.FLEW_ROCKET, true);
         var tag = p.getPersistentData();
         boolean home = FlightHome.cleared(p) && !tag.getBoolean("allclear_burn_home");
         boolean first = !tag.getBoolean("allclear_burn:" + rocket);

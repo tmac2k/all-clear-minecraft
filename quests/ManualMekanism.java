@@ -46,13 +46,13 @@ final class ManualMekanism {
                         "",
                         "&7STEWARD, on the relay: \"I kept the plans for forty years. Nobody was left to ask for them.\"&r")
                 .item("mekanism:sps_casing", 1).loot("tier4").xp(300);
-        c.quest("fusion", 12, 1).title("Fusion").icon("mekanism:fusion_reactor_controller").optional().after("miner")
+        c.quest("fusion", 12, 1).title("Fusion").icon("mekanismgenerators:fusion_reactor_controller").optional().after("miner")
                 .subtitle("Power to be heard")
                 .todo("Optional. Craft a Fusion Reactor Controller (Mekanism Generators); see its recipe in JEI.")
                 .desc("A star in a box. Pre-war Earth was nearly there.",
                         "",
                         "&7The Keystone Cell has to reach everywhere STEWARD listens. Marian Colony, over the relay: \"Whatever you send, don't let it be the battery that fails.\"&r")
-                .item("mekanism:fusion_reactor_controller", 1).loot("tier4").xp(400);
+                .item("mekanismgenerators:fusion_reactor_controller", 1).loot("tier4").xp(400);
         Ch3Hub.spoke(c, 12, 2.5, "miner", "mekanism:pellet_polonium", 1, "Vesper Seal", "One polonium pellet: a fission reactor's waste, through a solar neutron activator. The far end of Mekanism; start early.");
         c.quests.get(c.quests.size() - 1).todo("Make 1 Polonium Pellet (Mekanism): Fission Reactor waste into a Solar Neutron Activator, then that Polonium, water and Fluorite Dust into a Pressurized Reaction Chamber.");
         return c;

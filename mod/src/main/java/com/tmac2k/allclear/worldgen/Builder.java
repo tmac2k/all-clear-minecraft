@@ -76,6 +76,27 @@ public final class Builder {
         return true;
     }
 
+    /** How long one pass may go on drawing chunks into a live level: well inside a 50 ms tick. */
+    private static final long PASS_NANOS = 30_000_000L;
+
+    /** Whether a pass that began at {@code since} (nano time) has drawn long enough. Ask after each chunk, so every pass draws at least one. */
+    public static boolean passSpent(long since) {
+        return System.nanoTime() - since > PASS_NANOS;
+    }
+
+    /**
+     * Whether a chunk of a live level can be drawn into without waiting: it and the eight round it are loaded. A block
+     * set on a chunk's edge makes Sable (and anything else that looks at a block's neighbours) read the chunk next
+     * door, and reading one that isn't loaded holds the whole server until it is.
+     */
+    public static boolean canDraw(net.minecraft.server.level.ServerLevel level, int chunkX, int chunkZ) {
+        var chunks = level.getChunkSource();
+        if (chunks.getChunkNow(chunkX, chunkZ) == null) return false;
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) if (chunks.getChunkNow(chunkX + dx, chunkZ + dz) == null) return false;
+        return true;
+    }
+
     Builder(WorldGenLevel level, BoundingBox chunkBox, BlockPos origin, Rotation rotation, long seed, int variant) {
         this(level, chunkBox, origin, rotation, seed, variant, false);
     }

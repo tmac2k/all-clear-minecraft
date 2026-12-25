@@ -1,0 +1,38 @@
+# The unlock line at chapters 2 and 3, and the wait while the Porchlight is drawn: under it, then flown away and back.
+# Read "slowest server tick" from the log, and look at the ship: every part of it must be there.
+world shots_pause 20261224
+wait 400
+run allclear intro world off
+wait 40
+run allclear chapter force 2
+wait 45
+shot cl_list_2
+wait 100
+run allclear chapter force 3
+wait 45
+shot cl_list_3
+wait 100
+# The bunker south of the lander, then straight up beside the ship: 2.5 to 2.9 s of waiting here before the fix.
+run gamemode spectator
+run tp @s 97 62 495
+slow reset
+wait 300
+slow bunker
+slow reset
+run tp @s 97 262 495
+wait 300
+slow porchlight_near
+slow reset
+run tp @s 192 300 760
+wait 300
+slow porchlight_over
+run tp @s 192 330 850 180 25
+wait 200
+shot cl_ship_side
+run tp @s 20 300 704 -90 20
+wait 200
+shot cl_ship_west
+run tp @s 365 300 704 90 20
+wait 200
+shot cl_ship_east
+quit

@@ -121,10 +121,16 @@ public class CrewTrailFeature extends Feature<NoneFeatureConfiguration> {
     /** The nearest flag of the trail to a spot, past the one at the wreck: any of them, or only those with a page chest. Null with no trail. */
     @org.jetbrains.annotations.Nullable
     public static Marker nearest(long seed, double x, double z, boolean pages) {
+        return nearest(seed, x, z, pages, 0);
+    }
+
+    /** As above, leaving out the page chests whose bit (1 << page) is in {@code gone}. */
+    @org.jetbrains.annotations.Nullable
+    public static Marker nearest(long seed, double x, double z, boolean pages, int gone) {
         Marker best = null;
         double bestD = 0;
         for (Marker m : markers(seed)) {
-            if (m.index() == 0 || pages && m.page() == 0 || onDeck(seed, m.x(), m.z())) continue;
+            if (m.index() == 0 || pages && (m.page() == 0 || (gone >> m.page() & 1) != 0) || onDeck(seed, m.x(), m.z())) continue;
             double d = (m.x() + 0.5 - x) * (m.x() + 0.5 - x) + (m.z() + 0.5 - z) * (m.z() + 0.5 - z);
             if (best == null || d < bestD) {
                 best = m;
@@ -132,6 +138,26 @@ public class CrewTrailFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         return best;
+    }
+
+    /** Whether a torn page still lies in a chest by this marker. The ground can leave no room for the chest, and somebody can have been there first. */
+    public static boolean hasPage(net.minecraft.server.level.ServerLevel level, Marker m) {
+        for (int cx = m.x() - 4 >> 4; cx <= m.x() + 4 >> 4; cx++)
+            for (int cz = m.z() - 4 >> 4; cz <= m.z() + 4 >> 4; cz++) {
+                var chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null) return true;   // not known yet
+                for (var be : chunk.getBlockEntities().values()) {
+                    if (!(be instanceof ChestBlockEntity chest) || Math.abs(be.getBlockPos().getX() - m.x()) > 4 || Math.abs(be.getBlockPos().getZ() - m.z()) > 4) continue;
+                    for (int i = 0; i < chest.getContainerSize(); i++) if (isPage(chest.getItem(i))) return true;
+                }
+            }
+        return false;
+    }
+
+    /** A torn page of the crew's notebook. */
+    public static boolean isPage(net.minecraft.world.item.ItemStack s) {
+        var book = s.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+        return book != null && book.title().raw().startsWith("Torn notebook page");
     }
 
     static Trail trail(long seed) {

@@ -65,8 +65,7 @@ public final class Welcome {
                 if (!forged.isEmpty() && Story.award(player, "doc_forged_" + forged)) Story.award(player, "doc_forged");
                 if (book == null || !Story.isStoryBook(s, book)) continue;
                 String title = book.title().raw();
-                if (title.equals("The Gift of the Truce") && Story.award(player, "truce_book")) Thoughts.think(player, "truce_book");
-                if (title.equals("Household Notes") && Story.award(player, "household_notes")) Thoughts.think(player, "household");
+                read(player, title);
                 Archive.onBook(player, title);   // the quest book's Archive (game plan 11.5)
             }
         }
@@ -242,6 +241,17 @@ public final class Welcome {
                             ServerPlayer p = ctx.getSource().getPlayerOrException();
                             return choose(p, com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "kind")) ? 1 : 0;
                         })));
+    }
+
+    /** Reading a settlement book on its lectern counts too: there is one copy of each, and more than one player. */
+    public static void onLectern(ServerPlayer player, net.minecraft.world.level.block.entity.LecternBlockEntity lectern) {
+        var book = lectern.hasBook() ? lectern.getBook().get(DataComponents.WRITTEN_BOOK_CONTENT) : null;
+        if (book != null && Story.isStoryBook(lectern.getBook(), book)) read(player, book.title().raw());
+    }
+
+    private static void read(ServerPlayer player, String title) {
+        if (title.equals("The Gift of the Truce") && Story.award(player, "truce_book")) Thoughts.think(player, "truce_book");
+        if (title.equals("Household Notes") && Story.award(player, "household_notes")) Thoughts.think(player, "household");
     }
 
     public static void firstReport(ServerPlayer player, BlockPos radio) {

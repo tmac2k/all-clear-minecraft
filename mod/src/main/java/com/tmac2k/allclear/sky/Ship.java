@@ -374,7 +374,7 @@ public final class Ship {
                 long key = ChunkPos.asLong(ox + cx, oz + cz);
                 boolean drawn = d.applied.containsKey(key);
                 if (drawn && d.applied.get(key) == variant) continue;
-                if (level.getChunkSource().getChunkNow(ox + cx, oz + cz) == null) continue;
+                if (!Builder.canDraw(level, ox + cx, oz + cz)) continue;
                 if (drawn) {
                     relight(level, d, lights().get(ChunkPos.asLong(cx, cz)));
                     d.applied.put(key, variant);
@@ -391,7 +391,8 @@ public final class Ship {
             }
         if (todo == null) return;
         todo.sort(java.util.Comparator.comparingLong(a -> a[0]));
-        for (int i = 0; i < Math.min(FULL_DRAWS_PER_PASS, todo.size()); i++) {
+        long since = System.nanoTime();
+        for (int i = 0; i < Math.min(FULL_DRAWS_PER_PASS, todo.size()) && (i == 0 || !Builder.passSpent(since)); i++) {
             int cx = (int) todo.get(i)[1], cz = (int) todo.get(i)[2];
             Builder.buildChunk(level, Porchlight.NAME, o, Rotation.NONE, level.getSeed(), variant, cx, cz);
             d.applied.put(ChunkPos.asLong(cx, cz), variant);

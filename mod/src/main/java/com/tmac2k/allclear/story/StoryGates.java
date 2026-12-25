@@ -120,10 +120,10 @@ public final class StoryGates {
         return Component.translatable("story.allclear.gate.chapter", bookChapter(chapter), bookPart(chapter));
     }
 
-    /** First milestone of each of the book's three story chapters (Dec 4): 0-2 Stranded, 3-5 Keystone, 6-9 All Clear. */
-    private static final int[] BOOK_STARTS = {0, 3, 6};
+    /** First milestone of each of the book's four story chapters: 0-2 Stranded, 3-5 Keystone, 6 Line of Sight, 7-9 All Clear. */
+    private static final int[] BOOK_STARTS = {0, 3, 6, 7};
 
-    /** The book chapter (1-3) a story milestone (0-9) belongs to. */
+    /** The book chapter (1-4) a story milestone (0-9) belongs to. */
     public static int bookChapter(int milestone) {
         int book = 1;
         for (int k = 1; k < BOOK_STARTS.length; k++) if (milestone >= BOOK_STARTS[k]) book = k + 1;
