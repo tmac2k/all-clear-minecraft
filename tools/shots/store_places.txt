@@ -1,0 +1,103 @@
+# Store-page shots of the three big 0.2.0 places (docs/store-page.md): CANOPY, the Porchlight, HORIZON-01.
+# Full pack, shaders on, HUD off, render distance 20 (options.txt): the ring's far side is 19 chunks from the camera.
+# A marker stands at each place's origin; cameras are origin-relative, aimed with "facing". The waits are long
+# because a fresh world has to generate everything in view first: shorter ones gave half-built pictures.
+size 1920 1080
+
+# ==== CANOPY: ring 254 across, hub and mast in the middle. "room outside" stands at [150.5 70 150.5].
+world shots_store_canopy 20261224
+wait 400
+run allclear intro world off
+run gamemode creative
+run weather clear
+run gamerule doMobSpawning false
+run gamerule doDaylightCycle false
+run time set 12300
+gui off
+run allclear goto canopy
+wait 4000
+run gamemode spectator
+run allclear canopy room outside
+wait 400
+run forceload add ~-150 ~-150
+run summon marker ~-150.5 ~-70 ~-150.5 {Tags:["cn"]}
+wait 200
+run execute at @e[tag=cn,limit=1] run tp @s ~125 ~72 ~125 facing ~ ~-5 ~
+wait 3600
+shot sp_cn_11_wide_dusk
+run time set 6000
+wait 160
+shot sp_cn_12_wide_noon
+run time set 13300
+wait 160
+shot sp_cn_13_wide_late
+run execute at @e[tag=cn,limit=1] run tp @s ~175 ~45 ~40 facing ~ ~8 ~
+wait 1200
+shot sp_cn_14_low_late
+run time set 12300
+wait 160
+shot sp_cn_15_low_dusk
+leave
+wait 100
+
+# ==== PORCHLIGHT: 288 long, bow (hangar mouth) at +x. goto stands at [132.5 13 0.5].
+world shots_store_porchlight 20261222
+wait 400
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run gamerule doMobSpawning false
+run gamerule doDaylightCycle false
+run time set 12300
+gui off
+run allclear goto porchlight_awake
+wait 1800
+run forceload add ~-132 ~
+run summon marker ~-132.5 ~-13 ~-0.5 {Tags:["pl"]}
+wait 200
+run execute at @e[tag=pl,limit=1] run tp @s ~205 ~30 ~-75 facing ~70 ~16 ~
+wait 3000
+shot sp_pl_11_bow_dusk
+run time set 6000
+wait 160
+shot sp_pl_12_bow_noon
+run execute at @e[tag=pl,limit=1] run tp @s ~215 ~22 ~45 facing ~90 ~18 ~
+wait 1000
+shot sp_pl_13_mouth_noon
+run time set 12300
+wait 160
+shot sp_pl_14_mouth_dusk
+leave
+wait 100
+
+# ==== HORIZON-01: a 65-block dish on a tower at the site's origin. goto stands at [45.5 0 0.5].
+world shots_store_horizon 20261222
+wait 400
+run allclear intro world off
+run gamemode spectator
+run weather clear
+run gamerule doMobSpawning false
+run gamerule doDaylightCycle false
+run time set 6000
+gui off
+run allclear goto horizon
+wait 5000
+run forceload add ~-45 ~
+run summon marker ~-45.5 ~ ~-0.5 {Tags:["hz"]}
+wait 200
+run execute at @e[tag=hz,limit=1] run tp @s ~100 ~5 ~18 facing ~ ~42 ~
+wait 2400
+shot sp_hz_11_gate_noon
+run time set 12300
+wait 160
+shot sp_hz_12_gate_dusk
+run execute at @e[tag=hz,limit=1] run tp @s ~95 ~62 ~60 facing ~ ~38 ~
+wait 1200
+shot sp_hz_13_rim_dusk
+run execute at @e[tag=hz,limit=1] run tp @s ~-70 ~55 ~75 facing ~ ~42 ~
+wait 1000
+shot sp_hz_14_west_dusk
+run time set 6000
+wait 160
+shot sp_hz_15_west_noon
+quit
