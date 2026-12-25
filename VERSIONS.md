@@ -18,6 +18,46 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.2.0 (2026-12-25, beta)
+
+**All Clear 0.2.0: Line of Sight**
+
+Everything since 0.1.0, the last CurseForge release.
+
+- **A new chapter between the Keystone and the Facility: Line of Sight.** Your relay works, and nobody answers. Find out
+  why. It is Chapter 3 in the quest book, and the old Chapter 3 is now Chapter 4.
+- **HORIZON-01.** A deep-space dish in a valley. Pull one lever, beat what has nested in it, and listen.
+- **CANOPY.** What the dish finds is up in the sky, and you can fly to it and land. One lever, one fight, then a real
+  person on the radio.
+- **The Porchlight.** Your support ship holds station above the sea near the wreck. Follow the amber light up, claim your
+  bunk and take the Domeglass Visor in it. More rooms open as the mission goes on.
+- **Thin air.** Above height 230 in open sky your suit warns you, then it starts to hurt. A Domeglass Visor stops that and
+  fits any helmet. Bases built up there are safe.
+- **Five radio stations.** Right-click a Short-Range Radio to pick one and follow the arrow. Each is one right-click or one
+  fight.
+- **The First Settlers.** No village or lone house generates within 1,000 blocks of the crash any more, and most villages
+  further out stand empty. From The Quiet Earth on, about one in four has people in it, who swap goods for goods.
+- **Before you update an old world:** ordinary villagers and wandering traders are gone. Any you have traded with or named
+  stay. One you placed but never traded with or named is removed, so name it first.
+- **No countdowns in the STEWARD fight or on the shield relays.** They wait for you. Leaving, dying or a restart in the
+  middle of Cut the Feed loses nothing.
+- **Choices open in a window** instead of chat, and none of them run out.
+- **Every card shows the way.** Arrows lead to holds, the Choir's heart, bunker rooms, Ancient Cities, silos, meteorites and
+  the Facility's rooms, and up the ladder or in through the airlock where there is one.
+- **A clearer quest book.** Every step says where to go and what to use, with one name for each thing.
+- **The Custodian hits much harder.** It has three times the health and its slam and stomp do about three times the damage.
+  Bring a full Vigil suit. One already in your world changes too.
+- **Smarter Restless.** They find a way round overhangs and long walls instead of getting stuck.
+- **Ancient Cities generate again,** in land nobody has explored yet, so the First Listener quest has a place to send you.
+- **A new opening.** The cinematic plays The Recall with the world silent behind it.
+- **The All Clear version shows** on the loading and title screens, and the loading screen has 48 new Pro Tips.
+- **Fixed: the story could get stuck** on a quest page you never ticked. A stuck world puts itself right when you log in.
+- **Fixed: story scenes you could miss** by being away or dying, and an interrupted ending now gets its flight home.
+- **Fixed in co-op.** Boss kills count for everyone who was close, and each player can still choose STEWARD's ending.
+- **Fixed: a spire warning with no sound, and a Fusion quest that couldn't be done.**
+- Works in existing worlds, and quest progress is kept. New places keep off ground where anybody has built. If you have
+  already spoken to Marian Colony, the new chapter counts as done and you can still visit all of it.
+
 ## 0.1.10 (2026-12-25, beta)
 
 **All Clear 0.1.10: This way in**
