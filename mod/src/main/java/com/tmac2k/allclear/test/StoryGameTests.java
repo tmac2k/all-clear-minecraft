@@ -888,7 +888,21 @@ public final class StoryGameTests {
     @GameTest(template = PLATFORM, batch = "custodian")
     public static void custodianIsAHeavyGuard(GameTestHelper h) {
         var c = h.spawn(com.tmac2k.allclear.registry.StoryItems.CUSTODIAN.get(), 6, 2, 6);
-        h.assertTrue(c.getMaxHealth() >= 160, "the Custodian should have 160 health, has " + c.getMaxHealth());
+        h.assertTrue(c.getMaxHealth() >= com.tmac2k.allclear.entity.CustodianEntity.HEALTH, "the Custodian should have its full health, has " + c.getMaxHealth());
+        // One out of an older save, half dead: today's numbers, and still half dead.
+        var hp = net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH;
+        var hit = net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE;
+        c.getAttribute(hp).setBaseValue(160);
+        c.getAttribute(hit).setBaseValue(12);
+        c.setHealth(80);
+        var saved = c.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+        for (int again = 0; again < 2; again++) {
+            c.load(saved);
+            h.assertTrue(c.getMaxHealth() == com.tmac2k.allclear.entity.CustodianEntity.HEALTH && Math.abs(c.getHealth() - c.getMaxHealth() / 2) < 0.5F,
+                    "an old one is brought up to date as hurt as it was, got " + c.getHealth() + " of " + c.getMaxHealth());
+            h.assertTrue(c.getAttributeBaseValue(hit) == com.tmac2k.allclear.entity.CustodianEntity.SLAM_DAMAGE, "and hits as hard, got " + c.getAttributeBaseValue(hit));
+            saved = c.saveWithoutId(new net.minecraft.nbt.CompoundTag());   // and once is enough
+        }
         h.assertTrue(!c.isPlayerCreated(), "nobody built it");
         h.assertTrue(!c.removeWhenFarAway(1000), "it never despawns");
         h.assertTrue(c.goalSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof net.minecraft.world.entity.ai.goal.GolemRandomStrollInVillageGoal),

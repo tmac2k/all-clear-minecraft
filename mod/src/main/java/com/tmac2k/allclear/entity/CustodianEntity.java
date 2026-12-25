@@ -29,6 +29,14 @@ public class CustodianEntity extends IronGolem {
     /** On the one that guards the bunker (Keystone.guard), not on spawn-egg or elder ones. */
     public static final String GUARD_TAG = "allclear_guard";
 
+    /**
+     * Tuned against a vigilite set, whose armour stops 80%: before armour, on Normal (Easy is about half, Hard 1.5x),
+     * the ground slam and the stamp at someone above it. A vigilite sword does about 34 a hit, 51 in the opening.
+     */
+    public static final double HEALTH = 480.0;
+    public static final double SLAM_DAMAGE = 35.0;
+    public static final float STOMP_DAMAGE = 20.0F;
+
     public CustodianEntity(EntityType<? extends IronGolem> type, Level level) {
         super(type, level);
         xpReward = 60;
@@ -37,11 +45,25 @@ public class CustodianEntity extends IronGolem {
 
     public static AttributeSupplier.Builder createCustodianAttributes() {
         return IronGolem.createAttributes()
-                .add(Attributes.MAX_HEALTH, 160.0)
-                .add(Attributes.ATTACK_DAMAGE, 12.0)
+                .add(Attributes.MAX_HEALTH, HEALTH)
+                .add(Attributes.ATTACK_DAMAGE, SLAM_DAMAGE)
                 .add(Attributes.MOVEMENT_SPEED, 0.22)
                 .add(Attributes.FOLLOW_RANGE, 24.0)
                 .add(Attributes.ARMOR, 6.0);
+    }
+
+    /** One saved by an older version carries that version's numbers: bring it up to these, as hurt as it was. */
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        var damage = getAttribute(Attributes.ATTACK_DAMAGE);
+        if (damage != null) damage.setBaseValue(SLAM_DAMAGE);
+        var health = getAttribute(Attributes.MAX_HEALTH);
+        if (health != null && health.getBaseValue() != HEALTH) {
+            float left = getHealth() / getMaxHealth();
+            health.setBaseValue(HEALTH);
+            setHealth(getMaxHealth() * left);
+        }
     }
 
     @Override
@@ -99,7 +121,7 @@ public class CustodianEntity extends IronGolem {
             if (!above(this, t)) return;   // it lost them: the stamp lands on nothing
             swing(net.minecraft.world.InteractionHand.MAIN_HAND);
             level().playSound(null, blockPosition(), net.minecraft.sounds.SoundEvents.IRON_GOLEM_DAMAGE, net.minecraft.sounds.SoundSource.HOSTILE, 1.5F, 0.5F);
-            t.hurt(damageSources().mobAttack(this), 6.0F);
+            t.hurt(damageSources().mobAttack(this), STOMP_DAMAGE);
             t.setDeltaMovement(t.getDeltaMovement().x * 0.2, -1.2, t.getDeltaMovement().z * 0.2);
             t.hurtMarked = true;
             return;
