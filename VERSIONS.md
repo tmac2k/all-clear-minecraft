@@ -18,6 +18,26 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.1.9 (2026-12-25, beta)
+
+**All Clear 0.1.9: Take your time**
+
+- **No countdowns in the STEWARD fight.** The four relays stay open until you cut them, the core stays open until you have
+  hit it enough, and each attempt to throw out the Vesper lasts until you beat it. Crew you have freed now help by slowing
+  STEWARD's floor blasts and cutting breakers, not by buying seconds.
+- **No countdown on the shield relays.** Cut the Feed: right-click a relay's breaker, beat the people STEWARD sends, and it
+  is cut. Leaving, dying or a restart loses nothing.
+- **Every card shows the way.** Arrows now lead to holds, the Choir's heart, bunker rooms, Ancient Cities, silos, meteorites
+  and the Facility's rooms, and the last card of a chapter names the quests still open.
+- **A clearer quest book.** Every step says where to go and what to use, with one name for each thing.
+- **Smarter Restless.** They find a way round overhangs and long walls instead of getting stuck.
+- **Fixed: story scenes you could miss.** Hunt Night and STEWARD's help at your first beacon come back if you were away or
+  died, notebook pages on the crew trail always have a chest, and an interrupted ending still gets its flight home.
+- **Fixed in co-op.** Boss kills count for everyone who was close, and the others can still choose to destroy STEWARD after
+  one of you has.
+- **Fixed: a spire warning with no sound, and a Fusion quest that couldn't be done.**
+- **Fewer pauses** while the game places the ring and the ships.
+
 ## 0.1.8 (2026-12-24, beta)
 
 **All Clear 0.1.8: Dark means dark**

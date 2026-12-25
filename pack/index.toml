@@ -246,7 +246,7 @@ hash = "a5716f551aa5b214d02db82193aceb5c12d19a782120ad2091a99d946c1b8c53"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_mekanism.snbt"
-hash = "56d2b50d1fbc462bcefb70ca65e2f6d81854b9c002f0c19f8700fd5624b4bbc0"
+hash = "681437326f2d217306c4e37569b35d589696a20e71e138b65605ca3960ac9da3"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_oritech.snbt"
@@ -266,11 +266,11 @@ hash = "9d5f8bf5b8c86fa721a1b38cc0cc02b3877337325885bef7eff27420762dd57b"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/story1.snbt"
-hash = "b2b771fe8ca9797bec21d526b6bab4a18b4dd3349412f7bf16cd53f27c128360"
+hash = "0fedfb014fc1579d143e624e9cdf99cf7f476fcb5e3e4f36a40aa3db4a1c32ab"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/story2.snbt"
-hash = "c39bfc67cb8137c6553530160b30836c44f94d2daadc7e49978a267512c9739d"
+hash = "31d59879ee0520e311b01dfcf36c11fa8a92c8f53487503bd255f712ee4622c8"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/story3.snbt"
@@ -282,7 +282,7 @@ hash = "40a6a439a6fb48a70ad1784f64881c2eccc24048af52a07f8dfa6f3d15e7d290"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "2ee02994a8590a626ec11a6bc4c21961156f874bb82bd83b0a6a2ec7d32a3395"
+hash = "30e9cc99df4eb873d5e7b3791e8eb59eefc1afc18ea484889be2bf6dce6c2b30"
 
 [[files]]
 file = "config/mysticalagriculture-common.toml"
@@ -558,8 +558,8 @@ hash = "95cd0b1f7c1130320e0eb1069a17de194e785cfdbc903abd1237e287c459f031"
 metafile = true
 
 [[files]]
-file = "mods/allclear-0.1.8.jar"
-hash = "206d399d371e3238f2fb110ef4bdd402360b29e362635485a3f59dd9a9247076"
+file = "mods/allclear-0.1.9.jar"
+hash = "de85194ecb5a07c9d7624331d0d8321146ba48aba3c0b2508ca34028fa9b2e47"
 
 [[files]]
 file = "mods/allthecompressed.pw.toml"
