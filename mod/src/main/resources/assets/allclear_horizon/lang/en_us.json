@@ -8,12 +8,15 @@
 
   "guidance.allclear.ring_aboard": "The Climb",
   "guidance.allclear.ring_aboard.hint": "Wear your visor, bring a weapon. Follow the arrow up in your skiff to CANOPY, the ring in the sky, and land on it",
+  "guidance.allclear.ring_door": "The Climb",
+  "guidance.allclear.ring_door.hint": "You've landed. Follow the arrow to the airlock in the round hub and walk in. Its door opens as you reach it",
   "guidance.allclear.ring_offer": "The Switching Core",
   "guidance.allclear.ring_offer.hint": "Follow the arrow up the stairs to level 3 and right-click the glowing lever. Be ready to fight",
   "guidance.allclear.ring_cut": "Clear the Channel",
   "guidance.allclear.ring_cut.hint": "Beat everyone STEWARD sends. The arrow points to whoever is left",
 
   "thought.allclear.resume_ring_aboard": "The dish found it. It's not on the ground. I need a visor that holds, and a way up.",
+  "thought.allclear.resume_ring_door": "I made it up to the ring. Now I need to get inside. There's an airlock off the deck.",
   "thought.allclear.resume_ring_offer": "The carrier comes from the Switching Core. Level 3. There's a lever.",
   "thought.allclear.resume_ring_cut": "I pulled the lever. Now I get through whoever STEWARD sends.",
   "thought.allclear.resume_ear": "Nothing answered the relay. There's a dish out there big enough to say why.",

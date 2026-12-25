@@ -110,7 +110,7 @@ public final class PlaythroughGameTests {
             case "trail", "pages" -> com.tmac2k.allclear.worldgen.CrewTrailFeature.nearest(p.server.overworld().getSeed(), p.getX(), p.getZ(), card.equals("pages")) != null;
             case "porchlight", "ship_bunk", "ring_visor" -> com.tmac2k.allclear.sky.Ship.Data.get(p.server).origin() != null;
             case "ear", "ear_start", "ear_clear", "ear_turn" -> com.tmac2k.allclear.story.Horizon.data(p.server.overworld()).origin() != null;
-            case "ring_aboard", "ring_offer", "ring_cut" -> com.tmac2k.allclear.sky.Canopy.origin(p.server) != null;
+            case "ring_aboard", "ring_door", "ring_offer", "ring_cut" -> com.tmac2k.allclear.sky.Canopy.origin(p.server) != null;
             case "home", "berth" -> com.tmac2k.allclear.port.PortData.get(p.server).hasSite();
             default -> true;
         };

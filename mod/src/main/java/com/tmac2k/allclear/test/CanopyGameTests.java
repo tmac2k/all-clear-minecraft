@@ -502,8 +502,10 @@ public final class CanopyGameTests {
         com.tmac2k.allclear.sky.CanopyCommands.go(p, "deck");
         h.assertTrue(state.getChapter() == 6 && p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL, "chapter 6, in survival");
         h.assertTrue(com.tmac2k.allclear.item.DomeglassVisorItem.sealed(p) && !p.getItemBySlot(EquipmentSlot.CHEST).isEmpty(), "suited, and sealed for the deck");
-        h.assertTrue(com.tmac2k.allclear.story.Guidance.current(p).id().equals("ring_aboard"), "the card says to go aboard, got " + com.tmac2k.allclear.story.Guidance.current(p).id());
-        h.assertTrue(com.tmac2k.allclear.story.Guidance.current(p).target() != null, "with an arrow");
+        var card = com.tmac2k.allclear.story.Guidance.current(p);
+        h.assertTrue(card.id().equals("ring_door"), "landed, the card says to go in, got " + card.id());
+        h.assertTrue(card.target() != null && card.target().pos().equals(o.offset(CanopyStation.LOCK_OUTER_X + 1, CanopyStation.LOCK_Y0, 0)), "with the arrow on the airlock, got " + card.target());
+        h.assertTrue(CanopyStation.at(CanopyStation.LOCK_OUTER_X + 1, CanopyStation.LOCK_Y0, 0) == null && CanopyStation.at(CanopyStation.LOCK_OUTER_X + 1, CanopyStation.DECK_Y, 0) != null, "a spot to stand on, not a wall");
         h.assertTrue(com.tmac2k.allclear.story.Thoughts.queuedIds(p).stream().noneMatch(t -> t.equals("wake")), "nothing left over from the first day");
         h.assertTrue(!com.tmac2k.allclear.story.Story.has(p, "canopy_aboard") && data(h).story().getInt(CanopyStory.HOLD) == CanopyHold.IDLE, "and nothing aboard has been done for them");
         int packed = p.getInventory().items.stream().mapToInt(ItemStack::getCount).sum();

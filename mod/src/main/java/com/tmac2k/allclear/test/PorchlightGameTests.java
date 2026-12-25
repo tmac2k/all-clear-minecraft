@@ -291,6 +291,13 @@ public final class PorchlightGameTests {
             h.assertTrue(Ship.isHull(level, one), "which stays put");
             var card = com.tmac2k.allclear.story.Guidance.current(p);
             h.assertTrue(card.id().equals("ship_bunk") && card.target() != null, "aboard, the card is about the bunk, got " + card);
+            h.assertTrue(card.target().pos().equals(o.offset(Porchlight.BUNK_X0, Porchlight.DECK2 + 1, Porchlight.Z1 - 2)), "on its deck the arrow is on the bunk, got " + card.target());
+            for (int z : new int[]{-5, 4}) {
+                p.teleportTo(level, o.getX() + 60.5, o.getY() + Porchlight.DECK1 + 1, o.getZ() + z + 0.5, 0F, 0F);
+                BlockPos up = com.tmac2k.allclear.story.Guidance.current(p).target().pos();
+                h.assertTrue(up.getY() == o.getY() + Porchlight.DECK2 + 1 && Math.abs(up.getZ() - o.getZ() - z) <= 1 && level.getBlockState(up.below(6)).is(Blocks.LADDER),
+                        "from the deck below it is on the ladder on that side, got " + up + " over " + level.getBlockState(up.below(6)));
+            }
             com.tmac2k.allclear.story.Story.award(p, "mission_confirm");
             p.teleportTo(level, o.getX() + 45.5, o.getY() + Porchlight.DECK2 + 1, o.getZ() + 0.5, 0F, 0F);
         });

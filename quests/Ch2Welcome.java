@@ -26,7 +26,7 @@ final class Ch2Welcome {
         // Line of Sight, slice A: the Porchlight. Optional, open once the first report is answered, which opens its first rooms.
         c.quest("porchlight", 0, -3).title("Someone Left a Light On").icon("minecraft:ochre_froglight").optional().after("confirm")
                 .subtitle("An amber light, above the cloud")
-                .todo("Fly the skiff by the wreck up to the amber light, a ship called the Porchlight. On its upper deck, right-click the bunk marked SURVEY.")
+                .todo("Fly the skiff by the wreck up to the amber light, the Porchlight. Climb the ladder by its airlock to the upper deck and right-click the SURVEY bunk.")
                 .desc("That light isn't a star. It blinks twice, and it has been there every night.",
                         "",
                         "Now that your radio works, something up there is answering it: &6PORCHLIGHT&r, holding for crew, six expected. It gave you a bearing.",

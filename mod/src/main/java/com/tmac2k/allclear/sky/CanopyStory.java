@@ -201,6 +201,22 @@ public final class CanopyStory {
         return o == null || !Story.has(p, "canopy_aboard") ? null : GlobalPos.of(Level.OVERWORLD, o.offset(40, 9, 0));
     }
 
+    /** On the landing deck, on foot or still in the skiff: all that is left of the climb is the walk to the airlock. */
+    public static boolean onDeck(ServerPlayer p) {
+        BlockPos o = Canopy.origin(p.server);
+        if (o == null || p.level().dimension() != Level.OVERWORLD) return false;
+        BlockPos at = p.blockPosition().subtract(o);
+        return at.getX() > CanopyStation.LOCK_OUTER_X && at.getX() <= CanopyStation.DECK_U1 && Math.abs(at.getZ()) <= CanopyStation.DECK_V
+                && at.getY() >= CanopyStation.DECK_Y && at.getY() <= CanopyStation.DECK_Y + 4;
+    }
+
+    /** The airlock at the inner end of the landing deck: just outside its door, which opens for whoever walks up. */
+    @Nullable
+    public static GlobalPos door(ServerPlayer p) {
+        BlockPos o = Canopy.origin(p.server);
+        return o == null ? null : GlobalPos.of(Level.OVERWORLD, o.offset(CanopyStation.LOCK_OUTER_X + 1, CanopyStation.LOCK_Y0, 0));
+    }
+
     /** Where each step of the chapter aboard is: the marker goes to the thing itself, not to the middle of the station. */
     @Nullable
     public static GlobalPos step(ServerPlayer p, String step) {

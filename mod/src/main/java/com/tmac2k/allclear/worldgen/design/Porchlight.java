@@ -60,7 +60,7 @@ public final class Porchlight implements Design {
     /** The spine corridor. */
     static final int SPINE_Z0 = -3, SPINE_Z1 = 2;
     /** Where the two ladders run, against the inner bulkhead. */
-    static final int LADDER_X = 63, LADDER_ZA = -6, LADDER_ZB = 5;
+    public static final int LADDER_X = 63, LADDER_ZA = -6, LADDER_ZB = 5;
 
     public static final int AWAKE = 8, STAGE_MASK = 0xF, LAMP_SHIFT = 4, LIGHTS_ONLY = 1 << 30;
     /** Bunks along the quarters' outer wall: the player's first, then the five crew. */

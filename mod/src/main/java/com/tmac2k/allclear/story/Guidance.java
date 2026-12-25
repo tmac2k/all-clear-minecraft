@@ -148,9 +148,13 @@ public final class Guidance {
     /** And what you go there for: your own bunk. Also the card whenever you are aboard and have not found it. */
     static final Step SHIP_BUNK = Step.when("ship_bunk", Guidance::pastShip).at(Guidance::bunk);
 
+    /** Your bunk; from a lower deck of the ship, the top of the nearer ladder up to it. */
     @Nullable
     static GlobalPos bunk(ServerPlayer p) {
         BlockPos o = com.tmac2k.allclear.sky.Ship.Data.get(p.server).origin();
+        if (o != null && com.tmac2k.allclear.sky.Ship.inside(p) && p.getBlockY() - o.getY() <= com.tmac2k.allclear.worldgen.design.Porchlight.DECK2)
+            return GlobalPos.of(Level.OVERWORLD, o.offset(com.tmac2k.allclear.worldgen.design.Porchlight.LADDER_X, com.tmac2k.allclear.worldgen.design.Porchlight.DECK2 + 1,
+                    p.getBlockZ() < o.getZ() ? com.tmac2k.allclear.worldgen.design.Porchlight.LADDER_ZA : com.tmac2k.allclear.worldgen.design.Porchlight.LADDER_ZB));
         return o == null ? null : GlobalPos.of(Level.OVERWORLD, o.offset(com.tmac2k.allclear.worldgen.design.Porchlight.BUNK_X0, com.tmac2k.allclear.worldgen.design.Porchlight.DECK2 + 1, com.tmac2k.allclear.worldgen.design.Porchlight.Z1 - 2));
     }
 

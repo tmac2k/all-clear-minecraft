@@ -110,7 +110,7 @@ final class Ch6OwnVoice {
 
         c.quest("climb", 0, 0).title("The Climb").icon("allclear:domeglass_visor").shape("hexagon").size(1.25).after("lock")
                 .subtitle("Up through the weather")
-                .todo("Wear a helmet with a Domeglass Visor (your bunk on the Porchlight has one). Follow the arrow in your skiff up to CANOPY, the ring in the sky.")
+                .todo("Wear a Domeglass Visor (your bunk on the Porchlight has one). Follow the arrow in your skiff to CANOPY, land, and walk in through the airlock.")
                 .desc("The dish found what is sitting on the channel. It is not on the ground.",
                         "",
                         "The sky deepens on the way up and the air goes thin. &6A cracked visor will not hold.&r")

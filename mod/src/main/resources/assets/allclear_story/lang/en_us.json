@@ -1697,7 +1697,7 @@
   "guidance.allclear.porchlight.hint": "Optional: get in the skiff by the wreck and follow the arrow up to the Porchlight, a ship. Or craft a diamond pickaxe to move on",
   "thought.allclear.resume_porchlight": "There's an amber light above the clouds, and it's answering my radio.",
   "guidance.allclear.ship_bunk": "Your Bunk",
-  "guidance.allclear.ship_bunk.hint": "Optional: wear a helmet and right-click the SURVEY bunk on the upper deck. It gives you a visor, for thin air later",
+  "guidance.allclear.ship_bunk.hint": "Optional: climb the ladder by the airlock to the upper deck. Wear a helmet and right-click the SURVEY bunk to get a visor",
   "thought.allclear.resume_ship_bunk": "There's a bunk on the Porchlight with my job on it. I should go and claim it.",
   "message.allclear.porchlight_locked_1": "Locked. Opens after your first report to Marian Colony.",
   "message.allclear.porchlight_locked_2": "Locked. Opens when your base has a drill and storage.",
