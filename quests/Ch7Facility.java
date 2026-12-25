@@ -25,10 +25,10 @@ final class Ch7Facility {
 
         c.quest("feed", 1.25, -1.5).title("Cut the Feed").icon("minecraft:lightning_rod").after("why")
                 .subtitle("STEWARD's perimeter")
-                .todo("Wear the full Vigil suit. Follow the arrow to 3 shield relays under columns of light. Right-click each breaker and stay within 12 blocks for 20 seconds.")
+                .todo("Wear the full Vigil suit. Follow the arrow to 3 shield relays under columns of light. Right-click each breaker, then beat the people STEWARD sends.")
                 .desc("Spires ring the facility. Cross the line: the first shot leaves you barely standing, the second kills.",
                         "",
-                        "Three &6shield relays&r out in the wilds feed them: look for columns of light. In a Vigil suit, start a breaker and stay close for twenty seconds.",
+                        "Three &6shield relays&r out in the wilds feed them: look for columns of light. In a Vigil suit, open a breaker and beat the people STEWARD sends to close it.",
                         "",
                         "Cut all three.")
                 .event("perimeter_down", "Cut all 3 shield relays")

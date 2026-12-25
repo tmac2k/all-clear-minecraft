@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * B1: a Lineman ignores players and walks to the relay breaker it was sent to. At the cradle it works on it (sparks,
- * the shoot animation): while it does, the override runs backwards ({@code FacilityDefenses.overrides}). Shove it off
+ * the shoot animation). The relay isn't cut until it is beaten too ({@code FacilityDefenses.overrides}). Shove it off
  * and it walks back; hit it and it doesn't fight back.
  */
 public class LinemanGoal extends Goal {

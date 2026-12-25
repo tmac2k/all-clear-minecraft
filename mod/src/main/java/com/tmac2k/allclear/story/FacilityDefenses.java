@@ -60,8 +60,8 @@ import java.util.UUID;
  *
  * <p>Three relay substations feed the ring, {@link #RELAY_DIST} blocks out; the first on the pylon line. Each holds a
  * relay breaker. Striking it once the story has sent the player here ({@link #authorised}: the chapter 6 report sent)
- * and in a full Vigil suit starts a twenty-second override while STEWARD's Facsimiles come to
- * stop it; holding within reach to the end cuts that relay and darkens the spires on its side, opening that sector.
+ * and in a full Vigil suit brings STEWARD's Facsimiles to
+ * stop it; beating them cuts that relay (no clock, and nothing lost by leaving) and darkens the spires on its side, opening that sector.
  * All three cut, the perimeter is down for the world. It's down too once STEWARD is destroyed, and it leaves alone
  * anyone who already got inside before it existed, so old worlds keep playing.
  *
@@ -89,8 +89,10 @@ public final class FacilityDefenses {
     public static final int TELL = 20, FIRST_TELL = 60, GAP = 60;
     /** Quiet time after logging in, respawning or arriving from another dimension. */
     public static final int GRACE = 600;
-    /** A relay override: how long, and how far from the breaker the striker may go. */
-    public static final int OVERRIDE = 400, REACH = 12;
+    /** How close the striker has to be to use a breaker; how close somebody has to be for the fight there to go on and end. */
+    public static final int REACH = 12, FIGHT = 32;
+    /** STEWARD's people come to a relay in this many calls, each once the last is beaten. */
+    public static final int CALLS = 3;
 
     public static final ResourceKey<DamageType> DAMAGE =
             ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(AllClear.MODID, "perimeter"));
@@ -121,30 +123,27 @@ public final class FacilityDefenses {
     /** How long a lock waits for a player who stepped out of cover: in and out again still costs. */
     public static final int PARK = 600;
 
-    /** A relay override under way: who started it, when it ends (pushed back while it stalls), its bar. */
+    /** A relay override under way: who started it, which call of STEWARD's people is up, its bar. No clock in it. */
     static final class Override {
         final int relay;
         final UUID player;
         final ServerBossEvent bar;
         final int cuts;
-        long end;
-        int away, waves = 1;
+        int waves = 1;
+        int sent = 1;   // the most of this call seen standing, for the bar
+        int quiet;   // checks in a row with nobody of STEWARD's left standing
         int togetherWith = -1;   // E S3: the relay whose override finished while this one ran
         int melee, ranged;   // B2: how the hold is being won
         double moved;
         Vec3 lastPos;
         final Map<UUID, Integer> kills = new HashMap<>();
-        Override(int relay, UUID player, long end, ServerBossEvent bar, int cuts) {
-            this.relay = relay; this.player = player; this.end = end; this.bar = bar; this.cuts = cuts;
+        Override(int relay, UUID player, ServerBossEvent bar, int cuts) {
+            this.relay = relay; this.player = player; this.bar = bar; this.cuts = cuts;
         }
         int relay() { return relay; }
         UUID player() { return player; }
-        long end() { return end; }
         ServerBossEvent bar() { return bar; }
     }
-
-    /** How long the striker (or anyone holding with them) may be out of reach before the override is lost. */
-    public static final int AWAY = 200;
 
     static final Map<UUID, Lock> LOCKS = new HashMap<>();
     static final Map<UUID, ServerBossEvent> LOCK_BARS = new HashMap<>();
@@ -267,7 +266,7 @@ public final class FacilityDefenses {
         if (c.isEmpty()) return;
         long now = level.getGameTime();
         ensure(level, c.get());
-        overrides(player, level, now);
+        overrides(player, level);
         beam(player, level, c.get(), now);
         if (now % 40 < 20) beacons(player, level);
         nearRelay(player, level);
@@ -936,32 +935,29 @@ public final class FacilityDefenses {
             level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1F, 0.6F);
             return true;
         }
-        long now = level.getGameTime();
-        // The override is held at the cradle: an arrow from across the valley doesn't start one.
+        // The override is made at the cradle: an arrow from across the valley doesn't start one.
         if (player.distanceToSqr(Vec3.atCenterOf(pos)) > REACH * REACH) {
             player.displayClientMessage(Component.translatable("message.allclear.perimeter.override_far").withStyle(ChatFormatting.RED), true);
             return true;
         }
         Override o = OVERRIDES.get(i);
         if (o != null) {
-            if (!o.bar().getPlayers().contains(player)) o.bar().addPlayer(player);   // holding it together
-            player.displayClientMessage(Component.translatable("message.allclear.perimeter.override_busy", Math.max(0, (o.end() - now) / 20)).withStyle(ChatFormatting.AQUA), true);
+            if (!o.bar().getPlayers().contains(player)) o.bar().addPlayer(player);   // in it together
+            player.displayClientMessage(Component.translatable("message.allclear.perimeter.override_busy").withStyle(ChatFormatting.AQUA), true);
             return true;
         }
-        ServerBossEvent bar = new ServerBossEvent(Component.translatable("bossbar.allclear.perimeter.override", i + 1),
+        ServerBossEvent bar = new ServerBossEvent(Component.translatable("bossbar.allclear.perimeter.override_start", i + 1),
                 BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.NOTCHED_10);
         bar.setProgress(0F);
         bar.addPlayer(player);
-        OVERRIDES.put(i, new Override(i, player.getUUID(), now + OVERRIDE, bar, cutCount(level)));
-        player.displayClientMessage(Component.translatable("message.allclear.perimeter.override_start", OVERRIDE / 20).withStyle(ChatFormatting.AQUA), true);
+        o = new Override(i, player.getUUID(), bar, cutCount(level));
+        o.waves = callReached(level, i);   // where an earlier try got to
+        OVERRIDES.put(i, o);
+        player.displayClientMessage(Component.translatable("message.allclear.perimeter.override_start").withStyle(ChatFormatting.AQUA), true);
         level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 2F, 1.4F);
         level.playSound(null, pos, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 2F, 0.8F);
-        // A fresh squad at most every 30 s per relay: walking off and striking again doesn't farm Facsimiles.
-        Long last = DEFENDED.get(i);
-        if (last == null || now - last >= DEFEND_COOLDOWN || now < last) {
-            DEFENDED.put(i, now);
-            defenders(level, pos, player, 2 + cutCount(level), 1, i);
-        }
+        // Whoever is still standing from an earlier try carries on; a new squad comes only if nobody is.
+        if (squad(level, i, pos).isEmpty()) call(level, pos, player, o);
         adaptLine(level, pos, player);   // B2
         Thoughts.say(player, "steward_perimeter_override", Thoughts.STEWARD);
         if (!StoryEvents.data(player).getBoolean(HANDSHAKE_TAG)) {
@@ -971,8 +967,39 @@ public final class FacilityDefenses {
         return true;
     }
 
-    static final Map<Integer, Long> DEFENDED = new HashMap<>();
-    static final int DEFEND_COOLDOWN = 600;
+    /** World state: how far the fight at relay {@code i} has got, so that a death, a logout or a restart loses none of it. */
+    static final String CALL_KEY = "facility_relay_call:";
+
+    static int callReached(ServerLevel level, int i) {
+        for (int n = CALLS; n > 1; n--) if (AllClearState.get(level).has(CALL_KEY + i + ":" + n)) return n;
+        return 1;
+    }
+
+    static void forgetCalls(ServerLevel level, int i) {
+        for (String k : AllClearState.get(level).keysStarting(CALL_KEY + i + ":")) AllClearState.get(level).forgetOnce(k);
+    }
+
+    /** Sends the call an override has reached. */
+    private static void call(ServerLevel level, BlockPos br, ServerPlayer target, Override o) {
+        AllClearState.get(level).firstTime(CALL_KEY + o.relay() + ":" + o.waves);
+        o.quiet = 0;
+        defenders(level, br, target, (o.waves == 1 ? 2 : 1) + o.cuts, o.waves, o.relay());
+        o.sent = Math.max(1, squad(level, o.relay(), br).size());
+    }
+
+    /** STEWARD's people still standing at relay {@code i}. Public for the tests. */
+    public static List<FacsimileEntity> squad(ServerLevel level, int i, BlockPos br) {
+        return level.getEntitiesOfClass(FacsimileEntity.class, new net.minecraft.world.phys.AABB(br).inflate(64),
+                f -> f.isAlive() && !f.isDark() && f.getPersistentData().getInt(HOLD_TAG) == i + 1);
+    }
+
+    /** Whether everybody who might be standing round the breaker has been loaded with it. Public for the tests. */
+    public static boolean loaded(ServerLevel level, BlockPos br) {
+        for (int cx = br.getX() - 24 >> 4; cx <= br.getX() + 24 >> 4; cx++)
+            for (int cz = br.getZ() - 24 >> 4; cz <= br.getZ() + 24 >> 4; cz++)
+                if (!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(cx, cz))) return false;
+        return true;
+    }
 
     /** STEWARD's Facsimiles come to keep the relay: {@code base}, one more for each other player near it, five at most. */
     static void defenders(ServerLevel level, BlockPos br, ServerPlayer target, int base) {
@@ -1053,60 +1080,52 @@ public final class FacilityDefenses {
     }
 
     /**
-     * Every second for each player: their overrides run or finish. Out of reach (striker and anyone holding with them),
-     * it pauses, and after {@link #AWAY} it's lost; a Facsimile at the cradle stalls it. More come at a third and two
-     * thirds of the way, more for each relay already cut.
+     * Every second for each player: the fight at each breaker they pulled. When everyone STEWARD sent is down the next
+     * call comes, and when the last call is down the relay is cut. Nobody near: it waits as it is, for as long as it takes.
      */
-    public static void overrides(ServerPlayer p, ServerLevel level, long now) {
+    public static void overrides(ServerPlayer p, ServerLevel level) {
         for (Override o : new ArrayList<>(OVERRIDES.values())) {
             if (!o.player().equals(p.getUUID())) continue;
             Optional<BlockPos> b = relay(level, o.relay());
-            if (b.isEmpty()) { end(o); continue; }
-            Vec3 at = Vec3.atCenterOf(b.get());
-            boolean near = o.bar().getPlayers().stream().anyMatch(h -> h.isAlive() && h.level() == level && h.distanceToSqr(at) <= REACH * REACH);
-            boolean stalled = !level.getEntitiesOfClass(FacsimileEntity.class, new net.minecraft.world.phys.AABB(b.get()).inflate(3)).isEmpty();
-            if (!near) {
-                o.away += 20;
-                o.end += 20;
-                if (o.away >= AWAY) {
-                    end(o);
-                    p.displayClientMessage(Component.translatable("message.allclear.perimeter.override_lost").withStyle(ChatFormatting.RED), true);
-                    StoryRecord.emit(p, "perimeter", "what", "lost");   // E S1
-                    level.playSound(null, b.get(), SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1.5F, 1.4F);
-                    continue;
-                }
-                o.bar().setColor(BossEvent.BossBarColor.RED);
-                o.bar().setName(Component.translatable("bossbar.allclear.perimeter.override_away", o.relay() + 1, (AWAY - o.away) / 20));
+            if (b.isEmpty() || cut(level, o.relay())) { end(o); continue; }
+            BlockPos br = b.get();
+            Vec3 at = Vec3.atCenterOf(br);
+            List<ServerPlayer> here = level.players().stream().filter(q -> q.isAlive() && !q.isSpectator() && q.distanceToSqr(at) <= FIGHT * FIGHT).toList();
+            for (ServerPlayer q : here) o.bar().addPlayer(q);
+            if (here.isEmpty()) {
+                o.quiet = 0;
+                o.bar().setName(Component.translatable("bossbar.allclear.perimeter.override_away", o.relay() + 1));
                 continue;
             }
-            o.away = 0;
             if (o.lastPos != null) o.moved += p.position().distanceTo(o.lastPos);
             o.lastPos = p.position();
-            if (stalled) {
-                // B1: a Lineman working the cradle runs the bar backwards (a second a second), never past the start.
-                boolean lineman = level.getEntitiesOfClass(FacsimileEntity.class, new net.minecraft.world.phys.AABB(b.get()).inflate(3),
-                        f -> com.tmac2k.allclear.entity.ai.facsimile.LinemanGoal.working(f, b.get())).size() > 0;
-                o.end = Math.min(o.end + (lineman ? 40 : 20), now + OVERRIDE);
-                o.bar().setColor(BossEvent.BossBarColor.RED);
-                o.bar().setName(Component.translatable("bossbar.allclear.perimeter.override_stalled", o.relay() + 1));
-            } else {
-                o.bar().setColor(BossEvent.BossBarColor.BLUE);
-                o.bar().setName(Component.translatable("bossbar.allclear.perimeter.override", o.relay() + 1));
+            List<FacsimileEntity> squad = squad(level, o.relay(), br);
+            for (FacsimileEntity f : squad) {
+                f.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 40, 0, false, false));   // never a search for the last one
+                if (f.distanceToSqr(at) > 40 * 40) {   // strayed, or stuck a long way off: back to the fight
+                    ServerPlayer by = here.contains(p) ? p : here.get(0);   // where somebody stands is always ground it can fight on
+                    f.getNavigation().stop();
+                    f.teleportTo(by.getX(), by.getY(), by.getZ());
+                }
             }
-            float done = 1F - Math.max(0, o.end() - now) / (float) OVERRIDE;
-            o.bar().setProgress(Math.max(0F, Math.min(1F, done)));
-            if (o.waves < 3 && done >= o.waves / 3F && !(o.waves >= 1 && togetherCuts(level) >= 2)) {   // E S3: after two cut together, only the opening squad
-                o.waves++;
-                defenders(level, b.get(), p, 1 + o.cuts, o.waves, o.relay());
-                level.playSound(null, b.get(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.HOSTILE, 1.5F, 1.2F);
-            }
+            o.sent = Math.max(o.sent, squad.size());
+            o.bar().setName(Component.translatable("bossbar.allclear.perimeter.override", o.relay() + 1, squad.size()));
+            o.bar().setProgress(Math.min(1F, (o.waves - 1 + 1F - squad.size() / (float) o.sent) / CALLS));
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 6, 0.4, 0.4, 0.4, 0.1);
-            if (now >= o.end() && !stalled) {
-                end(o);
-                together(level, o);   // E S3: two lines at once
-                HoldPlan.store(level, cutCount(level) + 1, HoldPlan.profile(o.melee, o.ranged, o.moved, o.kills));   // B2
-                finishCut(p, level, o.relay(), b.get());
+            // Twice in a row, with the ground loaded, so that people not yet loaded aren't taken for beaten.
+            o.quiet = squad.isEmpty() && loaded(level, br) ? o.quiet + 1 : 0;
+            if (o.quiet < 2) continue;
+            if (o.waves < CALLS && togetherCuts(level) < 2) {   // E S3: after two cut together, only the opening squad
+                o.waves++;
+                call(level, br, p, o);
+                level.playSound(null, br, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.HOSTILE, 1.5F, 1.2F);
+                continue;
             }
+            end(o);
+            forgetCalls(level, o.relay());
+            together(level, o);   // E S3: two lines at once
+            HoldPlan.store(level, cutCount(level) + 1, HoldPlan.profile(o.melee, o.ranged, o.moved, o.kills));   // B2
+            finishCut(p, level, o.relay(), br);
         }
     }
 
@@ -1146,7 +1165,7 @@ public final class FacilityDefenses {
         OVERRIDES.remove(o.relay());
     }
 
-    /** The override held: the relay is cut, the spires on its side go dark, and everyone near hears about it. */
+    /** STEWARD's people are beaten: the relay is cut, the spires on its side go dark, and everyone near hears about it. */
     static void finishCut(ServerPlayer player, ServerLevel level, int i, BlockPos br) {
         StoryRecord.emit(player, "perimeter", "what", "cut", "relay", i);   // E S1
         StoryEvents.data(player).putInt("RelaysCut", StoryEvents.data(player).getInt("RelaysCut") + 1);   // E S3
@@ -1322,7 +1341,7 @@ public final class FacilityDefenses {
         else if (event.getEntity() instanceof FacsimileEntity f) { onHoldDeath(f, event.getSource()); FacilityAlert.onFacsimileDeath(f); }
     }
 
-    /** A striker who dies or leaves the world loses the override at once, bar and all. */
+    /** A striker who dies or leaves the world: the bar goes, the fight waits. Using the breaker again picks it up where it was. */
     static void endOverrides(UUID id) {
         for (Override o : new ArrayList<>(OVERRIDES.values())) if (o.player().equals(id)) end(o);
     }
@@ -1415,9 +1434,8 @@ public final class FacilityDefenses {
     public static void reset(ServerLevel level) {
         AllClearState st = AllClearState.get(level);
         HoldPlan.clear(level);
-        for (int i = 0; i < RELAYS; i++) st.forgetOnce(CUT_KEY + i);
+        for (int i = 0; i < RELAYS; i++) { st.forgetOnce(CUT_KEY + i); forgetCalls(level, i); }
         LOCKS.clear();
-        DEFENDED.clear();
         GRACE_UNTIL.clear();
         for (Override o : new ArrayList<>(OVERRIDES.values())) end(o);
     }

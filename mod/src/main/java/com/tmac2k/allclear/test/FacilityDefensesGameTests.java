@@ -240,12 +240,26 @@ public final class FacilityDefensesGameTests {
     }
 
     /**
-     * A relay won't open without a Vigil suit; with one, a strike starts the override, walking off loses it, holding it
-     * cuts it; a cut darkens its sector; three bring the perimeter down. Entry is barred until then.
+     * A relay won't open without a Vigil suit; with one, a strike brings STEWARD's people, and beating them (however long it
+     * takes, and whoever left or died on the way) cuts it; a cut darkens its sector; three bring the perimeter down. Entry is barred until then.
      */
-    @GameTest(template = PLATFORM, batch = "perimeter_relays", timeoutTicks = 100)
+    @GameTest(template = PLATFORM, batch = "perimeter_relays", timeoutTicks = 400)
     public static void threeRelaysBringThePerimeterDown(GameTestHelper h) {
         ServerLevel level = h.getLevel();
+        for (int cx = 18960 >> 4; cx <= 19120 >> 4; cx++) for (int cz = 15960 >> 4; cz <= 16060 >> 4; cz++) level.setChunkForced(cx, cz, true);
+        // The figures there are only counted once their ground is loaded.
+        h.startSequence().thenWaitUntil(() -> {
+            for (int i = 0; i < FacilityDefenses.RELAYS; i++) h.assertTrue(FacilityDefenses.loaded(level, new BlockPos(19000 + i * 40, 120, 16000)) && FacilityDefenses.loaded(level, new BlockPos(19000 + i * 40, 120, 16020)), "the ground loads");
+        }).thenExecute(() -> {
+            try {
+                relays(h, level);
+            } finally {
+                for (int cx = 18960 >> 4; cx <= 19120 >> 4; cx++) for (int cz = 15960 >> 4; cz <= 16060 >> 4; cz++) level.setChunkForced(cx, cz, false);
+            }
+        }).thenSucceed();
+    }
+
+    private static void relays(GameTestHelper h, ServerLevel level) {
         ServerPlayer p = survivor(h);
         AllClearState st = AllClearState.get(level);
         List<String> kept = FacilityDefenses.relayRecords(level);
@@ -254,7 +268,7 @@ public final class FacilityDefensesGameTests {
         try {
             for (int i = 0; i < FacilityDefenses.RELAYS; i++) {
                 BlockPos g = new BlockPos(19000 + i * 40, 120, 16000);
-                for (BlockPos q : BlockPos.betweenClosed(g.offset(-4, -1, -4), g.offset(4, -1, 22))) level.setBlock(q, Blocks.STONE.defaultBlockState(), 2);
+                for (BlockPos q : BlockPos.betweenClosed(g.offset(-20, -1, -22), g.offset(20, -1, 40))) level.setBlock(q, Blocks.STONE.defaultBlockState(), 2);
                 breakers[i] = FacilityDefenses.placeRelay(level, g, 180);
                 st.firstTime("facility_relay:" + i + ":" + breakers[i].asLong());
                 h.assertTrue(level.getBlockState(breakers[i]).getValue(RelayBreakerBlock.STATE) == RelayBreakerBlock.State.OPEN, "relay " + i + " starts open");
@@ -264,8 +278,7 @@ public final class FacilityDefensesGameTests {
             h.assertTrue(FacilityDefenses.guarded(level, breakers[0].above(2)), "a live relay can't be taken apart");
             p.teleportTo(level, breakers[0].getX() + 0.5, breakers[0].getY(), breakers[0].getZ() + 3.5, 0, 0);
             h.assertTrue(FacilityDefenses.strike(p, breakers[0]), "the breaker is a perimeter relay");
-            long now = level.getGameTime();
-            FacilityDefenses.overrides(p, level, now + FacilityDefenses.OVERRIDE + 1);
+            beaten(p, level, 2);
             h.assertFalse(FacilityDefenses.cut(level, 0), "without a Vigil suit the relay holds");
             h.assertFalse(FacilityDefenses.strike(p, breakers[0].above(3)), "a cell that isn't a breaker isn't a relay");
             vigil(p);
@@ -279,22 +292,33 @@ public final class FacilityDefensesGameTests {
             for (int i = 0; i < FacilityDefenses.RELAYS; i++) {
                 p.teleportTo(level, breakers[i].getX() + 0.5, breakers[i].getY(), breakers[i].getZ() + 3.5, 0, 0);
                 h.assertTrue(FacilityDefenses.strike(p, breakers[i]), "relay " + i + " struck");
-                now = level.getGameTime();
+                BlockPos br = breakers[i];
+                int came = FacilityDefenses.squad(level, i, br).size();
+                h.assertTrue(came >= 2, "STEWARD's people come: " + came);
+                beaten(p, level, 200);
+                h.assertFalse(FacilityDefenses.cut(level, i), "waiting it out does nothing: they have to be beaten");
+                h.assertTrue(FacilityDefenses.squad(level, i, br).size() == came, "and brings nobody else");
+                clearCradle(level, br);
+                beaten(p, level, 2);
+                h.assertTrue(!FacilityDefenses.cut(level, i) && !FacilityDefenses.squad(level, i, br).isEmpty(), "the first call beaten: the second comes");
                 if (i == 0) {
-                    // Walking off pauses the override (its end slips back); coming back carries on.
-                    p.teleportTo(level, breakers[i].getX() + 0.5, breakers[i].getY(), breakers[i].getZ() + 40.5, 0, 0);
-                    FacilityDefenses.overrides(p, level, now + FacilityDefenses.OVERRIDE + 1);
-                    h.assertFalse(FacilityDefenses.cut(level, i), "away from the relay: paused, not cut");
-                    h.assertTrue(FacilityDefenses.overriding(level, i), "and not lost either");
-                    p.teleportTo(level, breakers[i].getX() + 0.5, breakers[i].getY(), breakers[i].getZ() + 3.5, 0, 0);
-                    h.assertTrue(FacilityDefenses.strike(p, breakers[i]), "struck again: joins the running override");
+                    // Walking off costs nothing, however long.
+                    p.teleportTo(level, br.getX() + 0.5, br.getY(), br.getZ() + 60.5, 0, 0);
+                    int left = FacilityDefenses.squad(level, i, br).size();
+                    beaten(p, level, 200);
+                    h.assertTrue(FacilityDefenses.overriding(level, i) && FacilityDefenses.squad(level, i, br).size() == left, "away: it waits as it was");
+                    // Nor does dying or logging out: the breaker picks the fight up where it was, with the same people.
+                    FacilityDefenses.loggedOut(p);
+                    h.assertFalse(FacilityDefenses.overriding(level, i), "gone: nothing runs");
+                    p.teleportTo(level, br.getX() + 0.5, br.getY(), br.getZ() + 3.5, 0, 0);
+                    h.assertTrue(FacilityDefenses.strike(p, br) && FacilityDefenses.squad(level, i, br).size() == left, "struck again: the same people, nobody new");
                 }
-                clearCradle(level, breakers[i]);
-                FacilityDefenses.overrides(p, level, now + FacilityDefenses.OVERRIDE / 2);
-                h.assertFalse(FacilityDefenses.cut(level, i), "halfway through the override: not cut yet");
-                clearCradle(level, breakers[i]);
-                FacilityDefenses.overrides(p, level, now + FacilityDefenses.OVERRIDE + 60);
-                h.assertTrue(FacilityDefenses.cut(level, i), "relay " + i + " cut once the override holds");
+                clearCradle(level, br);
+                beaten(p, level, 2);
+                h.assertTrue(!FacilityDefenses.cut(level, i) && !FacilityDefenses.squad(level, i, br).isEmpty(), "then the third and last");
+                clearCradle(level, br);
+                beaten(p, level, 2);
+                h.assertTrue(FacilityDefenses.cut(level, i), "relay " + i + " cut once the last of them is down");
                 h.assertTrue(level.getBlockState(breakers[i]).getValue(RelayBreakerBlock.STATE) == RelayBreakerBlock.State.TRIPPED, "relay " + i + "'s breaker trips");
                 h.assertTrue(FacilityDefenses.down(level) == (i == FacilityDefenses.RELAYS - 1), "down only once all three are cut");
             }
@@ -307,12 +331,16 @@ public final class FacilityDefensesGameTests {
             FacilityDefenses.restoreRelayRecords(level, kept);
             level.getServer().getPlayerList().remove(p);
         }
-        h.succeed();
     }
 
-    /** Removes the Facsimiles an override sent, so one at the cradle doesn't stall the test. */
+    /** Lets the fight at the breakers look round {@code checks} times. */
+    private static void beaten(ServerPlayer p, ServerLevel level, int checks) {
+        for (int k = 0; k < checks; k++) FacilityDefenses.overrides(p, level);
+    }
+
+    /** Beats the Facsimiles an override sent. */
     static void clearCradle(ServerLevel level, BlockPos br) {
-        for (var f : level.getEntitiesOfClass(com.tmac2k.allclear.entity.FacsimileEntity.class, new net.minecraft.world.phys.AABB(br).inflate(16))) f.discard();
+        for (var f : level.getEntitiesOfClass(com.tmac2k.allclear.entity.FacsimileEntity.class, new net.minecraft.world.phys.AABB(br).inflate(64))) f.discard();
     }
 
     /** One relay cut darkens its side: the outer ground there is safe, the far side still covered, the core still covered. */
