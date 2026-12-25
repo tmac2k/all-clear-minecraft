@@ -50,9 +50,8 @@ public class StewardCoreEntity extends Entity {
     public double moved;
     /** "melee", "ranged", "mobile" or "mixed", once decided at 75%. */
     public String profile = "";
-    /** Containment (Stay and fight): attempt 1-3 (0 before seating), the Vesper's integrity. */
+    /** Containment (Stay and fight): attempt 1-3 (0 before seating). */
     public int attempt;
-    public int integrity = 100;
 
     /** The boss bar (server only, never saved). */
     public final transient ServerBossEvent bar = new ServerBossEvent(net.minecraft.network.chat.Component.literal("STEWARD"),
@@ -147,7 +146,6 @@ public class StewardCoreEntity extends Entity {
         moved = tag.getDouble("Moved");
         profile = tag.getString("Profile");
         attempt = tag.getInt("Attempt");
-        integrity = tag.contains("Integrity") ? tag.getInt("Integrity") : 100;
         setLook(tag.getInt("Look"));
         setArmour(tag.getFloat("Armour"));
         setRelays(tag.contains("Relays") ? tag.getInt("Relays") : 15);
@@ -170,7 +168,6 @@ public class StewardCoreEntity extends Entity {
         tag.putDouble("Moved", moved);
         tag.putString("Profile", profile);
         tag.putInt("Attempt", attempt);
-        tag.putInt("Integrity", integrity);
         tag.putInt("Look", look());
         tag.putFloat("Armour", armour());
         tag.putInt("Relays", relays());

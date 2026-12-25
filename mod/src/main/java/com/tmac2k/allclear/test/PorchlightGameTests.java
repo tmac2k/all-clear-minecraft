@@ -456,6 +456,8 @@ public final class PorchlightGameTests {
             h.assertTrue(lived.equals(pick), "over somebody's home if there is nowhere else: " + pick);
             h.assertTrue(com.tmac2k.allclear.sky.SkySite.chooseFor(level, java.util.List.of(taken), 12, 246, 302) == null, "never through somebody's base");
             h.assertTrue(level.getBlockState(base).is(Blocks.OAK_PLANKS), "and looking changes nothing");
+            h.assertTrue(open.equals(com.tmac2k.allclear.sky.SkySite.searchFor(level, java.util.List.of(taken, lived, open), 12, 246, 302)), "a tick at a time it finds the same place");
+            h.assertTrue(lived.equals(com.tmac2k.allclear.sky.SkySite.searchFor(level, java.util.List.of(taken, lived), 12, 246, 302)), "and the same second best");
             // The same chunk as a save on disk has it.
             var saved = net.minecraft.world.level.chunk.storage.ChunkSerializer.write(level, level.getChunkAt(taken));
             h.assertTrue(com.tmac2k.allclear.sky.SkySite.lookSaved(saved, 246, 302) == com.tmac2k.allclear.sky.SkySite.BUILT, "read from disk it is built in");

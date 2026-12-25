@@ -1345,7 +1345,7 @@ public final class StoryGameTests {
         h.assertTrue(squad.size() >= com.tmac2k.allclear.story.Endings.WAVE, "STEWARD should defend itself, " + squad.size() + " defenders");
         h.assertTrue(!state.isStewardDestroyed(), "not yet");
         squad.forEach(f -> f.kill());
-        // Waves come every 25 s; bring the rest in now and put them down too.
+        // A wave comes once the last is beaten; bring the rest in now and put them down too.
         for (int w = 0; w < com.tmac2k.allclear.story.Endings.SQUAD_TOTAL; w++) {
             com.tmac2k.allclear.story.Endings.spawnWave(p);
             h.getLevel().getEntitiesOfClass(com.tmac2k.allclear.entity.FacsimileEntity.class, p.getBoundingBox().inflate(16)).forEach(f -> f.kill());

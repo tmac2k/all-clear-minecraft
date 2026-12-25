@@ -92,6 +92,7 @@ public final class Endings {
     }
 
     public static boolean available(ServerPlayer p, String ending) {
+        if (stewardGone(p) && ending.equals("destroy")) return true;   // already done, by someone in this world: it can be theirs too
         if (needsSteward(ending) && stewardGone(p)) return false;
         return switch (ending) {
             // Marian staying on Mars is gone once they've launched.
@@ -177,7 +178,8 @@ public final class Endings {
     /** The facility a defence was begun in (saved with it), else where the defender stands now. */
     @org.jetbrains.annotations.Nullable
     static Long defenceFacility(ServerPlayer p) {
-        return p.getPersistentData().contains(FACILITY_TAG) ? p.getPersistentData().getLong(FACILITY_TAG) : facilityKey(p);
+        if (p.getPersistentData().contains(FACILITY_TAG)) return p.getPersistentData().getLong(FACILITY_TAG);
+        return facilityKey(p);   // may be null: not in a ?: with a long, which would unbox it
     }
 
     /**
@@ -224,7 +226,7 @@ public final class Endings {
         for (String e : ALL) {
             boolean ok = available(player, e);
             labels.add("ending.allclear.choice." + e);
-            details.add(ok ? "ending.allclear.hover." + e : "ending.allclear.needs."
+            details.add(ok ? "ending.allclear.hover." + e + (gone && e.equals("destroy") ? "_shared" : "") : "ending.allclear.needs."
                     + (gone && needsSteward(e) ? "steward_gone" : e.equals("leave") && launched(player.level()) ? "leave_launched" : e));
             commands.add(ok ? "allclear_ending " + e : "");      // no command: the button is grey, and says what it needs
         }
@@ -237,7 +239,7 @@ public final class Endings {
                     ServerPlayer p = ctx.getSource().getPlayerOrException();
                     String e = StringArgumentType.getString(ctx, "ending");
                     if (refuseBusy(p)) return 0;
-                    if (needsSteward(e) && stewardGone(p) && !ended(p)) {
+                    if (needsSteward(e) && stewardGone(p) && !ended(p) && !available(p, e)) {
                         p.sendSystemMessage(Component.translatable("ending.allclear.steward_gone").withStyle(ChatFormatting.GRAY));
                         return 0;
                     }
@@ -258,6 +260,7 @@ public final class Endings {
         AllClear.LOGGER.info("[STORY] {} chose the ending: {}", player.getGameProfile().getName(), ending);
         StoryRecord.emit(player, "ending", "ending", ending);   // E S1
         // The two endings that fight go through STEWARD's last defence first (polish plan D, docs/steward-boss.md).
+        if (ending.equals("destroy") && stewardGone(player)) { play(player, ending, true); return; }   // someone else won that fight
         if (ending.equals("destroy") || ending.equals("fight")) { lastDefence(player, ending); return; }   // "fight" is Stay and fight
         if (ending.equals("amend") && !Hearing.running(player)) { Hearing.begin(player); return; }   // C10: STEWARD contests three points first
         play(player, ending);
@@ -272,7 +275,7 @@ public final class Endings {
 
     /** Which fighting ending the defence leads to ("destroy" or "fight", Stay and fight). */
     static final String FIGHT_ENDING_TAG = "allclear_fight_ending";
-    /** World time the next wave is due. */
+    /** An older build's clock for the next wave: only cleared away now. */
     static final String NEXT_WAVE_TAG = "allclear_next_wave";
     /** The facility the defence runs in (its start chunk), so one Keystone is answered there at a time. */
     static final String FACILITY_TAG = "allclear_defence_facility";
@@ -290,7 +293,10 @@ public final class Endings {
     /** Forgets the world's death records for a squad, once its fight is over (they'd pile up in the save otherwise). */
     static void forgetSquad(ServerPlayer player, ListTag squad) {
         AllClearState state = AllClearState.get(player.level());
-        for (Tag t : squad) state.forgetOnce("squad_dead:" + t.getAsString());
+        for (Tag t : squad) {
+            state.forgetOnce("squad_dead:" + t.getAsString());
+            MISSING.remove(UUID.fromString(t.getAsString()));
+        }
     }
 
     /** Stops STEWARD's fight music for this player (MUSIC_DRAGON on the music channel). */
@@ -299,10 +305,10 @@ public final class Endings {
     }
     /**
      * STEWARD's defence, increment 1 of the boss (docs/steward-boss.md v2): squads come in waves of
-     * WAVE every WAVE_TICKS, never more than MAX_ALIVE standing, SQUAD_TOTAL in all, under a STEWARD boss bar.
+     * WAVE, each once the last is beaten (no clock), SQUAD_TOTAL in all, under a STEWARD boss bar.
      * Nodes, floor pulses, the Likenesses and the core follow in later increments.
      */
-    public static final int SQUAD_TOTAL = 8, WAVE = 2, MAX_ALIVE = 6, WAVE_TICKS = 500;
+    public static final int SQUAD_TOTAL = 8, WAVE = 2, MAX_ALIVE = 6;
     /** Each fighting player's bar, rebuilt on login. */
     private static final java.util.Map<UUID, net.minecraft.server.level.ServerBossEvent> BARS = new java.util.HashMap<>();
 
@@ -357,6 +363,34 @@ public final class Endings {
         player.getPersistentData().put(DEFENCE_TAG, squad);
     }
 
+    /** A squad member further off than this has lost its way: it is brought back to the player, or the next wave would never come. */
+    static final double STRAY = 32;
+
+    /** Checks in a row (two seconds each) a member can't be found in before somebody else comes in its place. It never counts as beaten. */
+    static final int MISSING_CHECKS = 5;
+    private static final java.util.Map<UUID, Integer> MISSING = new java.util.HashMap<>();
+
+    static void gather(ServerPlayer player, ListTag squad) {
+        if (!java.util.Objects.equals(defenceFacility(player), facilityKey(player))) return;   // out of the building: they wait inside
+        ServerLevel level = player.serverLevel();
+        AllClearState state = AllClearState.get(level);
+        boolean gone = squad.removeIf(t -> {
+            UUID id = UUID.fromString(t.getAsString());
+            if (state.has("squad_dead:" + t.getAsString()) || level.getEntity(id) != null) { MISSING.remove(id); return false; }
+            if (MISSING.merge(id, 1, Integer::sum) < MISSING_CHECKS) return false;
+            MISSING.remove(id);
+            return true;
+        });
+        if (gone) player.getPersistentData().put(DEFENCE_TAG, squad);
+        for (Tag t : squad)
+            if (level.getEntity(UUID.fromString(t.getAsString())) instanceof FacsimileEntity f && f.isAlive() && f.distanceToSqr(player) > STRAY * STRAY) {
+                BlockPos at = QuietEarth.openFloor(level, player.blockPosition().offset(6, 0, 0), 0, 6);
+                if (at == null) at = player.blockPosition();
+                f.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+                f.setTarget(player);
+            }
+    }
+
     /** The STEWARD bar: how much of its defence is down. */
     static void showBar(ServerPlayer player, int dead) {
         var bar = BARS.computeIfAbsent(player.getUUID(), k -> new net.minecraft.server.level.ServerBossEvent(
@@ -409,13 +443,9 @@ public final class Endings {
             boolean wall = StewardFight.active(player);
             showBar(player, wall ? StewardFight.bar(player, SQUAD_TOTAL) : dead);
             if (wall ? !StewardFight.done(player) : dead < SQUAD_TOTAL) {
-                // Every WAVE_TICKS of world time, more come, within the caps.
-                long now = player.serverLevel().getGameTime(), next = player.getPersistentData().getLong(NEXT_WAVE_TAG);
-                if (next == 0) player.getPersistentData().putLong(NEXT_WAVE_TAG, now + WAVE_TICKS);
-                else if (now >= next && squad.size() < SQUAD_TOTAL) {
-                    spawnWave(player);
-                    player.getPersistentData().putLong(NEXT_WAVE_TAG, now + WAVE_TICKS);
-                }
+                // The next wave comes when this one is beaten, however long that takes.
+                if (dead >= squad.size() && squad.size() < SQUAD_TOTAL) spawnWave(player);
+                else gather(player, squad);
                 watchStep(server, who);
                 return;
             }
@@ -621,6 +651,11 @@ public final class Endings {
 
     /** Lines, then the title, then the ending is recorded. */
     public static void play(ServerPlayer player, String ending) {
+        play(player, ending, false);
+    }
+
+    /** With {@code shared}, STEWARD was already dark: the two lines of its going are the player's own, looking at what is left. */
+    static void play(ServerPlayer player, String ending, boolean shared) {
         ServerLevel level = player.serverLevel();
         stopMusic(player);   // the fight is over: its score doesn't run under the ending
         Story.award(player, "ending_" + ending);
@@ -629,7 +664,10 @@ public final class Endings {
         facilityLights(player, ending);
         com.tmac2k.allclear.sky.Canopy.ending(player, ending);   // and the ring in the sky
         int[] voices = VOICES.getOrDefault(ending, new int[] {0, 0, 0, 0});
-        for (int i = 0; i < voices.length; i++) Thoughts.speak(player, lineKey(player, ending, i + 1), voices[i]);
+        for (int i = 0; i < voices.length; i++) {
+            boolean after = shared && i < 2;
+            Thoughts.speak(player, after ? "ending_destroy_" + (i + 1) + "_shared" : lineKey(player, ending, i + 1), after ? Thoughts.SELF : voices[i]);
+        }
         if (ending.equals("amend")) for (String l : Hearing.endingLines(player)) Thoughts.speak(player, l, Thoughts.STEWARD);   // C10: what it kept
         CrewTalk.endingLine(player, ending);   // C1: the one who argued for it
         Adam.endingLine(player, ending);   // 8.3: Amend and the cure if he's beside you; Destroy if you killed or left him

@@ -321,6 +321,24 @@ public class RestlessEntity extends Monster implements GeoEntity, VibrationSyste
         else nav.stop();   // drop any old path: the straight-line walk takes over
     }
 
+    /** Stop where it is, and stop pushing at whatever is in the way too (a plain stop leaves a climber doing that). */
+    public void standStill() {
+        getNavigation().stop();
+        if (getNavigation() instanceof HuntNavigation hunt) hunt.headed = null;
+    }
+
+    /** The whole way round to its prey, however long, or null if there is none (or it has only just looked). See {@link HuntNavigation#wayRound}. */
+    @Nullable
+    public net.minecraft.world.level.pathfinder.Path wayRound(Entity prey) {
+        return getNavigation() instanceof HuntNavigation hunt ? hunt.wayRound(prey) : null;
+    }
+
+    /** Has its claws in a wall, not just on the way to one. */
+    public boolean isDigging() {
+        return goalSelector.getAvailableGoals().stream()
+                .anyMatch(g -> g.isRunning() && g.getGoal() instanceof com.tmac2k.allclear.entity.ai.ClawGoal claw && claw.digging());
+    }
+
     /** Has the plain hunter's UnstickGoal (the Thrower, Caller and Burrower hunt their own ways). */
     private boolean unsticks() {
         return goalSelector.getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof com.tmac2k.allclear.entity.ai.UnstickGoal);
@@ -675,30 +693,123 @@ public class RestlessEntity extends Monster implements GeoEntity, VibrationSyste
 
     @Override
     protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
-        // Twice vanilla's search budget: going round something as big as the lander (stern to the breach) ran out of
-        // nodes, and the best partial path ended under the belly, right below the prey (playtest, Dec 5). Four times
-        // was too dear in a siege, where every search fails and uses it all (review, Dec 5).
-        return new net.minecraft.world.entity.ai.navigation.WallClimberNavigation(this, level) {
-            @Override
-            protected net.minecraft.world.level.pathfinder.PathFinder createPathFinder(int maxVisitedNodes) {
-                return super.createPathFinder(maxVisitedNodes * 2);
-            }
+        return new HuntNavigation(level);
+    }
 
-            /**
-             * With no path, a climber walks straight at its prey and climbs whatever is in the way. Up a wall to a
-             * player on a roof, that's the point. Under a ceiling with the prey above it (the lander's belly and
-             * flank overhang, a player's floor) it only clings there all night, and on a roof over its prey it only
-             * paces: so not then. UnstickGoal walks it out, and the next path starts from open ground.
-             */
-            @Override
-            public boolean moveTo(net.minecraft.world.entity.Entity entity, double speed) {
-                var path = createPath(entity, 0);
-                if (path != null) return moveTo(path, speed);
-                // Only for a kind that can walk itself out (UnstickGoal): a Burrower stopped on a wall just hangs there.
-                if (unsticks() && floorBetween(entity)) { stop(); return false; }
-                return super.moveTo(entity, speed);
+    /**
+     * When a Restless may next look for a long way round (game time): they take turns, so a pack never does it all in
+     * one tick. A look that finds nothing is the dear one, and a pack round a sealed shelter finds nothing every time:
+     * longer till the next, then.
+     */
+    private static long longSearchFrom;
+
+    /** How a Restless finds its way: a climber's navigation, less the ways that leaves it hanging on a wall all night. */
+    final class HuntNavigation extends net.minecraft.world.entity.ai.navigation.WallClimberNavigation {
+        /** The long way round: how far it may walk, how many times the usual search it may cost, and how often one Restless looks (ticks). */
+        private static final float LONG_WAY = 240F, LONG_SEARCH = 12F;
+        private static final int LOOK_AGAIN = 200, LOOK_AGAIN_MOVED = 60;
+        /** Ticks it stops pushing for, once it hangs under an overhang: long enough to drop. */
+        private static final int LET_GO = 20;
+
+        /**
+         * Where it walks straight to once it has no path. The climber keeps its own copy, and an ordinary stop leaves
+         * it be: that push is what climbs out of a pit. But nothing could ever clear it, so one that had to let go of
+         * a wall went on pushing at it and hung there. {@link #standStill} clears this one.
+         */
+        @Nullable private BlockPos headed;
+        private int letGo;
+        private int lookedAt = -LOOK_AGAIN;
+        private BlockPos lookedFrom = BlockPos.ZERO;
+
+        HuntNavigation(Level level) {
+            super(RestlessEntity.this, level);
+        }
+
+        /**
+         * Twice vanilla's search budget: going round something as big as the lander (stern to the breach) ran out of
+         * nodes, and the best partial path ended under the belly, right below the prey (playtest, Dec 5). Four times
+         * was too dear in a siege, where every search fails and uses it all (review, Dec 5).
+         */
+        @Override
+        protected net.minecraft.world.level.pathfinder.PathFinder createPathFinder(int maxVisitedNodes) {
+            return super.createPathFinder(maxVisitedNodes * 2);
+        }
+
+        @Override
+        public net.minecraft.world.level.pathfinder.Path createPath(BlockPos pos, int accuracy) {
+            headed = pos;
+            return super.createPath(pos, accuracy);
+        }
+
+        @Override
+        public net.minecraft.world.level.pathfinder.Path createPath(Entity entity, int accuracy) {
+            headed = entity.blockPosition();
+            return super.createPath(entity, accuracy);
+        }
+
+        /**
+         * With no path, a climber walks straight at its prey and climbs whatever is in the way. Up a wall to a
+         * player on a roof, that's the point. Under a ceiling with the prey above it (the lander's belly and
+         * flank overhang, a player's floor) it only clings there all night, and on a roof over its prey it only
+         * paces: so not then. UnstickGoal walks it out, and the next path starts from open ground.
+         */
+        @Override
+        public boolean moveTo(Entity entity, double speed) {
+            var path = createPath(entity, 0);
+            if (path != null) return moveTo(path, speed);
+            // Only for a kind that can walk itself out (UnstickGoal): a Burrower stopped on a wall just hangs there.
+            if (unsticks() && floorBetween(entity)) { standStill(); return false; }
+            return super.moveTo(entity, speed);
+        }
+
+        @Override
+        public void tick() {
+            if (isDone() && unsticks()) {
+                if (headed == null) return;   // standing still
+                if (letGo > 0) { letGo--; return; }
+                if (!onGround() && RestlessEntity.this.onClimbable() && underOverhang()) { letGo = LET_GO; return; }
             }
-        };
+            super.tick();
+        }
+
+        /**
+         * Something solid right over its head: nowhere left to climb. (Drawn in at the sides: the wall it is pressed
+         * against is not over it. Nor is a block its head is already in: it can still climb out of that.)
+         */
+        private boolean underOverhang() {
+            AABB box = getBoundingBox();
+            for (var shape : level.getBlockCollisions(RestlessEntity.this, box.deflate(0.05, 0, 0.05).move(0, 0.3, 0)))
+                if (!shape.isEmpty() && shape.min(net.minecraft.core.Direction.Axis.Y) >= box.maxY - 1e-3) return true;
+            return false;
+        }
+
+        /**
+         * The whole way to its prey. An ordinary search only looks at ways shorter than its sight (24 blocks of
+         * walking), so from behind the lander it never saw the one round to the ramp, however long it hunted. This
+         * looks much further and costs much more: only for a Restless that is stuck, only now and then, one at a time.
+         * The far limit is what finds it (round the wings and in at the front is over a hundred blocks); a shorter one
+         * costs as much and comes back with nothing.
+         */
+        @Nullable
+        net.minecraft.world.level.pathfinder.Path wayRound(Entity prey) {
+            long now = level.getGameTime();
+            if (now < longSearchFrom && now > longSearchFrom - 100 || !canUpdatePath()) return null;
+            // From the same spot the answer is the same; from another it may well not be (off a ledge, out from under a wing).
+            if (tickCount - lookedAt < (lookedFrom.closerThan(blockPosition(), 4) ? LOOK_AGAIN : LOOK_AGAIN_MOVED)) return null;
+            lookedAt = tickCount;
+            lookedFrom = blockPosition();
+            longSearchFrom = now + 5;
+            standStill();   // or it would be handed back the path it is on
+            setMaxVisitedNodesMultiplier(LONG_SEARCH);
+            try {
+                var path = createPath(java.util.Set.of(prey.blockPosition()), 16, true, 1, LONG_WAY);
+                if (path != null && path.canReach()) return path;
+                longSearchFrom = now + 40;
+                return null;
+            } finally {
+                resetMaxVisitedNodesMultiplier();
+            }
+        }
     }
 
     /**

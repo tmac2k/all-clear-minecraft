@@ -199,6 +199,31 @@ public final class FlightHomeGameTests {
         });
     }
 
+    /** A save from before the window was kept: its ending was chosen and the flight never came. The next login brings it, once. */
+    @GameTest(template = PLATFORM, batch = "flight_old_save", timeoutTicks = 300)
+    public static void anOldSaveGetsItsFlightHome(GameTestHelper h) {
+        floor(h);
+        ServerPlayer p = survivor(h, 4.5, 4.5), none = survivor(h, 8.5, 8.5);
+        Story.award(p, "ending_cure");
+        for (ServerPlayer each : new ServerPlayer[]{p, none}) {
+            FlightHome.catchUp(each);
+            FlightHome.resume(each);
+        }
+        h.runAfterDelay(150, () -> {
+            try {
+                h.assertTrue(FlightHome.pending(p), "an ending with no flight is given one");
+                h.assertTrue(!Story.has(none, "flight_window"), "no ending, no flight");
+                Story.award(p, "homecoming");
+                FlightHome.catchUp(p);
+                h.assertTrue(!com.tmac2k.allclear.story.StoryEvents.data(p).contains("FlightOwed"), "and never a second one");
+                h.succeed();
+            } finally {
+                leave(h, p);
+                leave(h, none);
+            }
+        });
+    }
+
     /** A wave of the last night comes; the cure's Restless stop and watch instead of hunting. */
     @GameTest(template = PLATFORM, batch = "flight_night", timeoutTicks = 200)
     public static void lastNightSendsAWave(GameTestHelper h) {

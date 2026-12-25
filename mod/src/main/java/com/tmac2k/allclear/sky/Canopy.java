@@ -10,7 +10,6 @@ import com.tmac2k.allclear.worldgen.design.CanopyStation;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.QuartPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.MinecraftServer;
@@ -18,7 +17,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -101,6 +99,8 @@ public final class Canopy {
     public static final class Data extends SavedData {
         static final String NAME = "allclear_canopy";
         @Nullable BlockPos origin;
+        /** The search for that place, while it is on. Not saved: a world closed in the middle starts it again. */
+        @Nullable SkySite.Search search;
         /** Chunks drawn, and the bits each was last brought up to. */
         final Long2LongOpenHashMap applied = new Long2LongOpenHashMap();
         long bits = CanopyStation.PRISTINE;
@@ -215,39 +215,27 @@ public final class Canopy {
      * falls on the sea: bearings round the crash site at growing distances, the first spot that is all ocean, else
      * the wettest one seen.
      */
-    static BlockPos findSite(ServerLevel level, BlockPos crash) {
+    static SkySite.Search findSite(ServerLevel level, BlockPos crash) {
         long seed = level.getSeed();
-        var source = level.getChunkSource();
-        var sampler = source.randomState().sampler();
-        var biomes = source.getGenerator().getBiomeSource();
         BlockPos settlement = Anchors.block(seed, Anchors.SETTLEMENT).orElse(null);
         BlockPos facility = Anchors.block(seed, Anchors.FACILITY).orElse(null);
         BlockPos ship = Ship.Data.get(level.getServer()).origin();
         int y = baseY(level);
         double start = new java.util.Random(seed ^ 0x43414E4F5059L).nextDouble() * Math.PI * 2;
         // Every place it could hold, the wettest first and the nearest of those first; then the first that nobody has built in or lives under.
-        java.util.List<int[]> seen = new java.util.ArrayList<>();
+        java.util.List<int[]> spots = new java.util.ArrayList<>();
         for (int dist = NEAR; dist <= FAR; dist += STEP)
             for (int k = 0; k < 24; k++) {
                 double a = start + k * Math.PI / 12;
                 int x = crash.getX() + (int) Math.round(Math.cos(a) * dist) & ~15, z = crash.getZ() + (int) Math.round(Math.sin(a) * dist) & ~15;
                 if (near(x, z, settlement, KEEP_FROM_SETTLEMENT) || near(x, z, facility, KEEP_FROM_FACILITY) || near(x, z, ship, KEEP_FROM_SHIP)) continue;
-                int wet = 0, samples = 0;
-                for (int dx = -150; dx <= 150; dx += 50)
-                    for (int dz = -150; dz <= 150; dz += 50) {
-                        samples++;
-                        var biome = biomes.getNoiseBiome(QuartPos.fromBlock(x + dx), QuartPos.fromBlock(64), QuartPos.fromBlock(z + dz), sampler);
-                        if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN)) wet++;
-                    }
-                seen.add(new int[]{wet, x, z});
+                spots.add(new int[]{x, z});
             }
-        seen.sort((a, b) -> b[0] - a[0]);                                    // stable: nearest first among equals
-        java.util.List<BlockPos> ranked = seen.stream().map(s -> new BlockPos(s[1], y, s[2])).toList();
-        BlockPos best = SkySite.choose(level, ranked, new SkySite.Box(CanopyStation.MIN_X, CanopyStation.MIN_Z, CanopyStation.MAX_X, CanopyStation.MAX_Z,
-                y + CanopyStation.MIN_Y, y + CanopyStation.MAX_Y));
-        if (best == null) best = ranked.isEmpty() ? new BlockPos(crash.getX() - 1200 & ~15, y, crash.getZ() & ~15) : ranked.get(0);
-        AllClear.LOGGER.info("CANOPY: holding at {} (choice {} of {})", best, ranked.indexOf(best) + 1, ranked.size());
-        return best;
+        java.util.List<int[]> around = new java.util.ArrayList<>();
+        for (int dx = -150; dx <= 150; dx += 50) for (int dz = -150; dz <= 150; dz += 50) around.add(new int[]{dx, dz});
+        return new SkySite.Search(level, "CANOPY", spots, around, y, new SkySite.Box(CanopyStation.MIN_X, CanopyStation.MIN_Z, CanopyStation.MAX_X, CanopyStation.MAX_Z,
+                y + CanopyStation.MIN_Y, y + CanopyStation.MAX_Y),
+                new BlockPos(crash.getX() - 1200 & ~15, y, crash.getZ() & ~15));
     }
 
     private static boolean near(int x, int z, @Nullable BlockPos p, int gap) {
@@ -343,15 +331,21 @@ public final class Canopy {
         ServerLevel level = server.overworld();
         CanopyTram.tick(level);
         if (t % 10 == 0) thinAir(level);
-        if (t % 5 != 0) return;
         Data d = Data.get(server);
         if (d.origin == null) {
-            if (t % 100 != 0) return;
-            var crash = Anchors.block(level.getSeed(), Anchors.CRASH_SITE);
-            // After the Porchlight has found its place, so the two keep apart.
-            if (crash.isEmpty() || Ship.Data.get(server).origin() == null && t < 1200) return;
-            settle(level, findSite(level, crash.get()));
+            if (d.search == null) {
+                if (t % 20 != 0) return;
+                var crash = Anchors.block(level.getSeed(), Anchors.CRASH_SITE);
+                // After the Porchlight has found its place, so the two keep apart.
+                if (crash.isEmpty() || Ship.Data.get(server).origin() == null) return;
+                d.search = findSite(level, crash.get());
+            }
+            BlockPos at = d.search.step();
+            if (at == null) return;
+            d.search = null;
+            settle(level, at);
         }
+        if (t % 5 != 0) return;
         // Nobody within sight of it: nothing to draw, nobody to tell. The story still ticks (a wait, a recharge).
         BlockPos o = d.origin;
         boolean anyone = false;

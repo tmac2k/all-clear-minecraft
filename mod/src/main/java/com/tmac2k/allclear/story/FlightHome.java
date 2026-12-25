@@ -56,8 +56,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  *   <li><b>Earth after the credits</b>: after Stay and fight, Marian's camps go up beside the bases the player sent as
  *       landing sites; after the cure, the Restless no longer hunt that player.</li>
  * </ol>
- * Endings chosen by older builds have no {@code flight_window}: their title played at the Keystone, and nothing here
- * applies to them.
+ * An ending with no {@code flight_window} (a scene cut off by a logout or a death, or an ending chosen before the flight
+ * was in the game) is given one at the next login ({@link #catchUp}): the book asks for the last night either way.
  */
 @net.neoforged.fml.common.EventBusSubscriber(modid = AllClear.MODID)
 public final class FlightHome {
@@ -148,6 +148,12 @@ public final class FlightHome {
     /** The ending is chosen: its window is owed until {@link #begin} opens it, whatever happens to the lines in between. */
     public static void owe(ServerPlayer p, String ending) {
         if (!Story.has(p, "flight_window")) StoryEvents.data(p).putString(OWED, ending);
+    }
+
+    /** A save whose ending was chosen but never got its window, from before that was kept: it is owed one now. */
+    public static void catchUp(ServerPlayer p) {
+        if (!Endings.ended(p) || Story.has(p, "flight_window") || Story.has(p, "homecoming") || !StoryEvents.data(p).getString(OWED).isEmpty()) return;
+        owe(p, com.tmac2k.allclear.port.PortEpilogue.ending(p));
     }
 
     /** Back after a logout, a restart or a death during the ending's lines, which drop the step that opens the window: open it now. */
@@ -293,6 +299,7 @@ public final class FlightHome {
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) {
             sync(p);
+            catchUp(p);
             resume(p);
         }
     }

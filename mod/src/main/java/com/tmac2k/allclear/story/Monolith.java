@@ -49,9 +49,10 @@ import org.joml.Vector3f;
  * STEWARD's last fight, v3: the Directive Monolith (docs/steward-boss.md, docs/steward-build-spec.md).
  *
  * <p>A stationary tower ({@link StewardCoreEntity}) in the middle of the facility's server vault. The loop: survive
- * a scripted attack sequence, switch off the four shield relays (strike their breakers), hit the open core in a
- * short window, get clear before it closes. Four phases by health: Observation, Adaptation (it says what it
- * learned and adds a countermeasure), Preservation (faster, Facsimiles), Unrestricted (below 20%: the shield is gone
+ * a scripted attack sequence, switch off the four shield relays (strike their breakers), hit the open core until it
+ * has taken its share, get clear as it closes. Nothing here runs on a clock: the relays stay open until they are cut,
+ * the core until it has been hit enough, and an ejection attempt until it is beaten. Four phases by health:
+ * Observation, Adaptation (it says what it learned and adds a countermeasure), Preservation (faster, Facsimiles), Unrestricted (below 20%: the shield is gone
  * and the ending branches). Destroy: bring it to zero. Stay and fight: seat the Vesper in the socket and survive
  * three ejection attempts.
  *
@@ -69,15 +70,17 @@ public final class Monolith {
     // Destroy's last phase: smaller, slower hits, so the 20% left lasts about 40 seconds instead of 4 (review r1).
     public static final float UNRESTRICTED_CAP = 4F;
     public static final int UNRESTRICTED_GAP = 20;
-    public static final int HIT_GAP = 10, WINDOW_TICKS = 240, DISCONNECT_TICKS = 360, FIRST_DISCONNECT_TICKS = 480, CLOSE_TICKS = 100,
+    public static final int HIT_GAP = 10, CLOSE_TICKS = 100,
             INIT_TICKS = 120, END_TICKS = 200, SEAT_TICKS = 40, GAP_TICKS = 100;
     public static final double REACH = 30, FRONT_ARC = 100;   // degrees either side of the tower's facing that count as the front
     public static final float WEAK_HIT = 5F;                  // a full-strength stone sword; less doesn't count toward the window's hits
     public static final double SECTOR_HALF = 30;              // degrees either side of the wedge's centre line
     public static final float LASER_DAMAGE = 5F, PURGE_DAMAGE = 12F, SEISMIC_DAMAGE = 10F, SPARK_DAMAGE = 5F, SECTOR_DAMAGE = 10F,
-            VENT_DAMAGE = 14F, EJECT_DAMAGE = 6F;
-    public static final int[] ATTEMPT_TICKS = {500, 600, 700};
-    public static final int EJECTION = 35;
+            VENT_DAMAGE = 14F;
+    /** The step's instruction shows again this often (ticks): attacks keep coming, and a 3-second line is easy to lose. */
+    static final int REMIND = 200;
+    /** Ticks into a step before the crew cut a relay for you. */
+    static final int CREW_CUT_AT = 140;
     static final String MONOLITH_TAG = "allclear_monolith";
 
     public enum State { DORMANT, PAUSED, INIT, ATTACK, DISCONNECT, WINDOW, CLOSE, UNRESTRICTED, CONTAIN, GAP, DEAD, CONTAINED, SPENT }
@@ -444,7 +447,6 @@ public final class Monolith {
         c.moved = 0;
         c.profile = "";
         c.attempt = 0;
-        c.integrity = 100;
         c.run = new Run();
         c.state = State.PAUSED.ordinal();
         var d = owner.getPersistentData();
@@ -460,7 +462,7 @@ public final class Monolith {
     public static int hitsNeeded(StewardCoreEntity c) {
         // Scaled by who is still here, not who started: a party of four down to one faces a solo window.
         int here = Math.max(1, run(c).players.size());
-        // Ten: a weak weapon still closes on the timer or the damage share, not on a count it fills at half damage.
+        // Ten: a weak weapon still closes on the damage share, not on a count it fills at half damage.
         return 10 + 2 * (Math.min(party(c), here) - 1);
     }
 
@@ -503,20 +505,16 @@ public final class Monolith {
         UUID likeness;
         List<ServerPlayer> players = List.of();
         int crewAssists;
-        boolean ventDone, reportPlayed, said12, said5, retry;
+        boolean ventDone, reportPlayed, said12, said5;
         long lastTripAt = -100;   // E S3: the paired cut
         UUID lastTripBy;
         boolean paired, skipPurge;
     }
 
-    /** E S3: the window's length: 300 ticks after a paired cut, else {@link #WINDOW_TICKS}. */
-    public static int windowTicks(StewardCoreEntity c) {
-        return c.run instanceof Run r && r.paired ? PAIRED_WINDOW_TICKS : WINDOW_TICKS;
-    }
+    /** E S3: two cuts this close together (ticks) are a pair. */
+    public static final int PAIR_GAP = 40;
 
-    public static final int PAIRED_WINDOW_TICKS = 300, PAIR_GAP = 40;
-
-    /** Two different players tripping breakers within {@link #PAIR_GAP} ticks of each other in a disconnect. */
+    /** Two different players tripping breakers within {@link #PAIR_GAP} ticks of each other in a disconnect: STEWARD's next Purge misses its turn. */
     static boolean paired(StewardCoreEntity c, Run r, ServerPlayer by, long now) {
         boolean pair = r.lastTripBy != null && !r.lastTripBy.equals(by.getUUID()) && now - r.lastTripAt <= PAIR_GAP;
         r.lastTripAt = now;
@@ -606,9 +604,7 @@ public final class Monolith {
                 if (nearest(c, players) != null) face(c, nearest(c, players).position(), 1.5F);
                 if ("melee".equals(c.profile) || ("mixed".equals(c.profile) && c.cycle % 3 == 0))
                     if (phase(c) >= 2 && c.stateTicks == 100 && !r.ventDone) { r.ventDone = true; launch(c, r, Kind.VENT, focus); }
-                if (windowTicks(c) - c.stateTicks <= 60 && windowTicks(c) - c.stateTicks > 0 && (windowTicks(c) - c.stateTicks) % 20 == 0)
-                    sound(c, SoundEvents.NOTE_BLOCK_HAT.value(), 3F, 1.2F);
-                if (c.stateTicks >= windowTicks(c)) { to(c, State.CLOSE); r.paired = false; }
+                if (c.stateTicks % REMIND == 0) tell(players, "open", ChatFormatting.AQUA);   // open until it has been hit enough ({@link #hurt})
             }
             case CLOSE -> {
                 c.setArmour(Math.max(0F, c.armour() - 0.025F));
@@ -630,7 +626,7 @@ public final class Monolith {
             case GAP -> {
                 if (c.stateTicks >= GAP_TICKS) {
                     c.attempt++;
-                    if (c.attempt > 3) resolveContainment(c);
+                    if (c.attempt > 3) to(c, State.CONTAINED);
                     else beginAttempt(c, r);
                 }
             }
@@ -702,9 +698,8 @@ public final class Monolith {
         Run r = run(c);
         switch (s) {
             case ATTACK -> {
-                // After a missed disconnect the script picks up at its last attack, not the top.
-                r.script = r.retry ? Math.max(0, script(c).length - 1) : 0;
-                r.retry = false;
+                r.script = 0;
+                r.paired = false;
                 r.nextAt = c.cycle == 0 ? 60 : 30;
                 c.setLook(StewardCoreEntity.SHIELDED);
                 c.setArmour(0F);
@@ -882,11 +877,9 @@ public final class Monolith {
 
     static void disconnectStep(StewardCoreEntity c, Run r, List<ServerPlayer> players) {
         int crew = crew(c);
-        int limit = disconnectTicks(c);
-        int left = limit - c.stateTicks;
-        if (left <= 100 && left > 0 && left % 20 == 0) sound(c, SoundEvents.NOTE_BLOCK_HAT.value(), 3F, 1.6F);
+        if (c.stateTicks % REMIND == 0) tell(players, "relays", ChatFormatting.GOLD);
         // Rescued crew cut a relay from inside: crew 2 in the first cycle, crew 3 in the third as well.
-        if (c.stateTicks == 140 && ((crew >= 2 && c.cycle == 0) || (crew >= 3 && c.cycle == 2))) {
+        if (c.stateTicks == CREW_CUT_AT && ((crew >= 2 && c.cycle == 0) || (crew >= 3 && c.cycle == 2))) {
             for (int i = 0; i < 4; i++) if (relayState(c, i) == RelayBreakerBlock.State.OPEN) {
                 relay(c, i, RelayBreakerBlock.State.TRIPPED);
                 sound(c, SoundEvents.ANVIL_LAND, 1.5F, 0.6F);
@@ -894,26 +887,18 @@ public final class Monolith {
                 break;
             }
         }
-        // Purges keep coming while you run for the breakers.
-        int every = phase(c) >= 3 ? 100 : 120;
+        // Purges keep coming while you run for the breakers; the first of the crew you free slows them down.
+        int every = (phase(c) >= 3 ? 100 : 120) + (crew >= 1 ? 40 : 0);
         if (--r.nextAt <= 0) {
             r.nextAt = every;
             ServerPlayer t = pick(c, players);
             if (t != null) launch(c, r, Kind.PURGE, t).primary = false;
         }
-        if (tripped(c) >= 4) { to(c, State.WINDOW); return; }
-        if (c.stateTicks >= limit) {
-            // Relays already cut stay cut until the cycle ends; only the open ones close again.
-            for (int i = 0; i < 4; i++) if (relayState(c, i) == RelayBreakerBlock.State.OPEN) relay(c, i, RelayBreakerBlock.State.CLOSED);
-            sound(c, SoundEvents.BEACON_POWER_SELECT, 2F, 0.6F);
-            say(c, "monolith_relays_reset");
-            r.retry = true;
-            to(c, State.ATTACK);
-        }
+        if (tripped(c) >= 4) to(c, State.WINDOW);   // however long the four take
     }
 
-    public static int disconnectTicks(StewardCoreEntity c) {
-        return (c.cycle == 0 ? FIRST_DISCONNECT_TICKS : DISCONNECT_TICKS) + (crew(c) >= 1 ? 40 : 0);
+    static void tell(List<ServerPlayer> players, String what, ChatFormatting colour) {
+        for (ServerPlayer p : players) p.displayClientMessage(Component.translatable("message.allclear.monolith." + what).withStyle(colour), true);
     }
 
     /** Destroy: the relay lamps go dark one by one at a falling pitch, light leaves the core, then the end. */
@@ -1097,7 +1082,6 @@ public final class Monolith {
         c.setArmour(un ? 1F : 0F);
         c.setCharge(0F);
         c.attempt = 0;
-        c.integrity = 100;
         ServerLevel level = (ServerLevel) c.level();
         BlockPos sock = socket(c);
         if (level.getBlockState(sock).is(ModBlocks.STEWARD_SOCKET.get()))
@@ -1205,7 +1189,7 @@ public final class Monolith {
         if (r.seatTicks % 10 == 0) fx(c, ParticleTypes.HAPPY_VILLAGER, sock.getX() + 0.5, sock.getY() + 1, sock.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0);
         if (r.seatTicks < SEAT_TICKS) return;
         r.seating = null;
-        // The Vesper is only used up once it holds (CONTAINED): a throw-out or a reset sends you back to seat it again.
+        // The Vesper is only used up once it holds (CONTAINED): a reset sends you back to seat it again.
         put(c.level(), sock, ModBlocks.STEWARD_SOCKET.get().defaultBlockState().setValue(com.tmac2k.allclear.block.StewardSocketBlock.LIT, true), 3);
         sound(c, SoundEvents.END_PORTAL_FRAME_FILL, 3F, 0.6F);
         say(c, "monolith_seated");
@@ -1233,45 +1217,47 @@ public final class Monolith {
             if (c.attempt == 2) Thoughts.speak(p, "monolith_eject_2", Thoughts.STEWARD, String.valueOf(Ledger.days(p)));   // C6: the true count
             else Thoughts.speak(p, "monolith_eject_" + c.attempt, Thoughts.STEWARD);
         }   // replays on a retry
-        int crew = crew(c);
-        if ((c.attempt == 1 && crew >= 4) || (c.attempt == 2 && crew >= 5)) sayAs(c, "monolith_crew_time_" + c.attempt, Thoughts.CREW);
         sound(c, SoundEvents.WARDEN_SONIC_CHARGE, 3F, 0.5F);
         for (ServerPlayer p : r.players)
             p.displayClientMessage(Component.translatable("message.allclear.monolith.attempt_" + c.attempt).withStyle(ChatFormatting.GOLD), true);
     }
 
-    static int attemptTicks(StewardCoreEntity c) {
-        int t = ATTEMPT_TICKS[Math.max(0, Math.min(2, c.attempt - 1))];
+    /** Crew 4 and 5 (Stay and fight): one lit breaker cut from inside, in the first attempt and in the second. */
+    static void crewContain(StewardCoreEntity c, Run r) {
         int crew = crew(c);
-        if ((c.attempt == 1 && crew >= 4) || (c.attempt == 2 && crew >= 5)) t += 200;
-        return t;
+        if (c.stateTicks != CREW_CUT_AT || !((c.attempt == 1 && crew >= 4) || (c.attempt == 2 && crew >= 5))) return;
+        for (int i = 0; i < 4; i++) if ((r.containMask & 1 << i) != 0) {
+            relay(c, i, RelayBreakerBlock.State.TRIPPED);
+            sound(c, SoundEvents.ANVIL_LAND, 1.5F, 0.6F);
+            sayAs(c, "monolith_crew_eject_" + c.attempt, Thoughts.CREW);
+            containTrip(c, r, i);
+            return;
+        }
     }
 
     static void containStep(StewardCoreEntity c, Run r, List<ServerPlayer> players) {
         c.setArmour(1F);
-        // The instruction again every 10 s: attacks keep coming, and a 3-second line is easy to lose.
-        if (c.stateTicks % 200 == 0 && c.stateTicks > 0)
-            for (ServerPlayer p : players)
-                p.displayClientMessage(Component.translatable("message.allclear.monolith.attempt_" + c.attempt).withStyle(ChatFormatting.GOLD), true);
+        if (c.stateTicks % REMIND == 0) tell(players, "attempt_" + c.attempt, ChatFormatting.GOLD);
+        crewContain(c, r);
+        leash(c, r);
         script(c, r, players);
         if (r.script >= script(c).length && r.attacks.isEmpty()) r.script = 0;
         if (attemptDone(c, r)) {
             sound(c, SoundEvents.CONDUIT_DEACTIVATE, 3F, 1.2F);
             say(c, "monolith_held_" + c.attempt);
             endAttempt(c, r);
-            return;
-        }
-        if (c.stateTicks >= attemptTicks(c)) {
-            c.integrity -= EJECTION;
-            sound(c, SoundEvents.WARDEN_SONIC_BOOM, 4F, 0.7F);
-            BlockPos sock = socket(c);
-            fx(c, ParticleTypes.SONIC_BOOM, sock.getX() + 0.5, sock.getY() + 1, sock.getZ() + 0.5, 1, 0, 0, 0, 0);
-            for (ServerPlayer p : players) hurtPlayer(c, p, EJECT_DAMAGE);
-            for (ServerPlayer p : players)
-                p.displayClientMessage(Component.translatable("message.allclear.monolith.ejection", Math.max(0, c.integrity)).withStyle(ChatFormatting.RED), true);
-            endAttempt(c, r);
         }
     }
+
+    /** The attempt waits for the Likeness to fall, so it can't be lost: out of the vault, it is put back where it came in. */
+    static void leash(StewardCoreEntity c, Run r) {
+        if (!likenessUp(c, r) || !(((ServerLevel) c.level()).getEntity(r.likeness) instanceof FacsimileEntity f) || vault(c).contains(f.position())) return;
+        Vec3 at = Vec3.atBottomCenterOf(vault(c).world(LIKENESS[0], LIKENESS[1], LIKENESS[2]));
+        f.teleportTo(at.x, at.y, at.z);
+        f.setTarget(owner(c));
+    }
+
+    static final int[] LIKENESS = {0, 1, -20};
 
     static boolean likenessUp(StewardCoreEntity c, Run r) {
         return c.attempt == 2 && r.likeness != null && c.level() instanceof ServerLevel level && level.getEntity(r.likeness) instanceof FacsimileEntity f && f.isAlive();
@@ -1300,27 +1286,13 @@ public final class Monolith {
         r.attacks.clear();
         c.state = State.GAP.ordinal();
         c.stateTicks = 0;
-        if (c.integrity <= 0) resolveContainment(c);
-    }
-
-    static void resolveContainment(StewardCoreEntity c) {
-        Run r = run(c);
-        if (c.integrity > 0 && c.attempt > 3) { to(c, State.CONTAINED); return; }
-        if (c.integrity > 0) return;
-        // Thrown out: back to the last phase; the socket can be tried again.
-        for (ServerPlayer p : r.players) Thoughts.speak(p, "monolith_thrown_out", Thoughts.STEWARD);   // every time, not once
-        c.attempt = 0;
-        c.integrity = 100;
-        put(c.level(), socket(c), ModBlocks.STEWARD_SOCKET.get().defaultBlockState(), 3);
-        to(c, State.UNRESTRICTED);
-        r.nextAt = 100;
     }
 
     static void likeness(StewardCoreEntity c, Run r) {
         ServerPlayer o = owner(c);
         if (o == null) return;
         ServerLevel level = (ServerLevel) c.level();
-        BlockPos at = vault(c).world(0, 1, -20);
+        BlockPos at = vault(c).world(LIKENESS[0], LIKENESS[1], LIKENESS[2]);
         FacsimileEntity f = ModEntities.FACSIMILE.get().spawn(level, at, MobSpawnType.EVENT);
         if (f == null) return;
         f.setRole(FacsimileEntity.Role.SQUAD);
@@ -1671,17 +1643,16 @@ public final class Monolith {
             relays.append(Component.literal(RELAY_NAMES[i]).withStyle(cut ? ChatFormatting.DARK_GRAY : ChatFormatting.GOLD));
         }
         Component name = switch (s) {
-            case DISCONNECT -> Component.translatable("boss.allclear.monolith.disconnect", relays, tripped(c),
-                    Math.max(0, (disconnectTicks(c) - c.stateTicks + 19) / 20));
+            case DISCONNECT -> Component.translatable("boss.allclear.monolith.disconnect", relays, tripped(c));
             case WINDOW -> {
                 // "3/7 hits": the pips were too small to read beside the bar's big text (review r3).
                 Component pips = Component.literal(r.windowHits + "/" + hitsNeeded(c) + " hits").withStyle(ChatFormatting.WHITE);
-                yield Component.translatable("boss.allclear.monolith.open", pips, Math.max(0, (windowTicks(c) - c.stateTicks + 19) / 20));
+                yield Component.translatable("boss.allclear.monolith.open", pips);
             }
             case UNRESTRICTED -> Component.translatable("fight".equals(c.ending) ? "boss.allclear.monolith.unrestricted_fight" : "boss.allclear.monolith.unrestricted");
             case CONTAIN -> Component.translatable(likenessUp(c, r) ? "boss.allclear.monolith.contain_likeness" : "boss.allclear.monolith.contain_live",
-                    Math.min(3, Math.max(1, c.attempt)), Math.max(0, c.integrity), relays, Math.max(0, (attemptTicks(c) - c.stateTicks + 19) / 20));
-            case GAP -> Component.translatable("boss.allclear.monolith.contain", Math.min(3, Math.max(1, c.attempt)), Math.max(0, c.integrity));
+                    Math.min(3, Math.max(1, c.attempt)), relays);
+            case GAP -> Component.translatable("boss.allclear.monolith.contain", Math.min(3, Math.max(1, c.attempt)));
             default -> Component.translatable("boss.allclear.monolith.shielded");
         };
         c.bar.setName(name.copy().withStyle(ChatFormatting.AQUA));

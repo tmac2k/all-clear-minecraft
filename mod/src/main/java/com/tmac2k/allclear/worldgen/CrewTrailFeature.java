@@ -72,13 +72,16 @@ public class CrewTrailFeature extends Feature<NoneFeatureConfiguration> {
             placed |= pathCell(level, c[0], c[1], c[2] == 0, seed);
         for (Marker m : trail.markers) {
             if (m.x >> 4 != cx || m.z >> 4 != cz) continue;
-            if (onDeck(seed, m.x, m.z)) continue;
-            BlockPos ground = ground(level, m.x, m.z);
+            BlockPos ground = onDeck(seed, m.x, m.z) ? null : ground(level, m.x, m.z);
+            if (m.kind == Kind.PAGE) {
+                notebook(level, seed, ground, m, new Random(seed * 31 + m.index * 0x9E3779B97F4A7C15L));
+                placed = true;
+                continue;
+            }
             if (ground == null) continue;
             Random r = new Random(seed * 31 + m.index * 0x9E3779B97F4A7C15L);
             flag(level, ground, r, m.index == 0 ? 4 : 3);
             switch (m.kind) {
-                case PAGE -> notebook(level, ground, m, m.page);
                 case DRAG -> drag(level, BlockPos.containing(m.px, ground.getY(), m.pz), m.ux, m.uz);
                 case HELMET -> helmet(level, ground, m, r);
                 case TRAILHEAD -> {
@@ -130,7 +133,7 @@ public class CrewTrailFeature extends Feature<NoneFeatureConfiguration> {
         Marker best = null;
         double bestD = 0;
         for (Marker m : markers(seed)) {
-            if (m.index() == 0 || pages && (m.page() == 0 || (gone >> m.page() & 1) != 0) || onDeck(seed, m.x(), m.z())) continue;
+            if (m.index() == 0 || pages && (m.page() == 0 || (gone >> m.page() & 1) != 0) || m.page() == 0 && onDeck(seed, m.x(), m.z())) continue;   // a page's flag is moved off the deck, never left out
             double d = (m.x() + 0.5 - x) * (m.x() + 0.5 - x) + (m.z() + 0.5 - z) * (m.z() + 0.5 - z);
             if (best == null || d < bestD) {
                 best = m;
@@ -385,12 +388,57 @@ public class CrewTrailFeature extends Feature<NoneFeatureConfiguration> {
             put(level, above(level, lamp), Blocks.ORANGE_CANDLE.defaultBlockState().setValue(CandleBlock.LIT, true));
     }
 
-    /** A chest holding a torn notebook page, just past the flag and facing the path, and a dropped supply case. */
-    private static void notebook(WorldGenLevel level, BlockPos ground, Marker m, int pageNo) {
+    /** How far from its marker a page's flag and chest may stand: {@link #hasPage} looks this far. */
+    static final int PAGE_REACH = 4;
+
+    /**
+     * The best place near a page's marker to stand something on, when the usual one won't do (a slope, a pond, a tree,
+     * the skiff's deck): the nearest firm ground clear of the path, the more level with {@code y} the better; failing
+     * any, a plank laid on whatever is there. Never null: the story needs the page.
+     */
+    private static BlockPos footing(WorldGenLevel level, long seed, Marker m, int y, @org.jetbrains.annotations.Nullable BlockPos taken) {
+        BlockPos best = null, lay = null;
+        double bestScore = Double.MAX_VALUE, layScore = Double.MAX_VALUE;
+        for (int dx = -PAGE_REACH; dx <= PAGE_REACH; dx++)
+            for (int dz = -PAGE_REACH; dz <= PAGE_REACH; dz++) {
+                int x = m.x + dx, z = m.z + dz;
+                if (taken != null && taken.getX() == x && taken.getZ() == z) continue;
+                double away = taken == null ? Math.hypot(dx, dz) : Math.hypot(x - taken.getX(), z - taken.getZ());
+                if (onDeck(seed, x, z)) away += 100;   // only if there is nowhere else at all
+                if (Math.abs((z - m.pz) * m.ux - (x - m.px) * m.uz) < 2) away += 20;   // on the path
+                BlockPos g = ground(level, x, z);
+                if (g != null) {
+                    double score = away + 2 * Math.abs(g.getY() - y);
+                    if (score < bestScore) { bestScore = score; best = g; }
+                } else if (away < layScore) {
+                    layScore = away;
+                    lay = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+                }
+            }
+        // Firm ground a long way up or down a cliff is worse than a plank beside the flag.
+        if (best != null && (lay == null || bestScore <= layScore + 12)) return best;
+        put(level, lay, (level.getFluidState(lay).is(net.minecraft.tags.FluidTags.LAVA) ? Blocks.COBBLESTONE : Blocks.SPRUCE_PLANKS).defaultBlockState());
+        return lay;
+    }
+
+    /** Tests: a page's flag and chest at this marker, on whatever ground is there. */
+    public static void placePage(net.minecraft.server.level.ServerLevel level, Marker m) {
+        notebook(level, level.getSeed(), ground(level, m.x, m.z), m, new Random(1));
+    }
+
+    /**
+     * A page's flag, and just past it, facing the path, a chest holding a torn notebook page, with a dropped supply
+     * case. {@code ground} is null where the marker itself can't stand; the flag and the chest are always placed.
+     */
+    private static void notebook(WorldGenLevel level, long seed, @org.jetbrains.annotations.Nullable BlockPos ground, Marker m, Random r) {
+        int pageNo = m.page;
+        if (ground == null) ground = footing(level, seed, m, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.round(m.px), (int) Math.round(m.pz)) - 1, null);
+        flag(level, ground, r, 3);
         Direction face = towardPath(m);
         BlockPos at = beside(level, ground, m, 1);
         if (at == null) at = beside(level, ground, m, -1);
-        if (at == null) return;
+        if (at == null || Math.abs(at.getX() - m.x) > PAGE_REACH || Math.abs(at.getZ() - m.z) > PAGE_REACH || at.getX() == ground.getX() && at.getZ() == ground.getZ())
+            at = footing(level, seed, m, ground.getY(), ground);
         BlockPos p = above(level, at);
         put(level, p, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, face));
         if (level.getBlockEntity(p) instanceof ChestBlockEntity chest) {

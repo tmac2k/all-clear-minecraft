@@ -58,7 +58,14 @@ public class ClawGoal extends Goal {
     private int nextCheck;
     /** Ticks spent walking toward the wall without reaching it; past {@link #GIVE_UP} it tries another. */
     private int approachTicks;
+    /** Close enough to claw, as of its last tick. */
+    private boolean atWall;
     static final int GIVE_UP = 200;
+    /** Ticks without getting any nearer the wall that say the same sooner: up the lander's side after a block under it, say. */
+    static final int NO_NEARER = 60;
+    /** The nearest it has been to the wall on this approach (squared), and when. */
+    private double nearest;
+    private int nearestAt;
 
     public ClawGoal(Mob mob) {
         this.mob = mob;
@@ -72,6 +79,7 @@ public class ClawGoal extends Goal {
         if (target == null || !target.isAlive() || mob.distanceToSqr(target) > 20 * 20) return false;
         if (mob.tickCount < nextCheck) return false;
         nextCheck = mob.tickCount + 10;
+        if (!mob.onGround() && !mob.isInLiquid()) return false;   // no path can be made from mid-air: that says nothing about the walls
         Path path = mob.getNavigation().createPath(target, 0);
         if (path != null && path.canReach()) return false;
         scratching = false;
@@ -105,7 +113,8 @@ public class ClawGoal extends Goal {
     @Override
     public void start() {
         progress = 0;
-        approachTicks = 0;
+        approachTicks = nearestAt = 0;
+        nearest = Double.MAX_VALUE;
         BlockState s = mob.level().getBlockState(wall);
         needed = scratching ? SCRATCH_TICKS : Shelter.clawTicks(mob.level(), wall, s);
         if (mob instanceof PackleaderEntity && !scratching) needed /= 2;
@@ -115,10 +124,17 @@ public class ClawGoal extends Goal {
     @Override
     public void stop() {
         if (wall != null && !scratching) mob.level().destroyBlockProgress(mob.getId(), wall, -1);
+        if (mob instanceof RestlessEntity r) r.standStill();   // or it goes on pushing at where the wall was
+        atWall = false;
         if (scratching) cooldown = 60;   // done marking this block: look again in a while, maybe somewhere else
         wall = null;
         scratching = false;
         progress = 0;
+    }
+
+    /** Clawing, not walking to the wall. */
+    public boolean digging() {
+        return wall != null && atWall;
     }
 
     @Override
@@ -131,8 +147,10 @@ public class ClawGoal extends Goal {
         if (wall == null) return;
         mob.getLookControl().setLookAt(wall.getX() + 0.5, wall.getY() + 0.5, wall.getZ() + 0.5);
         double d = mob.distanceToSqr(wall.getX() + 0.5, wall.getY() + 0.5, wall.getZ() + 0.5);
-        if (d > 2.6 * 2.6) {
-            if (++approachTicks > GIVE_UP) {   // can't get there (say, a dirt floor inside a stone hut): give up for a while
+        atWall = d <= 2.6 * 2.6;
+        if (!atWall) {
+            if (d < nearest - 1) { nearest = d; nearestAt = approachTicks; }
+            if (++approachTicks > GIVE_UP || approachTicks - nearestAt > NO_NEARER) {   // can't get there (say, a dirt floor inside a stone hut): give up for a while
                 if (!scratching) mob.level().destroyBlockProgress(mob.getId(), wall, -1);
                 wall = null;
                 cooldown = 100;

@@ -123,8 +123,7 @@ public final class SlabGameTests {
     }
 
     /** From astern, round the engines and the starboard leg. */
-    // Not required: about one run in four still ends clinging to the side wall of the ramp (Dec 5). Tracked, not gating.
-    @GameTest(template = PLATFORM, batch = "slabs_lander_stern", timeoutTicks = 2400, required = false)
+    @GameTest(template = PLATFORM, batch = "slabs_lander_stern", timeoutTicks = 2400)
     public static void restlessComesRoundFromAstern(GameTestHelper h) {
         landerHunt(h, new BlockPos(-40, 0, 6), new BlockPos(3200, 0, 0));
     }
@@ -148,11 +147,17 @@ public final class SlabGameTests {
         BlockPos out = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, outXZ);
         var forced = new java.util.ArrayList<net.minecraft.world.level.ChunkPos>();
         for (BlockPos c : new BlockPos[] {wake, outXZ})
-            for (int dx = -1; dx <= 1; dx++)
-                for (int dz = -1; dz <= 1; dz++) {
+            for (int dx = -3; dx <= 3; dx++)   // as far as a way round may lead: one that walks out of the ticking chunks just freezes there
+                for (int dz = -3; dz <= 3; dz++) {
                     var cp = new net.minecraft.world.level.ChunkPos((c.getX() >> 4) + dx, (c.getZ() >> 4) + dz);
                     if (!forced.contains(cp) && level.setChunkForced(cp.x, cp.z, true)) forced.add(cp);
                 }
+        // The test world is four blocks deep, and the lander's crater cut right through it: nothing may fall out of the world.
+        for (int dx = -56; dx <= 56; dx++)
+            for (int dz = -56; dz <= 56; dz++) {
+                BlockPos bottom = new BlockPos(wake.getX() + dx, level.getMinBuildHeight(), wake.getZ() + dz);
+                if (level.getBlockState(bottom).isAir()) level.setBlock(bottom, Blocks.STONE.defaultBlockState(), 2);
+            }
         level.setDayTime(18000);
         RestlessEntity r = ModEntities.RESTLESS.get().create(level);
         r.moveTo(out.getX() + 0.5, out.getY(), out.getZ() + 0.5, 0F, 0F);

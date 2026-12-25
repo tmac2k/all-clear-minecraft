@@ -75,6 +75,14 @@ public final class MonolithGameTests {
         c.discard();
     }
 
+    /** Two minutes on, with the player kept alive through what STEWARD throws: longer than any of the old clocks. */
+    private static void later(StewardCoreEntity c, ServerPlayer p) {
+        for (int i = 0; i < 2400; i++) {
+            p.setHealth(p.getMaxHealth());
+            Monolith.tick(c);
+        }
+    }
+
     /** One full cycle: wake, relays, window; the window shuts at its share of health (15%, six hits, the last one partial); outsiders can't hurt it. */
     @GameTest(template = PLATFORM, batch = "monolith_cycle", timeoutTicks = 100)
     public static void monolithCycleAndWindowCaps(GameTestHelper h) {
@@ -93,16 +101,14 @@ public final class MonolithGameTests {
             faceAt(c, p);
             h.assertFalse(c.hurt(p.damageSources().playerAttack(p), 10F), "shielded in the disconnect step");
             h.assertTrue(Monolith.strikeBreaker(p, Monolith.breaker(c, 0), false), "breaker 0 trips");
-            // Too slow: the open relays close again, but the one already cut stays cut for the next try.
-            c.stateTicks = Monolith.disconnectTicks(c) - 1;
-            Monolith.tick(c);
-            h.assertTrue(Monolith.state(c) == State.ATTACK, "a missed disconnect goes back to attacking, not " + Monolith.state(c));
+            // No clock: a long while later the other three are still open.
+            later(c, p);
+            h.assertTrue(Monolith.state(c) == State.DISCONNECT, "the relays wait to be cut, not " + Monolith.state(c));
             h.assertTrue(h.getLevel().getBlockState(Monolith.breaker(c, 0)).getValue(RelayBreakerBlock.STATE) == RelayBreakerBlock.State.TRIPPED, "the cut relay stays cut");
-            h.assertTrue(h.getLevel().getBlockState(Monolith.breaker(c, 1)).getValue(RelayBreakerBlock.STATE) == RelayBreakerBlock.State.CLOSED, "the open ones close");
-            h.assertFalse(Monolith.strikeBreaker(p, Monolith.breaker(c, 1), false), "a closed breaker is locked");
-            Monolith.testState(c, State.DISCONNECT);
             for (int i = 1; i < 4; i++) h.assertTrue(Monolith.strikeBreaker(p, Monolith.breaker(c, i), i % 2 == 1), "breaker " + i + " trips");
             h.assertTrue(Monolith.state(c) == State.WINDOW, "four relays off open the core, not " + Monolith.state(c));
+            later(c, p);
+            h.assertTrue(Monolith.state(c) == State.WINDOW, "the core stays open until it is hit, not " + Monolith.state(c));
             float max = c.maxHealth;
             // From behind: shielded.
             c.setYRot(c.getYRot() + 180F);
@@ -324,6 +330,8 @@ public final class MonolithGameTests {
             h.assertTrue(Monolith.state(c) == State.CONTAIN && c.attempt == 1, "seated: the first ejection attempt, not " + Monolith.state(c) + " " + c.attempt);
             for (int attempt = 1; attempt <= 3; attempt++) {
                 h.assertTrue(Monolith.state(c) == State.CONTAIN, "attempt " + attempt + " runs: " + Monolith.state(c));
+                later(c, p);
+                h.assertTrue(Monolith.state(c) == State.CONTAIN && c.attempt == attempt, "attempt " + attempt + " waits to be beaten: " + Monolith.state(c));
                 for (var f : h.getLevel().getEntitiesOfClass(FacsimileEntity.class, v.box(), f -> f.getPersistentData().getBoolean("allclear_monolith"))) f.kill();
                 for (int guard = 0; guard < 6 && Monolith.state(c) == State.CONTAIN; guard++) {
                     for (int i = 0; i < 4; i++)
@@ -335,13 +343,60 @@ public final class MonolithGameTests {
                 c.stateTicks = Monolith.GAP_TICKS;
                 Monolith.tick(c);
             }
-            h.assertTrue(Monolith.state(c) == State.CONTAINED && c.integrity == 100, "contained with the Vesper whole: " + Monolith.state(c) + " " + c.integrity);
+            h.assertTrue(Monolith.state(c) == State.CONTAINED && c.attempt > 3, "contained: " + Monolith.state(c));
             for (int i = 0; i <= Monolith.END_TICKS + 1; i++) Monolith.tick(c);
             h.assertTrue(Story.has(p, "ending_fight"), "the Stay and fight ending plays");
         } finally {
             done(h, c, p);
         }
         h.succeed();
+    }
+
+    /** Stay and fight with all the crew out: they cut one lit breaker in each of the first two attempts, and a Likeness that leaves the vault comes back. */
+    @GameTest(template = PLATFORM, batch = "monolith_contain_crew", timeoutTicks = 200)
+    public static void crewCutABreakerInTheEjections(GameTestHelper h) {
+        StewardCoreEntity c = arena(h, 17800, Rotation.NONE);
+        ServerPlayer p = at(h, c, 0, 1, -13, true);
+        Vault v = new Vault(c.origin, c.rot);
+        var st = com.tmac2k.allclear.world.AllClearState.get(h.getLevel());
+        java.util.List<String> mine = new java.util.ArrayList<>();
+        for (int i = 1; i <= 5; i++) if (st.firstTime("crew_freed:" + i)) mine.add("crew_freed:" + i);
+        try {
+            Monolith.start(c, p, "fight", 1);
+            Monolith.tick(c);
+            c.health = c.maxHealth * 0.2F;
+            Monolith.testState(c, State.UNRESTRICTED);
+            Monolith.useSocket(p, Monolith.socket(c));
+            for (int i = 0; i < Monolith.SEAT_TICKS + 2; i++) Monolith.tick(c);
+            h.assertTrue(open(h, c) == 2, "two breakers light: " + open(h, c));
+            later(c, p);
+            h.assertTrue(open(h, c) == 1 && Monolith.state(c) == State.CONTAIN, "the crew cut one and leave you the other: " + open(h, c));
+            for (int i = 0; i < 4; i++) Monolith.strikeBreaker(p, Monolith.breaker(c, i), false);
+            Monolith.tick(c);
+            h.assertTrue(Monolith.state(c) == State.GAP, "the first is held: " + Monolith.state(c));
+            c.stateTicks = Monolith.GAP_TICKS;
+            Monolith.tick(c);
+            var likes = h.getLevel().getEntitiesOfClass(FacsimileEntity.class, v.box(), f -> f.getPersistentData().getBoolean("allclear_monolith"));
+            h.assertTrue(likes.size() == 1 && c.attempt == 2, "one Likeness: " + likes.size());
+            FacsimileEntity like = likes.get(0);
+            like.setPos(like.getX(), v.floorY() + 60, like.getZ());
+            later(c, p);
+            h.assertTrue(v.contains(like.position()), "the Likeness is put back in the vault: " + like.position());
+            h.assertTrue(open(h, c) == 0 && Monolith.state(c) == State.CONTAIN, "the crew cut the breaker; the Likeness is yours: " + open(h, c) + " " + Monolith.state(c));
+            like.kill();
+            Monolith.tick(c);
+            h.assertTrue(Monolith.state(c) == State.GAP, "the second is held: " + Monolith.state(c));
+        } finally {
+            for (String k : mine) st.forgetOnce(k);
+            done(h, c, p);
+        }
+        h.succeed();
+    }
+
+    private static int open(GameTestHelper h, StewardCoreEntity c) {
+        int n = 0;
+        for (int i = 0; i < 4; i++) if (h.getLevel().getBlockState(Monolith.breaker(c, i)).getValue(RelayBreakerBlock.STATE) == RelayBreakerBlock.State.OPEN) n++;
+        return n;
     }
 
     /** A Purge lands on a player who stands still; the seismic wave catches one on the floor. */

@@ -12,13 +12,11 @@ import com.tmac2k.allclear.worldgen.design.Porchlight;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.QuartPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
@@ -84,6 +82,8 @@ public final class Ship {
     public static final class Data extends SavedData {
         static final String NAME = "allclear_porchlight";
         @Nullable BlockPos origin;
+        /** The search for that place, while it is on. Not saved: a world closed in the middle starts it again. */
+        @Nullable SkySite.Search search;
         /** Chunks drawn, and the lights variant each was last drawn with. */
         final Long2IntOpenHashMap applied = new Long2IntOpenHashMap();
         int stage, lamps;
@@ -229,36 +229,24 @@ public final class Ship {
      * Open water near the lander, so its shadow falls on the sea: tries bearings round the crash site at growing
      * distances and takes the first spot whose whole length is ocean, else the wettest one seen.
      */
-    static BlockPos findSite(ServerLevel level, BlockPos crash) {
+    static SkySite.Search findSite(ServerLevel level, BlockPos crash) {
         long seed = level.getSeed();
-        var source = level.getChunkSource();
-        var sampler = source.randomState().sampler();
-        var biomes = source.getGenerator().getBiomeSource();
         BlockPos settlement = Anchors.block(seed, Anchors.SETTLEMENT).orElse(null);
         BlockPos facility = Anchors.block(seed, Anchors.FACILITY).orElse(null);
         double start = new java.util.Random(seed ^ 0x504F524348L).nextDouble() * Math.PI * 2;
         // Every place it could hold, the wettest first and the nearest of those first; then the first that nobody has built in or lives under.
-        java.util.List<int[]> seen = new java.util.ArrayList<>();
+        java.util.List<int[]> spots = new java.util.ArrayList<>();
         for (int dist = NEAR; dist <= FAR; dist += STEP)
             for (int k = 0; k < 24; k++) {
                 double a = start + k * Math.PI / 12;
                 int x = crash.getX() + (int) Math.round(Math.cos(a) * dist) & ~15, z = crash.getZ() + (int) Math.round(Math.sin(a) * dist) & ~15;
                 if (near(x, z, settlement, KEEP_FROM_SETTLEMENT) || near(x, z, facility, KEEP_FROM_FACILITY)) continue;
-                int wet = 0, samples = 0;
-                for (int dx = Porchlight.X0; dx <= Porchlight.X1; dx += 41)
-                    for (int dz = Porchlight.Z0; dz <= Porchlight.Z1; dz += 27) {
-                        samples++;
-                        var biome = biomes.getNoiseBiome(QuartPos.fromBlock(x + dx), QuartPos.fromBlock(64), QuartPos.fromBlock(z + dz), sampler);
-                        if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN)) wet++;
-                    }
-                seen.add(new int[]{wet, x, z});
+                spots.add(new int[]{x, z});
             }
-        seen.sort((a, b) -> b[0] - a[0]);                                    // stable: nearest first among equals
-        java.util.List<BlockPos> ranked = seen.stream().map(s -> new BlockPos(s[1], BASE_Y, s[2])).toList();
-        BlockPos best = SkySite.choose(level, ranked, new SkySite.Box(Porchlight.MIN_X, Porchlight.MIN_Z, Porchlight.MAX_X, Porchlight.MAX_Z, BASE_Y, BASE_Y + Porchlight.MAX_Y));
-        if (best == null) best = ranked.isEmpty() ? new BlockPos(crash.getX() + 640 & ~15, BASE_Y, crash.getZ() & ~15) : ranked.get(0);
-        AllClear.LOGGER.info("Porchlight: holding at {} (choice {} of {})", best, ranked.indexOf(best) + 1, ranked.size());
-        return best;
+        java.util.List<int[]> around = new java.util.ArrayList<>();
+        for (int dx = Porchlight.X0; dx <= Porchlight.X1; dx += 41) for (int dz = Porchlight.Z0; dz <= Porchlight.Z1; dz += 27) around.add(new int[]{dx, dz});
+        return new SkySite.Search(level, "Porchlight", spots, around, BASE_Y, new SkySite.Box(Porchlight.MIN_X, Porchlight.MIN_Z, Porchlight.MAX_X, Porchlight.MAX_Z, BASE_Y, BASE_Y + Porchlight.MAX_Y),
+                new BlockPos(crash.getX() + 640 & ~15, BASE_Y, crash.getZ() & ~15));
     }
 
     private static boolean near(int x, int z, @Nullable BlockPos p, int gap) {
@@ -275,13 +263,19 @@ public final class Ship {
         ServerLevel level = server.overworld();
         Data d = Data.get(server);
         if (d.origin != null) lighterTick(level, d, level.getGameTime());   // every tick: a trip is timed to the tick
-        if (t % 5 != 0) return;
         if (d.origin == null) {
-            if (t % 100 != 0) return;
-            var crash = Anchors.block(level.getSeed(), Anchors.CRASH_SITE);
-            if (crash.isEmpty()) return;
-            place(level, findSite(level, crash.get()));
+            if (d.search == null) {
+                if (t % 100 != 0) return;
+                var crash = Anchors.block(level.getSeed(), Anchors.CRASH_SITE);
+                if (crash.isEmpty()) return;
+                d.search = findSite(level, crash.get());
+            }
+            BlockPos at = d.search.step();
+            if (at == null) return;
+            d.search = null;
+            place(level, at);
         }
+        if (t % 5 != 0) return;
         long day = level.getDayTime() / 24000L;
         d.request = day > d.answeredDay;
         draw(level, d);

@@ -69,13 +69,58 @@ public final class EndingsGameTests {
             Story.award(b, "forged_vesper");
             h.assertTrue(Endings.available(b, "fight"), "Vesper forged opens Stay and fight");
             state.setStewardDestroyed(true);
-            h.assertTrue(!Endings.available(b, "fight") && !Endings.available(b, "amend") && !Endings.available(b, "destroy")
+            h.assertTrue(!Endings.available(b, "fight") && !Endings.available(b, "amend")
                     && !Endings.available(b, "cure"), "with STEWARD gone, nothing that needs it is open");
+            // A teammate is never left without an ending: theirs is the one that was won, launched or not, forged or not, and with no second fight.
+            h.assertTrue(Endings.available(b, "destroy"), "with STEWARD gone, its end can be shared");
+            Endings.choose(b, "destroy");
+            h.assertTrue(Story.has(b, "ending_destroy") && Endings.ended(b), "sharing it is an ending");
+            h.assertTrue(!b.getPersistentData().contains("allclear_defence"), "and brings no fight");
+            h.assertTrue(com.tmac2k.allclear.story.StoryEvents.data(b).getString("FlightOwed").equals("destroy"), "and the flight home follows it");
             h.succeed();
         } finally {
             state.setStewardDestroyed(false);
             cleanUp(h, a, b);
         }
+    }
+
+    /** No clock in the last defence: nobody else comes while the first wave stands, and the next comes once it is beaten. */
+    @GameTest(template = PLATFORM, batch = "endings_waves", timeoutTicks = 1200)
+    public static void theNextWaveWaitsForThisOne(GameTestHelper h) {
+        floor(h);
+        ServerPlayer p = survivor(h, 6.5, 6.5);
+        p.getAbilities().invulnerable = true;
+        Endings.choose(p, "fight");
+        h.runAfterDelay(620, () -> {
+            var squad = p.getPersistentData().getList("allclear_defence", Tag.TAG_STRING).copy();
+            h.assertTrue(squad.size() == Endings.WAVE, "half a minute on, only the first wave has come: " + squad.size());
+            for (Tag t : squad) if (h.getLevel().getEntity(java.util.UUID.fromString(t.getAsString())) instanceof FacsimileEntity f) f.kill();
+        });
+        h.runAfterDelay(720, () -> {
+            try {
+                int now = p.getPersistentData().getList("allclear_defence", Tag.TAG_STRING).size();
+                h.assertTrue(now == 2 * Endings.WAVE, "with it beaten the next comes: " + now);
+            } catch (RuntimeException e) {
+                cleanUp(h, p);
+                throw e;
+            }
+            // Two that vanish without dying: never counted as beaten, but others come, or the fight could not go on.
+            for (var f : h.getLevel().getEntitiesOfClass(FacsimileEntity.class, p.getBoundingBox().inflate(32), FacsimileEntity::isAlive)) f.discard();
+        });
+        h.runAfterDelay(1080, () -> {
+            try {
+                var squad = p.getPersistentData().getList("allclear_defence", Tag.TAG_STRING);
+                int dead = 0, up = 0;
+                for (Tag t : squad) {
+                    if (AllClearState.get(h.getLevel()).has("squad_dead:" + t.getAsString())) dead++;
+                    else if (h.getLevel().getEntity(java.util.UUID.fromString(t.getAsString())) != null) up++;
+                }
+                h.assertTrue(dead == Endings.WAVE && up == Endings.WAVE, "others come for the two that vanished: " + dead + " beaten, " + up + " standing");
+                h.succeed();
+            } finally {
+                cleanUp(h, p);
+            }
+        });
     }
 
     /** Saved data: a reset fight forgets its squad's death records; a logout stands the squad down and login brings it back. */
