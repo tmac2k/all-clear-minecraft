@@ -18,6 +18,15 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.1.10 (2026-12-25, beta)
+
+**All Clear 0.1.10: This way in**
+
+- **CANOPY shows you the way in.** Once you land on its deck, the arrow and the card lead to the airlock.
+- **Your bunk is easier to find.** On the Porchlight, the card tells you to climb the ladder by the airlock, and the arrow
+  leads to the ladder until you are on the upper deck.
+- **The quest book says the same.** The To Do lines for both trips mention the ladder and the airlock.
+
 ## 0.1.9 (2026-12-25, beta)
 
 **All Clear 0.1.9: Take your time**
