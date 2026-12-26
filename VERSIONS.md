@@ -18,6 +18,16 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.2.4 (2026-12-26, beta)
+
+**All Clear 0.2.4: Server files**
+
+- **All Clear can run on a dedicated server.** There is now a server pack with a start script that installs NeoForge and
+  downloads the mods. Two mods, Create Aeronautics and Subtle Effects, have to be downloaded by hand, and the script gives
+  you the links. No one has played co-op on it yet, so keep backups of your world.
+- **The skiff works on a server.** On a dedicated server the game could not find the skiff once it was in the air, so its
+  fuel was never topped up. The Pilgrim uses the same code and has the same fix. Single-player worlds were not affected.
+
 ## 0.2.3 (2026-12-26, beta)
 
 **All Clear 0.2.3: You'll be back**

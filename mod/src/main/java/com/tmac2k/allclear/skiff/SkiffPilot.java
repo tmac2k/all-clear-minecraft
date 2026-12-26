@@ -562,8 +562,18 @@ public final class SkiffPilot {
     /** Every Sable sub-level (physics body) in the level. */
     public static List<?> subLevels(ServerLevel level) throws ReflectiveOperationException {
         Class<?> container = Class.forName("dev.ryanhcode.sable.api.sublevel.SubLevelContainer");
-        Object c = container.getMethod("getContainer", ServerLevel.class).invoke(null, level);
-        return (List<?>) call(c, "getAllSubLevels");
+        Class<?> server = Class.forName("dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer");
+        // Method handles, not getMethod: that also resolves the ClientLevel overload, a class a dedicated server lacks.
+        var lookup = java.lang.invoke.MethodHandles.publicLookup();
+        var get = lookup.findStatic(container, "getContainer", java.lang.invoke.MethodType.methodType(server, ServerLevel.class));
+        var all = lookup.findVirtual(container, "getAllSubLevels", java.lang.invoke.MethodType.methodType(List.class));
+        try {
+            return (List<?>) all.invoke(get.invoke(level));
+        } catch (ReflectiveOperationException | RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable e) {
+            throw new java.lang.reflect.InvocationTargetException(e);
+        }
     }
 
     public static Object call(Object target, String method) throws ReflectiveOperationException {
