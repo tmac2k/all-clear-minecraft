@@ -18,6 +18,20 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.2.3 (2026-12-26, beta)
+
+**All Clear 0.2.3: You'll be back**
+
+- **No squads during the Likeness.** While the copy of you is alive in STEWARD's facility, the alarm can still rise, but
+  it no longer sends a squad or calls other watchers in. Squads come again once the Likeness is dead.
+- **Better suits block more.** Facsimiles, their bolts and the Likeness used to get 40% of their damage through any suit.
+  It is now 30% through a full Vigil suit and 20% through a full Sovereign suit. A Cradle suit is unchanged, and so are the
+  attacks STEWARD makes itself in the last fight.
+- **The game says the first trip to the facility isn't the last.** Where They Took Them, Landing Lights and your own
+  character now tell you that you are there for your crew, and that you will come back for STEWARD later.
+- **Black Glass has survival tips.** Bring a shield and food, and sneak when you break a Crew Pod so the noise doesn't raise
+  the alarm.
+
 ## 0.2.2 (2026-12-25, beta)
 
 **All Clear 0.2.2: That one**

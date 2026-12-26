@@ -24,7 +24,8 @@ import net.neoforged.bus.api.IEventBus;
  * minute, or a Facsimile killed where another can see the body each raise it one step, at most once per 10 s. It
  * falls a step after a minute with no rise and no watcher seeing anyone (90 s from the top). Level 1: watchers ring
  * fast; 2: a squad walks out of the entry hall to the last sighting; 3: the pod room shuts for 30 s, and the
- * Likeness comes early. A crew member freed at level 0 is unlogged: STEWARD's model of the room leaves them out.
+ * Likeness comes early. While a Likeness stands near, the alarm still rises but nobody answers it: that fight is
+ * yours alone. A crew member freed at level 0 is unlogged: STEWARD's model of the room leaves them out.
  */
 public final class FacilityAlert {
     public static final int RISE_GAP = 200, DECAY = 1200, DECAY_TOP = 1800, SEAL_TICKS = 600, LOUD_WINDOW = 600;
@@ -65,21 +66,31 @@ public final class FacilityAlert {
         raisedAt = now;
         level++;
         AllClear_log(why);
-        for (ServerPlayer p : inside(lvl)) {
-            Thoughts.speak(p, "steward_alert_" + level, Thoughts.STEWARD);
-            if (level == 1) Scenes.afterThoughts(p, 60, () -> Thoughts.think(p, "alert_rising"));
-            StoryRecord.emit(p, "alert", "level", level, "why", why);   // E S1
-        }
-        if (level >= 2) {
-            squad(lvl, at);
-            for (FacsimileEntity f : lvl.getEntitiesOfClass(FacsimileEntity.class, new AABB(at).inflate(64), FacsimileEntity::isWatcher)) f.alert(1200);
-        }
-        if (level >= 3) {
-            seal(lvl);
+        if (level >= 3) {   // before the squad: a Likeness that comes now holds it back
             ServerPlayer near = nearest(lvl, at);
             if (near != null && !Story.has(near, "likeness_met")) Facility.likeness(near);
         }
+        boolean held = level >= 2 && likenessFight(lvl, at);
+        for (ServerPlayer p : inside(lvl)) {
+            // Level 2's line says someone is on the way: not said when nobody is.
+            if (level != 2 || !held) Thoughts.speak(p, "steward_alert_" + level, Thoughts.STEWARD);
+            if (level == 1) Scenes.afterThoughts(p, 60, () -> Thoughts.think(p, "alert_rising"));
+            StoryRecord.emit(p, "alert", "level", level, "why", why);   // E S1
+        }
+        if (level >= 2 && !held) {
+            squad(lvl, at);
+            for (FacsimileEntity f : lvl.getEntitiesOfClass(FacsimileEntity.class, new AABB(at).inflate(64), FacsimileEntity::isWatcher)) f.alert(1200);
+        }
+        if (level >= 3) seal(lvl);
         return true;
+    }
+
+    /** A Likeness is standing within this of the sighting: no squad comes and no watcher leaves its post. */
+    public static final double LIKENESS_HOLD = 64;
+
+    static boolean likenessFight(ServerLevel lvl, BlockPos at) {
+        return !lvl.getEntitiesOfClass(FacsimileEntity.class, new AABB(at).inflate(LIKENESS_HOLD),
+                f -> f.isAlive() && f.getPersistentData().getBoolean("allclear_likeness")).isEmpty();
     }
 
     private static void AllClear_log(String why) {

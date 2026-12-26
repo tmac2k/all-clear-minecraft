@@ -80,6 +80,16 @@ public final class Facility {
                 }
             }
         }
+        // Once STEWARD has had its say in the map room: this visit is over, and there will be another.
+        if (steward && workDone(player) && Thoughts.had(player, "steward_left_you") && Thoughts.idle(player)) Thoughts.think(player, "facility_done");
+    }
+
+    /**
+     * Everything the first visit is for is done (the Likeness, the growth chambers, the map room), and the story hasn't
+     * moved on to the End yet: the moment to say that STEWARD itself waits for another day. Public for the tests.
+     */
+    public static boolean workDone(ServerPlayer p) {
+        return Story.has(p, "likeness_down") && Story.has(p, "blanks_seen") && Story.has(p, "map_room") && !Story.has(p, "debris_ring");
     }
 
     /** Crew names by face (variant 1-5), for the line that introduces each one as they come out. */

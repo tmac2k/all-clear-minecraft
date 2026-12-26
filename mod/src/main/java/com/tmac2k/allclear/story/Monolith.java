@@ -1669,13 +1669,21 @@ public final class Monolith {
 
     /** Armour and Protection count against STEWARD, but never take off more than this share: the suit ladder matters, one enchantment doesn't decide the fight (review r3). */
     public static final float ARMOUR_FLOOR = 0.4F;
+    /** The same share for STEWARD's units (Facsimiles, their bolts, the Likeness), by suit: none, Cradle, Vigil, Sovereign. */
+    static final float[] UNIT_FLOOR = {ARMOUR_FLOOR, ARMOUR_FLOOR, 0.3F, 0.2F};
+
+    /** The least share of a hit that gets through: the tower's own is the same for every suit, a unit's falls with a better one. */
+    public static float armourFloor(DamageSource source, int suitTier) {
+        return source.is(StewardFight.UNIT_DAMAGE) ? UNIT_FLOOR[Math.max(0, Math.min(3, suitTier))] : ARMOUR_FLOOR;
+    }
 
     static void onDamage(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre event) {
         var dc = event.getContainer();
         if (!dc.getSource().is(StewardFight.FLOORED) || dc.getBlockedDamage() > 0) return;   // a raised shield still blocks
         // From what got past the hurt frames, so a second hit inside them isn't floored at its full size (review r4).
         float base = dc.getOriginalDamage() - dc.getReduction(net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction.INVULNERABILITY);
-        dc.setNewDamage(Math.max(dc.getNewDamage(), base * ARMOUR_FLOOR));
+        int suit = event.getEntity() instanceof net.minecraft.world.entity.player.Player p ? SuitGates.suitTier(p) : SuitGates.NONE;
+        dc.setNewDamage(Math.max(dc.getNewDamage(), base * armourFloor(dc.getSource(), suit)));
     }
 
     public static void register(IEventBus bus) {

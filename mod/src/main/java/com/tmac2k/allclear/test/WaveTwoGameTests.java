@@ -55,7 +55,7 @@ public final class WaveTwoGameTests {
         h.succeed();
     }
 
-    /** A milestone 7 blow on a player in full Vigil lands 2.6 (the 40% floor of 6.5); a raised shield takes all of it. */
+    /** A milestone 7 blow on a player in full Vigil lands 1.95 (the Vigil suit's 30% floor of 6.5); a raised shield takes all of it. */
     @GameTest(template = PLATFORM, batch = "wave2_melee")
     public static void aBlowLandsThroughTheSuit(GameTestHelper h) {
         ServerPlayer p = FacilityDefensesGameTests.survivor(h);
@@ -67,7 +67,7 @@ public final class WaveTwoGameTests {
         p.setPos(f.getX(), f.getY(), f.getZ() + 1.5);
         f.doHurtTarget(p);
         float took = 20F - p.getHealth();
-        h.assertTrue(Math.abs(took - 2.6F) < 0.05F, "a milestone 7 blow through Vigil should take 2.6, took " + took);
+        h.assertTrue(Math.abs(took - 1.95F) < 0.05F, "a milestone 7 blow through Vigil should take 1.95, took " + took);
         h.succeed();
     }
 

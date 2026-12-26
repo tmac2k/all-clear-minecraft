@@ -78,6 +78,103 @@ public final class WaveThreeGameTests {
         h.succeed();
     }
 
+    /** While a Likeness stands, the alarm rises but no squad answers; with it gone, one does. */
+    @GameTest(template = PLATFORM, batch = "alert_likeness")
+    public static void noSquadDuringTheLikeness(GameTestHelper h) {
+        for (int x = 1; x <= 11; x++) for (int z = 1; z <= 11; z++) {
+            h.setBlock(x, 1, z, Blocks.STONE);
+            for (int y = 2; y <= 4; y++) h.setBlock(x, y, z, Blocks.AIR);
+        }
+        var lvl = h.getLevel();
+        BlockPos at = h.absolutePos(new BlockPos(6, 2, 6));
+        // A frame whose entry hall is this platform, so the squad has somewhere to walk out of.
+        var e = com.tmac2k.allclear.worldgen.design.Facility.ENTRY;
+        var frame = new com.tmac2k.allclear.story.Arena(at.offset(-(e.x0() + e.x1()) / 2, 0, -(e.z0() + e.z1()) / 2), net.minecraft.world.level.block.Rotation.NONE);
+        var likeness = h.spawn(com.tmac2k.allclear.registry.ModEntities.FACSIMILE.get(), 3, 2, 3);
+        likeness.getPersistentData().putBoolean("allclear_likeness", true);
+        try {
+            alarm(h, frame, at);
+            h.assertTrue(FacilityAlert.level() == 2, "the alarm still rises, got " + FacilityAlert.level());
+            h.assertTrue(alertSquad(h, at).isEmpty(), "a squad came during the Likeness");
+            likeness.discard();
+            alarm(h, frame, at);
+            h.assertTrue(alertSquad(h, at).size() == 3, "with the Likeness gone a squad of 3 comes, got " + alertSquad(h, at).size());
+        } finally {
+            likeness.discard();
+            alertSquad(h, at).forEach(net.minecraft.world.entity.Entity::discard);
+            FacilityAlert.clearAll();
+        }
+        h.succeed();
+    }
+
+    private static void alarm(GameTestHelper h, com.tmac2k.allclear.story.Arena frame, BlockPos at) {
+        FacilityAlert.clearAll();
+        FacilityAlert.testInside(h.getLevel(), frame);
+        FacilityAlert.raise(h.getLevel(), at, "test");
+        FacilityAlert.testAge(FacilityAlert.RISE_GAP);
+        FacilityAlert.raise(h.getLevel(), at, "test");
+    }
+
+    private static List<com.tmac2k.allclear.entity.FacsimileEntity> alertSquad(GameTestHelper h, BlockPos at) {
+        return h.getLevel().getEntitiesOfClass(com.tmac2k.allclear.entity.FacsimileEntity.class, new net.minecraft.world.phys.AABB(at).inflate(32),
+                f -> f.getPersistentData().getBoolean("allclear_alert_squad"));
+    }
+
+    /** "I'll be back": only with the Likeness, the Blanks and the map room all behind you, and never once you've been to the End. */
+    @GameTest(template = PLATFORM, batch = "facility_done")
+    public static void theFirstVisitEnds(GameTestHelper h) {
+        ServerPlayer p = FacilityDefensesGameTests.survivor(h);
+        try {
+            for (String e : List.of("likeness_down", "blanks_seen", "map_room")) {
+                h.assertFalse(com.tmac2k.allclear.story.Facility.workDone(p), "done before " + e);
+                Story.award(p, e);
+            }
+            h.assertTrue(com.tmac2k.allclear.story.Facility.workDone(p), "all three done, and it isn't over");
+            Story.award(p, "debris_ring");
+            h.assertFalse(com.tmac2k.allclear.story.Facility.workDone(p), "said after the End");
+        } finally {
+            h.getLevel().getServer().getPlayerList().remove(p);
+        }
+        h.succeed();
+    }
+
+    /** STEWARD's people hurt you less in a better suit; the tower's own hits don't care which. */
+    @GameTest(template = PLATFORM, batch = "suit_floor", timeoutTicks = 140)
+    public static void betterSuitsBlockMore(GameTestHelper h) {
+        ServerPlayer p = FacilityDefensesGameTests.survivor(h);
+        // Full armour straight on the attributes: a mock player never ticks, so the worn suit only sets the tier.
+        p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(30);
+        p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS).setBaseValue(20);
+        var tower = new net.minecraft.world.damagesource.DamageSource(h.getLevel().registryAccess()
+                .registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getHolderOrThrow(com.tmac2k.allclear.story.StewardFight.DAMAGE));
+        var unit = com.tmac2k.allclear.story.StewardFight.unitSource(h.getLevel(), null, null);
+        h.runAfterDelay(70, () -> {   // vanilla's spawn invulnerability
+            try {
+                float cradle = lost(p, com.tmac2k.allclear.registry.OreGear.CRADLIUM, unit);
+                float vigil = lost(p, com.tmac2k.allclear.registry.OreGear.VIGILITE, unit);
+                float sovereign = lost(p, com.tmac2k.allclear.registry.OreGear.HEXIUM, unit);
+                h.assertTrue(Math.abs(cradle - 4) < 0.05 && Math.abs(vigil - 3) < 0.05 && Math.abs(sovereign - 2) < 0.05,
+                        "a 10 hit should do 4, 3 and 2 through the three suits, got " + cradle + ", " + vigil + ", " + sovereign);
+                float t = lost(p, com.tmac2k.allclear.registry.OreGear.HEXIUM, tower);
+                h.assertTrue(Math.abs(t - 4) < 0.05, "the tower's own hit still does 4, got " + t);
+            } finally {
+                h.getLevel().getServer().getPlayerList().remove(p);
+            }
+            h.succeed();
+        });
+    }
+
+    private static float lost(ServerPlayer p, com.tmac2k.allclear.registry.OreGear.Set suit, net.minecraft.world.damagesource.DamageSource source) {
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, suit.helmet.get().getDefaultInstance());
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, suit.chestplate.get().getDefaultInstance());
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, suit.leggings.get().getDefaultInstance());
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, suit.boots.get().getDefaultInstance());
+        p.setHealth(20F);
+        p.invulnerableTime = 0;
+        p.hurt(source, 10F);
+        return 20F - p.getHealth();
+    }
+
     /** C6: STEWARD's ledger counts days and deaths, and its lines carry them. */
     @GameTest(template = PLATFORM, batch = "wave3_ledger")
     public static void theLedgerCounts(GameTestHelper h) {

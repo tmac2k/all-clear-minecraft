@@ -9,7 +9,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
  * STEWARD's forces scale with the story (proposal B1), as the Restless do ({@link RestlessScaling}). One table, read the
  * first time a Facsimile is a squad member, at the world's milestone (the chapter, plus one after the launch). A figure
  * keeps the numbers it got. Health also scales by squad kind; melee and bolts go through {@link StewardFight#UNIT_DAMAGE},
- * floored like STEWARD's own, so through the top suits a hit lands about as hard as a Restless bite.
+ * floored by the suit worn ({@link Monolith#armourFloor}): 40% gets through a Cradle suit, 30% a Vigil, 20% a Sovereign.
  * <p>
  * Exempt from the health table: figures with a tuned health of their own (the Likenesses, named after you, and the
  * Monolith's). They still hit with the unit damage type.

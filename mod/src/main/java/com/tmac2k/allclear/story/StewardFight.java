@@ -101,7 +101,7 @@ public final class StewardFight {
                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("allclear", "steward"));
 
 
-    /** B1: STEWARD's units (Facsimile melee, STEWARD bolts): floored like STEWARD's own, but the death message names the figure. */
+    /** B1: STEWARD's units (Facsimile melee, STEWARD bolts): floored by the suit worn (Monolith.armourFloor); the death message names the figure. */
     public static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> UNIT_DAMAGE =
             net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE,
                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("allclear", "steward_unit"));

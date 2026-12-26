@@ -15,10 +15,10 @@ final class Ch7Facility {
                 .todo("First click the checkmark under Tasks. Then follow the arrow or the Facility Compass from survey pylon to survey pylon, until the screen warns of STEWARD's perimeter.")
                 .desc("Black glass, about 3,000 blocks from the Pilgrim. That's where your crew went.",
                         "",
-                        "&6Survey pylons&r mark the way: fallen masts with a cyan light, one about every 500 blocks.",
+                        "You're here for your crew. You can't stop STEWARD yet: that takes an order it will obey. You'll be back with one.",
                         "",
                         "&6Wear the full Vigil suit&r: STEWARD's lattice field inside burns through anything less.")
-                .more("The facility is a long way off. You can walk, or fly there in your skiff.", "", "The arrow works without the click. The click gives you flares and opens the next pages.")
+                .more("&6Survey pylons&r mark the way: fallen masts with a cyan light, one about every 500 blocks.", "", "The facility is a long way off. You can walk, or fly there in your skiff.", "", "The arrow works without the click. The click gives you flares and opens the next pages.")
                 .check()
                 .give("allclear:flare", 16).loot("tier3").xp(80)
                 .tell("/allclear nearest facility");
@@ -47,6 +47,7 @@ final class Ch7Facility {
                 .subtitle("STEWARD's facility")
                 .todo("Wear the full Vigil suit (or better) and follow the arrow into STEWARD's facility, once all 3 shield relays are cut.")
                 .desc("Get inside. Its sentries see in a cone in front of them: stay out of it, or be ready.")
+                .more("Bring a &6shield&r and good food. Each time the alarm rises, it can bring a squad.", "", "&6Sneak&r as you break a Crew Pod and the noise won't raise the alarm. Be ready for a fight when the first one opens.")
                 .event("facility_entered", "Walk inside STEWARD's facility in the Vigil suit")
                 .give("minecraft:golden_apple", 2).xp(150);
 
@@ -112,6 +113,8 @@ final class Ch7Facility {
                 .subtitle("Every base a landing site")
                 .todo("Read this page, then click the checkmark under Tasks to complete it. Completing it opens Skyward: bring down ARGUS.")
                 .desc("Every site you surveyed is on its map. Every one is a short walk from a tank.",
+                        "",
+                        "You're done here for now. Take your crew home.",
                         "",
                         "Every forged report goes up through ARGUS, STEWARD's orbital relay. &6Next: bring it down.&r")
                 .check()
