@@ -70,7 +70,7 @@ public final class Guidance {
     }
 
     /** A checklist and which of its lines are met. */
-    record Checklist(List<String> names, int ticked) {
+    public record Checklist(List<String> names, int ticked) {
         int count() {
             return Integer.bitCount(ticked);
         }
@@ -279,9 +279,9 @@ public final class Guidance {
             // The walk ends at STEWARD's perimeter (or inside, for anyone in before it existed).
             Step.events("enter", "perimeter_seen", "perimeter_down", "facility_entered").at(Guidance::facilityLeg)
                     .counting(p -> toldFacility(p) ? pylonCount(p) : 0, Guidance::pylonsReached),
-            // Then the relays, marked to the nearest one still live, counted world-wide.
+            // Then the relays, marked to the nearest one still live, each ticked once cut (world-wide).
             Step.events("perimeter", "perimeter_down", "facility_entered").at(Guidance::nearestRelay)
-                    .counting(FacilityDefenses.RELAYS, p -> FacilityDefenses.cutCount(p.server.overworld())),
+                    .ticking(Guidance::relayChecks, FacilityDefenses.RELAYS),
             Step.event("inside", "facility_entered").at(p -> Anchors.block(p.server.overworld().getSeed(), Anchors.FACILITY)
                     .map(f -> GlobalPos.of(Level.OVERWORLD, f.atY(64))).orElse(null)),
             Step.when("pods", p -> Story.has(p, "crew_all") || Story.has(p, "likeness_down")).at(p -> nearestPod(p) != null ? nearestPod(p) : room(p, com.tmac2k.allclear.worldgen.design.Facility.PODS)).counting(5, Guidance::crewOut),
@@ -389,6 +389,17 @@ public final class Guidance {
     static GlobalPos nearestRelay(ServerPlayer p) {
         BlockPos r = FacilityDefenses.nearestLiveRelay(p);
         return r == null ? null : GlobalPos.of(Level.OVERWORLD, r.atY(64));
+    }
+
+    /** The three shield relays by number, ticked once cut; the one the arrow points at says so ({@code marked:3}). */
+    public static Checklist relayChecks(ServerPlayer p) {
+        int marked = FacilityDefenses.nearestLiveIndex(p), ticked = 0;
+        List<String> names = new java.util.ArrayList<>();
+        for (int i = 0; i < FacilityDefenses.RELAYS; i++) {
+            names.add((i == marked ? "marked:" : "relay:") + (i + 1));
+            if (FacilityDefenses.cut(p.server.overworld(), i)) ticked |= 1 << i;
+        }
+        return new Checklist(names, ticked);
     }
 
     static int pylonCount(ServerPlayer p) {

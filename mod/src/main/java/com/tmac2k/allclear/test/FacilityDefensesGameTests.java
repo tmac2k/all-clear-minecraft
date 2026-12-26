@@ -319,6 +319,12 @@ public final class FacilityDefensesGameTests {
                 clearCradle(level, br);
                 beaten(p, level, 2);
                 h.assertTrue(FacilityDefenses.cut(level, i), "relay " + i + " cut once the last of them is down");
+                var card = com.tmac2k.allclear.story.Guidance.relayChecks(p);
+                int next = FacilityDefenses.nearestLiveIndex(p);
+                h.assertTrue(card.ticked() == (1 << i + 1) - 1, "the card ticks relays 1 to " + (i + 1) + ", got " + card);
+                h.assertTrue(next == (i < FacilityDefenses.RELAYS - 1 ? i + 1 : -1), "the arrow goes to the next relay along, got " + next);
+                for (int k = 0; k < FacilityDefenses.RELAYS; k++)
+                    h.assertTrue(card.names().get(k).equals((k == next ? "marked:" : "relay:") + (k + 1)), "only the relay the arrow means is named so, got " + card);
                 h.assertTrue(level.getBlockState(breakers[i]).getValue(RelayBreakerBlock.STATE) == RelayBreakerBlock.State.TRIPPED, "relay " + i + "'s breaker trips");
                 h.assertTrue(FacilityDefenses.down(level) == (i == FacilityDefenses.RELAYS - 1), "down only once all three are cut");
             }

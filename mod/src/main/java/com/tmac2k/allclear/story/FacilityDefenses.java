@@ -595,15 +595,22 @@ public final class FacilityDefenses {
     /** The nearest live relay to this player (its breaker, or its spot before it's built), for the visor. */
     public static BlockPos nearestLiveRelay(ServerPlayer p) {
         ServerLevel level = p.server.overworld();
+        int i = nearestLiveIndex(p);
+        return i < 0 ? null : relay(level, i).orElseGet(() -> relayTarget(level, center(level).orElseThrow(), i));
+    }
+
+    /** Which relay that is (0 to 2), or -1 if there is none. */
+    public static int nearestLiveIndex(ServerPlayer p) {
+        ServerLevel level = p.server.overworld();
         Optional<BlockPos> c = center(level);
-        if (c.isEmpty() || down(level)) return null;
-        BlockPos best = null;
+        if (c.isEmpty() || down(level)) return -1;
+        int best = -1;
         double bd = Double.MAX_VALUE;
         for (int i = 0; i < RELAYS; i++) {
             if (cut(level, i)) continue;
             BlockPos at = relay(level, i).orElse(relayTarget(level, c.get(), i));
             double d = Waypoints.flatDistance(p.blockPosition(), at);
-            if (d < bd) { bd = d; best = at; }
+            if (d < bd) { bd = d; best = i; }
         }
         return best;
     }

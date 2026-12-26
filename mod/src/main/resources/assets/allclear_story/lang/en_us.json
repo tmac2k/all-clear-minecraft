@@ -286,6 +286,8 @@
   "guidance.allclear.enter.hint": "Wear the Vigil suit. Follow the arrow along the survey pylons, fallen masts with a cyan light. Stop at STEWARD's perimeter warning",
   "guidance.allclear.perimeter": "Cut the Feed",
   "guidance.allclear.perimeter.hint": "In your Vigil suit, follow the arrow to 3 shield relays. Right-click each breaker, then beat the people STEWARD sends",
+  "guidance.allclear.perimeter.relay": "Relay %s",
+  "guidance.allclear.perimeter.marked": "Relay %s (follow the arrow)",
   "guidance.allclear.inside": "Black Glass",
   "guidance.allclear.inside.hint": "The spires are off. Keep the full Vigil suit on and follow the arrow into the facility",
   "guidance.allclear.pods": "Five Pods",

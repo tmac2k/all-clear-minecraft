@@ -18,6 +18,13 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.2.1 (2026-12-25, beta)
+
+**All Clear 0.2.1: Which relay**
+
+- **The Cut the Feed card names the shield relays.** It lists relays 1, 2 and 3, ticks the ones you have cut, and says
+  which one the arrow is pointing at. The numbers match the ones in chat.
+
 ## 0.2.0 (2026-12-25, beta)
 
 **All Clear 0.2.0: Line of Sight**
