@@ -18,6 +18,14 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.2.2 (2026-12-25, beta)
+
+**All Clear 0.2.2: That one**
+
+- **Breakers you can hit are outlined in orange.** A shield relay's breaker used to look just like the lanterns beside it.
+  Now any breaker that is ready has a bright frame round it when you are nearby, in the STEWARD fight too.
+- **The hints say so.** The Cut the Feed card and the message at a relay tell you to right-click the outlined block.
+
 ## 0.2.1 (2026-12-25, beta)
 
 **All Clear 0.2.1: Which relay**

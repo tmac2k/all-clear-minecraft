@@ -45,6 +45,7 @@ public class AllClearClient {
         GraphicsPicker.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // E S7 part 2
         container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class, net.neoforged.neoforge.client.gui.ConfigurationScreen::new);   // E S9
         PerimeterBeamRenderer.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // the perimeter lasers
+        BreakerOutline.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // the orange frame round a breaker to click
         SkyLights.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // the Porchlight's amber light
         NetMapScreen.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // the net map, and the restored masts' lights
         CanopySky.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);   // CANOPY's ring of light, and thin air
