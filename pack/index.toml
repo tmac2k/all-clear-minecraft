@@ -14,7 +14,7 @@ hash = "b1a7e267eac38e5dab7a225798f854333eb45a405e1caee6e895af1cc51b006f"
 
 [[files]]
 file = "config/bcc-common.toml"
-hash = "0ef1814102132c1a86574032ad43bb8b5b613af0164ea5db1804b5e79652d0b5"
+hash = "2fda258e7c4ce34eb891e65f9d54eb6ec0d4f0d581a9a3b21f199c07f9b84631"
 
 [[files]]
 file = "config/botanypots-mysticalagriculture/general.json"
@@ -230,7 +230,7 @@ hash = "ef06713c1fa4bc68597ce9f6e21683431c6d815e3f1be753fcb09090d7f78ae2"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/line_of_sight.snbt"
-hash = "e864b78e00b7a1a8617bea509b88f8e13474bf62c4b320bb58bd7c6b2c767cc7"
+hash = "30bbbe063d4588168151a9fcb362d386d5063e4bf6e5f8a3821ed7b92eaeada0"
 
 [[files]]
 file = "config/ftbquests/quests/chapters/manual_ad_astra.snbt"
@@ -286,7 +286,7 @@ hash = "40a6a439a6fb48a70ad1784f64881c2eccc24048af52a07f8dfa6f3d15e7d290"
 
 [[files]]
 file = "config/ftbquests/quests/lang/en_us.snbt"
-hash = "36e4909b7907fffc4851e14ed63f42856f004d5a4153a5fcaf688899890afca0"
+hash = "6a09ea183b5bc94f6f8c7f55c1e6c656357ecc473463f940ed56da9fbf6c33b9"
 
 [[files]]
 file = "config/mysticalagriculture-common.toml"
@@ -562,8 +562,8 @@ hash = "95cd0b1f7c1130320e0eb1069a17de194e785cfdbc903abd1237e287c459f031"
 metafile = true
 
 [[files]]
-file = "mods/allclear-0.3.1.jar"
-hash = "917eb231358cf66800c168b0bfb1ec046d1b3ee3a0d226ca0c206266dc59a66c"
+file = "mods/allclear-0.3.2.jar"
+hash = "b70d06fcf673a09a2ebd76f08095f4b8a54250cedf58fb5ee9544a3b91843a2a"
 
 [[files]]
 file = "mods/allthecompressed.pw.toml"

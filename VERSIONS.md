@@ -19,6 +19,17 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.3.2 (2026-12-30, beta)
+
+**All Clear 0.3.2: The Armistice can wait**
+
+- **The Armistice quest is only marked done if you beat the Wither.** 0.3.1 ticked it for any world that was already past
+  the relay, even if you had never fought it. If that happened to you, the quest opens again when you load your world. The
+  quests after it stay done, and you'll get its reward again when you win the fight.
+- **You can still bring the relay online first.** The story carries on without the fight, and a note in the quest book
+  reminds you that it's still there to do. You need the star it drops to craft the Keystone Cell.
+- **Older Wither kills count.** If your world's statistics show that you've killed a Wither, the quest is marked done.
+
 ## 0.3.1 (2026-12-30, beta)
 
 **All Clear 0.3.1: Pastel Vigilite**
