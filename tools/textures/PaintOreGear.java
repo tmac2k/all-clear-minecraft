@@ -18,8 +18,11 @@ public class PaintOreGear {
 
     static final Pal CRADLE = new Pal("cradlium", 0xFF3A1206, 0xFFB8400C, 0xFFFF7A1A, 0xFFFFA347, 0xFFFFCF7A, 0xFF51433A,   // molten orange (back from cobalt, 2026-12-02)
             0xFF2B2523, 0xFF51433A, 0xFF1A1210, 0xFF3A302B);
-    static final Pal VIGIL = new Pal("vigilite", 0xFF252E03, 0xFF779508, 0xFFA9D40A, 0xFFC6F510, 0xFFEEFF65, 0xFF82918A,   // caustic chartreuse
-            0xFF2F3532, 0xFF5E6A64, 0xFFD4FF00, 0xFF1F2A24);
+    static final Pal VIGIL = new Pal("vigilite", 0xFF172B20, 0xFF458250, 0xFF5FA868, 0xFF88CE80, 0xFFB2E8A4, 0xFF82918A,   // pastel green (2026-12-30; was caustic chartreuse)
+            0xFF2F3532, 0xFF5E6A64, 0xFFB8FF9A, 0xFF1F2A24);
+    /** Vigilite in the rock, a step darker than the metal: shaders light the ore's own pixels, and the metal's tones glowed almost white (2026-12-30). */
+    static final Pal VIGIL_ORE = new Pal("vigilite", 0xFF172B20, 0xFF3A7344, 0xFF4C9457, 0xFF5FA868, 0xFF74BC6E, 0xFF82918A,
+            0xFF2F3532, 0xFF5E6A64, 0xFFB8FF9A, 0xFF1F2A24);
     static final Pal SOVEREIGN = new Pal("hexium", 0xFF202D38, 0xFF718B9C, 0xFFCDD8DF, 0xFFF2F2EE, 0xFF9FD3FF, 0xFF3A86C8,
             0xFF1B2026, 0xFF454B51, 0xFF3A86C8, 0xFF141618);
 
@@ -45,7 +48,7 @@ public class PaintOreGear {
         save("item/unrefined_vigilite", icon(VIGIL, LUMP));
         save("item/hexium_lattice", icon(SOVEREIGN, LATTICE));
         save("block/cradlite_veins", ore(CRADLE, CRADLITE_SPOTS));
-        save("block/vigilite_veins", ore(VIGIL, VIGILITE_SPOTS));
+        save("block/vigilite_veins", ore(VIGIL_ORE, VIGILITE_SPOTS));
         save("block/hexium_veins", ore(SOVEREIGN, HEXIUM_SPOTS));
         System.out.println("Painted ore gear into " + root);
     }
@@ -281,7 +284,7 @@ public class PaintOreGear {
                 return t == 1 ? 0xFF688A47 : t == 2 ? 0xFF2E3F20 : t == 3 ? 0xFF1A2412 : t == 4 ? 0xFF8FB061 : t == 5 ? 0xFF42592B : 0xFF4F6B34;
             case BAND:
                 if (p == CRADLE) return t == 1 ? RAMP_METAL[5] : t == 2 || t == 3 ? RAMP_METAL[2] : RAMP_METAL[4];   // the suit's orange bands
-                if (p == VIGIL) return t == 1 || t == 0 ? 0xFFD4FF00 : 0xFF8CB500;
+                if (p == VIGIL) return t == 1 || t == 0 ? 0xFFB8FF9A : 0xFF74B868;
                 return t == 1 ? 0xFFE0FFFF : t == 0 ? 0xFF00F5FF : 0xFF007DDF;
             case SEAL: return t == 1 ? 0xFF5E6064 : t == 2 || t == 3 ? GREY_D : GREY;
             case DARK: return t == 1 ? 0xFF3A3F44 : (p == CRADLE ? 0xFF2A2C30 : p == VIGIL ? 0xFF2F3532 : 0xFF1B2026);   // Cradlium: the suit's dark grey gloves and boots
@@ -317,8 +320,8 @@ public class PaintOreGear {
     /** Cradlium's visor crack (a pale line on the dark glass, as in the key art) and rust stains on the white. */
     static final int VISOR_GLINT = 0xFFFFE0A0,
             STAIN = 0xFFD8B48A, STAIN_DARK = 0xFFA8683A;
-    static final int[] RAMP_CRYSTAL = {0xFF252E03, 0xFF495C04, 0xFF779508, 0xFFA9D40A, 0xFFC6F510, 0xFFDEFF24, 0xFFEEFF65};   // Caustic Chartreuse
-    static final int CRYSTAL_GLINT = 0xFFFAFFD9, VIGIL_GLOW = 0xFFD4FF00, HEX_GLOW = 0xFF00F5FF, HEX_SPARKLE = 0xFFE0FFFF;
+    static final int[] RAMP_CRYSTAL = {0xFF172B20, 0xFF2E5A38, 0xFF458250, 0xFF5FA868, 0xFF88CE80, 0xFF9FDF92, 0xFFB2E8A4};   // pastel green
+    static final int CRYSTAL_GLINT = 0xFFE6FBDC, VIGIL_GLOW = 0xFFB8FF9A, HEX_GLOW = 0xFF00F5FF, HEX_SPARKLE = 0xFFE0FFFF;
     static final int[] RAMP_HEX = {0xFF172B40, 0xFF395975, 0xFF739BB9, 0xFFADCADD, 0xFFD5E9F5, 0xFFEDF8FF, 0xFFFFFFFF};
     static final int SUIT_BODY = 0xFFF5E8CC, SUIT_SHADE = 0xFFE4D6B8, SUIT_LIGHT = 0xFFFFF5DF, SUIT_SEAM = 0xFFBAA78A;
 
@@ -329,7 +332,7 @@ public class PaintOreGear {
      */
     static int glass(Pal p, int t) {
         int[] g = p == CRADLE ? new int[] {0xFF15100D, 0xFF2E2622, 0xFF5C2C12, 0xFF6A5A4E, VISOR_GLINT}
-                : p == VIGIL ? new int[] {0xFF0D120B, 0xFF262E22, 0xFF3A4E0C, 0xFF5E6A52, CRYSTAL_GLINT}
+                : p == VIGIL ? new int[] {0xFF0D120B, 0xFF262E22, 0xFF264A30, 0xFF5E6A52, CRYSTAL_GLINT}
                 : new int[] {0xFF0B1117, 0xFF26323E, 0xFF0F4558, 0xFF56687A, HEX_SPARKLE};
         return g[Math.max(0, Math.min(4, t))];
     }
@@ -613,7 +616,7 @@ public class PaintOreGear {
     static BufferedImage glowMask(Pal p, BufferedImage layer) {
         java.util.Set<Integer> glow = new java.util.HashSet<>();   // chest lights don't glow: at night one lit bar under the visor read as a glaring eye
         // visors are dark glass and don't glow (2026-12-02); glow on lines and lights only: glowing sparkles in pairs read as eyes
-        if (p == VIGIL) glow.addAll(java.util.List.of(VIGIL_GLOW, 0xFF8CB500));
+        if (p == VIGIL) glow.addAll(java.util.List.of(VIGIL_GLOW, 0xFF74B868));
         if (p == SOVEREIGN) glow.addAll(java.util.List.of(HEX_GLOW, 0xFF007DDF));
         BufferedImage out = new BufferedImage(layer.getWidth(), layer.getHeight(), BufferedImage.TYPE_INT_ARGB);
         for (int y = 0; y < layer.getHeight(); y++) for (int x = 0; x < layer.getWidth(); x++) {
@@ -885,7 +888,7 @@ public class PaintOreGear {
 
     static BufferedImage ore(Pal p, String[] rows) {
         int[][] px = new int[16][16];
-        int rim = p == CRADLE ? 0xFF4A1F12 : p == VIGIL ? p.o : p.s;
+        int rim = p == CRADLE ? 0xFF4A1F12 : p == VIGIL_ORE ? p.o : p.s;
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
             px[y][x] = switch (rows[y].charAt(x)) {
                 case 'o' -> rim;

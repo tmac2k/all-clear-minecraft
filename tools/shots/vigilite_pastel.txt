@@ -1,0 +1,67 @@
+# Vigilite in pastel green (2026-12-30): both sides of the Vigil suit, ore in a netherrack wall, and every Vigilite,
+# Concord, Vesper and Keystone item, by day and at night with shaders. No "quit": the game stays open to look around.
+size 1600 900
+world vigilite_pastel 20261230
+wait 120
+run allclear intro world off
+run gamemode creative
+run gamerule doDaylightCycle false
+run gamerule doWeatherCycle false
+run gamerule doMobSpawning false
+run weather clear
+run time set 6000
+run tp @s 3000 201 3011 180 5
+wait 200
+run fill 2986 199 2998 3014 199 3016 minecraft:smooth_stone
+run fill 2986 200 2998 3014 212 3016 minecraft:air
+run fill 2988 200 2999 3012 207 2999 minecraft:netherrack
+run setblock 2991 203 2999 allclear:vigilite_ore
+run setblock 2992 203 2999 allclear:vigilite_ore
+run setblock 2997 204 2999 allclear:vigilite_ore
+run setblock 2998 204 2999 allclear:vigilite_ore
+run setblock 2998 205 2999 allclear:vigilite_ore
+run setblock 3003 204 2999 allclear:vigilite_ore
+run setblock 3004 204 2999 allclear:vigilite_ore
+run setblock 3009 205 2999 allclear:vigilite_ore
+run setblock 3010 205 2999 allclear:vigilite_ore
+run setblock 3010 204 2999 allclear:vigilite_ore
+run setblock 3001 206 2999 allclear:vigilite_ore
+run summon armor_stand 2992 200 3004 {Rotation:[0f,0f],ShowArms:1b,NoBasePlate:1b,NoGravity:1b,ArmorItems:[{id:"allclear:vigilite_boots",count:1},{id:"allclear:vigilite_leggings",count:1},{id:"allclear:vigilite_chestplate",count:1},{id:"allclear:vigilite_helmet",count:1}],HandItems:[{id:"allclear:vigilite_sword",count:1},{id:"allclear:vigilite_pickaxe",count:1}]}
+run summon armor_stand 2995 200 3004 {Rotation:[180f,0f],ShowArms:1b,NoBasePlate:1b,NoGravity:1b,ArmorItems:[{id:"allclear:vigilite_boots",count:1},{id:"allclear:vigilite_leggings",count:1},{id:"allclear:vigilite_chestplate",count:1},{id:"allclear:vigilite_helmet",count:1}]}
+run setblock 3010 200 3002 allclear:vigilite_block
+run setblock 3011 200 3004 allclear:vigilite_heart
+run summon item_display 2998.5 202.6 3003 {item:{id:"allclear:vigilite_shard",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run summon item_display 2999.5 202.6 3003 {item:{id:"allclear:unrefined_vigilite",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run summon item_display 3000.5 202.6 3003 {item:{id:"allclear:vigilite_ingot",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run summon item_display 3001.5 202.6 3003 {item:{id:"allclear:vigilite_nugget",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run summon item_display 3002.5 202.6 3003 {item:{id:"allclear:vigilite_plating",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run summon item_display 3003.5 202.6 3003 {item:{id:"allclear:vigilite_lens",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run summon item_display 3004.5 202.6 3003 {item:{id:"allclear:vigilite_sword",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run summon item_display 3005.5 202.6 3003 {item:{id:"allclear:vigilite_pickaxe",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run summon item_display 3006.5 202.6 3003 {item:{id:"allclear:vigilite_axe",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run summon item_display 3007.5 202.6 3003 {item:{id:"allclear:vigilite_shovel",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run summon item_display 2998.5 201.2 3003 {item:{id:"allclear:concord_ingot",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run summon item_display 2999.5 201.2 3003 {item:{id:"allclear:concord_seal",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run summon item_display 3000.5 201.2 3003 {item:{id:"allclear:concord_bell",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run summon item_display 3001.5 201.2 3003 {item:{id:"allclear:vesper_ingot",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run summon item_display 3002.5 201.2 3003 {item:{id:"allclear:vesper_seal",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run summon item_display 3003.5 201.2 3003 {item:{id:"allclear:vesper_cloak",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run summon item_display 3004.5 201.2 3003 {item:{id:"allclear:keystone",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run summon item_display 3005.5 201.2 3003 {item:{id:"allclear:keystone_cell",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+run tp @s 3000 201 3011 180 5
+gui off
+wait 400
+shot vig_01_day
+run tp @s 2993.5 200 3008 180 8
+wait 80
+shot vig_02_suit
+run tp @s 3003 200.5 3008 180 0
+wait 80
+shot vig_03_items
+run time set 18000
+run tp @s 3000 201 3011 180 5
+wait 200
+shot vig_04_night
+run time set 6000
+gui on
+wait 40

@@ -110,11 +110,11 @@ public class PaintKeystoneParts {
      * the parts (the Concord seal went green, the sky vane lost its blue).
      */
     static final Map<String, int[]> TONES = Map.of(
-            "concord_ingot",  new int[] {0x141618, 0x495C04, 0xA9D40A, 0xFFA347, 0xFFF1CC},
+            "concord_ingot",  new int[] {0x141618, 0x2E5A38, 0x5FA868, 0xFFA347, 0xFFF1CC},
             "mandate_ingot",  new int[] {0x141618, 0xFF7A1A, 0xB4BCC2, 0x9FD3FF, 0xF2F2EE},
-            "vesper_ingot",   new int[] {0x141618, 0xA9D40A, 0xB4BCC2, 0xEEFF65, 0xF2F2EE},
+            "vesper_ingot",   new int[] {0x141618, 0x5FA868, 0xB4BCC2, 0xB2E8A4, 0xF2F2EE},
             "cradlium_ingot", new int[] {0x141618, 0x8A2E08, 0xFF7A1A, 0xFFA347, 0xFFF1CC},
-            "vigilite_ingot", new int[] {0x252E03, 0x779508, 0xA9D40A, 0xC6F510, 0xEEFF65},
+            "vigilite_ingot", new int[] {0x172B20, 0x458250, 0x5FA868, 0x88CE80, 0xB2E8A4},
             "hexium_ingot",   new int[] {0x202D38, 0x3A86C8, 0x718B9C, 0xCDD8DF, 0xF2F2EE});
 
     static void paint(File dir, String name, String[] rows, String ingot) throws Exception {

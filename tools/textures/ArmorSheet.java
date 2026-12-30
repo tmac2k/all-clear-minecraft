@@ -21,7 +21,7 @@ public class ArmorSheet {
     /** Band colours per set (spec section 4): a band row passes when at least half its pixels are one of these. */
     static final int[][] BAND = {
             {0x7A2608, 0xB8400C, 0xE85E14, 0xFF7A1A, 0xFFA347, 0xFFCF7A, 0xFFF1CC},
-            {0xD4FF00, 0x8CB500},
+            {0xB8FF9A, 0x74B868},
             {0x00F5FF, 0xE0FFFF, 0x007DDF}};
     static final int SCALE = 14;
     static int failures = 0;
@@ -226,7 +226,7 @@ public class ArmorSheet {
             if (hsv[2] > 0.9f && (hsv[1] > 0.3f || (hex && hsv[2] > 0.97f))) hot++;
         }
         double sat = s / Math.max(1, plates), val = v / Math.max(1, plates), hotPct = 100.0 * hot / Math.max(1, all);
-        double[] t = switch (set) { case "cradlium" -> new double[] {0.75, 0.80, 12};   /* the survey suit: mostly white, orange only on the bands (2026-12-02) */ case "vigilite" -> new double[] {0.75, 0.70, 15}; default -> new double[] {0, 0.85, 10}; };
+        double[] t = switch (set) { case "cradlium" -> new double[] {0.75, 0.80, 12};   /* the survey suit: mostly white, orange only on the bands (2026-12-02) */ case "vigilite" -> new double[] {0.40, 0.55, 0};   /* pastel green, softer on purpose (2026-12-30) */ default -> new double[] {0, 0.85, 10}; };
         String m = String.format("%s plates: saturation %.2f (target %.2f), brightness %.2f (target %.2f), hot pixels %.0f%% (target %.0f%%)",
                 set, sat, t[0], val, t[1], hotPct, t[2]);
         if (sat >= t[0] && val >= t[1] && hotPct >= t[2]) pass(m); else fail(m);

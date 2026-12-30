@@ -34,18 +34,18 @@ public class PaintStoryItems {
             Map.entry('a', 0xFFD9B44A),   // gold trace
             Map.entry('b', 0xFF3A86C8),   // glass blue
             Map.entry('B', 0xFF9FD3FF),   // glass blue, lit
-            Map.entry('v', 0xFFA9D40A),   // Vigilite, caustic chartreuse (2026-12-02; was a muted green)
-            Map.entry('V', 0xFFEEFF65),   // Vigilite, lit
-            Map.entry('x', 0xFF495C04),   // Vigilite, shadow
+            Map.entry('v', 0xFF5FA868),   // Vigilite, pastel green (2026-12-30; was caustic chartreuse)
+            Map.entry('V', 0xFFB2E8A4),   // Vigilite, lit
+            Map.entry('x', 0xFF2E5A38),   // Vigilite, shadow
             Map.entry('q', 0xFFFF7A1A),   // Cradlium orange (back from cobalt, 2026-12-02)
             Map.entry('Q', 0xFFFFA347),   // Cradlium, lit
             Map.entry('z', 0xFF8A2E08),   // Cradlium, shadow
             Map.entry('Z', 0xFFFFF1CC),   // Cradlium, sparkle
             Map.entry('n', 0xFF3A1206),   // Cradlium, outline
             Map.entry('N', 0xFFB8400C),   // Cradlium, deep
-            Map.entry('m', 0xFF252E03),   // Vigilite, outline
-            Map.entry('M', 0xFF779508),   // Vigilite, deep
-            Map.entry('l', 0xFFC6F510),   // Vigilite, light
+            Map.entry('m', 0xFF172B20),   // Vigilite, outline
+            Map.entry('M', 0xFF458250),   // Vigilite, deep
+            Map.entry('l', 0xFF88CE80),   // Vigilite, light
             Map.entry('h', 0xFF202D38)    // Hexium, outline
     );
 
