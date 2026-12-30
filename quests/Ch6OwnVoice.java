@@ -45,7 +45,15 @@ final class Ch6OwnVoice {
                 .event("armistice_down", "Destroy the Armistice (the Wither)")
                 .loot("tier3").xp(500);
 
-        c.quest("relay", 6, 0).title("Long-Range Relay").icon("allclear:long_range_relay").after("armistice")
+        // Shown only to somebody whose relay went up without the fight. Either one opens the relay's page, so the book
+        // moves on and the Armistice stays honestly open (QuestBook).
+        c.quest("armistice_passed", 4, 1.5).title("The Armistice Can Wait").icon("minecraft:soul_sand").optional().secret().after("fluix")
+                .subtitle("The relay came first")
+                .todo("Nothing to do here. The Armistice quest stays open: finish it before you craft the Keystone Cell, which needs its star.")
+                .desc("The relay is up, and the weapon is still out there. It'll keep.")
+                .event("armistice_passed", "Put the relay online without destroying the Armistice");
+
+        c.quest("relay", 6, 0).title("Long-Range Relay").icon("allclear:long_range_relay").after("armistice", "armistice_passed").anyOf()
                 .subtitle("Mast, crystal, core, fluix")
                 .todo("Craft a Long-Range Relay: Cradlium Mast on top; Fluix Crystal (AE2), Vigilite Tuning Crystal, Fluix Crystal across the middle; Cradlium Ingot, Keystone-Band Core, Cradlium Ingot below.")
                 .desc("A transmitter that can reach Mars on its own. Everything you've carried since the mine, tied together.")

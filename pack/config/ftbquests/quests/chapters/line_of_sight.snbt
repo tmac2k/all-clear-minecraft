@@ -65,7 +65,21 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["644CCC4E29F916A3"]
+			dependencies: ["57E5FF97397C8882"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:soul_sand" }
+			id: "1F11FF6ED95F9D94"
+			optional: true
+			tasks: [
+				{ advancement: "allclear:story/armistice_passed", criterion: "", icon: { id: "minecraft:soul_sand" }, id: "0AF5DBA9597AEB99", type: "advancement" }
+			]
+			x: 4.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["644CCC4E29F916A3", "1F11FF6ED95F9D94"]
+			dependency_requirement: "one_completed"
 			icon: { id: "allclear:long_range_relay" }
 			id: "5DE111598FB31C8F"
 			rewards: [

@@ -123,7 +123,14 @@ public final class QuestLineGameTests {
             h.assertTrue(com.tmac2k.allclear.story.QuestBook.due(p, "canopy_aboard").isEmpty(), "a place seen early settles nothing");
             state.setChapter(6);
             h.assertTrue(com.tmac2k.allclear.story.QuestBook.due(p, "canopy_aboard").equals(table.get("canopy_aboard").pages()), "in its chapter it ticks the pages, and gives nothing else away");
-            h.assertTrue(com.tmac2k.allclear.story.QuestBook.due(p, "report_sent").containsAll(table.get("report_sent").all()), "the report settles the whole chapter");
+            // All but the Armistice, which nobody here has fought: the quest that passes it by goes in its place.
+            String armistice = "3C4F221C9340A368";
+            var settled = com.tmac2k.allclear.story.QuestBook.due(p, "report_sent");
+            h.assertTrue(table.get("report_sent").all().contains(armistice), "the Armistice's task has a new id: update QuestBook");
+            h.assertTrue(settled.containsAll(table.get("report_sent").all().stream().filter(t -> !t.equals(armistice)).toList()), "the report settles the whole chapter");
+            h.assertTrue(!settled.contains(armistice) && settled.contains("0AF5DBA9597AEB99"), "the Armistice isn't ticked for a player who never fought it");
+            com.tmac2k.allclear.story.Story.award(p, "armistice_down");
+            h.assertTrue(com.tmac2k.allclear.story.QuestBook.due(p, "report_sent").contains(armistice), "won, it settles with the rest");
             h.assertTrue(table.get("report_sent").all().size() > table.get("report_sent").pages().size(), "which is more than its pages");
         } finally {
             state.setChapter(was);

@@ -282,6 +282,7 @@ public final class StoryEvents {
         // Boss credit earned while away, or before the quest book shared it.
         if (huntDown(player, data(player))) Story.award(player, "packleader_down");
         if (Bestiary.kills(player, Bestiary.Kind.CUSTODIAN) > 0) Story.award(player, "custodian_down");
+        if (player.getStats().getValue(net.minecraft.stats.Stats.ENTITY_KILLED.get(net.minecraft.world.entity.EntityType.WITHER)) > 0) Story.award(player, "armistice_down");
         LandingPoint.onLogin(player);   // E S8: a world that starts mid-story
         Scenes.after(player, 60, () -> QuestBook.catchUp(player));   // worlds already stuck behind an unticked page
     }

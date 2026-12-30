@@ -47,4 +47,11 @@ public final class StoryEventsTestAccess {
         if (duskDay == null) d.remove("DuskDay"); else d.putLong("DuskDay", duskDay);
         return StoryEvents.isNightOne(player, dayTime);
     }
+
+    /** Marks a task as one the book was ticked for, as an older version left it. */
+    public static void bookTicked(net.minecraft.server.level.ServerPlayer p, String task) {
+        var ticked = StoryEvents.data(p).getCompound(QuestBook.TICKED);
+        ticked.putBoolean(task, true);
+        StoryEvents.data(p).put(QuestBook.TICKED, ticked);
+    }
 }

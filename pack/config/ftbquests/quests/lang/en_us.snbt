@@ -308,6 +308,9 @@
 	quest.1EA9122E0B913FE7.quest_desc: ["&e&lTo do:&r &eOptional. Kill the Seventh, in the room under the first grave outside the settlement. The steps open once you've forged the Concord or entered STEWARD's facility.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Under the oldest grave the Restless ever dug: six more graves, and something breathing for all of them.", "", "It hunts like every Packleader I've ever met at once, and the hunt above answers when it calls. It tired before I did. At the end it sounded like grief.", "", "When it went still, every Restless for miles stopped where it stood."]
 	quest.1EA9122E0B913FE7.quest_subtitle: "Under the first grave"
 	quest.1EA9122E0B913FE7.title: "The Seventh"
+	quest.1F11FF6ED95F9D94.quest_desc: ["&e&lTo do:&r &eNothing to do here. The Armistice quest stays open: finish it before you craft the Keystone Cell, which needs its star.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The relay is up, and the weapon is still out there. It'll keep."]
+	quest.1F11FF6ED95F9D94.quest_subtitle: "The relay came first"
+	quest.1F11FF6ED95F9D94.title: "The Armistice Can Wait"
 	quest.1F8D2977AB6F6DB2.quest_desc: ["&e&lTo do:&r &eOptional, repeatable. Kill 25 Restless, anywhere. Resets about two game days after you claim the reward.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A long night's work. They get stronger as the story goes on; so does what they guard."]
 	quest.1F8D2977AB6F6DB2.quest_subtitle: "Twenty-five Restless"
 	quest.1F8D2977AB6F6DB2.title: "Night Shift"
@@ -1306,6 +1309,7 @@
 	task.0A834F6F586CEECC.title: "Walk into a Keystone bunker"
 	task.0A83506F586CF07F.title: "Open both The Keystone Protocol and Project Truce: Field Log in a Keystone bunker"
 	task.0A9B598CFDCF8D04.title: "Watch the Restless mourn at a grave at first light"
+	task.0AF5DBA9597AEB99.title: "Put the relay online without destroying the Armistice"
 	task.0B23B6EC4EE91CCB.title: "Read this, then click here to complete"
 	task.0BCADCE0B2D923DC.title: "Read this, then click here to complete"
 	task.0C85AE32FFDBC5EE.title: "Fly the Pilgrim from her flight-deck dash"

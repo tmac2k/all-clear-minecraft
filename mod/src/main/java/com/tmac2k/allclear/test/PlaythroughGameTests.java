@@ -30,7 +30,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class PlaythroughGameTests {
     private PlaythroughGameTests() {}
 
-    private static final String PLATFORM = "platform", EVENT = "allclear:story/";
+    private static final String PLATFORM = "platform", EVENT = "allclear:story/", ARMISTICE = "ch6.armistice";
 
     record Task(String id, String type, String target) {}
     record Quest(String key, String id, int opens, List<Task> tasks) {
@@ -208,7 +208,8 @@ public final class PlaythroughGameTests {
                 Guidance.directions(p);
                 if (state.getChapter() == 7 && ch < 7 && com.tmac2k.allclear.worldgen.Anchors.block(h.getLevel().getSeed(), com.tmac2k.allclear.worldgen.Anchors.FACILITY).isPresent() && Guidance.current(p).target() == null)
                     wrong.add("the card '" + Guidance.current(p).id() + "' sends the player off with no arrow");
-                List<String> left = open(p, mine.stream().filter(q -> !q.page() || state.getChapter() <= ch).toList());
+                // A fight nobody fought stays open; everything else has to be done.
+                List<String> left = open(p, mine.stream().filter(q -> (!q.page() || state.getChapter() <= ch) && !(q.key.equals(ARMISTICE) && skip.test(q))).toList());
                 if (!left.isEmpty()) wrong.add("chapter " + ch + " can't be finished: " + left);
                 int opens = mine.stream().mapToInt(Quest::opens).max().orElse(-1);
                 if (opens > 0 && state.getChapter() < opens) wrong.add("chapter " + ch + " is over but the world is still at " + state.getChapter() + ", not " + opens);
@@ -238,9 +239,59 @@ public final class PlaythroughGameTests {
         play(h, player(h, 0), 0, 6, q -> List.of("ch6.fluix", "ch6.relay", "ch6.bowl", "ch6.lock").contains(q.key()), () -> {});
     }
 
+    /** The relay went up and nobody fought the Wither: the chapter still ends, and the Armistice is still there to do. */
+    @GameTest(template = PLATFORM, batch = "book_no_wither", timeoutTicks = 1200)
+    public static void lineOfSightWithoutTheArmistice(GameTestHelper h) {
+        ServerPlayer p = player(h, 0);
+        play(h, p, 0, 6, q -> q.key().equals(ARMISTICE), () -> h.assertTrue(!complete(p, id(spine(), ARMISTICE)), "the Armistice was ticked with nobody fighting it"));
+    }
+
+    /** 0.3.1 ticked the Armistice at login for worlds past the relay: it opens again, once, and nothing after it does. */
+    @GameTest(template = PLATFORM, batch = "book_reopen", timeoutTicks = 400)
+    public static void anArmisticeTickedForNothingOpensAgain(GameTestHelper h) {
+        ServerPlayer p = player(h, 0);
+        AllClearState.get(h.getLevel().getServer()).setChapter(6);
+        List<Quest> all = spine().stream().filter(q -> q.chapter() <= 6).toList();
+        List<String> after = List.of("ch6.relay", "ch6.site", "ch6.contact", "ch6.report");
+        h.runAfterDelay(1, () -> {
+            for (Quest q : all) {
+                q.tasks().forEach(t -> tick(p, t.id()));
+                q.tasks().stream().filter(t -> t.type().equals("advancement") && !q.key().equals(ARMISTICE)).forEach(t -> Story.award(p, t.target().substring(EVENT.length())));
+            }
+            com.tmac2k.allclear.story.StoryEventsTestAccess.bookTicked(p, "3C4F221C9340A368");
+        });
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(complete(p, id(all, ARMISTICE)), "ticked, as 0.3.1 left it");
+            QuestBook.catchUp(p);
+        });
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(open(p, all).equals(List.of(ARMISTICE)), "only the Armistice opens again, got " + open(p, all));
+            for (String k : after) h.assertTrue(complete(p, id(all, k)), k + " stays done");
+            Story.award(p, "armistice_down");
+        });
+        h.runAfterDelay(90, () -> {
+            h.assertTrue(complete(p, id(all, ARMISTICE)), "won for real, it is done");
+            QuestBook.catchUp(p);
+        });
+        h.runAfterDelay(120, () -> {
+            h.assertTrue(open(p, all).isEmpty(), "and stays done at the next login, got " + open(p, all));
+            h.succeed();
+        });
+    }
+
     /** A save already stuck, as /allclear play left it in 0.1.7: the events happened, no item quest or page before them was done. Logging in moves it on. */
     @GameTest(template = PLATFORM, batch = "book_stuck", timeoutTicks = 1200)
     public static void aStuckSaveMovesOnAtLogin(GameTestHelper h) {
+        stuckSave(h, true);
+    }
+
+    /** The same save with the Wither never fought: it moves on just as far, and only the Armistice is left to do. */
+    @GameTest(template = PLATFORM, batch = "book_stuck_no_wither", timeoutTicks = 1200)
+    public static void aStuckSaveMovesOnWithoutTheArmistice(GameTestHelper h) {
+        stuckSave(h, false);
+    }
+
+    private static void stuckSave(GameTestHelper h, boolean fought) {
         ServerPlayer p = player(h, 0);
         var state = AllClearState.get(h.getLevel().getServer());
         // With the world short of the chapter nothing is settled, which is the old build's behaviour exactly.
@@ -248,7 +299,7 @@ public final class PlaythroughGameTests {
         h.runAfterDelay(1, () -> all.forEach(q -> { if (q.chapter() < 6) q.tasks().stream().filter(t -> t.type().equals("advancement")).forEach(t -> Story.award(p, t.target().substring(EVENT.length()))); }));
         h.runAfterDelay(20, () -> {
             state.setChapter(5);
-            all.forEach(q -> { if (q.chapter() == 6) live(p, q); });
+            all.forEach(q -> { if (q.chapter() == 6 && (fought || !q.key().equals(ARMISTICE))) live(p, q); });
         });
         h.runAfterDelay(50, () -> {
             state.setChapter(6);
@@ -256,7 +307,7 @@ public final class PlaythroughGameTests {
             QuestBook.catchUp(p);
         });
         h.runAfterDelay(80, () -> {
-            h.assertTrue(open(p, all).isEmpty(), "still open: " + open(p, all));
+            h.assertTrue(open(p, all).equals(fought ? List.of() : List.of(ARMISTICE)), "still open: " + open(p, all));
             h.assertTrue(state.getChapter() == 7, "the next chapter opens, got " + state.getChapter());
             h.succeed();
         });

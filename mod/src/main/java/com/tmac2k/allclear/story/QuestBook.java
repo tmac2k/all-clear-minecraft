@@ -30,6 +30,11 @@ public final class QuestBook {
 
     /** Events that can only be earned with their chapter done: every required quest up to them is settled. */
     static final Set<String> SETTLES = Set.of("report_sent");
+    /**
+     * The Armistice (the Wither) is a fight, so it is never ticked for a player who hasn't won it. Its place in the
+     * lists is taken by {@code ch6.armistice_passed}, which opens the relay's page just as well.
+     */
+    static final String ARMISTICE_QUEST = "644CCC4E29F916A3", ARMISTICE_TASK = "3C4F221C9340A368", PASSED_TASK = "0AF5DBA9597AEB99";
     /** Per player: the tasks already ticked for them. */
     static final String TICKED = "BookTicked";
 
@@ -63,30 +68,57 @@ public final class QuestBook {
     public static List<String> due(ServerPlayer p, String event) {
         Behind b = table().get(event);
         if (b == null || AllClearState.get(p.server).getChapter() < b.chapter()) return List.of();
-        if (!SETTLES.contains(event)) return b.pages();
+        if (!SETTLES.contains(event)) return b.pages();   // pages only: the Armistice is never one
         // The chapters before it too: a world started part way (a playtest) never had their item quests done.
         List<String> all = new ArrayList<>();
         for (int ch = 0; ch < b.chapter(); ch++) all.addAll(LandingPoint.list(ch, "tasks"));
         all.addAll(b.all());
-        return List.copyOf(all);
+        return honest(p, all);
+    }
+
+    /** The list with the Armistice left open for a player who hasn't destroyed it. */
+    private static List<String> honest(ServerPlayer p, List<String> tasks) {
+        if (Story.has(p, "armistice_down")) return List.copyOf(tasks);
+        return tasks.stream().map(t -> t.equals(ARMISTICE_TASK) ? PASSED_TASK : t).toList();
     }
 
     /** From {@link Story#award}. */
     static void passed(ServerPlayer p, String event) {
+        if (event.equals("relay_online") || event.equals("report_sent")) passArmistice(p);
         complete(p, due(p, event));
     }
 
     /** Everything the player's events have already settled: for saves from before this was done. */
     public static void catchUp(ServerPlayer p) {
+        reopenArmistice(p);
+        passArmistice(p);
         Set<String> tasks = new LinkedHashSet<>();
         for (String event : table().keySet()) if (Story.has(p, event)) tasks.addAll(due(p, event));
         complete(p, List.copyOf(tasks));
     }
 
+    /** The relay is online and the Armistice still stands: the book goes on without it. */
+    private static void passArmistice(ServerPlayer p) {
+        if (Story.has(p, "armistice_down") || !Story.has(p, "relay_online") && !Story.has(p, "report_sent")) return;
+        Story.award(p, "armistice_passed");
+    }
+
+    /** 0.3.1 ticked the Armistice for worlds already past the relay. Where nobody fought it, it is opened again. */
+    private static void reopenArmistice(ServerPlayer p) {
+        CompoundTag ticked = StoryEvents.data(p).getCompound(TICKED);
+        if (!ticked.getBoolean(ARMISTICE_TASK) || Story.has(p, "armistice_down") || !ModList.get().isLoaded("ftbquests")) return;
+        ticked.remove(ARMISTICE_TASK);
+        StoryEvents.data(p).put(TICKED, ticked);
+        // The quests after it stay done: FTB Quests resets only what it is told to.
+        p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSuppressedOutput().withPermission(4),
+                "ftbquests change_progress @s reset " + ARMISTICE_QUEST);
+        AllClear.LOGGER.info("[STORY] the Armistice was ticked but never fought: opened again for {}", p.getGameProfile().getName());
+    }
+
     /** Every required quest of the event's own chapter up to it, for a playtest that starts there. */
     static void behind(ServerPlayer p, String event) {
         Behind b = table().get(event);
-        if (b != null) complete(p, b.all());
+        if (b != null) complete(p, honest(p, b.all()));
     }
 
     // ---------------------------------------------------------------- what is still open
@@ -118,6 +150,7 @@ public final class QuestBook {
         if (!ModList.get().isLoaded("ftbquests")) return out;
         for (Page q : pages().getOrDefault(card, List.of())) {
             if (out.size() >= most) break;
+            if (q.id().equals(ARMISTICE_QUEST) && Story.has(p, "armistice_passed")) continue;   // open, but nothing waits on it
             if (!complete(p, q.id())) out.add(q.title());
         }
         return out;
