@@ -19,6 +19,20 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.3.1 (2026-12-30, beta)
+
+**All Clear 0.3.1: Pastel Vigilite**
+
+- **Vigilite is now a soft pastel green.** It used to be a bright yellow-green, except for the block, nugget and plating,
+  which were already this color. The ore, ingot, shard, tools, lens and Vigil suit now match them.
+- **Items made with Vigilite match too.** That covers the Concord and Vesper ingots and seals, the Concord Bell, the Vesper
+  Cloak, the Keystone and its cell.
+- **Vigilite ore glows green with shaders on.** The ore is a little darker than the metal so the glow doesn't wash it out
+  to white.
+- **The Armistice fight is on the main line of the Line of Sight chapter.** It now comes between Fluix and the Long-Range
+  Relay, and it has its own card on your visor. Everyone within 64 blocks gets credit for the kill, and a kill from before
+  this update counts. If your relay is already online, you won't be sent back to do it.
+
 ## 0.3.0 (2026-12-30, beta)
 
 **All Clear 0.3.0: Server files**
