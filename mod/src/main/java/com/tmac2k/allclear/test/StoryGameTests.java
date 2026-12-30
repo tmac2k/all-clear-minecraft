@@ -424,7 +424,7 @@ public final class StoryGameTests {
             var relay = h.absolutePos(rel);
             Guidance.remember(p, Guidance.RELAY_KEY, net.minecraft.core.GlobalPos.of(h.getLevel().dimension(), relay));
             p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse("ae2:fluix_crystal")), 2));
-            Story.award(p, "relay_online");   // skips fluix and relay
+            Story.award(p, "relay_online");   // skips fluix, the Armistice and relay
             Guidance.Objective o = Guidance.current(p);
             h.assertTrue(o.id().equals("ear"), "online: nothing hears it, so the ear next, got " + o.id());
             for (String e : new String[]{"horizon_found", "horizon_cleared", "horizon_power", "horizon_lens", "horizon_linked", "canopy_found"}) Story.award(p, e);
@@ -446,7 +446,10 @@ public final class StoryGameTests {
             ServerPlayer q = survivor(h);
             try {
                 Guidance.remember(q, Guidance.RELAY_KEY, net.minecraft.core.GlobalPos.of(h.getLevel().dimension(), relay));
-                o = Guidance.current(q);   // a placed relay counts for fluix and the relay itself
+                o = Guidance.current(q);   // a placed relay counts for fluix and the relay itself, but not for the Armistice
+                h.assertTrue(o.id().equals("armistice"), "a placed relay doesn't skip the Armistice, got " + o.id());
+                Story.award(q, "armistice_down");
+                o = Guidance.current(q);
                 h.assertTrue(o.id().equals("site") && o.need() == 3, "a placed relay: the site checks, got " + o);
                 h.assertTrue(o.checks().get(0).equals("high:" + relay.getY()) && (o.ticked() & 1) == 0, "low ground: height shown, not met, got " + o);
                 h.assertTrue(o.checks().get(2).equals("antenna:0") && relay.equals(o.target().pos()), "no mast yet, relay marked, got " + o);

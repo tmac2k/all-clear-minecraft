@@ -258,6 +258,8 @@ public final class Guidance {
             new Step("fluix", p -> Story.has(p, "relay_online") || recall(p, RELAY_KEY) != null || count(p, item("ae2:fluix_crystal")) >= 2,
                     p -> 2, p -> Math.min(2, count(p, item("ae2:fluix_crystal"))),
                     p -> certus(p) ? null : WayFinder.to(p, WayFinder.Place.METEORITE), Guidance::fluixChecks),
+            // The Wither: the relay's page waits on it. A relay already on line (an older save) is past it.
+            Step.events("armistice", "armistice_down", "relay_online", "report_sent"),
             Step.when("relay", p -> Story.has(p, "relay_online") || recall(p, RELAY_KEY) != null || count(p, item("allclear:long_range_relay")) > 0),
             Step.event("site", "relay_online").at(p -> recall(p, RELAY_KEY)).ticking(Guidance::siteChecks, 3),
             Step.event("contact", "marian_contact").at(p -> recall(p, RELAY_KEY) != null && !com.tmac2k.allclear.sky.Canopy.aboard(p) ? recall(p, RELAY_KEY) : com.tmac2k.allclear.sky.CanopyStory.step(p, "lever")),
@@ -611,7 +613,7 @@ public final class Guidance {
             "mandate", "sovereign", "rocket", "lift_off", "keystone", "last_night", "launch", "landing", "used_to_be", "signed", "heard", "built_it");
 
     /** Steps with no one place to point to, and the words in the hint that say how to find it. */
-    public static final Map<String, String> TOOLS = Map.of("radio", "locker in the cockpit", "edge", "Y -59", "deep", "Y -40");
+    public static final Map<String, String> TOOLS = Map.of("radio", "locker in the cockpit", "edge", "Y -59", "deep", "Y -40", "armistice", "Nether fortress");
 
     /** The ids of the steps that point somewhere. */
     public static java.util.Set<String> pointing() {

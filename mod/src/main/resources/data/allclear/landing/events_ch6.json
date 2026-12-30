@@ -1,4 +1,4 @@
 {
-  "events": ["relay_online", "horizon_cleared", "canopy_found", "canopy_aboard", "carrier_cut", "marian_contact", "report_sent"],
-  "tasks": ["07A1B6CAD925AF8F", "35F96E49EE5FC9D1", "570A7A09A43A6BCC", "239D42E7DE702140", "3C4F221C9340A368", "57686CDFB3EA13E3", "0727D412A0BB426C", "7242B7AA7019E064", "70C63D94D6AEEA06", "11CD87705FD7E795", "34BC59A7455BDECD"]
+  "events": ["armistice_down", "relay_online", "horizon_cleared", "canopy_found", "canopy_aboard", "carrier_cut", "marian_contact", "report_sent"],
+  "tasks": ["07A1B6CAD925AF8F", "35F96E49EE5FC9D1", "3C4F221C9340A368", "570A7A09A43A6BCC", "239D42E7DE702140", "57686CDFB3EA13E3", "0727D412A0BB426C", "7242B7AA7019E064", "70C63D94D6AEEA06", "11CD87705FD7E795", "34BC59A7455BDECD"]
 }

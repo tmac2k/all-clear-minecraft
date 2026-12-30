@@ -26,7 +26,7 @@ final class Ch6OwnVoice {
                 .check()
                 .xp(80);
 
-        c.quest("fluix", 2, -1).title("Fluix").icon("ae2:fluix_crystal").after("voice")
+        c.quest("fluix", 2, 0).title("Fluix").icon("ae2:fluix_crystal").after("voice")
                 .subtitle("For the relay's circuits")
                 .todo("Have 2 Fluix Crystals. Mine Certus Quartz in a meteorite (the arrow shows one), charge it in an AE2 Charger, then drop it in water with Redstone and Nether Quartz.")
                 .desc("Charged certus, redstone and quartz, dropped in water together.")
@@ -34,7 +34,18 @@ final class Ch6OwnVoice {
                 .item("ae2:fluix_crystal", 2)
                 .give("ae2:certus_quartz_crystal", 8).xp(60);
 
-        c.quest("relay", 4, 0).title("Long-Range Relay").icon("allclear:long_range_relay").after("fluix")
+        // On the line, not beside it: the Keystone Cell needs its star. Here because fluix already sends them to the Nether.
+        c.quest("armistice", 4, 0).title("Armistice").icon("minecraft:wither_skeleton_skull").shape("gear").size(1.25).after("fluix")
+                .subtitle("A pre-war weapon")
+                .todo("Kill the Armistice (the Wither): 4 Soul Sand in a T with 3 Wither Skeleton Skulls on top. Build it far from your base, and stay within 64 blocks.")
+                .desc("Three skulls and soul sand: a weapon the war built and nobody could control. Build it somewhere far from anything you love, and put it down.",
+                        "",
+                        "What it leaves behind, the &6Armistice Star&r, is the heart of the &6Keystone Cell&r. An order STEWARD can't hear changes nothing.")
+                .more("The skulls come from the black-brick forts (Nether fortresses) of the Scorch (the Nether). Build it deep underground, or out on open sea: it breaks everything near it.", "", "The Keystone Cell needs one Armistice Star. If you power it with Powah's nitro crystals, those take a second one.")
+                .event("armistice_down", "Destroy the Armistice (the Wither)")
+                .loot("tier3").xp(500);
+
+        c.quest("relay", 6, 0).title("Long-Range Relay").icon("allclear:long_range_relay").after("armistice")
                 .subtitle("Mast, crystal, core, fluix")
                 .todo("Craft a Long-Range Relay: Cradlium Mast on top; Fluix Crystal (AE2), Vigilite Tuning Crystal, Fluix Crystal across the middle; Cradlium Ingot, Keystone-Band Core, Cradlium Ingot below.")
                 .desc("A transmitter that can reach Mars on its own. Everything you've carried since the mine, tied together.")
@@ -46,7 +57,7 @@ final class Ch6OwnVoice {
                 .item("allclear:long_range_relay", 1)
                 .give("minecraft:lightning_rod", 6).xp(100);
 
-        c.quest("site", 6, 0).title("Up High").icon("minecraft:iron_bars").shape("gear").size(1.25).after("relay")
+        c.quest("site", 8, 0).title("Up High").icon("minecraft:iron_bars").shape("gear").size(1.25).after("relay")
                 .subtitle("Mission objective 4")
                 .todo("Place the Long-Range Relay at y 100 or higher under open sky, stack 6 Lightning Rods (or iron bars or walls) on it, then right-click it.")
                 .desc("Place the relay at &6y 100 or higher&r, under &6open sky&r, with an &6antenna of six lightning rods&r (or iron bars, or walls) straight above it. Use it to check the site.",
@@ -56,16 +67,6 @@ final class Ch6OwnVoice {
                         "&7Long-range communications: Marian Colony's launch readiness +10.")
                 .event("relay_online", "Use the relay at y 100+, under open sky, with 6 rods above")
                 .give("allclear:cradlium_ingot", 4).loot("tier3").xp(250);
-
-        c.quest("armistice", 2, 2).title("Armistice").icon("minecraft:wither_skeleton_skull").shape("gear").after("voice")
-                .subtitle("A pre-war weapon")
-                .todo("Kill the Armistice (the Wither): 4 Soul Sand in a T with 3 Wither Skeleton Skulls on top. Build it far from your base.")
-                .desc("Three skulls and soul sand: a weapon the war built and nobody could control. Build it somewhere far from anything you love, and put it down.",
-                        "",
-                        "What it leaves behind, the &6Armistice Star&r, is the heart of the &6Keystone Cell&r. An order STEWARD can't hear changes nothing.")
-                .more("The skulls come from the black-brick forts (Nether fortresses) of the Scorch (the Nether). Build it deep underground, or out on open sea: it breaks everything near it.", "", "The Keystone Cell needs one Armistice Star. If you power it with Powah's nitro crystals, those take a second one.")
-                .kill("minecraft:wither", 1, "Destroy the Armistice")
-                .loot("tier3").xp(500);
 
         // ---------------------------------------------------------------- Beat 2: the ear (HORIZON-01)
         c.section("The ear");

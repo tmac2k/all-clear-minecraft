@@ -28,7 +28,7 @@ class CardTextTest {
     static {
         String[] same = {"ch1: seats log cut_free shelter dawn trail pages radio anyone", "ch2: follow gate gift report porchlight",
                 "ch3: edge deep ingot beacon suit landing", "ch4: choir pick shards lens pattern used_to_be", "ch5: seven protocol field_log signed",
-                "ch6: fluix relay site contact", "ch7: pods likeness blanks map hexium mandate built_it", "ch8: silo argus sovereign rocket", "ch9: keystone order", "ch10: berth"};
+                "ch6: fluix armistice relay site contact", "ch7: pods likeness blanks map hexium mandate built_it", "ch8: silo argus sovereign rocket", "ch9: keystone order", "ch10: berth"};
         for (String line : same) for (String id : line.substring(line.indexOf(' ') + 1).split(" ")) QUEST.put(id, line.substring(0, line.indexOf(':')) + "." + id);
         String[][] named = {{"holds", "ch4.hold"}, {"vigil_ingots", "ch4.vigil_ingot"}, {"vigil_suit", "ch4.suit"}, {"bunker", "ch5.bunkers"}, {"first_listener", "ch5.listener"},
                 {"ear", "ch6.bowl"}, {"ear_turn", "ch6.lock"}, {"ring_aboard", "ch6.climb"}, {"ring_door", "ch6.climb"}, {"ring_offer", "ch6.hold"}, {"first_word", "ch6.report"}, {"first_word_ring", "ch6.report"},

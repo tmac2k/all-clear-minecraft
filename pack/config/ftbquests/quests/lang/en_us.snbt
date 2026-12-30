@@ -1031,7 +1031,7 @@
 	quest.63AE360825325CB5.quest_desc: ["&e&lTo do:&r &eFollow the arrow to a Keystone bunker, a concrete door in a trench, and squeeze in through the crack. Sneak: its guard, the Custodian, hunts by sound.&r", "&b&lMod:&r &bAll Clear Core&r", "", "\"Those old bunkers aren't safe. There's nothing in them you need.\"", "", "Half-buried concrete, a cracked seal, the Keystone mark on the door. Whoever built these had their own radios once, and didn't trust anyone else's.", "", "&6Find one. New Field Manuals are open.&r"]
 	quest.63AE360825325CB5.quest_subtitle: "The settlers say not to bother"
 	quest.63AE360825325CB5.title: "Before the War"
-	quest.644CCC4E29F916A3.quest_desc: ["&e&lTo do:&r &eKill the Armistice (the Wither): 4 Soul Sand in a T with 3 Wither Skeleton Skulls on top. Build it far from your base.&r", "&b&lMod:&r &bMinecraft (no mod)&r", "", "Three skulls and soul sand: a weapon the war built and nobody could control. Build it somewhere far from anything you love, and put it down.", "", "What it leaves behind, the &6Armistice Star&r, is the heart of the &6Keystone Cell&r. An order STEWARD can't hear changes nothing.", "{@pagebreak}", "The skulls come from the black-brick forts (Nether fortresses) of the Scorch (the Nether). Build it deep underground, or out on open sea: it breaks everything near it.", "", "The Keystone Cell needs one Armistice Star. If you power it with Powah's nitro crystals, those take a second one."]
+	quest.644CCC4E29F916A3.quest_desc: ["&e&lTo do:&r &eKill the Armistice (the Wither): 4 Soul Sand in a T with 3 Wither Skeleton Skulls on top. Build it far from your base, and stay within 64 blocks.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Three skulls and soul sand: a weapon the war built and nobody could control. Build it somewhere far from anything you love, and put it down.", "", "What it leaves behind, the &6Armistice Star&r, is the heart of the &6Keystone Cell&r. An order STEWARD can't hear changes nothing.", "{@pagebreak}", "The skulls come from the black-brick forts (Nether fortresses) of the Scorch (the Nether). Build it deep underground, or out on open sea: it breaks everything near it.", "", "The Keystone Cell needs one Armistice Star. If you power it with Powah's nitro crystals, those take a second one."]
 	quest.644CCC4E29F916A3.quest_subtitle: "A pre-war weapon"
 	quest.644CCC4E29F916A3.title: "Armistice"
 	quest.649F129946EB43CF.quest_desc: ["&e&lTo do:&r &eMake 4 Nitro Crystals in the Energizing Orb (Powah) for the Keystone Cell; see JEI. Oritech's Overcharged Crystals work instead.&r", "&b&lMod:&r &bPowah&r", "", "Four nitro crystals from the energizing orb. Either these or Oritech's overcharged crystals: the cell takes either.", "", "It goes into the &6Keystone Cell&r, one of the Keystone's seven parts."]
@@ -1448,7 +1448,7 @@
 	task.3B3B95C711DD625C.title: "Open both The Keystone Protocol and Project Truce: Field Log in a Keystone bunker"
 	task.3B60F6B297AE4865.title: "Hurt a settler"
 	task.3BEA0EB5F3D456F6.title: "Send a report from your relay after ARGUS falls"
-	task.3C4F221C9340A368.title: "Destroy the Armistice"
+	task.3C4F221C9340A368.title: "Destroy the Armistice (the Wither)"
 	task.3D49F1FF574A0EA1.title: "Read the manifest by the bunk"
 	task.3DBC79E06039DB72.title: "Have the captain's log from the Pilgrim, then break Haddad's Crew Pod in STEWARD's facility"
 	task.3DFD518A103DEFDB.title: "Pick this ending after giving the Keystone order"

@@ -6,15 +6,15 @@
 	icon: { id: "allclear:long_range_relay" }
 	id: "1F5401F75CE2EB00"
 	images: [
-		{ height: 5.0d, id: "37A506FAFFD1B20B", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 8.25d, x: 3.0d, y: 0.5d }
-		{ height: 0.5d, id: "1B4BB9DF9C23D434", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_0.png", order: 1, rotation: 0.0d, width: 2.75d, x: 0.7d, y: -2.0d }
-		{ height: 5.0d, id: "37A505FAFFD1B058", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 4.375d, x: 10.0625d, y: 0.5d }
-		{ height: 0.5d, id: "1B4BBADF9C23D5E7", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_1.png", order: 1, rotation: 0.0d, width: 1.6428571428571428d, x: 9.14642857142857d, y: -2.0d }
-		{ height: 5.0d, id: "37A508FAFFD1B571", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 4.578571428571429d, x: 15.289285714285715d, y: 0.5d }
-		{ height: 0.5d, id: "1B4BBBDF9C23D79A", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_2.png", order: 1, rotation: 0.0d, width: 3.6785714285714284d, x: 15.289285714285713d, y: -2.0d }
-		{ height: 5.0d, id: "37A507FAFFD1B3BE", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 6.25d, x: 21.45357142857143d, y: 0.5d }
-		{ height: 0.5d, id: "1B4BBCDF9C23D94D", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_3.png", order: 1, rotation: 0.0d, width: 2.5d, x: 20.02857142857143d, y: -2.0d }
-		{ height: 1.1d, id: "1B48EC8F4E180DFD", image: "allclear:textures/gui/quests/labels/banner_line_of_sight.png", order: -1, rotation: 0.0d, width: 10.915384615384616d, x: 11.726785714285715d, y: -3.2d }
+		{ height: 4.25d, id: "37A506FAFFD1B20B", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 10.25d, x: 4.0d, y: 0.875d }
+		{ height: 0.5d, id: "1B4BB9DF9C23D434", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_0.png", order: 1, rotation: 0.0d, width: 2.75d, x: 0.7d, y: -1.25d }
+		{ height: 4.25d, id: "37A505FAFFD1B058", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 4.375d, x: 12.0625d, y: 0.875d }
+		{ height: 0.5d, id: "1B4BBADF9C23D5E7", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_1.png", order: 1, rotation: 0.0d, width: 1.6428571428571428d, x: 11.14642857142857d, y: -1.25d }
+		{ height: 4.25d, id: "37A508FAFFD1B571", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 4.578571428571429d, x: 17.289285714285715d, y: 0.875d }
+		{ height: 0.5d, id: "1B4BBBDF9C23D79A", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_2.png", order: 1, rotation: 0.0d, width: 3.6785714285714284d, x: 17.289285714285715d, y: -1.25d }
+		{ height: 4.25d, id: "37A507FAFFD1B3BE", image: "allclear:textures/gui/quests/band_cyan.png", order: -2, rotation: 0.0d, width: 6.25d, x: 23.45357142857143d, y: 0.875d }
+		{ height: 0.5d, id: "1B4BBCDF9C23D94D", image: "allclear:textures/gui/quests/labels/line_of_sight_ch6_3.png", order: 1, rotation: 0.0d, width: 2.5d, x: 22.02857142857143d, y: -1.25d }
+		{ height: 1.1d, id: "1B48EC8F4E180DFD", image: "allclear:textures/gui/quests/labels/banner_line_of_sight.png", order: -1, rotation: 0.0d, width: 10.915384615384616d, x: 12.726785714285715d, y: -2.45d }
 	]
 	order_index: 2
 	quest_links: [ ]
@@ -46,10 +46,26 @@
 				{ count: 2L, id: "35F96E49EE5FC9D1", item: { count: 1, id: "ae2:fluix_crystal" }, type: "item" }
 			]
 			x: 2.0d
-			y: -1.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["57E5FF97397C8882"]
+			icon: { id: "minecraft:wither_skeleton_skull" }
+			id: "644CCC4E29F916A3"
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "2235FA0CC986846E", permission_level: 2, silent: true, type: "command" }
+				{ id: "2235FB0CC9868621", type: "xp", xp: 500 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ advancement: "allclear:story/armistice_down", criterion: "", icon: { id: "minecraft:wither_skeleton_skull" }, id: "3C4F221C9340A368", type: "advancement" }
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["644CCC4E29F916A3"]
 			icon: { id: "allclear:long_range_relay" }
 			id: "5DE111598FB31C8F"
 			rewards: [
@@ -59,7 +75,7 @@
 			tasks: [
 				{ id: "570A7A09A43A6BCC", item: { count: 1, id: "allclear:long_range_relay" }, type: "item" }
 			]
-			x: 4.0d
+			x: 6.0d
 			y: 0.0d
 		}
 		{
@@ -76,23 +92,8 @@
 			tasks: [
 				{ advancement: "allclear:story/relay_online", criterion: "", icon: { id: "minecraft:iron_bars" }, id: "239D42E7DE702140", type: "advancement" }
 			]
-			x: 6.0d
+			x: 8.0d
 			y: 0.0d
-		}
-		{
-			dependencies: ["6D667C1BB19B36B8"]
-			icon: { id: "minecraft:wither_skeleton_skull" }
-			id: "644CCC4E29F916A3"
-			rewards: [
-				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier3", elevate_perms: true, id: "2235FA0CC986846E", permission_level: 2, silent: true, type: "command" }
-				{ id: "2235FB0CC9868621", type: "xp", xp: 500 }
-			]
-			shape: "gear"
-			tasks: [
-				{ entity: "minecraft:wither", id: "3C4F221C9340A368", type: "kill", value: 1L }
-			]
-			x: 2.0d
-			y: 2.0d
 		}
 		{
 			dependencies: ["5FC581EE7D95D1A5"]
@@ -107,7 +108,7 @@
 			tasks: [
 				{ advancement: "allclear:story/horizon_cleared", criterion: "", icon: { id: "minecraft:lever" }, id: "57686CDFB3EA13E3", type: "advancement" }
 			]
-			x: 9.0d
+			x: 11.0d
 			y: 0.0d
 		}
 		{
@@ -122,7 +123,7 @@
 			tasks: [
 				{ advancement: "allclear:story/canopy_found", criterion: "", icon: { id: "minecraft:ochre_froglight" }, id: "0727D412A0BB426C", type: "advancement" }
 			]
-			x: 11.0d
+			x: 13.0d
 			y: 0.0d
 		}
 		{
@@ -137,7 +138,7 @@
 			tasks: [
 				{ id: "15E7C1820BD3DAEE", type: "checkmark" }
 			]
-			x: 9.0d
+			x: 11.0d
 			y: 2.0d
 		}
 		{
@@ -154,7 +155,7 @@
 			tasks: [
 				{ advancement: "allclear:story/canopy_aboard", criterion: "", icon: { id: "allclear:domeglass_visor" }, id: "7242B7AA7019E064", type: "advancement" }
 			]
-			x: 14.226785714285715d
+			x: 16.226785714285715d
 			y: 0.0d
 		}
 		{
@@ -170,7 +171,7 @@
 			tasks: [
 				{ advancement: "allclear:story/carrier_cut", criterion: "", icon: { id: "minecraft:lever" }, id: "70C63D94D6AEEA06", type: "advancement" }
 			]
-			x: 16.226785714285715d
+			x: 18.226785714285715d
 			y: 0.0d
 		}
 		{
@@ -184,7 +185,7 @@
 			tasks: [
 				{ advancement: "allclear:story/canopy_staff", criterion: "", icon: { id: "allclear:still_banner" }, id: "5B38F4DCFCC6D8F7", type: "advancement" }
 			]
-			x: 14.226785714285715d
+			x: 16.226785714285715d
 			y: 2.0d
 		}
 		{
@@ -199,7 +200,7 @@
 			tasks: [
 				{ advancement: "allclear:story/canopy_archive", criterion: "", icon: { id: "minecraft:music_disc_13" }, id: "31B43B32959BF6E3", type: "advancement" }
 			]
-			x: 16.226785714285715d
+			x: 18.226785714285715d
 			y: 2.0d
 		}
 		{
@@ -215,7 +216,7 @@
 			tasks: [
 				{ advancement: "allclear:story/marian_contact", criterion: "", icon: { id: "allclear:crew_patch_1" }, id: "11CD87705FD7E795", type: "advancement" }
 			]
-			x: 19.57857142857143d
+			x: 21.57857142857143d
 			y: 0.0d
 		}
 		{
@@ -232,7 +233,7 @@
 			tasks: [
 				{ advancement: "allclear:story/report_sent", criterion: "", icon: { id: "minecraft:writable_book" }, id: "34BC59A7455BDECD", type: "advancement" }
 			]
-			x: 21.57857142857143d
+			x: 23.57857142857143d
 			y: 0.0d
 		}
 		{
@@ -246,7 +247,7 @@
 			tasks: [
 				{ advancement: "allclear:story/report_warned", criterion: "", icon: { id: "minecraft:redstone_torch" }, id: "0D98352369500190", type: "advancement" }
 			]
-			x: 21.57857142857143d
+			x: 23.57857142857143d
 			y: 2.0d
 		}
 		{
@@ -261,7 +262,7 @@
 			tasks: [
 				{ advancement: "allclear:story/shipment_sent", criterion: "", icon: { id: "allclear:cradlium_block" }, id: "2E30E33242478B6E", type: "advancement" }
 			]
-			x: 19.57857142857143d
+			x: 21.57857142857143d
 			y: 2.0d
 		}
 		{
@@ -275,7 +276,7 @@
 			tasks: [
 				{ advancement: "allclear:story/ending_too_late", criterion: "", icon: { id: "minecraft:wither_rose" }, id: "09A356229227AE08", type: "advancement" }
 			]
-			x: 23.57857142857143d
+			x: 25.57857142857143d
 			y: 0.0d
 		}
 	]
