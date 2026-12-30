@@ -19,6 +19,15 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.3.3 (2026-12-30, beta)
+
+**All Clear 0.3.3: Line of Sight, put straight**
+
+- **Chapter 3 no longer shows as complete while the Armistice is open.** 0.3.2 opened the quest again but left the chapter's
+  title green. It's put right when you load your world, and turns green again when you beat the Wither.
+- **The Launch has moved off the main line.** It's optional, so it now sits below with the chapter's other optional quests.
+  The main line ends at What They Hear.
+
 ## 0.3.2 (2026-12-30, beta)
 
 **All Clear 0.3.2: The Armistice can wait**
