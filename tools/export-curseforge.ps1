@@ -55,6 +55,8 @@ function Get-Toml([string] $path, [string] $key) {
 }
 
 $version = Get-Toml (Join-Path $pack 'pack.toml') 'version'
+# The server list shows this version to players.
+if ((Get-Toml (Join-Path $pack "config\bcc-common.toml") "\s*modpackVersion") -ne $version) { throw "config\bcc-common.toml: set modpackVersion to $version." }
 $coreJar = Get-ChildItem (Join-Path $pack 'mods') -Filter 'allclear-*.jar' | Select-Object -First 1
 if (-not $coreJar) { throw "No allclear-<ver>.jar in pack/mods." }
 $coreVersion = $coreJar.BaseName -replace '^allclear-', ''

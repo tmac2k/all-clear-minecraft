@@ -9,7 +9,8 @@ previous CurseForge release (before 0.1.0, that was 0.0.186).
 
 When we cut a version:
 
-1. Bump `version` in `pack/pack.toml` and `mod_version` in `mod/gradle.properties`.
+1. Bump `version` in `pack/pack.toml`, `mod_version` in `mod/gradle.properties` and `modpackVersion` in
+   `pack/config/bcc-common.toml`.
 2. Add an entry at the top of this file.
 3. Commit, then tag that commit: `git tag -a v0.Y.X -m "All Clear 0.Y.X (beta)"`.
 
@@ -17,6 +18,50 @@ When we cut a version:
 CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release Type: Beta.
 
 ---
+
+## 0.3.0 (2026-12-30, beta)
+
+**All Clear 0.3.0: Server files**
+
+This covers everything added since 0.2.0.
+
+### MAJOR NEW FEATURES
+
+- **You can run All Clear on a dedicated server.** The server pack comes with a start script that installs NeoForge and
+  downloads the mods for you.
+- **The shield relays are easier to work out.** The quest card lists all three relays, and the breaker you need to hit has
+  an orange outline.
+- **The STEWARD facility is a fairer fight.** Better suits block more damage, and squads stay away while you fight the
+  Likeness.
+
+### Detailed release notes
+
+**Servers**
+
+- You need Java 21 and about 10 GB of free memory. The README in the server pack has the steps.
+- You have to download two mods by hand, Create Aeronautics and Subtle Effects, because their authors only allow
+  downloads from the CurseForge site. The start script gives you the links.
+- Servers are new and have only been tested with one player on Windows. Co-op and Linux haven't been tested yet, so keep
+  backups of your world and tell us what breaks.
+- The skiff's fuel now stays topped up on a server. The Pilgrim has the same fix, but nobody has flown it on a server yet.
+- Everyone who joins needs the same All Clear version as the server.
+
+**Shield relays**
+
+- The Cut the Feed card lists relays 1, 2 and 3, ticks the ones you have cut, and says which one the arrow points at. The
+  numbers match the ones in chat.
+- A breaker that is ready to hit has a bright orange frame when you are near it. This works in the STEWARD fight too.
+
+**The facility**
+
+- Facsimiles, their bolts and the Likeness now do 30% of their damage through a full Vigil suit and 20% through a full
+  Sovereign suit. It used to be 40% through any suit. The Cradle suit and STEWARD's own attacks haven't changed.
+- While the Likeness is alive, the alarm can still rise, but it won't send a squad or call other watchers in. Squads come
+  back once the Likeness is dead.
+- The game now makes it clear that your first trip is to get your crew, and that you'll come back for STEWARD later.
+- Black Glass has survival tips. Bring a shield and food, and sneak when you break a Crew Pod so the noise doesn't raise
+  the alarm.
+- The hints for Cut the Feed and Landing Lights are shorter, so they fit on their cards.
 
 ## 0.2.4 (2026-12-26, beta)
 

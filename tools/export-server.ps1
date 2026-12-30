@@ -23,6 +23,8 @@ function Get-Toml([string] $path, [string] $key) {
 }
 $version = Get-Toml "$pack\pack.toml" 'version'
 $neoforge = Get-Toml "$pack\pack.toml" 'neoforge'
+# The server list shows this version to players.
+if ((Get-Toml "$pack\config\bcc-common.toml" "\s*modpackVersion") -ne $version) { throw "config\bcc-common.toml: set modpackVersion to $version." }
 
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $OutDir = (Resolve-Path $OutDir).Path
