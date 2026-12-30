@@ -291,7 +291,7 @@
 				{ advancement: "allclear:story/ending_too_late", criterion: "", icon: { id: "minecraft:wither_rose" }, id: "09A356229227AE08", type: "advancement" }
 			]
 			x: 25.57857142857143d
-			y: 0.0d
+			y: 2.0d
 		}
 	]
 }

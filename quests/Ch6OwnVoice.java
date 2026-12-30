@@ -194,7 +194,7 @@ final class Ch6OwnVoice {
                 .event("shipment_sent", "Sneak and use the relay holding something to ship")
                 .loot("tier3").xp(150);
 
-        c.quest("too_late", 4, 0).title("The Launch").icon("minecraft:wither_rose").optional().after("report")
+        c.quest("too_late", 4, 2).title("The Launch").icon("minecraft:wither_rose").optional().after("report")
                 .subtitle("What happens if you lie")
                 .todo("Optional. Completes only if Marian Colony's launch readiness reaches 100 and they launch. You probably want to avoid it: don't always report All is well.")
                 .desc("&cIf Marian Colony's launch readiness ever reaches the top, they launch: all three thousand, into STEWARD's hands.&r",

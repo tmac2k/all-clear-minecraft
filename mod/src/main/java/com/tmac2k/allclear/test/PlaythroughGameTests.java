@@ -30,7 +30,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class PlaythroughGameTests {
     private PlaythroughGameTests() {}
 
-    private static final String PLATFORM = "platform", EVENT = "allclear:story/", ARMISTICE = "ch6.armistice";
+    private static final String PLATFORM = "platform", EVENT = "allclear:story/", ARMISTICE = "ch6.armistice", LINE_OF_SIGHT = "1F5401F75CE2EB00";
 
     record Task(String id, String type, String target) {}
     record Quest(String key, String id, int opens, List<Task> tasks) {
@@ -61,11 +61,22 @@ public final class PlaythroughGameTests {
     static boolean complete(ServerPlayer p, String id) {
         try {
             Object file = Class.forName("dev.ftb.mods.ftbquests.quest.ServerQuestFile").getField("INSTANCE").get(null);
-            Object quest = file.getClass().getMethod("getQuest", long.class).invoke(file, Long.parseUnsignedLong(id, 16));
+            Object quest = file.getClass().getMethod("get", long.class).invoke(file, Long.parseUnsignedLong(id, 16));
             if (quest == null) throw new IllegalStateException("no quest " + id + " in the book");
             Object data = file.getClass().getMethod("getOrCreateTeamData", net.minecraft.world.entity.Entity.class).invoke(file, p);
             Class<?> object = Class.forName("dev.ftb.mods.ftbquests.quest.QuestObject");
             return (boolean) data.getClass().getMethod("isCompleted", object).invoke(data, quest);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Leaves a chapter marked done, as 0.3.2 did when it opened one of its quests again. */
+    private static void markDone(ServerPlayer p, String id) {
+        try {
+            Object file = Class.forName("dev.ftb.mods.ftbquests.quest.ServerQuestFile").getField("INSTANCE").get(null);
+            Object data = file.getClass().getMethod("getOrCreateTeamData", net.minecraft.world.entity.Entity.class).invoke(file, p);
+            data.getClass().getMethod("setCompleted", long.class, java.util.Date.class).invoke(data, Long.parseUnsignedLong(id, 16), new java.util.Date());
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
@@ -262,15 +273,21 @@ public final class PlaythroughGameTests {
         });
         h.runAfterDelay(30, () -> {
             h.assertTrue(complete(p, id(all, ARMISTICE)), "ticked, as 0.3.1 left it");
+            h.assertTrue(complete(p, LINE_OF_SIGHT), "and the chapter with it");
             QuestBook.catchUp(p);
         });
         h.runAfterDelay(60, () -> {
             h.assertTrue(open(p, all).equals(List.of(ARMISTICE)), "only the Armistice opens again, got " + open(p, all));
             for (String k : after) h.assertTrue(complete(p, id(all, k)), k + " stays done");
+            h.assertTrue(!complete(p, LINE_OF_SIGHT), "the chapter isn't done while the Armistice is open");
+            markDone(p, LINE_OF_SIGHT);
+            QuestBook.catchUp(p);
+            h.assertTrue(!complete(p, LINE_OF_SIGHT), "a world 0.3.2 already opened has its chapter put right too");
             Story.award(p, "armistice_down");
         });
         h.runAfterDelay(90, () -> {
             h.assertTrue(complete(p, id(all, ARMISTICE)), "won for real, it is done");
+            h.assertTrue(complete(p, LINE_OF_SIGHT), "and so is the chapter");
             QuestBook.catchUp(p);
         });
         h.runAfterDelay(120, () -> {

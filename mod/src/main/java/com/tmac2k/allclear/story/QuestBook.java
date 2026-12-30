@@ -34,7 +34,7 @@ public final class QuestBook {
      * The Armistice (the Wither) is a fight, so it is never ticked for a player who hasn't won it. Its place in the
      * lists is taken by {@code ch6.armistice_passed}, which opens the relay's page just as well.
      */
-    static final String ARMISTICE_QUEST = "644CCC4E29F916A3", ARMISTICE_TASK = "3C4F221C9340A368", PASSED_TASK = "0AF5DBA9597AEB99";
+    static final String LINE_OF_SIGHT = "1F5401F75CE2EB00", ARMISTICE_QUEST = "644CCC4E29F916A3", ARMISTICE_TASK = "3C4F221C9340A368", PASSED_TASK = "0AF5DBA9597AEB99";
     /** Per player: the tasks already ticked for them. */
     static final String TICKED = "BookTicked";
 
@@ -91,6 +91,7 @@ public final class QuestBook {
     /** Everything the player's events have already settled: for saves from before this was done. */
     public static void catchUp(ServerPlayer p) {
         reopenArmistice(p);
+        reopenChapter(p);
         passArmistice(p);
         Set<String> tasks = new LinkedHashSet<>();
         for (String event : table().keySet()) if (Story.has(p, event)) tasks.addAll(due(p, event));
@@ -113,6 +114,17 @@ public final class QuestBook {
         p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withSuppressedOutput().withPermission(4),
                 "ftbquests change_progress @s reset " + ARMISTICE_QUEST);
         AllClear.LOGGER.info("[STORY] the Armistice was ticked but never fought: opened again for {}", p.getGameProfile().getName());
+    }
+
+    /** A chapter keeps its own done mark when one of its quests is opened again, so its title stayed green. */
+    private static void reopenChapter(ServerPlayer p) {
+        if (!ModList.get().isLoaded("ftbquests") || Story.has(p, "armistice_down") || complete(p, ARMISTICE_QUEST) || !complete(p, LINE_OF_SIGHT)) return;
+        try {
+            Object data = teamData(p);
+            data.getClass().getMethod("setCompleted", long.class, java.util.Date.class).invoke(data, Long.parseUnsignedLong(LINE_OF_SIGHT, 16), null);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            AllClear.LOGGER.warn("[STORY] Line of Sight could not be marked unfinished", e);
+        }
     }
 
     /** Every required quest of the event's own chapter up to it, for a playtest that starts there. */
@@ -164,15 +176,20 @@ public final class QuestBook {
 
     private static boolean unreadable;
 
-    /** Whether the player's book has a quest done, asked of FTB Quests by reflection (it is not compiled against). True if it can't say. */
+    private static Object teamData(ServerPlayer p) throws ReflectiveOperationException {
+        Object file = Class.forName("dev.ftb.mods.ftbquests.quest.ServerQuestFile").getField("INSTANCE").get(null);
+        return file.getClass().getMethod("getOrCreateTeamData", net.minecraft.world.entity.Entity.class).invoke(file, p);
+    }
+
+    /** Whether the player's book has a quest or chapter done, asked of FTB Quests by reflection (it is not compiled against). True if it can't say. */
     static boolean complete(ServerPlayer p, String id) {
         if (unreadable) return true;
         try {
             Object file = Class.forName("dev.ftb.mods.ftbquests.quest.ServerQuestFile").getField("INSTANCE").get(null);
             if (file == null) return true;
-            Object quest = file.getClass().getMethod("getQuest", long.class).invoke(file, Long.parseUnsignedLong(id, 16));
+            Object quest = file.getClass().getMethod("get", long.class).invoke(file, Long.parseUnsignedLong(id, 16));
             if (quest == null) return true;
-            Object data = file.getClass().getMethod("getOrCreateTeamData", net.minecraft.world.entity.Entity.class).invoke(file, p);
+            Object data = teamData(p);
             return (boolean) data.getClass().getMethod("isCompleted", Class.forName("dev.ftb.mods.ftbquests.quest.QuestObject")).invoke(data, quest);
         } catch (ReflectiveOperationException | RuntimeException e) {
             unreadable = true;
