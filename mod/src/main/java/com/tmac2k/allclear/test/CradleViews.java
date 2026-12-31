@@ -557,8 +557,14 @@ public final class CradleViews {
 
         static Tex of(BlockState s, Direction side, ServerLevel level) {
             int map = 0xFF000000 | s.getMapColor(level, BlockPos.ZERO).col;
-            if (s.getBlock() instanceof LiquidBlock) return plain(map);
+            if (s.getBlock() instanceof LiquidBlock) return plain(s.getFluidState().is(net.minecraft.tags.FluidTags.LAVA) ? 0xFFE8771E : 0xFF4A78C8);
             ResourceLocation id = BuiltInRegistries.BLOCK.getKey(s.getBlock());
+            // Padded chairs name planks as their dust; what you see is the cloth.
+            if (id.getPath().endsWith("_chair")) {
+                var dye = net.minecraft.world.item.DyeColor.byName(id.getPath().substring(0, id.getPath().length() - 6), null);
+                Tex cloth = dye == null ? null : read("minecraft:block/" + dye.getName() + "_wool");
+                if (cloth != null) return cloth;
+            }
             Tex t = null;
             try {
                 Map<String, String> names = new HashMap<>();
