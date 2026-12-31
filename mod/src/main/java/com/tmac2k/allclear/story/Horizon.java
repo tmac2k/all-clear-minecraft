@@ -528,7 +528,7 @@ public final class Horizon {
      * What one block entity says about who put it there: 2 for a person's (a vanilla thing only people place, with no
      * loot table), 1 for a modded thing that might be a machine, 0 for the world's own.
      */
-    static int hand(String id, boolean loot) {
+    public static int hand(String id, boolean loot) {
         if (loot) return 0;
         int colon = id.indexOf(':');
         String space = colon < 0 ? "minecraft" : id.substring(0, colon), path = id.substring(colon + 1);

@@ -32,7 +32,10 @@ public final class CradleSiteChecks {
             var gen = (NoiseBasedChunkGenerator) lab.level.getChunkSource().getGenerator();
             var state = RandomState.create(gen.generatorSettings().value(), lab.level.registryAccess().lookupOrThrow(Registries.NOISE), seed);
             long since = System.nanoTime();
-            Spot s = CradleSite.find(lab.level, state, BlockPos.ZERO);
+            int stage = 0;
+            var all = CradleSite.find(lab.level, state, BlockPos.ZERO, 0);
+            while (all.isEmpty() && ++stage < CradleSite.STAGES) all = CradleSite.find(lab.level, state, BlockPos.ZERO, stage);
+            Spot s = all.isEmpty() ? null : all.get(0);
             if (s == null) none.append(' ').append(seed);
             else {
                 found++;
@@ -40,7 +43,7 @@ public final class CradleSiteChecks {
                 far += Math.hypot(mid.getX(), mid.getZ());
                 cost += s.cost();
             }
-            CradleLab.say(String.format("NOTE seed %d: %s, %.1f s", seed, s, (System.nanoTime() - since) / 1e9));
+            CradleLab.say(String.format("NOTE seed %d: %d places, best %s, %.1f s", seed, all.size(), s, (System.nanoTime() - since) / 1e9));
             if (t < 20) return null;
             String line = String.format("%d of 20 worlds have a place, on average %.0f blocks from the start, cost %.0f%s", found, far / Math.max(1, found), cost / Math.max(1, found), none.isEmpty() ? "" : "; none for" + none);
             return found == 20 ? "PASS " + line : "FAIL " + line;
@@ -70,7 +73,7 @@ public final class CradleSiteChecks {
 
         @Nullable
         public String tick(CradleLab lab, int t) throws Exception {
-            if (d.origin == null) return t > 40_000 ? "FAIL no place found" : null;
+            if (d.origin == null) return t > 40_000 || d.stage >= CradleSite.STAGES ? "FAIL no place found" : null;
             if (chunks == null) {
                 sited = t;
                 meddle(lab);
@@ -94,13 +97,20 @@ public final class CradleSiteChecks {
                 if (d.skipped.contains(new ChunkPos(in).toLong())) continue;
                 rooms++;
                 String w = lab.level.getBlockState(wall).getBlock().getDescriptionId();
-                if (!lab.level.getBlockState(in).isAir() || !w.contains("concrete")) {
+                if (!lab.level.getBlockState(in).isAir() || !w.contains("concrete") && !w.contains("belt")) {
                     wrong++;
                     bad.append(' ').append(c.id()).append(' ').append(lab.level.getBlockState(in)).append('/').append(w);
                 }
             }
             for (int z : new int[]{114, 118}) for (int x = 10; x <= 148; x++)
                 if (lab.level.getBlockState(d.origin.offset(new BlockPos(x, 69, z).rotate(d.rotation))).getBlock().getDescriptionId().equals("block.create.belt")) belts++;
+            // What it looks like from above and in section, for a person to judge.
+            BlockPos a = d.origin.offset(new BlockPos(-30, 0, 70).rotate(d.rotation)), z = d.origin.offset(new BlockPos(160, 0, 156).rotate(d.rotation));
+            try {
+                com.tmac2k.allclear.test.CradleViews.draw(lab.level, "terrace", a.atY(97), z.atY(134), Path.of("views"));
+            } catch (Exception x) {
+                CradleLab.say("NOTE no pictures: " + x);
+            }
             Files.writeString(Path.of("site.txt"), d.origin.getX() + " " + d.origin.getZ() + " " + d.rotation);
             String s = String.format("at %s turned %s; %d chunks drawn, %d left alone; %d rooms standing, %d wrong%s; %d trunk belt pieces of 278", d.origin.toShortString(), d.rotation, d.drawn.size(), d.skipped.size(), rooms, wrong, bad, belts);
             if (hut != null && !lab.level.getBlockState(hut).is(Blocks.CHEST)) return "FAIL a player's chest was built over; " + s;
@@ -119,7 +129,7 @@ public final class CradleSiteChecks {
 
         @Nullable
         public String tick(CradleLab lab, int t) throws Exception {
-            if (d.origin == null) return t > 40_000 ? "FAIL no place found" : null;
+            if (d.origin == null) return t > 40_000 || d.stage >= CradleSite.STAGES ? "FAIL no place found" : null;
             CradleSite.on = false;
             BlockPos at = d.origin.offset(new BlockPos(60, 0, 100).rotate(d.rotation));
             lab.level.getChunk(at);

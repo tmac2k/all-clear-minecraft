@@ -45,7 +45,9 @@ public final class CradleSite {
 
     /** Until the rooms are more than grey boxes no player's world gets one: only the lab server turns this on. */
     public static boolean on;
-    static final int NEAR = 600, FAR = 1700, WANTED = 1000, STEP = 32;
+    static final int NEAR = 600, WANTED = 1000, STEP = 64;
+    /** How far out it looks, and farther only when there is nothing nearer: some worlds have no mountain close by. */
+    static final int[] FAR = {1700, 2600, 3600};
     static final int DRAWS_PER_PASS = 6;
 
     public static void register(IEventBus bus) {
@@ -64,9 +66,9 @@ public final class CradleSite {
         final LongOpenHashSet drawn = new LongOpenHashSet(), skipped = new LongOpenHashSet();
         /** Belts and the like, put in whole: see {@link #WHOLE}. */
         final Set<String> whole = new HashSet<>();
-        transient Field field;
-        transient List<Spot> spots;
-        transient int next;
+        /** The search, away from the game's own thread: reading land takes a millisecond a column, and there are thousands. */
+        @Nullable transient java.util.concurrent.CompletableFuture<List<Spot>> search;
+        transient int next, stage;
 
         public static Data get(MinecraftServer server) {
             return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load), "allclear_cradle");
@@ -99,29 +101,24 @@ public final class CradleSite {
 
     /** The land round the lander from the terrain generator, a height every {@link #STEP} blocks. Nothing is generated. */
     static final class Field {
-        static final int N = 2 * (FAR + 400) / STEP + 1;
+        final int N;
         final ServerLevel level;
         final RandomState state;
         final int x0, z0;
-        final short[] floor = new short[N * N];
-        final boolean[] wet = new boolean[N * N];
-        int done;
+        final short[] floor;
 
-        Field(ServerLevel level, RandomState state, int cx, int cz) {
+        Field(ServerLevel level, RandomState state, int cx, int cz, int far) {
+            N = 2 * (far + 400) / STEP + 1;
+            floor = new short[N * N];
             this.level = level;
             this.state = state;
             x0 = cx - (N / 2) * STEP;
             z0 = cz - (N / 2) * STEP;
         }
 
-        /** Reads up to {@code n} more columns. True once all are read. */
-        boolean read(int n) {
-            for (; n > 0 && done < floor.length; n--, done++) {
-                int[] c = column(level, state, x0 + done % N * STEP, z0 + done / N * STEP);
-                floor[done] = (short) c[0];
-                wet[done] = c[1] != 0;
-            }
-            return done == floor.length;
+        /** Reads all of it, on as many threads as the caller's pool gives. */
+        void read() {
+            java.util.stream.IntStream.range(0, floor.length).parallel().forEach(i -> floor[i] = (short) floor(level, state, x0 + i % N * STEP, z0 + i / N * STEP));
         }
 
         double height(int x, int z) {
@@ -132,16 +129,12 @@ public final class CradleSite {
             return (floor[k * N + i] * (1 - fx) + floor[k * N + i + 1] * fx) * (1 - fz) + (floor[(k + 1) * N + i] * (1 - fx) + floor[(k + 1) * N + i + 1] * fx) * fz;
         }
 
-        boolean wet(int x, int z) {
-            int i = Math.max(0, Math.min(N - 1, Math.round((x - x0) / (float) STEP))), k = Math.max(0, Math.min(N - 1, Math.round((z - z0) / (float) STEP)));
-            return wet[k * N + i];
-        }
+        boolean wet(int x, int z) { return height(x, z) < level.getSeaLevel() - 2; }
     }
 
-    static int[] column(ServerLevel level, RandomState state, int x, int z) {
-        var gen = level.getChunkSource().getGenerator();
-        int floor = gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, state);
-        return new int[]{floor, gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, state) > floor ? 1 : 0};
+    /** The height of the ground itself, under any water. Below the sea's level it is as good as wet. */
+    static int floor(ServerLevel level, RandomState state, int x, int z) {
+        return level.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, state);
     }
 
     /** A possible place: the lab's corner, which way it is turned, how good it is (lower is better). */
@@ -177,16 +170,16 @@ public final class CradleSite {
     }
 
     /** Every place within reach the lab could stand, best first. */
-    static List<Spot> spots(Field f, BlockPos lander, int slack) {
+    static List<Spot> spots(Field f, BlockPos lander, int near, int reach, int slack) {
         List<Spot> out = new ArrayList<>();
-        for (int x = lander.getX() - FAR; x <= lander.getX() + FAR; x += STEP / 2) for (int z = lander.getZ() - FAR; z <= lander.getZ() + FAR; z += STEP / 2)
+        for (int x = lander.getX() - reach; x <= lander.getX() + reach; x += 32) for (int z = lander.getZ() - reach; z <= lander.getZ() + reach; z += 32)
             for (Rotation r : Rotation.values()) {
                 Spot s = new Spot(x & ~15, z & ~15, r, 0);
                 BlockPos mid = s.at(170, 116);
                 double far = Math.sqrt(Math.pow(mid.getX() - lander.getX(), 2) + Math.pow(mid.getZ() - lander.getZ(), 2));
-                if (far < NEAR || far > FAR) continue;
+                if (far < near || far > reach) continue;
                 double c = cost((a, b) -> (int) f.height(a, b), f::wet, s, slack);
-                if (c >= 0) out.add(new Spot(s.x, s.z, r, c + Math.abs(far - WANTED) * 0.03));
+                if (c >= 0) out.add(new Spot(s.x, s.z, r, c + Math.abs(far - WANTED) * 0.06));
             }
         out.sort(Comparator.comparingDouble(Spot::cost));
         return out;
@@ -194,19 +187,23 @@ public final class CradleSite {
 
     /** The same question of the true columns, not the coarse map. */
     static boolean truly(ServerLevel level, RandomState state, Spot s, int slack) {
-        return cost((a, b) -> column(level, state, a, b)[0], (a, b) -> column(level, state, a, b)[1] != 0, s, slack + 4) >= 0;
+        return cost((a, b) -> floor(level, state, a, b), (a, b) -> false, s, slack + 4) >= 0;
     }
 
-    /** Test: the first place that holds up on another seed, with no world made for it. Null if there is none. */
-    @Nullable
-    static Spot find(ServerLevel level, RandomState state, BlockPos lander) {
-        Field f = new Field(level, state, lander.getX(), lander.getZ());
-        f.read(Integer.MAX_VALUE);
-        for (int slack : new int[]{0, 8, 16}) {
-            var all = spots(f, lander, slack);
-            for (int i = 0; i < Math.min(60, all.size()); i++) if (truly(level, state, all.get(i), slack)) return all.get(i);
+    /** Each step of the search looks at one ring with one set of rules: nearest and strictest first. */
+    static final int STAGES = FAR.length * 3;
+
+    /** The places one step finds that hold up when their true ground is read, best first, and none within 96 blocks of a better one. */
+    static List<Spot> find(ServerLevel level, RandomState state, BlockPos lander, int stage) {
+        int k = stage / 3, slack = stage % 3 * 8, near = k == 0 ? NEAR : FAR[k - 1];
+        Field f = new Field(level, state, lander.getX(), lander.getZ(), FAR[k]);
+        f.read();
+        List<Spot> out = new ArrayList<>();
+        for (Spot s : spots(f, lander, near, FAR[k], slack).stream().limit(1500).parallel().filter(s -> truly(level, state, s, slack)).toList()) {
+            BlockPos mid = s.at(170, 116);
+            if (out.stream().allMatch(o -> o.at(170, 116).distManhattan(mid) >= 96)) out.add(s);
         }
-        return null;
+        return out;
     }
 
     // ---------------------------------------------------------------- choosing
@@ -233,17 +230,22 @@ public final class CradleSite {
         BlockPos lander = Anchors.block(level.getSeed(), Anchors.CRASH_SITE).orElse(null);
         if (lander == null) lander = level.getSharedSpawnPos();
         var state = level.getChunkSource().randomState();
-        if (d.field == null) d.field = new Field(level, state, lander.getX(), lander.getZ());
-        if (!d.field.read(24)) return;
-        int slack = 16;
-        if (d.spots == null) d.spots = spots(d.field, lander, slack);
-        if (d.next >= d.spots.size()) {
-            if (d.next == d.spots.size()) AllClear.LOGGER.warn("CRADLE-01: nowhere to stand within {} blocks of the lander", FAR);
-            d.next++;
+        BlockPos from = lander;
+        if (d.stage >= STAGES) return;
+        if (d.search == null) {
+            int stage = d.stage;
+            d.next = 0;
+            d.search = java.util.concurrent.CompletableFuture.supplyAsync(() -> find(level, state, from, stage), net.minecraft.Util.backgroundExecutor());
+        }
+        if (!d.search.isDone()) return;
+        List<Spot> spots = d.search.join();
+        if (d.next >= spots.size()) {
+            d.search = null;
+            if (++d.stage == STAGES) AllClear.LOGGER.warn("CRADLE-01: nowhere to stand within {} blocks of the lander", FAR[FAR.length - 1]);
             return;
         }
-        Spot s = d.spots.get(d.next++);
-        if (!clear(level, s) || !truly(level, state, s, slack)) return;
+        Spot s = spots.get(d.next++);
+        if (!clear(level, s)) return;
         // Every chunk there is already, loaded or on disk: is any of it somebody's?
         for (ChunkPos c : footprint(new BlockPos(s.x, 0, s.z), s.rotation)) {
             var loaded = level.getChunkSource().getChunkNow(c.x, c.z);
@@ -254,8 +256,7 @@ public final class CradleSite {
         }
         d.origin = new BlockPos(s.x, 0, s.z);
         d.rotation = s.rotation;
-        d.field = null;
-        d.spots = null;
+        d.search = null;
         d.setDirty();
         AllClear.LOGGER.info("CRADLE-01: sited at {} turned {} (cost {})", d.origin, d.rotation, s.cost);
     }
@@ -297,7 +298,25 @@ public final class CradleSite {
     static boolean theirs(ServerLevel level, int cx, int cz) {
         var chunk = level.getChunkSource().getChunkNow(cx, cz);
         if (Horizon.somebodys(level, cx, cz, true)) return true;
-        return chunk != null && chunk.getAllReferences().values().stream().allMatch(java.util.Collection::isEmpty) && Horizon.somebodys(level, cx, cz, false);
+        if (chunk == null) return false;
+        int machines = 0;
+        for (var be : chunk.getBlockEntities().values()) {
+            var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType());
+            int hand = id == null ? 0 : Horizon.hand(id.toString(), be instanceof net.minecraft.world.RandomizableContainer c && c.getLootTable() != null);
+            if (hand > 0 && !ruin(level, be.getBlockPos()) && (hand == 2 || ++machines >= 3)) return true;
+        }
+        return false;
+    }
+
+    /** Whether a block stands inside a structure the world made. Lying over a mineshaft does not count. */
+    private static boolean ruin(ServerLevel level, BlockPos p) {
+        for (var e : level.structureManager().getAllStructuresAt(p).entrySet()) {
+            boolean[] in = {false};
+            level.structureManager().fillStartsForStructure(e.getKey(), e.getValue(), start -> in[0] |= start.getPieces().stream().anyMatch(q -> q.getBoundingBox().isInside(p)));
+            if (in[0]) return true;
+        }
+        return false;
+
     }
 
     static void draw(ServerLevel level, Data d) {

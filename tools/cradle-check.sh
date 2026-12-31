@@ -12,6 +12,8 @@ run="$root/mod/build/cradle"
 rm -f "$run/ask.txt" "$run/out.log"
 mkdir -p "$run/mods"
 [ "$5" = keep ] || rm -rf "$run/world"
+# An old save to try things in: CRADLE_WORLD=<its folder>. A copy; the save itself is only read.
+[ -z "$CRADLE_WORLD" ] || { rm -rf "$run/world"; cp -r "$CRADLE_WORLD" "$run/world"; rm -f "$run/world/session.lock"; }
 want="$run/want.txt"; : > "$want"
 for t in "$root"/pack/mods/*.pw.toml; do
     n=$(basename "$t" .pw.toml)
