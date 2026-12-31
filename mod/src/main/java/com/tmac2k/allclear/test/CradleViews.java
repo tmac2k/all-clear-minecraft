@@ -1,0 +1,460 @@
+package com.tmac2k.allclear.test;
+
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import javax.imageio.ImageIO;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.fml.ModList;
+
+/**
+ * Paper views of a room (docs/cradle/plan.md, task F5): its blocks drawn as pictures with no game window, so a builder
+ * can look at a room from a test server. Seven PNGs: the floor from under the ceiling, the ceiling (the same way up as
+ * the floor plan, as if mirrored in the floor), the four walls from inside, and a cutaway from the south-east corner (roof, near walls and the top layer under a high ceiling left off).
+ *
+ * <p>Every block is drawn by its outline shape, 16 pixels to a block (small rooms doubled or tripled), with its own textures where the game's files are
+ * at hand (always in dev) and its map colour where they aren't. What is further from the eye is darker. Blocks the game
+ * draws specially (chests, beds, some machines) have only a shape and an average colour.
+ */
+public final class CradleViews {
+    private CradleViews() {}
+
+    private static final int PX = 16, MARGIN = 34, HEAD = 26;
+    /** Small rooms are drawn larger, up to this many times, while the picture stays about this wide. */
+    private static final int ZOOM = 3, WIDE = 1000;
+    /** How much of the room in front of a wall, or under a ceiling, is in its picture. */
+    private static final int NEAR = 4;
+    /** How far past the skin is looked for the back of a recess. */
+    private static final int BEHIND = 2;
+    private static final int VOID = 0x3A4460;
+
+    /** Draws the box (the open space inside, both corners included) into {@code dir}, as {@code <name>-<view>.png}. */
+    public static List<Path> draw(ServerLevel level, String name, BlockPos a, BlockPos b, Path dir) throws IOException {
+        System.setProperty("java.awt.headless", "true");
+        Files.createDirectories(dir);
+        BlockPos min = new BlockPos(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ()));
+        BlockPos max = new BlockPos(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ()));
+        Map<String, BufferedImage> out = new LinkedHashMap<>();
+        Pen pen = new Pen(level, min, max);
+        int w = pen.size[0], h = pen.size[1], d = pen.size[2];
+        int wall = Math.min(NEAR, Math.max(1, Math.min(w, d) / 2));
+        out.put("1-floor", pen.flat(name + ": floor plan, looking down", Direction.DOWN, Math.max(1, h - 1)));
+        out.put("2-ceiling", pen.flat(name + ": ceiling, seen from below (east still right)", Direction.UP, Math.min(NEAR, (h + 1) / 2)));
+        out.put("3-north", pen.flat(name + ": north wall, from inside", Direction.NORTH, wall));
+        out.put("4-east", pen.flat(name + ": east wall, from inside", Direction.EAST, wall));
+        out.put("5-south", pen.flat(name + ": south wall, from inside", Direction.SOUTH, wall));
+        out.put("6-west", pen.flat(name + ": west wall, from inside", Direction.WEST, wall));
+        out.put("7-cutaway", pen.cutaway(name + ": cutaway from the south-east, roof and two walls off"));
+        List<Path> files = new ArrayList<>();
+        for (var e : out.entrySet()) {
+            Path file = dir.resolve(name.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_]+", "_") + "-" + e.getKey() + ".png");
+            ImageIO.write(e.getValue(), "png", file.toFile());
+            files.add(file);
+        }
+        return files;
+    }
+
+    /** One texture: 16 x 16 pixels, and the mean of the ones that show. */
+    private record Tex(int[] px, int mean) {}
+
+    private static final class Pen {
+        final ServerLevel level;
+        final BlockPos min;
+        final int[] size;
+        final Map<BlockState, List<AABB>> shapes = new HashMap<>();
+        final Map<BlockState, Tex[]> skins = new HashMap<>();
+
+        Pen(ServerLevel level, BlockPos min, BlockPos max) {
+            this.level = level;
+            this.min = min;
+            this.size = new int[]{max.getX() - min.getX() + 1, max.getY() - min.getY() + 1, max.getZ() - min.getZ() + 1};
+        }
+
+        BlockState state(int[] c) {
+            return level.getBlockState(min.offset(c[0], c[1], c[2]));
+        }
+
+        List<AABB> shape(BlockState s, int[] c) {
+            return shapes.computeIfAbsent(s, k -> {
+                if (k.isAir() || k.is(Blocks.LIGHT) || k.is(Blocks.BARRIER) || k.is(Blocks.STRUCTURE_VOID)) return List.of();
+                if (k.getBlock() instanceof LiquidBlock) return List.of(new AABB(0, 0, 0, 1, 0.875, 1));
+                VoxelShape v;
+                try {
+                    v = k.getShape(level, min.offset(c[0], c[1], c[2]));
+                } catch (RuntimeException e) {                   // a mod's block that wants more than a level to say its shape
+                    v = Shapes.block();
+                }
+                return v.toAabbs();
+            });
+        }
+
+        Tex skin(BlockState s, Direction side) {
+            return skins.computeIfAbsent(s, k -> {
+                Tex[] all = new Tex[6];
+                for (Direction d : Direction.values()) all[d.get3DDataValue()] = Textures.of(k, d, level);
+                return all;
+            })[side.get3DDataValue()];
+        }
+
+        // ---- the flat views
+
+        /**
+         * Looks toward {@code look}, at what stands within {@code near} blocks of that side, its skin, and a little behind.
+         * The skin round the edge of the picture is cut through, so it is drawn dull.
+         */
+        BufferedImage flat(String title, Direction look, int near) {
+            int k = look.getAxis().ordinal();                    // x 0, y 1, z 2
+            int uAxis = k == 0 ? 2 : 0, vAxis = k == 1 ? 2 : 1;
+            boolean flipU = look == Direction.SOUTH || look == Direction.WEST, flipV = k != 1;
+            int w = size[uAxis] + 2, h = size[vAxis] + 2, W = w * PX, H = h * PX;
+            float[] z = new float[W * H];
+            int[] rgb = new int[W * H], owner = new int[W * H];
+            Arrays.fill(z, Float.MAX_VALUE);
+            Arrays.fill(rgb, VOID);
+            Arrays.fill(owner, -1);
+            int sign = look.getAxisDirection().getStep(), far = near + BEHIND + 1;
+            int first = sign > 0 ? size[k] - near : near - 1;    // the cell nearest the eye
+            int[] c = new int[3];
+            for (int step = 0; step < far; step++)
+                for (int v = 0; v < h; v++)
+                    for (int u = 0; u < w; u++) {
+                        c[k] = first + sign * step;
+                        c[uAxis] = u - 1;
+                        c[vAxis] = v - 1;
+                        BlockState s = state(c);
+                        List<AABB> boxes = shape(s, c);
+                        if (boxes.isEmpty()) continue;
+                        Tex tex = skin(s, look.getOpposite());
+                        for (AABB b : boxes) {
+                            double[] lo = {b.minX, b.minY, b.minZ}, hi = {b.maxX, b.maxY, b.maxZ};
+                            float depth = (float) (step + (sign > 0 ? lo[k] : 1 - hi[k]));
+                            double ua = flipU ? 1 - hi[uAxis] : lo[uAxis], ub = flipU ? 1 - lo[uAxis] : hi[uAxis];
+                            double va = flipV ? 1 - hi[vAxis] : lo[vAxis], vb = flipV ? 1 - lo[vAxis] : hi[vAxis];
+                            int pu = (flipU ? w - 1 - u : u) * PX, pv = (flipV ? h - 1 - v : v) * PX;
+                            int a0 = (int) Math.round(ua * PX), a1 = Math.max(a0 + 1, (int) Math.round(ub * PX)), b0 = (int) Math.round(va * PX), b1 = Math.max(b0 + 1, (int) Math.round(vb * PX));
+                            for (int q = Math.max(0, b0); q < Math.min(PX, b1); q++)
+                                for (int p = Math.max(0, a0); p < Math.min(PX, a1); p++) {
+                                    int i = (pv + q) * W + pu + p;
+                                    if (depth >= z[i]) continue;
+                                    int col = tex.px[q * 16 / PX * 16 + p * 16 / PX];
+                                    if (col >>> 24 < 100) continue;   // a hole in the texture: bars, ladders, webs
+                                    z[i] = depth;
+                                    rgb[i] = col & 0xFFFFFF;
+                                    owner[i] = (v * w + u) * far + step;
+                                }
+                        }
+                    }
+            int zoom = zoom(W, H);
+            BufferedImage img = sheet(W * zoom, H * zoom);
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++) {
+                    int i = y * W + x;
+                    double f = 1;
+                    if (owner[i] >= 0) {
+                        f = 1.2 - 0.55 * Math.min(1, z[i] / Math.max(3, far - 1));
+                        // Outlines: faint between blocks, strong where the depth jumps; and a shadow down and to the right of what stands out.
+                        for (int n : new int[]{x > 0 ? i - 1 : -1, y > 0 ? i - W : -1}) {
+                            if (n < 0 || owner[n] == owner[i]) continue;
+                            f *= Math.abs(z[n] - z[i]) > 0.2 ? 0.5 : 0.86;
+                            break;
+                        }
+                        if (x > 3 && y > 3 && z[i] - z[i - 3 * W - 3] > 0.05) f *= 0.72;
+                        if (x < PX || y < PX || x >= W - PX || y >= H - PX) f *= 0.4;
+                    }
+                    dot(img, x, y, zoom, shade(rgb[i], f));
+                }
+            String[] ends = switch (look) {
+                case DOWN, UP -> new String[]{"W", "E", "N", "S"};
+                case NORTH -> new String[]{"W", "E", "top", "floor"};
+                case SOUTH -> new String[]{"E", "W", "top", "floor"};
+                case EAST -> new String[]{"N", "S", "top", "floor"};
+                default -> new String[]{"S", "N", "top", "floor"};
+            };
+            letter(img, title, W * zoom, H * zoom, PX * zoom, ends, flipU ? size[uAxis] : 0, flipV ? size[vAxis] : 0, size[uAxis], size[vAxis]);
+            return img;
+        }
+
+        /** Title, which way is which, block numbers from the box's corner every five, and a five-block scale. */
+        static int zoom(int W, int H) {
+            return Math.max(1, Math.min(ZOOM, Math.min(WIDE / W, WIDE / H)));
+        }
+
+        static BufferedImage sheet(int W, int H) {
+            return new BufferedImage(Math.max(460, W + 2 * MARGIN + 8), H + HEAD + MARGIN + 18, BufferedImage.TYPE_INT_RGB);
+        }
+
+        static void dot(BufferedImage img, int x, int y, int zoom, int rgb) {
+            for (int b = 0; b < zoom; b++) for (int a = 0; a < zoom; a++) img.setRGB(MARGIN + x * zoom + a, HEAD + y * zoom + b, rgb);
+        }
+
+        void letter(BufferedImage img, String title, int W, int H, int PX, String[] ends, int uTop, int vTop, int nu, int nv) {
+            Graphics2D g = img.createGraphics();
+            try {
+                g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                g.setColor(Color.WHITE);
+                g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
+                g.drawString(title, 6, 17);
+                g.setColor(new Color(0xFFC070));
+                if (ends != null) {
+                    g.drawString(ends[0], 4, HEAD + H / 2);
+                    g.drawString(ends[1], MARGIN + W + 6, HEAD + H / 2);
+                    g.drawString(ends[2], MARGIN + W + 4, HEAD + 12);
+                    g.drawString(ends[3], MARGIN + W + 2, HEAD + H - 4);
+                    g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 10));
+                    g.setColor(Color.LIGHT_GRAY);
+                    for (int i = 0; i < nu; i += 5) g.drawString("+" + i, MARGIN + (uTop > 0 ? uTop - i : i + 1) * PX, HEAD + H + 12);
+                    for (int i = 0; i < nv; i += 5) if (Math.abs((vTop > 0 ? vTop - i : i + 1) * PX + 12 - H / 2) > 14) g.drawString("+" + i, 6, HEAD + (vTop > 0 ? vTop - i : i + 1) * PX + 12);
+                }
+                int y = HEAD + H + 24;
+                g.setColor(Color.WHITE);
+                g.fillRect(MARGIN, y, 5 * PX, 3);
+                for (int i = 0; i <= 5; i++) g.fillRect(MARGIN + i * PX, y - 3, 1, 6);
+                g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 10));
+                g.drawString(ends == null ? "5 blocks along a wall" : "5 blocks", MARGIN + 5 * PX + 6, y + 5);
+            } catch (Throwable noFonts) {                        // a bare server may have no fonts: the picture is still good
+                com.tmac2k.allclear.AllClear.LOGGER.warn("[CRADLE] no lettering: {}", noFonts.toString());
+            } finally {
+                g.dispose();
+            }
+        }
+
+        // ---- the cutaway
+
+        /** From above the south-east corner: floor, north and west walls and what stands in the room. 16 pixels up a block, 14 across and 7 down each way along the floor. */
+        BufferedImage cutaway(String title) {
+            int w = size[0], h = size[1], d = size[2], A = 14, B = 7, C = PX;
+            int W = (w + d + 2) * A, H = (w + d + 2) * B + (h + 1) * C;
+            int ox = (d + 0) * A + A, oy = h * C + B * 2;         // where the box's corner lands
+            float[] z = new float[W * H];
+            int[] rgb = new int[W * H], owner = new int[W * H];
+            Arrays.fill(z, -Float.MAX_VALUE);
+            Arrays.fill(rgb, VOID);
+            Arrays.fill(owner, -1);
+            Direction[] seen = {Direction.UP, Direction.SOUTH, Direction.EAST};
+            double[] lit = {1.08, 0.86, 0.68};
+            int top = h < 5 ? h : h - Math.max(1, h / 6);         // beams and ducts would hide the room
+            for (int y = -1; y < top; y++)
+                for (int cz = -1; cz < d; cz++)
+                    for (int x = -1; x < w; x++) {
+                        int[] c = {x, y, cz};
+                        BlockState s = state(c);
+                        List<AABB> boxes = shape(s, c);
+                        for (AABB b : boxes)
+                            for (int f = 0; f < 3; f++) {
+                                Tex tex = skin(s, seen[f]);
+                                // Walk the face finely enough that no screen pixel is missed.
+                                double p0 = f == 2 ? b.minZ : b.minX, p1 = f == 2 ? b.maxZ : b.maxX, q0 = f == 0 ? b.minZ : b.minY, q1 = f == 0 ? b.maxZ : b.maxY;
+                                int np = Math.max(1, (int) Math.ceil((p1 - p0) * 40)), nq = Math.max(1, (int) Math.ceil((q1 - q0) * 40));
+                                for (int i = 0; i < np; i++)
+                                    for (int j = 0; j < nq; j++) {
+                                        double p = p0 + (p1 - p0) * (i + 0.5) / np, q = q0 + (q1 - q0) * (j + 0.5) / nq;
+                                        double X = x + (f == 2 ? b.maxX : p), Y = y + (f == 0 ? b.maxY : q), Z = cz + (f == 0 ? q : f == 1 ? b.maxZ : p);
+                                        int sx = (int) Math.floor(ox + (X - Z) * A), sy = (int) Math.floor(oy + (X + Z) * B - Y * C);
+                                        if (sx < 0 || sy < 0 || sx >= W || sy >= H) continue;
+                                        int tu = Math.min(15, Math.max(0, (int) ((f == 2 ? 1 - p : p) * 16))), tv = Math.min(15, Math.max(0, (int) ((f == 0 ? q : 1 - q) * 16)));
+                                        int col = tex.px[tv * 16 + tu];
+                                        if (col >>> 24 < 100) continue;
+                                        float near = (float) (X + Y * 0.875 + Z);   // along the line of sight of this projection
+                                        int at = sy * W + sx;
+                                        if (near <= z[at]) continue;
+                                        z[at] = near;
+                                        rgb[at] = shade(col & 0xFFFFFF, lit[f]);
+                                        owner[at] = (((y + 1) * (d + 1) + cz + 1) * (w + 1) + x + 1) * 3 + f;
+                                    }
+                            }
+                    }
+            int zoom = zoom(W, H);
+            BufferedImage img = sheet(W * zoom, H * zoom);
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++) {
+                    int i = y * W + x;
+                    double f = 1;
+                    for (int n : new int[]{x > 0 ? i - 1 : -1, y > 0 ? i - W : -1}) {
+                        if (owner[i] < 0 || n < 0 || owner[n] == owner[i]) continue;
+                        f = Math.abs(z[n] - z[i]) > 0.35 ? 0.5 : 0.86;
+                        if (f == 0.5) break;
+                    }
+                    dot(img, x, y, zoom, shade(rgb[i], f));
+                }
+            letter(img, title, W * zoom, H * zoom, A * zoom, null, 0, 0, 0, 0);
+            Graphics2D g = img.createGraphics();
+            try {
+                g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
+                g.setColor(new Color(0xFFC070));
+                g.drawString("N wall", MARGIN + W * zoom - 48, HEAD + 14);
+                g.drawString("W wall", 6, HEAD + 14);
+            } catch (Throwable ignored) {
+            } finally {
+                g.dispose();
+            }
+            return img;
+        }
+    }
+
+    private static int shade(int rgb, double f) {
+        int r = (int) Math.min(255, (rgb >> 16 & 255) * f), g = (int) Math.min(255, (rgb >> 8 & 255) * f), b = (int) Math.min(255, (rgb & 255) * f);
+        return r << 16 | g << 8 | b;
+    }
+
+    // ---------------------------------------------------------------- textures
+
+    /** Reads block textures the short way: blockstate file, first matching model, the texture named for that side. */
+    private static final class Textures {
+        private static final Map<String, Tex> READ = new HashMap<>();
+
+        static Tex of(BlockState s, Direction side, ServerLevel level) {
+            int map = 0xFF000000 | s.getMapColor(level, BlockPos.ZERO).col;
+            if (s.getBlock() instanceof LiquidBlock) return plain(map);
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(s.getBlock());
+            Tex t = null;
+            try {
+                Map<String, String> names = new HashMap<>();
+                String model = model(id, s);
+                for (int i = 0; model != null && i < 12; i++) {  // child first, so its names win
+                    ResourceLocation m = ResourceLocation.parse(model);
+                    var json = json(m.getNamespace(), "models/" + m.getPath() + ".json");
+                    if (json == null) break;
+                    if (json.has("textures")) for (var e : json.getAsJsonObject("textures").entrySet())
+                        names.putIfAbsent(e.getKey(), e.getValue().isJsonPrimitive() ? e.getValue().getAsString() : GsonHelper.getAsString(e.getValue().getAsJsonObject(), "sprite", ""));
+                    model = GsonHelper.getAsString(json, "parent", null);
+                }
+                for (String k : keys(s, side)) {
+                    String n = names.get(k);
+                    for (int i = 0; n != null && n.startsWith("#") && i < 8; i++) n = names.get(n.substring(1));
+                    if (n != null && !n.startsWith("#") && (t = read(n)) != null) break;
+                }
+                if (t == null) for (String n : names.values()) if (!n.startsWith("#") && (t = read(n)) != null) break;
+            } catch (RuntimeException ignored) {}                // a file we can't make sense of: the map colour will do
+            if (t == null) return plain(map);
+            // Beds, chests and the like: their real skin isn't a block texture, so the one named is only the dust they
+            // break into. The map colour tells one bed from the next.
+            if (s.getRenderShape() != net.minecraft.world.level.block.RenderShape.MODEL) return plain((map & 0xFFFFFF) == 0 ? t.mean : map);
+            return grey(t.mean) && leafy(s) ? tint(t, map) : t;
+        }
+
+        private static String[] keys(BlockState s, Direction side) {
+            Direction.Axis axis = s.hasProperty(BlockStateProperties.AXIS) ? s.getValue(BlockStateProperties.AXIS) : Direction.Axis.Y;
+            Direction face = s.hasProperty(BlockStateProperties.FACING) ? s.getValue(BlockStateProperties.FACING)
+                    : s.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? s.getValue(BlockStateProperties.HORIZONTAL_FACING) : null;
+            if (s.hasProperty(BlockStateProperties.AXIS) && axis != Direction.Axis.Y && side.getAxis() != axis) return new String[]{"side", "all", "texture", "end", "particle"};
+            if (s.hasProperty(BlockStateProperties.AXIS) && side.getAxis() == axis) return new String[]{"end", "top", "up", "all", "side", "particle"};
+            if (face == side) return new String[]{"front", "north", "face", "texture", "side", "all", "particle"};
+            if (side == Direction.UP) return new String[]{"top", "up", "end", "wool", "all", "texture", "cross", "plant", "side", "particle"};
+            if (side == Direction.DOWN) return new String[]{"bottom", "down", "end", "wool", "all", "texture", "cross", "plant", "side", "particle"};
+            return new String[]{"side", side.getName(), "wall", "wool", "all", "texture", "cross", "plant", "crop", "pane", "bars", "lantern", "particle"};
+        }
+
+        /** The first model of the variant (or part) whose properties match. */
+        private static String model(ResourceLocation id, BlockState s) {
+            var json = json(id.getNamespace(), "blockstates/" + id.getPath() + ".json");
+            if (json == null) return "block/" + id.getPath();
+            com.google.gson.JsonElement got = null;
+            if (json.has("variants")) {
+                for (var e : json.getAsJsonObject("variants").entrySet()) {
+                    boolean match = true;
+                    if (!e.getKey().isEmpty()) for (String kv : e.getKey().split(",")) {
+                        int eq = kv.indexOf('=');
+                        var p = eq < 0 ? null : s.getBlock().getStateDefinition().getProperty(kv.substring(0, eq));
+                        match &= p != null && value(s, p).equals(kv.substring(eq + 1));
+                    }
+                    if (match) { got = e.getValue(); break; }
+                }
+            } else if (json.has("multipart")) got = json.getAsJsonArray("multipart").get(0).getAsJsonObject().get("apply");
+            if (got == null) return null;
+            if (got.isJsonArray()) got = got.getAsJsonArray().get(0);
+            return GsonHelper.getAsString(got.getAsJsonObject(), "model", null);
+        }
+
+        private static <T extends Comparable<T>> String value(BlockState s, net.minecraft.world.level.block.state.properties.Property<T> p) {
+            return p.getName(s.getValue(p));
+        }
+
+        private static Tex read(String name) {
+            return READ.computeIfAbsent(name, n -> {
+                ResourceLocation id = ResourceLocation.parse(n);
+                try (InputStream in = open(id.getNamespace(), "textures/" + id.getPath() + ".png")) {
+                    BufferedImage img = in == null ? null : ImageIO.read(in);
+                    if (img == null) return new Tex(null, 0);
+                    int w = img.getWidth(), frame = Math.min(w, img.getHeight());   // the first frame of an animated one
+                    int[] px = new int[256];
+                    for (int i = 0; i < 256; i++) px[i] = img.getRGB(i % 16 * w / 16, i / 16 * frame / 16);
+                    long r = 0, g = 0, b = 0, c = 0;
+                    for (int p : px) if (p >>> 24 >= 100) { r += p >> 16 & 255; g += p >> 8 & 255; b += p & 255; c++; }
+                    return c == 0 ? new Tex(null, 0) : new Tex(px, 0xFF000000 | (int) (r / c) << 16 | (int) (g / c) << 8 | (int) (b / c));
+                } catch (IOException e) {
+                    return new Tex(null, 0);
+                }
+            }).px == null ? null : READ.get(name);
+        }
+
+        private static com.google.gson.JsonObject json(String space, String path) {
+            try (InputStream in = open(space, path)) {
+                return in == null ? null : GsonHelper.parse(new InputStreamReader(in, StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                return null;
+            }
+        }
+
+        /** A file under assets, from the mod's own jar, or anything on the class path (the client's jar in dev). */
+        private static InputStream open(String space, String path) throws IOException {
+            var mod = ModList.get().getModFileById(space);
+            if (mod != null) {
+                Path p = mod.getFile().findResource("assets", space, path);
+                if (Files.exists(p)) return Files.newInputStream(p);
+            }
+            String full = "assets/" + space + "/" + path;
+            InputStream in = BlockState.class.getClassLoader().getResourceAsStream(full);
+            return in != null ? in : ClassLoader.getSystemResourceAsStream(full);
+        }
+
+        private static Tex plain(int argb) {
+            int[] px = new int[256];
+            Arrays.fill(px, argb);
+            return new Tex(px, argb);
+        }
+
+        private static boolean grey(int c) {
+            int r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255;
+            return Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b)) < 14;
+        }
+
+        private static boolean leafy(BlockState s) {
+            var sound = s.getSoundType();
+            return sound == net.minecraft.world.level.block.SoundType.GRASS || sound == net.minecraft.world.level.block.SoundType.VINE
+                    || s.is(net.minecraft.tags.BlockTags.LEAVES) || s.is(Blocks.GRASS_BLOCK);
+        }
+
+        private static Tex tint(Tex t, int by) {
+            int[] px = t.px.clone();
+            for (int i = 0; i < 256; i++)
+                px[i] = px[i] & 0xFF000000 | (px[i] >> 16 & 255) * (by >> 16 & 255) / 200 % 256 << 16 | Math.min(255, (px[i] >> 8 & 255) * (by >> 8 & 255) / 170) << 8 | Math.min(255, (px[i] & 255) * (by & 255) / 200);
+            return new Tex(px, by);
+        }
+    }
+}
