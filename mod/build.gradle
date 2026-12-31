@@ -97,6 +97,15 @@ neoForge {
             systemProperty 'allclear.waycheck', 'true'
         }
 
+        // The CRADLE-01 lab checks, with every mod in the pack and no window (tools/cradle-check.sh).
+        cradleCheck {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('build/cradle')
+            systemProperty 'allclear.cradle', (project.findProperty('cradle') ?: '').toString()
+            jvmArgument '-Xmx8G'
+        }
+
         data {
             data()
             // example of overriding the workingDirectory set in configureEach above, uncomment if you want to use it
