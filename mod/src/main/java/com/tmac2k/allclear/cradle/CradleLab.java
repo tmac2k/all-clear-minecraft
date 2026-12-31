@@ -159,6 +159,20 @@ public final class CradleLab {
         at = new BlockPos(asks * 2048, Y, new java.util.ArrayList<>(CHECKS.keySet()).indexOf(name.replaceAll("-again$", "")) * 512);
     }
 
+    /** The same lab with its middle moved, for a check made of other checks. */
+    public CradleLab beside(int dx, int dz) {
+        return new CradleLab(this, dx, dz);
+    }
+
+    private CradleLab(CradleLab of, int dx, int dz) {
+        level = of.level;
+        name = of.name;
+        at = of.at.offset(dx, 0, dz);
+        of.also.add(this);
+    }
+
+    private final java.util.List<CradleLab> also = new java.util.ArrayList<>();
+
     /** A chunk only ticks its machines once its own load and its entities' are both done; sprinting, that is hundreds of ticks later. */
     private boolean running(ChunkPos c) {
         var chunk = level.getChunkSource().getChunkNow(c.x, c.z);
@@ -179,7 +193,7 @@ public final class CradleLab {
                 return false;
             }
             // The clock starts once the land round the check is really running, not merely there.
-            if (t == 0 && !held.stream().allMatch(this::running)) {
+            if (t == 0 && !(held.stream().allMatch(this::running) && also.stream().allMatch(o -> o.held.stream().allMatch(this::running)))) {
                 if (++loading > 100_000) {
                     say("FAIL " + name + ": its land never loaded");
                     return true;

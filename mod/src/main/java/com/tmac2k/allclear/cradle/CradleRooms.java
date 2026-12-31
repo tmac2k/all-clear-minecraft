@@ -1,0 +1,126 @@
+package com.tmac2k.allclear.cradle;
+
+import com.tmac2k.allclear.cradle.CradlePlan.Box;
+import com.tmac2k.allclear.cradle.CradlePlan.Card;
+import com.tmac2k.allclear.cradle.rooms.*;
+import com.tmac2k.allclear.worldgen.Builder;
+import com.tmac2k.allclear.worldgen.Design;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.BiConsumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * Every room and who draws it. All 43 are here from the start, so no builder ever has to edit this list: a card's own
+ * file is the only one its builder changes. Doors, ports and shafts are cut afterwards, whatever a room has drawn there.
+ */
+public final class CradleRooms implements Design {
+    public static final String NAME = "cradle01";
+    static final Map<String, BiConsumer<Builder, Card>> ROOMS = new LinkedHashMap<>();
+    static final BlockState AIR = Blocks.AIR.defaultBlockState();
+
+    static {
+        ROOMS.put("W1", Dispatch::build);
+        ROOMS.put("W2", FirstLoop::build);
+        ROOMS.put("W3", AssemblyShop::build);
+        ROOMS.put("W4", Smeltery::build);
+        ROOMS.put("W5", OreHall::build);
+        ROOMS.put("W6", FluidsPlant::build);
+        ROOMS.put("W7", CrewLobby::build);
+        ROOMS.put("W8", GrowRoom::build);
+        ROOMS.put("W9", AccordWorkshop::build);
+        ROOMS.put("W10", ComponentLab::build);
+        ROOMS.put("W11", StorageCore::build);
+        ROOMS.put("H1", Airlock::build);
+        ROOMS.put("H2", ControlRoom::build);
+        ROOMS.put("H3", ReactorHall::build);
+        ROOMS.put("H4", TurbineHall::build);
+        ROOMS.put("H5", FuelWorks::build);
+        ROOMS.put("H6", PelletRoom::build);
+        ROOMS.put("H7", WasteVault::build);
+        ROOMS.put("H8", BatteryRoom::build);
+        ROOMS.put("D1", DeepHall::build);
+        ROOMS.put("D2", OreDock::build);
+        ROOMS.put("D3", ServiceBay::build);
+        ROOMS.put("D4", QuietRoom::build);
+        ROOMS.put("P1", Spine::build);
+        ROOMS.put("P2", YellowHall::build);
+        ROOMS.put("P3", DriveHall::build);
+        ROOMS.put("P4", MainTunnel::build);
+        ROOMS.put("C1", Geode::build);
+        ROOMS.put("C2", LakeCavern::build);
+        ROOMS.put("C3", SortingRoom::build);
+        ROOMS.put("C4", BuilderCavern::build);
+        ROOMS.put("T1", ControlTower::build);
+        ROOMS.put("T2", OreWorks::build);
+        ROOMS.put("T3", StorageHall::build);
+        ROOMS.put("T4", PowerHouse::build);
+        ROOMS.put("T5", Greenhouse::build);
+        ROOMS.put("T6", CoreLibrary::build);
+        ROOMS.put("T7", TestBay::build);
+        ROOMS.put("T8", LivingQuarters::build);
+        ROOMS.put("T9", Grounds::build);
+        ROOMS.put("T10", SunDeck::build);
+        ROOMS.put("T11", MountainEdge::build);
+        ROOMS.put("T12", RoofGarden::build);
+    }
+
+    @Override
+    public void build(Builder b) {
+        CradleSite.ground(b);
+        for (Card c : CradlePlan.CARDS.values()) if (c.boxes().stream().anyMatch(x -> here(b, x))) ROOMS.get(c.id()).accept(b, c);
+        for (var l : CradlePlan.LIFTS) if (here(b, l.box())) {
+            Box s = l.box();
+            shell(b, s, Blocks.POLISHED_ANDESITE.defaultBlockState());
+            for (int i = 0; i < l.floors().size(); i++) {
+                // The shafts that stand inside a room open towards its door.
+                int y = l.floors().get(i), z = s.z0() < 112 ? s.z1() + 1 : s.z0() - 1;
+                if (l.people() && !l.id().equals("HOT") && !l.id().equals("DEEP")) box(b, s.x0(), y, z, s.x1(), y + 2, z, AIR);
+            }
+        }
+        for (var d : CradlePlan.DOORS) if (here(b, d.gap())) {
+            Box g = d.gap();
+            box(b, g.x0(), g.y0() - 1, g.z0(), g.x1(), g.y0() - 1, g.z1(), Blocks.ORANGE_CONCRETE.defaultBlockState());
+            box(b, g.x0(), g.y0(), g.z0(), g.x1(), g.y1(), g.z1(), AIR);
+        }
+        for (var p : CradlePlan.PORTS) if (here(b, p.gap()))
+            box(b, p.gap().x0(), p.gap().y0(), p.gap().z0(), p.gap().x1(), p.gap().y1(), p.gap().z1(), Blocks.ORANGE_TERRACOTTA.defaultBlockState());
+    }
+
+    /** Whether any of a box, skin and all, is in the chunk being drawn. */
+    static boolean here(Builder b, Box x) {
+        for (int i = x.x0() - 1; ; i = Math.min(i + 16, x.x1() + 1)) {
+            for (int k = x.z0() - 1; ; k = Math.min(k + 16, x.z1() + 1)) {
+                if (b.columnInChunk(i, k)) return true;
+                if (k == x.z1() + 1) break;
+            }
+            if (i == x.x1() + 1) break;
+        }
+        return false;
+    }
+
+    /** {@link Builder#fill}, a column at a time: only the columns in this chunk cost anything. */
+    public static void box(Builder b, int x0, int y0, int z0, int x1, int y1, int z1, BlockState s) {
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) if (b.columnInChunk(x, z)) for (int y = y0; y <= y1; y++) b.set(x, y, z, s);
+    }
+
+    /** An empty box: its skin in one block and air inside. */
+    static void shell(Builder b, Box s, BlockState wall) {
+        for (int x = s.x0() - 1; x <= s.x1() + 1; x++) for (int z = s.z0() - 1; z <= s.z1() + 1; z++) if (b.columnInChunk(x, z)) {
+            boolean side = x < s.x0() || x > s.x1() || z < s.z0() || z > s.z1();
+            for (int y = Math.max(-63, s.y0() - 1); y <= s.y1() + 1; y++) b.set(x, y, z, side || y < s.y0() || y > s.y1() ? wall : AIR);
+        }
+    }
+
+    /** What a room is until its builder comes: a grey box with a light every eight blocks. Never shipped. */
+    public static void grey(Builder b, Card c) {
+        if (c.open()) return;
+        for (Box s : c.boxes()) shell(b, s, (c.key() ? Blocks.LIGHT_GRAY_CONCRETE : Blocks.GRAY_CONCRETE).defaultBlockState());
+        // Rooms of more than one box are open to each other.
+        for (Box s : c.boxes()) box(b, s.x0(), s.y0(), s.z0(), s.x1(), s.y1(), s.z1(), AIR);
+        Box s = c.box();
+        for (int x = s.x0() + 4; x < s.x1(); x += 8) for (int z = s.z0() + 4; z < s.z1(); z += 8) if (b.columnInChunk(x, z)) b.set(x, s.y1() + 1, z, Blocks.OCHRE_FROGLIGHT.defaultBlockState());
+    }
+}

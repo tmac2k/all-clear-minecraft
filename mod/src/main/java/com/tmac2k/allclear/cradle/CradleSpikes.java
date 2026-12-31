@@ -31,6 +31,12 @@ public final class CradleSpikes {
         to.put("loop-full", () -> new Loop(24_000, true));
         to.put("tunneler", Tunneler::new);
         to.put("tunneler-again", TunnelerAgain::new);
+        to.put("seeds", CradleSiteChecks.Seeds::new);
+        to.put("site", CradleSiteChecks.Site::new);
+        to.put("site-old", CradleSiteChecks.Old::new);
+        to.put("site-old-drawn", CradleSiteChecks.OldDrawn::new);
+        to.put("load", Load::new);
+        to.put("attack", Attack::new);
         to.put("loop-hour-full", () -> new Loop(72_000, true));
         to.put("reactor-again", ReactorAgain::new);
     }
@@ -494,8 +500,9 @@ public final class CradleSpikes {
             for (int y = -5; y <= 5; y++) for (int z = -5; z <= 5; z++) {
                 double r = Math.sqrt(y * y + z * z);
                 if (r > 5.4) continue;
-                lab.gen(10, CY + y, z, Math.abs(y) == 1 && Math.abs(z) == 1 ? "minecraft:barrel" : "allclear:hull_plate_dark");
-                boolean cut = r > 4.6 && (y + z & 1) == 0 || Math.abs(r - 2.5) < 0.4 && (y + z & 1) == 1 || r == 0;
+                lab.gen(10, CY + y, z, Math.abs(y) == 2 && Math.abs(z) == 2 ? "minecraft:barrel" : "allclear:hull_plate_dark");
+                // Four arms with a cutter at every distance from the middle: rings leave gaps, and one block left standing stops the frame.
+                boolean cut = y == 0 || z == 0;
                 if (cut) {
                     lab.gen(11, CY + y, z, "offroad:rockcutting_wheel[facing=east,axis_along_first=" + (y != 0) + "]");
                     cutters++;
@@ -670,6 +677,93 @@ public final class CradleSpikes {
             double x = head(lab).x - lab.at.getX();
             if (x - was > 4) return String.format("PASS stood where it was parked, and dug on %.1f blocks", x - was);
             return t > 6000 ? String.format("FAIL only %.1f blocks further; head %s", x - was, bearing(lab).saveWithoutMetadata(lab.level.registryAccess()).getBoolean("Running")) : null;
+        }
+    }
+
+    // ---------------------------------------------------------------- S8, S9: the whole lab running
+
+    /** Everything that turns in the finished lab at once, and more of it: four lanes, eight lines, three sets of wheels, the reactor, ten lifts, the Tunneler at work. */
+    static class Works {
+        final java.util.List<Check> all = new java.util.ArrayList<>();
+        final java.util.List<CradleLab> at = new java.util.ArrayList<>();
+
+        void add(CradleLab lab, int dx, int dz, Check c) {
+            CradleLab sub = lab.beside(dx, dz);
+            c.start(sub);
+            all.add(c);
+            at.add(sub);
+        }
+
+        void start(CradleLab lab, boolean tunneler) {
+            for (int i = 0; i < 4; i++) add(lab, 0, i * 6, new Belts());
+            for (int i = 0; i < 8; i++) add(lab, i % 4 * 36, 40 + i / 4 * 20, new Loop(1 << 30, false));
+            for (int i = 0; i < 3; i++) add(lab, 160, i * 24, new Wheels());
+            for (int i = 0; i < 10; i++) add(lab, i * 14, -30, new Lift(30));
+            add(lab, 0, 90, new Reactor());
+            if (tunneler) add(lab, 60, 110, new Tunneler());
+        }
+
+        /** Keeps the lifts riding and the machines fed. What a single check says no longer matters, only that nothing breaks. */
+        void tick(int t) throws Exception {
+            for (int i = 0; i < all.size(); i++) {
+                Check c = all.get(i);
+                if (c instanceof Lift l) {
+                    if (t == 40 || t == 60) l.tick(at.get(i), t);
+                    else if (t > 60 && t % 700 == 0) l.call(at.get(i), t / 700 % 2 == 0 ? 3 : 3 - l.depth);
+                } else if (c instanceof Loop || c instanceof Tunneler) c.tick(at.get(i), t);
+            }
+        }
+    }
+
+    /** Real speed, a minute of it once everything has settled. */
+    static final class Load implements Check {
+        final Works works = new Works();
+        final java.util.List<Double> ticks = new java.util.ArrayList<>();
+        double idle;
+        long last;
+
+        public void start(CradleLab lab) {
+            idle = lab.mspt();
+            works.start(lab, true);
+        }
+
+        @Nullable
+        public String tick(CradleLab lab, int t) throws Exception {
+            works.tick(t);
+            if (t > 700) {
+                long[] times = lab.level.getServer().getTickTimesNanos();
+                ticks.add(times[(lab.level.getServer().getTickCount() + 99) % 100] / 1e6);
+            }
+            if (t < 1900) return null;
+            var sorted = ticks.stream().sorted().toList();
+            double mean = ticks.stream().mapToDouble(x -> x).average().orElse(0), p95 = sorted.get(sorted.size() * 95 / 100), top = sorted.get(sorted.size() - 1);
+            String s = String.format("%.1f ms a tick on average over %d ticks, 95 in 100 under %.1f, worst %.1f; %.1f before anything was built", mean, ticks.size(), p95, top, idle);
+            return mean < 40 && p95 < 40 ? "PASS " + s : "FAIL " + s;
+        }
+    }
+
+    /** Two nights with everything running and nobody there. */
+    static final class Attack implements Check {
+        final Works works = new Works();
+
+        public void start(CradleLab lab) {
+            works.start(lab, false);
+            com.tmac2k.allclear.world.AllClearState.get(lab.level).setChapter(4);
+        }
+
+        @Nullable
+        public String tick(CradleLab lab, int t) throws Exception {
+            works.tick(t);
+            if (t < 48_000) return null;
+            int packs = lab.level.getEntitiesOfClass(com.tmac2k.allclear.entity.RestlessEntity.class, new net.minecraft.world.phys.AABB(lab.at).inflate(260)).size();
+            StringBuilder s = new StringBuilder(packs + " Restless near it after two nights with nobody there");
+            // And what a player standing in it would be charged.
+            for (int[] p : new int[][]{{70, 10}, {70, 50}, {165, 24}}) {
+                var scan = com.tmac2k.allclear.story.MachineNoise.scan(lab.level, lab.p(p[0], 0, p[1]), 0, false);
+                s.append(String.format("; standing at %d, %d: noise %.0f, %d heat a minute", p[0], p[1], scan.weight(), scan.heat()));
+            }
+            s.append("; a pack comes at ").append(com.tmac2k.allclear.story.Noise.heatPack(lab.level));
+            return packs == 0 ? "PASS " + s : "FAIL " + s;
         }
     }
 }
