@@ -452,7 +452,7 @@ final class CradleKitChecks {
                 for (int i = 0; i < 3; i++) Shells.wall(p.to(i * 8, 0, 0), i == 2 ? 10 : 9, 6, st[(y.ordinal() + i * 2) % 5], y);
             }));
             for (Floor f : Floor.values()) PARTS.add(new Part("floor_" + f.name().toLowerCase(java.util.Locale.ROOT), 14, 3, 9, p ->
-                    Shells.floor(p, 14, 9, f == Floor.WOOD ? Style.HOME : f == Floor.TILES ? Style.HOT : f == Floor.STONE || f == Floor.RAILS ? Style.DEEP : Style.WORKS, f, (u, d) -> d >= 3 && d <= 5)));
+                    Shells.floor(p, 14, 9, f == Floor.DECK ? Style.HOME : f == Floor.TILES ? Style.HOT : f == Floor.STONE || f == Floor.RAILS ? Style.DEEP : Style.WORKS, f, (u, d) -> d >= 3 && d <= 5)));
             PARTS.add(new Part("light_all", 24, 5, 3, p -> {
                 Lights.Lamp[] all = Lights.Lamp.values();
                 for (int i = 0; i < all.length; i++) {

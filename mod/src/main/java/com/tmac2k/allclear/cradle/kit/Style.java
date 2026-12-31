@@ -16,9 +16,9 @@ public record Style(String face, String alt, String rib, String base, String bac
     /** The Deep Level: rock, brick and heavy steel. */
     public static final Style DEEP = new Style("createdeco:dusk_bricks|minecraft:deepslate_bricks", "minecraft:polished_deepslate", "create:industrial_iron_block|minecraft:gray_concrete", "minecraft:deepslate_tiles", "minecraft:cobbled_deepslate",
             "allclear:hull_plate_orange", "minecraft:polished_deepslate_slab", "minecraft:polished_deepslate_stairs", "minecraft:smooth_basalt", "minecraft:deepslate_tiles", "minecraft:gravel", "minecraft:iron_bars");
-    /** Where people lived: warm wood and plaster. */
-    public static final Style HOME = new Style("minecraft:spruce_planks", "supplementaries:daub|minecraft:white_terracotta", "minecraft:stripped_spruce_log", "minecraft:dark_oak_planks", "minecraft:stripped_oak_wood", "minecraft:orange_terracotta",
-            "minecraft:spruce_slab", "minecraft:spruce_stairs", "minecraft:oak_planks", "minecraft:spruce_planks", "minecraft:dark_oak_planks", "minecraft:spruce_fence");
+    /** Where people lived: the ship's cabins, only kinder. White plate, orange ribs, dark steel; the warmth is in the cloth and the lamps, never in timber. */
+    public static final Style HOME = new Style("allclear:hull_plate|minecraft:white_concrete", "createdeco:iron_sheet_metal|minecraft:white_concrete", "allclear:hull_plate_orange|minecraft:orange_concrete", "allclear:hull_plate_dark", "minecraft:light_gray_concrete", "allclear:hull_plate_orange",
+            "allclear:hull_plate_dark_slab", "allclear:hull_plate_dark_stairs", "minecraft:light_gray_concrete", "minecraft:gray_concrete", "allclear:hull_plate_dark", "createdeco:industrial_iron_bars|minecraft:iron_bars");
     /** Clean rooms: all white, thin lines. */
     public static final Style CLEAN = new Style("minecraft:smooth_quartz", "minecraft:white_concrete", "allclear:hull_plate|minecraft:white_concrete", "minecraft:light_gray_concrete", "minecraft:chiseled_quartz_block", "allclear:hull_plate_orange",
             "minecraft:smooth_quartz_slab", "minecraft:smooth_quartz_stairs", "minecraft:smooth_quartz", "minecraft:white_concrete", "minecraft:light_gray_concrete", "minecraft:iron_bars");

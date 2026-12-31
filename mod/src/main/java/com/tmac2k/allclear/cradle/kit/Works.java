@@ -30,7 +30,7 @@ public final class Works {
         belt(p, 0, LANE_V, -4, "south", "horizontal", "start").set(0, LANE_V, -3, "create:belt[facing=south,slope=horizontal,part=end]");
         p.air(0, -1, -4, 0, -1, -3);
         for (int i = 0; i < 4; i++) belt(p, 0, LANE_V + i, -2 + i, "south", "upward", i == 0 ? "start" : i == 3 ? "end" : "middle").set(0, LANE_V + i + 1, -2 + i, "minecraft:air");
-        p.set(0, 1, 2, "create:depot").set(0, 0, 2, "create:andesite_casing");
+        p.set(0, 1, 2, "create:depot").set(0, 0, 2, "create:industrial_iron_block");
         flap(p);
     }
 
@@ -102,7 +102,7 @@ public final class Works {
 
     /** The same; without its lid it can be looked into from above, and past. */
     public static void sample(Kit p, String item, boolean goesIn, boolean lid) {
-        p.set(0, 0, 0, goesIn ? "create:andesite_casing|minecraft:polished_andesite" : "create:brass_casing|minecraft:cut_copper").set(0, 1, 0, "create:framed_glass|minecraft:glass").lay(0, 1, 0, item, 0);
+        p.set(0, 0, 0, goesIn ? "create:industrial_iron_block|minecraft:gray_concrete" : "create:brass_casing|minecraft:cut_copper").set(0, 1, 0, "create:framed_glass|minecraft:glass").lay(0, 1, 0, item, 0);
         if (lid) p.set(0, 2, 0, "minecraft:iron_trapdoor[half=bottom]");
         p.set(0, 0, 1, "createdeco:decal_" + (goesIn ? "right" : "up") + "[face=wall,facing=south]|minecraft:stone_button[facing=south]");
     }

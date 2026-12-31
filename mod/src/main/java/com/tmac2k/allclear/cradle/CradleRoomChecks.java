@@ -46,6 +46,10 @@ public final class CradleRoomChecks {
         }
     }
 
+    /** Whatever looks like boards, whoever made it. Signs, saplings and leaves are let off. */
+    static final java.util.regex.Pattern WOOD = java.util.regex.Pattern.compile("(?<!dark_)(oak|spruce|birch|jungle|acacia|mangrove|cherry|bamboo|crimson|warped)_(?!.*(sign|sapling|leaves))|dark_oak_(?!.*(sign|sapling|leaves))|^minecraft:(barrel|chest|composter|loom|ladder|lectern)$|andesite_casing$");
+    static final int WOOD_LIMIT = 12;
+
     /** A room standing in rock, where the site would put it: same height, same place in its chunks. */
     abstract static class Standing implements CradleLab.Check {
         final String id;
@@ -202,6 +206,15 @@ public final class CradleRoomChecks {
                 CradleLab.say("NOTE " + line);
                 if (!line.pass()) bad.add("measure " + line.no());
             }
+            // The lab is a machine, like the ship: metal, not timber.
+            java.util.Map<String, Integer> wood = new java.util.TreeMap<>();
+            for (BlockPos p : BlockPos.betweenClosed(at(box.x0() - 1, box.y0() - 4, box.z0() - 1), at(box.x1() + 1, box.y1() + 1, box.z1() + 1))) {
+                String b = BuiltInRegistries.BLOCK.getKey(lab.level.getBlockState(p).getBlock()).toString();
+                if (WOOD.matcher(b).find()) wood.merge(b, 1, Integer::sum);
+            }
+            int woods = wood.values().stream().mapToInt(i -> i).sum();
+            CradleLab.say("NOTE 13 " + (woods <= WOOD_LIMIT ? "PASS" : "FAIL") + " wood               " + woods + " " + wood + "  (limit: " + WOOD_LIMIT + ")");
+            if (woods > WOOD_LIMIT) bad.add("wood");
             for (String s : Kit.WRONG) bad.add("wrong: " + s);
             int loose = 0, off = 0;
             for (BlockPos q : BlockPos.betweenClosed(a, z)) {
@@ -219,7 +232,7 @@ public final class CradleRoomChecks {
                 CradleViews.draw(lab.level, "room_" + id, a, z, CradleKitChecks.PICTURES);
                 CradleViews.eyes(lab.level, "room_" + id, a, z, eyes(), CradleKitChecks.PICTURES);
             }
-            return done(CradleKitChecks.verdict(bad, "all twelve measures"));
+            return done(CradleKitChecks.verdict(bad, "all thirteen measures"));
         }
 
         /** The six places every room is judged from, and the builder's own. */

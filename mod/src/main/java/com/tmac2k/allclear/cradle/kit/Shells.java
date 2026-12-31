@@ -40,7 +40,7 @@ public final class Shells {
 
     public enum Ceiling { BEAMS, DUCT, TRAYS, CRANE, PIPES, COFFERS, RIBS, ROCK, GRATING }
 
-    public enum Floor { PLATE, TILES, GRATE, WOOD, SLAB, RAILS, STONE }
+    public enum Floor { PLATE, TILES, GRATE, DECK, SLAB, RAILS, STONE }
 
     // ---------------------------------------------------------------- walls
 
@@ -95,7 +95,7 @@ public final class Shells {
                 p.fill(0, 0, 1, r, 0, 1, s.slab() + "[type=bottom]");
             }
             case TOOLS -> {
-                p.air(0, 2, 0, r, t, 0).fill(0, 2, -1, r, t, -1, "chipped:pegged_gray_concrete|minecraft:spruce_planks").fill(0, 1, 1, r, 1, 1, "minecraft:spruce_slab[type=top]");
+                p.air(0, 2, 0, r, t, 0).fill(0, 2, -1, r, t, -1, "chipped:pegged_gray_concrete|minecraft:gray_concrete").fill(0, 1, 1, r, 1, 1, "allclear:hull_plate_dark_slab[type=top]");
                 String[] tools = {"minecraft:iron_pickaxe", "create:wrench", "minecraft:shears", "minecraft:iron_axe", "minecraft:iron_shovel", "minecraft:brush"};
                 for (int u = 0; u <= r; u++) for (int v = 2; v <= t; v++) if ((u + v) % 2 == 0) p.hang(u, v, 0, tools[(u * 2 + v) % 6], (u + v) % 4 == 0 ? 1 : 7);
                     else p.set(u, v, 0, "minecraft:tripwire_hook[facing=south]");
@@ -120,16 +120,16 @@ public final class Shells {
                 for (int u = 0; u <= r; u++) for (int v = 1; v <= t; v++) p.set(u, v, -1, p.roll(u, v, 0, 31, 7) == 0 ? "allclear:cradlite_ore" : p.roll(u, v, 0, 32, 3) == 0 ? "minecraft:tuff" : p.roll(u, v, 0, 33, 4) == 0 ? "minecraft:cobbled_deepslate" : "minecraft:stone");
                 p.fill(0, 1, 0, r, t, 0, "minecraft:glass_pane").set(m, 1, 0, "minecraft:ochre_froglight");
                 p.fill(0, 1, 1, r, 1, 1, s.slab() + "[type=top]");
-                p.set(r, 2, 0, s.face()).set(r, 2, 1, "farmersdelight:canvas_wall_sign[facing=south]|minecraft:birch_wall_sign[facing=south]").write(r, 2, 1, "Granite, says/Ioan. Mostly.", net.minecraft.world.item.DyeColor.BLACK, false);
+                p.set(r, 2, 0, s.face()).set(r, 2, 1, "farmersdelight:canvas_wall_sign[facing=south]|minecraft:birch_wall_sign[facing=south]").write(r, 2, 1, "GRANITE, SAYS/IOAN. MOSTLY.", net.minecraft.world.item.DyeColor.BLACK, false);
             }
             case SHELVES -> {
                 p.air(0, 1, 0, r, t, 0);
                 for (int v = 1; v <= t; v += 2) for (int u = 0; u <= r; u++) {
                     int k = p.roll(u, v, 0, 41, 6);
-                    p.set(u, v, 0, k == 0 ? "minecraft:barrel[facing=south]" : k == 1 ? "farmersdelight:wooden_basket[facing=up]|minecraft:composter" : k == 2 ? "supplementaries:book_pile_horizontal[books=4,facing=south]|minecraft:bookshelf"
+                    p.set(u, v, 0, k == 0 ? "chipped:metal_barrel[facing=south]" : k == 1 ? "farmersdelight:wooden_basket[facing=up]|minecraft:composter" : k == 2 ? "supplementaries:book_pile_horizontal[books=4,facing=south]|minecraft:bookshelf"
                             : k == 3 ? "supplementaries:jar[facing=south]|minecraft:decorated_pot" : k == 4 ? "allclear:supply_case[facing=south]" : "supplementaries:sack|minecraft:brown_wool");
                     if (k == 3) p.put(u, v, 0, "minecraft:glowstone_dust*6");
-                    if (v + 1 <= t) p.set(u, v + 1, 0, "minecraft:spruce_slab[type=top]");
+                    if (v + 1 <= t) p.set(u, v + 1, 0, "allclear:hull_plate_dark_slab[type=top]");
                 }
                 for (int u = 0; u <= r; u += 2) p.set(u, 0, 1, s.slab() + "[type=bottom]");
                 if (r > 0) p.fill(0, 1, 0, 0, t, 0, s.rib()).fill(0, 0, 1, 0, t, 1, "createdeco:industrial_iron_ladder[facing=south]|minecraft:ladder[facing=south]");
@@ -139,7 +139,7 @@ public final class Shells {
                 for (int u = 0; u <= r; u++) {
                     p.fill(u, 1, 0, u, t - 1, 0, "minecraft:iron_trapdoor[facing=south,open=true,half=bottom]").set(u, t, 0, s.slab() + "[type=top]");
                 }
-                p.set(m, 1, 0, "minecraft:barrel[facing=south]").fill(0, 0, 1, r, 0, 1, s.slab() + "[type=top]");
+                p.set(m, 1, 0, "chipped:metal_barrel[facing=south]").fill(0, 0, 1, r, 0, 1, s.slab() + "[type=top]");
             }
             case SWITCHES -> {
                 p.fill(0, 1, 0, r, t, 0, "factory_blocks:metalbox|minecraft:gray_concrete");
@@ -152,7 +152,7 @@ public final class Shells {
                 p.fill(0, 0, 1, r, 0, 1, "minecraft:gray_carpet");
             }
             case BOARD -> {
-                p.air(0, 2, 0, r, Math.min(3, t), 0).fill(0, 2, -1, r, 3, -1, "minecraft:stripped_oak_wood");
+                p.air(0, 2, 0, r, Math.min(3, t), 0).fill(0, 2, -1, r, 3, -1, s.back());
                 p.set(m, 2, 0, "supplementaries:notice_board[facing=south]|minecraft:oak_planks").set(0, 3, 0, "create:clipboard[face=wall,facing=south]|minecraft:tripwire_hook[facing=south]");
                 if (r > 1) p.hang(r, 2, 0, "minecraft:map", 0).hang(r, 3, 0, "minecraft:paper", 1).hang(0, 2, 0, "minecraft:paper", 7);
                 for (int u = 0; u <= r; u++) p.set(u, Math.min(4, t), 1, s.slab() + "[type=bottom]");
@@ -182,16 +182,16 @@ public final class Shells {
                 }
             }
             case SEAT -> {
-                p.air(0, 1, 0, r, t, 0).fill(0, 0, 0, r, 0, 0, "create:orange_seat|minecraft:spruce_slab").fill(0, 1, -1, r, t, -1, s.alt());
+                p.air(0, 1, 0, r, t, 0).fill(0, 0, 0, r, 0, 0, "create:orange_seat|allclear:hull_plate_dark_slab").fill(0, 1, -1, r, t, -1, s.alt());
                 p.fill(0, t, 0, r, t, 0, s.slab() + "[type=top]");
                 Lights.lamp(p.to(m, t - 1, 0), Lamp.SCONCE, 0);
-                p.set(0, 0, 0, "minecraft:barrel[facing=up]").set(0, 1, 0, "supplementaries:book_pile[books=2]|minecraft:candle").set(r, t - 1, 0, "minecraft:tripwire_hook[facing=south]");
+                p.set(0, 0, 0, "chipped:metal_barrel[facing=up]").set(0, 1, 0, "supplementaries:book_pile[books=2]|minecraft:candle").set(r, t - 1, 0, "minecraft:tripwire_hook[facing=south]");
             }
             case GREEN -> {
-                p.air(0, 1, 0, r, t, 0).fill(0, 1, 0, r, 1, 0, "supplementaries:planter|minecraft:rooted_dirt").fill(0, 1, 1, r, 1, 1, "minecraft:spruce_trapdoor[facing=south,open=true,half=bottom]");
+                p.air(0, 1, 0, r, t, 0).fill(0, 1, 0, r, 1, 0, "supplementaries:planter|minecraft:rooted_dirt").fill(0, 1, 1, r, 1, 1, "createdeco:industrial_iron_trapdoor[facing=south,open=true,half=bottom]");
                 String[] plants = {"minecraft:fern", "minecraft:azalea", "minecraft:sweet_berry_bush[age=3]", "minecraft:oxeye_daisy", "minecraft:flowering_azalea"};
                 for (int u = 0; u <= r; u++) p.set(u, 2, 0, plants[p.roll(u, 2, 0, 51, 5)]);
-                p.fill(0, t, 0, r, t, 0, "minecraft:ochre_froglight").fill(0, t, 1, r, t, 1, "minecraft:spruce_trapdoor[facing=south,open=true,half=top]");
+                p.fill(0, t, 0, r, t, 0, "minecraft:ochre_froglight").fill(0, t, 1, r, t, 1, "createdeco:industrial_iron_trapdoor[facing=south,open=true,half=top]");
             }
             case SCREEN -> {
                 p.air(0, 2, 0, r, Math.min(3, t), 0).fill(0, 2, -1, r, 3, -1, "allclear:black_glossy_panel");
@@ -316,10 +316,10 @@ public final class Shells {
             case RIBS -> {
                 p.fill(0, 1, 0, e, 1, f, s.face());
                 for (int u = 1; u <= e; u += 3) {
-                    p.fill(u, 0, 0, u, 0, f, "minecraft:stripped_spruce_log[axis=z]").set(u, -1, 0, "minecraft:spruce_stairs[facing=north,half=top]").set(u, -1, f, "minecraft:spruce_stairs[facing=south,half=top]");
+                    p.fill(u, 0, 0, u, 0, f, "allclear:hull_plate_orange").set(u, -1, 0, "allclear:hull_plate_dark_stairs[facing=north,half=top]").set(u, -1, f, "allclear:hull_plate_dark_stairs[facing=south,half=top]");
                     for (int d = 4; d < f - 1; d += 5) if ((u + d) % 2 == 0) Lights.lamp(p.to(u, -1, d), Lamp.PENDANT, 0);
                 }
-                for (int d = 2; d < f; d += 6) for (int u = 0; u <= e; u++) if (u % 3 != 1) p.set(u, 0, d, "minecraft:spruce_slab[type=top]");
+                for (int d = 2; d < f; d += 6) for (int u = 0; u <= e; u++) if (u % 3 != 1) p.set(u, 0, d, "allclear:hull_plate_dark_slab[type=top]");
             }
             case ROCK -> {
                 for (int u = 0; u <= e; u++) for (int d = 0; d <= f; d++) {
@@ -363,9 +363,9 @@ public final class Shells {
                 case PLATE -> way ? (k == 0 ? "allclear:hull_plate_grimy|minecraft:light_gray_concrete" : s.walk()) : line ? s.colour() : edge ? s.edge() : (u + d) % 4 == 0 ? "create:industrial_iron_block|minecraft:andesite" : s.work();
                 case TILES -> way ? s.walk() : line ? s.colour() : edge ? s.edge() : (u + d) % 2 == 0 ? "minecraft:quartz_bricks" : s.work();
                 case GRATE -> way ? s.walk() : line || edge ? s.edge() : "GRATE";
-                case WOOD -> way ? (k < 2 ? "minecraft:stripped_oak_wood" : "minecraft:oak_planks") : line ? "minecraft:stripped_spruce_wood" : edge ? "minecraft:dark_oak_planks" : u % 5 == 0 ? "minecraft:stripped_spruce_log[axis=z]" : "minecraft:spruce_planks";
+                case DECK -> line ? "allclear:hull_plate_orange" : edge ? "allclear:hull_plate_dark" : way ? (k < 2 ? "minecraft:light_gray_concrete" : "minecraft:polished_andesite") : u % 5 == 0 ? "createdeco:industrial_iron_sheet_metal|minecraft:gray_concrete" : "minecraft:gray_concrete";
                 case SLAB -> way ? s.walk() : line ? ((u + d) % 2 == 0 ? "minecraft:yellow_concrete" : "minecraft:black_concrete") : edge ? s.edge() : k < 2 ? "minecraft:andesite" : "minecraft:smooth_stone";
-                case RAILS -> way ? (d % 2 == 0 ? "minecraft:spruce_planks" : "minecraft:gravel") : line ? s.colour() : edge ? "minecraft:cobbled_deepslate" : k < 4 ? "minecraft:tuff" : s.work();
+                case RAILS -> way ? (d % 2 == 0 ? "createdeco:industrial_iron_sheet_metal|minecraft:polished_deepslate" : "minecraft:gravel") : line ? s.colour() : edge ? "minecraft:cobbled_deepslate" : k < 4 ? "minecraft:tuff" : s.work();
                 case STONE -> way ? (k < 3 ? "minecraft:coarse_dirt" : "minecraft:gravel") : edge ? "minecraft:cobbled_deepslate" : k < 4 ? "minecraft:tuff" : k < 6 ? "minecraft:andesite" : "minecraft:stone";
             };
             if (block.equals("GRATE")) {                         // a lit sump under a grating you can walk on
