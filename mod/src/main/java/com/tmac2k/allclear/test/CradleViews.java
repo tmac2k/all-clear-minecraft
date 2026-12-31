@@ -114,6 +114,50 @@ public final class CradleViews {
             });
         }
 
+        /** A box to draw; {@code own} is a picture stretched over it, or null for the block's own skin. */
+        private record Piece(AABB box, @javax.annotation.Nullable Tex own) {}
+
+        private Map<BlockPos, List<Piece>> hung;
+
+        /** What stands in a cell: the block's boxes, and the things laid or hung there (frames nobody sees, clothes on hooks). */
+        List<Piece> pieces(BlockState s, int[] c) {
+            if (hung == null) {
+                hung = new HashMap<>();
+                AABB all = new AABB(min.getX() - 1, min.getY() - 1, min.getZ() - 1, min.getX() + size[0] + 1, min.getY() + size[1] + 1, min.getZ() + size[2] + 1);
+                for (var f : level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, all)) {
+                    Tex t = Textures.item(f.getItem(), level);
+                    if (t == null) continue;
+                    Direction way = f.getDirection();
+                    double[] lo = {0.2, 0.2, 0.2}, hi = {0.8, 0.8, 0.8};
+                    int k = way.getAxis().ordinal();
+                    lo[k] = way.getAxisDirection().getStep() > 0 ? 0 : 0.94;
+                    hi[k] = lo[k] + 0.06;
+                    hung.computeIfAbsent(f.blockPosition(), x -> new ArrayList<>()).add(new Piece(new AABB(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]), t));
+                }
+                for (var a : level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, all)) for (var i : a.getArmorSlots()) {
+                    Tex t = i.isEmpty() ? null : Textures.item(i, level);
+                    if (t == null) continue;
+                    BlockPos at = BlockPos.containing(a.getX(), a.getY() + 1, a.getZ());
+                    double x = a.getX() - at.getX(), y = a.getY() + 0.7 - at.getY(), z = a.getZ() - at.getZ();
+                    boolean along = Direction.fromYRot(a.getYRot()).getAxis() == Direction.Axis.Z;
+                    hung.computeIfAbsent(at, q -> new ArrayList<>()).add(new Piece(along ? new AABB(x - 0.42, y, z - 0.1, x + 0.42, y + 0.85, z + 0.12) : new AABB(x - 0.1, y, z - 0.42, x + 0.12, y + 0.85, z + 0.42), t));
+                }
+            }
+            List<AABB> boxes = shape(s, c);
+            List<Piece> more = hung.get(min.offset(c[0], c[1], c[2]));
+            if (boxes.isEmpty() && more == null) return List.of();
+            List<Piece> out = new ArrayList<>();
+            for (AABB b : boxes) out.add(new Piece(b, null));
+            if (more != null) out.addAll(more);
+            return out;
+        }
+
+        /** The colour of a texture at a pixel; a thin rod or chain has no holes, whatever its texture says. */
+        static int pixel(Tex t, int i, double across, double up) {
+            int c = t.px[i];
+            return c >>> 24 < 100 && Math.min(across, up) < 0.36 ? t.mean : c;
+        }
+
         Tex skin(BlockState s, Direction side) {
             return skins.computeIfAbsent(s, k -> {
                 Tex[] all = new Tex[6];
@@ -148,10 +192,11 @@ public final class CradleViews {
                         c[uAxis] = u - 1;
                         c[vAxis] = v - 1;
                         BlockState s = state(c);
-                        List<AABB> boxes = shape(s, c);
+                        List<Piece> boxes = pieces(s, c);
                         if (boxes.isEmpty()) continue;
-                        Tex tex = skin(s, look.getOpposite());
-                        for (AABB b : boxes) {
+                        for (Piece one : boxes) {
+                            AABB b = one.box;
+                            Tex tex = one.own != null ? one.own : skin(s, look.getOpposite());
                             double[] lo = {b.minX, b.minY, b.minZ}, hi = {b.maxX, b.maxY, b.maxZ};
                             float depth = (float) (step + (sign > 0 ? lo[k] : 1 - hi[k]));
                             double ua = flipU ? 1 - hi[uAxis] : lo[uAxis], ub = flipU ? 1 - lo[uAxis] : hi[uAxis];
@@ -162,7 +207,8 @@ public final class CradleViews {
                                 for (int p = Math.max(0, a0); p < Math.min(PX, a1); p++) {
                                     int i = (pv + q) * W + pu + p;
                                     if (depth >= z[i]) continue;
-                                    int col = tex.px[q * 16 / PX * 16 + p * 16 / PX];
+                                    int col = one.own != null ? tex.px[Math.min(15, (q - b0) * 16 / (b1 - b0)) * 16 + Math.min(15, (p - a0) * 16 / (a1 - a0))]
+                                            : pixel(tex, q * 16 / PX * 16 + p * 16 / PX, ub - ua, vb - va);
                                     if (col >>> 24 < 100) continue;   // a hole in the texture: bars, ladders, webs
                                     z[i] = depth;
                                     rgb[i] = col & 0xFFFFFF;
@@ -264,10 +310,10 @@ public final class CradleViews {
                     for (int x = -1; x < w; x++) {
                         int[] c = {x, y, cz};
                         BlockState s = state(c);
-                        List<AABB> boxes = shape(s, c);
-                        for (AABB b : boxes)
+                        for (Piece one : pieces(s, c))
                             for (int f = 0; f < 3; f++) {
-                                Tex tex = skin(s, seen[f]);
+                                AABB b = one.box;
+                                Tex tex = one.own != null ? one.own : skin(s, seen[f]);
                                 // Walk the face finely enough that no screen pixel is missed.
                                 double p0 = f == 2 ? b.minZ : b.minX, p1 = f == 2 ? b.maxZ : b.maxX, q0 = f == 0 ? b.minZ : b.minY, q1 = f == 0 ? b.maxZ : b.maxY;
                                 int np = Math.max(1, (int) Math.ceil((p1 - p0) * 40)), nq = Math.max(1, (int) Math.ceil((q1 - q0) * 40));
@@ -278,7 +324,11 @@ public final class CradleViews {
                                         int sx = (int) Math.floor(ox + (X - Z) * A), sy = (int) Math.floor(oy + (X + Z) * B - Y * C);
                                         if (sx < 0 || sy < 0 || sx >= W || sy >= H) continue;
                                         int tu = Math.min(15, Math.max(0, (int) ((f == 2 ? 1 - p : p) * 16))), tv = Math.min(15, Math.max(0, (int) ((f == 0 ? q : 1 - q) * 16)));
-                                        int col = tex.px[tv * 16 + tu];
+                                        if (one.own != null) {   // its picture is stretched over it
+                                            tu = Math.min(15, (int) ((f == 2 ? np - 1 - i : i) * 16 / np));
+                                            tv = Math.min(15, (int) ((f == 0 ? j : nq - 1 - j) * 16 / nq));
+                                        }
+                                        int col = one.own != null ? tex.px[tv * 16 + tu] : pixel(tex, tv * 16 + tu, p1 - p0, q1 - q0);
                                         if (col >>> 24 < 100) continue;
                                         float near = (float) (X + Y * 0.875 + Z);   // along the line of sight of this projection
                                         int at = sy * W + sx;
@@ -327,6 +377,26 @@ public final class CradleViews {
     /** Reads block textures the short way: blockstate file, first matching model, the texture named for that side. */
     private static final class Textures {
         private static final Map<String, Tex> READ = new HashMap<>();
+
+        /** An item's own picture, dyed if it is; a block's item shows the block's side. */
+        @javax.annotation.Nullable
+        static Tex item(net.minecraft.world.item.ItemStack stack, ServerLevel level) {
+            if (stack.isEmpty()) return null;
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+            Tex t = null;
+            try {
+                var json = json(id.getNamespace(), "models/item/" + id.getPath() + ".json");
+                if (json != null && json.has("textures")) {
+                    String n = GsonHelper.getAsString(json.getAsJsonObject("textures"), "layer0", null);
+                    if (n != null) t = read(n);
+                }
+                if (t == null) t = read(id.getNamespace() + ":item/" + id.getPath());
+                if (t == null && stack.getItem() instanceof net.minecraft.world.item.BlockItem b) t = of(b.getBlock().defaultBlockState(), Direction.SOUTH, level);
+            } catch (RuntimeException ignored) {}
+            var dye = stack.get(net.minecraft.core.component.DataComponents.DYED_COLOR);
+            if (t != null && dye != null) t = tint(t, dye.rgb());
+            return t != null ? t : plain(0xFFB0A080);
+        }
 
         static Tex of(BlockState s, Direction side, ServerLevel level) {
             int map = 0xFF000000 | s.getMapColor(level, BlockPos.ZERO).col;
@@ -453,7 +523,7 @@ public final class CradleViews {
         private static Tex tint(Tex t, int by) {
             int[] px = t.px.clone();
             for (int i = 0; i < 256; i++)
-                px[i] = px[i] & 0xFF000000 | (px[i] >> 16 & 255) * (by >> 16 & 255) / 200 % 256 << 16 | Math.min(255, (px[i] >> 8 & 255) * (by >> 8 & 255) / 170) << 8 | Math.min(255, (px[i] & 255) * (by & 255) / 200);
+                px[i] = px[i] & 0xFF000000 | Math.min(255, (px[i] >> 16 & 255) * (by >> 16 & 255) / 200) << 16 | Math.min(255, (px[i] >> 8 & 255) * (by >> 8 & 255) / 170) << 8 | Math.min(255, (px[i] & 255) * (by & 255) / 200);
             return new Tex(px, by);
         }
     }

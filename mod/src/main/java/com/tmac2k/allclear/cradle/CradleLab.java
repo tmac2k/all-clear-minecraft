@@ -115,7 +115,8 @@ public final class CradleLab {
                 @Override
                 protected Class<?> loadClass(String n, boolean resolve) throws ClassNotFoundException {
                     synchronized (getClassLoadingLock(n)) {
-                        if (!n.startsWith(CradleLab.class.getPackageName() + ".CradleSpikes")) return super.loadClass(n, resolve);
+                        String own = CradleLab.class.getPackageName();
+                        if (!n.startsWith(own + ".CradleSpikes") && !n.startsWith(own + ".CradleKit") && !n.startsWith(own + ".kit.") && !n.contains(".test.CradleViews") && !n.contains(".test.CradleReport")) return super.loadClass(n, resolve);
                         Class<?> c = findLoadedClass(n);
                         if (c != null) return c;
                         try {
