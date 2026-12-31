@@ -30,6 +30,8 @@ public final class CradleSpikes {
         to.put("loop-hour", () -> new Loop(72_000, false));
         to.put("loop-full", () -> new Loop(24_000, true));
         to.put("tunneler", Tunneler::new);
+        to.put("tunneler-again", TunnelerAgain::new);
+        to.put("loop-hour-full", () -> new Loop(72_000, true));
         to.put("reactor-again", ReactorAgain::new);
     }
 
@@ -452,17 +454,20 @@ public final class CradleSpikes {
     // ---------------------------------------------------------------- S6: the Tunneler
 
     /** The real size of head on a plain frame, driving itself through deepslate on two axles. */
-    static final class Tunneler implements Check {
-        static final int CY = 6;
+    static class Tunneler implements Check {
+        /** The bore's centre over the floor: at 4 the wheels, eight apart, roll on the round hole's shoulders. Any higher and they meet rock. */
+        static final int CY = 4;
         Object body;
-        int woke;
-        double x0, y0, far;
+        int woke, parked;
+        double x0, y0, far, last = -99, stop;
         String note = "";
 
         public void start(CradleLab lab) {
             lab.hold(-24, -20, 100, 20);
             lab.fill(-20, -3, -10, 96, -1, 10, "minecraft:deepslate");
             lab.fill(14, 0, -10, 96, 16, 10, "minecraft:deepslate");
+            // It starts in the trough its own head would have cut.
+            lab.fill(8, -2, -3, 14, -1, 3, "minecraft:air");
             // The frame: a floor, a spine up to the head, a back wall.
             lab.fill(-7, 2, -2, 8, 2, 2, "allclear:hull_plate");
             lab.fill(-7, 3, -2, -4, 5, 2, "minecraft:iron_block");   // the head is heavy: without this it lies down on its nose
@@ -474,6 +479,7 @@ public final class CradleSpikes {
                 for (int z = -2; z <= 2; z++) lab.gen(x, 1, z, z == 0 ? "create:cogwheel[axis=z]" : "create:shaft[axis=z]");
                 lab.gen(x, 2, 0, "create:cogwheel[axis=z]");
                 engine(lab, x, 2, -1, "south", 0);
+                tag(lab, x, 2, -1, e -> e.putInt("BurnTime", 0));
                 for (int z : new int[]{-3, 3}) tag(lab, x, 1, z, t -> t.put("CurrentStack", CradleLab.item("offroad:large_tire", 1).save(lab.level.registryAccess())));
             }
             // The head: a cross and a ring of cutters round the bearing, and the drum that must be there to catch the ore.
@@ -488,13 +494,21 @@ public final class CradleSpikes {
             for (int y = -5; y <= 5; y++) for (int z = -5; z <= 5; z++) {
                 double r = Math.sqrt(y * y + z * z);
                 if (r > 5.4) continue;
-                lab.gen(10, CY + y, z, y == 1 && z == 0 ? "minecraft:barrel" : "allclear:hull_plate_dark");
+                lab.gen(10, CY + y, z, Math.abs(y) == 1 && Math.abs(z) == 1 ? "minecraft:barrel" : "allclear:hull_plate_dark");
                 boolean cut = r > 4.6 && (y + z & 1) == 0 || Math.abs(r - 2.5) < 0.4 && (y + z & 1) == 1 || r == 0;
                 if (cut) {
                     lab.gen(11, CY + y, z, "offroad:rockcutting_wheel[facing=east,axis_along_first=" + (y != 0) + "]");
                     cutters++;
                 }
             }
+            // The head itself passes through rock, so nothing would hold the frame back while a layer is still being cut, and
+            // the layer it missed then stops it for good. Two feelers beside the head rest on the rock until it is gone.
+            lab.fill(8, CY, -5, 8, CY, 5, "allclear:hull_plate");
+            for (int z : new int[]{-6, 6}) {
+                lab.fill(8, CY, z, 12, CY, z, "minecraft:chain[axis=x]");
+                glue(lab, 8, CY, z, 12, CY, z);
+            }
+            glue(lab, 8, CY, -6, 8, CY, 6);
             note = cutters + " cutters";
             glue(lab, -7, 1, -3, 9, CY + 1, 3);
             glue(lab, 10, CY - 5, -5, 11, CY + 5, 5);
@@ -515,6 +529,23 @@ public final class CradleSpikes {
         Object call(Object o, String m) throws ReflectiveOperationException { return com.tmac2k.allclear.skiff.SkiffPilot.call(o, m); }
 
         double coord(Object v, String axis) throws ReflectiveOperationException { return ((Number) v.getClass().getMethod(axis).invoke(v)).doubleValue(); }
+
+        net.minecraft.world.phys.Vec3 head(CradleLab lab) throws ReflectiveOperationException {
+            Object pose = call(body, "logicalPose");
+            return (net.minecraft.world.phys.Vec3) pose.getClass().getMethod("transformPosition", net.minecraft.world.phys.Vec3.class).invoke(pose, bearing(lab).getBlockPos().getCenter());
+        }
+
+        /** Lights or puts out the engines on the axles. */
+        void drive(CradleLab lab, boolean on) throws ReflectiveOperationException {
+            Object b = call(call(body, "getPlot"), "getBoundingBox");
+            for (var q : net.minecraft.core.BlockPos.betweenClosed((int) call(b, "minX"), (int) call(b, "minY"), (int) call(b, "minZ"), (int) call(b, "maxX"), (int) call(b, "maxY"), (int) call(b, "maxZ"))) {
+                if (!BuiltInRegistries.BLOCK.getKey(lab.level.getBlockState(q).getBlock()).getPath().equals("orange_portable_engine") || q.getY() > bearing(lab).getBlockPos().getY() - 2) continue;
+                var be = lab.level.getBlockEntity(q);
+                var tag = be.saveWithoutMetadata(lab.level.registryAccess());
+                tag.putInt("BurnTime", on ? 40_000 : 0);
+                be.loadWithComponents(tag, lab.level.registryAccess());
+            }
+        }
 
         @Nullable net.minecraft.world.level.block.entity.BlockEntity bearing(CradleLab lab) throws ReflectiveOperationException {
             Object b = call(call(body, "getPlot"), "getBoundingBox");
@@ -560,8 +591,9 @@ public final class CradleSpikes {
                 woke = t - 60;
             }
             t -= woke;
-            Object at = call(call(body, "logicalPose"), "position");
-            double x = coord(at, "x"), y = coord(at, "y");
+            // Where the head is, not the centre of mass: that jumps when the head starts to turn.
+            var here = head(lab);
+            double x = here.x, y = here.y;
             if (t == 60) {
                 x0 = x;
                 y0 = y;
@@ -575,11 +607,69 @@ public final class CradleSpikes {
                 note += ", head " + (tag.getBoolean("Running") ? "running" : "NOT running " + tag) + " at " + tag.getFloat("Speed") + " RPM, force " + tag.getCompound("Network").getFloat("Stress") + " of " + tag.getCompound("Network").getFloat("Capacity");
                 if (!tag.getBoolean("Running")) return "FAIL " + note;
             }
+            if (t == 400) drive(lab, true);
+            if (t < 400) return null;
             far = x - x0;
-            if (t == 200 || t % 1000 == 0) CradleLab.say(String.format("NOTE tunneler at %d s: moved %.1f, height %+.1f, turned %s", t / 20, far, y - y0, call(call(body, "logicalPose"), "orientation")));
-            if (far >= 50) return String.format("PASS dug %.0f blocks in %d s, height %+.1f; ", far, t / 20, y - y0) + note;
-            if (t > 14_000 || y - y0 < -8) return String.format("FAIL moved %.1f in %d s, height %+.1f; ", far, t / 20, y - y0) + note;
+            if (t % 2000 == 0) CradleLab.say(String.format("NOTE tunneler at %d s: moved %.1f, height %+.1f, turned %s", t / 20, far, y - y0, call(call(body, "logicalPose"), "orientation")));
+            // Not a hair further in twenty seconds: say what it has cut and what the head says.
+            if (t % 1200 == 0) {
+                if (far - last < 0.2) {
+                    var b = bearing(lab);
+                    var tag = b.saveWithoutMetadata(lab.level.registryAccess());
+                    CradleLab.say("NOTE head: stalled " + tag.getBoolean("Stalled") + ", turning " + tag.getFloat("RotationSpeed"));
+                    int front = (int) Math.floor(x - lab.at.getX()) + 2;
+                    for (int cut : new int[]{front - 1, front, front + 1, front + 2}) for (int v = 13; v >= -3; v--) {
+                        StringBuilder row = new StringBuilder();
+                        for (int z = -8; z <= 8; z++) row.append(lab.level.getBlockState(lab.p(cut, v, z)).isAir() ? '.' : '#');
+                        CradleLab.say("NOTE x " + cut + " y " + String.format("%3d ", v) + row);
+                    }
+                    return String.format("FAIL jammed after %.1f blocks at %d s; ", far, t / 20) + note;
+                }
+                last = far;
+            }
+            if (far >= 50 && parked == 0) {
+                drive(lab, false);
+                parked = t;
+            }
+            // Parked: engines out, and it must stay where it is.
+            if (parked != 0) {
+                if (t == parked + 100) stop = x;
+                if (t < parked + 700) return null;
+                Files.writeString(Path.of("tunneler.txt"), String.valueOf(x - lab.at.getX()));
+                return Math.abs(x - stop) < 0.3 ? String.format("PASS dug %.0f blocks in %d s, height %+.1f, parked and stayed; ", far, parked / 20, y - y0) + note
+                        : String.format("FAIL dug %.0f blocks but rolls when parked, %.1f in 30 s", far, x - stop);
+            }
+            if (t > 32_000 || y - y0 < -8) return String.format("FAIL moved %.1f in %d s, height %+.1f; ", far, t / 20, y - y0) + note;
             return null;
+        }
+    }
+
+    /** After a restart: still where it was parked, and it still digs. */
+    static final class TunnelerAgain extends Tunneler {
+        double was;
+
+        public void start(CradleLab lab) {
+            lab.hold(-24, -20, 100, 20);
+        }
+
+        @Nullable
+        public String tick(CradleLab lab, int t) throws Exception {
+            if (t < 200) return null;
+            if (t == 200) {
+                was = Double.parseDouble(Files.readString(Path.of("tunneler.txt")));
+                for (Object s : com.tmac2k.allclear.skiff.SkiffPilot.subLevels(lab.level)) {
+                    body = s;
+                    if (bearing(lab) != null) break;
+                    body = null;
+                }
+                if (body == null) return "FAIL it is gone";
+                double x = head(lab).x - lab.at.getX();
+                if (Math.abs(x - was) > 0.5) return String.format("FAIL it was parked at %.1f and is at %.1f", was, x);
+                drive(lab, true);
+            }
+            double x = head(lab).x - lab.at.getX();
+            if (x - was > 4) return String.format("PASS stood where it was parked, and dug on %.1f blocks", x - was);
+            return t > 6000 ? String.format("FAIL only %.1f blocks further; head %s", x - was, bearing(lab).saveWithoutMetadata(lab.level.registryAccess()).getBoolean("Running")) : null;
         }
     }
 }
