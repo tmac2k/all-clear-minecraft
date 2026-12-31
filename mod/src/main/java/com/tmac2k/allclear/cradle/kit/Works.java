@@ -158,4 +158,24 @@ public final class Works {
 
     /** A signal for a machine: power in that block while the switch is on. Put it beside a clutch, a lamp or a door. */
     public static void signal(Kit p, String id, String plain) { p.shows(0, 0, 0, id, plain, "minecraft:redstone_block"); }
+
+    // ---------------------------------------------------------------- stores
+
+    /**
+     * A drawer clad in the lab's plate, its front into the room, for 1, 2 or 4 kinds of thing. The mod draws one only with facing=down and
+     * its front in subfacing, and leaves an unclad framed one full of holes: always use this. A locked one keeps to its kinds when emptied.
+     */
+    public static void drawer(Kit p, int kinds, boolean locked, String... items) {
+        String id = "functionalstorage:framed_" + kinds + "[facing=down,subfacing=south,locked=";
+        p.set(0, 0, 0, id + "false]|minecraft:barrel[facing=south]").put(0, 0, 0, items).data(0, 0, 0, t -> {
+            var clad = new net.minecraft.nbt.CompoundTag();
+            clad.putString("particle", "allclear:hull_plate_dark");
+            clad.putString("side", "allclear:hull_plate_dark");
+            clad.putString("front", "allclear:hull_plate");
+            clad.putString("front_divider", "allclear:hull_plate_dark");
+            t.put("framedDrawerModelData", clad);
+            t.putBoolean("isLocked", locked);
+        });
+        if (locked) p.set(0, 0, 0, id + "true]|minecraft:barrel[facing=south]");
+    }
 }

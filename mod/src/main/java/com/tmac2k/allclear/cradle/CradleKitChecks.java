@@ -38,6 +38,7 @@ final class CradleKitChecks {
         to.put("kit-parts", KitParts::new);
         to.put("port", Port::new);
         to.put("port-again", PortAgain::new);
+        to.put("drawers", Drawers::new);
         to.put("switches", Switches::new);
         to.put("switches-again", SwitchesAgain::new);
     }
@@ -429,6 +430,36 @@ final class CradleKitChecks {
                 want(lab, 0, false, "turned off after a restart");
             }
             return t < 35 ? null : bad.isEmpty() ? "PASS as they were left, and still working" : "FAIL " + bad;
+        }
+    }
+
+    /** The clad drawer on all four walls: its front the right way, its cladding kept, and a locked one true to its kind when emptied. */
+    static final class Drawers implements CradleLab.Check {
+        @Override
+        public void start(CradleLab lab) { lab.hold(-8, -8, 8, 8); }
+
+        @Override
+        public String tick(CradleLab lab, int t) {
+            Direction[] out = {Direction.SOUTH, Direction.WEST, Direction.NORTH, Direction.EAST};
+            if (t == 5) {
+                Builder b = Builder.live(lab.level, new net.minecraft.world.level.levelgen.structure.BoundingBox(lab.at.getX() - 8, lab.level.getMinBuildHeight(), lab.at.getZ() - 8, lab.at.getX() + 8, lab.level.getMaxBuildHeight() - 1, lab.at.getZ() + 8), lab.at.atY(0), net.minecraft.world.level.block.Rotation.NONE);
+                for (int i = 0; i < 4; i++) Works.drawer(Kit.at(b, i * 2 - 3, lab.at.getY() + 2, 0, out[i]), new int[]{1, 2, 4, 1}[i], i != 3, "minecraft:flint*12", "minecraft:iron_nugget*1");
+            }
+            if (t < 20) return null;
+            Set<String> bad = new TreeSet<>();
+            for (int i = 0; i < 4; i++) {
+                BlockPos r = new BlockPos(i * 2 - 3, 2, 0);
+                String s = lab.level.getBlockState(lab.at.offset(r)).toString();
+                if (!s.contains("subfacing=" + out[i].getName()) || !s.contains("facing=down")) bad.add(i + " stands wrong: " + s);
+                String data = lab.level.getBlockEntity(lab.at.offset(r)).saveWithoutMetadata(lab.level.registryAccess()).toString();
+                if (!data.contains("side:\"allclear:hull_plate_dark\"")) bad.add(i + " lost its cladding: " + data);
+                var h = lab.items(r.getX(), r.getY(), r.getZ(), null);
+                if (h.getStackInSlot(0).getCount() != 12) bad.add(i + " holds " + h.getStackInSlot(0));
+                h.extractItem(0, 64, false);
+                var left = h.insertItem(0, CradleLab.item("minecraft:dirt", 1), false);
+                if ((i != 3) != (left.getCount() == 1)) bad.add(i + (i != 3 ? " is locked and took dirt" : " is not locked and refused dirt"));
+            }
+            return verdict(bad, "four drawers");
         }
     }
 
