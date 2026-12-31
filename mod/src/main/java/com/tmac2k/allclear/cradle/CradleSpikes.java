@@ -445,13 +445,18 @@ public final class CradleSpikes {
         }
     }
 
+    static float speedOf(net.minecraft.world.level.block.entity.BlockEntity be) {
+        return be.saveWithoutMetadata(be.getLevel().registryAccess()).getFloat("Speed");
+    }
+
     // ---------------------------------------------------------------- S6: the Tunneler
 
     /** The real size of head on a plain frame, driving itself through deepslate on two axles. */
     static final class Tunneler implements Check {
         static final int CY = 6;
         Object body;
-        double x0, y0, far, best;
+        int woke;
+        double x0, y0, far;
         String note = "";
 
         public void start(CradleLab lab) {
@@ -459,10 +464,11 @@ public final class CradleSpikes {
             lab.fill(-20, -3, -10, 96, -1, 10, "minecraft:deepslate");
             lab.fill(14, 0, -10, 96, 16, 10, "minecraft:deepslate");
             // The frame: a floor, a spine up to the head, a back wall.
-            lab.fill(0, 2, -2, 10, 2, 2, "allclear:hull_plate");
+            lab.fill(-7, 2, -2, 8, 2, 2, "allclear:hull_plate");
+            lab.fill(-7, 3, -2, -4, 5, 2, "minecraft:iron_block");   // the head is heavy: without this it lies down on its nose
             lab.fill(8, 3, 0, 8, CY - 1, 0, "allclear:hull_plate");
             lab.gen(0, 3, 0, "simulated:physics_assembler[face=floor,facing=east]");
-            for (int x : new int[]{1, 7}) {
+            for (int x : new int[]{-5, 1, 7}) {
                 lab.gen(x, 1, -3, "offroad:wheel_mount[facing=north]");
                 lab.gen(x, 1, 3, "offroad:wheel_mount[facing=south]");
                 for (int z = -2; z <= 2; z++) lab.gen(x, 1, z, z == 0 ? "create:cogwheel[axis=z]" : "create:shaft[axis=z]");
@@ -472,8 +478,11 @@ public final class CradleSpikes {
             }
             // The head: a cross and a ring of cutters round the bearing, and the drum that must be there to catch the ore.
             lab.gen(9, CY, 0, "offroad:borehead_bearing[facing=east,axis_along_first=false]");
-            engine(lab, 9, CY, -1, "south", 0);
-            engine(lab, 9, CY, 1, "north", 1);
+            // 17 cutters at 32 RPM ask for more than two engines give.
+            for (int dy = -1; dy <= 1; dy++) {
+                lab.gen(9, CY + dy, -1, "create:cogwheel[axis=z]");
+                engine(lab, 9, CY + dy, -2, "south", dy == 0 ? 0 : 1);
+            }
             lab.fill(8, CY, -1, 8, CY, 1, "allclear:hull_plate");
             int cutters = 0;
             for (int y = -5; y <= 5; y++) for (int z = -5; z <= 5; z++) {
@@ -487,7 +496,7 @@ public final class CradleSpikes {
                 }
             }
             note = cutters + " cutters";
-            glue(lab, 0, 1, -3, 9, CY, 3);
+            glue(lab, -7, 1, -3, 9, CY + 1, 3);
             glue(lab, 10, CY - 5, -5, 11, CY + 5, 5);
         }
 
@@ -514,6 +523,22 @@ public final class CradleSpikes {
             return null;
         }
 
+        /** What each engine and the head are doing, for when something stands still. */
+        void parts(CradleLab lab, String when) throws ReflectiveOperationException {
+            Iterable<net.minecraft.core.BlockPos> all;
+            if (body == null) all = net.minecraft.core.BlockPos.betweenClosed(lab.p(-1, 0, -6), lab.p(12, 12, 6));
+            else {
+                Object b = call(call(body, "getPlot"), "getBoundingBox");
+                all = net.minecraft.core.BlockPos.betweenClosed((int) call(b, "minX"), (int) call(b, "minY"), (int) call(b, "minZ"), (int) call(b, "maxX"), (int) call(b, "maxY"), (int) call(b, "maxZ"));
+            }
+            for (var q : all) {
+                var s = lab.level.getBlockState(q);
+                String n = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+                if (!n.contains("engine") && !n.contains("bearing") && !n.contains("wheel_mount")) continue;
+                CradleLab.say("NOTE " + when + " " + s + " " + (lab.level.getBlockEntity(q) == null ? "nothing inside" : lab.level.getBlockEntity(q).saveWithoutMetadata(lab.level.registryAccess())) + " ticks " + lab.level.shouldTickBlocksAt(q));
+            }
+        }
+
         @Nullable
         public String tick(CradleLab lab, int t) throws Exception {
             if (t == 20) {
@@ -526,7 +551,15 @@ public final class CradleSpikes {
                 body = now.get(now.size() - 1);
                 note += String.format(", mass %.0f", (double) call(call(body, "getMassTracker"), "getMass"));
             }
+            // Its machinery sleeps until the place it now lives in has woken.
             if (t < 60) return null;
+            if (woke == 0) {
+                var b = bearing(lab);
+                if (b == null) return "FAIL the head was left behind";
+                if (com.tmac2k.allclear.cradle.CradleSpikes.speedOf(b) == 0) return t > 2000 ? "FAIL its engines never woke" : null;
+                woke = t - 60;
+            }
+            t -= woke;
             Object at = call(call(body, "logicalPose"), "position");
             double x = coord(at, "x"), y = coord(at, "y");
             if (t == 60) {
@@ -543,7 +576,7 @@ public final class CradleSpikes {
                 if (!tag.getBoolean("Running")) return "FAIL " + note;
             }
             far = x - x0;
-            if (t % 1000 == 0) CradleLab.say(String.format("NOTE tunneler at %d s: moved %.1f, height %+.1f", t / 20, far, y - y0));
+            if (t == 200 || t % 1000 == 0) CradleLab.say(String.format("NOTE tunneler at %d s: moved %.1f, height %+.1f, turned %s", t / 20, far, y - y0, call(call(body, "logicalPose"), "orientation")));
             if (far >= 50) return String.format("PASS dug %.0f blocks in %d s, height %+.1f; ", far, t / 20, y - y0) + note;
             if (t > 14_000 || y - y0 < -8) return String.format("FAIL moved %.1f in %d s, height %+.1f; ", far, t / 20, y - y0) + note;
             return null;
