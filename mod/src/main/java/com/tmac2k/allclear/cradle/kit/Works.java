@@ -93,7 +93,7 @@ public final class Works {
     public static void hookups(Kit p) {
         p.fill(0, 1, 0, 1, 2, 0, "allclear:hull_plate_dark").set(0, 1, 1, "createaddition:connector[facing=north]|minecraft:lightning_rod[facing=south]");
         p.set(1, 1, 0, "create:copper_casing|minecraft:copper_block").set(1, 1, 1, "create:copper_valve_handle[facing=south]|minecraft:lever[facing=south]");
-        p.set(0, 2, 0, "create:andesite_encased_shaft[axis=z]|minecraft:andesite").set(0, 2, 1, "create:shaft[axis=z]|minecraft:lightning_rod[facing=south]");
+        p.set(0, 2, 0, "create:brass_encased_shaft[axis=z]|minecraft:cut_copper").set(0, 2, 1, "create:shaft[axis=z]|minecraft:lightning_rod[facing=south]");
         p.set(1, 2, 0, "minecraft:orange_concrete").set(1, 2, 1, "createdeco:decal_electrical[face=wall,facing=south]|minecraft:stone_button[facing=south]");
     }
 
