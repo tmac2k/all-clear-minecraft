@@ -139,7 +139,7 @@ public final class Shells {
                 for (int u = 0; u <= r; u++) {
                     p.fill(u, 1, 0, u, t - 1, 0, "minecraft:iron_trapdoor[facing=south,open=true,half=bottom]").set(u, t, 0, s.slab() + "[type=top]");
                 }
-                p.set(m, 1, 0, "allclear:port_locker[facing=south]").fill(0, 0, 1, r, 0, 1, s.slab() + "[type=top]");
+                p.set(m, 1, 0, "minecraft:barrel[facing=south]").fill(0, 0, 1, r, 0, 1, s.slab() + "[type=top]");
             }
             case SWITCHES -> {
                 p.fill(0, 1, 0, r, t, 0, "factory_blocks:metalbox|minecraft:gray_concrete");

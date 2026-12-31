@@ -286,7 +286,7 @@ public final class Props {
             for (int u = 0; u < 4; u++) {
                 p.set(u, 2, 0, "allclear:hull_plate_dark_slab[type=bottom]");
                 if (u % 3 == 0) {
-                    p.set(u, 0, 0, u == 0 ^ k == 2 ? "allclear:port_locker[facing=south]" : "minecraft:barrel[facing=south]").set(u, 1, 0, "allclear:port_locker[facing=south]");
+                    p.set(u, 0, 0, "minecraft:barrel[facing=south]").set(u, 1, 0, "minecraft:barrel[facing=south]");
                     continue;
                 }
                 // The middle two have real doors, with somebody's things on the wall behind.
