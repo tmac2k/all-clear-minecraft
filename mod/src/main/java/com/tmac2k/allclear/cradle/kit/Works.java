@@ -166,16 +166,25 @@ public final class Works {
      * its front in subfacing, and leaves an unclad framed one full of holes: always use this. A locked one keeps to its kinds when emptied.
      */
     public static void drawer(Kit p, int kinds, boolean locked, String... items) {
-        String id = "functionalstorage:framed_" + kinds + "[facing=down,subfacing=south,locked=";
-        p.set(0, 0, 0, id + "false]|minecraft:barrel[facing=south]").put(0, 0, 0, items).data(0, 0, 0, t -> {
+        // Locked from the start: the mod reads that once. A locked empty one takes nothing, so what it holds is written straight in.
+        p.set(0, 0, 0, "functionalstorage:framed_" + kinds + "[facing=down,subfacing=south,locked=" + locked + "]|minecraft:barrel[facing=south]").data(0, 0, 0, t -> {
             var clad = new net.minecraft.nbt.CompoundTag();
             clad.putString("particle", "allclear:hull_plate_dark");
             clad.putString("side", "allclear:hull_plate_dark");
             clad.putString("front", "allclear:hull_plate");
             clad.putString("front_divider", "allclear:hull_plate_dark");
             t.put("framedDrawerModelData", clad);
-            t.putBoolean("isLocked", locked);
+            var all = new net.minecraft.nbt.CompoundTag();
+            for (int i = 0; i < Math.min(kinds, items.length); i++) {
+                var what = Kit.item(items[i]);
+                if (what.isEmpty()) continue;
+                var one = new net.minecraft.nbt.CompoundTag();
+                one.putInt("Amount", what.getCount());
+                one.put("Stack", what.copyWithCount(1).save(net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY)));
+                all.put(Integer.toString(i), one);
+            }
+            if (!t.contains("handler")) t.put("handler", new net.minecraft.nbt.CompoundTag());
+            t.getCompound("handler").put("BigItems", all);
         });
-        if (locked) p.set(0, 0, 0, id + "true]|minecraft:barrel[facing=south]");
     }
 }

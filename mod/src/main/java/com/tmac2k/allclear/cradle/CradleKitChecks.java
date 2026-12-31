@@ -457,7 +457,7 @@ final class CradleKitChecks {
                 if (h.getStackInSlot(0).getCount() != 12) bad.add(i + " holds " + h.getStackInSlot(0));
                 h.extractItem(0, 64, false);
                 var left = h.insertItem(0, CradleLab.item("minecraft:dirt", 1), false);
-                if ((i != 3) != (left.getCount() == 1)) bad.add(i + (i != 3 ? " is locked and took dirt" : " is not locked and refused dirt"));
+                if ((i != 3) != (left.getCount() == 1)) bad.add(i + (i != 3 ? " is locked and took dirt: " + data : " is not locked and refused dirt"));
             }
             return verdict(bad, "four drawers");
         }
