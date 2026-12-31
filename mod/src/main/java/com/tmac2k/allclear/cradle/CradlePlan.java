@@ -166,12 +166,12 @@ public final class CradlePlan {
         LINKS.add(new Link("T5", "T12", "the ladder"));
     }
 
-    /** A Works room's door on the Spine, and the five ports beside it, always in the same places. */
+    /** A Works room's door on the Spine, and the five ports beside it, always in the same places: things at the floor, the rest over the port's frame. */
     private static void works(String id, int x, int z, int wide) {
         doorZ("P1", id, x, z, wide, WORKS, 4);
         int l = x - 2, r = x + wide + 1;
-        for (Object[] p : new Object[][]{{Kind.ITEMS_IN, l, 71}, {Kind.ITEMS_OUT, r, 71}, {Kind.SHAFT, l, 73}, {Kind.WATER, r, 73}, {Kind.POWER, l, 75}})
-            PORTS.add(new Port(id, (Kind) p[0], new Box((int) p[1], (int) p[2], z, (int) p[1], (int) p[2], z + 1)));
+        for (Object[] p : new Object[][]{{Kind.ITEMS_IN, l, 70, 71}, {Kind.ITEMS_OUT, r, 70, 71}, {Kind.SHAFT, l, 74, 74}, {Kind.WATER, r, 74, 74}, {Kind.POWER, l, 76, 76}})
+            PORTS.add(new Port(id, (Kind) p[0], new Box((int) p[1], (int) p[2], z, (int) p[1], (int) p[3], z + 1)));
     }
 
     /** The boxes of a card or a lift. */

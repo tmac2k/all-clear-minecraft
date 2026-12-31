@@ -1,0 +1,334 @@
+package com.tmac2k.allclear.cradle;
+
+import com.tmac2k.allclear.cradle.CradlePlan.Box;
+import com.tmac2k.allclear.cradle.kit.Kit;
+import com.tmac2k.allclear.cradle.kit.Works;
+import com.tmac2k.allclear.test.CradleReport;
+import com.tmac2k.allclear.test.CradleViews;
+import com.tmac2k.allclear.worldgen.Builder;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * Checks of finished rooms, one by one, in rock and with a piece of the hall outside:
+ * <ul>
+ * <li>{@code room-W2}: drawn a chunk at a time as the world does it, the twelve measures, loose blocks, and pictures: seven paper views and the eye-level ones.
+ * <li>{@code turned-W2}: the same with the site turned a quarter, no pictures.
+ * <li>{@code port-W2}: things asked for come in from the trunk, things put in the barrel go out.
+ * <li>{@code line-W2}: one click starts the room's line; it makes things, stops when full, goes on when emptied, stops on a second click. {@code line-W2-hour}: an hour of it. {@code line-W2-turned}: a turned one.
+ * </ul>
+ */
+public final class CradleRoomChecks {
+    private CradleRoomChecks() {}
+
+    static void add(Map<String, Supplier<CradleLab.Check>> to) {
+        for (String id : CradleRooms.SPECS.keySet()) {
+            to.put("room-" + id, () -> new Report(id, Rotation.NONE));
+            to.put("turned-" + id, () -> new Report(id, Rotation.CLOCKWISE_90));
+            if (id.startsWith("W")) to.put("port-" + id, () -> new Port(id));
+            if (CradleRooms.SPECS.get(id).line == null) continue;
+            to.put("line-" + id, () -> new Line(id, Rotation.NONE, 9_600));
+            to.put("line-" + id + "-turned", () -> new Line(id, Rotation.COUNTERCLOCKWISE_90, 9_600));
+            to.put("line-" + id + "-hour", () -> new Line(id, Rotation.NONE, 72_000));
+        }
+    }
+
+    /** A room standing in rock, where the site would put it: same height, same place in its chunks. */
+    abstract static class Standing implements CradleLab.Check {
+        final String id;
+        final Rotation site;
+        final Box box;
+        final CradleSpec spec;
+        CradleLab lab;
+        BlockPos origin;
+        final Set<ChunkPos> held = new HashSet<>();
+
+        Standing(String id, Rotation site) {
+            this.id = id;
+            this.site = site;
+            box = CradlePlan.CARDS.get(id).box();
+            spec = CradleRooms.SPECS.get(id);
+        }
+
+        /** Lab coordinates to the world's. */
+        BlockPos at(int x, int y, int z) { return origin.offset(new BlockPos(x, y, z).rotate(site)); }
+
+        BlockPos at(BlockPos p) { return at(p.getX(), p.getY(), p.getZ()); }
+
+        /** Which side of the hall: its door looks south, or north. */
+        boolean north() { return box.z0() < 112; }
+
+        List<ChunkPos> chunks(int by) {
+            BlockPos a = at(box.x0() - by, 0, box.z0() - by), b = at(box.x1() + by, 0, box.z1() + by);
+            List<ChunkPos> out = new ArrayList<>();
+            for (int x = Math.min(a.getX(), b.getX()) >> 4; x <= Math.max(a.getX(), b.getX()) >> 4; x++)
+                for (int z = Math.min(a.getZ(), b.getZ()) >> 4; z <= Math.max(a.getZ(), b.getZ()) >> 4; z++) out.add(new ChunkPos(x, z));
+            return out;
+        }
+
+        @Override
+        public void start(CradleLab lab) {
+            this.lab = lab;
+            origin = lab.at.atY(0).offset(new BlockPos(-(box.x0() & ~15), 0, -(box.z0() & ~15)).rotate(site));
+            BlockPos a = at(box.x0() - 28, 0, box.z0() - 28).subtract(lab.at), b = at(box.x1() + 28, 0, box.z1() + 28).subtract(lab.at);
+            lab.hold(Math.min(a.getX(), b.getX()), Math.min(a.getZ(), b.getZ()), Math.max(a.getX(), b.getX()), Math.max(a.getZ(), b.getZ()));
+            held.addAll(chunks(28));
+        }
+
+        /** Done with: its machines must not run on under the next check. */
+        String done(String answer) {
+            for (ChunkPos c : held) lab.level.setChunkForced(c.x, c.z, false);
+            return answer;
+        }
+
+        Builder chunk(ChunkPos c) {
+            return Builder.live(lab.level, new BoundingBox(c.getMinBlockX(), lab.level.getMinBuildHeight(), c.getMinBlockZ(), c.getMaxBlockX(), lab.level.getMaxBuildHeight() - 1, c.getMaxBlockZ()), origin, site);
+        }
+
+        Builder all() {
+            BlockPos a = at(box.x0() - 28, 0, box.z0() - 28), b = at(box.x1() + 28, 0, box.z1() + 28);
+            return Builder.live(lab.level, BoundingBox.fromCorners(a.atY(lab.level.getMinBuildHeight()), b.atY(lab.level.getMaxBuildHeight() - 1)), origin, site);
+        }
+
+        void draw() {
+            // Whatever an earlier try left switched on.
+            for (String s : CradleControls.allOn(lab.level, id + ":")) CradleControls.turn(lab.level, s, false, BlockPos.ZERO, null);
+            spec.then.forEach(CradleControls::hears);
+            int far = 14;
+            for (ChunkPos c : chunks(far)) {
+                Builder b = chunk(c);
+                CradleRooms.box(b, box.x0() - far, box.y0() - 6, box.z0() - far, box.x1() + far, box.y1() + 5, box.z1() + far, Kit.state("minecraft:deepslate"));
+                if (id.startsWith("W")) {
+                    CradleRooms.box(b, box.x0() - 2, 70, 112, box.x1() + 2, 76, 120, Kit.state("minecraft:air"));
+                    CradleRooms.box(b, box.x0() - 2, 69, 112, box.x1() + 2, 69, 120, Kit.state("minecraft:light_gray_concrete"));
+                    for (int x = box.x0(); x <= box.x1(); x += 6) CradleRooms.box(b, x, 77, 116, x, 77, 116, Kit.state("minecraft:ochre_froglight"));
+                }
+            }
+            // In a muddled order, as the land really loads.
+            List<ChunkPos> todo = new ArrayList<>(chunks(3));
+            java.util.Collections.shuffle(todo, new java.util.Random(7));
+            for (ChunkPos c : todo) CradleRooms.room(chunk(c), id);
+            for (var w : spec.whole) w.draw().accept(all());
+            // The hall's line shaft: 64 turns a minute at every room's shaft port.
+            if (id.startsWith("W")) for (var p : CradlePlan.PORTS) if (p.room().equals(id) && p.kind() == CradlePlan.Kind.SHAFT) {
+                int z = north() ? p.gap().z1() + 1 : p.gap().z0() - 1;
+                Kit.at(all(), p.gap().x0(), p.gap().y0(), z, Direction.SOUTH).set(0, 0, 0, "create:creative_motor[facing=" + (north() ? "north" : "south") + "]");
+                BlockPos m = at(p.gap().x0(), p.gap().y0(), z).subtract(lab.at);
+                CradleSpikes.tag(lab, m.getX(), m.getY(), m.getZ(), t -> t.putInt("ScrollValue", 64));
+            }
+        }
+
+        /** A bare-handed right click by some player, from the room's side. */
+        void click(BlockPos where) {
+            BlockPos r = at(where).subtract(lab.at);
+            lab.use(r.getX(), r.getY(), r.getZ(), Direction.UP);
+        }
+
+        int count(BlockPos where, String item) {
+            BlockPos r = at(where).subtract(lab.at);
+            return lab.count(r.getX(), r.getY(), r.getZ(), item);
+        }
+
+        int spilt() {
+            return lab.level.getEntitiesOfClass(ItemEntity.class, AABB.encapsulatingFullBlocks(at(box.x0() - 1, box.y0() - 5, box.z0() - 1), at(box.x1() + 1, box.y1() + 1, box.z1() + 1))).stream().mapToInt(e -> e.getItem().getCount()).sum();
+        }
+
+        /** The hand at one of the room's two item ports. */
+        Kit port(CradlePlan.Kind kind) {
+            for (var p : CradlePlan.PORTS) if (p.room().equals(id) && p.kind() == kind)
+                return Kit.at(all(), p.gap().x0(), box.y0(), north() ? box.z1() : box.z0(), north() ? Direction.NORTH : Direction.SOUTH);
+            throw new IllegalStateException("no port");
+        }
+    }
+
+    static final class Report extends Standing {
+        Report(String id, Rotation site) { super(id, site); }
+
+        @Override
+        public String tick(CradleLab lab, int t) throws Exception {
+            if (t == 1) draw();
+            if (t < 140) return null;
+            Set<String> bad = new TreeSet<>();
+            List<CradleReport.Target> targets = new ArrayList<>();
+            for (var d : CradlePlan.DOORS) if (d.a().equals(id) || d.b().equals(id)) targets.add(new CradleReport.Target("door", at((d.gap().x0() + d.gap().x1()) / 2, d.gap().y0(), north() ? d.gap().z0() : d.gap().z1())));
+            for (var p : CradlePlan.PORTS) if (p.room().equals(id) && (p.kind() == CradlePlan.Kind.ITEMS_IN || p.kind() == CradlePlan.Kind.ITEMS_OUT))
+                targets.add(new CradleReport.Target(p.kind() == CradlePlan.Kind.ITEMS_IN ? "port in" : "port out", at(p.gap().x0(), box.y0(), north() ? box.z1() - 3 : box.z0() + 3)));
+            for (var l : CradlePlan.LIFTS) if (l.people() && l.stops().contains(id)) targets.add(new CradleReport.Target("lift", at(l.box().x0() + 1, box.y0(), l.box().z0() < 112 ? l.box().z1() + 2 : l.box().z0() - 2)));
+            for (var s : spec.targets) targets.add(new CradleReport.Target(s.name(), at(s.at())));
+            List<CradleReport.Clear> clear = new ArrayList<>();
+            for (var c : spec.clear) {
+                BlockPos a = at(c.box().x0(), c.box().y0(), c.box().z0()), b = at(c.box().x1(), c.box().y1(), c.box().z1());
+                clear.add(new CradleReport.Clear(new BlockPos(Math.min(a.getX(), b.getX()), a.getY(), Math.min(a.getZ(), b.getZ())), new BlockPos(Math.max(a.getX(), b.getX()), b.getY(), Math.max(a.getZ(), b.getZ())), c.why()));
+            }
+            var allowed = new HashSet<>(spec.allowed);
+            BlockPos a = at(box.x0(), box.y0(), box.z0()), z = at(box.x1(), box.y1(), box.z1());
+            var res = CradleReport.run(lab.level, new CradleReport.Room(id, a, z, CradlePlan.CARDS.get(id).key(), DRESSING.getOrDefault(id, 0), clear, targets, allowed, List.copyOf(Kit.MISSING)));
+            for (var line : res.lines()) {
+                CradleLab.say("NOTE " + line);
+                if (!line.pass()) bad.add("measure " + line.no());
+            }
+            for (String s : Kit.WRONG) bad.add("wrong: " + s);
+            int loose = 0, off = 0;
+            for (BlockPos q : BlockPos.betweenClosed(a, z)) {
+                var state = lab.level.getBlockState(q);
+                if (state.isAir()) continue;
+                String l = CradleKitChecks.loose(lab.level, q.immutable());
+                BlockPos in = q.subtract(origin).rotate(site == Rotation.NONE ? site : Rotation.values()[4 - site.ordinal() & 3]);
+                if (l != null && loose++ < 12) CradleLab.say("NOTE touches nothing at " + in.toShortString() + ": " + l);
+                if (!state.canSurvive(lab.level, q) && off++ < 12) CradleLab.say("NOTE will fall off at " + in.toShortString() + ": " + state);
+            }
+            if (loose > 0) bad.add(loose + " blocks touch nothing");
+            if (off > 0) bad.add(off + " blocks will fall off");
+            if (spilt() > 0) bad.add(spilt() + " items lying about");
+            if (site == Rotation.NONE) {
+                CradleViews.draw(lab.level, "room_" + id, a, z, CradleKitChecks.PICTURES);
+                CradleViews.eyes(lab.level, "room_" + id, a, z, eyes(), CradleKitChecks.PICTURES);
+            }
+            return done(CradleKitChecks.verdict(bad, "all twelve measures"));
+        }
+
+        /** The six places every room is judged from, and the builder's own. */
+        List<CradleViews.Eye> eyes() {
+            int y = box.y0(), mx = (box.x0() + box.x1()) / 2, mz = (box.z0() + box.z1()) / 2;
+            BlockPos mid = at(mx, y + 1, mz), hero = spec.hero == null ? mid : at(spec.hero);
+            List<CradleViews.Eye> out = new ArrayList<>();
+            for (var d : CradlePlan.DOORS) if (d.a().equals(id) || d.b().equals(id)) {
+                out.add(new CradleViews.Eye("1-door", at((d.gap().x0() + d.gap().x1()) / 2, y, north() ? d.gap().z0() : d.gap().z1()), hero));
+                out.add(new CradleViews.Eye("2-middle-to-door", at(mx, y, mz), at((d.gap().x0() + d.gap().x1()) / 2, y + 1, north() ? d.gap().z0() : d.gap().z1())));
+                break;
+            }
+            int i = 3;
+            for (int[] c : new int[][]{{box.x0() + 1, box.z0() + 1}, {box.x1() - 1, box.z0() + 1}, {box.x0() + 1, box.z1() - 1}, {box.x1() - 1, box.z1() - 1}})
+                out.add(new CradleViews.Eye(i++ + "-" + (c[1] < mz ? "north" : "south") + (c[0] < mx ? "west" : "east"), at(c[0], y, c[1]), mid));
+            for (var v : spec.views) out.add(new CradleViews.Eye(i++ + "-" + v.name(), at(v.from()), at(v.to())));
+            return out;
+        }
+    }
+
+    /** The card's numbers for the rooms that have a card with one. */
+    static final Map<String, Integer> DRESSING = Map.of("W2", 440, "W7", 340);
+
+    static final class Port extends Standing {
+        Port(String id) { super(id, Rotation.NONE); }
+
+        @Override
+        public String tick(CradleLab lab, int t) throws Exception {
+            boolean right = !north();                            // the trunk runs east
+            int lane = north() ? 114 : 118, x0 = box.x0() - 2, x1 = box.x1() + 2;
+            Kit in = null, out = null;
+            if (t == 1) {
+                draw();
+                in = port(CradlePlan.Kind.ITEMS_IN);
+                out = port(CradlePlan.Kind.ITEMS_OUT);
+                int pi = in.spot(right ? 1 : -1, 0, 0).getX(), po = out.spot(right ? -1 : 1, 0, 0).getX();
+                Kit k = Kit.at(all(), 0, 68, lane, Direction.SOUTH);
+                for (int x = x0; x <= x1; x++) k.set(x, 0, 0, "create:belt[facing=east,slope=horizontal,casing=false,part=" + (x == x0 ? "start" : x == x1 ? "end" : x == pi || x == po ? "pulley" : "middle") + "]").set(x, 1, 0, "minecraft:air");
+                k.set(x0, 0, 1, "create:creative_motor[facing=north]").set(x0, 1, 0, "create:chute[facing=down]").set(x0, 2, 0, "minecraft:barrel[facing=up]").fill(x1 + 1, 0, 0, x1 + 3, 3, 0, "minecraft:air");
+                Works.bringsIn(in, right);
+                Works.takesOut(out, right);
+            }
+            in = port(CradlePlan.Kind.ITEMS_IN);
+            out = port(CradlePlan.Kind.ITEMS_OUT);
+            if (t == 10) {
+                var tunnel = lab.level.getBlockEntity(at(in.spot(0, Works.LANE_V + 1, Works.LANE_D)));
+                if (tunnel == null || !CradleKitChecks.filter(tunnel, in.out, Kit.item("minecraft:iron_ingot"))) return done("FAIL the tunnel's filter can't be set");
+                if (!(lab.level.getBlockEntity(at(out.spot(0, 3, 1))) instanceof net.minecraft.world.Container barrel)) return done("FAIL no barrel to put things in");
+                barrel.setItem(0, Kit.item("minecraft:copper_ingot*5"));
+                var from = (net.minecraft.world.Container) lab.level.getBlockEntity(at(x0, 70, lane));
+                from.setItem(0, Kit.item("minecraft:iron_ingot*8"));
+                from.setItem(1, Kit.item("minecraft:gold_ingot*8"));
+            }
+            if (t < 100 || t % 20 != 0) return null;
+            var be = lab.level.getBlockEntity(at(in.spot(0, 1, 2)));
+            String held = be == null ? "" : be.saveWithoutMetadata(lab.level.registryAccess()).toString();
+            var m = java.util.regex.Pattern.compile("count:(\\d+)[^{}]*id:\"minecraft:iron_ingot\"").matcher(held);
+            int iron = 0;
+            while (m.find()) iron += Integer.parseInt(m.group(1));
+            int gold = 0, copper = 0;
+            for (var e : lab.level.getEntitiesOfClass(ItemEntity.class, new AABB(at(x1, 68, lane)).inflate(5))) {
+                String what = BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).getPath();
+                if (what.equals("gold_ingot")) gold += e.getItem().getCount();
+                if (what.equals("copper_ingot")) copper += e.getItem().getCount();
+            }
+            String s = iron + " of 8 iron in, " + gold + " of 8 gold gone by, " + copper + " of 5 copper out";
+            if (iron == 8 && gold == 8 && copper == 5) return done("PASS " + s);
+            return t < 1600 ? null : done("FAIL " + s);
+        }
+    }
+
+    /** Runs {@code length} ticks, then full, emptied, and switched off. */
+    static final class Line extends Standing {
+        final int length;
+        int mid, end, worst, full, after, off;
+
+        Line(String id, Rotation site, int length) {
+            super(id, site);
+            this.length = length;
+        }
+
+        int made() { return spec.line.makes().entrySet().stream().mapToInt(e -> count(e.getKey(), e.getValue())).sum(); }
+
+        void feed() {
+            spec.line.feeds().forEach((p, item) -> {
+                BlockPos r = at(p).subtract(lab.at);
+                for (int i = 0; i < 40; i++) lab.insert(r.getX(), r.getY(), r.getZ(), null, CradleLab.item(item, 64));
+            });
+        }
+
+        @Override
+        public String tick(CradleLab lab, int t) {
+            if (t == 1) draw();
+            if (t == 5) feed();
+            if (t == 200) {
+                if (made() > 0) CradleLab.say("NOTE " + made() + " there before the lever");
+                mid = made();
+            }
+            if (t == 201) click(spec.line.lever());
+            if (t % 200 == 0) worst = Math.max(worst, spilt());
+            if (t == 200 + length / 2) {
+                if (made() == mid) return done("FAIL made nothing in " + length / 2400 + " min; " + worst + " items lying about");
+                mid = made();
+            }
+            if (t == 200 + length) {
+                end = made();
+                if (end == mid) return done("FAIL it stopped by itself after making " + end);
+                feed();
+                spec.line.makes().forEach((p, item) -> {
+                    BlockPos r = at(p).subtract(lab.at);
+                    for (int i = 0; i < 80; i++) lab.insert(r.getX(), r.getY(), r.getZ(), null, CradleLab.item(item, 64));
+                });
+            }
+            int fill = length / 4;
+            if (t == 200 + length + fill) {
+                full = made();
+                spec.line.makes().keySet().forEach(p -> {
+                    BlockPos r = at(p).subtract(lab.at);
+                    var h = lab.items(r.getX(), r.getY(), r.getZ(), null);
+                    for (int s = 0; s < h.getSlots(); s++) for (int n = 0; n < 200 && !h.extractItem(s, 64, false).isEmpty(); n++) {}
+                });
+            }
+            if (t == 200 + length + fill * 2) {
+                after = made();
+                click(spec.line.lever());
+            }
+            if (t == 400 + length + fill * 2) off = made();
+            if (t < 1000 + length + fill * 2) return null;
+            int last = made();
+            String s = end + " made in " + length / 1200 + " min (" + (end - mid) + " in the second half); " + after + " after standing full at " + full + "; most items lying about " + worst + "; " + (last - off) + " after it was switched off";
+            return done((after > 0 && worst < 40 && last == off ? "PASS " : "FAIL ") + s);
+        }
+    }
+}

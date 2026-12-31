@@ -80,6 +80,163 @@ public final class CradleViews {
         return files;
     }
 
+    /** A camera: where it stands (the block of air over the floor) and what it looks at, in the world. */
+    public record Eye(String name, BlockPos from, BlockPos to) {}
+
+    /**
+     * Pictures as a player sees them: from eye height, with the light that is really there. One cell in the way is walked
+     * round: each camera moves to the nearest place somebody could stand. {@code a} and {@code b} are the room's open space.
+     */
+    public static List<Path> eyes(ServerLevel level, String name, BlockPos a, BlockPos b, List<Eye> eyes, Path dir) throws IOException {
+        System.setProperty("java.awt.headless", "true");
+        Files.createDirectories(dir);
+        final int past = 8;                                      // how far out of the room can be seen through its doors
+        BlockPos min = new BlockPos(Math.min(a.getX(), b.getX()) - past, Math.min(a.getY(), b.getY()) - 3, Math.min(a.getZ(), b.getZ()) - past);
+        BlockPos max = new BlockPos(Math.max(a.getX(), b.getX()) + past, Math.max(a.getY(), b.getY()) + 3, Math.max(a.getZ(), b.getZ()) + past);
+        Pen pen = new Pen(level, min, max);
+        int nx = pen.size[0], ny = pen.size[1], nz = pen.size[2];
+        Sight[][] cells = new Sight[nx * ny * nz][];
+        float[] light = new float[cells.length];
+        for (int y = 0; y < ny; y++) for (int z = 0; z < nz; z++) for (int x = 0; x < nx; x++) {
+            int[] c = {x, y, z};
+            int at = (y * nz + z) * nx + x;
+            BlockState s = pen.state(c);
+            BlockPos p = min.offset(x, y, z);
+            light[at] = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p);
+            var pieces = pen.pieces(s, c);
+            if (pieces.isEmpty()) continue;
+            boolean glows = s.getLightEmission(level, p) >= 7;
+            cells[at] = new Sight[pieces.size()];
+            for (int i = 0; i < cells[at].length; i++) {
+                var one = pieces.get(i);
+                Tex[] skin = new Tex[6];
+                for (Direction d : Direction.values()) skin[d.get3DDataValue()] = one.own() != null ? one.own() : pen.skin(s, d);
+                cells[at][i] = new Sight(one.box(), skin, one.own() != null, glows);
+            }
+        }
+        final int W = 960, H = 540;
+        List<Path> files = new ArrayList<>();
+        for (Eye e : eyes) {
+            int[] stand = stand(cells, nx, ny, nz, e.from.subtract(min));
+            double[] eye = {stand[0] + 0.5, stand[1] + 1.62, stand[2] + 0.5};
+            double[] look = {e.to.getX() + 0.5 - min.getX() - eye[0], e.to.getY() + 0.5 - min.getY() - eye[1], e.to.getZ() + 0.5 - min.getZ() - eye[2]};
+            double flat = Math.hypot(look[0], look[2]), yaw = Math.atan2(look[0], look[2]), pitch = Math.max(-0.6, Math.min(0.6, Math.atan2(look[1], Math.max(0.01, flat))));
+            final double cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw), half = Math.tan(Math.toRadians(35));
+            int[] rgb = new int[W * H];
+            java.util.stream.IntStream.range(0, H).parallel().forEach(j -> {
+                for (int i = 0; i < W; i++) {
+                    double r = (i + 0.5 - W / 2.0) / (H / 2.0) * half, u = (H / 2.0 - j - 0.5) / (H / 2.0) * half;
+                    double f = cp - u * sp, up = sp + u * cp;       // ahead and up, before turning
+                    rgb[j * W + i] = ray(cells, light, nx, ny, nz, eye, new double[]{f * sy - r * cy, up, f * cy + r * sy});
+                }
+            });
+            BufferedImage img = new BufferedImage(W, H, BufferedImage.TYPE_INT_RGB);
+            img.setRGB(0, 0, W, H, rgb, 0, W);
+            Graphics2D g = img.createGraphics();
+            try {
+                g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
+                g.setColor(Color.BLACK);
+                g.drawString(name + ": " + e.name, 9, 19);
+                g.setColor(Color.WHITE);
+                g.drawString(name + ": " + e.name, 8, 18);
+            } catch (Throwable ignored) {
+            } finally {
+                g.dispose();
+            }
+            Path file = dir.resolve((name + "-eye-" + e.name).toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_-]+", "_") + ".png");
+            ImageIO.write(img, "png", file.toFile());
+            files.add(file);
+        }
+        return files;
+    }
+
+    /** What the camera meets: a box, its six skins, whether its picture is stretched over it, whether it shines. */
+    private record Sight(AABB box, Tex[] skin, boolean own, boolean glows) {}
+
+    private static boolean free(Sight[][] cells, int nx, int ny, int nz, int x, int y, int z) {
+        if (x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz) return false;
+        Sight[] s = cells[(y * nz + z) * nx + x];
+        if (s != null) for (Sight o : s) if (!o.own && o.box.maxY > 0.2) return false;
+        return true;
+    }
+
+    private static int[] stand(Sight[][] cells, int nx, int ny, int nz, BlockPos want) {
+        for (int r = 0; r < 6; r++) for (int dy : new int[]{0, 1, -1, 2}) for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
+            if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+            int x = want.getX() + dx, y = want.getY() + dy, z = want.getZ() + dz;
+            if (free(cells, nx, ny, nz, x, y, z) && free(cells, nx, ny, nz, x, y + 1, z) && !free(cells, nx, ny, nz, x, y - 1, z)) return new int[]{x, y, z};
+        }
+        return new int[]{want.getX(), want.getY(), want.getZ()};
+    }
+
+    private static int ray(Sight[][] cells, float[] light, int nx, int ny, int nz, double[] o, double[] d) {
+        int[] n = {nx, ny, nz}, c = {(int) Math.floor(o[0]), (int) Math.floor(o[1]), (int) Math.floor(o[2])}, step = new int[3];
+        double[] next = new double[3], per = new double[3];
+        for (int k = 0; k < 3; k++) {
+            step[k] = d[k] > 0 ? 1 : -1;
+            per[k] = d[k] == 0 ? 1e9 : Math.abs(1 / d[k]);
+            next[k] = d[k] == 0 ? 1e9 : (d[k] > 0 ? c[k] + 1 - o[k] : o[k] - c[k]) * per[k];
+        }
+        double in = 0;
+        while (true) {
+            for (int k = 0; k < 3; k++) if (c[k] < 0 || c[k] >= n[k]) return 0x0C0C10;
+            int cell = (c[1] * nz + c[2]) * nx + c[0];
+            Sight[] all = cells[cell];
+            if (all != null) {
+                double best = 1e9;
+                int colour = 0;
+                for (Sight s : all) {
+                    double[] lo = {s.box.minX + c[0], s.box.minY + c[1], s.box.minZ + c[2]}, hi = {s.box.maxX + c[0], s.box.maxY + c[1], s.box.maxZ + c[2]};
+                    double t0 = 1e-6, t1 = 1e9;
+                    int axis = -1;
+                    for (int k = 0; k < 3; k++) {
+                        if (d[k] == 0) {
+                            if (o[k] < lo[k] || o[k] > hi[k]) t1 = -1;
+                            continue;
+                        }
+                        double p = (lo[k] - o[k]) / d[k], q = (hi[k] - o[k]) / d[k];
+                        if (p > q) { double x = p; p = q; q = x; }
+                        if (p > t0) { t0 = p; axis = k; }
+                        t1 = Math.min(t1, q);
+                    }
+                    if (axis < 0 || t0 > t1 || t0 >= best) continue;
+                    double[] h = {o[0] + d[0] * t0 - c[0], o[1] + d[1] * t0 - c[1], o[2] + d[2] * t0 - c[2]};
+                    Direction side = Direction.fromAxisAndDirection(Direction.Axis.values()[axis], step[axis] > 0 ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE);
+                    double u = axis == 0 ? h[2] : h[0], v = axis == 1 ? h[2] : 1 - h[1];
+                    if (axis == 0 && side == Direction.EAST || side == Direction.NORTH) u = 1 - u;
+                    Tex t = s.skin[side.get3DDataValue()];
+                    double[] a = {s.box.minX, s.box.minY, s.box.minZ}, z = {s.box.maxX, s.box.maxY, s.box.maxZ};
+                    int ua = axis == 0 ? 2 : 0, va = axis == 1 ? 2 : 1;
+                    if (s.own) {                                 // its picture is stretched over it
+                        u = (h[ua] - a[ua]) / (z[ua] - a[ua]);
+                        v = (h[va] - a[va]) / (z[va] - a[va]);
+                        if (axis == 0 && side == Direction.EAST || side == Direction.NORTH) u = 1 - u;
+                        if (axis != 1) v = 1 - v;
+                    }
+                    int i = Math.max(0, Math.min(15, (int) (v * 16))) * 16 + Math.max(0, Math.min(15, (int) (u * 16)));
+                    int col = s.own ? t.px[i] : Pen.pixel(t, i, z[ua] - a[ua], z[va] - a[va]);
+                    if (col >>> 24 < 100) continue;
+                    // The light of the cell in front of the face; a thing smaller than its block has its own cell's.
+                    int[] f = c.clone();
+                    if (Math.abs(axis == 0 ? h[0] - (step[0] > 0 ? 0 : 1) : axis == 1 ? h[1] - (step[1] > 0 ? 0 : 1) : h[2] - (step[2] > 0 ? 0 : 1)) < 0.01) f[axis] -= step[axis];
+                    double l = f[axis] < 0 || f[axis] >= n[axis] ? 0 : light[(f[1] * nz + f[2]) * nx + f[0]] / 15;
+                    l /= 4 - 3 * l;
+                    l = (l + 1 - Math.pow(1 - l, 4)) / 2;         // as the game shows it with its brightness at the middle
+                    double lit = s.glows ? 1.15 : (0.05 + 0.97 * l) * (axis == 1 ? step[1] < 0 ? 1 : 0.62 : axis == 0 ? 0.72 : 0.86);
+                    int r = (int) Math.min(255, (col >> 16 & 255) * lit * 1.04), g = (int) Math.min(255, (col >> 8 & 255) * lit), b = (int) Math.min(255, (col & 255) * lit * 0.92);
+                    best = t0;
+                    colour = r << 16 | g << 8 | b;
+                }
+                if (best < 1e9) return colour;
+            }
+            int k = next[0] < next[1] ? next[0] < next[2] ? 0 : 2 : next[1] < next[2] ? 1 : 2;
+            in = next[k];
+            if (in > 70) return 0x0C0C10;
+            next[k] += per[k];
+            c[k] += step[k];
+        }
+    }
+
     /** One texture: 16 x 16 pixels, and the mean of the ones that show. */
     private record Tex(int[] px, int mean) {}
 

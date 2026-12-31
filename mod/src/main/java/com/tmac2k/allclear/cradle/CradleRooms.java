@@ -19,6 +19,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class CradleRooms implements Design {
     public static final String NAME = "cradle01";
     static final Map<String, BiConsumer<Builder, Card>> ROOMS = new LinkedHashMap<>();
+    /** What the finished rooms say about themselves; a room that isn't here is still a grey box. */
+    public static final Map<String, CradleSpec> SPECS = new LinkedHashMap<>();
     static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
     static {
@@ -65,13 +67,31 @@ public final class CradleRooms implements Design {
         ROOMS.put("T10", SunDeck::build);
         ROOMS.put("T11", MountainEdge::build);
         ROOMS.put("T12", RoofGarden::build);
+        SPECS.put("W2", FirstLoop.SPEC);
+        SPECS.put("W7", CrewLobby.SPEC);
     }
 
     @Override
     public void build(Builder b) {
         CradleSite.ground(b);
-        for (Card c : CradlePlan.CARDS.values()) if (c.boxes().stream().anyMatch(x -> here(b, x))) ROOMS.get(c.id()).accept(b, c);
-        for (var l : CradlePlan.LIFTS) if (here(b, l.box())) {
+        for (Card c : CradlePlan.CARDS.values()) draw(b, c.id());
+        cut(b, id -> true);
+    }
+
+    /** One room by itself, with its doors, ports and lift: for the check of a room. */
+    public static void room(Builder b, String id) {
+        draw(b, id);
+        cut(b, id::equals);
+    }
+
+    private static void draw(Builder b, String id) {
+        Card c = CradlePlan.CARDS.get(id);
+        if (c.boxes().stream().anyMatch(x -> here(b, x))) ROOMS.get(id).accept(b, c);
+    }
+
+    /** The ways into a room, cut through whatever it has drawn there. All shafts first: a door may be cut in one. */
+    private static void cut(Builder b, java.util.function.Predicate<String> of) {
+        for (var l : CradlePlan.LIFTS) if (l.stops().stream().anyMatch(of) && here(b, l.box())) {
             Box s = l.box();
             shell(b, s, Blocks.POLISHED_ANDESITE.defaultBlockState());
             for (int i = 0; i < l.floors().size(); i++) {
@@ -80,13 +100,17 @@ public final class CradleRooms implements Design {
                 if (l.people() && !l.id().equals("HOT") && !l.id().equals("DEEP")) box(b, s.x0(), y, z, s.x1(), y + 2, z, AIR);
             }
         }
-        for (var d : CradlePlan.DOORS) if (here(b, d.gap())) {
+        for (var d : CradlePlan.DOORS) if ((of.test(d.a()) || of.test(d.b())) && here(b, d.gap())) {
             Box g = d.gap();
             box(b, g.x0(), g.y0() - 1, g.z0(), g.x1(), g.y0() - 1, g.z1(), Blocks.ORANGE_CONCRETE.defaultBlockState());
             box(b, g.x0(), g.y0(), g.z0(), g.x1(), g.y1(), g.z1(), AIR);
         }
-        for (var p : CradlePlan.PORTS) if (here(b, p.gap()))
-            box(b, p.gap().x0(), p.gap().y0(), p.gap().z0(), p.gap().x1(), p.gap().y1(), p.gap().z1(), Blocks.ORANGE_TERRACOTTA.defaultBlockState());
+        for (var p : CradlePlan.PORTS) if (of.test(p.room()) && here(b, p.gap())) {
+            Box g = p.gap();
+            // The hall's line shaft turns every room's; the others are stopped up until the trunk is joined to them.
+            BlockState shaft = p.kind() == CradlePlan.Kind.SHAFT ? Builder.foreign("create:shaft", "axis=z") : null;
+            box(b, g.x0(), g.y0(), g.z0(), g.x1(), g.y1(), g.z1(), shaft != null ? shaft : Blocks.ORANGE_TERRACOTTA.defaultBlockState());
+        }
     }
 
     /** Whether any of a box, skin and all, is in the chunk being drawn. */

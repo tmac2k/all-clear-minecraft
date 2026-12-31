@@ -55,6 +55,7 @@ public final class CradleControls {
 
     private static final int PRESSED = 20;
     private static final Map<String, List<Then>> THEN = new HashMap<>();
+    private static final Map<String, Then> ROOM = new HashMap<>();
 
     public static final class Data extends SavedData {
         final Set<String> on = new HashSet<>();
@@ -157,9 +158,15 @@ public final class CradleControls {
     /** Something else to do when the switch turns. Say it once, at start-up. */
     public static void when(String id, Then then) { THEN.computeIfAbsent(id, k -> new ArrayList<>()).add(then); }
 
+    /** The same for a room's own switch, from its {@link CradleSpec}: one a switch, and a later one takes its place. */
+    public static void hears(String id, Then then) { ROOM.put(id, then); }
+
     // ---------------------------------------------------------------- turning
 
     public static boolean on(ServerLevel level, String id) { return Data.get(level).on.contains(id); }
+
+    /** All switches that are on and begin so ({@code "W2:"}). */
+    public static List<String> allOn(ServerLevel level, String from) { return Data.get(level).on.stream().filter(s -> s.startsWith(from)).toList(); }
 
     /** Turns a switch, whoever or whatever did it. */
     public static void turn(ServerLevel level, String id, boolean on, BlockPos at, @Nullable ServerPlayer player) {
@@ -169,6 +176,7 @@ public final class CradleControls {
         d.stale.addAll(d.at(id));
         refresh(level, d);
         for (Then t : THEN.getOrDefault(id, List.of())) t.turned(level, at, on, player);
+        if (ROOM.containsKey(id)) ROOM.get(id).turned(level, at, on, player);
     }
 
     private static String name(BlockState s) { return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString(); }

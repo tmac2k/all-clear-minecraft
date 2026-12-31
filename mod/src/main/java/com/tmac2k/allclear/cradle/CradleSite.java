@@ -2,6 +2,7 @@ package com.tmac2k.allclear.cradle;
 
 import com.tmac2k.allclear.AllClear;
 import com.tmac2k.allclear.cradle.CradlePlan.Box;
+import com.tmac2k.allclear.cradle.CradleSpec.Whole;
 import com.tmac2k.allclear.story.Horizon;
 import com.tmac2k.allclear.worldgen.Anchors;
 import com.tmac2k.allclear.worldgen.Builder;
@@ -13,7 +14,6 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -52,7 +52,10 @@ public final class CradleSite {
 
     public static void register(IEventBus bus) {
         // Not before: the blocks it draws with are not there yet when the mod is first read.
-        bus.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> Designs.register(CradleRooms.NAME, new CradleRooms()));
+        bus.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> {
+            Designs.register(CradleRooms.NAME, new CradleRooms());
+            for (CradleSpec s : CradleRooms.SPECS.values()) s.then.forEach(CradleControls::hears);
+        });
         bus.addListener((ServerTickEvent.Post e) -> {
             if (on) tick(e.getServer());
         });
@@ -263,12 +266,10 @@ public final class CradleSite {
 
     // ---------------------------------------------------------------- drawing
 
-    /** Something that must be put in whole or not at all: a belt drawn a chunk at a time breaks itself. */
-    record Whole(String id, Box area, Consumer<Builder> draw) {}
-
     static final List<Whole> WHOLE = new ArrayList<>();
 
     static {
+        for (CradleSpec s : CradleRooms.SPECS.values()) WHOLE.addAll(s.whole);
         for (int lane = 0; lane < 2; lane++) for (int i = 0; i < 7; i++) {
             int z = lane == 0 ? 114 : 118, x0 = 10 + i * 20, x1 = Math.min(148, x0 + 19);
             WHOLE.add(new Whole("trunk" + lane + "_" + i, new Box(x0, 68, z, x1, 70, z + 1), b -> {
@@ -340,8 +341,8 @@ public final class CradleSite {
             d.setDirty();
         }
         for (Whole w : WHOLE) {
-            if (d.whole.contains(w.id)) continue;
-            BlockPos a = d.origin.offset(new BlockPos(w.area.x0(), 0, w.area.z0()).rotate(d.rotation)), b = d.origin.offset(new BlockPos(w.area.x1(), 0, w.area.z1()).rotate(d.rotation));
+            if (d.whole.contains(w.id())) continue;
+            BlockPos a = d.origin.offset(new BlockPos(w.area().x0(), 0, w.area().z0()).rotate(d.rotation)), b = d.origin.offset(new BlockPos(w.area().x1(), 0, w.area().z1()).rotate(d.rotation));
             boolean ready = true, spoilt = false;
             for (int cx = Math.min(a.getX(), b.getX()) >> 4; cx <= Math.max(a.getX(), b.getX()) >> 4; cx++)
                 for (int cz = Math.min(a.getZ(), b.getZ()) >> 4; cz <= Math.max(a.getZ(), b.getZ()) >> 4; cz++) {
@@ -351,9 +352,9 @@ public final class CradleSite {
             if (!ready && !spoilt) continue;
             if (!spoilt) {
                 var box = net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(a.atY(level.getMinBuildHeight()), b.atY(level.getMaxBuildHeight()));
-                w.draw.accept(Builder.live(level, box, d.origin, d.rotation));
+                w.draw().accept(Builder.live(level, box, d.origin, d.rotation));
             }
-            d.whole.add(w.id);
+            d.whole.add(w.id());
             d.setDirty();
         }
     }

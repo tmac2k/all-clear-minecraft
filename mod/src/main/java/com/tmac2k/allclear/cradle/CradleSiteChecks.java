@@ -97,7 +97,9 @@ public final class CradleSiteChecks {
                 if (d.skipped.contains(new ChunkPos(in).toLong())) continue;
                 rooms++;
                 String w = lab.level.getBlockState(wall).getBlock().getDescriptionId();
-                if (!lab.level.getBlockState(in).isAir() || !w.contains("concrete") && !w.contains("belt")) {
+                // A finished room may have anything standing there, but it has a floor.
+                boolean done = CradleRooms.SPECS.containsKey(c.id());
+                if (done ? lab.level.getBlockState(wall).isAir() || lab.level.getBlockState(wall).is(Blocks.GRAY_CONCRETE) : !lab.level.getBlockState(in).isAir() || !w.contains("concrete") && !w.contains("belt")) {
                     wrong++;
                     bad.append(' ').append(c.id()).append(' ').append(lab.level.getBlockState(in)).append('/').append(w);
                 }

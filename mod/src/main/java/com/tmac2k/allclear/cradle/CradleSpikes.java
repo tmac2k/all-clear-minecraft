@@ -36,6 +36,7 @@ public final class CradleSpikes {
         to.put("site-old", CradleSiteChecks.Old::new);
         to.put("site-old-drawn", CradleSiteChecks.OldDrawn::new);
         to.put("load", Load::new);
+        CradleRoomChecks.add(to);
         CradleKitChecks.add(to);
         to.put("attack", Attack::new);
         to.put("loop-hour-full", () -> new Loop(72_000, true));
