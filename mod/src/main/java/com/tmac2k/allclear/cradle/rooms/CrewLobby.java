@@ -93,6 +93,7 @@ public final class CrewLobby {
     private static void shell(Builder b, Kit c) {
         c.fill(31, 69, 122, 49, 77, 145, HOME.back()).air(32, 70, 123, 48, 76, 144);
         // The lining: pale plate over a dark kick plate, a post at every portal, and one orange line down either side.
+        // The side walls' posts are dark steel up to that line, so what hangs before them stands out.
         for (int z = 123; z <= 144; z++) for (int x : new int[]{32, 48}) line(c, x, z, z == 123 || z == 125 || z == 133 || z == 138 || z == 141 || z == 144);
         for (int x = 33; x < 48; x++) for (int z : new int[]{123, 144}) line(c, x, z, x == 37 || x == 43);
     }
@@ -100,7 +101,7 @@ public final class CrewLobby {
     private static void line(Kit c, int x, int z, boolean post) {
         if (post) {
             c.fill(x, 70, z, x, 76, z, RIB);
-            if (x == 32 || x == 48) c.set(x, 74, z, RIB);
+            if (x == 32 || x == 48) c.fill(x, 70, z, x, 73, z, STEEL);
             return;
         }
         c.set(x, 70, z, STEEL).fill(x, 71, z, x, 73, z, PLATE).set(x, 74, z, x == 32 || x == 48 ? RIB : PLATE).fill(x, 75, z, x, 76, z, PLATE);
@@ -214,6 +215,7 @@ public final class CrewLobby {
 
     private static void table(Kit c) {
         for (int z = 128; z <= 132; z++) for (int x = 36; x <= 37; x++) c.set(x, 70, z, z == 128 || z == 132 ? "allclear:hull_plate_stairs[half=top,facing=" + (z == 128 ? "south]" : "north]") : TOP);
+        c.fill(36, 70, 130, 37, 70, 130, "create:industrial_iron_block|minecraft:gray_concrete");        // a leg under the middle
         chair(c, 35, 128, "east", Who.LUPE);
         chair(c, 35, 130, "east", Who.TIBOR);
         chair(c, 35, 132, "east", Who.JUN);
@@ -241,13 +243,13 @@ public final class CrewLobby {
                 "wowwlrrrrrrrllgg", "wwwwllrrrrrllggg", "nnnnnbbbbbbbbbgg", "nbnbnbwwbbbbbkbb", "nbnbnbbbbbwwbbbb", "bbbbbbbbbbbbbbbb", "bbwwbbbbwbbbbwwb", "bbbbbbbbbbbbbbbb");
         p.set(1, 2, 0, WARM + "[facing=down,across=true]").fill(1, 3, 0, 1, 3, 0, TOP);
         Lights.note(p.to(0, 1, 1), "A HARBOUR/999 PIECES/OF 1,000");
-        // The shelves: steel below, manuals and novels above.
+        // The shelves: steel cabinets, and two open ones of manuals and novels.
         p.air(2, 0, 0, 4, 3, 0);
         p.fill(2, 0, 0, 4, 0, 0, CABINET).set(3, 0, 0, "minecraft:chiseled_bookshelf[facing=south,slot_0_occupied=true,slot_1_occupied=true,slot_3_occupied=true,slot_5_occupied=true]");
-        p.set(2, 1, 0, "minecraft:chiseled_bookshelf[facing=south,slot_0_occupied=true,slot_2_occupied=true,slot_3_occupied=true,slot_4_occupied=true]").set(3, 1, 0, "chipped:dusty_bookshelf|minecraft:bookshelf").set(4, 1, 0, "minecraft:bookshelf");
+        p.set(2, 1, 0, "minecraft:chiseled_bookshelf[facing=south,slot_0_occupied=true,slot_2_occupied=true,slot_3_occupied=true,slot_4_occupied=true]").set(3, 1, 0, CABINET).set(4, 1, 0, CABINET);
         books(p, 3, 0, 0, 0, 1, 3, 5);
         books(p, 2, 1, 0, 0, 2, 3, 4);
-        p.set(2, 2, 0, "supplementaries:globe_sepia[facing=south]|minecraft:flower_pot").set(3, 2, 0, "supplementaries:book_pile_horizontal[books=4,facing=south]|minecraft:bookshelf").set(4, 2, 0, "minecraft:potted_flowering_azalea_bush").fill(2, 3, 0, 4, 3, 0, SHELF);
+        p.set(2, 2, 0, "supplementaries:globe_sepia[facing=south]|minecraft:flower_pot").set(3, 2, 0, CABINET).set(4, 2, 0, "minecraft:potted_flowering_azalea_bush").fill(2, 3, 0, 4, 3, 0, SHELF);
         for (int u = 1; u <= 4; u++) p.set(u, 4, 1, WARM + "[facing=south,across=true]");
         // The good chair, its lamp and its table.
         p.set(3, 0, 1, "bits_n_bobs:brown_chair[facing=south,left_arm=true,right_arm=true]|allclear:hull_plate_dark_slab").set(2, 0, 1, TOP).set(2, 1, 1, "supplementaries:candle_holder[candles=2,face=floor,lit=true]|minecraft:candle[lit=true]").set(3, 0, 2, "minecraft:brown_carpet");
@@ -272,11 +274,11 @@ public final class CrewLobby {
             p.set(u, 4, 1, WARM + "[facing=south,across=true]");
         }
         p.lay(4, 0, 0, "minecraft:leather_boots", 0).lay(7, 0, 0, "minecraft:leather_boots", 1);
-        // Seven masks on the hooks beside them.
+        // Seven masks hung beside them.
         p.air(11, 1, 0, 14, 3, 0);
         for (int i = 0; i < 7; i++) {
             int u = 11 + i % 4, v = 3 - i / 4;
-            p.set(u, v, 0, "minecraft:tripwire_hook[facing=south]").worn(u, v, 0, 0.8, -1, "mekanism:hazmat_mask");
+            p.worn(u, v, 0, 0.8, -1, "mekanism:hazmat_mask");
         }
         Lights.note(p.to(10, 2, 1), "COATS HERE/MASKS BESIDE/BOOTS: PLEASE/G.A.");
         p.set(11, 0, 0, DRAWERS).set(12, 0, 0, CABINET).set(13, 0, 0, DRAWERS).set(14, 0, 0, CABINET).put(11, 0, 0, "minecraft:charcoal*4", "minecraft:string*3").put(13, 0, 0, "minecraft:leather_boots", "minecraft:paper*5").put(14, 0, 0, "minecraft:leather*3", "minecraft:string*5");
@@ -328,7 +330,7 @@ public final class CrewLobby {
     // ---------------------------------------------------------------- the lift's front and the alcoves
 
     private static void lift(Kit c) {
-        for (int x : new int[]{37, 43}) c.fill(x, 70, 139, x, 76, 139, RIB).set(x, 74, 139, RIB).fill(x, 70, 140, x, 76, 144, PLATE);
+        for (int x : new int[]{37, 43}) c.fill(x, 70, 139, x, 73, 139, STEEL).fill(x, 74, 139, x, 76, 139, RIB).fill(x, 70, 140, x, 76, 144, PLATE);
         c.fill(38, 73, 139, 42, 73, 139, "allclear:hull_plate_dark_slope[facing=south,half=top]").fill(38, 74, 139, 42, 75, 139, PLATE).fill(38, 76, 139, 42, 76, 139, RIB);
         Kit p = c.to(42, 74, 138).turned(net.minecraft.world.level.block.Rotation.CLOCKWISE_180);
         // Gudrun's clock, right every noon, among the drawings.
@@ -380,11 +382,21 @@ public final class CrewLobby {
         ladder(p.to(2, 0, 0));
         thing(p, 0, 0, 1, Direction.UP, "minecraft:bone", 1, -1, "Mot's");
         rug(b, 45);
-        // Lockers against the lift.
+        // Lockers against the lift, one pair each for the four who sleep on this side.
         Kit l = Kit.at(b, 43, 70, 143, Direction.EAST);
         l.air(0, 0, 0, 3, 3, 0);
-        for (int u = 0; u < 4; u++) l.fill(u, 0, 0, u, 1, 0, "chipped:metal_barrel[facing=south]|minecraft:barrel[facing=south]").set(u, 2, 0, u % 2 == 0 ? "allclear:hull_vent[facing=south]" : PLATE).set(u, 3, 0, PLATE);
+        locker(l, "minecraft:yellow_wool*2", "minecraft:string*6", "minecraft:stick*2", "minecraft:leather_boots");           // Sefa
+        locker(l.to(1, 0, 0), "create:cogwheel*3", "create:copper_nugget*5", "minecraft:paper*2", "minecraft:feather*2");       // Jun
+        locker(l.to(2, 0, 0), "minecraft:paper*8", "minecraft:poppy", "minecraft:wheat_seeds*5", "minecraft:flower_pot");          // Lupe
+        locker(l.to(3, 0, 0), "minecraft:flint*4", "minecraft:leather_boots", "minecraft:paper*3", "minecraft:clay_ball*2");       // Ioan
+        for (int u = 0; u < 4; u++) l.set(u, 2, 0, u % 2 == 0 ? "allclear:hull_vent[facing=south]" : PLATE).set(u, 3, 0, PLATE);
         l.set(1, 4, 1, WARM + "[facing=south,across=true]").set(2, 4, 1, WARM + "[facing=south,across=true]");
+    }
+
+    /** A lower and an upper drawer of one person's things. */
+    private static void locker(Kit p, String one, String two, String three, String four) {
+        Works.drawer(p, 2, false, one, two);
+        Works.drawer(p.to(0, 1, 0), 2, false, three, four);
     }
 
     private static void westBunks(Builder b) {
