@@ -163,7 +163,7 @@ public final class Shells {
                 p.air(0, 1, 0, r, t, 0).fill(0, 1, -1, r, t, -1, s.base());
                 for (int u : new int[]{0, r}) p.fill(u, 1, 0, u, t, 0, "create:metal_girder[axis=y]|minecraft:iron_bars");
                 for (int v = 2; v <= t; v += 2) for (int u = 1; u < r; u++) p.set(u, v, 0, "create:metal_girder[axis=x,x=true]|minecraft:iron_bars");
-                if (r > 2) p.fill(m, 1, 0, m, 1, 0, "create:metal_girder[axis=y]|minecraft:iron_bars");
+                if (r >= 2) p.fill(m, 1, 0, m, r > 2 ? 1 : t, 0, "create:metal_girder[axis=y]|minecraft:iron_bars");
                 p.fill(0, 0, 1, r, 0, 1, s.slab() + "[type=bottom]");
             }
             case TANKS -> {

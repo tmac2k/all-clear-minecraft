@@ -61,10 +61,13 @@ public final class Works {
     }
 
     /** The room's side of a port, drawn with the room: a frame for the belt to come through, side glass, a line to follow and a sign. */
-    public static void portFrame(Kit p, boolean in) {
+    public static void portFrame(Kit p, boolean in) { portFrame(p, in, "minecraft:yellow_concrete"); }
+
+    /** The same with its posts in one of the room's own blocks: only the lintel and the line on the floor are yellow. */
+    public static void portFrame(Kit p, boolean in, String post) {
         p.air(0, 0, -1, 0, 1, 0);
         for (int u : new int[]{-1, 1}) {
-            p.fill(u, 0, 0, u, 2, 0, "minecraft:yellow_concrete").set(u, 0, 1, "minecraft:glass_pane").set(u, 1, 1, "minecraft:glass_pane");
+            p.fill(u, 0, 0, u, 2, 0, post).set(u, 0, 1, "minecraft:glass_pane").set(u, 1, 1, "minecraft:glass_pane");
         }
         p.set(0, 2, 0, "minecraft:yellow_concrete").fill(-1, 3, 0, 1, 3, 0, "allclear:hull_plate_dark");
         p.fill(-1, -1, 1, 1, -1, 2, "minecraft:yellow_concrete");
@@ -95,9 +98,12 @@ public final class Works {
     }
 
     /** A small glass case on a foot that shows a thing: what goes in, or what comes out. */
-    public static void sample(Kit p, String item, boolean goesIn) {
+    public static void sample(Kit p, String item, boolean goesIn) { sample(p, item, goesIn, true); }
+
+    /** The same; without its lid it can be looked into from above, and past. */
+    public static void sample(Kit p, String item, boolean goesIn, boolean lid) {
         p.set(0, 0, 0, goesIn ? "create:andesite_casing|minecraft:polished_andesite" : "create:brass_casing|minecraft:cut_copper").set(0, 1, 0, "create:framed_glass|minecraft:glass").lay(0, 1, 0, item, 0);
-        p.set(0, 2, 0, "minecraft:iron_trapdoor[half=bottom]");
+        if (lid) p.set(0, 2, 0, "minecraft:iron_trapdoor[half=bottom]");
         p.set(0, 0, 1, "createdeco:decal_" + (goesIn ? "right" : "up") + "[face=wall,facing=south]|minecraft:stone_button[facing=south]");
     }
 

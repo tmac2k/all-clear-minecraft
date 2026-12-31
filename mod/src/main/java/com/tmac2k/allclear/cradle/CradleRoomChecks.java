@@ -88,8 +88,30 @@ public final class CradleRoomChecks {
             held.addAll(chunks(28));
         }
 
+        /** Switches belong to the whole world, so two rooms at once would turn each other's off: one at a time, by its own clock. */
+        private static Standing turn;
+        private int waited;
+
+        abstract String step(CradleLab lab, int t) throws Exception;
+
+        @Override
+        public final String tick(CradleLab lab, int t) throws Exception {
+            if (turn == null) turn = this;
+            if (turn != this) {
+                waited++;
+                return null;
+            }
+            try {
+                return step(lab, t - waited);
+            } catch (Exception | Error x) {
+                done("");
+                throw x;
+            }
+        }
+
         /** Done with: its machines must not run on under the next check. */
         String done(String answer) {
+            if (turn == this) turn = null;
             for (ChunkPos c : held) lab.level.setChunkForced(c.x, c.z, false);
             return answer;
         }
@@ -105,7 +127,7 @@ public final class CradleRoomChecks {
 
         void draw() {
             // Whatever an earlier try left switched on.
-            for (String s : CradleControls.allOn(lab.level, id + ":")) CradleControls.turn(lab.level, s, false, BlockPos.ZERO, null);
+            for (String s : CradleControls.allOn(lab.level, "")) CradleControls.turn(lab.level, s, false, BlockPos.ZERO, null);
             spec.then.forEach(CradleControls::hears);
             int far = 14;
             for (ChunkPos c : chunks(far)) {
@@ -158,7 +180,7 @@ public final class CradleRoomChecks {
         Report(String id, Rotation site) { super(id, site); }
 
         @Override
-        public String tick(CradleLab lab, int t) throws Exception {
+        String step(CradleLab lab, int t) throws Exception {
             if (t == 1) draw();
             if (t < 140) return null;
             Set<String> bad = new TreeSet<>();
@@ -225,7 +247,7 @@ public final class CradleRoomChecks {
         Port(String id) { super(id, Rotation.NONE); }
 
         @Override
-        public String tick(CradleLab lab, int t) throws Exception {
+        String step(CradleLab lab, int t) throws Exception {
             boolean right = !north();                            // the trunk runs east
             int lane = north() ? 114 : 118, x0 = box.x0() - 2, x1 = box.x1() + 2;
             Kit in = null, out = null;
@@ -289,7 +311,7 @@ public final class CradleRoomChecks {
         }
 
         @Override
-        public String tick(CradleLab lab, int t) {
+        String step(CradleLab lab, int t) {
             if (t == 1) draw();
             if (t == 5) feed();
             if (t == 200) {
