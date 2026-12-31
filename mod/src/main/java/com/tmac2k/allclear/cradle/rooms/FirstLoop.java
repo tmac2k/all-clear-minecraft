@@ -24,7 +24,7 @@ import net.minecraft.world.level.material.Fluids;
  *
  * <pre>
  *        30        35        40        45        50
- *    88  2(wheel) (fan) 3= water ==       4            big orange numbers at the stations; 1 is on the west wall, by the drills
+ *    88  2(wheel) (fan) 3= water ==       4            2-4 the stations; 1 is the drills, by the west wall
  *    90  . . M F ~ - - - - - - - - - - v f D .           M millstone, F fan, ~ spray, v funnel, D flint
  *    91  . . /                       |   X   |           X mixer over its basin, under its gantry
  *    93  . . /                               |   +---+
@@ -59,7 +59,7 @@ public final class FirstLoop {
             .target("platform", 38, 71, 98).target("main lever", 40, 71, 100).target("andesite", 45, 70, 94).target("alloy", 46, 70, 101)
             .allow("create:belt")
             .whole("W2_line", new Box(29, 66, 87, 54, 81, 111), FirstLoop::line)
-            .view("platform-north", 40, 71, 95, 40, 73, 89).view("cobble", 38, 71, 99, 33, 72, 100).view("mixer", 43, 71, 95, 46, 74, 91).view("second-line", 45, 70, 105, 51, 73, 96)
+            .view("platform-north", 40, 71, 95, 40, 73, 89).view("cobble", 38, 71, 99, 33, 72, 100).view("mixer", 43, 71, 95, 46, 74, 91).view("second-line", 47, 70, 107, 51, 73, 96)
             .line(new BlockPos(40, 71, 99), Map.of(ANDESITE, "minecraft:andesite"), Map.of(ALLOY, "create:andesite_alloy"));
 
     private FirstLoop() {}
@@ -71,7 +71,7 @@ public final class FirstLoop {
         Kit h = lab(b);
         floor(h);
         walls(b, r, h);
-        north(b, h);
+        north(h);
         ceiling(h);
         platform(h);
         cobble(b, h);
@@ -119,7 +119,7 @@ public final class FirstLoop {
             panel(east.to(4 + 4 * i, 0, 0), 3);
             panel(west.to(3 + 4 * i, 0, 0), 3);
         }
-        Lights.number(west.to(11, 5, 0), 1, ORANGE);             // by the drills, clear of their shafts
+        for (int y : new int[]{77, 79}) h.fill(30, y, 96, 30, y, 98, "allclear:hull_vent[facing=east]");
         // One portal: a post in each wall, a haunch, a beam. One block wide, one material, and a lamp in each elbow.
         for (int z : PORTAL) {
             h.fill(30, 70, z, 30, 80, z, ORANGE).fill(52, 70, z, 52, 80, z, ORANGE).fill(31, 80, z, 51, 80, z, ORANGE);
@@ -136,15 +136,15 @@ public final class FirstLoop {
         south.set(18, 2, 0, PALE);                              // the bench's lamp hangs there
         // Pale piers from the floor to the roof, for depth without another colour.
         for (int u : new int[]{0, 5, 8, 14, 17, 22}) south.fill(u, u == 8 || u == 14 ? 5 : 0, 1, u, 10, 1, PALE);
-        south.fill(11, 6, 1, 11, 10, 1, PALE);
-        for (int u : new int[]{9, 10, 12, 13}) south.set(u, 7, 0, "allclear:hull_vent[facing=south]");
+        south.fill(11, 8, 1, 11, 10, 1, PALE);                  // starts over the vents
+        south.fill(9, 7, 0, 13, 7, 0, "allclear:hull_vent[facing=south]");      // one row over the door
         Shells.door(south.to(9, 0, 0), 5, 4, 5, Style.WORKS, "minecraft:orange_concrete", "FIRST LOOP");
         Works.portFrame(south.to(15, 0, 0), true, DARK);
         Works.portFrame(south.to(7, 0, 0), false, DARK);
     }
 
-    /** The wall behind the line: the wheel, the fan and the water in it, each under its number. */
-    private static void north(Builder b, Kit h) {
+    /** The wall behind the line: the wheel, the fan and the water in it, with vents high over them. */
+    private static void north(Kit h) {
         h.fill(30, 70, 87, 52, 80, 87, DARK).fill(30, 70, 88, 52, 80, 88, PALE).fill(30, 70, 88, 52, 70, 88, DARK);
         for (int x : new int[]{35, 39, 45, 48}) h.fill(x, x == 45 ? 70 : 76, 89, x, 79, 89, PALE);
         // 2: a wheel of stone as high as two men, standing out of a pale niche. The real millstone turns in front of it.
@@ -160,9 +160,7 @@ public final class FirstLoop {
         for (int x : new int[]{36, 38}) for (int y : new int[]{72, 74}) h.set(x, y, 87, DARK);
         // One warm lamp over each.
         for (int x : new int[]{34, 38}) h.set(x, 76, 89, "createdeco:yellow_industrial_iron_lamp[facing=south,lit=true,inverted=true]");
-        Lights.number(Kit.at(b, 31, 76, 88, Direction.SOUTH), 2, ORANGE);
-        Lights.number(Kit.at(b, 42, 76, 88, Direction.SOUTH), 3, ORANGE);
-        Lights.number(Kit.at(b, 49, 75, 88, Direction.SOUTH), 4, ORANGE);
+        for (int y : new int[]{77, 79}) for (int x : new int[]{31, 41, 49}) h.fill(x, y, 88, x + 2, y, 88, "allclear:hull_vent[facing=south]");
         // Beside the mixer the same lit panel as in the long walls.
         h.fill(49, 71, 87, 51, 73, 87, PALE).air(49, 71, 88, 51, 73, 88);
         for (int x = 49; x <= 51; x++) Lights.lamp(h.to(x, 73, 88), Lamp.STRIP, 0);
@@ -199,7 +197,8 @@ public final class FirstLoop {
             h.set(x, 70, z, side || end ? PALE : CLEAR);
             if (z == 94 || side) h.set(x, 71, z, "createdeco:copper_catwalk_railing[west=" + (x == 37) + ",east=" + (x == 43) + ",north=" + (z == 94) + "]");
         }
-        for (int x = 38; x <= 42; x++) h.set(x, 70, 102, "allclear:hull_plate_stairs[facing=north]");
+        for (int x = 38; x <= 42; x++) h.set(x, 70, 102, Style.WORKS.stairs() + "[facing=north]");
+        for (int x : new int[]{37, 43}) h.set(x, 70, 102, "allclear:light_strip_warm_white[facing=south,across=true]");
         for (int z : new int[]{96, 99}) h.set(36, 70, z, "allclear:light_strip_warm_white[facing=west,across=true]").set(44, 70, z, "allclear:light_strip_warm_white[facing=east,across=true]");
         // Tibor's stool, for safety checks.
         h.set(38, 71, 95, "create:brown_seat");
@@ -221,7 +220,7 @@ public final class FirstLoop {
     private static void cobble(Builder b, Kit h) {
         plinth(h, 33, 94, 33, 98, 1, 0, "east");
         // 1: the drills' housing, open in front and behind so they are seen turning, on a dark foot.
-        h.fill(31, 70, 99, 32, 71, 103, DARK);
+        h.fill(31, 70, 99, 32, 71, 103, DARK).fill(31, 70, 103, 31, 71, 103, "allclear:hull_vent[facing=south]").set(32, 71, 103, ORANGE);
         for (int z : new int[]{99, 101, 103}) h.fill(32, 73, z, 32, 74, z, IRON);
         h.fill(32, 75, 99, 32, 75, 103, IRON).fill(32, 74, 99, 32, 74, 103, ORANGE);
         for (int z : new int[]{100, 102}) h.set(33, 75, z, "createdeco:yellow_industrial_iron_lamp[facing=east,lit=true,inverted=true]");
@@ -235,18 +234,20 @@ public final class FirstLoop {
     /** Behind the climbing belt: pipes, vents and a lamp, not a dead alley. The chain drives at z 93, 94 and 96 and the slab at 97 stay clear. */
     private static void machineBed(Kit h) {
         h.fill(31, 70, 91, 32, 70, 97, IRON).set(32, 70, 97, "allclear:hull_plate_dark_slab[type=bottom]");
+        h.set(32, 70, 92, "allclear:light_strip_warm_white[facing=west,across=true]");
         h.set(31, 73, 95, "createdeco:yellow_industrial_iron_lamp[facing=east,lit=true,inverted=true]");
         h.fill(31, 72, 93, 31, 79, 93, "create:glass_fluid_pipe[axis=y]");       // a riser: without it the bare west wall is one flat sheet
         for (int z = 91; z <= 97; z++) {
             h.set(31, 71, z, "create:glass_fluid_pipe[axis=z]");
-            if (z != 93 && z != 94 && z < 96) h.set(32, 71, z, z % 2 == 1 ? "allclear:hull_vent[facing=up]" : "allclear:light_strip_warm_white[facing=up,across=true]");
+            if (z == 91 || z == 95) h.set(32, 71, z, z == 91 ? PALE : "allclear:hull_vent[facing=up]");       // pale at the corner, where one stands close
         }
     }
 
     private static void wash(Kit h) {
         plinth(h, 33, 90, 47, 90, 0, 1, "south");
+        h.set(33, 70, 90, PALE);                                   // the end of the foot, pale in that dim corner
         // 2: the mill on its stand, open all round, so the wheel shows behind it.
-        h.fill(33, 70, 91, 33, 70, 93, DARK).fill(33, 71, 91, 33, 72, 91, "create:metal_girder[axis=y]").set(33, 71, 92, "create:metal_girder[axis=y]");
+        h.fill(33, 70, 91, 33, 70, 93, ORANGE).fill(33, 71, 91, 33, 72, 91, "create:metal_girder[axis=y]").set(33, 71, 92, "create:metal_girder[axis=y]");
         made(h, 35, 91, "minecraft:gravel");
         made(h, 40, 91, "minecraft:iron_nugget");
         made(h, 41, 91, "minecraft:flint");
@@ -254,8 +255,8 @@ public final class FirstLoop {
         h.fill(35, 73, 90, 36, 73, 90, IRON);
         Lights.sign(h.to(35, 73, 91), "3 FAN/GRAVEL TO/IRON NUGGETS");
         // The mill's name, on a block of its own beside it: nothing on the machine itself.
-        h.set(32, 73, 90, IRON);
-        Lights.sign(h.to(32, 73, 91), "2 MILLSTONE/STONE TO/GRAVEL");
+        h.fill(34, 70, 92, 34, 71, 92, IRON);
+        Lights.sign(h.to(34, 71, 93), "2 MILLSTONE/STONE TO/GRAVEL");
         // Jun's left boot.
         h.lay(39, 70, 92, "minecraft:leather_boots", 3);
     }
@@ -277,19 +278,20 @@ public final class FirstLoop {
         Lights.sign(h.to(48, 71, 92), "FLINT/WHAT IS TOO/MUCH IS THROWN/AWAY");
         // The last andesite brought up from the mine, with the pick it was got with, and what Tibor picked out of the wash for Ioan.
         h.set(47, 70, 93, "chipped:metal_barrel[facing=up]").put(47, 70, 93, "minecraft:andesite*64", "minecraft:andesite*40").lay(47, 71, 93, "minecraft:iron_pickaxe", 1);
-        // The end of the line under glass, what goes in by the mixer and what comes out by its drawer.
-        made(h, 47, 94, "minecraft:andesite");
-        made(h, 47, 99, "create:andesite_alloy");
+        // What goes in, under glass by the mixer; what comes out, the first thing seen on the way in.
+        made(h, 44, 92, "minecraft:andesite");
+        made(h, 45, 103, "create:andesite_alloy");
+        Lights.sign(h.to(45, 70, 104), "THIS ROOM MAKES/ANDESITE ALLOY");
         h.set(47, 70, 98, "chipped:metal_barrel[facing=up]").set(47, 71, 98, "supplementaries:jar[facing=south]").put(47, 71, 98, "minecraft:amethyst_shard*5");
     }
 
     /**
-     * The same again, to be built: stations 2 to 4 and a store. Each square says where its makings are: the stone in a drawer in
-     * the wall, the fan's catalyst in a barrel. The drills cut enough for both.
+     * The same again, to be built: stations 2 to 4 and a store. Each square says what it needs. Nothing brings stone here: the
+     * drawer is stocked once and refilled by hand. The fan's catalyst waits in a barrel.
      */
     private static void secondLine(Builder b, Box r) {
         Kit east = Shells.wallOf(b, r, Direction.EAST);
-        String[] machine = {"create:millstone", "create:encased_fan", "create:mechanical_mixer", "functionalstorage:framed_1"}, sign = {"LINE 2/2 MILLSTONE/STONE IS IN/THE DRAWER", "LINE 2/3 FAN/CATALYST IS/IN THE BARREL", "LINE 2/4 MIXER", "LINE 2/STORE"};
+        String[] machine = {"create:millstone", "create:encased_fan", "create:mechanical_mixer", "functionalstorage:framed_1"}, sign = {"LINE 2/2 MILLSTONE/PUT COBBLE IN/THE DRAWER", "LINE 2/3 FAN/CATALYST IS/IN THE BARREL", "LINE 2/4 MIXER/NEEDS ANDESITE/TOO", "LINE 2/STORE"};
         for (int i = 0; i < 4; i++) {
             Kit p = east.to(4 + 4 * i, 0, 0);
             Works.square(p.to(0, 0, 2), 3, 3, sign[i]);
