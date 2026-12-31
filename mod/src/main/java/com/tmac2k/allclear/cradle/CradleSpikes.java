@@ -470,10 +470,9 @@ public final class CradleSpikes {
 
         public void start(CradleLab lab) {
             lab.hold(-24, -20, 100, 20);
-            lab.fill(-20, -3, -10, 96, -1, 10, "minecraft:deepslate");
-            lab.fill(14, 0, -10, 96, 16, 10, "minecraft:deepslate");
-            // It starts in the trough its own head would have cut.
-            lab.fill(8, -2, -3, 14, -1, 3, "minecraft:air");
+            lab.fill(-12, -3, -10, 96, 16, 10, "minecraft:deepslate");
+            // It stands in a bay of its own bore, as it does in the Deep Hall.
+            for (int y = -6; y <= 6; y++) for (int z = -6; z <= 6; z++) if (y * y + z * z <= 6.3 * 6.3) lab.fill(-12, CY + y, z, 13, CY + y, z, "minecraft:air");
             // The frame: a floor, a spine up to the head, a back wall.
             lab.fill(-7, 2, -2, 8, 2, 2, "allclear:hull_plate");
             lab.fill(-7, 3, -2, -4, 5, 2, "minecraft:iron_block");   // the head is heavy: without this it lies down on its nose
@@ -512,11 +511,16 @@ public final class CradleSpikes {
             // The head itself passes through rock, so nothing would hold the frame back while a layer is still being cut, and
             // the layer it missed then stops it for good. Two feelers beside the head rest on the rock until it is gone.
             lab.fill(8, CY, -5, 8, CY, 5, "allclear:hull_plate");
-            for (int z : new int[]{-6, 6}) {
-                lab.fill(8, CY, z, 12, CY, z, "minecraft:chain[axis=x]");
-                glue(lab, 8, CY, z, 12, CY, z);
+            // They run the whole length of it, half a block off the walls: with nothing to keep it straight it wanders until
+            // its wheels slip off the shoulders of the bore, and it rolls over.
+            for (int x : new int[]{-6, 8}) {
+                lab.fill(x, CY, -5, x, CY, 5, "allclear:hull_plate");
+                glue(lab, x, CY, -6, x, CY, 6);
             }
-            glue(lab, 8, CY, -6, 8, CY, 6);
+            for (int z : new int[]{-6, 6}) {
+                lab.fill(-7, CY, z, 12, CY, z, "minecraft:chain[axis=x]");
+                glue(lab, -7, CY, z, 12, CY, z);
+            }
             note = cutters + " cutters";
             glue(lab, -7, 1, -3, 9, CY + 4, 3);
             glue(lab, 10, CY - 5, -5, 11, CY + 5, 5);
