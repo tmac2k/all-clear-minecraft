@@ -326,19 +326,37 @@ public final class CradleRoomChecks {
             });
         }
 
+        /** What the line is still to be fed with. */
+        int left() { return spec.line.feeds().entrySet().stream().mapToInt(e -> count(e.getKey(), e.getValue())).sum(); }
+
+        /** Two stacks of each to work on and no more, so that it runs dry in good time. */
+        void ration() {
+            spec.line.feeds().forEach((p, item) -> {
+                BlockPos r = at(p).subtract(lab.at);
+                var h = lab.items(r.getX(), r.getY(), r.getZ(), null);
+                for (int s = 0; s < h.getSlots(); s++) for (int n = 0; n < 200 && !h.extractItem(s, 64, false).isEmpty(); n++) {}
+                for (int i = 0; i < 2; i++) lab.insert(r.getX(), r.getY(), r.getZ(), null, CradleLab.item(item, 64));
+            });
+        }
+
         @Override
         String step(CradleLab lab, int t) {
             if (t == 1) draw();
-            if (t == 5 && fill) feed();
+            if (t == 5) {
+                if (fill) feed();
+                else ration();
+                had = made();
+            }
             if (t == 201) click(spec.line.lever());
             if (t == 4_000) {
-                before = made();
-                if (before == 0) return done("FAIL made nothing at first");
+                before = made() - had;
+                if (before <= 0) return done("FAIL made nothing at first");
                 if (fill) stuff();
             }
             if (t % 200 == 0) worst = Math.max(worst, spilt());
             if (t == LONG) {
                 stood = made();
+                if (!fill && left() > 0) return done("FAIL never ran dry: " + left() + " still to work on");
                 if (fill) empty();
                 else feed();
             }
@@ -351,7 +369,7 @@ public final class CradleRoomChecks {
     /** Runs {@code length} ticks, then full, emptied, and switched off. */
     static class Line extends Standing {
         final int length;
-        int mid, end, worst, full, after, off;
+        int had, mid, end, worst, full, after, off;
 
         Line(String id, Rotation site, int length) {
             super(id, site);
@@ -380,7 +398,7 @@ public final class CradleRoomChecks {
             if (t == 1) draw();
             if (t == 5) feed();
             if (t == 200) {
-                if (made() > 0) CradleLab.say("NOTE " + made() + " there before the lever");
+                had = made();                               // a drawer may start with one, to keep its place
                 mid = made();
             }
             if (t == 201) click(spec.line.lever());
@@ -410,7 +428,7 @@ public final class CradleRoomChecks {
             if (t == 400 + length + fill * 2) off = made();
             if (t < 1000 + length + fill * 2) return null;
             int last = made();
-            String s = end + " made in " + length / 1200 + " min (" + (end - mid) + " in the second half); " + after + " after standing full at " + full + "; most items lying about " + worst + "; " + (last - off) + " after it was switched off";
+            String s = end - had + " made in " + length / 1200 + " min (" + (end - mid) + " in the second half); " + after + " after standing full at " + full + "; most items lying about " + worst + "; " + (last - off) + " after it was switched off";
             return done((after > 0 && worst < 40 && last == off ? "PASS " : "FAIL ") + s);
         }
     }
