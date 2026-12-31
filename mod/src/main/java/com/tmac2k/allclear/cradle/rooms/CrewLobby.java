@@ -65,7 +65,7 @@ public final class CrewLobby {
 
     private static final Style HOME = Style.HOME;
     private static final String RIB = "allclear:hull_plate_orange|minecraft:orange_concrete", TOP = "allclear:hull_plate_slab[type=top]", PLATE = "allclear:hull_plate|minecraft:white_concrete", STEEL = "allclear:hull_plate_dark|minecraft:gray_concrete", SHEET = "createdeco:iron_sheet_metal|minecraft:white_concrete",
-            CABINET = "chipped:metal_barrel[facing=south]|minecraft:barrel[facing=south]", DRAWERS = "functionalstorage:framed_2[facing=south]|minecraft:barrel[facing=south]", STONE = "minecraft:smooth_quartz",
+            CABINET = "chipped:metal_barrel[facing=south]|minecraft:barrel[facing=south]", DRAWERS = "chipped:metal_barrel[facing=south]|minecraft:barrel[facing=south]", STONE = "minecraft:smooth_quartz",
             JAR = "supplementaries:jar[facing=south]|minecraft:decorated_pot", SHELF = "createdeco:industrial_iron_trapdoor[facing=south,half=top,open=false]", BOOKS = "supplementaries:book_pile[books=3]|minecraft:candle",
             WARM = "allclear:light_strip_warm_white", GLOW = "allclear:light_strip_orange", DARK = "allclear:light_strip_dark";
 
@@ -165,7 +165,7 @@ public final class CrewLobby {
         p.lay(1, 1, 0, "minecraft:wheat", 1).lay(2, 1, 0, "minecraft:honey_bottle", 0);
         // What goes back: washed empties, stacked by the barrel.
         p.air(14, 0, 0, 15, 3, 0);
-        p.set(14, 0, 0, "allclear:supply_case[facing=south]").set(14, 1, 0, CABINET).set(14, 2, 0, SHELF).set(15, 0, 0, "functionalstorage:framed_1[facing=south]|minecraft:barrel").set(15, 2, 0, SHELF).set(14, 3, 0, "minecraft:flower_pot").set(15, 3, 0, JAR);
+        p.set(14, 0, 0, "allclear:supply_case[facing=south]").set(14, 1, 0, CABINET).set(14, 2, 0, SHELF).set(15, 0, 0, "chipped:metal_barrel[facing=south]|minecraft:barrel").set(15, 2, 0, SHELF).set(14, 3, 0, "minecraft:flower_pot").set(15, 3, 0, JAR);
         // Lupe's big plant, where the draught from the hall finds it.
         p.set(15, 0, 1, "supplementaries:planter|minecraft:rooted_dirt").set(15, 1, 1, "minecraft:flowering_azalea");
     }
@@ -383,7 +383,7 @@ public final class CrewLobby {
         // Lockers against the lift.
         Kit l = Kit.at(b, 43, 70, 143, Direction.EAST);
         l.air(0, 0, 0, 3, 3, 0);
-        for (int u = 0; u < 4; u++) l.fill(u, 0, 0, u, 1, 0, "functionalstorage:framed_" + (u < 2 ? 4 : 2) + "[facing=south]|minecraft:barrel[facing=south]").set(u, 2, 0, u % 2 == 0 ? "allclear:hull_vent[facing=south]" : PLATE).set(u, 3, 0, PLATE);
+        for (int u = 0; u < 4; u++) l.fill(u, 0, 0, u, 1, 0, "chipped:metal_barrel[facing=south]|minecraft:barrel[facing=south]").set(u, 2, 0, u % 2 == 0 ? "allclear:hull_vent[facing=south]" : PLATE).set(u, 3, 0, PLATE);
         l.set(1, 4, 1, WARM + "[facing=south,across=true]").set(2, 4, 1, WARM + "[facing=south,across=true]");
     }
 

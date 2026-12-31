@@ -130,7 +130,7 @@ public final class Props {
         });
         add("tool-cart", "work", 2, 1, 2, "Rolled to where the work was, and left there", (p, k) -> {
             int a = k == 1 ? 1 : 0, c = 1 - a;
-            p.set(a, 0, 0, "functionalstorage:framed_4[facing=south,subfacing=south]|minecraft:barrel[facing=south]").put(a, 0, 0, "minecraft:iron_nugget*32", "create:andesite_alloy*12", "create:shaft*8", "create:cogwheel*6");
+            p.set(a, 0, 0, "chipped:metal_barrel[facing=south]|minecraft:barrel[facing=south]").put(a, 0, 0, "minecraft:iron_nugget*32", "create:andesite_alloy*12", "create:shaft*8", "create:cogwheel*6");
             p.set(c, 0, 0, STEEL).lay(c, 0, 0, of(k, "minecraft:bucket", "create:cogwheel", "minecraft:lead"), 1).lay(c, 1, 0, of(k, "create:wrench", "minecraft:shears", "create:shaft"), 1 + 2 * k);
             p.set(a, 1, 0, of(k, "create:orange_toolbox[facing=south]|minecraft:barrel", "minecraft:lantern", "supplementaries:lunch_basket[facing=south]|minecraft:barrel")).hang(c, 1, 0, of(k, "create:goggles", "minecraft:paper", "minecraft:leather"), 0);
         });
@@ -143,7 +143,7 @@ public final class Props {
             String[] full = {"minecraft:iron_nugget*40", "create:andesite_alloy*24", "minecraft:redstone*30", "create:zinc_nugget*50", "minecraft:copper_ingot*16", "minecraft:string*20"};
             for (int u = 0; u < 3; u++) for (int v = 0; v < 2; v++) {
                 boolean one = (u + v + k) % 3 == 0;
-                p.set(u, v, 0, one ? "functionalstorage:framed_1[facing=south,subfacing=south]|minecraft:barrel[facing=south]" : "functionalstorage:framed_4[facing=south,subfacing=south]|minecraft:barrel[facing=south]").put(u, v, 0, full[(u + v * 3 + k) % 6], full[(u + v * 3 + k + 2) % 6]);
+                p.set(u, v, 0, one ? "chipped:metal_barrel[facing=south]|minecraft:barrel[facing=south]" : "chipped:metal_barrel[facing=south]|minecraft:barrel[facing=south]").put(u, v, 0, full[(u + v * 3 + k) % 6], full[(u + v * 3 + k + 2) % 6]);
             }
             p.set(k, 2, 0, "create:clipboard[face=floor,facing=south]|minecraft:candle").set((k + 1) % 3, 2, 0, JAR);
         });

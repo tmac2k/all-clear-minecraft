@@ -42,6 +42,8 @@ public final class CradleRoomChecks {
             if (CradleRooms.SPECS.get(id).line == null) continue;
             to.put("line-" + id, () -> new Line(id, Rotation.NONE, 9_600));
             to.put("line-" + id + "-turned", () -> new Line(id, Rotation.COUNTERCLOCKWISE_90, 9_600));
+            to.put("line-" + id + "-empty", () -> new Neglect(id, false));
+            to.put("line-" + id + "-full", () -> new Neglect(id, true));
             to.put("line-" + id + "-hour", () -> new Line(id, Rotation.NONE, 72_000));
         }
     }
@@ -211,6 +213,8 @@ public final class CradleRoomChecks {
             for (BlockPos p : BlockPos.betweenClosed(at(box.x0() - 1, box.y0() - 4, box.z0() - 1), at(box.x1() + 1, box.y1() + 1, box.z1() + 1))) {
                 String b = BuiltInRegistries.BLOCK.getKey(lab.level.getBlockState(p).getBlock()).toString();
                 if (WOOD.matcher(b).find()) wood.merge(b, 1, Integer::sum);
+                // A drawer is drawn only with facing=down and its front in subfacing; any other pair is invisible.
+                if (b.startsWith("functionalstorage:") && lab.level.getBlockState(p).toString().matches(".*[\\[,]facing=(north|south|east|west).*")) bad.add("invisible drawer: " + b);
             }
             int woods = wood.values().stream().mapToInt(i -> i).sum();
             CradleLab.say("NOTE 13 " + (woods <= WOOD_LIMIT ? "PASS" : "FAIL") + " wood               " + woods + " " + wood + "  (limit: " + WOOD_LIMIT + ")");
@@ -304,8 +308,48 @@ public final class CradleRoomChecks {
         }
     }
 
+    /** Nobody looks after it: its own first stock runs out, or its store stands full, for a long time. Looked after again, it must go on. */
+    static final class Neglect extends Line {
+        final boolean fill;
+        static final int LONG = 108_000;
+        int before, stood;
+
+        Neglect(String id, boolean fill) {
+            super(id, Rotation.NONE, 0);
+            this.fill = fill;
+        }
+
+        void stuff() {
+            spec.line.makes().forEach((p, item) -> {
+                BlockPos r = at(p).subtract(lab.at);
+                for (int i = 0; i < 80; i++) lab.insert(r.getX(), r.getY(), r.getZ(), null, CradleLab.item(item, 64));
+            });
+        }
+
+        @Override
+        String step(CradleLab lab, int t) {
+            if (t == 1) draw();
+            if (t == 5 && fill) feed();
+            if (t == 201) click(spec.line.lever());
+            if (t == 4_000) {
+                before = made();
+                if (before == 0) return done("FAIL made nothing at first");
+                if (fill) stuff();
+            }
+            if (t % 200 == 0) worst = Math.max(worst, spilt());
+            if (t == LONG) {
+                stood = made();
+                if (fill) empty();
+                else feed();
+            }
+            if (t < LONG + 9_600) return null;
+            int again = made() - (fill ? 0 : stood);
+            return done((again > 5 && worst < 40 ? "PASS " : "FAIL ") + before + " made in 3 min, stood " + (fill ? "full" : "without anything to work on") + " with " + stood + " for " + LONG / 1200 + " min; looked after again, " + again + " in 8 min; most items lying about " + worst);
+        }
+    }
+
     /** Runs {@code length} ticks, then full, emptied, and switched off. */
-    static final class Line extends Standing {
+    static class Line extends Standing {
         final int length;
         int mid, end, worst, full, after, off;
 
@@ -315,6 +359,14 @@ public final class CradleRoomChecks {
         }
 
         int made() { return spec.line.makes().entrySet().stream().mapToInt(e -> count(e.getKey(), e.getValue())).sum(); }
+
+        void empty() {
+            spec.line.makes().keySet().forEach(p -> {
+                BlockPos r = at(p).subtract(lab.at);
+                var h = lab.items(r.getX(), r.getY(), r.getZ(), null);
+                for (int s = 0; s < h.getSlots(); s++) for (int n = 0; n < 200 && !h.extractItem(s, 64, false).isEmpty(); n++) {}
+            });
+        }
 
         void feed() {
             spec.line.feeds().forEach((p, item) -> {
@@ -349,11 +401,7 @@ public final class CradleRoomChecks {
             int fill = length / 4;
             if (t == 200 + length + fill) {
                 full = made();
-                spec.line.makes().keySet().forEach(p -> {
-                    BlockPos r = at(p).subtract(lab.at);
-                    var h = lab.items(r.getX(), r.getY(), r.getZ(), null);
-                    for (int s = 0; s < h.getSlots(); s++) for (int n = 0; n < 200 && !h.extractItem(s, 64, false).isEmpty(); n++) {}
-                });
+                empty();
             }
             if (t == 200 + length + fill * 2) {
                 after = made();
