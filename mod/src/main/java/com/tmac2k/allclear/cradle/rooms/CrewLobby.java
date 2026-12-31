@@ -42,6 +42,7 @@ public final class CrewLobby {
             .target("steps to the pit", 41, 69, 127).target("kitchen", 33, 70, 130).target("table", 39, 70, 130).target("coats", 47, 70, 130)
             .target("reading corner", 34, 70, 136).target("east bunks", 46, 70, 141).target("west bunks", 34, 70, 141)
             .view("mine", 40, 70, 125, 43, 73, 130).view("kitchen", 38, 70, 134, 32, 71, 128).view("coats", 43, 70, 136, 48, 71, 131).view("reading corner", 37, 70, 137, 32, 71, 136)
+            .view("pit", 40, 70, 127, 44, 68, 132).view("west bunks", 36, 70, 138, 33, 72, 142)
             .then("W7:radio", (level, at, on, player) -> { if (on) Tune.play(level, at); });
 
     /** The seven, always in this order: the colour of the coat, the bed and the curtain; how they sign; and what they leave behind. */
@@ -109,14 +110,13 @@ public final class CrewLobby {
 
     private static void floor(Kit c) {
         for (int x = 32; x <= 48; x++) for (int z = 123; z <= 144; z++) {
-            boolean way = (x == 39 || x == 40) && z < 139 || z >= 136 && z <= 138 && x > 33 && x < 47 || z < 127 && x > 37 && x < 43, tiles = x <= 34 && z <= 133, edge = x == 32 || x == 48 || z == 123 || z == 144;
+            boolean tiles = x <= 34 && z <= 133, edge = x == 32 || x == 48 || z == 123 || z == 144;
             String s;
             if (tiles) s = (x + z) % 2 == 0 ? "minecraft:quartz_bricks" : z >= 129 && z <= 131 && x == 33 ? "minecraft:light_gray_concrete" : "minecraft:smooth_quartz";
-            else if (x == 38 && (z < 127 || z > 133) && z < 139 || x == 42 && (z < 127 || z > 135) && z < 139) s = RIB;                // the guide line, door to lift
+            else if (x == 39 && z >= 127 && z <= 138) s = RIB;                                        // the one guide line, door to lift
             else if (x > 38 && x < 42 && z == 126) s = "bits_n_bobs:industrial_grating|minecraft:gray_concrete";       // boots, please
-            else if (way) s = "allclear:hull_plate_grimy|minecraft:light_gray_concrete";
             else if (edge) s = STEEL;
-            else s = z % 4 == 0 ? "createdeco:industrial_iron_sheet_metal|minecraft:gray_concrete" : "minecraft:polished_andesite";
+            else s = "minecraft:polished_deepslate";                                                  // one calm dark field
             c.set(x, 69, z, s);
         }
         // Under the table a woven mat, let into the floor, trodden pale where the chairs go.
@@ -166,7 +166,7 @@ public final class CrewLobby {
         p.lay(1, 1, 0, "minecraft:wheat", 1).lay(2, 1, 0, "minecraft:honey_bottle", 0);
         // What goes back: washed empties, stacked by the barrel.
         p.air(14, 0, 0, 15, 3, 0);
-        p.set(14, 0, 0, "allclear:supply_case[facing=south]").set(14, 1, 0, CABINET).set(14, 2, 0, SHELF).set(15, 0, 0, "chipped:metal_barrel[facing=south]|minecraft:barrel").set(15, 2, 0, SHELF).set(14, 3, 0, "minecraft:flower_pot").set(15, 3, 0, JAR);
+        p.set(14, 0, 0, CABINET).put(14, 0, 0, "minecraft:paper*6", "minecraft:string*4").set(14, 1, 0, CABINET).set(14, 2, 0, SHELF).set(15, 0, 0, "chipped:metal_barrel[facing=south]|minecraft:barrel").set(15, 2, 0, SHELF).set(14, 3, 0, "minecraft:flower_pot").set(15, 3, 0, JAR);
         // Lupe's big plant, where the draught from the hall finds it.
         p.set(15, 0, 1, "supplementaries:planter|minecraft:rooted_dirt").set(15, 1, 1, "minecraft:flowering_azalea");
     }
@@ -187,6 +187,7 @@ public final class CrewLobby {
         p.set(3, 1, 0, "farmersdelight:cooking_pot[facing=south]|minecraft:cauldron");
         p.set(2, 1, 0, "minecraft:lever[face=wall,facing=south]").works(2, 1, 0, "W7:main", How.FLIP);
         Lights.note(p.to(2, 2, 0), "COOKING ROTA/TIBOR. TIBOR./§mSEFA§r: NO/TIBOR.");
+        Lights.note(p.to(2, 0, 1), "STOVE");                                    // under its switch
         p.fill(3, 4, 0, 3, 6, 0, "minecraft:waxed_cut_copper").set(2, 4, 1, "minecraft:waxed_cut_copper_stairs[facing=east]").set(3, 4, 1, "minecraft:waxed_cut_copper").set(4, 4, 1, "minecraft:waxed_cut_copper_stairs[facing=west]").set(3, 5, 1, "minecraft:waxed_cut_copper_stairs[facing=north,half=bottom]");
         p.shows(3, 3, 0, "W7:main", DARK + "[facing=down,across=true]", GLOW + "[facing=down,across=true]");
         // The radio, and a pot with one of Tibor's spoons for a label.
@@ -243,17 +244,19 @@ public final class CrewLobby {
                 "wowwlrrrrrrrllgg", "wwwwllrrrrrllggg", "nnnnnbbbbbbbbbgg", "nbnbnbwwbbbbbkbb", "nbnbnbbbbbwwbbbb", "bbbbbbbbbbbbbbbb", "bbwwbbbbwbbbbwwb", "bbbbbbbbbbbbbbbb");
         p.set(1, 2, 0, WARM + "[facing=down,across=true]").fill(1, 3, 0, 1, 3, 0, TOP);
         Lights.note(p.to(0, 1, 1), "A HARBOUR/999 PIECES/OF 1,000");
-        // The shelves: steel cabinets, and two open ones of manuals and novels.
+        // The shelves: steel cabinets below, books standing and on show above them, and a lantern hung among them.
+        String pile = "supplementaries:book_pile[books=4]|minecraft:candle";
         p.air(2, 0, 0, 4, 3, 0);
         p.fill(2, 0, 0, 4, 0, 0, CABINET).set(3, 0, 0, "minecraft:chiseled_bookshelf[facing=south,slot_0_occupied=true,slot_1_occupied=true,slot_3_occupied=true,slot_5_occupied=true]");
-        p.set(2, 1, 0, "minecraft:chiseled_bookshelf[facing=south,slot_0_occupied=true,slot_2_occupied=true,slot_3_occupied=true,slot_4_occupied=true]").set(3, 1, 0, CABINET).set(4, 1, 0, CABINET);
+        p.set(2, 1, 0, "minecraft:chiseled_bookshelf[facing=south,slot_0_occupied=true,slot_2_occupied=true,slot_3_occupied=true,slot_4_occupied=true]").set(3, 1, 0, pile).set(4, 1, 0, pile);
         books(p, 3, 0, 0, 0, 1, 3, 5);
         books(p, 2, 1, 0, 0, 2, 3, 4);
-        p.set(2, 2, 0, "supplementaries:globe_sepia[facing=south]|minecraft:flower_pot").set(3, 2, 0, CABINET).set(4, 2, 0, "minecraft:potted_flowering_azalea_bush").fill(2, 3, 0, 4, 3, 0, SHELF);
+        p.set(2, 2, 0, "supplementaries:globe_sepia[facing=south]|minecraft:flower_pot").set(3, 2, 0, "minecraft:lantern[hanging=true]").fill(2, 3, 0, 4, 3, 0, SHELF)
+                .set(3, 3, 0, SHELF.replace("half=top", "half=bottom"));                    // low enough for the lantern to hang from
         for (int u = 1; u <= 4; u++) p.set(u, 4, 1, WARM + "[facing=south,across=true]");
         // The good chair, its lamp and its table.
         p.set(3, 0, 1, "bits_n_bobs:brown_chair[facing=south,left_arm=true,right_arm=true]|allclear:hull_plate_dark_slab").set(2, 0, 1, TOP).set(2, 1, 1, "supplementaries:candle_holder[candles=2,face=floor,lit=true]|minecraft:candle[lit=true]").set(3, 0, 2, "minecraft:brown_carpet");
-        p.set(4, 0, 1, "chipped:metal_barrel[facing=up]|minecraft:barrel").lay(4, 1, 1, "minecraft:book", 1);
+        p.set(4, 0, 1, "chipped:metal_barrel[facing=up]|minecraft:barrel").set(4, 1, 1, pile);
     }
 
     // ---------------------------------------------------------------- the coat wall
@@ -294,8 +297,6 @@ public final class CrewLobby {
         c.fill(40, 66, 127, 47, 68, 135, STEEL);
         for (int x = 40; x <= 47; x++) for (int z = 127; z <= 135; z++) if (x == 40 || x == 47 || z == 127 || z == 135) c.set(x, 69, z, (x == 40 || x == 47) && (z == 127 || z == 135) ? RIB : PLATE);
         c.air(41, 68, 128, 46, 69, 134).fill(41, 67, 128, 46, 67, 134, "minecraft:gray_wool");
-        // The seats' backs, up over the rim on the two sides the door looks at.
-        c.fill(42, 69, 135, 45, 69, 135, "minecraft:orange_wool").fill(47, 69, 129, 47, 69, 133, "minecraft:orange_wool");
         // Two steps down, nearest the door.
         for (int x = 41; x <= 42; x++) c.set(x, 69, 127, "allclear:hull_plate_stairs[facing=north,half=bottom]").set(x, 68, 128, "allclear:hull_plate_stairs[facing=north,half=bottom]");
         sofa(c, 44, 128, "south", ",left_arm=true");
@@ -315,8 +316,8 @@ public final class CrewLobby {
         for (int z = 129; z <= 133; z += 2) c.set(46, 69, z, GLOW + "[facing=west,across=true]");
         for (int x = 42; x <= 45; x += 3) c.set(x, 69, 134, GLOW + "[facing=north,across=true]");
         c.set(45, 69, 128, GLOW + "[facing=south,across=true]");
-        // The rug, thin where feet went, and the low table.
-        for (int x = 42; x <= 45; x++) for (int z = 129; z <= 133; z++) c.set(x, 68, z, x == 42 && z < 132 ? "minecraft:light_gray_carpet" : (x + z) % 2 == 0 ? "minecraft:orange_carpet" : "minecraft:white_carpet");
+        // The rug, a pale band at either end, and the low table.
+        for (int x = 42; x <= 45; x++) for (int z = 129; z <= 133; z++) c.set(x, 68, z, z == 129 || z == 133 ? "minecraft:white_carpet" : "minecraft:orange_carpet");
         c.fill(43, 68, 130, 44, 68, 132, TOP).fill(43, 68, 131, 44, 68, 131, "create:industrial_iron_block|minecraft:gray_concrete");
         c.set(43, 69, 131, BOOKS).set(44, 69, 130, "minecraft:potted_cornflower").set(44, 69, 132, "supplementaries:candle_holder_orange[candles=2,face=floor,lit=true]|minecraft:orange_candle[lit=true]").lay(43, 69, 130, "farmersdelight:hot_cocoa", 2);
         thing(c, 43, 69, 132, Direction.UP, "minecraft:paper", 3, -1, "A paper bird");
@@ -331,7 +332,7 @@ public final class CrewLobby {
 
     private static void lift(Kit c) {
         for (int x : new int[]{37, 43}) c.fill(x, 70, 139, x, 73, 139, STEEL).fill(x, 74, 139, x, 76, 139, RIB).fill(x, 70, 140, x, 76, 144, PLATE);
-        c.fill(38, 73, 139, 42, 73, 139, "allclear:hull_plate_dark_slope[facing=south,half=top]").fill(38, 74, 139, 42, 75, 139, PLATE).fill(38, 76, 139, 42, 76, 139, RIB);
+        c.fill(38, 73, 139, 42, 73, 139, "allclear:hull_plate_dark_slope[facing=south,half=top]").fill(38, 74, 139, 42, 75, 139, "minecraft:packed_mud").fill(38, 76, 139, 42, 76, 139, RIB);
         Kit p = c.to(42, 74, 138).turned(net.minecraft.world.level.block.Rotation.CLOCKWISE_180);
         // Gudrun's clock, right every noon, among the drawings.
         p.hang(2, 0, 0, "minecraft:clock", 0).hang(0, 0, 0, "minecraft:filled_map", 0).hang(1, 1, 0, "minecraft:paper", 1).hang(3, 1, 0, "minecraft:map", 0).hang(4, 0, 0, "minecraft:paper", 7).hang(3, 0, 0, "minecraft:feather", 0).hang(1, 0, 0, "minecraft:map", 1);
@@ -389,7 +390,12 @@ public final class CrewLobby {
         locker(l.to(1, 0, 0), "create:cogwheel*3", "create:copper_nugget*5", "minecraft:paper*2", "minecraft:feather*2");       // Jun
         locker(l.to(2, 0, 0), "minecraft:paper*8", "minecraft:poppy", "minecraft:wheat_seeds*5", "minecraft:flower_pot");          // Lupe
         locker(l.to(3, 0, 0), "minecraft:flint*4", "minecraft:leather_boots", "minecraft:paper*3", "minecraft:clay_ball*2");       // Ioan
-        for (int u = 0; u < 4; u++) l.set(u, 2, 0, u % 2 == 0 ? "allclear:hull_vent[facing=south]" : PLATE).set(u, 3, 0, PLATE);
+        String[] names = {"SEFA", "JUN", "LUPE", "I. PRYS"};
+        for (int u = 0; u < 4; u++) {
+            l.set(u, 2, 0, u == 2 ? "allclear:hull_vent[facing=south]" : PLATE).set(u, 3, 0, PLATE);
+            Lights.note(l.to(u, 3, 1), names[u]);
+        }
+        for (int u : new int[]{0, 3}) l.set(u, 2, 1, GLOW + "[facing=south,across=true]");
         l.set(1, 4, 1, WARM + "[facing=south,across=true]").set(2, 4, 1, WARM + "[facing=south,across=true]");
     }
 
@@ -435,20 +441,20 @@ public final class CrewLobby {
      * rooms on the hall's north side have their lamps on that face, the others on the south one, in their own order.
      */
     private static void mine(Builder b, Kit c) {                 // the hand is one west of the lab's own: x 41 here is 40 there
-        String edge = "allclear:hull_panel_orange[facing=up]", floor = "allclear:hull_panel[facing=up]", beam = "minecraft:iron_trapdoor[half=top,open=false,facing=north]", rough = "minecraft:cobbled_deepslate_wall", tuff = "minecraft:polished_tuff_wall", up = GLOW + "[across=false,facing=";
+        String edge = "allclear:hull_panel_orange[facing=up]", floor = "allclear:hull_panel[facing=up]", beam = "minecraft:iron_trapdoor[half=top,open=false,facing=north]", up = GLOW + "[across=false,facing=";
         // The wall in the middle: the shafts in orange, the rock behind the tunnel, light behind the reactor and over the lake.
-        c.fill(41, 72, 131, 47, 72, 131, "minecraft:deepslate_tiles").fill(41, 73, 131, 47, 73, 131, "minecraft:smooth_quartz").fill(41, 74, 131, 47, 74, 131, "allclear:hull_plate|minecraft:white_concrete");
+        c.fill(41, 72, 131, 47, 72, 131, STEEL).fill(41, 73, 131, 47, 73, 131, "minecraft:smooth_quartz").fill(41, 74, 131, 47, 74, 131, "allclear:hull_plate|minecraft:white_concrete");
         c.set(44, 72, 131, "minecraft:ochre_froglight").set(46, 73, 131, "minecraft:ochre_froglight").set(44, 73, 131, "minecraft:ochre_froglight").set(41, 72, 131, "minecraft:cobbled_deepslate").set(41, 73, 131, "minecraft:tuff").set(47, 72, 131, "allclear:cradlite_ore").set(47, 73, 131, "minecraft:tuff");
         c.fill(42, 72, 131, 42, 74, 131, "allclear:hull_plate_orange|minecraft:orange_concrete").fill(45, 73, 131, 45, 74, 131, "allclear:hull_plate_orange|minecraft:orange_concrete");
         // North: the shafts, the Deep Level with its rails, body and drill, the Hot Level with pool, reactor and pipes.
         c.fill(42, 72, 130, 42, 74, 130, up + "north]").fill(45, 73, 130, 45, 74, 130, up + "north]");
-        c.set(41, 72, 130, rough).set(43, 72, 130, beam).set(44, 72, 130, beam).lay(43, 72, 130, "minecraft:rail", 2).lay(44, 72, 130, "minecraft:rail", 2).set(45, 72, 130, "regions_unexplored:yellow_painted_stairs[facing=east,half=bottom]|minecraft:yellow_carpet").set(46, 72, 130, "create:mechanical_drill[facing=east]|minecraft:hopper").set(47, 72, 130, "minecraft:cobbled_deepslate_wall");
-        c.set(41, 73, 130, tuff).set(43, 73, 130, "minecraft:light_blue_carpet").set(44, 73, 130, "minecraft:heavy_core|minecraft:cauldron").set(46, 73, 130, "createdeco:copper_bars|minecraft:iron_bars").set(47, 73, 130, tuff);
+        c.set(43, 72, 130, beam).set(44, 72, 130, beam).lay(43, 72, 130, "minecraft:rail", 2).lay(44, 72, 130, "minecraft:rail", 2).set(45, 72, 130, "regions_unexplored:yellow_painted_stairs[facing=east,half=bottom]|minecraft:yellow_carpet").set(46, 72, 130, "create:mechanical_drill[facing=east]|minecraft:hopper").set(47, 72, 130, "minecraft:cobbled_deepslate_wall");
+        c.set(43, 73, 130, "minecraft:light_blue_carpet").set(44, 73, 130, "minecraft:heavy_core|minecraft:cauldron").set(46, 73, 130, "createdeco:copper_bars|minecraft:iron_bars");
         // South: the geode, the lake with its shore, and over them the Yellow Hall's pipes.
-        c.set(41, 72, 132, rough).set(43, 72, 132, "minecraft:medium_amethyst_bud[facing=south]").set(44, 72, 132, "minecraft:small_amethyst_bud[facing=south]").set(45, 72, 132, "minecraft:light_blue_carpet").set(46, 72, 132, "minecraft:light_blue_carpet").set(47, 72, 132, rough);
+        c.set(43, 72, 132, "minecraft:medium_amethyst_bud[facing=south]").set(44, 72, 132, "minecraft:small_amethyst_bud[facing=south]").set(45, 72, 132, "minecraft:light_blue_carpet").set(46, 72, 132, "minecraft:light_blue_carpet");
         c.fill(42, 72, 132, 42, 74, 132, up + "south]");
         String pipe = "create:fluid_pipe[east=true,west=true,north=false,south=false,up=false,down=false]|minecraft:lightning_rod[facing=east]";
-        c.set(41, 73, 132, tuff).set(43, 73, 132, "createdeco:copper_bars|minecraft:iron_bars").set(44, 73, 132, floor).set(45, 73, 132, pipe).set(46, 73, 132, pipe).set(47, 73, 132, tuff);
+        c.set(43, 73, 132, "createdeco:copper_bars|minecraft:iron_bars").set(44, 73, 132, floor).set(45, 73, 132, pipe).set(46, 73, 132, pipe);
         // The Works: a lamp in every room.
         Kit n = Kit.at(b, 46, 74, 130, Direction.NORTH), s = Kit.at(b, 40, 74, 132, Direction.SOUTH);
         int[] nu = {6, 4, 3, 1, 0}, su = {0, 2, 3, 4, 5, 6};
@@ -461,8 +467,8 @@ public final class CrewLobby {
         c.set(42, 75, 131, "minecraft:potted_spruce_sapling").set(43, 75, 131, "minecraft:mossy_cobblestone").set(43, 76, 131, "minecraft:potted_azalea_bush").set(44, 75, 131, "minecraft:stone").set(45, 75, 131, "minecraft:andesite_stairs[facing=west,half=bottom]").set(46, 75, 131, "minecraft:daylight_detector").set(44, 76, 131, "minecraft:potted_spruce_sapling");
         c.set(45, 75, 130, "minecraft:potted_azalea_bush").set(46, 75, 132, "minecraft:mossy_cobblestone_slab[type=bottom]");
         for (int x : new int[]{41, 47}) for (int z : new int[]{130, 132}) c.fill(x, 75, z, x, 76, z, "minecraft:chain[axis=y]");
-        // The tray it stands on, over the pit and not over its rim, and the lamps under it that light the low table.
-        for (int x = 42; x <= 47; x++) c.set(x, 71, 130, "createdeco:industrial_iron_trapdoor[half=top,open=false,facing=north]").set(x, 71, 131, x < 47 ? WARM + "[facing=down,across=true]" : "createdeco:industrial_iron_trapdoor[half=top,open=false,facing=east]").set(x, 71, 132, "createdeco:industrial_iron_trapdoor[half=top,open=false,facing=south]");
+        // The tray it stands on, over the pit and not over its rim: thin and dark, a row of lamps down the middle to light the low table.
+        for (int x = 42; x <= 47; x++) c.set(x, 71, 130, "allclear:hull_plate_dark_slab[type=top]").set(x, 71, 131, x < 47 ? WARM + "[facing=down,across=true]" : "allclear:hull_plate_dark_slab[type=top]").set(x, 71, 132, "allclear:hull_plate_dark_slab[type=top]");
     }
 
     // ---------------------------------------------------------------- things
