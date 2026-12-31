@@ -332,7 +332,7 @@ public final class CrewLobby {
 
     private static void lift(Kit c) {
         for (int x : new int[]{37, 43}) c.fill(x, 70, 139, x, 73, 139, STEEL).fill(x, 74, 139, x, 76, 139, RIB).fill(x, 70, 140, x, 76, 144, PLATE);
-        c.fill(38, 73, 139, 42, 73, 139, "allclear:hull_plate_dark_slope[facing=south,half=top]").fill(38, 74, 139, 42, 75, 139, "minecraft:packed_mud").fill(38, 76, 139, 42, 76, 139, RIB);
+        c.fill(38, 73, 139, 42, 73, 139, "allclear:hull_plate_dark_slope[facing=south,half=top]").fill(38, 74, 139, 42, 75, 139, "chipped:knitted_white_wool|minecraft:white_wool").fill(38, 76, 139, 42, 76, 139, RIB);
         Kit p = c.to(42, 74, 138).turned(net.minecraft.world.level.block.Rotation.CLOCKWISE_180);
         // Gudrun's clock, right every noon, among the drawings.
         p.hang(2, 0, 0, "minecraft:clock", 0).hang(0, 0, 0, "minecraft:filled_map", 0).hang(1, 1, 0, "minecraft:paper", 1).hang(3, 1, 0, "minecraft:map", 0).hang(4, 0, 0, "minecraft:paper", 7).hang(3, 0, 0, "minecraft:feather", 0).hang(1, 0, 0, "minecraft:map", 1);
@@ -443,12 +443,12 @@ public final class CrewLobby {
     private static void mine(Builder b, Kit c) {                 // the hand is one west of the lab's own: x 41 here is 40 there
         String edge = "allclear:hull_panel_orange[facing=up]", floor = "allclear:hull_panel[facing=up]", beam = "minecraft:iron_trapdoor[half=top,open=false,facing=north]", up = GLOW + "[across=false,facing=";
         // The wall in the middle: the shafts in orange, the rock behind the tunnel, light behind the reactor and over the lake.
-        c.fill(41, 72, 131, 47, 72, 131, STEEL).fill(41, 73, 131, 47, 73, 131, "minecraft:smooth_quartz").fill(41, 74, 131, 47, 74, 131, "allclear:hull_plate|minecraft:white_concrete");
-        c.set(44, 72, 131, "minecraft:ochre_froglight").set(46, 73, 131, "minecraft:ochre_froglight").set(44, 73, 131, "minecraft:ochre_froglight").set(41, 72, 131, "minecraft:cobbled_deepslate").set(41, 73, 131, "minecraft:tuff").set(47, 72, 131, "allclear:cradlite_ore").set(47, 73, 131, "minecraft:tuff");
+        c.fill(42, 72, 131, 47, 72, 131, STEEL).fill(41, 73, 131, 47, 73, 131, "minecraft:smooth_quartz").fill(41, 74, 131, 47, 74, 131, "allclear:hull_plate|minecraft:white_concrete");
+        c.set(44, 72, 131, "minecraft:ochre_froglight").set(46, 73, 131, "minecraft:ochre_froglight").set(44, 73, 131, "minecraft:ochre_froglight").set(41, 73, 131, PLATE).set(47, 72, 131, "allclear:cradlite_ore").set(47, 73, 131, PLATE);
         c.fill(42, 72, 131, 42, 74, 131, "allclear:hull_plate_orange|minecraft:orange_concrete").fill(45, 73, 131, 45, 74, 131, "allclear:hull_plate_orange|minecraft:orange_concrete");
         // North: the shafts, the Deep Level with its rails, body and drill, the Hot Level with pool, reactor and pipes.
         c.fill(42, 72, 130, 42, 74, 130, up + "north]").fill(45, 73, 130, 45, 74, 130, up + "north]");
-        c.set(43, 72, 130, beam).set(44, 72, 130, beam).lay(43, 72, 130, "minecraft:rail", 2).lay(44, 72, 130, "minecraft:rail", 2).set(45, 72, 130, "regions_unexplored:yellow_painted_stairs[facing=east,half=bottom]|minecraft:yellow_carpet").set(46, 72, 130, "create:mechanical_drill[facing=east]|minecraft:hopper").set(47, 72, 130, "minecraft:cobbled_deepslate_wall");
+        c.set(43, 72, 130, beam).set(44, 72, 130, beam).lay(43, 72, 130, "minecraft:rail", 2).lay(44, 72, 130, "minecraft:rail", 2).set(45, 72, 130, "regions_unexplored:yellow_painted_stairs[facing=east,half=bottom]|minecraft:yellow_carpet").set(46, 72, 130, "create:mechanical_drill[facing=east]|minecraft:hopper");
         c.set(43, 73, 130, "minecraft:light_blue_carpet").set(44, 73, 130, "minecraft:heavy_core|minecraft:cauldron").set(46, 73, 130, "createdeco:copper_bars|minecraft:iron_bars");
         // South: the geode, the lake with its shore, and over them the Yellow Hall's pipes.
         c.set(43, 72, 132, "minecraft:medium_amethyst_bud[facing=south]").set(44, 72, 132, "minecraft:small_amethyst_bud[facing=south]").set(45, 72, 132, "minecraft:light_blue_carpet").set(46, 72, 132, "minecraft:light_blue_carpet");
@@ -467,8 +467,8 @@ public final class CrewLobby {
         c.set(42, 75, 131, "minecraft:potted_spruce_sapling").set(43, 75, 131, "minecraft:mossy_cobblestone").set(43, 76, 131, "minecraft:potted_azalea_bush").set(44, 75, 131, "minecraft:stone").set(45, 75, 131, "minecraft:andesite_stairs[facing=west,half=bottom]").set(46, 75, 131, "minecraft:daylight_detector").set(44, 76, 131, "minecraft:potted_spruce_sapling");
         c.set(45, 75, 130, "minecraft:potted_azalea_bush").set(46, 75, 132, "minecraft:mossy_cobblestone_slab[type=bottom]");
         for (int x : new int[]{41, 47}) for (int z : new int[]{130, 132}) c.fill(x, 75, z, x, 76, z, "minecraft:chain[axis=y]");
-        // The tray it stands on, over the pit and not over its rim: thin and dark, a row of lamps down the middle to light the low table.
-        for (int x = 42; x <= 47; x++) c.set(x, 71, 130, "allclear:hull_plate_dark_slab[type=top]").set(x, 71, 131, x < 47 ? WARM + "[facing=down,across=true]" : "allclear:hull_plate_dark_slab[type=top]").set(x, 71, 132, "allclear:hull_plate_dark_slab[type=top]");
+        // The tray it stands on, over the pit and not over its rim: thin, so that whoever stands beside it looks under it. A row of lamps down the middle lights the low table.
+        for (int x = 42; x <= 47; x++) c.set(x, 71, 130, "createdeco:industrial_iron_trapdoor[half=top,open=false,facing=north]").set(x, 71, 131, x < 47 ? WARM + "[facing=down,across=true]" : "createdeco:industrial_iron_trapdoor[half=top,open=false,facing=east]").set(x, 71, 132, "createdeco:industrial_iron_trapdoor[half=top,open=false,facing=south]");
     }
 
     // ---------------------------------------------------------------- things
