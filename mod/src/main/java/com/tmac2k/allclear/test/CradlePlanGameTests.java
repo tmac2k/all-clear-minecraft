@@ -13,7 +13,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class CradlePlanGameTests {
     private CradlePlanGameTests() {}
 
-    @GameTest(template = "empty")
+    @GameTest(template = "platform")
     public static void cradle_plan_fits(GameTestHelper h) {
         var bad = CradlePlan.problems();
         h.assertTrue(bad.isEmpty(), bad.size() + " problems in the lab's plan: " + String.join("; ", bad.subList(0, Math.min(6, bad.size()))));
