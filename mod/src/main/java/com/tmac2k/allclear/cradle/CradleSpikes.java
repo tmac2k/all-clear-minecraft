@@ -490,10 +490,10 @@ public final class CradleSpikes {
             }
             // The head: a cross and a ring of cutters round the bearing, and the drum that must be there to catch the ore.
             lab.gen(9, CY, 0, "offroad:borehead_bearing[facing=east,axis_along_first=false]");
-            // 17 cutters at 32 RPM ask for more than two engines give.
-            for (int dy = -1; dy <= 1; dy++) {
+            // Each cutter asks 256 at this speed, and an engine gives 2048.
+            for (int dy = -1; dy <= 4; dy++) {
                 lab.gen(9, CY + dy, -1, "create:cogwheel[axis=z]");
-                engine(lab, 9, CY + dy, -2, "south", dy == 0 ? 0 : 1);
+                engine(lab, 9, CY + dy, -2, "south", dy & 1);
             }
             lab.fill(8, CY, -1, 8, CY, 1, "allclear:hull_plate");
             int cutters = 0;
@@ -501,8 +501,9 @@ public final class CradleSpikes {
                 double r = Math.sqrt(y * y + z * z);
                 if (r > 5.4) continue;
                 lab.gen(10, CY + y, z, Math.abs(y) == 2 && Math.abs(z) == 2 ? "minecraft:barrel" : "allclear:hull_plate_dark");
-                // Four arms with a cutter at every distance from the middle: rings leave gaps, and one block left standing stops the frame.
-                boolean cut = y == 0 || z == 0;
+                // Cutters all over the face, every other block. Rings leave gaps between them, and four arms come round too seldom:
+                // a block half cut heals before the next one gets to it, and one block left standing stops the frame.
+                boolean cut = (y + z & 1) == 0;
                 if (cut) {
                     lab.gen(11, CY + y, z, "offroad:rockcutting_wheel[facing=east,axis_along_first=" + (y != 0) + "]");
                     cutters++;
@@ -517,7 +518,7 @@ public final class CradleSpikes {
             }
             glue(lab, 8, CY, -6, 8, CY, 6);
             note = cutters + " cutters";
-            glue(lab, -7, 1, -3, 9, CY + 1, 3);
+            glue(lab, -7, 1, -3, 9, CY + 4, 3);
             glue(lab, 10, CY - 5, -5, 11, CY + 5, 5);
         }
 

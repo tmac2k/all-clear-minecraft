@@ -49,7 +49,8 @@ public final class CradleSite {
     static final int DRAWS_PER_PASS = 6;
 
     public static void register(IEventBus bus) {
-        Designs.register(CradleRooms.NAME, new CradleRooms());
+        // Not before: the blocks it draws with are not there yet when the mod is first read.
+        bus.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> Designs.register(CradleRooms.NAME, new CradleRooms()));
         bus.addListener((ServerTickEvent.Post e) -> {
             if (on) tick(e.getServer());
         });

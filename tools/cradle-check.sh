@@ -35,7 +35,7 @@ echo "eula=true" > "$run/eula.txt"
   [ "$kind" = flat ] && printf 'level-type=minecraft\\:flat\ngenerate-structures=false\n' || true; } > "$run/server.properties"
 echo "$(wc -l < "$want") mods; checks: $checks; $kind world"
 cd "$root/mod" && ./gradlew runCradleCheck -Pcradle="$checks" > "$run/out.log" 2>&1 || true
-grep -aq "\[CRADLE\]" "$run/out.log" || { echo "No answer: see $run/out.log"; exit 1; }
+grep -aq "\[CRADLE\]" "$run/out.log" || { echo "No answer: see $run/out.log"; grep -aE "error:|Caused by|Failed to start" "$run/out.log" | sort -u | head -5; exit 1; }
 grep -ah "\[CRADLE\]" "$run/out.log" | sed 's/.*\[CRADLE\]/[CRADLE]/'
 grep -aq "\[CRADLE\] DONE" "$run/out.log" || { echo "Did not finish: see $run/out.log"; exit 1; }
 ! grep -aq "\[CRADLE\] FAIL" "$run/out.log"
