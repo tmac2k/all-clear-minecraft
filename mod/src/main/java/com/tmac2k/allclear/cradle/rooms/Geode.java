@@ -337,9 +337,9 @@ public final class Geode {
         h.fill(221, 70, 97, 226, 70, 97, cloth).fill(221, 71, 98, 226, 71, 98, cloth).fill(221, 72, 99, 226, 72, 100, cloth)
                 .fill(221, 71, 101, 226, 71, 101, cloth).fill(221, 70, 102, 226, 70, 102, cloth);
         h.fill(227, 68, 98, 227, 70, 101, cloth).fill(227, 71, 99, 227, 72, 100, cloth).fill(227, 71, 98, 227, 71, 101, cloth);
-        // Seen from the door: a steel ridge, a darker strip of cloth, and a lamp under the ridge at the open end.
+        // Seen from the door: a steel ridge, striped cloth, and a lamp under the ridge at the open end.
         h.fill(221, 73, 99, 226, 73, 99, "create:metal_girder[axis=x]|minecraft:iron_bars");
-        for (int[] c : new int[][]{{70, 97}, {71, 98}, {72, 99}, {72, 100}, {71, 101}, {70, 102}}) h.set(223, c[0], c[1], "minecraft:orange_terracotta");
+        for (int[] c : new int[][]{{70, 97}, {71, 98}, {72, 99}, {72, 100}, {71, 101}, {70, 102}}) for (int x = 222; x <= 226; x += 2) h.set(x, c[0], c[1], "minecraft:white_wool");
         h.set(221, 71, 100, "minecraft:lantern[hanging=true]");
         // The marked way in from the pool, a small lamp to each side.
         h.fill(219, 67, 101, 221, 67, 101, "minecraft:orange_concrete").set(220, 67, 101, "minecraft:yellow_concrete");
