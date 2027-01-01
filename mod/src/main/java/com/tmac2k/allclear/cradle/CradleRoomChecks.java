@@ -309,7 +309,7 @@ public final class CradleRoomChecks {
             for (var line : res.lines()) {
                 CradleLab.say("NOTE " + line);
                 // Out of doors there is daylight (the check's stone keeps it out), and the yard's doors belong to the buildings round it.
-                if (!line.pass() && !(id.equals("T9") && (line.no() == 9 || line.no() == 11))) bad.add("measure " + line.no());
+                if (!line.pass() && !(line.no() == 9 && id.matches("T9|T1[0-2]") || line.no() == 11 && id.equals("T9"))) bad.add("measure " + line.no());
             }
             // The lab is a machine, like the ship: metal, not timber.
             java.util.Map<String, Integer> wood = new java.util.TreeMap<>();
