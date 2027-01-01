@@ -28,14 +28,14 @@ public final class Geode {
             .clear(219, 67, 92, 220, 68, 102, "the path east of the pool").clear(208, 67, 92, 220, 68, 92, "the path under the crystals")
             .clear(212, 67, 103, 216, 70, 108, "the steps from the door")
             .clear(211, 70, 108, 217, 75, 108, "the doorway, cut after the room is drawn")
-            .target("striking stone", 207, 68, 102).target("survey camp", 222, 68, 99).target("under the crystals", 213, 68, 92)
+            .target("striking stone", 205, 68, 101).target("survey camp", 222, 68, 99).target("under the crystals", 213, 68, 92)
             .then(STRIKE, (level, at, on, player) -> {
                 if (!on) return;
                 level.playSound(null, at, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 2.0F, 0.7F);
                 for (float pitch : new float[]{0.75F, 1.0F, 1.5F}) level.playSound(null, at, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 1.6F, pitch);
                 level.playSound(null, at, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 0.8F, 1.6F);
             })
-            .view("camp", 218, 68, 102, 225, 69, 98).view("crystals", 209, 68, 95, 216, 74, 87).view("stone", 209, 68, 104, 206, 69, 99);
+            .view("camp", 218, 68, 102, 225, 69, 98).view("crystals", 209, 68, 95, 216, 74, 87).view("stone", 207, 68, 103, 205, 70, 99);
 
     private Geode() {}
 
@@ -77,7 +77,7 @@ public final class Geode {
 
     private static boolean walk(int x, int z) {
         return (x >= 208 && x <= 220 && z >= 92 && z <= 102) || (x >= 212 && x <= 216 && z >= 103 && z <= 104)
-                || (x >= 206 && x <= 208 && z >= 100 && z <= 103) || (x >= 220 && x <= 227 && z >= 96 && z <= 103);
+                || (x >= 205 && x <= 208 && z >= 100 && z <= 103) || (x >= 220 && x <= 227 && z >= 96 && z <= 103);
     }
 
     /** How many blocks the ground stands above the cavern floor: none on the way, higher towards the walls. */
@@ -125,6 +125,8 @@ public final class Geode {
     // ---------------------------------------------------------------- pool, steps, path
 
     private static boolean wet(int x, int z) {
+        // rounded corners, and a rock into the water here and there
+        if (x == 211 && z == 97 || x == 217 && z == 95 || x == 214 && z == 94) return false;
         return x >= 211 && x <= 217 && z >= 94 && z <= 99 && !((x == 211 || x == 217) && (z == 94 || z == 99));
     }
 
@@ -151,17 +153,21 @@ public final class Geode {
         for (int x = 206; x <= 220; x++) for (int z = 92; z <= 104; z++) {
             if (!walk(x, z) || wet(x, z)) continue;
             boolean rim = x >= 210 && x <= 218 && z >= 93 && z <= 100;
-            h.set(x, 67, z, rim ? "minecraft:polished_deepslate" : "minecraft:gravel");
+            h.set(x, 67, z, rim ? shade(x, 67, z) : "minecraft:gravel");
         }
-        // The rope: posts with chains between, along the pool's two sides and its near edge.
-        for (int x = 210; x <= 218; x++) h.set(x, 68, 100, x % 2 != 0 ? "minecraft:chain[axis=x]" : x == 210 ? "minecraft:iron_bars[east=true,north=true]"
-                : x == 218 ? "minecraft:iron_bars[west=true,north=true]" : "minecraft:iron_bars[east=true,west=true]");
-        for (int z = 94; z <= 99; z++) for (int x : new int[]{210, 218}) h.set(x, 68, z, z % 2 == 0 ? "minecraft:iron_bars[north=true,south=true]" : "minecraft:chain[axis=z]");
-        // The posts again, as they are meant: drawn one at a time they drop their arms, and the chains hang on nothing.
-        for (int x = 212; x <= 216; x += 2) join(b, x, 100, "east=true,west=true");
+        // Low stones on the far rim.
+        for (int x : new int[]{212, 216, 217}) h.set(x, 68, 93, x == 217 ? "minecraft:tuff_slab" : "minecraft:cobbled_deepslate_slab");
+        // A thin rope: a post every so often, chains between.
+        for (int x = 211; x <= 217; x++) if (x != 214) h.set(x, 68, 100, "minecraft:chain[axis=x]");
+        for (int z : new int[]{95, 96, 98, 99}) for (int x : new int[]{210, 218}) h.set(x, 68, z, "minecraft:chain[axis=z]");
+        // The posts by hand: drawn one at a time they drop their arms, and the chains hang on nothing.
+        join(b, 214, 100, "east=true,west=true");
         join(b, 210, 100, "east=true,north=true");
         join(b, 218, 100, "west=true,north=true");
-        for (int z = 94; z <= 98; z += 2) for (int x : new int[]{210, 218}) join(b, x, z, "north=true,south=true");
+        for (int x : new int[]{210, 218}) {
+            join(b, x, 97, "north=true,south=true");
+            join(b, x, 94, "south=true");
+        }
         for (int[] p : new int[][]{{210, 100}, {218, 100}, {210, 94}, {218, 94}}) h.set(p[0], 69, p[1], "minecraft:lantern");
     }
 
@@ -184,6 +190,10 @@ public final class Geode {
             if (z == 91 && wave(x * 1.7, z, 0.9) < 0) continue;
             h.fill(x, 68, z, x, z == 91 ? 68 : 69, z, shade(x, 69, z));
         }
+        // Rubble on it, so that the giants break out of fallen rock and not off a step: x, z, how high.
+        for (int[] r : new int[][]{{208, 90, 1}, {208, 91, 1}, {212, 90, 1}, {216, 90, 1}, {217, 90, 1}, {221, 90, 1}, {217, 91, 1},
+                {209, 91, 2}, {219, 91, 2}, {213, 90, 1}, {205, 91, 1}, {211, 90, 2}})
+            for (int y = 70; y < 70 + r[2]; y++) h.set(r[0], y, r[1], shade(r[0], y, r[1]));
     }
 
     /**
@@ -244,6 +254,7 @@ public final class Geode {
         h.fill(x, y - len + 3, z, x + 1, y, z + 1, MILK.west()).fill(x, y - len + 1, z, x, y - len + 2, z, MILK.edge()).set(x, y - len, z, MILK.tip());
         h.fill(x - 1, y - len + 3, z, x - 1, y, z, MILK.east()).set(x - 1, y - len + 2, z, MILK.tip());
         h.fill(x, y - len + 4, z + 2, x, y, z + 2, MILK.back()).set(x, y - len + 3, z + 2, MILK.tip());
+        h.set(x, y - len - 1, z, "minecraft:light[level=10]");
     }
 
     /** From a spot in the open, go on until rock: the last open cell. */
@@ -307,13 +318,12 @@ public final class Geode {
     // ---------------------------------------------------------------- the striking stone
 
     private static void stone(Kit h) {
-        h.fill(206, 67, 101, 208, 67, 102, "minecraft:orange_concrete").set(207, 67, 101, "minecraft:yellow_concrete").set(207, 67, 102, "minecraft:yellow_concrete");
-        // The stone itself: a pale boss of rock with one clear crystal on it.
-        h.fill(205, 68, 99, 206, 69, 100, "minecraft:calcite").set(206, 68, 101, "minecraft:diorite_wall");
-        // The button's post beside the path.
-        h.fill(207, 68, 100, 207, 70, 100, "minecraft:polished_andesite").set(207, 71, 100, "minecraft:lantern");
-        h.set(207, 69, 101, "minecraft:polished_blackstone_button[face=wall,facing=south]").works(207, 69, 101, STRIKE, CradleControls.How.PRESS);
-        Lights.sign(h.to(207, 70, 101), "STRIKE THE/STONE: THE/CRYSTALS CHIME");
+        h.fill(205, 67, 100, 206, 67, 102, "minecraft:orange_concrete").fill(205, 67, 100, 205, 67, 102, "minecraft:yellow_concrete");
+        // The stone itself: a pale boss of rock, and on it the stone that glows when struck.
+        h.fill(205, 68, 99, 206, 69, 99, "minecraft:calcite").set(205, 71, 99, "minecraft:ochre_froglight");
+        for (int y : new int[]{70, 72}) h.set(205, y, 99, "minecraft:honeycomb_block").shows(205, y, 99, STRIKE, "minecraft:honeycomb_block", "minecraft:shroomlight");
+        h.set(205, 69, 100, "minecraft:polished_blackstone_button[face=wall,facing=south]").works(205, 69, 100, STRIKE, CradleControls.How.PRESS);
+        Lights.sign(h.to(206, 69, 100), "STRIKE THE/STONE: THE/CRYSTALS CHIME");
     }
 
     // ---------------------------------------------------------------- the survey camp
@@ -327,6 +337,13 @@ public final class Geode {
         h.fill(221, 70, 97, 226, 70, 97, cloth).fill(221, 71, 98, 226, 71, 98, cloth).fill(221, 72, 99, 226, 72, 100, cloth)
                 .fill(221, 71, 101, 226, 71, 101, cloth).fill(221, 70, 102, 226, 70, 102, cloth);
         h.fill(227, 68, 98, 227, 70, 101, cloth).fill(227, 71, 99, 227, 72, 100, cloth).fill(227, 71, 98, 227, 71, 101, cloth);
+        // Seen from the door: a steel ridge, a darker strip of cloth, and a lamp under the ridge at the open end.
+        h.fill(221, 73, 99, 226, 73, 99, "create:metal_girder[axis=x]|minecraft:iron_bars");
+        for (int[] c : new int[][]{{70, 97}, {71, 98}, {72, 99}, {72, 100}, {71, 101}, {70, 102}}) h.set(223, c[0], c[1], "minecraft:orange_terracotta");
+        h.set(221, 71, 100, "minecraft:lantern[hanging=true]");
+        // The marked way in from the pool, a small lamp to each side.
+        h.fill(219, 67, 101, 221, 67, 101, "minecraft:orange_concrete").set(220, 67, 101, "minecraft:yellow_concrete");
+        h.set(219, 68, 100, "minecraft:lantern").set(219, 68, 102, "minecraft:lantern");
         h.set(223, 71, 99, "minecraft:lantern[hanging=true]").set(225, 71, 100, "minecraft:lantern[hanging=true]");
         // The vote, pinned up on a steel board at the back, and under it one apology.
         h.fill(222, 68, 97, 224, 70, 97, "create:industrial_iron_block|minecraft:gray_concrete");
