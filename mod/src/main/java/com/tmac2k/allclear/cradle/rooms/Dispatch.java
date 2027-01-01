@@ -154,7 +154,7 @@ public final class Dispatch {
         for (int i = 0; i < 11; i++) {
             boolean north = i < 5;
             int z = north ? NORTH[i] : SOUTH[i - 5], y = north ? 76 : 74;
-            h.set(10, y, z, "minecraft:white_concrete").shows(10, y, z, "W1:map" + (i + 1), "minecraft:white_concrete", "minecraft:ochre_froglight");
+            h.set(10, y, z, "minecraft:light_gray_concrete").shows(10, y, z, "W1:map" + (i + 1), "minecraft:light_gray_concrete", "minecraft:ochre_froglight");
             number(h, north ? 77 : 73, z, Integer.toString(i + 1));
         }
         number(h, 72, 104, "HOT");
@@ -162,7 +162,7 @@ public final class Dispatch {
         number(h, 75, 100, "SPINE");
         // Its frame, the sill, and the lit trough over it.
         for (int u : new int[]{2, 16}) {
-            west.fill(u, 0, 0, u, 8, 0, ORANGE).fill(u, 1, 1, u, 7, 1, GIRDER).set(u, 0, 1, Style.WORKS.stairs() + "[facing=north,half=bottom]");
+            west.fill(u, 0, 0, u, 8, 0, ORANGE).fill(u, 1, 1, u, u == 2 ? 1 : 7, 1, GIRDER).set(u, 0, 1, Style.WORKS.stairs() + "[facing=north,half=bottom]");
             Lights.lamp(west.to(u, 3, 1), Lamp.STRIP, 0);
         }
         west.fill(3, 8, 0, 15, 8, 0, DARK).fill(3, 8, 1, 15, 8, 1, WARM + "[facing=down,across=true]");
@@ -174,7 +174,7 @@ public final class Dispatch {
             else west.set(u, 0, 0, "factory_blocks:metalbox");
         }
         // South of the map, where the south end was rubbed out and drawn again.
-        west.hang(1, 5, 1, "minecraft:string", 0).hang(1, 4, 1, "minecraft:lead", 1);
+        west.hang(3, 3, 1, "minecraft:string", 0).hang(3, 4, 1, "minecraft:string", 1).hang(1, 4, 1, "minecraft:lead", 1);
         Lights.note(west.to(1, 3, 1), "REDRAWN I.P.");
     }
 
