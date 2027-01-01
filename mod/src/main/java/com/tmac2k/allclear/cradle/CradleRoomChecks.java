@@ -266,12 +266,26 @@ public final class CradleRoomChecks {
     }
 
     static final class Report extends Standing {
+        private long lit = -1, seen;
+
         Report(String id, Rotation site) { super(id, site); }
+
+        /** Light spreads off the main thread, and a check's ticks run faster than it: wait until it has been the same for half a second. */
+        private boolean settled() {
+            if (System.currentTimeMillis() - seen < 500) return false;
+            long sum = 0;
+            for (BlockPos p : BlockPos.betweenClosed(at(box.x0(), box.y0(), box.z0()), at(box.x1(), box.y1(), box.z1()))) sum += lab.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p);
+            boolean same = sum == lit && sum > 0;
+            lit = sum;
+            seen = System.currentTimeMillis();
+            return same;
+        }
 
         @Override
         String step(CradleLab lab, int t) throws Exception {
             if (t == 1) draw();
             if (t < (CradlePlan.CARDS.get(id).key() ? 400 : 140)) return null;      // light in the big halls takes its time
+            if (t < 20_000 && !settled()) return null;
             Set<String> bad = new TreeSet<>();
             List<CradleReport.Target> targets = new ArrayList<>();
             for (var d : CradlePlan.DOORS) if (d.a().equals(id) || d.b().equals(id)) targets.add(new CradleReport.Target("door", doorway(d.gap(), 0)));
