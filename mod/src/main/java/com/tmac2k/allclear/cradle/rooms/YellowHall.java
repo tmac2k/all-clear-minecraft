@@ -136,6 +136,8 @@ public final class YellowHall {
         }
         // The first ends, lit from behind, are what one sees from the lift.
         h.set(20, 22, 112, FROG).set(20, 24, 112, FROG);
+        // A lamp out from every other collar: from the lift, a string of lights down the pipes.
+        for (int x : new int[]{36, 44, 52, 76, 84, 100, 108}) h.set(x, 24, 114, FROG);
         // A few wheels on the runs against the wall, never the same way up twice.
         for (int x : new int[]{21, 36, 57, 70, 83, 97, 109}) h.set(x, x % 2 == 0 ? 23 : 21, 113, x % 3 == 0 ? "create:orange_valve_handle[facing=south]" : "create:copper_valve_handle[facing=south]");
         Lights.sign(h.to(23, 21, 113), "YELLOW  BLUE/ORANGE  BROWN/PURPLE/AND TWO SPARES");
