@@ -77,7 +77,8 @@
 	quest.043C68E8DDA7A8C6.title: "One Line"
 	quest.04F215A42AFD6C29.quest_desc: ["&e&lTo do:&r &eCraft a Metallurgic Infuser (Mekanism); see its recipe in JEI.&r", "&b&lMod:&r &bMekanism&r", "", "Infuses metals with carbon or redstone. Steel and infused alloy start here."]
 	quest.04F215A42AFD6C29.title: "Metallurgic Infuser"
-	quest.0548F7E1AF59631E.quest_desc: ["&e&lTo do:&r &eOptional. Walk into the Reactor Hall of CRADLE-01 and look at the reactor.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A reactor shell on an island in still water. Nobody ever lit it."]
+	quest.0548F7E1AF59631E.quest_desc: ["&e&lTo do:&r &eOptional. Take the Hot Lift down and walk into the Reactor Hall.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The lab had its own reactor. They shut it down and sent the fuel to Mars, because Mars needed it more.", "", "The shell stayed, on an island in still water."]
+	quest.0548F7E1AF59631E.quest_subtitle: "Fuel and rods gone to Mars"
 	quest.0548F7E1AF59631E.title: "Cold, Until Now"
 	quest.055FF49B3471C346.quest_desc: ["&e&lTo do:&r &eWalk inside a Heavenly Challenger, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Higher still. Whatever they're climbing toward, it's up."]
 	quest.055FF49B3471C346.quest_subtitle: "The Sky"
@@ -553,6 +554,9 @@
 	quest.32CDA5AD1EAA8E2D.quest_desc: ["&e&lTo do:&r &eOptional. Kill a Truce-sick Wilden Hunter (Ars Nouveau's Wilden Hunter).&r", "&b&lMod:&r &bArs Nouveau&r", "", "Animals the edit reached and ruined. Horn, hide and spike, and they come for anything that isn't them.", "", "No edit to hide behind, no flare that scares them. They see me and they come. Fight them in daylight, with a wall at my back.", "", "Their horn, wing and spike call up the first one they ever made."]
 	quest.32CDA5AD1EAA8E2D.quest_subtitle: "What it was when it went wrong"
 	quest.32CDA5AD1EAA8E2D.title: "Truce-sick Wilden"
+	quest.32EF60E02E8D43A9.quest_desc: ["&e&lTo do:&r &eOptional. Appears once you have all four notes from CRADLE-01. Then click the checkmark under Tasks.&r", "", "Seven people finished a load for a ship that never came. Then they tidied up, signed the gate book and left.", "", "Nothing here says where they went."]
+	quest.32EF60E02E8D43A9.quest_subtitle: "Who stayed, and what for"
+	quest.32EF60E02E8D43A9.title: "The Seven"
 	quest.3368B9FA069150A6.quest_desc: ["&e&lTo do:&r &eOptional, repeatable. Find a Crew Keepsake in a hold's chests and hand it in: click the task below. Resets about two game days after you claim it.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "&a\"They took everything off us when they carried us in. If you find any of it...\"&r", "", "&7Their things turn up in the holds' chests now."]
 	quest.3368B9FA069150A6.quest_subtitle: "The crew ask"
 	quest.3368B9FA069150A6.title: "Keepsakes"
@@ -771,6 +775,9 @@
 	quest.4654540A654753B2.quest_desc: ["&e&lTo do:&r &eHave 1 Diamond Pickaxe: mine diamonds near height Y -59 (press F3 to see your Y) and craft one.&r", "&b&lMod:&r &bMinecraft (no mod)&r", "", "What Marian Colony wants lies in rock that iron only scratches.", "", "Find diamonds and make a &6diamond pickaxe&r. It's loud. Dig fast, and don't linger."]
 	quest.4654540A654753B2.quest_subtitle: "Diamond, or nothing"
 	quest.4654540A654753B2.title: "A Harder Edge"
+	quest.4663B555FFB981ED.quest_desc: ["&e&lTo do:&r &eOptional. Start the Tunneler in CRADLE-01. The log is on the stand beside it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "\"20 MAY. LAST DRIVE. 18.4 TONNES WEIGHED AND IN THE BOOK. NO SHIP YET.\"", "", "\"GREASED HER ANYWAY. SEFA\""]
+	quest.4663B555FFB981ED.quest_subtitle: "Sefa Tuimavave, Tunneler driver"
+	quest.4663B555FFB981ED.title: "Driver's Log"
 	quest.4695AD87D2614FA0.quest_desc: ["&e&lTo do:&r &eWalk inside a Mechanical Nest, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Pre-war machines, rebuilt into a nest. They kept the parts that move."]
 	quest.4695AD87D2614FA0.quest_subtitle: "Under the Ground"
 	quest.4695AD87D2614FA0.title: "Mechanical Nest"
@@ -798,7 +805,8 @@
 	quest.477DE14D2830A057.quest_desc: ["&e&lTo do:&r &eOptional. In the settlement's Hall, take The Gift of the Truce off its lectern into your inventory. Reading it on the lectern doesn't count.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The war, STEWARD, and a gentle change in the mist and the water. Six days of calm. On the seventh, many didn't wake, and many more woke changed.", "", "\"They will not hurt us. They know their own. We were the lucky ones.\""]
 	quest.477DE14D2830A057.quest_subtitle: "The Hall's account"
 	quest.477DE14D2830A057.title: "The Gift of the Truce"
-	quest.48AE6D5BE0AA4B40.quest_desc: ["&e&lTo do:&r &eOptional. Pull the lever that starts the Tunneler.&r", "&b&lMod:&r &bAll Clear Core&r", "", "It has been waiting with its cutting head to the rock."]
+	quest.48AE6D5BE0AA4B40.quest_desc: ["&e&lTo do:&r &eOptional. Climb into the Tunneler's cabin and pull the lever.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The ship was late, then it had no date at all. They voted to finish the load anyway, and this is what they dug it with.", "", "She's parked with her cutting head to the rock."]
+	quest.48AE6D5BE0AA4B40.quest_subtitle: "Her last drive"
 	quest.48AE6D5BE0AA4B40.title: "The Tunneler"
 	quest.48D089E4419A370D.quest_desc: ["&e&lTo do:&r &eFinish Walls That Hold, Keep a Light On, A Door That Holds, A Place to Sleep and Iron in the Hills, then click the checkmark under Tasks.&r", "", "Walls that hold, a light, a hatch, a bunk, and iron in your hands. The Pilgrim is a place to come back to.", "", "&7The Welcome opens on the radio. Hunt Night comes when it comes: be home for it."]
 	quest.48D089E4419A370D.quest_subtitle: "Somewhere to come back to"
@@ -809,7 +817,8 @@
 	quest.4ABAE0F033692EFC.quest_desc: ["&e&lTo do:&r &eWalk inside a Typhon, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "A monster of a ship, half sunk. The deep ones live in its hold."]
 	quest.4ABAE0F033692EFC.quest_subtitle: "The Coast"
 	quest.4ABAE0F033692EFC.title: "Typhon"
-	quest.4AEE83BCB976F156.quest_desc: ["&e&lTo do:&r &eOptional. Ride a lift down to the Deep Hall.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The lab goes a long way below its gate."]
+	quest.4AEE83BCB976F156.quest_desc: ["&e&lTo do:&r &eOptional. Ride the Deep Lift down to the Deep Hall.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Forty-one people left here on the Lifeboat. Seven stayed, to fill the hold of a second ship.", "", "Their work went on a long way below the gate."]
+	quest.4AEE83BCB976F156.quest_subtitle: "Seven stayed behind"
 	quest.4AEE83BCB976F156.title: "The Deep Lift"
 	quest.4B3A982F483B9B1B.quest_desc: ["&e&lTo do:&r &eOptional. Craft a Suit Sensor (glass pane, 2 copper ingots, redstone), place it, and be nearby when a Restless comes within 8 blocks of it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A &6suit sensor&r pings your visor, silently, when one of them comes within eight blocks. It gives a redstone signal too."]
 	quest.4B3A982F483B9B1B.quest_subtitle: "Day two: a silent trip line"
@@ -957,6 +966,9 @@
 	quest.5B830E410CA51394.quest_desc: ["&e&lTo do:&r &eOptional. Kill 5 Restless.&r", "&b&lMod:&r &bAll Clear Core&r", "", "No dead walk on Earth, and no living strangers raid it. Whatever an old spawner or a ruined fort was built to hold, it holds Restless now.", "", "A cage of them in a dungeon is a pack waiting to be let out. Break the cage quietly."]
 	quest.5B830E410CA51394.quest_subtitle: "Old stories"
 	quest.5B830E410CA51394.title: "No Dead Here"
+	quest.5BB4DDA6E4710235.quest_desc: ["&e&lTo do:&r &eOptional. Walk into CRADLE-01's Reactor Hall. The book is on the stand where the bridge starts.&r", "&b&lMod:&r &bAll Clear Core&r", "", "\"Round, 24 May. 1. Pool clear. 2. Shell sound. 3. Fuel still on Mars, where it is needed.\"", "", "\"4. Nothing here is broken. 5. Checked it all again, in case. P.G.\""]
+	quest.5BB4DDA6E4710235.quest_subtitle: "Pranab Guha, reactor operator"
+	quest.5BB4DDA6E4710235.title: "Pranab's Round"
 	quest.5BB64AD2E4871B64.quest_desc: ["&e&lTo do:&r &eInside the facility, follow the arrow to the growth chambers and get within 12 blocks of a Blank (a half-formed figure).&r", "&b&lMod:&r &bAll Clear Core&r", "", "Rows of figures, blank and half formed."]
 	quest.5BB64AD2E4871B64.quest_subtitle: "Growth chambers"
 	quest.5BB64AD2E4871B64.title: "The New Humanity"
@@ -1028,9 +1040,15 @@
 	quest.61E7C3AFD97644D5.quest_desc: ["&e&lTo do:&r &eRight-click any settler in the settlement to talk to them.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Smiles at the gate. Someone takes your arm. Someone says your name.", "", "Talk to a settler."]
 	quest.61E7C3AFD97644D5.quest_subtitle: "They're so glad you came"
 	quest.61E7C3AFD97644D5.title: "The Gate"
+	quest.62353E4E03E3F65C.quest_desc: ["&e&lTo do:&r &eOptional. Finish the reactor in CRADLE-01, then right-click it and press Activate.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Pranab kept his morning round for fifty-two days after it went cold. Nothing in there is broken.", "", "It needs fuel, and water to keep it cool. Lit, it gives power, and the waste that plutonium is made from.", "{@pagebreak}", "&lWhat the shell is missing&r", "", "&6Inside:&r on each of the 9 lit squares, 6 Fission Fuel Assemblies with a Control Rod Assembly on top. That's 54 and 9.", "", "&6Walls:&r swap 4 glass blocks for Fission Reactor Ports: water in, fuel in, steam out, waste out.", "", "&6Last:&r close the doorway with 2 Reactor Glass.", "", "&cStart slowly. Keep the water coming and give the steam somewhere to go, or it overheats.&r The Fuel Works next door is laid out for making the fuel."]
+	quest.62353E4E03E3F65C.quest_subtitle: "Turn it back on"
+	quest.62353E4E03E3F65C.title: "Somebody Should Tell Pranab"
 	quest.62414B71CB303B87.quest_desc: ["&e&lTo do:&r &ePlace your Short-Range Radio and right-click it. This opens the next chapter, The Welcome.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Somebody called you home. Call back.", "", "Place the radio and use it. If anyone answers, you get a &6bearing compass&r that points to them."]
 	quest.62414B71CB303B87.quest_subtitle: "Place it, and use it"
 	quest.62414B71CB303B87.title: "Anyone Out There?"
+	quest.628E6D95583BA620.quest_desc: ["&e&lTo do:&r &eOptional. Walk to the gate of CRADLE-01. The notice is on the stand beside it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "\"3 April. For the crew of ship two. Forty-one of us left today. Seven have stayed to fill your hold.\"", "", "\"Drive straight through. The kettle is on. G.A.\""]
+	quest.628E6D95583BA620.quest_subtitle: "Gudrun Asplund, mine manager"
+	quest.628E6D95583BA620.title: "Gate Notice"
 	quest.62A53B46A6016786.quest_desc: ["&e&lTo do:&r &eCraft a Mandate Seal: 4 Mandate Ingots and 4 Precision Mechanisms (Create) around a Hexium Ingot. Have it in your inventory.&r", "&b&lMods:&r &bCreate, All Clear Core&r", "", "Four Mandate ingots and four precision mechanisms around a Hexium ingot.", "", "Authority, cut by machines that never slip.", "{@pagebreak}", "&7A block of witherite works in place of the four mechanisms. It comes from the Harbinger, a boss on the War Relics page of the quest book."]
 	quest.62A53B46A6016786.quest_subtitle: "The second mark"
 	quest.62A53B46A6016786.title: "Mandate Seal"
@@ -1168,6 +1186,9 @@
 	quest.711CE79877DDC726.quest_desc: ["&e&lTo do:&r &eAt a Smithing Table, combine a Cradle Suit Upgrade, a piece of the Survey Suit you woke in, and Cradlium Plating (see Plate and Pattern). Make all 4 pieces.&r", "&b&lMod:&r &bAll Clear Core&r", "", "At a &6smithing table&r: an upgrade, a piece of your suit, a plating. Four times.", "", "It's still Marian Colony's suit. Now it holds against claws.", "", "&7Lost a piece of the survey suit? Iron or diamond armour takes the plating too.", "{@pagebreak}", "&6The full set&r: my digging makes half the noise, and underground the visor chimes softly at the nearest Cradlite, Vigilite or diamond."]
 	quest.711CE79877DDC726.quest_subtitle: "Earth sustains you"
 	quest.711CE79877DDC726.title: "Cradle Suit"
+	quest.7155CC247298182F.quest_desc: ["&e&lTo do:&r &eOptional. Ride CRADLE-01's Deep Lift to the bottom. The page is on the stand beside the lift.&r", "&b&lMod:&r &bAll Clear Core&r", "", "\"4 May. We put it to the vote again. There is no date for the ship, so there was no need to finish the load.\"", "", "\"Seven hands went up. Mine too, please. I. Prys\""]
+	quest.7155CC247298182F.quest_subtitle: "Ioan Prys, geologist"
+	quest.7155CC247298182F.title: "The Vote"
 	quest.71919D184B2AFDA6.quest_desc: ["&e&lTo do:&r &eCraft a Steel Casing and 4 Infused Alloy (Mekanism). Infused Alloy is Iron Ingots infused with Redstone in the Metallurgic Infuser; see JEI.&r", "&b&lMod:&r &bMekanism&r", "", "The frame every Mekanism machine is built on."]
 	quest.71919D184B2AFDA6.title: "Steel Casing"
 	quest.71B6D521E5D17F28.quest_desc: ["&e&lTo do:&r &eKill ARGUS (the Ender Dragon) on the main island of the debris ring (the End), reached through a Lifeboat silo.&r", "&b&lMod:&r &bMinecraft (no mod)&r", "", "STEWARD's orbital sentinel. The reason nothing has left Earth since the Lifeboat.", "", "Bring it down and the sky is open, and STEWARD loses the relay it forges your reports through."]
@@ -1316,6 +1337,7 @@
 	task.025C2FDE37CAA976.title: "Use the intercom after an ending, with the truth told"
 	task.028C5C1E17240105.title: "Stop Ancient Remnant"
 	task.02F5CE6DDAEE11DB.title: "Read this, then click here to complete"
+	task.04127E460D444A40.title: "Read this, then click here to complete"
 	task.048DE22C7DF01451.title: "Pull the main lever in the First Loop"
 	task.06539115CD4AC7F6.title: "Get inside STEWARD's facility"
 	task.06795E35224DA65B.title: "Use the beacon with smelting and power within 12 blocks"
@@ -1387,6 +1409,7 @@
 	task.1E87373F7DF8EB22.title: "Walk inside a Heavenly Rider"
 	task.1E87383F7DF8ECD5.title: "Walk inside a Small Blimp"
 	task.1F4CC32B4230A7EA.title: "Walk inside a Keystone bunker and wake the Custodian"
+	task.1F71CF8AF881F3D7.title: "Reach the gate of CRADLE-01"
 	task.1F75FACE28A82841.title: "Get close to a Blank in the growth chambers"
 	task.1FC6A2844484F45D.title: "Hear Noor on how your story ended"
 	task.1FE7C2C97F862071.title: "Walk inside a Mining System"
@@ -1398,6 +1421,7 @@
 	task.218EF28A5711234A.title: "Step through a lit transit gate (an obsidian frame)"
 	task.21DB7805111B5338.title: "Walk inside a Coliseum"
 	task.21EF6BFC9C256B10.title: "Stand by the hologram in the map room"
+	task.220A375FE3265CE8.title: "Reach the Reactor Hall"
 	task.22DBD64CF97B16FA.title: "Let Voss tune the Uplink"
 	task.239D42E7DE702140.title: "Use the relay at y 100+, under open sky, with 6 rods above"
 	task.23ADCE346B2F4FB8.title: "Run machines until they get loud"
@@ -1479,6 +1503,7 @@
 	task.3DFD518A103DEFDB.title: "Pick this ending after giving the Keystone order"
 	task.3EB90BB0685D7EA1.title: "Read this, then click here to complete"
 	task.3F005843247B72B6.title: "Pick this ending after giving the Keystone order"
+	task.3F82B991CDC8FB6C.title: "Reach the Deep Hall"
 	task.3F8D9EF447FD086A.title: "Read this, then click here to complete"
 	task.3FCB9248470DD3BD.title: "Start the Tunneler"
 	task.403FABECA3CAC999.title: "Find the Household Notes"
@@ -1488,6 +1513,7 @@
 	task.41474D34F40E2239.title: "See one of the Forgotten"
 	task.41AD3E415F35934F.title: "Start the tower generator and beat what comes"
 	task.41BC581CF64245AE.title: "See a Blank in the growth chambers"
+	task.41CE0A45401256FE.title: "Start the Tunneler"
 	task.41E5CA4E482D6C0E.title: "Walk inside a Bandit Village"
 	task.41FE420F2E1FC4C8.title: "Walk inside a Illager Fort"
 	task.41FE430F2E1FC67B.title: "Walk inside a Illager Campsite"
@@ -1608,6 +1634,7 @@
 	task.6CF1FB1389ADEB79.title: "Switch on the Ore Hall"
 	task.6D85EDBBA0147BFB.title: "Find the first torn page"
 	task.6E4A633E6535070D.title: "Kill a Restless"
+	task.6EC25202E4EC09E5.title: "Start the reactor in CRADLE-01"
 	task.6FAAA0B6F62CD742.title: "Walk to the gate of CRADLE-01"
 	task.6FAAA1B6F62CD8F5.title: "Hear it from your survey beacon"
 	task.6FD76FC79182B542.title: "Use the intercom in the arrivals room"

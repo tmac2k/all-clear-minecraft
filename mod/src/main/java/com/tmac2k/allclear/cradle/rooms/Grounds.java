@@ -296,6 +296,8 @@ public final class Grounds {
         Lights.sign(c.to(4, 102, 113), "INTERCOM/ONE CLICK/PRESS BUTTON");
         Lights.note(c.to(5, 101, 113), "Press once./Someone will/come.");
         Lights.note(c.to(6, 101, 113), "Press twice/and it will/be Sefa.");
+        // Left open for the crew of the ship that did not come: the first page of the seven's story.
+        c.lectern(0, 100, 112, Direction.WEST, Builder.book("Gate notice", "G.A.", "3 April. For the crew of ship two.\n\nForty-one of us left today. Seven have stayed to fill your hold. Drive straight through. The kettle is on.\n\nG.A."));
     }
 
     // ---------------------------------------------------------------- crane and containers

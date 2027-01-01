@@ -46,6 +46,7 @@ public final class CradleSpikes {
         // Not read afresh: its class is closed to the fresh loader, so it runs only on a server started for it.
         if (CradleSpikes.class.getClassLoader() == CradleLab.class.getClassLoader()) {
             to.put("cradle-story", CradleStoryChecks.Events::new);
+            to.put("reactor-lit", ReactorLit::new);
             to.put("cradle-two", CradleTwoChecks.Two::new);
             to.put("cradle-speed", CradleSiteChecks.Speed::new);
         }
@@ -365,6 +366,91 @@ public final class CradleSpikes {
 
     static final class ReactorAgain extends Reactor {
         public void start(CradleLab lab) {}
+    }
+
+    /** The reactor as a player finishes it in the hall's shell, filled and lit: it burns unharmed, makes waste, and the story sees it. */
+    static final class ReactorLit implements Check {
+        static final double RATE = 5;
+        private net.minecraft.server.level.ServerPlayer p;
+        private net.minecraft.core.BlockPos origin;
+        private Object m;
+        private long steam;
+
+        public void start(CradleLab lab) {
+            lab.hold(-4, -4, 12, 12);
+            lab.fill(0, 0, 0, 8, 8, 8, "minecraft:air");             // the world is kept between runs, and so would a lit one be
+            Reactor.shell(lab, 0);
+            for (int x = 2; x <= 6; x += 2) for (int z = 2; z <= 6; z += 2) {
+                lab.fill(x, 1, z, x, 6, z, "mekanismgenerators:fission_fuel_assembly");
+                lab.gen(x, 7, z, "mekanismgenerators:control_rod_assembly");
+            }
+            for (int[] q : new int[][]{{2, 1}, {6, 1}, {2, 2}, {6, 2}}) lab.put(q[0], q[1], 0, "mekanismgenerators:fission_reactor_port");
+            // Where the lab would stand if this were its own reactor.
+            origin = lab.p(0, 0, 0).subtract(com.tmac2k.allclear.story.CradleStory.REACTOR);
+        }
+
+        private static Object field(Object o, String name) throws ReflectiveOperationException { return o.getClass().getField(name).get(o); }
+        private static long stored(Object tank) throws ReflectiveOperationException {
+            return (long) Class.forName("mekanism.api.chemical.IChemicalTank").getMethod("getStored").invoke(tank);
+        }
+
+        private void fill(CradleLab lab) throws ReflectiveOperationException {
+            var key = net.minecraft.resources.ResourceKey.createRegistryKey(net.minecraft.resources.ResourceLocation.parse("mekanism:chemical"));
+            Object fuel = lab.level.registryAccess().registryOrThrow(key).getHolder(net.minecraft.resources.ResourceLocation.parse("mekanism:fissile_fuel")).orElseThrow();
+            Class<?> stack = Class.forName("mekanism.api.chemical.ChemicalStack");
+            Class.forName("mekanism.api.chemical.IChemicalTank").getMethod("setStack", stack)
+                    .invoke(field(m, "fuelTank"), stack.getConstructor(net.minecraft.core.Holder.class, long.class).newInstance(fuel, 20_000L));
+            water();
+            m.getClass().getMethod("setRateLimit", double.class).invoke(m, RATE);
+        }
+
+        private void flow() throws ReflectiveOperationException {
+            Class.forName("mekanism.api.chemical.IChemicalTank").getMethod("setEmpty").invoke(field(m, "heatedCoolantTank"));
+            water();
+        }
+
+        private void water() throws ReflectiveOperationException {
+            Object coolant = field(m, "coolantTank"), water = coolant.getClass().getMethod("getFluidTank").invoke(coolant);
+            Class.forName("mekanism.api.fluid.IExtendedFluidTank").getMethod("setStack", net.neoforged.neoforge.fluids.FluidStack.class)
+                    .invoke(water, new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 400_000));
+        }
+
+        private boolean seen() {
+            com.tmac2k.allclear.story.CradleStory.look(p, origin, net.minecraft.world.level.block.Rotation.NONE);
+            return com.tmac2k.allclear.story.Story.has(p, "cradle_lit");
+        }
+
+        @Nullable
+        public String tick(CradleLab lab, int t) throws ReflectiveOperationException {
+            if (t < 200) return null;
+            if (t == 200) {
+                if (!Reactor.formed(lab, 0)) return "FAIL the finished reactor did not form";
+                var be = lab.be(0, 0, 0);
+                m = be.getClass().getMethod("getMultiblock").invoke(be);
+                p = CradleStoryChecks.Events.player(lab);
+                var at = lab.p(-8, 0, 4);
+                p.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+                if (seen()) return "FAIL the story calls a cold reactor lit";
+                fill(lab);
+                m.getClass().getMethod("setActive", boolean.class).invoke(m, true);
+                return null;
+            }
+            // Water in and steam out every tick, as a player's pipes would: shut in, the steam overheats it within a minute.
+            steam = Math.max(steam, stored(field(m, "heatedCoolantTank")));
+            if (t < 800) {
+                flow();
+                return null;
+            }
+            double burn = (double) field(m, "lastBurnRate"), hurt = (double) field(m, "reactorDamage");
+            long waste = stored(field(m, "wasteTank"));
+            boolean lit = seen(), found = com.tmac2k.allclear.story.Story.has(p, "cradle_found");
+            var recipes = lab.level.getRecipeManager();
+            java.util.List<String> gone = new java.util.ArrayList<>();
+            for (String id : new String[]{"mekanism:processing/lategame/plutonium", "mekanism:processing/lategame/plutonium_pellet/from_reaction"})
+                if (recipes.byKey(net.minecraft.resources.ResourceLocation.parse(id)).isEmpty()) gone.add(id);
+            String s = "burning " + burn + " a tick, damage " + hurt + ", waste " + waste + ", steam " + steam + ", quest " + lit + ", found without a beacon " + found + ", recipes missing " + gone;
+            return burn > 0 && hurt == 0 && waste > 1000 && steam > 0 && lit && found && gone.isEmpty() ? "PASS " + s : "FAIL " + s;
+        }
     }
 
     // ---------------------------------------------------------------- S4: the First Loop

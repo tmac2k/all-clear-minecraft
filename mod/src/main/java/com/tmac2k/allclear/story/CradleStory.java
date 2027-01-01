@@ -23,7 +23,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * CRADLE-01 in the story: nine optional quests and the way there. The story never waits for the lab. The lab becomes
+ * CRADLE-01 in the story: ten optional quests and the way there. The story never waits for the lab. The lab becomes
  * known once a player has placed a Survey Beacon and the world has a place for it; without one, nothing is said.
  * Boxes are in the lab's own frame ({@link CradlePlan}) and turned with the site.
  */
@@ -37,6 +37,10 @@ public final class CradleStory {
     static final int NEAR = 300;
     /** How near a switch a player stands to be there when it is pulled. */
     static final int BY = 32;
+    /** One corner of the reactor shell in the Reactor Hall: a formed reactor answers from any of its casing. */
+    public static final BlockPos REACTOR = new BlockPos(37, 15, 153);
+    /** How near a running reactor a player has to be to have been there. */
+    static final int WARM = 64;
     static final String LOOP = "W2:main", ORE = "W5:line";
 
     public static void register(IEventBus bus) {
@@ -88,10 +92,35 @@ public final class CradleStory {
         double dx = p.getX() - middle.getX(), dz = p.getZ() - middle.getZ();
         if (dx * dx + dz * dz > NEAR * NEAR) return;
         BlockPos at = lab(origin, r, p.blockPosition());
-        if (in(AT_GATE, at)) Story.award(p, "cradle_found");
-        if (in("D1", at)) Story.award(p, "cradle_deep");
-        if (in("H3", at)) Story.award(p, "cradle_reactor");
-        if (in("T12", at)) Story.award(p, "cradle_garden");
+        if (in(AT_GATE, at)) reached(p, "cradle_found");
+        if (in("D1", at)) reached(p, "cradle_deep");
+        if (in("H3", at)) reached(p, "cradle_reactor");
+        if (in("T12", at)) reached(p, "cradle_garden");
+        if (at.closerThan(REACTOR, WARM) && !Story.has(p, "cradle_lit") && burning(p.level(), world(origin, r, REACTOR))) reached(p, "cradle_lit");
+    }
+
+    /** Anything done in the lab has found it too: whoever digs in, or never placed a beacon, still gets the quests. */
+    private static void reached(ServerPlayer p, String event) {
+        Story.award(p, "cradle_heard");
+        Story.award(p, "cradle_found");
+        Story.award(p, event);
+        if (SAID.contains(event)) Thoughts.think(p, event);
+    }
+
+    /** The moments of the main path, each with a line of the player's own. */
+    private static final java.util.Set<String> SAID = java.util.Set.of("cradle_found", "cradle_deep", "cradle_drive", "cradle_reactor", "cradle_lit");
+
+    /** Whether the reactor this casing belongs to is whole and burning fuel. Mekanism by name: it is not there to build against. */
+    static boolean burning(Level level, BlockPos casing) {
+        if (!level.isLoaded(casing)) return false;
+        var be = level.getBlockEntity(casing);
+        if (be == null || !BuiltInRegistries.BLOCK.getKey(be.getBlockState().getBlock()).getNamespace().equals("mekanismgenerators")) return false;
+        try {
+            Object m = be.getClass().getMethod("getMultiblock").invoke(be);
+            return (boolean) m.getClass().getMethod("isFormed").invoke(m) && m.getClass().getField("lastBurnRate").getDouble(m) > 0;
+        } catch (ReflectiveOperationException e) {
+            return false;
+        }
     }
 
     /** A switch pulled by somebody, either way: everyone near it was there. */
@@ -101,9 +130,9 @@ public final class CradleStory {
         there.add(by);
         for (ServerPlayer p : others) if (p.blockPosition().closerThan(at, BY)) there.add(p);
         for (ServerPlayer p : there) {
-            if (id.equals(LOOP)) Story.award(p, "cradle_loop");
-            else if (id.equals(ORE)) Story.award(p, "cradle_ore");
-            else if (id.equals(Tunneler.SWITCH)) Story.award(p, "cradle_drive");
+            if (id.equals(LOOP)) reached(p, "cradle_loop");
+            else if (id.equals(ORE)) reached(p, "cradle_ore");
+            else if (id.equals(Tunneler.SWITCH)) reached(p, "cradle_drive");
         }
     }
 
@@ -119,8 +148,8 @@ public final class CradleStory {
         BlockPos at = lab(origin, r, pos);
         if (at.getX() < CradlePlan.X0 || at.getX() > CradlePlan.X1 || at.getZ() < CradlePlan.Z0 || at.getZ() > CradlePlan.Z1) return;
         if (BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals("rftoolsbuilder:builder") && in("C4", at))
-            Story.award(p, "cradle_pit");
-        if (onSquare(p.level(), pos.below())) Story.award(p, "cradle_square");
+            reached(p, "cradle_pit");
+        if (onSquare(p.level(), pos.below())) reached(p, "cradle_square");
     }
 
     /** A marked square is a small plate in a white line with orange corners, so there is orange within two of any of it. */

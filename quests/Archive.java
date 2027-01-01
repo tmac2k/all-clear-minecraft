@@ -428,6 +428,53 @@ c.quest("shelf", 11, 3.75).title("The Whole Shelf").icon("minecraft:chiseled_boo
                 .desc("Every question I carried since I woke in my seat, answered. Not all of them the way I wanted.")
                 .check()
                 .loot("tier3").xp(250);
+        // ---------------------------------------------------------------- CRADLE-01: the seven who stayed
+        c.quest("cradle_gate", 0, 23).title("Gate Notice").icon("minecraft:written_book").optional().after("cradle.found").secret()
+                .subtitle("Gudrun Asplund, mine manager")
+                .todo("Optional. Walk to the gate of CRADLE-01. The notice is on the stand beside it.")
+                .desc("\"3 April. For the crew of ship two. Forty-one of us left today. Seven have stayed to fill your hold.\"",
+                        "",
+                        "\"Drive straight through. The kettle is on. G.A.\"")
+                .event("cradle_found", "Reach the gate of CRADLE-01")
+                .xp(25);
+
+        c.quest("cradle_vote", 2, 23).title("The Vote").icon("minecraft:written_book").optional().after("cradle.deep").secret()
+                .subtitle("Ioan Prys, geologist")
+                .todo("Optional. Ride CRADLE-01's Deep Lift to the bottom. The page is on the stand beside the lift.")
+                .desc("\"4 May. We put it to the vote again. There is no date for the ship, so there was no need to finish the load.\"",
+                        "",
+                        "\"Seven hands went up. Mine too, please. I. Prys\"")
+                .event("cradle_deep", "Reach the Deep Hall")
+                .xp(25);
+
+        c.quest("cradle_driver", 4, 23).title("Driver's Log").icon("minecraft:written_book").optional().after("cradle.drive").secret()
+                .subtitle("Sefa Tuimavave, Tunneler driver")
+                .todo("Optional. Start the Tunneler in CRADLE-01. The log is on the stand beside it.")
+                .desc("\"20 MAY. LAST DRIVE. 18.4 TONNES WEIGHED AND IN THE BOOK. NO SHIP YET.\"",
+                        "",
+                        "\"GREASED HER ANYWAY. SEFA\"")
+                .event("cradle_drive", "Start the Tunneler")
+                .xp(25);
+
+        c.quest("cradle_round", 6, 23).title("Pranab's Round").icon("minecraft:written_book").optional().after("cradle.reactor").secret()
+                .subtitle("Pranab Guha, reactor operator")
+                .todo("Optional. Walk into CRADLE-01's Reactor Hall. The book is on the stand where the bridge starts.")
+                .desc("\"Round, 24 May. 1. Pool clear. 2. Shell sound. 3. Fuel still on Mars, where it is needed.\"",
+                        "",
+                        "\"4. Nothing here is broken. 5. Checked it all again, in case. P.G.\"")
+                .event("cradle_reactor", "Reach the Reactor Hall")
+                .xp(25);
+
+        c.quest("cradle_shelf", 11, 23).title("The Seven").icon("allclear:cradlite_ore").shape("gear").size(1.25).optional().hidden().hideLines()
+                .after("cradle_gate", "cradle_vote", "cradle_driver", "cradle_round")
+                .subtitle("Who stayed, and what for")
+                .todo("Optional. Appears once you have all four notes from CRADLE-01. Then click the checkmark under Tasks.")
+                .desc("Seven people finished a load for a ship that never came. Then they tidied up, signed the gate book and left.",
+                        "",
+                        "Nothing here says where they went.")
+                .check()
+                .loot("tier2").xp(150);
+
         return c;
     }
 }

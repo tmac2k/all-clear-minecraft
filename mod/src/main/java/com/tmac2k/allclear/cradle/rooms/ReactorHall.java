@@ -262,7 +262,8 @@ public final class ReactorHall {
         // Pranab's checklist at the walk end of the rail.
         ItemStack list = new ItemStack(Items.WRITTEN_BOOK);
         list.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Shutdown"), "P.G.", 0, List.of(Filterable.passThrough(Component.literal(
-                "1. Rods in: P.G.\n2. Fuel out: P.G.\n3. Pumps off: T.\n4. Power off: jun.\n5. Doses read: Lupe.\n6. Hall clear: G.A.\n7. Said thank you to it: P.G."))), true));
+                "1. Rods in: P.G.\n2. Fuel out: P.G.\n3. Pumps off: T.\n4. Power off: jun.\n5. Doses read: Lupe.\n6. Hall clear: G.A.\n7. Said thank you to it: P.G.")), Filterable.passThrough(Component.literal(
+                "Round, 24 May.\n\n1. Pool clear.\n2. Shell sound.\n3. Fuel still on Mars, where it is needed.\n4. Nothing here is broken.\n5. Checked it all again, in case.\n\nP.G."))), true));
         h.lectern(24, 14, 159, Direction.WEST, list);
         // The one click: the crane's lamp.
         h.set(24, 14, 155, IRON).set(24, 15, 155, "minecraft:lever[face=floor,facing=east]").works(24, 15, 155, ON, How.FLIP);

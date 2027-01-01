@@ -33,7 +33,7 @@ public final class CradleStoryChecks {
         private BlockPos p(int x, int y, int z) { return origin.offset(new BlockPos(x, y, z).rotate(R)); }
 
         /** A player the server does not list (a FakePlayer is refused advancements), with a connection that goes nowhere. */
-        private static ServerPlayer player(CradleLab lab) {
+        static ServerPlayer player(CradleLab lab) {
             var profile = new com.mojang.authlib.GameProfile(UUID.randomUUID(), "cradle-story");
             var p = new ServerPlayer(lab.level.getServer(), lab.level, profile, ClientInformation.createDefault());
             p.connection = net.neoforged.neoforge.common.util.FakePlayerFactory.get(lab.level, profile).connection;
@@ -67,6 +67,10 @@ public final class CradleStoryChecks {
             want(p, "cradle_heard", false, "with no site");
             CradleStory.look(p, origin, R);
             want(p, "cradle_heard", true, "with a beacon and a site");
+
+            ServerPlayer digger = player(lab);
+            at(digger, 170, -39, 110, "cradle_found", "in the Deep Hall, with no beacon and not by the gate");
+            want(digger, "cradle_heard", true, "for somebody who dug in");
 
             at(p, -4, 100, 116, "cradle_found", "at the gate");
             at(p, 170, -39, 110, "cradle_deep", "in the Deep Hall");
@@ -105,7 +109,7 @@ public final class CradleStoryChecks {
             CradleStory.put(p, p(310, 70, 100), CradleLab.state("rftoolsbuilder:builder"), origin, R);
             want(p, "cradle_pit", true, "by a Builder in the pit hall");
 
-            return bad.isEmpty() ? "PASS all ten events, turned " + R + "; nothing without a site" : "FAIL " + bad;
+            return bad.isEmpty() ? "PASS all ten place and switch events, turned " + R + "; nothing without a site" : "FAIL " + bad;
         }
     }
 }

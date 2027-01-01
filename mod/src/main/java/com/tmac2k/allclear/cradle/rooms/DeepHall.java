@@ -266,6 +266,8 @@ public final class DeepHall {
         // What she is and that one may get in, on the kerb: nothing of it is hers, so nothing of it weighs on her.
         for (int x : new int[]{162, 178}) h.set(x, -39, 117, ORANGE).set(x, -38, 117, "minecraft:lantern");
         Lights.sign(h.to(162, -39, 118), "CLIMB IN/ONE LEVER/STARTS HER");
+        // The driver's log stands in the kerb beside it.
+        h.lectern(162, -40, 119, Direction.WEST, Builder.book("Driver's log", "SEFA", "20 MAY\n\nLAST DRIVE. 18.4 TONNES WEIGHED AND IN THE BOOK\n\nNO SHIP YET\n\nGREASED HER ANYWAY\n\nSEFA"));
         Lights.sign(h.to(178, -39, 118), "SHE DRILLS/STRAIGHT INTO/THE ROCK");
         // Where the nose stops.
         h.fill(167, -41, 125, 173, -41, 125, "minecraft:yellow_concrete");
@@ -401,6 +403,7 @@ public final class DeepHall {
         Works.lever(Kit.at(b, 175, -40, 139, Direction.NORTH), ON, "BAY LIGHTS", false, How.FLIP);
         h.set(177, -40, 139, IRON).set(177, -39, 139, "minecraft:bell[attachment=floor,facing=north]");
         for (int x = 179; x <= 180; x++) h.set(x, -40, 139, SEAT);
+        h.lectern(176, -40, 139, Direction.NORTH, Builder.book("The vote", "I. Prys", "4 May. We put it to the vote again. There is no date for the ship, so there was no need to finish the load.\n\nSeven hands went up. Mine too, please.\n\nI. Prys"));
         Props.draw("boot-rack", Kit.at(b, 158, -40, 139, Direction.NORTH), 0);
     }
 

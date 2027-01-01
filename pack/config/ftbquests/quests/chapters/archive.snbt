@@ -1163,5 +1163,88 @@
 			x: 11.0d
 			y: 18.75d
 		}
+		{
+			dependencies: ["26CD48074FF04B1C"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:written_book" }
+			id: "628E6D95583BA620"
+			optional: true
+			rewards: [
+				{ id: "7028275CB2B9A4AD", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/cradle_found", criterion: "", icon: { id: "minecraft:written_book" }, id: "1F71CF8AF881F3D7", type: "advancement" }
+			]
+			x: 0.0d
+			y: 23.0d
+		}
+		{
+			dependencies: ["4AEE83BCB976F156"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:written_book" }
+			id: "7155CC247298182F"
+			optional: true
+			rewards: [
+				{ id: "1F94BE1289CB2DFE", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/cradle_deep", criterion: "", icon: { id: "minecraft:written_book" }, id: "3F82B991CDC8FB6C", type: "advancement" }
+			]
+			x: 2.0d
+			y: 23.0d
+		}
+		{
+			dependencies: ["48AE6D5BE0AA4B40"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:written_book" }
+			id: "4663B555FFB981ED"
+			optional: true
+			rewards: [
+				{ id: "278AF91DF3F8659C", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/cradle_drive", criterion: "", icon: { id: "minecraft:written_book" }, id: "41CE0A45401256FE", type: "advancement" }
+			]
+			x: 4.0d
+			y: 23.0d
+		}
+		{
+			dependencies: ["0548F7E1AF59631E"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:written_book" }
+			id: "5BB4DDA6E4710235"
+			optional: true
+			rewards: [
+				{ id: "29A074ED3EBF6192", type: "xp", xp: 25 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/cradle_reactor", criterion: "", icon: { id: "minecraft:written_book" }, id: "220A375FE3265CE8", type: "advancement" }
+			]
+			x: 6.0d
+			y: 23.0d
+		}
+		{
+			dependencies: ["628E6D95583BA620", "7155CC247298182F", "4663B555FFB981ED", "5BB4DDA6E4710235"]
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
+			icon: { id: "allclear:cradlite_ore" }
+			id: "32EF60E02E8D43A9"
+			optional: true
+			rewards: [
+				{ auto: "invisible", command: "/loot give {p} loot allclear:rewards/tier2", elevate_perms: true, id: "5437437BF9F3FFBE", permission_level: 2, silent: true, type: "command" }
+				{ id: "5437447BF9F40171", type: "xp", xp: 150 }
+			]
+			shape: "gear"
+			size: 1.25d
+			tasks: [
+				{ id: "04127E460D444A40", type: "checkmark" }
+			]
+			x: 11.0d
+			y: 23.0d
+		}
 	]
 }

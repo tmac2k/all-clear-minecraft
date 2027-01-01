@@ -89,7 +89,7 @@ public final class CradleSiteChecks {
             if (fed == 0) fed = t;
             if (t < fed + 200) return null;
             CradleSite.on = false;
-            int rooms = 0, belts = 0, wrong = 0;
+            int rooms = 0, belts = 0, wrong = 0, notes = 0;
             StringBuilder bad = new StringBuilder();
             for (var c : CradlePlan.CARDS.values()) {
                 if (c.open()) continue;
@@ -106,6 +106,12 @@ public final class CradleSiteChecks {
                     wrong++;
                     bad.append(' ').append(c.id()).append(' ').append(lab.level.getBlockState(in)).append('/').append(w);
                 }
+            }
+            // The four notes of the main path, each on its stand.
+            for (int[] n : new int[][]{{0, 100, 112}, {176, -40, 139}, {162, -40, 119}, {24, 14, 159}}) {
+                BlockPos at = d.origin.offset(new BlockPos(n[0], n[1], n[2]).rotate(d.rotation));
+                if (lab.level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.LecternBlockEntity stand && stand.hasBook()) notes++;
+                else bad.append(" | no note at ").append(n[0]).append(' ').append(n[1]).append(' ').append(n[2]).append(": ").append(lab.level.getBlockState(at));
             }
             StringBuilder gaps = new StringBuilder();
             for (int z : new int[]{114, 118}) for (int x = 10, from = -1; x <= 149; x++) {
@@ -134,7 +140,7 @@ public final class CradleSiteChecks {
             Files.writeString(Path.of("site.txt"), d.origin.getX() + " " + d.origin.getZ() + " " + d.rotation);
             String s = String.format("at %s turned %s; %d chunks drawn, %d left alone; %d rooms standing, %d wrong%s; %d trunk belt pieces of 278", d.origin.toShortString(), d.rotation, d.drawn.size(), d.skipped.size(), rooms, wrong, bad, belts);
             if (hut != null && !lab.level.getBlockState(hut).is(Blocks.CHEST)) return "FAIL a player's chest was built over; " + s;
-            return wrong == 0 && d.skipped.size() == (hut == null ? 0 : 1) && belts >= 278 - 40 ? "PASS " + s : "FAIL " + s;
+            return wrong == 0 && notes == 4 && d.skipped.size() == (hut == null ? 0 : 1) && belts >= 278 - 40 ? "PASS " + s : "FAIL " + s;
         }
     }
 
