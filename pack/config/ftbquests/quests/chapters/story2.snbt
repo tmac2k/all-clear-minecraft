@@ -15,7 +15,7 @@
 		{ height: 9.75d, id: "2666C03F4036A576", image: "allclear:textures/gui/quests/band_slate.png", order: -2, rotation: 0.0d, width: 9.5d, x: 42.625d, y: -0.625d }
 		{ height: 0.5d, id: "53C33C3C09C39E87", image: "allclear:textures/gui/quests/labels/story2_ch5_3.png", order: 1, rotation: 0.0d, width: 4.107142857142857d, x: 40.37857142857143d, y: -5.5d }
 		{ height: 1.1d, id: "627D2A8B4F6A11F0", image: "allclear:textures/gui/quests/labels/banner_story2.png", order: -1, rotation: 0.0d, width: 9.223076923076924d, x: 23.125d, y: -6.7d }
-		{ height: 5.0d, id: "45C9BD8485E919A9", image: "allclear:textures/gui/quests/band_slate.png", order: -2, rotation: 0.0d, width: 35.875d, x: 29.4375d, y: 7.5d }
+		{ height: 5.833333333333334d, id: "45C9BD8485E919A9", image: "allclear:textures/gui/quests/band_slate_wide.png", order: -2, rotation: 0.0d, width: 41.85416666666667d, x: 29.4375d, y: 7.5d }
 		{ height: 0.5d, id: "2ED160A27DAC025A", image: "allclear:textures/gui/quests/labels/story2_cradle_lab.png", order: 1, rotation: 0.0d, width: 2.0357142857142856d, x: 15.017857142857142d, y: 5.0d }
 	]
 	order_index: 1

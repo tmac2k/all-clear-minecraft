@@ -220,8 +220,8 @@
 	quest.12BA16AB179486A5.quest_desc: ["&e&lTo do:&r &eOptional. Find A Letter to Ana on a lectern inside a settlement house. Open it there, or take it: you'll want it later at Lifeboat Field.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A brother writing to a sister he hoped made the last flight to Mars. \"It's the world we always said we wanted.\"", "", "\"Tomorrow is the day of rest. I'll write more after.\""]
 	quest.12BA16AB179486A5.quest_subtitle: "Never sent"
 	quest.12BA16AB179486A5.title: "A Letter to Ana"
-	quest.135082F7EE14A6BF.quest_desc: ["&e&lTo do:&r &eClimb into the Tunneler's cabin and pull the lever.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The ship was late, then it had no date at all. They voted to finish the load anyway, and this is what they dug it with.", "", "She's parked with her cutting head to the rock."]
-	quest.135082F7EE14A6BF.quest_subtitle: "Her last drive"
+	quest.135082F7EE14A6BF.quest_desc: ["&e&lTo do:&r &eClimb into the Tunneler's cabin and pull the lever. Pull it again to stop.&r", "&b&lMod:&r &bAll Clear Core&r", "", "You can run your mining from here. The Tunneler digs a tunnel and keeps the ore in its barrels. When the fuel runs out, feed it coal.", "", "The lab is yours to build on. Orange floor squares mark room for your own machines, so you can automate the rest."]
+	quest.135082F7EE14A6BF.quest_subtitle: "Start your own mine here"
 	quest.135082F7EE14A6BF.title: "The Tunneler"
 	quest.140601BD568B2D1E.quest_desc: ["&e&lTo do:&r &eOptional. Fills in when you answer it: Once you've forged the Concord or entered STEWARD's facility, stand at the first grave and go down the steps that open.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The Restless did. They mourned before anyone told them how."]
 	quest.140601BD568B2D1E.quest_subtitle: "Who dug the first grave?"

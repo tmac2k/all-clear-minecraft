@@ -26,7 +26,9 @@ final class Cradle {
         double top = bottom + 0.75, high = 5, y = top + high / 2;
         page.place(path((signed - beacon) / 3), beacon, y);
         page.place(beside(signed - beacon), beacon, y);
-        page.backdrop("band_cradle_lab", Chapters.BAND + "slate.png", (left + right) / 2, y, right - left, high, -2, null);
+        // The book draws a picture at 6/7 of the spacing between quests. On a plate this long that leaves the first quest outside it.
+        double full = 7 / 6.0;
+        page.backdrop("band_cradle_lab", Chapters.BAND + "slate_wide.png", (left + right) / 2, y, (right - left) * full, high * full, -2, null);
         // Right of the line that comes down from the beacon.
         return page.tab("cradle_lab", "CRADLE-01", Labels.colourFor(Chapters.BAND + "slate.png"), beacon + 1, top);
     }
@@ -54,11 +56,11 @@ final class Cradle {
                 .give("minecraft:lantern", 8).xp(80);
 
         c.quest("lab_drive", 2 * step, 0).title("The Tunneler").icon("create:mechanical_drill").shape("hexagon").size(1.25).after("lab_deep")
-                .subtitle("Her last drive")
-                .todo("Climb into the Tunneler's cabin and pull the lever.")
-                .desc("The ship was late, then it had no date at all. They voted to finish the load anyway, and this is what they dug it with.",
+                .subtitle("Start your own mine here")
+                .todo("Climb into the Tunneler's cabin and pull the lever. Pull it again to stop.")
+                .desc("You can run your mining from here. The Tunneler digs a tunnel and keeps the ore in its barrels. When the fuel runs out, feed it coal.",
                         "",
-                        "She's parked with her cutting head to the rock.")
+                        "The lab is yours to build on. Orange floor squares mark room for your own machines, so you can automate the rest.")
                 .event("cradle_drive", "Start the Tunneler")
                 .give("create:shaft", 16).xp(100);
 

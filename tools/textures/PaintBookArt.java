@@ -18,14 +18,17 @@ public class PaintBookArt {
         band(dir, "band_cradle", new Color(0xFF8A3D));  // chapter 2: the Cradle rung
         band(dir, "band_vigil", new Color(0x6FD27A));   // chapter 2: the Vigil rung
         band(dir, "band_slate", new Color(0x9AA9B6));   // chapter 2: the bunker
+        band(dir, "band_slate_wide", new Color(0x9AA9B6), 920);   // chapter 2: CRADLE-01, one long plate under the page
         band(dir, "band_cyan", new Color(0x9FD3FF));    // chapter 3: STEWARD's white-cyan
         ring(dir);
         glow(dir);
     }
 
     /** A soft plate: faint fill, a thin edge, brighter corner brackets. Stretches to any section's size. */
-    static void band(File dir, String name, Color c) throws Exception {
-        int w = 256, h = 128;
+    static void band(File dir, String name, Color c) throws Exception { band(dir, name, c, 256); }
+
+    static void band(File dir, String name, Color c, int w) throws Exception {
+        int h = 128;
         BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = img.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
