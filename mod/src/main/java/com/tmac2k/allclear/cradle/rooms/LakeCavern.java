@@ -139,6 +139,11 @@ public final class LakeCavern {
             h.fill(244, 82, z, 244, 84, z, "minecraft:deepslate").fill(246, 66, z, 246, 83, z, "minecraft:deepslate").set(245, 83, z, "minecraft:deepslate");
         }
         for (int z : new int[]{140, 143}) h.fill(245, 66, z, 245, 83, z, "minecraft:deepslate");
+        // Nothing hangs before it, pale rock frames it, and light stands in the cleft, so that it is seen from the door.
+        h.fill(241, 68, 141, 244, 81, 142, "minecraft:air");
+        for (int z : new int[]{140, 143}) for (int y = 67; y <= 81; y++) if (wave(y * 2.0, z * 5.0, 3) > 0.1 || y < 69) h.set(244, y, z, "minecraft:tuff");
+        h.set(244, 82, 141, "minecraft:tuff").set(243, 67, 143, "minecraft:calcite").set(243, 67, 140, "minecraft:calcite").set(244, 68, 143, "minecraft:calcite");
+        for (int y = 69; y <= 81; y += 4) h.set(243, y, 141, "minecraft:light[level=14]");
     }
 
     /** Dripstone of several lengths from the roof, on stubs of rock where it is longest. */
@@ -187,6 +192,8 @@ public final class LakeCavern {
         h.set(228, 67, 134, "create:industrial_iron_block|minecraft:gray_concrete").set(228, 68, 134, "create:orange_valve_handle[facing=up]|minecraft:lever[face=floor]")
                 .works(228, 68, 134, FERRY, CradleControls.How.FLIP);
         h.fill(228, 67, 133, 228, 68, 133, "create:industrial_iron_block|minecraft:gray_concrete");
+        h.set(228, 68, 133, "allclear:hull_plate_orange");
+        Lights.sign(Kit.at(h.b, 228, 68, 132, Direction.NORTH), "FERRY/TURN THE/WHEEL");
         Kit west = Kit.at(h.b, 227, 68, 133, Direction.WEST);
         Lights.sign(west, "PULL AND WAIT/IT IS A BOAT/NOT A DOG/SEFA");
         // What was left on the jetty: bait, a coil of rope, a lamp, Tibor's rod.
@@ -219,7 +226,7 @@ public final class LakeCavern {
         h.set(224, 70, 153, "minecraft:lantern[hanging=false]").set(224, 69, 153, "minecraft:polished_blackstone_slab[type=top]");
         h.set(226, 70, 153, "minecraft:lantern").set(226, 69, 153, "minecraft:polished_blackstone_slab[type=top]");
         // Bethan's bench, facing the lab.
-        for (int x = 227; x <= 228; x++) h.set(x, 67, 154, "create:white_seat").set(x, 67, 155, "minecraft:iron_trapdoor[open=true,facing=south,half=bottom]");
+        for (int x = 227; x <= 228; x++) h.set(x, 67, 154, "create:orange_seat").set(x, 67, 155, "minecraft:iron_trapdoor[open=true,facing=south,half=bottom]");
         h.fill(230, 67, 154, 230, 68, 154, "minecraft:polished_andesite");
         Kit north = Kit.at(h.b, 230, 68, 153, Direction.NORTH);
         Lights.sign(north, "FOR BETHAN/WHO SAID IT/NEEDED ONE/I. PRYS");
@@ -228,7 +235,7 @@ public final class LakeCavern {
         // Seven towels, folded, on a low steel rack.
         for (int x = 217; x <= 220; x++) for (int z = 154; z <= 155; z++) {
             h.set(x, 67, z, "minecraft:iron_trapdoor[half=top]");
-            if (x != 220 || z != 155) h.set(x, 68, z, "minecraft:white_carpet");
+            if (x != 220 || z != 155) h.set(x, 68, z, "minecraft:light_gray_carpet");
         }
         // Stones at the water's edge, and an oar.
         for (int[] p : new int[][]{{214, 152}, {221, 151}, {233, 151}, {236, 153}, {212, 150}, {235, 154}, {215, 155}})
@@ -258,7 +265,7 @@ public final class LakeCavern {
         h.fill(242, 68, 130, 242, roof, 130, "create:fluid_pipe[up=true,down=true]|minecraft:iron_bars");
         h.fill(240, 67, 133, 240, 67, 135, "create:fluid_pipe[north=true,south=true]|minecraft:iron_bars").set(240, 66, 136, "create:fluid_pipe[up=true,north=true]|minecraft:iron_bars");
         h.set(238, 67, 131, "minecraft:barrel[facing=up]").put(238, 67, 131, "create:copper_sheet|minecraft:copper_ingot", "minecraft:paper", "minecraft:bread");
-        h.set(239, 67, 131, "create:white_seat").set(240, 67, 131, "minecraft:stonecutter[facing=north]").set(238, 68, 131, "minecraft:flower_pot");
+        h.set(239, 67, 131, "create:orange_seat").set(240, 67, 131, "minecraft:stonecutter[facing=north]").set(238, 68, 131, "minecraft:flower_pot");
         h.set(239, 69, 129, "minecraft:lantern[hanging=true]").hang(238, 68, 127, "minecraft:clock", 0).hang(239, 68, 127, "create:wrench|minecraft:shears", 1);
     }
 
@@ -294,7 +301,7 @@ public final class LakeCavern {
             h.set(p[0] + 1, y, p[1], "minecraft:tuff_stairs[facing=west]").set(p[0], y, p[1] + 1, "minecraft:tuff_slab");
         }
         // Small lamps along the ways, dim ones.
-        for (int[] p : new int[][]{{213, 130}, {209, 149}, {234, 127}, {218, 151}}) h.set(p[0], 67, p[1], "minecraft:lantern");
+        for (int[] p : new int[][]{{213, 130}, {209, 149}, {212, 137}, {212, 150}, {234, 127}, {218, 151}}) h.set(p[0], 67, p[1], "minecraft:lantern");
         // Glow lichen, a few small patches on the walls.
         for (int[] p : new int[][]{{209, 74, 137}, {243, 72, 148}, {218, 76, 156}}) lichen(h, p[0], p[1], p[2]);
     }
