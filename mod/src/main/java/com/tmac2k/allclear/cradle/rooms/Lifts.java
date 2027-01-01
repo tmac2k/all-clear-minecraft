@@ -80,6 +80,29 @@ public final class Lifts {
                 Math.max(Math.max(s.x1() + 1, h.x1()), pad.getX()), h.y1(), Math.max(Math.max(s.z1() + 1, h.z1()), pad.getZ()));
     }
 
+    /** Whether this block, in lab coordinates, is a landing's door: only the cabin may open it, or someone walks into an empty shaft. */
+    public static boolean landingDoor(BlockPos p) {
+        for (Lift l : CradlePlan.LIFTS) {
+            if (!l.people()) continue;
+            Frame f = frame(l);
+            for (int y : l.floors()) if (p.equals(f.at(null, y).spot(0, 0, 2)) || p.equals(f.at(null, y).spot(0, 1, 2))) return true;
+        }
+        return false;
+    }
+
+    /** Tells the cabin's panel what its floors are called. Once the cabin lives: Create makes the contacts its own only then. */
+    public static void name(ServerLevel level, BlockPos origin, Rotation site, Lift l) {
+        for (int i = 0; i < l.floors().size(); i++) {
+            var be = level.getBlockEntity(origin.offset(frame(l).at(null, l.floors().get(i)).spot(1, 2, 2).rotate(site)));
+            if (be == null) continue;
+            try {
+                be.getClass().getMethod("updateName", String.class, String.class).invoke(be, i == 0 ? "DOWN" : "UP", CradlePlan.CARDS.get(l.stops().get(i)).name());
+            } catch (ReflectiveOperationException e) {
+                com.tmac2k.allclear.AllClear.LOGGER.warn("Could not name a floor of the lift {}", l.id(), e);
+            }
+        }
+    }
+
     private static Box span(BlockPos a, BlockPos b) {
         return new Box(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ()),
                 Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ()));
@@ -132,6 +155,8 @@ public final class Lifts {
             // This floor's name over the door, and beside it where the lift goes.
             Lights.sign(p.to(0, 3, 3), lines("", CradlePlan.CARDS.get(l.stops().get(i)).name()));
             Lights.sign(p.to(-1, 3, 3), lines("LIFT", CradlePlan.CARDS.get(l.stops().get(1 - i)).name()));
+            Lights.sign(p.to(1, 3, 3), "CALL THE LIFT/PRESS BUTTON/BELOW");
+            Lights.sign(p.to(-1, 2, 3), "NO LIFT?/ORANGE PAD:/JUMP = UP/SNEAK = DOWN");
             p.set(f.padU, -1, f.padD, PAD).air(f.padU, 0, f.padD, f.padU, 1, f.padD);
         }
     }
@@ -178,6 +203,8 @@ public final class Lifts {
         for (int u : new int[]{-1, 1}) for (int d : new int[]{-1, 1}) c.fill(u, 0, d, u, 2, d, RIB).set(u, 3, d, RIB);
         c.fill(0, 0, -1, 0, 2, -1, "minecraft:glass_pane").fill(1, 0, 0, 1, 2, 0, "minecraft:glass_pane");
         c.set(-1, 0, 0, WHITE).set(-1, 1, 0, "create:contraption_controls[facing=east]|minecraft:glass_pane").set(-1, 2, 0, "minecraft:glass_pane");
+        c.set(0, 1, -1, WHITE);
+        Lights.sign(c.to(0, 1, 0), "TO RIDE:/SCROLL ON PANEL/TO PICK FLOOR/CLICK TO GO");
         // Create's own lift doors: the cabin's opens the landing's when it arrives, and shuts it before leaving.
         // Both stand open: a cabin that has not yet travelled leaves its doors as they are, and shuts them when it goes.
         c.set(0, 0, 1, door("lower", true)).set(0, 1, 1, door("upper", true)).set(0, 2, 1, WHITE);
@@ -349,6 +376,8 @@ public final class Lifts {
             if (t < 160) return null;
             if (t == 160) {
                 if (!tag().getBoolean("Running")) return "FAIL the cabin did not come away; " + why();
+                name(lab.level, origin, site, l);
+                if (!landingDoor(f.at(null, l.floors().get(0)).spot(0, 1, 2))) return "FAIL the landing door is not known as one";
                 wake(lab.level, at(pulley(l)));
                 var made = EntityType.PIG.create(lab.level);
                 BlockPos in = spot(1, 0, 0, 0);
@@ -404,6 +433,9 @@ public final class Lifts {
                     float speed = Math.abs(tag().getFloat("Speed"));
                     if (stray != 0) return "FAIL " + (stray < 0 ? "the water column is not whole" : stray + " water blocks out of the house");
                     if (loose > 0) return "FAIL " + loose + " items spilt";
+                    var contact = lab.level.getBlockEntity(spot(0, 1, 2, 2));
+                    String floor = contact == null ? "no contact" : contact.saveWithoutMetadata(lab.level.registryAccess()).getString("LongName");
+                    if (!floor.equals(CradlePlan.CARDS.get(l.stops().get(0)).name())) return "FAIL the lower floor is called '" + floor + "'";
                     return "PASS " + l.name() + ", " + depth + " blocks down and up with a pig at " + speed + " RPM; doors shut in " + travelled + " ticks of travel and open only at the cabin; no stray water, nothing spilt, pads in line";
                 }
             }

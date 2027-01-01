@@ -289,6 +289,7 @@ public final class CradleSite {
             BlockPos p = d.origin.offset(com.tmac2k.allclear.cradle.rooms.Lifts.pulley(l).rotate(d.rotation));
             if (!level.isPositionEntityTicking(p) || level.getBlockEntity(p) == null) continue;
             if (level.getBlockEntity(p).saveWithoutMetadata(level.registryAccess()).getBoolean("Running")) {
+                com.tmac2k.allclear.cradle.rooms.Lifts.name(level, d.origin, d.rotation, l);
                 d.whole.add("awake_" + l.id());
                 d.setDirty();
             } else com.tmac2k.allclear.cradle.rooms.Lifts.wake(level, p);

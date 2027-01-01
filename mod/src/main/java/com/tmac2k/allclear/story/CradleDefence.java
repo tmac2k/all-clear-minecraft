@@ -26,6 +26,16 @@ public final class CradleDefence {
 
     public static void register(IEventBus bus) {
         bus.addListener(CradleDefence::onSpawnCheck);
+        bus.addListener(CradleDefence::onLiftDoor);
+    }
+
+    /** A lift's landing doors open for the cabin and for nobody's hand: behind them may be a hundred blocks of nothing. */
+    private static void onLiftDoor(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !level.getBlockState(event.getPos()).is(BlockTags.DOORS)) return;
+        BlockPos l = local(level, event.getPos());
+        if (l == null || !com.tmac2k.allclear.cradle.rooms.Lifts.landingDoor(l)) return;
+        event.setUseBlock(net.neoforged.neoforge.common.util.TriState.FALSE);
+        event.getEntity().displayClientMessage(net.minecraft.network.chat.Component.translatable("allclear.cradle.lift_door"), true);
     }
 
     private static void onSpawnCheck(MobSpawnEvent.PositionCheck event) {

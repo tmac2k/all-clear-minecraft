@@ -208,6 +208,7 @@
   "guidance.allclear.ingot.open": "Also finish in the quest book: %s",
   "guidance.allclear.cradle": "CRADLE-01",
   "guidance.allclear.cradle.hint": "Walk to the gate. Optional",
+  "allclear.cradle.lift_door": "The lift opens this door itself. Press the button beside it.",
   "thought.allclear.cradle_heard": "The beacon hears something turning. Under rock, a long way off. It isn't ours.",
   "message.allclear.cradle.way": "CRADLE-01: its gate is about %s blocks %s of you, at x %s, z %s.",
   "guidance.allclear.beacon": "Survey Beacon",
