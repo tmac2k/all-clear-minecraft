@@ -418,6 +418,11 @@ public final class CradleSite {
             int want = (int) Math.round(CradlePlan.TERRACE + (was - CradlePlan.TERRACE) * k + (out > 0 ? (b.noise(x >> 2, 0, z >> 2, 7) - 0.5) * 3 * (1 - Math.abs(2 * k - 1)) : 0));
             for (int y = was; y < want; y++) b.set(x, y, z, stone);
             for (int y = want; y < Math.max(was, want) + 26; y++) b.set(x, y, z, air);
+            // What is left of a tall tree that stood here would hang in the sky.
+            for (int y = Math.max(was, want) + 26; y < Math.max(was, want) + 70; y++) {
+                var s = b.level().getBlockState(b.world(x, y, z));
+                if (s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(net.minecraft.tags.BlockTags.LEAVES) || s.is(Blocks.SNOW) || s.is(Blocks.VINE)) b.set(x, y, z, air);
+            }
             for (int y = want - 4; y < want - 1; y++) b.set(x, y, z, dirt);
             b.set(x, want - 1, z, grass);
         }
