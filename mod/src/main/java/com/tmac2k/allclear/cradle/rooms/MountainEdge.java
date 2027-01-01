@@ -142,16 +142,11 @@ public final class MountainEdge {
         c.fill(152, 99, 112, 153, 99, 120, PALE);
     }
 
-    private static final String[] NOUGHT = {"###", "#.#", "#.#", "###"}, ONE = {".#.", "##.", ".#.", "###"};
+    private static final String[] NOUGHT = {"###", "#.#", "#.#", "###"}, ONE = {"##.", ".#.", ".#.", "###"};
 
     /** 01 in white on a black board over the collar, and the whole name on the board under it. */
     private static void name(Kit c) {
-        c.fill(153, 108, 113, 153, 111, 119, BOARD);
-        // The board is let into the rock: its ends are stone, not the same height.
-        for (int y = 108; y <= 110; y++) {
-            if (y < 110) c.set(153, y, 112, rock(153, y, 112));
-            c.set(153, y, 120, rock(153, y, 120));
-        }
+        c.fill(153, 108, 112, 153, 111, 120, BOARD);      // dark at both ends, or the numbers run into the rock
         for (int r = 0; r < 4; r++) for (int i = 0; i < 3; i++) {
             if (NOUGHT[r].charAt(i) == '#') c.set(153, 111 - r, 113 + i, LETTER);
             if (ONE[r].charAt(i) == '#') c.set(153, 111 - r, 117 + i, LETTER);

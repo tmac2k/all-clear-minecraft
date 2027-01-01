@@ -112,7 +112,7 @@ public final class CradleSiteChecks {
             try {
                 com.tmac2k.allclear.test.CradleViews.draw(lab.level, "terrace", a.atY(97), z.atY(134), Path.of("views"));
                 // As a person would see it: from the air, the gate, the yard and behind.
-                int[][] eye = {{-22, 136, 168, 75, 102, 110}, {166, 138, 66, 70, 102, 115}, {-12, 102, 116, 60, 104, 114}, {76, 101, 92, 62, 108, 126}, {60, 101, 116, 158, 104, 116}, {75, 112, 172, 75, 106, 130}, {132, 116, 64, 100, 104, 110}, {-26, 102, 112, 0, 100, 138}, {44, 101, 114, 63, 112, 130}, {120, 104, 117, 30, 104, 114}, {140, 101, 116, 158, 104, 116}};
+                int[][] eye = {{-22, 136, 168, 75, 102, 110}, {166, 138, 66, 70, 102, 115}, {-12, 102, 116, 60, 104, 114}, {76, 101, 92, 62, 108, 126}, {60, 101, 116, 158, 104, 116}, {75, 142, 156, 75, 104, 118}, {132, 116, 64, 100, 104, 110}, {-14, 128, 112, 14, 100, 138}, {44, 101, 114, 63, 112, 130}, {120, 104, 117, 30, 104, 114}, {140, 101, 116, 158, 104, 116}};
                 String[] name = {"01-air-southwest", "02-air-northeast", "03-gate", "04-from-the-pad", "05-road-east", "06-behind-south", "07-behind-north", "08-dam", "09-greenhouse", "10-road-west", "11-mountain"};
                 var eyes = new java.util.ArrayList<com.tmac2k.allclear.test.CradleViews.Eye>();
                 for (int i = 0; i < eye.length; i++) eyes.add(new com.tmac2k.allclear.test.CradleViews.Eye(name[i], d.origin.offset(new BlockPos(eye[i][0], eye[i][1], eye[i][2]).rotate(d.rotation)), d.origin.offset(new BlockPos(eye[i][3], eye[i][4], eye[i][5]).rotate(d.rotation))));
@@ -188,13 +188,6 @@ public final class CradleSiteChecks {
             var server = lab.level.getServer();
             var b = com.tmac2k.allclear.worldgen.Builder.live(lab.level, net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(
                     d.origin.offset(new BlockPos(0, -60, 80).rotate(d.rotation)), d.origin.offset(new BlockPos(150, 300, 150).rotate(d.rotation))), d.origin, d.rotation);
-            // Until the dam turns it, a motor stands in the Fluids Plant's shaft port and turns the hall, the trunk and every room.
-            for (var p : CradlePlan.PORTS) if (p.room().equals("W6") && p.kind() == CradlePlan.Kind.SHAFT) {
-                int z = p.gap().z0();
-                com.tmac2k.allclear.cradle.kit.Kit.at(b, p.gap().x0(), p.gap().y0(), z, net.minecraft.core.Direction.SOUTH).set(0, 0, 0, "create:creative_motor[facing=north]");
-                BlockPos m = d.origin.offset(new BlockPos(p.gap().x0(), p.gap().y0(), z).rotate(d.rotation)).subtract(lab.at);
-                CradleSpikes.tag(lab, m.getX(), m.getY(), m.getZ(), tag -> tag.putInt("ScrollValue", -64));
-            }
             com.tmac2k.allclear.world.AllClearState.get(server).editIntro(i -> i.setWorldEligible(false));
             var rules = server.getGameRules();
             rules.getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, server);

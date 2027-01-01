@@ -236,13 +236,13 @@ public final class PowerHouse {
             }
         }
         Lights.sign(c.to(13, 102, 124), "SWITCH ROOM/END OF THE/WHEEL SHAFT");
-        Lights.sign(c.to(13, 101, 124), "FOR THE TRUNK/NOT JOINED YET");
+        Lights.sign(c.to(13, 101, 124), "TO THE WORKS/HALL BELOW");
         c.set(10, 100, 124, POST).set(12, 100, 124, POST);
         Props.draw("tool-cart", Kit.at(b, 15, 100, 128, Direction.SOUTH), 0);
         // The board, east of the door.
         c.fill(22, 100, 123, 27, 104, 123, STEEL).fill(22, 105, 123, 27, 105, 123, ORANGE);
         Lights.sign(c.to(24, 103, 124), "WHERE THE/POWER GOES");
-        Lights.sign(c.to(25, 103, 124), "THE PLAN/NOT YET JOINED");
+        Lights.sign(c.to(25, 103, 124), "TWELVE WHEELS/NINE ARE BELOW");
         Lights.sign(c.to(23, 102, 124), "FIRST LOOP/ASSEMBLY SHOP/SMELTERY/ORE HALL");
         Lights.sign(c.to(24, 102, 124), "FLUIDS PLANT/GROW ROOM/ACCORD WORKSHOP");
         Lights.sign(c.to(25, 102, 124), "COMPONENT LAB/STORAGE CORE/CREW LOBBY");

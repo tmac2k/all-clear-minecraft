@@ -272,6 +272,7 @@ public final class CradleSite {
     static {
         for (CradleSpec s : CradleRooms.SPECS.values()) WHOLE.addAll(s.whole);
         WHOLE.addAll(com.tmac2k.allclear.cradle.rooms.Trunk.wholes());
+        WHOLE.addAll(com.tmac2k.allclear.cradle.rooms.DamFeed.wholes());
         for (var l : CradlePlan.LIFTS) if (l.people()) WHOLE.add(new Whole("lift_" + l.id(), com.tmac2k.allclear.cradle.rooms.Lifts.area(l), b -> com.tmac2k.allclear.cradle.rooms.Lifts.whole(b, l)));
     }
 
