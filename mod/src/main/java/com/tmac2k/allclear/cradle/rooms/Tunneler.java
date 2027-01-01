@@ -164,7 +164,7 @@ public final class Tunneler {
             for (int w : new int[]{-4, 4}) k.set(u, CY + 2, w, u % 3 == 0 ? ORANGE : WHITE);
             k.set(u, CY + 4, 0, u == 0 ? LAMP : u % 3 == 0 ? GLOW : DARK);
         }
-        for (int u : new int[]{-2, 4}) for (int w : new int[]{-4, 4}) k.set(u, CY + 1, w, GLOW);
+        for (int u : new int[]{-2, 4}) for (int w : new int[]{-4, 4}) k.set(u, CY + 1, w, GLOW.replace("facing=south", "facing=down"));
         // The engines' chimneys: two pairs up from the floor engines.
         for (int u : new int[]{1, 7}) for (int w : new int[]{-1, 1}) {
             k.fill(u, 3, w, u, CY + 1, w, BARS);
