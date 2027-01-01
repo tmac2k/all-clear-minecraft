@@ -45,7 +45,7 @@ public final class TurbineHall {
             .clear(86, 20, 124, 89, 23, 141, "the walk along the Battery Room's glass")
             .clear(75, 20, 143, 86, 23, 147, "the walk behind the base")
             .target("base", 79, 20, 136).target("whistle lever", 73, 20, 123).target("west gallery", 68, 29, 130).target("south gallery", 84, 29, 149)
-            .target("top landing", 84, 35, 131).target("workshop", 70, 20, 124).target("warm pipe", 88, 20, 145).target("glass", 90, 20, 129)
+            .target("top landing", 84, 35, 131).target("front deck", 76, 29, 131).target("workshop", 70, 20, 124).target("warm pipe", 88, 20, 145).target("glass", 90, 20, 129)
             .then(WHISTLE, (level, at, on, player) -> { if (on) blow(level, at); })
             .view("tower", 89, 20, 123, 76, 27, 138).view("gallery", 68, 29, 147, 82, 28, 134);
 
@@ -62,6 +62,7 @@ public final class TurbineHall {
         pipes(h);
         tower(b, h);
         gallery(h);
+        front(b, h);
         crane(h);
         corners(b, h);
         finds(b, h);
@@ -200,16 +201,16 @@ public final class TurbineHall {
 
     /** Two lagged pipes on the floor, from the south wall round to the base, and a third hung overhead. */
     private static void pipes(Kit h) {
-        h.fill(67, 20, 135, 68, 20, 150, LAG + "[axis=z]").fill(69, 20, 135, 74, 20, 136, LAG + "[axis=x]");
-        h.fill(69, 20, 139, 70, 20, 150, HOT).fill(71, 20, 139, 74, 20, 140, HOT);
-        for (int z : new int[]{138, 143, 148}) h.fill(67, 20, z, 68, 20, z, IRON);
-        for (int z : new int[]{145, 150}) h.fill(69, 20, z, 70, 20, z, IRON);
-        h.fill(67, 20, 135, 68, 20, 136, IRON).fill(69, 20, 139, 70, 20, 140, IRON);
+        h.fill(67, 20, 135, 68, 21, 150, LAG + "[axis=z]").fill(69, 20, 135, 74, 20, 136, LAG + "[axis=x]");
+        h.fill(69, 20, 139, 70, 21, 150, HOT).fill(71, 20, 139, 74, 20, 140, HOT);
+        for (int z : new int[]{138, 143, 148}) h.fill(67, 20, z, 68, 21, z, IRON);
+        for (int z : new int[]{145, 150}) h.fill(69, 20, z, 70, 21, z, IRON);
+        h.fill(67, 20, 135, 68, 21, 136, IRON).fill(69, 20, 139, 70, 21, 140, IRON);
         h.fill(74, 20, 135, 75, 20, 136, IRON).fill(74, 20, 139, 74, 20, 140, IRON);
-        h.set(68, 21, 141, VALVE).set(73, 21, 135, VALVE).set(72, 21, 140, "create:stressometer[facing=up]|minecraft:lantern");
+        h.set(68, 22, 141, VALVE).set(73, 21, 135, VALVE).set(72, 21, 140, "create:stressometer[facing=up]|minecraft:lantern");
         // The whistle, up off the hot pipe, and the lamp that shows it blowing.
-        h.fill(70, 21, 142, 70, 22, 142, "create:fluid_pipe|minecraft:iron_bars").set(70, 23, 142, "minecraft:lightning_rod[facing=up]");
-        h.set(70, 21, 143, DARK).shows(70, 21, 143, WHISTLE, "createdeco:yellow_industrial_iron_lamp[facing=up,lit=false,inverted=false]|minecraft:redstone_lamp[lit=false]",
+        h.fill(70, 22, 142, 70, 23, 142, "create:fluid_pipe|minecraft:iron_bars").set(70, 24, 142, "minecraft:lightning_rod[facing=up]");
+        h.set(70, 22, 143, DARK).shows(70, 22, 143, WHISTLE, "createdeco:yellow_industrial_iron_lamp[facing=up,lit=false,inverted=false]|minecraft:redstone_lamp[lit=false]",
                 "createdeco:yellow_industrial_iron_lamp[facing=up,lit=true,inverted=true]|minecraft:ochre_froglight");
         // Overhead, two wide, on hangers from the gallery.
         h.fill(71, 25, 149, 91, 25, 150, LAG + "[axis=x]");
@@ -221,8 +222,9 @@ public final class TurbineHall {
     private static void tower(Builder b, Kit h) {
         for (int x : new int[]{75, 83}) for (int z : new int[]{132, 140}) {
             h.fill(x, 20, z, x, 35, z, ORANGE);
-            for (int y : new int[]{20, 23, 27, 31, 35}) h.set(x, y, z, FROG);
+            for (int y : new int[]{20, 23, 27, 31, 35}) h.set(x, y, z, y == 20 || y == 31 ? FROG : IRON);
         }
+        for (int z : new int[]{132, 140}) h.fill(76, 31, z, 82, 31, z, ORANGE).fill(76, 32, z, 82, 32, z, VENT + "[facing=" + (z == 132 ? "north" : "south") + "]");
         // The crown: where the turbine's head will be.
         for (int y : new int[]{35, 36}) {
             String s = y == 35 ? ORANGE : VENT + "[facing=north]";
@@ -252,8 +254,8 @@ public final class TurbineHall {
         h.fill(85, 32, 141, 85, 32, 142, BARS).set(84, 32, 142, BARS).set(85, 33, 142, "minecraft:lantern");
         h.set(85, 32, 141, "create:speedometer[facing=up]|minecraft:iron_bars").fill(85, 20, 142, 85, 30, 142, GIRDER + "[axis=y]");
         landing(h, 84, 34, 130);
-        h.fill(85, 35, 130, 85, 35, 131, BARS).set(84, 35, 130, BARS).set(85, 36, 130, "minecraft:lantern");
-        h.set(85, 35, 131, "create:stressometer[facing=up]|minecraft:iron_bars").fill(85, 20, 130, 85, 33, 130, GIRDER + "[axis=y]");
+        h.fill(85, 35, 130, 85, 35, 131, BARS).set(84, 35, 130, BARS).fill(85, 36, 130, 85, 37, 131, "minecraft:chain[axis=y]");
+        h.set(85, 35, 131, "create:stressometer[facing=up]|minecraft:iron_bars");
     }
 
     /** One step, a block under it to hold the next, and outward of it the stringer and rail. */
@@ -295,6 +297,21 @@ public final class TurbineHall {
         h.set(86, 29, 150, "create:fluid_tank|minecraft:iron_block").set(79, 29, 150, "allclear:supply_case[facing=north]").set(91, 29, 149, "minecraft:lantern");
     }
 
+    /** The deck and stair across the front, seen from the door, and the way up marked at the stair's foot. */
+    private static void front(Builder b, Kit h) {
+        h.fill(70, 28, 131, 84, 28, 131, DTOP).fill(69, 28, 130, 69, 28, 131, DTOP).air(69, 29, 130, 69, 29, 131);
+        for (int x = 70; x <= 84; x++) h.set(x, 28, 130, x == 75 || x == 83 ? FROG : "minecraft:yellow_concrete");
+        h.fill(70, 29, 130, 77, 29, 130, BARS);
+        for (int i = 0; i < 6; i++) {
+            int x = 78 + i, y = 29 + i;
+            h.set(x, y, 131, DSTAIR + "[facing=east,half=bottom]").set(x, y, 130, "minecraft:yellow_concrete").set(x, y + 1, 130, BARS);
+            if (i > 0) h.set(x, y - 1, 131, DARK).set(x, y - 1, 130, "minecraft:yellow_concrete");
+        }
+        // The foot of the way up, on the floor: a lit post and its sign.
+        h.fill(73, 20, 132, 73, 22, 132, ORANGE).set(73, 23, 132, FROG).set(73, 19, 131, FROG).set(74, 19, 131, FROG);
+        sign(b, 73, 22, 131, Direction.NORTH, "UP THE TOWER");
+    }
+
     // ---------------------------------------------------------------- the crane
 
     private static void crane(Kit h) {
@@ -320,7 +337,11 @@ public final class TurbineHall {
             h.set(68, 21, z, "minecraft:iron_trapdoor[half=top]").set(70, 21, z, "minecraft:iron_trapdoor[half=top]");
             h.set(69, 22, z, "minecraft:iron_trapdoor[half=top]").set(69, 20, z, "minecraft:iron_trapdoor[half=top]");
         }
-        h.set(67, 20, 133, "mekanismgenerators:turbine_rotor|minecraft:iron_bars").set(71, 20, 133, "mekanismgenerators:turbine_rotor|minecraft:iron_bars");
+        h.fill(67, 20, 133, 67, 22, 133, "mekanismgenerators:turbine_rotor|minecraft:iron_bars");
+        String blade = "mekanismgenerators:turbine_blade";
+        for (int y = 20; y <= 22; y++) h.lay(68, y, 133, Direction.EAST, blade, y % 2).lay(67, y, 132, Direction.NORTH, blade, y % 2).lay(67, y, 134, Direction.SOUTH, blade, y % 2);
+        for (int z = 129; z <= 130; z++) h.lay(68, 22, z, Direction.UP, blade, 1).lay(70, 22, z, Direction.UP, blade, 3).lay(69, 23, z, Direction.UP, blade, 0).lay(72, 21, z, Direction.EAST, blade, 2);
+        h.set(71, 20, 133, "mekanismgenerators:turbine_rotor|minecraft:iron_bars");
         sign(b, 72, 21, 131, Direction.EAST, "SPARE ROTOR");
         h.set(71, 21, 131, IRON);
         // North-east, by the glass.
