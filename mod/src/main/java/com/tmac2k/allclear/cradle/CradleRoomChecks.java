@@ -195,7 +195,7 @@ public final class CradleRoomChecks {
         @Override
         String step(CradleLab lab, int t) throws Exception {
             if (t == 1) draw();
-            if (t < 140) return null;
+            if (t < (CradlePlan.CARDS.get(id).key() ? 400 : 140)) return null;      // light in the big halls takes its time
             Set<String> bad = new TreeSet<>();
             List<CradleReport.Target> targets = new ArrayList<>();
             for (var d : CradlePlan.DOORS) if (d.a().equals(id) || d.b().equals(id)) targets.add(new CradleReport.Target("door", doorway(d.gap(), 0)));
