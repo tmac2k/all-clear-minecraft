@@ -23,9 +23,9 @@ import net.minecraft.world.item.component.WrittenBookContent;
  */
 public final class RoofGarden {
     public static final CradleSpec SPEC = new CradleSpec().hero(61, 116, 128)
-            .target("hatch", 72, 114, 143).target("table", 61, 114, 136).target("lantern lever", 64, 114, 134)
-            .target("note", 64, 114, 137).target("bench", 63, 114, 125).target("water butt", 74, 114, 125)
-            .allow("minecraft:oak_leaves", "minecraft:smooth_quartz_slab", "minecraft:short_grass")
+            .target("hatch", 72, 114, 143).target("table", 62, 114, 136).target("lantern lever", 64, 114, 134)
+            .target("note", 64, 114, 139).target("bench", 63, 114, 125).target("water butt", 74, 114, 125)
+            .allow("minecraft:oak_leaves", "minecraft:smooth_quartz_slab", "minecraft:short_grass", "minecraft:azalea_leaves", "minecraft:flowering_azalea_leaves")
             .view("hatch", 72, 114, 143, 60, 114, 132).view("table", 64, 114, 136, 58, 114, 136)
             .view("bench", 65, 114, 127, 62, 114, 118).view("air", 50, 126, 150, 63, 113, 133);
 
@@ -95,7 +95,7 @@ public final class RoofGarden {
 
     private static void ring(Kit c, int x, int y, int z, boolean n, boolean e, boolean s, boolean w) {
         String sides = "[north=" + n + ",east=" + e + ",south=" + s + ",west=" + w + "]";
-        c.set(x, y, z, "createdeco:industrial_iron_bars" + sides + "|minecraft:iron_bars" + sides);
+        c.set(x, y, z, "createdeco:iron_mesh_fence" + sides + "|minecraft:nether_brick_fence" + sides);
     }
 
     private static void bars(Kit c, int x, int y, int z, boolean n, boolean e, boolean s, boolean w) {
@@ -107,19 +107,27 @@ public final class RoofGarden {
     private static void rim(Kit c) {
         for (int x = 51; x <= 75; x++) for (int z : new int[]{122, 145}) {
             c.set(x, 114, z, PLATE);
-            bars(c, x, 115, z, false, x < 75, false, x > 51);
+            fence(c, x, 115, z, false, x < 75, false, x > 51);
         }
         for (int z = 123; z <= 144; z++) for (int x : new int[]{51, 75}) {
             c.set(x, 114, z, PLATE);
-            bars(c, x, 115, z, true, false, true, false);
+            fence(c, x, 115, z, true, false, true, false);
         }
-        bars(c, 51, 115, 122, false, true, true, false);
-        bars(c, 75, 115, 122, false, false, true, true);
-        bars(c, 51, 115, 145, true, true, false, false);
-        bars(c, 75, 115, 145, true, false, false, true);
+        fence(c, 51, 115, 122, false, true, true, false);
+        fence(c, 75, 115, 122, false, false, true, true);
+        fence(c, 51, 115, 145, true, true, false, false);
+        fence(c, 75, 115, 145, true, false, false, true);
+        // The lanterns stand on top of the rail: nothing on the rim to climb by.
         for (int[] p : new int[][]{{51, 122}, {75, 122}, {51, 145}, {75, 145}, {51, 134}, {75, 134}, {57, 122}, {70, 122}, {63, 145}, {51, 128}}) {
-            c.set(p[0], 114, p[1], ORANGE).set(p[0], 115, p[1], LANTERN);
+            c.set(p[0], 114, p[1], ORANGE).set(p[0], 116, p[1], LANTERN);
         }
+        // Glass where the bench looks out, over the valley.
+        c.fill(60, 114, 122, 66, 115, 122, "create:framed_glass|minecraft:glass");
+    }
+
+    private static void fence(Kit c, int x, int y, int z, boolean n, boolean e, boolean s, boolean w) {
+        String sides = "[north=" + n + ",east=" + e + ",south=" + s + ",west=" + w + "]";
+        c.set(x, y, z, "createdeco:industrial_iron_mesh_fence" + sides + "|minecraft:nether_brick_fence" + sides);
     }
 
     // ---------------------------------------------------------------- the beds: square, in white rims
@@ -143,6 +151,7 @@ public final class RoofGarden {
         String[] veg = {"minecraft:wheat[age=7]", "minecraft:carrots[age=7]", "minecraft:potatoes[age=7]", "minecraft:beetroots[age=3]", "farmersdelight:cabbages[age=7]|minecraft:wheat[age=7]", "farmersdelight:onions[age=7]|minecraft:carrots[age=7]"};
         for (int x = 54; x <= 56; x++) for (int z = 127; z <= 129; z++) c.set(x, 114, z, veg[c.roll(x, 114, z, 5, veg.length)]);
         c.set(54, 113, 127, MOSS).set(56, 113, 129, MOSS);
+        c.set(56, 113, 127, MOSS).set(56, 114, 127, "minecraft:fern");
         tall(c, 54, 127, "minecraft:large_fern");
         tall(c, 56, 129, "minecraft:large_fern");
 
@@ -160,13 +169,13 @@ public final class RoofGarden {
         for (int[] p : new int[][]{{60, 141}, {62, 141}, {61, 142}, {60, 143}}) c.set(p[0], 114, p[1], "minecraft:sweet_berry_bush[age=3]");
         c.set(61, 114, 141, "farmersdelight:wild_tomatoes|minecraft:fern").set(62, 114, 143, "farmersdelight:wild_tomatoes|minecraft:fern")
                 .set(60, 114, 142, "minecraft:flowering_azalea").set(62, 114, 142, "farmersdelight:wild_beetroots|minecraft:fern");
-        c.set(61, 114, 143, BLOSSOM).set(61, 115, 143, BLOSSOM);
+        c.set(61, 114, 143, BLOSSOM);
 
-        // 5: by the hatch, pumpkins run wild and the flowers the bees like.
+        // 5: by the hatch, a pumpkin run wild and the flowers the bees like.
         frame(c, 66, 138, MOSS);
-        c.set(67, 114, 139, "minecraft:pumpkin").set(69, 114, 141, "minecraft:pumpkin").set(68, 114, 141, "minecraft:melon");
-        tall(c, 69, 139, "minecraft:sunflower");
-        tall(c, 67, 141, "minecraft:lilac");
+        c.set(67, 114, 139, "minecraft:dandelion").set(69, 114, 141, "minecraft:poppy").set(68, 114, 141, "minecraft:azure_bluet");
+        c.set(69, 114, 139, "minecraft:pumpkin");
+        c.set(67, 114, 141, "minecraft:allium");
         c.set(68, 114, 139, "minecraft:orange_tulip").set(67, 114, 140, "minecraft:azure_bluet").set(68, 114, 140, "minecraft:fern")
                 .set(69, 114, 140, "minecraft:poppy");
 
@@ -180,6 +189,7 @@ public final class RoofGarden {
         // The string the beans have climbed, pole to pole.
         for (int x : new int[]{70, 72}) c.set(x, 116, 125, "minecraft:chain[axis=z]");
         c.set(71, 116, 124, "minecraft:chain[axis=x]").set(71, 116, 126, "minecraft:chain[axis=x]");
+        c.air(69, 114, 127, 73, 114, 127);                   // no step up beside the tree's rail
     }
 
     private static void appleTree(Kit c) {
@@ -209,7 +219,10 @@ public final class RoofGarden {
         for (int x : new int[]{55, 57, 60, 62}) c.fill(x, 118, 133, x, 118, 139, ORANGE);
         c.fill(55, 118, 133, 62, 118, 133, ORANGE).fill(55, 118, 139, 62, 118, 139, ORANGE);
         for (int x = 55; x <= 62; x++) for (int z = 133; z <= 139; z++) {
-            if (c.roll(x, 119, z, 13, 10) < 6) c.set(x, 119, z, c.roll(x, 119, z, 14, 9) == 0 ? BLOSSOM : LEAF);
+            // Thin: on the beams, and a spray off them here and there, so the sky shows through.
+            if (vine(c, x, z) && (beam(x, z) || beam(x - 1, z) && vine(c, x - 1, z) || beam(x + 1, z) && vine(c, x + 1, z))) {
+                c.set(x, 119, z, c.roll(x, 119, z, 14, 3) == 0 ? BLOSSOM : "minecraft:azalea_leaves[persistent=true]");
+            }
         }
         // The vine's own stems, down from the beams at the back and the west, and up the west posts.
         for (int z = 134; z <= 138; z++) hang(c, 54, z, "east", c.roll(54, 0, z, 15, 2));
@@ -219,6 +232,10 @@ public final class RoofGarden {
         Lights.note(Kit.at(b, 63, 115, 139, Direction.EAST), "L + J/yes");
     }
 
+    private static boolean vine(Kit c, int x, int z) { return c.roll(x, 119, z, 13, 10) < 4; }
+
+    private static boolean beam(int x, int z) { return x == 55 || x == 57 || x == 60 || x == 62 || z == 133 || z == 139; }
+
     /** {@code n} lengths of vine down from the beam on their {@code side}. */
     private static void hang(Kit c, int x, int z, String side, int n) {
         for (int i = 0; i <= n; i++) c.set(x, 118 - i, z, "minecraft:vine[" + side + "=true]");
@@ -227,13 +244,17 @@ public final class RoofGarden {
     // ---------------------------------------------------------------- the table: seven seats, seven cups
 
     private static void table(Kit c) {
-        c.fill(57, 114, 136, 60, 114, 137, TOP);
+        c.fill(56, 113, 134, 61, 113, 139, "minecraft:orange_concrete");
+        c.fill(56, 114, 136, 61, 114, 137, TOP);
         for (int x = 57; x <= 60; x++) c.set(x, 114, 135, CHAIR + "[facing=south]|" + SLAB);
         for (int x = 57; x <= 59; x++) c.set(x, 114, 138, CHAIR + "[facing=north]|" + SLAB);
-        // Washed, upside down, in seven colours.
-        String[] cups = {"red", "orange", "yellow", "white", "light_blue", "purple", "pink"};
+        // Seven cups, one at each seat.
         int[][] at = {{57, 136}, {58, 136}, {59, 136}, {60, 136}, {57, 137}, {58, 137}, {59, 137}};
-        for (int i = 0; i < cups.length; i++) c.set(at[i][0], 115, at[i][1], "minecraft:" + cups[i] + "_candle[candles=1,lit=false]");
+        for (int[] p : at) c.set(p[0], 115, p[1], "supplementaries:goblet|minecraft:flower_pot");
+        // Candles at the ends, and what was left of the meal.
+        c.set(56, 115, 136, "minecraft:white_candle[candles=3,lit=true]").set(61, 115, 136, "minecraft:orange_candle[candles=2,lit=true]");
+        c.set(56, 115, 137, "farmersdelight:apple_pie[facing=north,bites=2]|minecraft:cake[bites=3]");
+        thing(c, 61, 115, 137, Direction.UP, "minecraft:bread", 1, "Bread");
         c.set(60, 115, 137, "minecraft:heavy_weighted_pressure_plate");
         thing(c, 60, 115, 137, Direction.UP, "minecraft:wheat_seeds", 1, "A plate of crumbs");
     }
@@ -258,9 +279,9 @@ public final class RoofGarden {
         book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("To whoever finds it"), "Everyone", 0,
                 List.of(Filterable.passThrough((Component) Component.literal(
                         "Eat what is ripe. Water the beans. The cups are clean. There were seven of us at this table and there is room for you.\n\nEveryone, 24 May"))), true));
-        c.air(65, 114, 136, 65, 115, 138);
-        c.lectern(65, 114, 137, Direction.WEST, book);
-        c.set(65, 114, 138, ORANGE).set(65, 115, 138, LANTERN);
+        c.air(65, 114, 139, 65, 115, 140);
+        c.lectern(65, 114, 139, Direction.WEST, book);
+        c.set(65, 114, 140, ORANGE).set(65, 115, 140, LANTERN);
     }
 
     // ---------------------------------------------------------------- the water butt
@@ -268,8 +289,8 @@ public final class RoofGarden {
     private static void water(Kit c) {
         c.fill(74, 114, 123, 74, 115, 123, DRUM);
         c.set(74, 115, 124, "supplementaries:faucet[facing=south]|minecraft:tripwire_hook[facing=south]");
-        c.set(74, 114, 124, "minecraft:water_cauldron[level=2]");
-        c.set(74, 114, 127, "minecraft:decorated_pot").set(74, 114, 128, "minecraft:potted_azalea_bush");
+        c.lay(74, 114, 124, "minecraft:water_bucket", 0);
+
     }
 
     // ---------------------------------------------------------------- the bee box
@@ -278,17 +299,19 @@ public final class RoofGarden {
         c.set(74, 114, 140, "create:metal_girder[axis=y]|minecraft:iron_bars");
         c.set(74, 115, 140, "minecraft:beehive[facing=west,honey_level=5]").set(74, 116, 140, SLAB + "[type=bottom]");
         thing(c, 73, 115, 140, Direction.WEST, "minecraft:honeycomb", 0, "A bee box");
-        c.set(74, 114, 138, "minecraft:flowering_azalea").set(74, 114, 141, "minecraft:potted_dandelion");
+        c.set(74, 114, 141, "minecraft:potted_dandelion");
     }
 
     // ---------------------------------------------------------------- the kite, caught on its post
 
     private static void kite(Kit c) {
-        c.fill(52, 114, 124, 52, 117, 124, "create:metal_girder[axis=y]|minecraft:iron_bars");
-        c.set(52, 118, 124, "minecraft:orange_wool").set(52, 119, 124, "minecraft:orange_wool").set(52, 120, 124, "minecraft:orange_wool")
-                .set(52, 119, 123, "minecraft:white_wool").set(52, 119, 125, "minecraft:white_wool");
-        c.fill(52, 117, 125, 52, 118, 125, "minecraft:chain[axis=y]");
-        thing(c, 52, 114, 125, Direction.UP, "minecraft:string", 0, "A kite, with string for whoever is taller");
+        c.fill(52, 114, 127, 52, 115, 127, "create:metal_girder[axis=y]|minecraft:iron_bars");
+        int[] half = {0, 1, 2, 1, 0};
+        for (int i = 0; i < half.length; i++) for (int d = -half[i]; d <= half[i]; d++) {
+            c.set(52, 116 + i, 127 + d, d == 0 && i == 2 ? "minecraft:white_wool" : "minecraft:red_wool");
+        }
+        c.fill(52, 114, 129, 52, 117, 129, "minecraft:chain[axis=y]");
+        thing(c, 52, 114, 128, Direction.UP, "minecraft:string", 0, "A kite, with string for whoever is taller");
     }
 
     // ---------------------------------------------------------------- the view north
@@ -296,8 +319,8 @@ public final class RoofGarden {
     private static void view(Kit c) {
         c.air(59, 114, 123, 67, 116, 124);
         for (int x = 62; x <= 64; x++) c.set(x, 114, 124, CHAIR + "[facing=north]|" + SLAB);
-        c.set(61, 114, 124, TOP).set(65, 114, 124, TOP);
-        c.set(65, 115, 124, "minecraft:potted_oxeye_daisy");
+        c.set(61, 114, 124, SLAB).set(65, 114, 124, SLAB);
+
         // Pots somebody meant to fill, along the west walk.
         c.set(52, 114, 131, "minecraft:decorated_pot").set(52, 114, 132, "minecraft:potted_fern")
                 .set(52, 114, 141, "minecraft:flower_pot").set(52, 114, 142, "minecraft:potted_bamboo");
@@ -314,7 +337,6 @@ public final class RoofGarden {
         c.air(72, 114, 142, 72, 116, 143).air(73, 114, 142, 73, 116, 142);
         bars(c, 74, 114, 143, true, false, true, false);
         bars(c, 74, 114, 142, false, false, true, false);
-        c.set(73, 115, 144, "createdeco:yellow_industrial_iron_lamp[facing=up,lit=true,inverted=true]|minecraft:lantern");
     }
 
     // ---------------------------------------------------------------- things
