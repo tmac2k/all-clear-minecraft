@@ -104,7 +104,7 @@ public final class ControlRoom {
         }
         for (int x = 30; x <= 52; x++) {
             if (x == 35 || x == 41 || x == 47) continue;
-            h.set(x, 30, 125, "minecraft:polished_blackstone_slab[type=top]");
+            h.set(x, 30, 125, "allclear:hull_plate_slab[type=top]");
         }
         for (int x : new int[]{32, 38, 44, 50}) for (int z : new int[]{123, 127}) h.set(x, 30, z, CEIL);
         // The light trough over the desk.
@@ -242,11 +242,11 @@ public final class ControlRoom {
             h.set(x, 24, z, "minecraft:lever[face=floor,facing=north]").works(x, 24, z, ids[i], How.FLIP);
             sign(b, x, 23, z - 1, Direction.NORTH, names[i]);
         }
-        h.set(34, 24, 131, "allclear:monitor[facing=north]").set(36, 24, 132, "create:nixie_tube|minecraft:lantern");
-        h.set(37, 24, 132, "allclear:monitor[facing=north]").set(45, 24, 132, "allclear:monitor[facing=north]").set(48, 24, 131, "allclear:monitor[facing=north]");
+        h.set(34, 24, 131, "create:nixie_tube|minecraft:lantern").set(36, 24, 132, "create:nixie_tube|minecraft:lantern");
+        h.set(37, 24, 132, "minecraft:ochre_froglight").set(45, 24, 132, "minecraft:ochre_froglight").set(48, 24, 131, "create:nixie_tube|minecraft:lantern");
         h.set(43, 24, 132, "create:nixie_tube|minecraft:lantern").set(46, 24, 132, "minecraft:heavy_weighted_pressure_plate");
         // The desk's ends, turned back towards the door.
-        h.set(33, 23, 130, ORANGE).set(33, 23, 131, ORANGE).set(49, 23, 130, ORANGE).set(49, 23, 131, ORANGE);
+        h.set(33, 23, 130, "allclear:hull_plate_dark_stairs[facing=south]").set(33, 23, 131, ORANGE).set(49, 23, 130, "allclear:hull_plate_dark_stairs[facing=south]").set(49, 23, 131, ORANGE);
         h.set(33, 24, 131, "supplementaries:candle_holder_orange[candles=1,face=floor,lit=true]|minecraft:orange_candle[lit=true]");
         h.set(49, 24, 131, "minecraft:lantern");
         h.set(34, 23, 129, "minecraft:smooth_quartz_stairs[facing=east,half=bottom]");
