@@ -1,6 +1,7 @@
 package com.tmac2k.allclear.cradle.rooms;
 
 import com.tmac2k.allclear.cradle.CradleControls.How;
+import com.tmac2k.allclear.cradle.CradleLab;
 import com.tmac2k.allclear.cradle.CradlePlan;
 import com.tmac2k.allclear.cradle.CradlePlan.Box;
 import com.tmac2k.allclear.cradle.CradleRooms;
@@ -14,6 +15,7 @@ import com.tmac2k.allclear.cradle.kit.Style;
 import com.tmac2k.allclear.cradle.kit.Works;
 import com.tmac2k.allclear.worldgen.Builder;
 import java.util.Map;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
@@ -30,7 +32,7 @@ public final class AssemblyShop {
     private static final String ON = "W3:line", IRON = "create:industrial_iron_block", ORANGE = "allclear:hull_plate_orange", DARK = "allclear:hull_plate_dark", PALE = "allclear:hull_plate",
             SLAB = "allclear:hull_plate_dark_slab", LAMP = "createdeco:yellow_industrial_iron_lamp", STRIP = "allclear:light_strip_warm_white",
             TRAY = "bits_n_bobs:industrial_grating_panel", GIRDER = "create:metal_girder", BARS = "createdeco:industrial_iron_bars";
-    private static final BlockPos FEED = new BlockPos(57, 72, 98), STORE = new BlockPos(75, 72, 98);
+    private static final BlockPos FEED = new BlockPos(57, 71, 98), STORE = new BlockPos(75, 71, 98);
 
     public static final CradleSpec SPEC = new CradleSpec()
             .hero(67, 73, 90)
@@ -41,13 +43,64 @@ public final class AssemblyShop {
             .clear(72, 70, 99, 74, 72, 100, "square 4, for the player's arm")
             .clear(73, 70, 101, 77, 72, 105, "square 5, for the player's assembler")
             .target("crafter wall", 67, 70, 91).target("square 2", 65, 70, 99).target("square 3", 69, 70, 99).target("square 4", 73, 70, 99).target("square 5", 75, 70, 103)
-            .target("bench", 60, 70, 105).target("parts cage", 59, 70, 92).target("belt lever", 63, 70, 103)
+            .target("bench", 60, 70, 105).target("parts cage", 59, 70, 92).target("belt lever", 63, 70, 103).target("crafter shaft", 73, 70, 89)
             .allow("create:belt", "create:mechanical_crafter")
             .whole("W3_line", new Box(55, 64, 87, 79, 80, 112), AssemblyShop::line)
             .view("bench", 61, 70, 101, 58, 71, 106).view("line", 74, 70, 104, 62, 72, 97).view("cage", 63, 70, 96, 58, 71, 91)
             .line(new BlockPos(63, 71, 102), Map.of(FEED, "minecraft:iron_ingot"), Map.of(STORE, "alltheores:iron_plate"));
 
     private AssemblyShop() {}
+
+    public static void checks(Map<String, Supplier<CradleLab.Check>> to) { to.put("W3-crafter", CrafterRuns::new); }
+
+    /** Turns the wall's shaft end, loads an iron pickaxe as a player would, presses the button and looks on the depot. */
+    private static final class CrafterRuns implements CradleLab.Check {
+        private BlockPos origin;
+
+        private BlockPos at(int x, int y, int z) { return origin.offset(x, y, z); }
+
+        private net.neoforged.neoforge.items.IItemHandler items(CradleLab lab, int x, int y, int z) { return lab.level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, at(x, y, z), null); }
+
+        @Override
+        public void start(CradleLab lab) {
+            origin = lab.at.atY(0).offset(-(56 & ~15), 0, -(88 & ~15));
+            BlockPos a = at(48, 0, 80).subtract(lab.at), b = at(86, 0, 118).subtract(lab.at);
+            lab.hold(a.getX(), a.getZ(), b.getX(), b.getZ());
+        }
+
+        @Override
+        public String tick(CradleLab lab, int t) {
+            if (t == 1) for (int cx = origin.getX() + 52 >> 4; cx <= origin.getX() + 82 >> 4; cx++)
+                for (int cz = origin.getZ() + 84 >> 4; cz <= origin.getZ() + 114 >> 4; cz++) {
+                    var c = new net.minecraft.world.level.ChunkPos(cx, cz);
+                    CradleRooms.room(Builder.live(lab.level, new net.minecraft.world.level.levelgen.structure.BoundingBox(c.getMinBlockX(), lab.level.getMinBuildHeight(), c.getMinBlockZ(), c.getMaxBlockX(), lab.level.getMaxBuildHeight() - 1, c.getMaxBlockZ()), origin, net.minecraft.world.level.block.Rotation.NONE), "W3");
+                }
+            if (t == 40) {
+                lab.level.setBlockAndUpdate(at(73, 72, 89), Kit.state("create:creative_motor[facing=west]"));
+                var motor = lab.level.getBlockEntity(at(73, 72, 89));
+                var tag = motor.saveWithoutMetadata(lab.level.registryAccess());
+                tag.putInt("ScrollValue", 64);
+                motor.loadWithComponents(tag, lab.level.registryAccess());
+                motor.setChanged();
+            }
+            if (t == 100) for (int[] s : new int[][]{{66, 73, 0}, {67, 73, 0}, {68, 73, 0}, {67, 72, 1}, {67, 71, 1}}) {
+                var h = items(lab, s[0], s[1], 90);
+                var one = Kit.item(s[2] == 0 ? "minecraft:iron_ingot" : "minecraft:stick");
+                if (h == null || !h.insertItem(0, one, false).isEmpty()) return "FAIL the crafter at " + s[0] + " " + s[1] + " takes nothing";
+            }
+            if (t == 140) {
+                BlockPos r = at(63, 72, 91).subtract(lab.at);
+                lab.use(r.getX(), r.getY(), r.getZ(), Direction.UP);
+            }
+            if (t < 200 || t % 20 != 0) return null;
+            var out = items(lab, 71, 71, 90);
+            String held = out == null ? "no depot" : "";
+            if (out != null) for (int i = 0; i < out.getSlots(); i++) if (!out.getStackInSlot(i).isEmpty()) held += out.getStackInSlot(i) + " ";
+            if (held.contains("iron_pickaxe")) return "PASS an iron pickaxe on the depot";
+            if (t < 900) return null;
+            return "FAIL on the depot: " + held + "; wall turns at " + lab.level.getBlockEntity(at(67, 73, 90)).saveWithoutMetadata(lab.level.registryAccess()).getFloat("Speed") + "; lying about: " + lab.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(at(67, 72, 90)).inflate(8)).stream().map(e -> e.getItem().toString() + e.blockPosition().subtract(origin).toShortString()).toList();
+        }
+    }
 
     public static void build(Builder b, CradlePlan.Card card) {
         Box r = card.box();
@@ -148,19 +201,33 @@ public final class AssemblyShop {
         h.fill(63, 70, 90, 71, 70, 90, DARK);
         for (int x : new int[]{63, 71}) h.fill(x, 70, 90, x, 76, 90, ORANGE);
         h.fill(63, 76, 90, 71, 76, 90, ORANGE);
-        for (int x = 64; x <= 70; x++) for (int y = 71; y <= 75; y++) h.set(x, y, 90, "create:mechanical_crafter[facing=south,pointing=" + (x == 67 && y == 71 ? "up" : y > 71 ? "down" : x < 67 ? "right" : "left") + "]");
+        for (int x = 64; x <= 70; x++) for (int y = 71; y <= 75; y++) h.set(x, y, 90, "create:mechanical_crafter[facing=south,pointing=" + (y > 71 ? "down" : "right") + "]");
         for (int x : new int[]{63, 71}) for (int y : new int[]{71, 74}) h.set(x, y, 91, LAMP + "[facing=south,lit=true,inverted=true]");
         for (int x : new int[]{64, 70}) h.set(x, 70, 91, STRIP + "[facing=south,across=true]");
-        Lights.sign(h.to(67, 76, 91), "CRAFTER WALL/YOURS TO USE");
+        // The last of the bottom row hands what it made to the depot.
+        h.set(71, 71, 90, "create:depot");
+        // Lit from under a hood over it, which carries its name.
+        h.fill(63, 76, 91, 71, 76, 91, ORANGE);
+        for (int x = 65; x <= 69; x += 2) h.set(x, 75, 91, STRIP + "[facing=down,across=true]");
+        Lights.sign(h.to(67, 76, 92), "THE CRAFTER/WALL");
+        // A button to start it with slots left empty, and the shaft end behind it for the player's power.
+        h.set(63, 72, 91, "minecraft:polished_blackstone_button[face=wall,facing=south]");
+        Lights.sign(h.to(63, 73, 91), "SLOTS FILLED?/PRESS TO START");
+        // A cog in the frame meshes with the wall; its shaft comes out behind and turns east to an open end.
+        h.set(71, 72, 90, "create:cogwheel[axis=z]").set(71, 72, 89, "create:gearbox[axis=y]").set(72, 72, 89, "create:shaft[axis=x]");
+        h.set(72, 70, 91, "farmersdelight:black_canvas_sign[rotation=0]|minecraft:dark_oak_sign[rotation=0]").write(72, 70, 91, "NEEDS POWER/SHAFT INTO/THE BACK", net.minecraft.world.item.DyeColor.ORANGE, true);
     }
 
     // ---------------------------------------------------------------- the line's fittings
 
     private static void belt(Kit h) {
-        // The belt's legs, with a warm light beside each.
-        for (int x = 59; x <= 71; x += 4) h.set(x, 70, 98, GIRDER + "[axis=y]").set(x + 1, 70, 98, x == 59 ? DARK : "minecraft:ochre_froglight");
-        h.fill(57, 70, 98, 57, 71, 98, IRON).fill(75, 70, 98, 75, 71, 98, IRON).set(62, 70, 98, IRON);
-        Lights.sign(h.to(62, 70, 99), "1 PRESS/IRON INGOTS TO/IRON PLATES");
+        h.set(57, 70, 98, IRON).set(75, 70, 98, IRON);
+        // A step over the belt, in line with the door.
+        h.set(67, 70, 99, "allclear:hull_plate_dark_stairs[facing=north,half=bottom]").set(67, 70, 97, "allclear:hull_plate_dark_stairs[facing=south,half=bottom]");
+        h.set(67, 71, 98, "allclear:hull_plate_dark_slab[type=bottom]");
+        // Held by a post behind the belt.
+        h.fill(68, 70, 97, 68, 71, 97, GIRDER + "[axis=y]").set(68, 71, 98, "allclear:hull_plate_dark_slab[type=bottom]");
+        h.set(62, 70, 99, "farmersdelight:black_canvas_sign[rotation=0]|minecraft:dark_oak_sign[rotation=0]").write(62, 70, 99, "1 PRESS/IRON INGOTS TO/IRON PLATES", net.minecraft.world.item.DyeColor.ORANGE, true);
         Lights.sign(h.to(57, 71, 99), "IRON STOCK");
         Lights.sign(h.to(75, 71, 99), "IRON PLATES");
     }
@@ -213,18 +280,21 @@ public final class AssemblyShop {
         h.set(57, 71, 104, "minecraft:light_weighted_pressure_plate").lay(57, 71, 104, "create:cogwheel", 1);
         h.lay(57, 71, 105, "minecraft:spyglass", 3);
         h.set(57, 71, 107, "supplementaries:candle_holder_orange[candles=3,face=floor,lit=true]|minecraft:orange_candle[candles=3,lit=true]");
-        // The bird, half finished: a copper body on a thin stand, one wing raised and one not there yet.
-        h.set(59, 70, 105, IRON).set(59, 71, 105, "minecraft:lightning_rod[facing=up]").set(59, 72, 105, "minecraft:waxed_cut_copper_stairs[facing=south,half=top]");
-        h.set(59, 72, 104, "minecraft:waxed_copper_trapdoor[facing=north,open=true,half=bottom]|minecraft:iron_trapdoor[facing=north,open=true]");
-        h.set(59, 72, 106, "minecraft:end_rod[facing=south]");
-        Lights.lamp(h.to(59, 70, 106), Lights.Lamp.STRIP, 0);
+        // The bird, half finished, on the bench: a copper body and head, one wing made and the other still a bare frame.
+        h.set(59, 70, 104, "minecraft:smooth_stone_slab[type=top]").set(59, 70, 105, IRON).set(59, 70, 106, "minecraft:smooth_stone_slab[type=top]");
+        h.set(59, 71, 105, "minecraft:waxed_cut_copper_stairs[facing=south,half=top]").set(59, 72, 105, "minecraft:polished_blackstone_button[face=floor,facing=east]");
+        h.set(59, 71, 104, "minecraft:waxed_copper_trapdoor[facing=north,open=true,half=bottom]|minecraft:iron_trapdoor[facing=north,open=true]");
+        h.set(59, 71, 106, "minecraft:iron_bars[north=true]");
         // Beside it the 13 mm spanner, and what is still to go in.
         h.set(58, 70, 105, "minecraft:smooth_stone_slab[type=top]").lay(58, 71, 105, "create:wrench", 2);
         h.set(58, 70, 104, "minecraft:smooth_stone_slab[type=top]").lay(58, 71, 104, "create:precision_mechanism", 0);
         h.set(58, 70, 107, "create:brown_seat");
-        // Three failed birds, in the bin.
-        for (int x = 59; x <= 61; x++) h.set(x, 70, 108, "minecraft:cauldron");
-        h.lay(59, 71, 108, "minecraft:iron_ingot", 1).lay(60, 71, 108, "minecraft:iron_nugget", 5).lay(61, 71, 108, "minecraft:charcoal", 3);
+        // Three failed birds, each on its own bin.
+        for (int x = 59; x <= 61; x++) h.set(x, 70, 107, "chipped:metal_barrel[facing=up]");
+        h.set(59, 71, 107, "minecraft:waxed_exposed_copper_trapdoor[half=bottom,facing=east]|minecraft:iron_trapdoor[half=bottom]").lay(59, 71, 107, "minecraft:feather", 3);
+        h.set(60, 71, 107, "minecraft:lightning_rod[facing=east]").lay(60, 71, 107, "minecraft:copper_ingot", 1);
+        h.set(61, 71, 107, "minecraft:polished_blackstone_button[face=floor,facing=north]").lay(61, 71, 107, "minecraft:charcoal", 5);
+        Lights.sign(h.to(60, 70, 106).turned(net.minecraft.world.level.block.Rotation.CLOCKWISE_180), "1 2 3/TOO HEAVY");
         // Over the bench: the wing, copied from a folded bird, and everybody's birthdays.
         Kit w = h.to(57, 72, 104).turned(net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90);
         h.fill(56, 72, 102, 56, 72, 108, DARK);
@@ -240,7 +310,6 @@ public final class AssemblyShop {
     private static void life(Builder b, Box r, Kit h) {
         Kit north = Shells.wallOf(b, r, Direction.NORTH), east = Shells.wallOf(b, r, Direction.EAST), west = Shells.wallOf(b, r, Direction.WEST);
         Props.draw("spares-rack", north.to(19, 0, 1), 1);
-        Props.draw("pallet", h.to(72, 70, 92), 0);
         Props.draw("tool-wall", east.to(4, 0, 1), 1);
         Props.draw("tool-cart", h.to(74, 70, 96), 0);
         Props.draw("pipe-rack", west.to(8, 0, 1), 0);
@@ -274,30 +343,30 @@ public final class AssemblyShop {
         shaft(h, "z", 60, 67, 89, 60, 67, 108);
         h.set(60, 67, 88, box + "y]");
         // Always turning: the cogwheels round the crafters.
-        shaft(h, "x", 61, 67, 88, 73, 67, 88);
-        for (int x : new int[]{61, 73}) {
+        shaft(h, "x", 61, 67, 88, 72, 67, 88);
+        for (int x : new int[]{62, 72}) {
             h.set(x, 67, 88, box + "z]");
             h.fill(x, 68, 88, x, 72, 88, casing + "y]");
             h.set(x, 73, 88, box + "x]").set(x, 73, 89, "create:large_cogwheel[axis=z]");
         }
-        h.fill(61, 74, 88, 61, 76, 88, casing + "y]");
-        h.set(61, 77, 88, box + "z]");
-        shaft(h, "x", 62, 77, 88, 70, 77, 88);
+        h.fill(62, 74, 88, 62, 76, 88, casing + "y]");
+        h.set(62, 77, 88, box + "z]");
+        shaft(h, "x", 63, 77, 88, 70, 77, 88);
         for (int x : new int[]{64, 70}) h.set(x, 77, 88, box + "y]").set(x, 77, 89, "create:large_cogwheel[axis=z]");
         // The branch for the belt: the lever's clutch, then a small cog on a large one.
         h.set(60, 67, 97, box + "y]").set(61, 67, 97, "create:clutch[axis=x,powered=true]").shows(61, 66, 97, ON, "minecraft:redstone_block", "factory_blocks:metalbox");
         h.set(62, 67, 97, box + "z]").set(62, 68, 97, "create:cogwheel[axis=y]").set(61, 68, 96, "create:large_cogwheel[axis=y]");
-        h.fill(61, 69, 96, 61, 70, 96, casing + "y]");
-        h.set(61, 71, 96, box + "x]").set(61, 72, 96, casing + "y]").set(61, 73, 96, box + "x]");
-        h.set(61, 71, 97, casing + "z]").set(61, 73, 97, casing + "z]").set(61, 73, 98, box + "y]");
-        h.set(62, 73, 98, "create:mechanical_press[facing=east]");
+        h.set(61, 69, 96, casing + "y]");
+        h.set(61, 70, 96, box + "x]").set(61, 71, 96, casing + "y]").set(61, 72, 96, box + "x]");
+        h.set(61, 70, 97, casing + "z]").set(61, 72, 97, casing + "z]").set(61, 72, 98, box + "y]");
+        h.set(62, 72, 98, "create:mechanical_press[facing=east]");
         // The belt: stock in at the west end, sheets out at the east.
-        for (int x = 58; x <= 74; x++) h.set(x, 71, 98, "create:belt[facing=east,slope=horizontal,casing=false,part=" + (x == 58 ? "start" : x == 74 ? "end" : x == 61 ? "pulley" : "middle") + "]");
-        Works.drawer(h.to(57, 72, 98), 1, true, "minecraft:iron_ingot*8192");
+        for (int x = 58; x <= 74; x++) h.set(x, 70, 98, "create:belt[facing=east,slope=horizontal,casing=false,part=" + (x == 58 ? "start" : x == 74 ? "end" : x == 61 ? "pulley" : "middle") + "]");
+        Works.drawer(h.to(57, 71, 98), 1, true, "minecraft:iron_ingot*8192");
         upgrade(h, FEED);
-        h.set(58, 72, 98, "create:andesite_belt_funnel[facing=east,shape=pushing]");
-        h.set(74, 72, 98, "create:andesite_belt_funnel[facing=west,shape=retracted]");
-        Works.drawer(h.to(75, 72, 98), 1, true, "alltheores:iron_plate*1");      // locked to its own kind: a stray thing cannot block it
+        h.set(58, 71, 98, "create:andesite_belt_funnel[facing=east,shape=pushing]");
+        h.set(74, 71, 98, "create:andesite_belt_funnel[facing=west,shape=retracted]");
+        Works.drawer(h.to(75, 71, 98), 1, true, "alltheores:iron_plate*1");      // locked to its own kind: a stray thing cannot block it
         upgrade(h, STORE);
     }
 
