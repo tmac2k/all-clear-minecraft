@@ -241,6 +241,12 @@ public final class FluidsPlant {
         for (int x = 11; x <= 26; x++) if (x < 17 || x > 21)
             h.fill(x, 70, 136, x, 77, 136, x % 4 == 0 ? GIRDER : PALE).set(x, 70, 136, DARK).set(x, 73, 136, ORANGE).set(x, 76, 136, x % 4 == 0 ? COPPER : PIPE + "[axis=x]");
         for (int x : new int[]{13, 23}) h.set(x, 72, 137, "allclear:light_strip_warm_white[facing=south,across=true]");
+        // Niches in them, lit from behind: a pipe going up, a drum or a tool under it; and dark ribs between.
+        for (int x : new int[]{12, 15, 24}) {
+            h.fill(x, 74, 136, x, 75, 136, PIPE + "[axis=y]").set(x, 72, 136, x == 15 ? "create:copper_valve_handle[facing=south]" : "minecraft:lantern").set(x, 71, 136, "chipped:metal_barrel[facing=up]");
+            h.set(x, 72, 135, x == 15 ? IRON : "minecraft:ochre_froglight").fill(x, 74, 135, x, 75, 135, "minecraft:ochre_froglight");
+        }
+        for (int x : new int[]{11, 14, 23, 26}) h.fill(x, 71, 136, x, 77, 136, DARK);
         // Slim steel between the tanks; the lava one has a steel surround.
         for (int x : new int[]{13, 25}) {
             h.fill(x, 70, 133, x, 76, 133, x == 25 ? IRON : GIRDER).set(x, 70, 133, IRON).set(x, 77, 133, ORANGE);

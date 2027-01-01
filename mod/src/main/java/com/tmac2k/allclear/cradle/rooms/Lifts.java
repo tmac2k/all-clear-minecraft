@@ -35,6 +35,7 @@ import net.minecraft.world.phys.AABB;
 public final class Lifts {
     private Lifts() {}
 
+    private static final String PALE = "allclear:hull_plate";
     private static final String STEEL = "allclear:hull_plate_dark|minecraft:polished_deepslate", RIB = "minecraft:orange_concrete",
             WHITE = "minecraft:white_concrete", PAD = "elevatorid:elevator_orange|minecraft:orange_wool", AIR = "minecraft:air";
 
@@ -117,6 +118,13 @@ public final class Lifts {
         for (int i = 0; i < l.floors().size(); i++) {
             int y = l.floors().get(i);
             Kit p = f.at(b, y);
+            // The front, as the room sees it: pale between two dark posts, a vent in every other band, and a lamp each side over the door.
+            for (int v = 4; v <= 11 && y + v <= (i + 1 < l.floors().size() ? l.floors().get(i + 1) - 3 : top); v++) {
+                boolean band = Math.floorMod(v, 4) == 3;
+                if (!band) p.fill(-1, v, 2, 1, v, 2, PALE);
+                if (v % 4 == 1) p.set(0, v, 2, "allclear:hull_vent[facing=south]");
+            }
+            for (int u : new int[]{-2, 2}) p.set(u, 3, 2, "minecraft:ochre_froglight");
             // The frame, the door and the sill.
             p.fill(-1, -1, 2, 1, -1, 2, RIB).fill(-1, 0, 2, -1, 3, 2, RIB).fill(1, 0, 2, 1, 1, 2, RIB).set(1, 3, 2, RIB).fill(0, 2, 2, 0, 3, 2, RIB);
             p.set(0, 0, 2, door("lower")).set(0, 1, 2, door("upper"));
