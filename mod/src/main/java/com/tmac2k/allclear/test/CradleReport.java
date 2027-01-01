@@ -713,6 +713,7 @@ public final class CradleReport {
 
         /** Everything solid in each column of the box and its skin, and the places in it a player can be. */
         void columns() {
+            double low = D > M ? 0.99 - D : -1.01;       // no lower than the lowest door
             for (int x = -1; x <= bx; x++)
                 for (int z = -1; z <= bz; z++) {
                     List<AABB> boxes = new ArrayList<>();
@@ -734,8 +735,8 @@ public final class CradleReport {
                     Set<Double> tops = new TreeSet<>();
                     for (AABB b : boxes) if (b.minX < x + 0.8 && b.maxX > x + 0.2 && b.minZ < z + 0.8 && b.maxZ > z + 0.2) tops.add(b.maxY);
                     List<Node> here = new ArrayList<>();
-                    for (double t : tops) if (t > -1.01 && t < by + 1 && free(x, z, x, z, t)) here.add(new Node(x, z, t, false));
-                    for (int y : rungs) for (double t : new double[]{y, y + 1}) if (t > -1.01 && t < by + 1 && free(x, z, x, z, t)) here.add(new Node(x, z, t, true));
+                    for (double t : tops) if (t > low && t < by + 1 && free(x, z, x, z, t)) here.add(new Node(x, z, t, false));
+                    for (int y : rungs) for (double t : new double[]{y, y + 1}) if (t > low && t < by + 1 && free(x, z, x, z, t)) here.add(new Node(x, z, t, true));
                     nodes.put(key(x, z), here);
                 }
         }
