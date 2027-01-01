@@ -266,6 +266,7 @@ public final class PowerHouse {
         Lights.sign(Kit.at(b, 23, 102, 131, Direction.WEST), "GENERATOR 1/AT REST");
         // Conduits from the switch room to it, under the ceiling.
         c.fill(13, 106, 124, 25, 106, 124, "create:metal_girder[axis=x,x=true]|minecraft:iron_bars");
+        for (int x : new int[]{13, 19, 25}) c.set(x, 107, 124, "create:metal_girder[axis=y]|minecraft:iron_bars");
         c.fill(25, 106, 125, 25, 106, 131, "create:metal_girder[axis=z,z=true]|minecraft:iron_bars");
         c.set(25, 105, 131, "minecraft:chain[axis=y]");
         // Along the walls.
