@@ -83,7 +83,8 @@ public final class QuietRoom {
         // The low ceiling, quilted too, in squares.
         for (int x = 121; x <= 139; x++) for (int z = 127; z <= 139; z++)
             c.set(x, -36, z, x % 4 == 0 || z % 4 == 2 ? PLATE : x >= 128 && x <= 136 && z >= 134 ? HUSH : PAD);
-        for (int x : new int[]{122, 126, 134, 138}) for (int z : new int[]{128, 132, 137}) c.set(x, -36, z, WARM);
+        for (int x : new int[]{126, 134, 138}) for (int z : new int[]{128, 132, 137}) c.set(x, -36, z, WARM);
+        for (int z : new int[]{130, 133, 136}) c.set(122, -36, z, WARM);          // one over each pair of bunks
         // One low rib across.
         for (int x = 123; x <= 138; x++) c.set(x, -37, 130, x >= 128 && x <= 136 ? DARKTOP : RIB);
         // The floor: dark edge, knitted mats with seams between them, a worn line from the door to the table.
@@ -167,16 +168,18 @@ public final class QuietRoom {
         c.set(121, -38, by, SHELF.replace("west", "east"));
         thing(c, 121, -37, by, highThing, 3, highCalled);
         c.set(123, -40, by, "minecraft:" + low + "_carpet");
-        Lights.note(Kit.at(c.b, z == 133 ? 122 : 121, -39, z == 130 ? 131 : z == 133 ? 132 : 138, Direction.EAST), "UP: " + highName + "/LOW: " + lowName);
+        Lights.note(Kit.at(c.b, z == 133 ? 123 : 121, -39, z == 130 ? 131 : z == 133 ? 132 : 138, Direction.EAST), "UP: " + highName + "/LOW: " + lowName);
     }
 
     /** Screens between the bunks, the cards, the dog's basket. */
     private static void bunkside(Kit c) {
         // Curtains between the bays, and one runner along them all.
-        for (int z : new int[]{128, 132}) c.fill(121, -40, z, 121, -37, z, "chipped:knitted_light_gray_wool|minecraft:light_gray_wool");
-        for (int z = 129; z <= 137; z++) c.set(124, -40, z, "minecraft:brown_carpet");
+        for (int z : new int[]{128, 132}) c.fill(121, -40, z, 122, -37, z, "chipped:knitted_yellow_wool|minecraft:yellow_wool").fill(121, -40, z, 122, -40, z, "chipped:knitted_brown_wool|minecraft:brown_wool");
+        for (int z = 129; z <= 137; z++) c.set(124, -40, z, "minecraft:gray_carpet");
         for (int z : new int[]{135}) {
-            c.fill(121, -40, z, 121, -37, z, "chipped:knitted_light_gray_wool|minecraft:light_gray_wool");
+            c.fill(121, -40, z, 121, -37, z, "chipped:knitted_yellow_wool|minecraft:yellow_wool").fill(122, -38, z, 122, -37, z, "chipped:knitted_yellow_wool|minecraft:yellow_wool");
+            // A reading lamp on the curtain at the foot of the beds.
+            for (int at : new int[]{131, 134}) c.set(122, -37, at, "allclear:light_strip_warm_white[facing=north,across=true]");
             c.set(122, -40, z, LOCKER).put(122, -40, z, "minecraft:leather_boots", "minecraft:paper*3").set(122, -39, z, BOOKS);
         }
         // Cards, dealt and left: fifty-one of them.
