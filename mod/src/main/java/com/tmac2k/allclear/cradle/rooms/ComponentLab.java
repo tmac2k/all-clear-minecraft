@@ -283,7 +283,6 @@ public final class ComponentLab {
         c.set(118, 71, 143, "supplementaries:candle_holder_orange[candles=2,face=floor,lit=true]|minecraft:orange_candle[lit=true]");
         c.set(115, 70, 142, "bits_n_bobs:orange_chair[facing=south]|allclear:hull_plate_dark_slab");
         Props.draw("tool-wall", Kit.at(b, 119, 70, 138, Direction.WEST), 1);
-        Props.draw("cable-drum", Kit.at(b, 117, 70, 140, Direction.SOUTH), 0);
     }
 
     // ---------------------------------------------------------------- cable trays from the power port to booth and bench
