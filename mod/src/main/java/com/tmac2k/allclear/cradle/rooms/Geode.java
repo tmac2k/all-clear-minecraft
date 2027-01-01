@@ -10,6 +10,9 @@ import com.tmac2k.allclear.worldgen.Builder;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * C1, Crystal Geode. Its card is in docs/cradle/rooms.md. A natural cave, not a box: the crystal stand on the north wall,
@@ -45,11 +48,12 @@ public final class Geode {
         hero(h);
         clusters(h);
         drips(h);
+        ledges(h);
         stone(h);
         camp(h);
         finds(h);
-        struck(h);
         glow(h);
+        struck(h);
     }
 
     // ---------------------------------------------------------------- the shape of the cave
@@ -90,6 +94,9 @@ public final class Geode {
     /** Whether a cell of the cave is open. */
     static boolean open(int x, int y, int z) {
         if (x < 200 || x > 228 || z < 84 || z > 108 || y > 87 || y < 68 + ground(x, z)) return false;
+        // The stand has room of its own, its back broken so that it is no flat wall.
+        int off = Math.abs(x - 214);
+        if (off <= 12 - (z + y / 2) % 3 && z <= 92 && z >= 86 + (wave(x * 1.6, y * 1.6, 2.0) > 0.4 ? 1 : 0) && y <= 84 - off / 2) return true;
         double west = x - 200 - depth(z, y, 0.4), east = 228 - x - depth(z, y, 2.9);
         double north = z - 84 - depth(x, y, 1.7), south = 108 - z - depth(x, y, 5.2);
         // The camp and the door are let into the rock.
@@ -112,7 +119,7 @@ public final class Geode {
 
     private static void rock(Kit h) {
         for (int x = 199; x <= 229; x++) for (int z = 83; z <= 109; z++) for (int y = 64; y <= 88; y++)
-            h.set(x, y, z, open(x, y, z) ? "minecraft:air" : z < 92 && y > 70 && Math.abs(x - 214) < 10 ? "minecraft:deepslate" : shade(x, y, z));
+            h.set(x, y, z, open(x, y, z) ? "minecraft:air" : z < 92 && y > 69 && Math.abs(x - 214) < 13 ? (wave(x, y * 1.5, 1.1) > 0.3 ? "minecraft:cobbled_deepslate" : "minecraft:deepslate") : shade(x, y, z));
     }
 
     // ---------------------------------------------------------------- pool, steps, path
@@ -164,86 +171,79 @@ public final class Geode {
 
     // ---------------------------------------------------------------- crystals
 
-    private static final String ORANGE = "minecraft:orange_stained_glass", YELLOW = "minecraft:yellow_stained_glass", WHITE = "minecraft:white_stained_glass";
-    /** Core light, the glass facing the door, the glass at the sides, the stone. */
-    private static final String[] AMBER = {"minecraft:shroomlight", ORANGE, "minecraft:honeycomb_block", "minecraft:calcite"},
-            HONEY = {"minecraft:ochre_froglight", YELLOW, "minecraft:honeycomb_block", "minecraft:smooth_quartz"},
-            MILK = {"minecraft:shroomlight", WHITE, "minecraft:smooth_quartz", "minecraft:calcite"},
-            ROSE = {"minecraft:ochre_froglight", "minecraft:pink_stained_glass", WHITE, "minecraft:calcite"};
+    /** A family of crystal: one stuff for a whole crystal. Front edges, west side, east side, back, tip, the light within. */
+    record Family(String edge, String west, String east, String back, String tip, String light) {}
 
-    /**
-     * A leaning prism drawn along a line from a base to a tip, {@code thick} 1 to 3 at the foot and tapering to one: light
-     * inside, glass and stone outside in long streaks. With a switch id the glass that faces south lights up with it.
-     * {@code k} is a palette as above.
-     */
-    static void crystal(Kit h, int x0, int y0, int z0, int x1, int y1, int z1, int thick, String[] k, String id) {
-        int n = Math.max(1, Math.max(Math.abs(y1 - y0), Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0))));
-        boolean burns = y1 - y0 > 10;
-        int px = x0, pz = z0;
-        for (int i = 0; i <= n; i++) {
-            double f = (double) i / n;
-            int x = (int) Math.round(x0 + (x1 - x0) * f), y = (int) Math.round(y0 + (y1 - y0) * f), z = (int) Math.round(z0 + (z1 - z0) * f);
-            int size = burns ? (f < 0.58 ? 3 : f < 0.86 ? 1 : 0) : thick == 3 ? (f < 0.5 ? 3 : f < 0.72 ? 2 : f < 0.86 ? 1 : 0) : thick == 2 ? (f < 0.65 ? 1 : 0) : 0;
-            // Where the line leans, join each level to the one under it, or the thin end floats.
-            if (size < 2 && (x != px || z != pz)) {
-                h.set(px, y, pz, k[3]);
-                if (x != px && z != pz) h.set(x, y, pz, k[3]);
-            }
-            px = x;
-            pz = z;
-            if (size == 0) {
-                h.set(x, y, z, i == n || f > 0.9 ? k[1] : k[0]);
-                continue;
-            }
-            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-                if (size == 1 && dx != 0 && dz != 0) continue;                    // a plus
-                if (size == 2 && (dx < 0 || dz < 0)) continue;                    // two by two
-                if (dx == 0 && dz == 0) {
-                    h.set(x, y, z, k[0]);
-                    continue;
-                }
-                // The streaks: the same side of a crystal is the same stuff all the way up.
-                boolean front = dz > 0 && dx >= 0, side = dz == 0;
-                String skin = front ? k[1] : side ? k[2] : k[3];
-                if (burns && dx == 0 && dz == 1 && y % 4 != 0) skin = k[0];
-                h.set(x + dx, y, z + dz, skin);
-                if (id != null && (front || side)) h.shows(x + dx, y, z + dz, id, skin, k[0]);
-            }
-        }
-    }
+    private static final Family MILK = new Family("minecraft:smooth_quartz", "minecraft:calcite", "minecraft:diorite", "minecraft:calcite", "minecraft:white_stained_glass", "minecraft:ochre_froglight"),
+            AMBER = new Family("minecraft:honeycomb_block", "minecraft:orange_stained_glass", "minecraft:honeycomb_block", "minecraft:honeycomb_block", "minecraft:orange_stained_glass", "minecraft:shroomlight"),
+            ROSE = new Family("minecraft:pink_terracotta", "minecraft:pink_terracotta", "minecraft:pink_terracotta", "minecraft:pink_terracotta", "minecraft:white_stained_glass", "minecraft:pink_terracotta");
 
     private static void hero(Kit h) {
-        // The rocky foot the stand grows from.
-        for (int x = 207; x <= 221; x++) for (int z = 85; z <= 91; z++) {
-            double d = Math.hypot((x - 214) / 1.5, z - 87.5);
-            int high = Math.min(3, (int) Math.round(3.4 - d * 0.8 + 0.4 * wave(x * 1.7, z * 1.7, 0.9)));
-            for (int y = 68; y < 68 + high; y++) h.set(x, y, z, y == 67 + high && (x + 2 * z) % 5 < 2 ? "minecraft:calcite" : shade(x, y, z));
+        // The one rocky foot the seven grow from.
+        for (int x = 205; x <= 223; x++) for (int z = 86; z <= 91; z++) {
+            if (z == 91 && wave(x * 1.7, z, 0.9) < 0) continue;
+            h.fill(x, 68, z, x, z == 91 ? 68 : 69, z, shade(x, 69, z));
         }
-        crystal(h, 216, 69, 90, 218, 75, 91, 2, MILK, null);
-        crystal(h, 212, 69, 90, 210, 74, 91, 2, AMBER, null);
-        crystal(h, 219, 69, 89, 223, 73, 91, 2, HONEY, null);
-        crystal(h, 209, 69, 89, 205, 72, 91, 2, ROSE, null);
-        crystal(h, 215, 69, 91, 216, 72, 91, 1, ROSE, null);
-        crystal(h, 213, 69, 91, 212, 71, 91, 1, HONEY, null);
     }
 
-    /** The crystals that light when the stone is struck: drawn last, so that nothing is set over a block that shows it. */
+    /**
+     * The seven giants in their fan, drawn last and each block once, so that nothing is set over one that shows the
+     * switch. Striking the stone widens the line of light in each.
+     */
     private static void struck(Kit h) {
-        crystal(h, 214, 69, 88, 213, 81, 90, 3, HONEY, STRIKE);
-        crystal(h, 217, 69, 88, 221, 77, 89, 3, AMBER, STRIKE);
-        crystal(h, 211, 69, 88, 207, 76, 89, 3, MILK, STRIKE);
-        crystal(h, 205, 70, 99, 204, 73, 99, 2, MILK, STRIKE);
+        Map<List<Integer>, String[]> cells = new LinkedHashMap<>();
+        h.fill(217, 70, 86, 224, 70, 88, "minecraft:deepslate");                    // the ground stands higher on this side
+        // Outermost first: where two meet at the foot the taller one wins.
+        prism(cells, 206, 69, 90, -1, 1.0, 5, 2, AMBER);
+        prism(cells, 222, 71, 89, 1, 1.0, 5, 2, AMBER);
+        prism(cells, 207, 70, 89, -1, 0.5, 8, 3, MILK);
+        prism(cells, 220, 70, 88, 1, 0.5, 8, 3, MILK);
+        prism(cells, 210, 70, 88, -1, 0.25, 10, 3, AMBER);
+        prism(cells, 218, 71, 87, 1, 0.25, 10, 3, AMBER);
+        prism(cells, 214, 70, 88, 1, 0.0, 13, 3, MILK);
+        cells.forEach((at, k) -> {
+            h.set(at.get(0), at.get(1), at.get(2), k[0]);
+            if (k[1] != null) h.shows(at.get(0), at.get(1), at.get(2), STRIKE, k[0], k[1]);
+        });
     }
 
-    /** A bunch of short crystals growing out of the rock at a spot, along (dx, dy, dz). */
-    static void bunch(Kit h, int x, int y, int z, int dx, int dy, int dz, int len, String[] k) {
-        crystal(h, x, y, z, x + dx * len, y + dy * len, z + dz * len, 2, k, null);
-        int sx = dx == 0 ? 1 : 0, sz = dx == 0 ? 0 : 1, less = Math.max(1, len - 1);
-        for (int s : new int[]{1, -1}) {
-            int a = x + s * sx, c = z + s * sz;
-            // leaning away from the middle one, if it has rock or crystal to grow from
-            if (!open(a - dx, y - dy, c - dz)) crystal(h, a, y, c, a + dx * less + s * sx, y + dy * less + (dy == 0 ? s : 0), c + dz * less + s * sz, 1, k, null);
+    /**
+     * One solid crystal: {@code wide} square (3 or 2) for two thirds of its height, then narrowing to a point, leaning
+     * {@code lean} blocks a block towards {@code way}. One line of light runs up its face towards the door.
+     */
+    private static void prism(Map<List<Integer>, String[]> cells, int x, int y, int z, int way, double lean, int high, int wide, Family f) {
+        int full = wide == 3 ? (high * 2 + 1) / 3 : high - 1, lit = (high * 2 + 1) / 3;
+        for (int i = 0; i < high; i++) {
+            int cx = x + way * (int) Math.round(i * lean);
+            if (i >= full && (wide == 2 || i >= full + Math.max(1, (high - full) / 2))) {
+                // joined to the level under it, where the lean has moved it on
+                if (i > 0) cells.putIfAbsent(List.of(x + way * (int) Math.round((i - 1) * lean), y + i, z), new String[]{f.tip(), null});
+                cells.put(List.of(cx, y + i, z), new String[]{f.tip(), null});
+                continue;
+            }
+            boolean narrow = wide == 2 || i >= full;
+            for (int a = narrow ? 0 : -1; a <= 1; a++) for (int c = narrow ? 0 : -1; c <= 1; c++) {
+                int dx = a * (narrow ? way : 1);
+                boolean front = c == 1, seam = front && a == 0 && i < lit;
+                String off = seam ? f.light() : front ? f.edge() : c == -1 || narrow && c == 0 && a == 0 ? f.back() : a < 0 ? f.west() : a > 0 ? f.east() : f.back();
+                cells.put(List.of(cx + dx, y + i, z + c), new String[]{off, front && a != 0 && i < lit ? f.light() : null});
+            }
         }
+    }
+
+    /** Three small crystals of one family growing up from a spot of floor or rock. */
+    static void cluster(Kit h, int x, int y, int z, Family f) {
+        h.fill(x, y, z, x + 1, y + 1, z + 1, f.west()).fill(x, y + 2, z, x, y + 2, z + 1, f.edge()).set(x, y + 3, z, f.tip());
+        h.fill(x - 1, y, z, x - 1, y + 1, z, f.east()).set(x - 1, y + 2, z, f.tip());
+        h.set(x + 2, y, z + 1, f.back()).set(x + 2, y + 1, z + 1, f.tip());
+    }
+
+    /** Three milk crystals hanging straight down from the roof. */
+    private static void hanging(Kit h, int x, int z, int len) {
+        int y = wall(x, 79, z, 0, 1, 0)[1] + 1;
+        h.fill(x, y - len + 3, z, x + 1, y, z + 1, MILK.west()).fill(x, y - len + 1, z, x, y - len + 2, z, MILK.edge()).set(x, y - len, z, MILK.tip());
+        h.fill(x - 1, y - len + 3, z, x - 1, y, z, MILK.east()).set(x - 1, y - len + 2, z, MILK.tip());
+        h.fill(x, y - len + 4, z + 2, x, y, z + 2, MILK.back()).set(x, y - len + 3, z + 2, MILK.tip());
     }
 
     /** From a spot in the open, go on until rock: the last open cell. */
@@ -257,31 +257,29 @@ public final class Geode {
     }
 
     private static void clusters(Kit h) {
-        String[][] k = {AMBER, HONEY, MILK, ROSE};
-        // On the roof: x, z, length, colour.
-        for (int[] c : new int[][]{{207, 91, 3, 1}, {221, 90, 2, 0}, {214, 96, 2, 2}, {205, 97, 2, 0}, {222, 93, 2, 2}, {210, 104, 1, 1}}) {
-            int[] p = wall(c[0], 79, c[1], 0, 1, 0);
-            bunch(h, p[0], p[1], p[2], 0, -1, 0, c[2], k[c[3]]);
+        // Three from the floor, each on its own foot of rock.
+        int[][] floor = {{204, 96}, {204, 106}, {223, 106}};
+        Family[] of = {AMBER, ROSE, MILK};
+        for (int i = 0; i < 3; i++) {
+            int x = floor[i][0], z = floor[i][1];
+            h.fill(x - 1, 68, z - 1, x + 2, 69, z + 1, shade(x, 69, z));
+            cluster(h, x, 70, z, of[i]);
         }
-        // On the walls: where to look from, which way (x, z), length, colour.
-        int[][] on = {{214, 75, 97, -1, 0, 2, 0}, {214, 74, 91, -1, 0, 1, 1}, {214, 73, 94, 1, 0, 2, 2}, {214, 78, 95, 1, 0, 1, 1},
-                {206, 78, 95, 0, -1, 2, 0}, {222, 78, 95, 0, -1, 2, 1}};
-        for (int[] c : on) {
-            int[] p = wall(c[0], c[1], c[2], c[3], 0, c[4]);
-            bunch(h, p[0], p[1], p[2], -c[3], 0, -c[4], c[5], k[c[6]]);
-        }
-        // Little ones in the rough ground.
-        for (int[] c : new int[][]{{204, 94, 2}, {224, 91, 1}, {206, 105, 0}, {222, 106, 2}, {223, 88, 0}, {204, 102, 1}}) {
-            int y = 68 + ground(c[0], c[1]);
-            crystal(h, c[0], y, c[1], c[0], y + 2, c[1], 2, k[c[2]], null);
-            crystal(h, c[0] + 1, y, c[1], c[0] + 2, y + 1, c[1], 1, k[c[2]], null);
-        }
+        // Two from bulges of the side walls.
+        int w = wall(214, 74, 101, -1, 0, 0)[0], e = wall(214, 75, 97, 1, 0, 0)[0];
+        h.fill(w - 2, 72, 100, w + 1, 73, 102, shade(w, 73, 101));
+        cluster(h, w, 74, 101, MILK);
+        h.fill(e - 1, 73, 96, e + 2, 74, 98, shade(e, 74, 97));
+        cluster(h, e - 1, 75, 96, AMBER);
+        hanging(h, 206, 99, 5);
+        hanging(h, 221, 98, 4);
+        hanging(h, 211, 104, 3);
     }
 
     /** Dripstone from the roof and up from the rough ground, by a fixed roll. */
     private static void drips(Kit h) {
         for (int x = 202; x <= 226; x++) for (int z = 86; z <= 106; z++) {
-            int r = h.roll(x, 0, z, 7, 17);
+            int r = h.roll(x, 0, z, 7, 20);
             if (r == 0) {
                 int[] p = wall(x, 79, z, 0, 1, 0);
                 if (!open(p[0], p[1], p[2])) continue;
@@ -292,6 +290,17 @@ public final class Geode {
                 int y = 68 + ground(x, z);
                 if (open(x, y, z)) h.set(x, y, z, "minecraft:pointed_dripstone[vertical_direction=up,thickness=tip]");
             }
+        }
+    }
+
+    /** Where the rough ground steps up, half a block of the same rock softens the step. */
+    private static void ledges(Kit h) {
+        for (int x = 201; x <= 227; x++) for (int z = 85; z <= 107; z++) {
+            int g = ground(x, z), y = 68 + g;
+            if (walk(x, z) || wet(x, z) || camped(x, z) || x >= 209 && x <= 219 && z >= 104 || !open(x, y, z) || h.roll(x, 0, z, 9, 3) == 0) continue;
+            if (open(x + 1, y, z) && open(x - 1, y, z) && open(x, y, z + 1) && open(x, y, z - 1)) continue;
+            String rock = shade(x, y - 1, z);
+            h.set(x, y, z, rock.endsWith("tuff") ? "minecraft:tuff_slab" : rock.endsWith("basalt") ? "minecraft:blackstone_slab" : "minecraft:cobbled_deepslate_slab");
         }
     }
 
@@ -349,20 +358,20 @@ public final class Geode {
         h.fill(204, 68, 103, 204, 69, 103, "minecraft:calcite");
         Lights.note(h.to(204, 69, 104), "lupe?//yours, jun");
         // Three falls of stone against the walls.
-        for (int[] p : new int[][]{{203, 92}, {224, 89}, {223, 105}}) {
+        for (int[] p : new int[][]{{203, 91}, {225, 93}, {208, 106}}) {
             int y = 68 + ground(p[0], p[1]);
             h.fill(p[0], 68, p[1], p[0] + 1, y, p[1], "minecraft:cobbled_deepslate").set(p[0], y + 1, p[1], "minecraft:cobbled_deepslate_slab[type=bottom]");
             h.set(p[0] + 1, y + 1, p[1], "minecraft:cobbled_deepslate_wall").fill(p[0] - 1, 68, p[1] + 1, p[0] + 1, y - 1, p[1] + 1, "minecraft:tuff");
             h.set(p[0], y, p[1] + 1, "minecraft:cobbled_deepslate_stairs[facing=north,half=bottom]").set(p[0] + 1, y, p[1] + 1, "minecraft:tuff_slab[type=bottom]");
             h.set(p[0] - 1, y, p[1], "minecraft:tuff_stairs[facing=east,half=bottom]");
+            h.set(p[0] - 1, y, p[1] + 1, "minecraft:tuff_wall").set(p[0], y + 1, p[1] + 1, "minecraft:cobbled_deepslate_wall").set(p[0] + 2, y, p[1], "minecraft:blackstone_wall");
         }
         // Survey stakes with an orange flag, and two work lamps left on the rock.
-        for (int[] s : new int[][]{{206, 93}, {222, 92}}) {
+        for (int[] s : new int[][]{{206, 93}, {222, 93}, {204, 101}, {224, 108}}) {
             int y = 68 + ground(s[0], s[1]);
             h.set(s[0], y, s[1], "minecraft:iron_bars").set(s[0], y + 1, s[1], "minecraft:orange_banner[rotation=0]");
         }
         Lights.lamp(h.to(219, 68 + ground(219, 106), 106), Lamp.STAND, 0);
-        Lights.lamp(h.to(204, 68 + ground(204, 97), 97), Lamp.STAND, 0);
         // The cave's name at the top of the steps.
         h.fill(218, 68, 107, 218, 72, 107, "minecraft:polished_andesite").set(218, 73, 107, "minecraft:lantern");
         Lights.sign(h.to(218, 71, 108), "CRYSTAL GEODE//LEFT ALONE");
