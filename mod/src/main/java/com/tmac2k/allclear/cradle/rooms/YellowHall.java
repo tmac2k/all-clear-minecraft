@@ -105,6 +105,8 @@ public final class YellowHall {
         h.fill(8, 26, 112, 119, 26, 118, "minecraft:smooth_quartz");
         for (int x = 11; x <= 119; x += 4) h.fill(x, 25, 114, x, 25, 118, PSLAB);
         for (int x = 13; x <= 117; x += 4) if (x != 25) h.set(x, 25, 115, WARM_DOWN).shows(x, 25, 115, ALARM, WARM_DOWN, ORANGE_DOWN);
+        // A second row over the pipes: the north side is the bright one.
+        for (int x = 21; x <= 109; x += 4) if (x != 25 && x != 61 && x != 93) h.set(x, 25, 114, WARM_DOWN).shows(x, 25, 114, ALARM, WARM_DOWN, ORANGE_DOWN);
     }
 
     // ---------------------------------------------------------------- the pipe gallery
@@ -127,11 +129,13 @@ public final class YellowHall {
             h.set(x, 20, 112, PIPE[5]).set(x, 25, 113, PIPE[6]);
             // A run ends in a steel box; its start is left open, so the colours show as one walks up. Flanges between.
             if (end) for (int y = 21; y <= 25; y++) h.set(x, y, 112, IRON);
-            if (!end && x % 16 == 12) h.set(x, 22, 113, "create:copper_casing|minecraft:copper_block").set(x, 24, 113, "create:copper_casing|minecraft:copper_block");
+            if (!end && x > 20 && x % 8 == 4) h.set(x, 21, 112, IRON).set(x, 23, 112, IRON).set(x, 22, 113, IRON).set(x, 24, 113, IRON);
             // Lit from under: a grate over lamps, and the steel rail on it.
             h.set(x, 19, 113, GRATE).set(x, 18, 113, x % 2 == 0 ? FROG : DARK);
             h.set(x, 20, 113, x % 8 == 0 ? GIRDER + "[axis=y]" : BARS);
         }
+        // The first ends, lit from behind, are what one sees from the lift.
+        h.set(20, 22, 112, FROG).set(20, 24, 112, FROG);
         // A few wheels on the runs against the wall, never the same way up twice.
         for (int x : new int[]{21, 36, 57, 70, 83, 97, 109}) h.set(x, x % 2 == 0 ? 23 : 21, 113, x % 3 == 0 ? "create:orange_valve_handle[facing=south]" : "create:copper_valve_handle[facing=south]");
         Lights.sign(h.to(23, 21, 113), "YELLOW  BLUE/ORANGE  BROWN/PURPLE/AND TWO SPARES");
@@ -302,7 +306,8 @@ public final class YellowHall {
         for (int x : new int[]{x0 - 1, x1 + 1}) {
             h.fill(x, 20, wall, x, 24, wall, d.colour).set(x, 25, wall, DARK);
             h.set(x, 22, front, "allclear:light_strip_warm_white[facing=" + (north ? "south" : "north") + ",across=false]");
-            h.set(x, 24, front, d.colour);
+            // A blade in the door's colour, out over the walk like a shop sign, to be seen from either end.
+            h.fill(x, 24, Math.min(front, near), x, 25, Math.max(front, near), d.colour);
         }
         h.air(x0, 20, wall, x1, 23, wall).fill(x0, 24, wall, x1, 24, wall, d.colour);
         if (!north) h.fill(x0, 25, wall, x1, 25, wall, DARK);
@@ -335,7 +340,7 @@ public final class YellowHall {
     /** The east end: a lit map of the level, north on the left as one faces it. */
     private static void ends(Kit h) {
         h.fill(119, 20, 114, 119, 25, 118, BLACK).fill(119, 20, 112, 119, 25, 113, BLACK);
-        h.fill(119, 20, 115, 119, 25, 115, "minecraft:yellow_terracotta").set(119, 20, 115, FROG);
+        h.fill(119, 20, 115, 119, 25, 115, "minecraft:smooth_quartz").set(119, 20, 115, FROG);
         // Each room beside the hall, in its door's colour, as far along as its door is.
         room(h, 113, 21, NORTH[0].colour);
         room(h, 113, 23, NORTH[1].colour);
