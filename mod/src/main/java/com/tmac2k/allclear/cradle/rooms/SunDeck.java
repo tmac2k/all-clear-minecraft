@@ -24,7 +24,7 @@ import net.minecraft.world.item.component.WrittenBookContent;
  * after this is drawn: x 77..81, z 82..86 at y 100 is its lid, so nothing of ours is drawn there below y 101.
  */
 public final class SunDeck {
-    public static final CradleSpec SPEC = new CradleSpec().hero(79, 104, 83)
+    public static final CradleSpec SPEC = new CradleSpec().hero(79, 105, 84)
             .target("the shutter lever", 74, 101, 83)
             .target("sun machine west", 73, 102, 81).target("sun machine north-west", 75, 102, 77)
             .target("sun machine north-east", 83, 102, 77).target("sun machine east", 85, 102, 81)
@@ -35,9 +35,10 @@ public final class SunDeck {
             .clear(87, 101, 72, 91, 103, 85, "Ioan's side: the sundial wants nothing near it")
             .clear(66, 101, 72, 71, 103, 79, "Radek's tan line, painted on the deck")
             .allow("allclear:hull_plate", "allclear:hull_plate_dark", "allclear:hull_plate_orange", "create:industrial_iron_block", "allclear:black_glossy_panel", "minecraft:iron_bars")
-            .view("steps", 73, 100, 94, 79, 102, 82)
+            .view("front", 79, 100, 100, 79, 105, 84)
+            .view("steps", 73, 100, 96, 79, 104, 84)
             .view("from-the-air", 70, 111, 95, 79, 101, 80)
-            .view("sunbathing", 69, 101, 84, 79, 103, 82)
+            .view("sunbathing", 72, 102, 85, 69, 101, 81)
             .view("court", 79, 102, 75, 79, 102, 84)
             .view("east", 90, 101, 85, 78, 103, 80);
 
@@ -45,7 +46,7 @@ public final class SunDeck {
             ORANGE = "allclear:hull_plate_orange|minecraft:orange_concrete", DECK = "create:industrial_iron_block|minecraft:gray_concrete",
             PANEL = "allclear:black_glossy_panel|minecraft:black_concrete", SHEET = "createdeco:iron_sheet_metal|minecraft:iron_block",
             SLAB = "allclear:hull_plate_slab|minecraft:smooth_quartz_slab", YELLOW = "minecraft:yellow_concrete", AIR = "minecraft:air",
-            GLOW = "minecraft:shroomlight", LAMP = "minecraft:ochre_froglight", PIPE = "create:fluid_pipe|minecraft:lightning_rod",
+            GLOW = "minecraft:shroomlight", WHITE = "minecraft:white_concrete", ORANGE_SLAB = "minecraft:waxed_cut_copper_slab", LAMP = "minecraft:ochre_froglight", PIPE = "allclear:hull_plate_slab[type=bottom]|minecraft:smooth_quartz_slab[type=bottom]",
             ROD = "minecraft:lightning_rod[facing=up]", EW = "minecraft:iron_bars[east=true,west=true]", NS = "minecraft:iron_bars[north=true,south=true]",
             POST = "minecraft:polished_blackstone_wall|minecraft:andesite_wall", LANTERN = "minecraft:lantern",
             UP_NORTH = "minecraft:smooth_quartz_stairs[facing=north,half=bottom]",
@@ -77,6 +78,8 @@ public final class SunDeck {
         c.fill(66, 100, 72, 92, 100, 85, ORANGE).fill(67, 100, 73, 91, 100, 84, DECK);
         // White walking panels in from the steps.
         c.fill(72, 100, 83, 75, 100, 84, PLATE);
+        // Where the tube would go, painted behind the squares.
+        for (int x = 72; x <= 86; x += 2) c.set(x, 100, 74, YELLOW);
         // Lamps let into the deck.
         for (int x : new int[]{67, 71, 87, 91}) for (int z : new int[]{73, 79, 84}) c.set(x, 100, z, LAMP);
         for (int x : new int[]{76, 82}) c.set(x, 100, 80, LAMP);
@@ -87,7 +90,7 @@ public final class SunDeck {
     private static void fence(Kit c) {
         for (int x = 66; x <= 92; x++) {
             rail(c, x, 72, x % 4 == 2 || x == 92, EW);
-            if (x < 72 || x > 75) if (x < 78 || x > 80) rail(c, x, 85, x == 66 || x == 71 || x == 76 || x == 82 || x == 87 || x == 92, EW);
+            if (x < 72 || x > 75) if (x < 77 || x > 81) rail(c, x, 85, x == 66 || x == 71 || x == 76 || x == 82 || x == 87 || x == 92, EW);
         }
         for (int z = 73; z <= 84; z++) {
             rail(c, 66, z, z == 76 || z == 81, NS);
@@ -145,31 +148,37 @@ public final class SunDeck {
     // ---------------------------------------------------------------- the hero
 
     /**
-     * The pipe head: a thick stem out of the riser's lid, curving south into a dish seven wide that looks up at the sky and
-     * at whoever comes up from the yard. White outside, orange lips and petals, a warm throat under the shutter.
+     * The pipe head: a trumpet flower five metres and more across, upright like a sunflower and facing the yard. Three
+     * depths: the lit throat at the back (z 83), the shutter and the petals' roots (z 84), the petals' ends (z 85), on a white
+     * stem that curves up out of the riser. Its round base covers the riser's lid.
      */
     private static void head(Builder b, Kit c) {
-        // The stem, curving forward as it climbs, with its orange flanges.
-        c.fill(78, 101, 82, 80, 104, 82, PLATE).fill(78, 101, 83, 80, 103, 83, PLATE).fill(78, 101, 84, 80, 102, 84, PLATE).fill(78, 101, 85, 80, 101, 85, PLATE);
-        c.fill(77, 101, 82, 81, 101, 82, ORANGE).fill(77, 101, 83, 77, 101, 84, ORANGE).fill(81, 101, 83, 81, 101, 84, ORANGE);
-        c.fill(78, 103, 82, 80, 103, 82, ORANGE);
-        for (int x : new int[]{77, 81}) c.set(x, 104, 82, PLATE).set(x, 103, 83, PLATE);
-        // The dish's underside, one step down for each step south.
-        c.fill(77, 105, 82, 81, 105, 82, PLATE).fill(76, 104, 83, 82, 104, 83, PLATE).fill(76, 103, 84, 82, 103, 84, PLATE).fill(77, 102, 85, 81, 102, 85, PLATE);
-        // The lips: orange all round.
-        c.fill(77, 106, 82, 81, 106, 82, ORANGE).fill(77, 103, 85, 81, 103, 85, ORANGE);
-        for (int x : new int[]{76, 82}) c.set(x, 105, 83, ORANGE).set(x, 104, 84, ORANGE);
-        // Petals: out at both sides and one over the top.
-        for (int x : new int[]{75, 83}) c.set(x, 105, 83, ORANGE).set(x, 104, 84, ORANGE).set(x, 105, 84, "minecraft:orange_carpet");
-        c.set(79, 106, 81, ORANGE).set(79, 107, 81, "minecraft:orange_carpet");
-        // The throat, and the shutter over it: open shows the light, shut is a lid of steel.
-        for (int x = 77; x <= 81; x++) {
-            c.set(x, 104, 83, GLOW).set(x, 103, 84, GLOW);
-            c.set(x, 105, 83, AIR).shows(x, 105, 83, SHUT, AIR, SHEET);
-            c.set(x, 104, 84, AIR).shows(x, 104, 84, SHUT, AIR, SHEET);
+        // The base over the lid: an orange rim and a white middle, low enough to step on.
+        for (int x = 77; x <= 81; x++) for (int z = 82; z <= 86; z++)
+            c.set(x, 101, z, (x == 77 || x == 81 || z == 86 ? ORANGE_SLAB : SLAB) + "[type=bottom]");
+        // The stem: up, back and forward again to the middle of the flower, with one orange collar.
+        c.fill(78, 101, 82, 80, 101, 82, WHITE).fill(78, 102, 81, 80, 102, 82, WHITE).fill(78, 103, 80, 80, 103, 81, ORANGE);
+        c.fill(78, 104, 80, 80, 104, 81, WHITE).fill(78, 105, 81, 80, 105, 81, WHITE).fill(78, 104, 82, 80, 106, 82, WHITE);
+        // Four white petals, three wide and pointed: the root set back (z 84), the outer part forward, so the flower cups.
+        for (int[] d : new int[][]{{0, 1}, {0, -1}, {1, 0}, {-1, 0}}) for (int r = 2; r <= 4; r++) for (int s = -1; s <= 1; s++) {
+            if (r == 4 && s != 0) continue;
+            int x = 79 + r * d[0] + s * d[1], y = 105 + r * d[1] + s * d[0];
+            if (r < 4) c.set(x, y, 84, WHITE);
+            if (r > 2) c.set(x, y, 85, WHITE);
         }
-        // Pranab's notice, on the dish's front foot.
-        Lights.sign(Kit.at(b, 79, 101, 86, Direction.SOUTH), "SUN IN/WASTE UP/NO PICNICS ON/THE PIPE. P.G.");
+        // Four orange ones between them, set back so the white ones stand out, with no corner so the flower is round.
+        for (int i : new int[]{-1, 1}) for (int k : new int[]{-1, 1}) {
+            c.set(79 + 2 * i, 105 + 2 * k, 84, ORANGE).set(79 + 3 * i, 105 + 2 * k, 84, ORANGE).set(79 + 2 * i, 105 + 3 * k, 84, ORANGE);
+        }
+        // The throat, and before it the shutter: open shows the light, shut is a lid of steel.
+        for (int x = 78; x <= 80; x++) for (int y = 104; y <= 106; y++) {
+            c.set(x, y, 83, GLOW);
+            c.set(x, y, 84, AIR).shows(x, y, 84, SHUT, AIR, SHEET);
+        }
+        // A bud still closed, beside it.
+        c.set(86, 101, 84, ROD).set(86, 102, 84, ROD).set(86, 103, 84, ORANGE).set(86, 104, 84, ROD);
+        // Pranab's notice, on the post beside the flower.
+        Lights.sign(Kit.at(b, 76, 101, 86, Direction.SOUTH), "SUN IN/WASTE UP/NO PICNICS ON/THE PIPE. P.G.");
     }
 
     private static void lever(Builder b, Kit c) {
@@ -198,8 +207,10 @@ public final class SunDeck {
         c.fill(67, 100, 80, 71, 100, 84, PLATE).set(67, 100, 84, LAMP).set(71, 100, 84, LAMP);
         // The lounger: head to the north, feet to the steps' side.
         c.set(69, 101, 80, "minecraft:smooth_quartz_stairs[facing=north,half=bottom]");
-        c.set(69, 101, 81, SLAB).set(69, 101, 82, SLAB);
-        Lights.sign(Kit.at(b, 69, 101, 83, Direction.SOUTH), "SUN LOUNGER:/THE DECK CHAIRS/BETTER BROTHER/RADEK");
+        c.set(69, 101, 81, "minecraft:smooth_quartz_slab").set(69, 101, 82, "minecraft:smooth_quartz_slab");
+        c.fill(68, 100, 80, 69, 100, 83, ORANGE);
+        c.set(70, 101, 84, PLATE);
+        Lights.sign(Kit.at(b, 70, 101, 83, Direction.NORTH), "SUN LOUNGER:/THE DECK CHAIRS/BETTER BROTHER/RADEK");
         // His towel.
         c.fill(70, 101, 80, 70, 101, 82, "minecraft:orange_carpet").set(70, 101, 81, "minecraft:white_carpet");
         // The parasol.
@@ -228,7 +239,8 @@ public final class SunDeck {
             c.set(x + i, 100, z + k, rim ? "minecraft:chiseled_quartz_block" : "minecraft:smooth_quartz");
         }
         for (int[] p : new int[][]{{0, -2}, {2, 0}, {-2, 0}, {0, 2}}) c.set(x + p[0], 100, z + p[1], ORANGE);
-        c.set(x, 101, z, "minecraft:stone_brick_wall|minecraft:andesite_wall").set(x, 102, z, ROD);
+        c.set(x, 101, z, "minecraft:smooth_quartz_stairs[facing=north,half=bottom]");
+        for (int i : new int[]{-2, 2}) for (int k : new int[]{-2, 2}) c.set(x + i, 100, z + k, ORANGE);
         // The hand of the shadow, painted at a quarter to something.
         c.set(x + 1, 100, z - 1, "minecraft:black_concrete");
         c.set(89, 101, 84, PLATE);
