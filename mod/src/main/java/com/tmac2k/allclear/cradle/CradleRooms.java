@@ -69,6 +69,11 @@ public final class CradleRooms implements Design {
         ROOMS.put("T12", RoofGarden::build);
         SPECS.put("W2", FirstLoop.SPEC);
         SPECS.put("W7", CrewLobby.SPEC);
+        SPECS.put("W5", OreHall.SPEC);
+        SPECS.put("W11", StorageCore.SPEC);
+        SPECS.put("H3", ReactorHall.SPEC);
+        SPECS.put("D1", DeepHall.SPEC);
+        SPECS.put("P1", Spine.SPEC);
     }
 
     @Override

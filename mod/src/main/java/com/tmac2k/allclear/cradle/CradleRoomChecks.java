@@ -74,6 +74,11 @@ public final class CradleRoomChecks {
 
         BlockPos at(BlockPos p) { return at(p.getX(), p.getY(), p.getZ()); }
 
+        static int in(int v, int low, int high) { return Math.max(low, Math.min(high, v)); }
+
+        /** The middle of a doorway's last row before the room, whichever of its four walls it is in. */
+        BlockPos doorway(Box g, int up) { return at(in(in((g.x0() + g.x1()) / 2, box.x0() - 1, box.x1() + 1), g.x0(), g.x1()), g.y0() + up, in(in((g.z0() + g.z1()) / 2, box.z0() - 1, box.z1() + 1), g.z0(), g.z1())); }
+
         /** Which side of the hall: its door looks south, or north. */
         boolean north() { return box.z0() < 112; }
 
@@ -191,10 +196,10 @@ public final class CradleRoomChecks {
             if (t < 140) return null;
             Set<String> bad = new TreeSet<>();
             List<CradleReport.Target> targets = new ArrayList<>();
-            for (var d : CradlePlan.DOORS) if (d.a().equals(id) || d.b().equals(id)) targets.add(new CradleReport.Target("door", at((d.gap().x0() + d.gap().x1()) / 2, d.gap().y0(), north() ? d.gap().z0() : d.gap().z1())));
+            for (var d : CradlePlan.DOORS) if (d.a().equals(id) || d.b().equals(id)) targets.add(new CradleReport.Target("door", doorway(d.gap(), 0)));
             for (var p : CradlePlan.PORTS) if (p.room().equals(id) && (p.kind() == CradlePlan.Kind.ITEMS_IN || p.kind() == CradlePlan.Kind.ITEMS_OUT))
                 targets.add(new CradleReport.Target(p.kind() == CradlePlan.Kind.ITEMS_IN ? "port in" : "port out", at(p.gap().x0(), box.y0(), north() ? box.z1() - 3 : box.z0() + 3)));
-            for (var l : CradlePlan.LIFTS) if (l.people() && l.stops().contains(id)) targets.add(new CradleReport.Target("lift", at(l.box().x0() + 1, box.y0(), l.box().z0() < 112 ? l.box().z1() + 2 : l.box().z0() - 2)));
+            for (var l : CradlePlan.LIFTS) if (l.people() && l.stops().contains(id)) targets.add(new CradleReport.Target("lift", at(in(l.box().x0() + 1, box.x0(), box.x1()), box.y0(), in(l.box().z0() < 112 ? l.box().z1() + 2 : l.box().z0() - 2, box.z0(), box.z1()))));
             for (var s : spec.targets) targets.add(new CradleReport.Target(s.name(), at(s.at())));
             List<CradleReport.Clear> clear = new ArrayList<>();
             for (var c : spec.clear) {
@@ -245,8 +250,8 @@ public final class CradleRoomChecks {
             BlockPos mid = at(mx, y + 1, mz), hero = spec.hero == null ? mid : at(spec.hero);
             List<CradleViews.Eye> out = new ArrayList<>();
             for (var d : CradlePlan.DOORS) if (d.a().equals(id) || d.b().equals(id)) {
-                out.add(new CradleViews.Eye("1-door", at((d.gap().x0() + d.gap().x1()) / 2, y, north() ? d.gap().z0() : d.gap().z1()), hero));
-                out.add(new CradleViews.Eye("2-middle-to-door", at(mx, y, mz), at((d.gap().x0() + d.gap().x1()) / 2, y + 1, north() ? d.gap().z0() : d.gap().z1())));
+                out.add(new CradleViews.Eye("1-door", doorway(d.gap(), 0), hero));
+                out.add(new CradleViews.Eye("2-middle-to-door", at(mx, y, mz), doorway(d.gap(), 1)));
                 break;
             }
             int i = 3;
@@ -258,7 +263,7 @@ public final class CradleRoomChecks {
     }
 
     /** The card's numbers for the rooms that have a card with one. */
-    static final Map<String, Integer> DRESSING = Map.of("W2", 440, "W7", 340);
+    static final Map<String, Integer> DRESSING = Map.ofEntries(Map.entry("W2", 440), Map.entry("W7", 340), Map.entry("W5", 670), Map.entry("W11", 470), Map.entry("H3", 710), Map.entry("D1", 1340), Map.entry("P1", 1190));
 
     static final class Port extends Standing {
         Port(String id) { super(id, Rotation.NONE); }
