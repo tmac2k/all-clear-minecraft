@@ -334,6 +334,9 @@ public final class SortingRoom {
         Lights.sign(h.to(263, 73, 100), "ORE GOES IN/HERE");
         Lights.sign(h.to(265, 72, 101), "SORTED ORE/COLLECT BEHIND/GO ROUND HERE >");
         h.fill(266, 69, 95, 267, 69, 101, "minecraft:polished_andesite");
+        // A pale kerb and warm light set the dark belt off from what stands behind it.
+        h.fill(251, 70, 100, 261, 70, 100, "allclear:hull_plate_slab[type=bottom]");
+        for (int x : new int[]{252, 255, 258}) h.set(x, 75, 100, "minecraft:ochre_froglight");
         // Two places still waiting for their ore, like the three that have it.
         for (int x : new int[]{252, 254}) h.set(x, 75, 98, "minecraft:chain").set(x, 74, 98, glass);
         h.set(262, 71, 99, "create:andesite_belt_funnel[facing=west,shape=pushing]");
