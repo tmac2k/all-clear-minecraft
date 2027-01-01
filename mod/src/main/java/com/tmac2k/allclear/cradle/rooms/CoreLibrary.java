@@ -146,11 +146,11 @@ public final class CoreLibrary {
         // The gallery, feet at 106: south-west, clear of the lift.
         c.fill(78, 105, 134, 82, 105, 144, PLATE).fill(83, 105, 134, 83, 105, 140, PLATE);
         c.fill(79, 105, 135, 81, 105, 141, "minecraft:smooth_stone");
-        c.fill(84, 105, 134, 84, 105, 139, PLATE).fill(84, 106, 134, 84, 106, 139, BARS);
+        c.fill(84, 105, 134, 84, 105, 140, PLATE).fill(84, 106, 134, 84, 106, 140, BARS);
         c.fill(78, 106, 134, 82, 106, 134, BARS);
         c.fill(78, 105, 134, 82, 105, 134, ORANGE);
         c.fill(78, 100, 134, 78, 104, 134, ORANGE).fill(83, 100, 140, 83, 104, 140, ORANGE);
-        for (int z : new int[]{136, 141}) for (int x : new int[]{79, 82}) c.set(x, 105, z, WARM + "[facing=down,across=true]");
+        for (int z : new int[]{136, 141}) for (int x : new int[]{79, 82}) c.set(x, 104, z, WARM + "[facing=down,across=true]");
     }
 
     // ---------------------------------------------------------------- the reading room, up on the gallery
@@ -277,6 +277,9 @@ public final class CoreLibrary {
         Props.draw("jars", Kit.at(b, 94, 100, 140, Direction.WEST), 2);
         Props.draw("spares-rack", Kit.at(b, 94, 100, 144, Direction.NORTH), 0);
         Props.draw("scales", Kit.at(b, 90, 100, 144, Direction.NORTH), 0);
+        // The sorting corner by the lift: a low table, the last tray still on it.
+        c.fill(90, 100, 140, 92, 100, 141, DARKTOP).set(90, 101, 140, "minecraft:lantern").lay(91, 101, 140, "minecraft:raw_copper", 1).lay(92, 101, 141, "minecraft:flint", 2);
+        c.set(91, 100, 139, "bits_n_bobs:orange_chair[facing=south]|allclear:hull_plate_dark_slab");
         c.fill(88, 100, 137, 88, 102, 137, ORANGE);
         sign(b, 88, 102, 138, Direction.SOUTH, "CORE LIBRARY/CORE: LEFT/READING: STAIRS/DOOR AHEAD");
     }
@@ -286,6 +289,8 @@ public final class CoreLibrary {
     private static void outside(Builder b, Kit c) {
         ControlTower.frontDoor(Kit.at(b, 87, 100, 122, Direction.NORTH), "CORE LIBRARY");
         sign(b, 86, 105, 121, Direction.NORTH, "ROCK SAMPLES");
+        // One tall window, floor to roof, and the core behind it: the sign of the place from the yard.
+        c.fill(78, 102, 122, 82, 112, 122, GLASS);
         ControlTower.roofVent(c.to(79, 115, 126));
         ControlTower.roofVent(c.to(91, 115, 126));
         ControlTower.roofVent(c.to(91, 115, 140));
