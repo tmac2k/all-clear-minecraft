@@ -44,22 +44,8 @@ public final class AssemblyShop {
             .target("bench", 60, 70, 105).target("parts cage", 59, 70, 92).target("belt lever", 63, 70, 103)
             .allow("create:belt", "create:mechanical_crafter")
             .whole("W3_line", new Box(55, 64, 87, 79, 80, 112), AssemblyShop::line)
-            .then("W3:line", (level, at, on, player) -> {
-                int[] n = {0};
-                java.util.function.Consumer<net.neoforged.neoforge.event.tick.ServerTickEvent.Post>[] f = new java.util.function.Consumer[1];
-                f[0] = e -> {
-                    if (++n[0] % 100 != 0) return;
-                    for (int[] o : new int[][]{{-1, 2, -4}, {-2, 0, -4}, {-5, 0, -4}, {-6, 1, -4}, {-5, 1, -4}, {12, 1, -4}, {11, 1, -4}}) {
-                        var be = level.getBlockEntity(at.offset(o[0], o[1], o[2]));
-                        var s = be == null ? "none" : be.saveWithoutMetadata(level.registryAccess()).toString();
-                        com.mojang.logging.LogUtils.getLogger().info("[CRADLE] PROBE " + on + " " + o[0] + " " + level.getBlockState(at.offset(o[0], o[1], o[2])).getBlock() + " " + s.substring(0, Math.min(600, s.length())));
-                    }
-                    if (n[0] >= 300) net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(f[0]);
-                };
-                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(f[0]);
-            })
             .view("bench", 61, 70, 101, 58, 71, 106).view("line", 74, 70, 104, 62, 72, 97).view("cage", 63, 70, 96, 58, 71, 91)
-            .line(new BlockPos(63, 71, 102), Map.of(FEED, "minecraft:iron_ingot"), Map.of(STORE, "create:iron_sheet"));
+            .line(new BlockPos(63, 71, 102), Map.of(FEED, "minecraft:iron_ingot"), Map.of(STORE, "alltheores:iron_plate"));
 
     private AssemblyShop() {}
 
@@ -152,7 +138,7 @@ public final class AssemblyShop {
         for (int x = 64; x <= 70; x += 2) h.set(x, 78, 91, LAMP + "[facing=down,lit=true,inverted=true]");
         // The hoist rail over the belt, its block and its hook.
         h.fill(57, 77, 98, 77, 77, 98, GIRDER + "[axis=x,x=true]");
-        h.set(71, 76, 98, "create:rope_pulley[axis=x]").set(71, 75, 98, "minecraft:chain[axis=y]").set(71, 74, 98, "minecraft:grindstone[face=ceiling,facing=east]");
+        h.set(74, 76, 98, "create:rope_pulley[axis=x]").set(74, 75, 98, "minecraft:chain[axis=y]").set(74, 74, 98, "minecraft:grindstone[face=ceiling,facing=east]");
     }
 
     // ---------------------------------------------------------------- the hero
@@ -174,9 +160,9 @@ public final class AssemblyShop {
         // The belt's legs, with a warm light beside each.
         for (int x = 59; x <= 71; x += 4) h.set(x, 70, 98, GIRDER + "[axis=y]").set(x + 1, 70, 98, x == 59 ? DARK : "minecraft:ochre_froglight");
         h.fill(57, 70, 98, 57, 71, 98, IRON).fill(75, 70, 98, 75, 71, 98, IRON).set(62, 70, 98, IRON);
-        Lights.sign(h.to(62, 70, 99), "1 PRESS/IRON INGOTS TO/IRON SHEETS");
+        Lights.sign(h.to(62, 70, 99), "1 PRESS/IRON INGOTS TO/IRON PLATES");
         Lights.sign(h.to(57, 71, 99), "IRON STOCK");
-        Lights.sign(h.to(75, 71, 99), "IRON SHEETS");
+        Lights.sign(h.to(75, 71, 99), "IRON PLATES");
     }
 
     private static void squares(Kit h) {
@@ -189,6 +175,8 @@ public final class AssemblyShop {
     private static void lever(Kit h) {
         h.set(63, 70, 102, IRON).set(63, 71, 102, "minecraft:lever[face=floor,facing=north]").works(63, 71, 102, ON, How.FLIP);
         Lights.sign(h.to(63, 70, 103), "BELT LEVER/DOWN: GOES/UP: STOPS");
+        h.fill(63, 70, 101, 63, 72, 101, IRON);
+        Lights.sign(h.to(63, 72, 102), "START / STOP/THE BELT/ONE LEVER");
         h.shows(62, 70, 102, ON, LAMP + "[facing=up,lit=false,inverted=false]", LAMP + "[facing=up,lit=true,inverted=true]");
     }
 
@@ -210,7 +198,7 @@ public final class AssemblyShop {
             h.set(x, 72, 89, "minecraft:iron_trapdoor[half=top]");
         }
         h.set(57, 73, 89, "chipped:metal_barrel[facing=south]").set(58, 73, 89, "supplementaries:jar[facing=south]").put(58, 73, 89, "minecraft:iron_nugget*14");
-        h.set(60, 73, 89, "allclear:supply_case[facing=south]").set(57, 70, 92, "chipped:metal_barrel[facing=up]").put(57, 70, 92, "create:iron_sheet*6", "create:wrench");
+        h.set(60, 73, 89, "allclear:supply_case[facing=south]").set(57, 70, 92, "chipped:metal_barrel[facing=up]").put(57, 70, 92, "alltheores:iron_plate*6", "create:wrench");
         h.set(57, 71, 92, "create:orange_toolbox[facing=east]").set(57, 70, 93, "allclear:supply_case[facing=east]");
     }
 
@@ -260,12 +248,14 @@ public final class AssemblyShop {
         h.set(78, 72, 107, PALE);                                   // behind the cylinders' fire mark
         // Iron offcuts under the press end, and sheets stacked by the store.
         h.set(57, 70, 100, IRON).set(57, 71, 100, "minecraft:heavy_weighted_pressure_plate").set(57, 70, 101, SLAB + "[type=bottom]").set(58, 70, 100, "minecraft:iron_trapdoor[half=bottom]");
-        h.set(74, 70, 97, IRON).set(74, 71, 97, "minecraft:heavy_weighted_pressure_plate").set(75, 70, 97, "chipped:metal_barrel[facing=up]").put(75, 70, 97, "create:iron_sheet*9");
+        h.set(74, 70, 97, IRON).set(74, 71, 97, "minecraft:heavy_weighted_pressure_plate").set(75, 70, 97, "chipped:metal_barrel[facing=up]").put(75, 70, 97, "alltheores:iron_plate*9");
         // The product, by the door.
         Works.sample(h.to(73, 70, 107), "minecraft:iron_ingot", true, false);
-        Works.sample(h.to(75, 70, 107), "create:iron_sheet", false, false);
+        Works.sample(h.to(75, 70, 107), "alltheores:iron_plate", false, false);
         h.set(74, 70, 107, IRON);
-        Lights.sign(h.to(74, 70, 108), "THIS ROOM MAKES/IRON SHEETS");
+        Lights.sign(h.to(74, 70, 108), "THIS ROOM MAKES/IRON PLATES");
+        Lights.sign(h.to(73, 70, 108), "GOES IN/IRON INGOTS");
+        Lights.sign(h.to(75, 70, 108), "COMES OUT/IRON PLATES");
     }
 
     // ---------------------------------------------------------------- the line
@@ -307,7 +297,7 @@ public final class AssemblyShop {
         upgrade(h, FEED);
         h.set(58, 72, 98, "create:andesite_belt_funnel[facing=east,shape=pushing]");
         h.set(74, 72, 98, "create:andesite_belt_funnel[facing=west,shape=retracted]");
-        Works.drawer(h.to(75, 72, 98), 1, true, "create:iron_sheet*1");      // locked to its own kind: a stray thing cannot block it
+        Works.drawer(h.to(75, 72, 98), 1, true, "alltheores:iron_plate*1");      // locked to its own kind: a stray thing cannot block it
         upgrade(h, STORE);
     }
 
