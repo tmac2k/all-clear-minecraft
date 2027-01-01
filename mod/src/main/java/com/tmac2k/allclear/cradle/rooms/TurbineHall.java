@@ -300,7 +300,7 @@ public final class TurbineHall {
     /** The deck and stair across the front, seen from the door, and the way up marked at the stair's foot. */
     private static void front(Builder b, Kit h) {
         h.fill(70, 28, 131, 84, 28, 131, DTOP).fill(69, 28, 130, 69, 28, 131, DTOP).air(69, 29, 130, 69, 29, 131);
-        for (int x = 70; x <= 84; x++) h.set(x, 28, 130, x == 75 || x == 83 ? FROG : "minecraft:yellow_concrete");
+        for (int x = 70; x <= 84; x++) h.set(x, 28, 130, x == 75 || x == 83 ? FROG : x < 75 || x > 83 ? DARK : "allclear:hull_plate");
         h.fill(70, 29, 130, 77, 29, 130, BARS);
         for (int i = 0; i < 6; i++) {
             int x = 78 + i, y = 29 + i;
