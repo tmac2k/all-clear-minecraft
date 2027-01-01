@@ -166,7 +166,12 @@ public final class DamFeed {
         @Override
         public String tick(CradleLab lab, int t) {
             if (t == 1) draw();
-            if (t == 200) for (var w : wholes()) w.draw().accept(live(-30, 98, 160, 158));      // as in the world: once the belts have settled
+            if (t == 200) {      // as in the world: once the belts have settled
+                for (var w : wholes()) w.draw().accept(live(-30, 98, 160, 158));
+                // What the feed itself put in the place of T4's shaft end counts from here on.
+                drawn.keySet().removeIf(p -> p.getX() >= 10 && p.getX() <= 28 && p.getY() >= 82 && p.getZ() >= 122 && p.getZ() <= 137);
+                for (BlockPos p : BlockPos.betweenClosed(10, 82, 122, 28, 101, 137)) if (id(p).matches("create:.*(shaft|gearbox|cogwheel|water_wheel|belt|chain_drive)")) drawn.put(p.immutable(), id(p));
+            }
             if (t < 600) return null;
             var bad = new ArrayList<String>();
             BlockPos port = new BlockPos(15, 74, 121), r = rel(port);
