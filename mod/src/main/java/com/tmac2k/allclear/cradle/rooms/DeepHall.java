@@ -183,10 +183,11 @@ public final class DeepHall {
     private static void rockFace(Kit h) {
         for (int x = 150; x <= 192; x++) for (int y = -43; y <= -22; y++) {
             double d = bore(x, y);
-            if (d <= 6.3) {
-                // The started bore: four deep, with the cut rings left in it.
+            if (d <= (y <= -41 ? 6.3 : 7.2)) {
+                // The started bore: four deep and a block wider than the Tunneler with her side chains. Nothing may stand in it, or she jams.
                 h.fill(x, y, 92, x, y, 95, "minecraft:air");
-                if (d > 5.3) h.set(x, y, 92, POLISHED).set(x, y, 94, h.roll(x, y, 94, 5, 3) == 0 ? "minecraft:polished_tuff" : "minecraft:chiseled_deepslate");
+                // Her wheels need the sill at the foot of the cut as it was: take it away and she drops her nose and digs herself in.
+                if (y <= -41 && d > 5.3) h.set(x, y, 92, POLISHED).set(x, y, 94, "minecraft:chiseled_deepslate");
                 String end = d < 1.2 ? "minecraft:cobbled_deepslate" : d < 2.3 ? "minecraft:tuff" : d < 3.5 ? "minecraft:cobbled_deepslate" : d < 4.5 ? POLISHED : "minecraft:deepslate";
                 h.set(x, y, 91, end);
                 if (d >= 2.8 && d < 3.8) h.set(x, y, 92, "minecraft:cobbled_deepslate");       // a ring the cutters left
@@ -195,7 +196,7 @@ public final class DeepHall {
             if (y < -40) continue;
             // Rough rock in steps: patches two across, deeper at the foot.
             int hump = 1 + h.roll(x / 2, y / 2, 0, 11, 3) + (y <= -37 ? 1 : 0) + (h.roll(x, y, 0, 12, 4) == 0 ? 1 : 0);
-            int deep = d <= 7.6 ? 4 : Math.max(1, Math.min(4, hump));
+            int deep = d <= 8.2 ? 4 : Math.max(1, Math.min(4, hump));
             for (int z = 92; z < 92 + deep; z++) {
                 int k = h.roll(x, y, z, 13, 10);
                 h.set(x, y, z, k < 4 ? "minecraft:deepslate" : k < 6 ? "minecraft:tuff" : k < 8 ? "minecraft:cobbled_deepslate" : k < 9 ? "minecraft:smooth_basalt" : "minecraft:deepslate");
@@ -203,13 +204,13 @@ public final class DeepHall {
             h.set(x, y, 91, "minecraft:deepslate");
         }
         // The collar round the cut: pale dressed stone, painted orange in turns, so the hole reads from the lift.
-        for (int x = 162; x <= 178; x++) for (int y = -40; y <= -28; y++) {
+        for (int x = 161; x <= 179; x++) for (int y = -40; y <= -27; y++) {
             double d = bore(x, y);
-            if (d <= 6.3 || d > 7.5) continue;
+            if (d <= 7.2 || d > 8.2) continue;
             boolean paint = (int) Math.floor((Math.atan2(y + 36, x - 170) + Math.PI) * 8 / Math.PI) % 2 == 0;
             h.set(x, y, 95, paint ? "minecraft:orange_concrete" : "minecraft:polished_andesite");
         }
-        for (int[] o : new int[][]{{170, -28}, {163, -35}, {177, -35}}) h.fill(o[0], o[1], 92, o[0], o[1], 94, "minecraft:deepslate").set(o[0], o[1], 95, LAMP + "[facing=south,lit=true,inverted=true]|minecraft:ochre_froglight");
+        for (int[] o : new int[][]{{170, -28}, {162, -34}, {178, -34}}) h.fill(o[0], o[1], 92, o[0], o[1], 94, "minecraft:deepslate").set(o[0], o[1], 95, LAMP + "[facing=south,lit=true,inverted=true]|minecraft:ochre_froglight");
         // Cradlite in the face: four uneven clumps, twelve pieces in all, and the orange rock that runs with them.
         int[][] ore = {{181, -31}, {182, -31}, {182, -30}, {183, -32}, {187, -37}, {188, -37}, {188, -36}, {154, -29}, {155, -30}, {153, -30}, {158, -38}, {159, -37}};
         for (int[] o : ore) {

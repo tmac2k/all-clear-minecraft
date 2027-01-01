@@ -60,7 +60,7 @@ public final class Tunneler {
     private static final int CY = 4;
 
     /** All it touches, glue and all. */
-    public static CradlePlan.Box area() { return new CradlePlan.Box(164, -41, 96, 176, -31, 115); }
+    public static CradlePlan.Box area() { return new CradlePlan.Box(164, -41, 96, 176, -31, 116); }
 
     // ---------------------------------------------------------------- drawing
 
@@ -77,6 +77,10 @@ public final class Tunneler {
         if (dressed) body(k);
         // A body on her back: the springs stiffer by as much, or she sits down on them and cannot pull.
         parts(b, k, flip, 10);
+        if (dressed && SKIN) {
+            skin(b, k);
+            glue(b, -8, 3, -2, -8, 5, 2);
+        }
         // The recipe's own glue, then one more box for what of the body stands outside it.
         glue(b, -7, 1, -3, 9, CY + 4, 3);
         // The head's, row by row inside its round: a square box would take the hall's floor from under its corners.
@@ -91,6 +95,20 @@ public final class Tunneler {
             glue(b, -7, v, -across(v), 9, v, across(v));
             if (v < CY + 4) glue(b, -7, v, -across(v + 1), 9, v + 1, across(v + 1));
         }
+    }
+
+    /** What makes her look the part, all of it feather light: white flanks with an orange stripe, her tail, and the ring round the head. */
+    private static void skin(Builder b, Kit k) {
+        // Broad white panels between the hoops, thin and set inward, a window left by the ore drawers.
+        for (int u = -1; u <= 8; u++) for (int v = 3; v <= 5; v++) for (int w : new int[]{-4, 4}) {
+            if (u == 4 || u == 3 && v < 5) continue;
+            k.set(u, v, w, (v == CY ? STRIPE : PANEL) + (w < 0 ? "[facing=north]" : "[facing=south]"));
+        }
+        // The tail, as it is seen from the lift: a chevron over the counterweight, a lamp each side, her name.
+        for (int v = 3; v <= 5; v++) for (int w = -2; w <= 2; w++)
+            k.set(-8, v, w, (Math.floorMod(v + Math.abs(w), 4) < 2 ? STRIPE : PANEL) + "[facing=west]");
+        for (int w : new int[]{-2, 2}) k.set(-8, 5, w, "allclear:light_strip_orange[facing=west,across=false]");
+        Lights.sign(k.to(-8, 4, 0).turned(Rotation.CLOCKWISE_90), "/DUMPLING/No. 1");
     }
 
     /** Half the width of the head at a height over its middle. */
@@ -150,6 +168,9 @@ public final class Tunneler {
         });
     }
 
+    /** The white skin and tail. */
+    private static final boolean SKIN = true;
+    private static final String PANEL = "allclear:hull_panel", STRIPE = "allclear:hull_panel_orange";
     private static final String PLATE = "allclear:hull_plate", ORANGE = "allclear:hull_plate_orange",
             WHITE = "allclear:hull_plate_slab[type=bottom]", DARK = "allclear:hull_plate_dark_slab[type=bottom]",
             LAMP = "allclear:light_strip_warm_white[facing=south,across=true]",
@@ -161,15 +182,15 @@ public final class Tunneler {
         for (int u : new int[]{-7, -2, 4, 9}) for (int v = 3; v <= CY + 4; v++) for (int w = -across(v); w <= across(v); w++) {
             // Only the rim: the ends of each row, and what the row above does not cover.
             if (v < CY + 4 && Math.abs(w) < across(v) && Math.abs(w) < across(v + 1)) continue;
-            boolean orange = u == -7 || u == 4 || u == 9 && (v + w & 1) == 0;
-            k.set(u, v, w, orange ? ORANGE : PLATE);
+            // Solid orange, so that her outline is clear.
+            k.set(u, v, w, ORANGE);
         }
         // Stringers between the hoops, and the spine with its lamps.
         for (int u = -6; u <= 8; u++) {
             if (u == -2 || u == 4) continue;
             for (int w : new int[]{-2, 2}) k.set(u, CY + 4, w, WHITE);
-            for (int w : new int[]{-4, 4}) k.set(u, CY + 2, w, u % 3 == 0 ? ORANGE : WHITE);
-            k.set(u, CY + 4, 0, u == 0 ? LAMP : u % 3 == 0 ? GLOW : DARK);
+            for (int w : new int[]{-4, 4}) k.set(u, CY + 2, w, WHITE);
+            k.set(u, CY + 4, 0, u == 0 ? LAMP : WHITE);
         }
         for (int u : new int[]{-2, 4}) for (int w : new int[]{-4, 4}) k.set(u, CY + 1, w, GLOW.replace("facing=south", "facing=down"));
         // The engines' chimneys: two pairs up from the floor engines.
@@ -199,11 +220,11 @@ public final class Tunneler {
         // The back wall and its window; the front wall, its window, and the header the ceiling's note hangs on.
         for (int w = -2; w <= 2; w++) {
             boolean pane = Math.abs(w) < 2;
-            k.set(-7, 6, w, pane ? ORANGE : PLATE);
-            k.set(-7, 7, w, pane ? "minecraft:glass_pane" : PLATE);
+            k.set(-7, 6, w, ORANGE);
+            k.set(-7, 7, w, pane ? "minecraft:glass_pane" : ORANGE);
             k.set(-2, 6, w, pane ? "minecraft:glass_pane" : PLATE);
             k.set(-2, 7, w, pane ? ORANGE : PLATE);
-            for (int u = -7; u <= -2; u++) k.set(u, CY + 4, w, u == -5 && w == 0 ? LAMP : WHITE);
+            for (int u = -7; u <= -2; u++) k.set(u, CY + 4, w, u == -5 && w == 0 ? LAMP : u == -7 || u == -2 ? ORANGE : WHITE);
         }
         for (int u = -6; u <= -3; u++) for (int w : new int[]{-2, 2}) if (u != -4 || w != -2) k.set(u, 6, w, BARS);
         k.set(-6, 6, 0, "create:orange_seat");
@@ -221,10 +242,55 @@ public final class Tunneler {
 
     // ---------------------------------------------------------------- driving
 
+    /**
+     * When the head goes round it takes a hundred and forty blocks out of her at once, and now and then Sable then
+     * believes what is left has come in two: the bearing goes off in a body of its own and she is wrecked. So for
+     * those two seconds her removed blocks are only struck off Sable's map, and no parting is looked for.
+     */
+    private static final class Held extends it.unimi.dsi.fastutil.objects.ObjectArrayList<BlockPos> {
+        private final Object map;
+        private final java.lang.reflect.Field field;
+        private final Object was;
+
+        private Held(Object map) throws ReflectiveOperationException {
+            this.map = map;
+            field = map.getClass().getDeclaredField("removed");
+            field.setAccessible(true);
+            was = field.get(map);
+            field.set(map, this);
+        }
+
+        @Override
+        public boolean add(BlockPos p) {
+            try {
+                var strike = map.getClass().getDeclaredMethod("heatMapRemove", BlockPos.class);
+                strike.setAccessible(true);
+                strike.invoke(map, p);
+            } catch (ReflectiveOperationException e) {
+                AllClear.LOGGER.error("Dumpling's map", e);
+            }
+            return true;
+        }
+
+        void release() {
+            try {
+                field.set(map, was);
+            } catch (ReflectiveOperationException e) {
+                AllClear.LOGGER.error("Dumpling's map", e);
+            }
+        }
+    }
+
     private static final class Job {
         final ServerLevel level;
         final Object sub;
         int t, spun = -1;
+        Held held;
+
+        void release() {
+            if (held != null) held.release();
+            held = null;
+        }
 
         Job(ServerLevel level, Object sub) {
             this.level = level;
@@ -267,7 +333,10 @@ public final class Tunneler {
                 for (BlockPos q : inside(sub)) if (id(level, q).equals("minecraft:lever")) CradleControls.bind(level, q.immutable(), SWITCH, CradleControls.How.FLIP);
             }
             Object body = sub;
-            JOBS.removeIf(j -> j.sub == body);
+            JOBS.removeIf(j -> {
+                if (j.sub == body) j.release();
+                return j.sub == body;
+            });
             BlockEntity bearing = bearing(level, sub);
             if (bearing == null) return;
             for (BlockEntity e : engines(level, sub)) if (head(e, bearing)) light(level, e);
@@ -283,7 +352,10 @@ public final class Tunneler {
         try {
             Object sub = holding(level, at);
             if (sub == null) return;
-            JOBS.removeIf(j -> j.sub == sub);
+            JOBS.removeIf(j -> {
+                if (j.sub == sub) j.release();
+                return j.sub == sub;
+            });
             for (BlockEntity e : engines(level, sub)) douse(level, e);
         } catch (ReflectiveOperationException e) {
             AllClear.LOGGER.error("Dumpling could not be stopped", e);
@@ -310,10 +382,13 @@ public final class Tunneler {
                 // Her machinery sleeps until the place it now lives in has woken.
                 if (j.t < 40 || CradleSpikes.speedOf(bearing) == 0) return j.t > 2400;
                 j.spun = j.t;
-                if (!bearing.saveWithoutMetadata(j.level.registryAccess()).getBoolean("Running"))
+                if (!bearing.saveWithoutMetadata(j.level.registryAccess()).getBoolean("Running")) {
+                    j.held = new Held(SkiffPilot.call(j.sub, "getHeatMapManager"));
                     bearing.getClass().getMethod("setAssembleNextTick", boolean.class).invoke(bearing, true);
+                }
                 return false;
             }
+            if (j.t == j.spun + 40) j.release();
             if (j.t < j.spun + 340) return false;
             for (BlockEntity e : engines(j.level, j.sub)) if (!head(e, bearing)) light(j.level, e);
             return true;
@@ -423,6 +498,7 @@ public final class Tunneler {
         to.put("dumpling-parked", Parked::new);
         to.put("dumpling-hall", Hall::new);
         to.put("dumpling", () -> new Drive(Rotation.NONE, 20));
+        to.put("dumpling-far", () -> new Drive(Rotation.NONE, 60));
     }
 
     /** A stand-in for the Deep Hall: the half-pipe trench, the floor over it, and rock to the north with the bore begun. */
@@ -440,7 +516,7 @@ public final class Tunneler {
         public void start(CradleLab lab) {
             this.lab = lab;
             origin = lab.at.atY(0).offset(new BlockPos(-160, 0, -96).rotate(site));
-            BlockPos a = at(110, 0, 50).subtract(lab.at), b = at(230, 0, 140).subtract(lab.at);
+            BlockPos a = at(110, 0, 10).subtract(lab.at), b = at(230, 0, 140).subtract(lab.at);
             int x0 = Math.min(a.getX(), b.getX()), x1 = Math.max(a.getX(), b.getX()), z0 = Math.min(a.getZ(), b.getZ()), z1 = Math.max(a.getZ(), b.getZ());
             lab.hold(x0, z0, x1, z1);
             for (int cx = lab.at.getX() + x0 >> 4; cx <= lab.at.getX() + x1 >> 4; cx++)
@@ -592,6 +668,7 @@ public final class Tunneler {
             if (t == 1) {
                 quiet();
                 hall(0);
+                if (want > 20) fill(156, -46, 26, 184, -24, 65, "minecraft:deepslate");
                 Tunneler.draw(builder(origin));
             }
             if (t == 100) {
@@ -607,14 +684,19 @@ public final class Tunneler {
                 CradleLab.say("NOTE mass " + SkiffPilot.call(SkiffPilot.call(sub, "getMassTracker"), "getMass"));
             }
             if (t <= 100) return null;
+            if (bearing(lab.level, sub) == null) return done("FAIL bearing lost at " + t);
             Direction ahead = site.rotate(Direction.NORTH), right = site.rotate(Direction.EAST);
             Vec3 d = head().subtract(from);
             far = d.x * ahead.getStepX() + d.z * ahead.getStepZ();
             double aside = d.x * right.getStepX() + d.z * right.getStepZ();
             boolean lit = false;
             for (BlockEntity e : engines(lab.level, sub)) lit |= !Tunneler.head(e, bearing(lab.level, sub)) && e.getBlockState().toString().contains("lit=true");
-            if (lit && began == 0) began = t;
+            if (lit && began == 0) {
+                began = t;
+                if (want > 20) for (BlockEntity e : engines(lab.level, sub)) coal(e, CradleLab.item("minecraft:coal", 32));
+            }
             if (t % 1200 == 0) CradleLab.say(String.format("NOTE dumpling at %d s: ahead %.1f, aside %+.1f, height %+.1f", t / 20, far, aside, d.y));
+            if (want > 20 && parked == 0 && t % 2400 == 0) CradleLab.say(String.format("NOTE unloaded at %.1f blocks: ", far) + unload());
             if (parked == 0) {
                 if (far >= want) {
                     // Coal a player left in an engine must not drive it on.
@@ -628,7 +710,7 @@ public final class Tunneler {
                     if (far - last < 0.2) return done(String.format("FAIL jammed after %.1f blocks, aside %+.1f, height %+.1f", far, aside, d.y) + dump());
                     last = far;
                 }
-                if (t > 30_000 || Math.abs(d.y) > 4 || far < -3 || began == 0 && t > 4_000)
+                if (t > 90_000 || Math.abs(d.y) > 4 || far < -3 || began == 0 && t > 4_000)
                     return done(String.format("FAIL %.1f ahead, %+.1f aside, height %+.1f after %d s, wheels lit %s", far, aside, d.y, t / 20, began != 0) + dump());
                 return null;
             }
@@ -648,6 +730,24 @@ public final class Tunneler {
             for (BlockEntity e : engines(lab.level, sub)) if (!coal(e).isEmpty()) back++;
             click(lever());
             return done("PASS " + s + "; started again, " + back + " engines had their coal back");
+        }
+
+        /** A player emptying her face-plate barrels, which otherwise fill and stop the head. Says how full they were. */
+        private String unload() throws ReflectiveOperationException {
+            Object bearing = bearing(lab.level, sub), entity = null;
+            for (Class<?> c = bearing.getClass(); c != null && entity == null; c = c.getSuperclass())
+                for (var field : c.getDeclaredFields()) if (field.getName().equals("movedContraption")) {
+                    field.setAccessible(true);
+                    entity = field.get(bearing);
+                }
+            if (entity == null) return "no head";
+            var all = (net.neoforged.neoforge.items.IItemHandlerModifiable) SkiffPilot.call(SkiffPilot.call(SkiffPilot.call(entity, "getContraption"), "getStorage"), "getAllItems");
+            int full = 0;
+            for (int i = 0; i < all.getSlots(); i++) if (!all.getStackInSlot(i).isEmpty()) {
+                full++;
+                all.setStackInSlot(i, ItemStack.EMPTY);
+            }
+            return full + " of " + all.getSlots() + " slots full";
         }
 
         /** What the head says, and how she stands, when something is wrong. */
@@ -765,7 +865,7 @@ public final class Tunneler {
             if (t == 100) {
                 var view = com.tmac2k.allclear.cradle.CradleRooms.SPECS.get("D1").views.stream().filter(v -> v.name().equals("from-lift")).findFirst().orElseThrow();
                 CradleViews.eyes(lab.level, "dumpling-hall", at(box.x0() - 1, box.y0() - 4, box.z0() - 1), at(box.x1() + 1, box.y1() + 1, box.z1() + 1),
-                        List.of(new CradleViews.Eye("from-lift", origin.offset(view.from()), origin.offset(view.to()))), Path.of("views"));
+                        List.of(new CradleViews.Eye("from-lift", origin.offset(view.from()), origin.offset(view.to())), new CradleViews.Eye("side", at(184, -38, 104), at(170, -37, 106))), Path.of("views"));
                 var had = new ArrayList<Object>(SkiffPilot.subLevels(lab.level));
                 pull();
                 sub = newest(lab.level, had);
@@ -783,11 +883,14 @@ public final class Tunneler {
                 if (!bad.isEmpty()) return done("FAIL " + bad.stream().limit(16).toList() + " (" + bad.size() + ")");
             }
             if (t <= 100) return null;
+            if (bearing(lab.level, sub) == null) return done("FAIL bearing lost at " + t);
             Vec3 d = world(bearing(lab.level, sub).getBlockPos().getCenter()).subtract(from);
             far = -d.z;
             boolean lit = false;
             for (BlockEntity e : engines(lab.level, sub)) lit |= !Tunneler.head(e, bearing(lab.level, sub)) && e.getBlockState().toString().contains("lit=true");
-            if (lit && began == 0) began = t;
+            if (lit && began == 0) {
+                began = t;
+            }
             if (parked == 0) {
                 if (far >= 20) {
                     var r = lever().subtract(lab.at);
@@ -798,7 +901,7 @@ public final class Tunneler {
                     if (far - last < 0.2) return done(String.format("FAIL jammed after %.1f blocks, aside %+.1f, height %+.1f; in the way: ", far, d.x, d.y) + inTheWay());
                     last = far;
                 }
-                if (t > 30_000 || Math.abs(d.y) > 4 || far < -3 || began == 0 && t > 4_000)
+                if (t > 90_000 || Math.abs(d.y) > 4 || far < -3 || began == 0 && t > 4_000)
                     return done(String.format("FAIL %.1f ahead, %+.1f aside, height %+.1f after %d s; in the way: ", far, d.x, d.y, t / 20) + inTheWay());
                 return null;
             }
