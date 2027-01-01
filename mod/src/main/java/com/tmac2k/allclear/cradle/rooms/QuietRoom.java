@@ -85,10 +85,11 @@ public final class QuietRoom {
             c.set(x, -36, z, x % 4 == 0 || z % 4 == 2 ? PLATE : x >= 128 && x <= 136 && z >= 134 ? HUSH : PAD);
         for (int x : new int[]{122, 126, 134, 138}) for (int z : new int[]{128, 132, 137}) c.set(x, -36, z, WARM);
         // One low rib across.
-        for (int x = 123; x <= 138; x++) c.set(x, -37, 130, RIB);
-        // The floor: dark edge, pale deck, a worn line from the door to the table.
+        for (int x = 123; x <= 138; x++) c.set(x, -37, 130, x >= 128 && x <= 136 ? DARKTOP : RIB);
+        // The floor: dark edge, knitted mats with seams between them, a worn line from the door to the table.
         for (int x = 121; x <= 139; x++) for (int z = 127; z <= 139; z++)
-            c.set(x, -41, z, x == 121 || x == 139 || z == 127 || z == 139 ? STEEL : x == 132 && z < 134 ? "minecraft:smooth_stone" : "minecraft:polished_andesite");
+            c.set(x, -41, z, x == 121 || x == 139 || z == 127 || z == 139 ? STEEL : x == 132 && z < 134 ? "chipped:knitted_gray_wool|minecraft:gray_wool"
+                    : x % 4 == 0 || z % 4 == 2 ? "minecraft:polished_andesite" : "chipped:knitted_light_gray_wool|minecraft:light_gray_wool");
     }
 
     private static void pad(Kit c, int x, int z, boolean seam, String cloth) {
@@ -98,7 +99,7 @@ public final class QuietRoom {
     private static void door(Kit c) {
         // Rubber strips round the way in, and the flood strips over their heads.
         for (int x : new int[]{129, 135}) {
-            c.fill(x, -40, 127, x, -38, 127, "chipped:knitted_black_wool|minecraft:black_wool");
+            c.fill(x, -40, 127, x, -38, 127, "chipped:knitted_gray_wool|minecraft:gray_wool");
             c.set(x, -37, 127, "allclear:flood_strip");
         }
         for (int x = 130; x <= 134; x++) c.set(x, -41, 127, "bits_n_bobs:industrial_grating|minecraft:gray_concrete");
@@ -111,6 +112,8 @@ public final class QuietRoom {
     // ---------------------------------------------------------------- the radio
 
     private static void table(Kit c) {
+        // A warm panel behind the radio.
+        c.fill(131, -39, 140, 133, -38, 140, "minecraft:orange_wool");
         // A round rug, then the table: four corners drawn in, cloth on top.
         for (int x = 129; x <= 135; x++) for (int z = 133; z <= 139; z++) {
             int dx = Math.abs(x - 132), dz = Math.abs(z - 136);
@@ -163,12 +166,15 @@ public final class QuietRoom {
         thing(c, 121, -39, by, lowThing, 1, lowCalled);
         c.set(121, -38, by, SHELF.replace("west", "east"));
         thing(c, 121, -37, by, highThing, 3, highCalled);
-        c.set(123, -40, by, "minecraft:" + low + "_carpet").set(124, -40, z, "minecraft:" + low + "_carpet").set(124, -40, by, "minecraft:" + high + "_carpet");
-        Lights.note(Kit.at(c.b, 121, -39, z == 130 ? 131 : z == 133 ? 132 : 138, Direction.EAST), "UP: " + highName + "/LOW: " + lowName);
+        c.set(123, -40, by, "minecraft:" + low + "_carpet");
+        Lights.note(Kit.at(c.b, z == 133 ? 122 : 121, -39, z == 130 ? 131 : z == 133 ? 132 : 138, Direction.EAST), "UP: " + highName + "/LOW: " + lowName);
     }
 
     /** Screens between the bunks, the cards, the dog's basket. */
     private static void bunkside(Kit c) {
+        // Curtains between the bays, and one runner along them all.
+        for (int z : new int[]{128, 132}) c.fill(121, -40, z, 121, -37, z, "chipped:knitted_light_gray_wool|minecraft:light_gray_wool");
+        for (int z = 129; z <= 137; z++) c.set(124, -40, z, "minecraft:brown_carpet");
         for (int z : new int[]{135}) {
             c.fill(121, -40, z, 121, -37, z, "chipped:knitted_light_gray_wool|minecraft:light_gray_wool");
             c.set(122, -40, z, LOCKER).put(122, -40, z, "minecraft:leather_boots", "minecraft:paper*3").set(122, -39, z, BOOKS);
