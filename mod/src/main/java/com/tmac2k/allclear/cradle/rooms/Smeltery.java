@@ -40,13 +40,13 @@ public final class Smeltery {
             .clear(93, 70, 103, 97, 72, 108, "the way in")
             .clear(83, 70, 97, 86, 72, 108, "three marked squares, empty for the player")
             .clear(103, 70, 99, 106, 72, 102, "one marked square, empty for the player")
-            .target("lever", 100, 70, 106).target("furnaces", 95, 70, 92).target("ingot store", 103, 70, 92)
+            .target("lever", 101, 70, 107).target("furnaces", 95, 70, 92).target("ingot store", 103, 70, 92)
             .target("mixer", 85, 70, 98).target("smelter", 85, 70, 102).target("infuser", 85, 70, 106).target("foundry", 104, 70, 100)
             .target("wash", 106, 70, 106).target("valve", 102, 70, 94)
-            .allow("minecraft:hopper", "functionalstorage:framed_1", "minecraft:blast_furnace")
-            .whole("W4_line", new Box(85, 70, 89, 104, 73, 92), Smeltery::line)
+            .allow("minecraft:hopper", "functionalstorage:framed_1")
+            .whole("W4_line", new Box(85, 69, 89, 104, 73, 92), Smeltery::line)
             .view("furnaces", 91, 71, 99, 97, 74, 91).view("wash", 102, 72, 103, 108, 71, 108).view("tables", 103, 73, 106, 93, 70, 99)
-            .line(new BlockPos(100, 71, 105), feeds(), Map.of(new BlockPos(103, 70, 91), "minecraft:iron_ingot"));
+            .line(new BlockPos(100, 71, 107), feeds(), Map.of(new BlockPos(103, 70, 91), "minecraft:iron_ingot"));
 
     private Smeltery() {}
 
@@ -54,7 +54,7 @@ public final class Smeltery {
         var m = new LinkedHashMap<BlockPos, String>();
         for (int x : FURNACES) {
             m.put(new BlockPos(x, 73, 91), "minecraft:raw_iron");
-            m.put(new BlockPos(x, 72, 90), "minecraft:coal");
+            m.put(new BlockPos(x + 1, 72, 91), "minecraft:coal");
         }
         return m;
     }
@@ -113,7 +113,6 @@ public final class Smeltery {
             h.fill(x, 70, 88, x, 80, 88, ORANGE).fill(x, 78, 89, x, 80, 89, ORANGE).set(x, 80, 90, ORANGE);
             Lights.lamp(h.to(x, 75, 89), Lamp.GUIDE, 0);
         }
-        for (int x : new int[]{89, 93, 97, 101}) h.fill(x, 70, 89, x, 75, 89, PIPE + "[axis=y]").set(x, 73, 89, "create:copper_casing");
         for (int x : new int[]{83, 105}) {
             h.fill(x, 74, 89, x + 1, 74, 89, SLAB + "[type=top]").fill(x, 77, 89, x + 1, 77, 89, "allclear:hull_vent[facing=south]");
             Lights.lamp(h.to(x, 76, 89), Lamp.STRIP, 0);
@@ -138,66 +137,64 @@ public final class Smeltery {
             h.fill(x, 80, 89, x, 80, 109, ORANGE);
             h.set(x, 79, 109, ORANGE);
         }
-        for (int z : new int[]{94, 100, 106}) h.fill(82, 80, z, 108, 80, z, GIRDER + "[axis=x,x=true]");
+        for (int z : new int[]{100}) h.fill(82, 80, z, 108, 80, z, GIRDER + "[axis=x,x=true]");
+        for (int z : new int[]{95, 106}) h.fill(82, 81, z, 108, 81, z, "allclear:hull_plate_grimy");       // seams, flush
         h.fill(96, 80, 94, 96, 80, 109, DARK);
         for (int z = 95; z <= 107; z += 3) h.set(96, 79, z, "oritech:ceiling_light[face=ceiling,facing=south]|" + GLOW);
         for (int x : new int[]{87, 99, 104}) for (int z : new int[]{97, 103}) h.set(x, 80, z, GLOW);
-        h.fill(87, 80, 95, 87, 80, 109, SHEET + "[axis=z]").fill(99, 80, 95, 99, 80, 99, PIPE + "[axis=z]");
         for (int x : new int[]{86, 104}) for (int z : new int[]{92, 103}) Lights.lamp(h.to(x, 80, z), Lamp.PENDANT, 5);
         for (int x : new int[]{92, 100}) Lights.lamp(h.to(x, 80, 106), Lamp.PENDANT, 4);
     }
 
     // ---------------------------------------------------------------- the hero
 
-    /** The four bodies: brick and steel three wide round each furnace, a glowing window each side. */
+    /** The four bodies, each with its own bricks and plate: a fire two high beside each furnace, dark gaps between. */
     private static void furnaces(Kit h) {
-        for (int x : FURNACES) {
-            for (int s : new int[]{-1, 1}) {
-                h.fill(x + s, 70, 89, x + s, 73, 90, DUSK);
-                h.set(x + s, 70, 90, BRICK).set(x + s, 71, 90, GLOW).set(x + s, 71, 91, GLASS);
-                h.set(x + s, 73, 91, IRON);
-            }
-            h.fill(x, 70, 89, x, 73, 89, DUSK);
-            h.set(x, 73, 90, IRON);
+        String[] brick = {DUSK, "minecraft:deepslate_tiles", DUSK, "minecraft:cracked_deepslate_bricks"};
+        String[] wear = {DUSK, "minecraft:cracked_deepslate_tiles", SCORCH, "minecraft:deepslate_bricks"};
+        for (int i = 0; i < 4; i++) {
+            int x = FURNACES[i];
+            for (int u = x - 1; u <= x + 1; u++) for (int y = 70; y <= 73; y++) for (int z = 89; z <= 91; z++)
+                h.set(u, y, z, h.roll(u, y, z, 7 + i, 4) == 0 ? wear[i] : brick[i]);
+            h.fill(x, 70, 91, x, 73, 91, "minecraft:air");
+            h.set(x - 1, 70, 91, "minecraft:magma_block").set(x - 1, 71, 91, GLASS).set(x - 1, 71, 90, GLOW);
+            Lights.sign(h.to(x - 1, 73, 92), "FURNACE/" + (i + 1));
         }
-        // The charging gantry: what was waiting to go in, lit from the hood over it.
-        h.fill(85, 74, 89, 101, 74, 91, "allclear:hull_plate_scorched_slab[type=top]").fill(85, 74, 92, 101, 74, 92, ORANGE);
+        // The charging gantry at the back: what was waiting to go in, and a chute down to each bin.
+        h.fill(85, 75, 89, 101, 75, 90, "allclear:hull_plate_scorched_slab[type=top]");
         String[] ore = {"minecraft:raw_iron", "minecraft:raw_copper", "minecraft:raw_gold", "minecraft:coal"};
-        for (int x = 86; x <= 100; x++) {
-            h.lay(x, 75, 91, ore[h.roll(x, 75, 91, 5, 4)], h.roll(x, 75, 91, 6, 8));
-            h.set(x, 75, 92, BARS);
-        }
-        for (int x : FURNACES) h.set(x, 75, 89, SHEET + "[axis=y]").set(x, 75, 90, STAIR + "[facing=north,half=top]");
-        for (int x : new int[]{85, 89, 93, 97, 101}) h.set(x, 75, 92, IRON);
+        for (int x = 86; x <= 100; x++) h.lay(x, 76, 90, ore[h.roll(x, 76, 90, 5, 4)], h.roll(x, 76, 90, 6, 8));
+        for (int x : FURNACES) h.fill(x, 74, 91, x, 75, 91, "create:chute[facing=down]");
+        for (int x : new int[]{89, 93, 97}) Lights.lamp(h.to(x, 76, 89), Lamp.STRIP, 0);
     }
 
     private static void hood(Kit h) {
-        h.fill(85, 76, 89, 101, 76, 91, SHEET + "[axis=x]").fill(85, 76, 92, 101, 76, 92, DARK).fill(85, 77, 89, 101, 77, 92, DARK);
-        h.fill(85, 77, 92, 101, 77, 92, ORANGE);
-        h.fill(86, 78, 89, 100, 78, 91, "allclear:hull_plate_grimy_slab[type=bottom]");
+        h.fill(85, 77, 89, 101, 77, 91, SHEET + "[axis=x]").fill(85, 77, 92, 101, 77, 92, DARK).fill(85, 78, 89, 101, 78, 92, DARK);
+        h.fill(85, 78, 92, 101, 78, 92, ORANGE);
+        h.fill(86, 79, 89, 100, 79, 91, "allclear:hull_plate_grimy_slab[type=bottom]");
         for (int x : FURNACES) {
-            h.fill(x, 78, 89, x, 80, 90, IRON).fill(x - 1, 79, 89, x + 1, 79, 89, SHEET + "[axis=x]");
+            h.fill(x, 79, 89, x, 80, 90, IRON).fill(x - 1, 79, 89, x + 1, 79, 89, SHEET + "[axis=x]");
             h.set(x, 80, 91, SLAB + "[type=top]");
         }
         // Its vents: shut flaps, and the fire's light behind when the wheel opens them.
         for (int x = 86; x <= 100; x++) {
             if (x >= 91 && x <= 95) continue;
-            h.set(x, 76, 92, GLOW);
-            h.shows(x, 76, 93, VENTS, "minecraft:iron_trapdoor[facing=south,open=true,half=bottom]", "minecraft:iron_trapdoor[facing=south,open=false,half=top]");
+            h.set(x, 77, 92, GLOW);
+            h.shows(x, 77, 93, VENTS, "minecraft:iron_trapdoor[facing=south,open=true,half=bottom]", "minecraft:iron_trapdoor[facing=south,open=false,half=top]");
         }
         // The name of the room's work, on the hood's own front.
-        h.fill(91, 76, 92, 95, 76, 92, ORANGE);
-        Lights.sign(h.to(93, 76, 93), "THE SMELTERY");
-        Lights.sign(h.to(94, 76, 93), "IRON INGOTS/FROM RAW IRON");
-        Lights.sign(h.to(92, 76, 93), "2 FURNACES/BLAST 4");
-        for (int x : new int[]{91, 95}) Lights.lamp(h.to(x, 76, 93), Lamp.BULKHEAD, 0);
+        Lights.sign(h.to(93, 77, 93), "THE SMELTERY");
+        Lights.sign(h.to(94, 77, 93), "IRON INGOTS/FROM RAW IRON");
+        Lights.sign(h.to(92, 77, 93), "2 FURNACES/BLAST 4");
+        for (int x : new int[]{91, 95}) Lights.lamp(h.to(x, 77, 93), Lamp.BULKHEAD, 0);
         // The wheel on its post, and the pipe from it up to the hood.
-        h.fill(102, 70, 92, 102, 75, 92, PIPE + "[axis=y]").set(102, 70, 92, IRON).set(102, 71, 92, "create:copper_casing");
-        h.set(102, 76, 92, "create:copper_casing");
+        h.fill(102, 70, 92, 102, 76, 92, PIPE + "[axis=y]").set(102, 70, 92, IRON).set(102, 71, 92, "create:copper_casing");
+        h.set(102, 77, 92, "create:copper_casing");
         h.set(102, 71, 93, "create:copper_valve_handle[facing=south]|minecraft:lever[face=wall,facing=south]").works(102, 71, 93, VENTS, How.FLIP);
         Lights.sign(h.to(102, 70, 93), "OPEN THE HOOD/BEFORE LUNCH/NOT DURING/T.");
         // Numbers on the works.
-        Lights.sign(h.to(86, 73, 92), "1 FEED");
+        Lights.sign(h.to(86, 72, 92), "1 FEED");
+        Lights.sign(h.to(88, 73, 92), "COAL HERE");
         Lights.sign(h.to(103, 71, 92), "3 INGOTS");
         h.fill(103, 70, 90, 103, 71, 90, IRON).set(103, 71, 91, IRON).set(104, 70, 91, IRON);
     }
@@ -238,17 +235,16 @@ public final class Smeltery {
     // ---------------------------------------------------------------- at the door
 
     private static void front(Builder b, Box r, Kit h) {
-        Works.sample(h.to(92, 70, 104), "minecraft:raw_iron", true, false);
-        Works.sample(h.to(98, 70, 104), "minecraft:iron_ingot", false, false);
-        h.set(91, 70, 104, IRON);
-        Lights.sign(h.to(91, 70, 105), "IN/RAW IRON");
-        h.set(99, 70, 104, IRON);
-        Lights.sign(h.to(99, 70, 105), "OUT/IRON INGOTS");
+        Works.sample(h.to(91, 70, 106), "minecraft:raw_iron", true, false);
+        Works.sample(h.to(99, 70, 106), "minecraft:iron_ingot", false, false);
+        h.set(92, 70, 105, IRON).set(98, 70, 105, IRON);
+        Lights.sign(h.to(92, 70, 106), "IN/RAW IRON");
+        Lights.sign(h.to(98, 70, 106), "OUT/IRON INGOTS");
         // The one lever, on its post.
-        h.fill(100, 70, 104, 100, 71, 104, ORANGE);
-        h.set(100, 71, 105, "minecraft:lever[face=wall,facing=south]").works(100, 71, 105, ON, How.FLIP);
-        Lights.sign(h.to(100, 70, 105), "SMELTERY/START/STOP");
-        h.shows(100, 72, 104, ON, "createdeco:yellow_industrial_iron_lamp[facing=up,lit=false,inverted=false]", "createdeco:yellow_industrial_iron_lamp[facing=up,lit=true,inverted=true]");
+        h.fill(100, 70, 106, 100, 71, 106, ORANGE);
+        h.set(100, 71, 107, "minecraft:lever[face=wall,facing=south]").works(100, 71, 107, ON, How.FLIP);
+        Lights.sign(h.to(100, 70, 107), "SMELTERY/START/STOP");
+        h.shows(100, 72, 106, ON, "createdeco:yellow_industrial_iron_lamp[facing=up,lit=false,inverted=false]", "createdeco:yellow_industrial_iron_lamp[facing=up,lit=true,inverted=true]");
         // Along the south wall.
         Kit south = Shells.wallOf(b, r, Direction.SOUTH);
         south.fill(19, 1, 0, 21, 4, 0, DARK).fill(5, 1, 0, 7, 4, 0, DARK);
@@ -259,8 +255,7 @@ public final class Smeltery {
 
     private static void wash(Builder b, Box r, Kit h) {
         Kit east = Shells.wallOf(b, r, Direction.EAST);
-        h.fill(104, 69, 104, 108, 69, 109, "minecraft:white_concrete");
-        for (int x = 104; x <= 108; x++) for (int z = 104; z <= 109; z++) if ((x + z) % 2 == 0) h.set(x, 69, z, "minecraft:light_gray_concrete");
+        h.fill(104, 69, 104, 108, 69, 109, "minecraft:smooth_stone");
         Works.drain(h.to(105, 70, 107));
         h.fill(108, 70, 104, 108, 73, 109, PALE).fill(108, 74, 104, 108, 74, 109, ORANGE);
         // The sink, its tap and the looking glass.
@@ -270,7 +265,8 @@ public final class Smeltery {
         h.set(107, 72, 108, "minecraft:white_wall_banner[facing=west]");
         h.set(107, 71, 105, "minecraft:tripwire_hook[facing=west]");
         Kit w = east.to(105 - 88, 0, 1);
-        w.lay(0, 1, 0, Direction.SOUTH, "aether:leather_gloves", 0);
+        named(w, 0, 1, 0, Direction.SOUTH, "aether:leather_gloves", 0, "Tibor's scorched gloves");
+        h.fill(108, 70, 104, 108, 71, 105, SCORCH);                     // soot round the nail
         Lights.note(east.to(105 - 88, 2, 1), "Still good./- T.");
         Lights.lamp(east.to(107 - 88, 3, 1), Lamp.BULKHEAD, 0);
         h.set(107, 70, 104, SLAB + "[type=top]").set(107, 71, 104, "supplementaries:jar[facing=south]").set(106, 70, 109, "create:orange_seat").set(107, 70, 109, "minecraft:flower_pot");
@@ -302,15 +298,36 @@ public final class Smeltery {
         h.set(x + 2, 70, z, slab).set(x + 1, 70, z + 1, slab).set(x, 70, z + 2, slab).set(x + 1, 71, z, slab).set(x, 71, z + 1, slab);
     }
 
+    /** An item laid or hung there that says its name when looked at. {@code side} is up, or south for out of the hand's wall. */
+    private static void named(Kit p, int u, int v, int d, Direction side, String item, int spin, String name) {
+        BlockPos at = p.spot(u, v, d);
+        var stack = Kit.item(item);
+        if (stack.isEmpty() || !p.b.inChunk(at.getX(), at.getY(), at.getZ())) return;
+        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal(name));
+        Direction way = side == Direction.UP ? side : p.b.face(p.out);
+        var f = new net.minecraft.world.entity.decoration.ItemFrame(p.b.level().getLevel(), p.b.world(at.getX(), at.getY(), at.getZ()), way);
+        var tag = new net.minecraft.nbt.CompoundTag();
+        f.addAdditionalSaveData(tag);
+        tag.putBoolean("Invisible", true);
+        tag.putBoolean("Fixed", true);
+        f.readAdditionalSaveData(tag);
+        f.setItem(stack, false);
+        f.setRotation(spin);
+        p.b.level().addFreshEntity(f);
+    }
+
     private static void finds(Kit h) {
         // A spoon he cast himself, by the anvil.
-        h.set(84, 70, 92, IRON).lay(84, 71, 92, "minecraft:iron_shovel", 1);
-        // Jun's sandwich, black, on top of the hood.
-        h.set(101, 78, 92, SLAB + "[type=bottom]").lay(101, 78, 91, "farmersdelight:bacon_sandwich", 0);
-        // The last pour, on the third table's corner.
-        h.lay(100, 71, 102, "minecraft:iron_ingot", 2);
-        h.set(101, 70, 102, "farmersdelight:canvas_wall_sign[facing=east]|minecraft:birch_wall_sign[facing=east]")
-                .write(101, 70, 102, "G T I L S P J", net.minecraft.world.item.DyeColor.BLACK, false);
+        h.set(84, 70, 92, IRON);
+        named(h, 84, 71, 92, Direction.UP, "create:whisk", 1, "A tiny cast-iron spoon");
+        // Jun's sandwich, black, on a ledge in the corner by the fourth furnace.
+        h.set(101, 71, 89, SLAB + "[type=top]");
+        named(h, 101, 72, 89, Direction.UP, "farmersdelight:bacon_sandwich", 0, "A burnt sandwich");
+        // The last pour, on its own lit stand.
+        h.set(104, 70, 98, GLOW);
+        named(h, 104, 71, 98, Direction.UP, "minecraft:iron_ingot", 2, "G T I L S P J");
+        h.set(103, 70, 98, "farmersdelight:canvas_wall_sign[facing=west]|minecraft:birch_wall_sign[facing=west]")
+                .write(103, 70, 98, "G T I L S P J", net.minecraft.world.item.DyeColor.BLACK, false);
         // A fan from sheet scrap, on a case by the door.
         h.set(101, 70, 108, IRON).set(101, 71, 108, "minecraft:lightning_rod[facing=up]").lay(101, 72, 108, "create:propeller", 1);
         // Farida's colour tiles, orange last.
@@ -340,21 +357,26 @@ public final class Smeltery {
         upgrade(h, x, y, z);
     }
 
-    /** Furnaces, hoppers, bins and the switch's blocks: drawn once, after the room. */
+    /**
+     * Furnaces, hoppers, bins and the switch's blocks: drawn once, after the room. Ore comes down from the bin over a furnace and coal
+     * from the bin beside it; ingots drop into a hopper that passes them back to a row behind, and so east to the drawer.
+     */
     private static void line(Builder b) {
         Kit h = lab(b);
-        for (int x = 87; x <= 102; x++) h.set(x, 70, 91, "minecraft:hopper[facing=east,enabled=false]");
+        for (int x = 87; x <= 102; x++) h.set(x, 70, 90, "minecraft:hopper[facing=east,enabled=false]");
+        h.set(103, 70, 90, "minecraft:hopper[facing=south,enabled=false]");
         store(h, 103, 70, 91, "minecraft:iron_ingot*1");
         for (int x : FURNACES) {
+            h.set(x, 70, 91, "minecraft:hopper[facing=north,enabled=false]");
             h.set(x, 71, 91, "minecraft:blast_furnace[facing=south]");
             h.set(x, 72, 91, "minecraft:hopper[facing=down,enabled=false]");
-            h.set(x, 71, 90, "minecraft:hopper[facing=south,enabled=false]");
+            h.set(x + 1, 71, 91, "minecraft:hopper[facing=west,enabled=false]");
             store(h, x, 73, 91, "minecraft:raw_iron*3000");
-            store(h, x, 72, 90, "minecraft:coal*500");
-            // Stopped, these lock the hoppers; running, they are plain plate.
-            h.shows(x, 70, 90, ON, "minecraft:redstone_block", IRON);
-            h.shows(x + 1, 72, 91, ON, "minecraft:redstone_block", ORANGE);
-            h.set(x + 1, 72, 92, "createdeco:decal_fire[face=wall,facing=south]");
+            store(h, x + 1, 72, 91, "minecraft:coal*500");
+            // Stopped, these lock the hoppers; running, they are plain.
+            h.shows(x, 69, 91, ON, "minecraft:redstone_block", BRICK);
+            h.shows(x, 72, 90, ON, "minecraft:redstone_block", IRON);
+            h.shows(x + 1, 71, 90, ON, "minecraft:redstone_block", IRON);
         }
     }
 }
