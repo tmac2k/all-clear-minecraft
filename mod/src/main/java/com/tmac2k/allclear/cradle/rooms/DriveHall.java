@@ -508,7 +508,7 @@ public final class DriveHall {
             h.set(x, 74, 95, x % 2 == 0 ? "minecraft:black_wool" : CARTON);
         }
         // Spare tyres, stacked.
-        for (int y = 70; y <= 72; y++) h.set(186, y, 98, "minecraft:black_wool").set(187, y, 98, "minecraft:gray_wool");
+        h.set(186, 70, 98, "minecraft:black_wool").set(187, 70, 98, "minecraft:gray_wool");
         h.set(186, 70, 99, DRUM).set(185, 70, 98, CARTON);
         Props.draw("workbench", Kit.at(b, 188, 70, 103, Direction.WEST), 2);
         Props.draw("parts-bins", Kit.at(b, 170, 70, 94, Direction.SOUTH), 2);
