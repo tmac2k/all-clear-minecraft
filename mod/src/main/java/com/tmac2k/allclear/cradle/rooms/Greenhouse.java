@@ -83,8 +83,8 @@ public final class Greenhouse {
         for (int x = 52; x <= 74; x++) {
             int y = roofY(x), in = Math.min(roofY(x - 1), roofY(x + 1));
             for (int z = 122; z <= 145; z++) {
-                c.set(x, y, z, x == 63 ? ORANGE : rib(z) ? PLATE : GLASS);
-                if (in < y) c.set(x, in, z, rib(z) ? PLATE : GLASS);
+                c.set(x, y, z, x == 63 || z == 122 ? ORANGE : rib(z) ? PLATE : GLASS);
+                if (in < y) c.set(x, in, z, z == 122 ? ORANGE : rib(z) ? PLATE : GLASS);
             }
         }
         for (int x : new int[]{51, 75}) for (int z : new int[]{122, 145}) c.fill(x, 100, z, x, 111, z, ORANGE);
@@ -257,6 +257,8 @@ public final class Greenhouse {
         c.set(61, 100, 128, ORANGE).set(61, 101, 128, "minecraft:lever[face=floor,facing=south]").works(61, 101, 128, "T5:vents", How.FLIP);
         c.air(61, 100, 127, 61, 101, 127);
         Lights.sign(Kit.at(b, 61, 100, 127, Direction.NORTH), "ROOF VENTS/PULL THE LEVER");
+        Lights.sign(Kit.at(b, 61, 100, 129, Direction.SOUTH), "ROOF VENTS/PULL THE LEVER");
+        Lights.sign(Kit.at(b, 66, 100, 124, Direction.WEST), "SNAIL RACES/RECORD 41 MIN");
     }
 
     // ---------------------------------------------------------------- by the door, east: the snail races
@@ -298,8 +300,8 @@ public final class Greenhouse {
         Works.drawer(Kit.at(b, 70, 100, 140, Direction.NORTH), 2, false, "minecraft:beetroot_seeds*12", "minecraft:flower_pot*6");
         c.set(74, 100, 140, DRUM);
         c.set(69, 101, 140, "minecraft:potted_oak_sapling").set(70, 101, 140, "supplementaries:jar|minecraft:flower_pot").put(70, 101, 140, "minecraft:wheat_seeds*8").set(74, 101, 140, "minecraft:lantern");
-        thing(c, 71, 101, 140, Direction.UP, "minecraft:iron_shovel", 1, "TROWEL");
-        Lights.sign(Kit.at(b, 71, 100, 139, Direction.NORTH), "TROWEL");
+        thing(c, 71, 101, 140, Direction.UP, "minecraft:iron_shovel", 1, "Lupe's trowel");
+        Lights.sign(Kit.at(b, 71, 100, 139, Direction.NORTH), "LUPE'S TROWEL");
         thing(c, 72, 101, 140, Direction.UP, "minecraft:wheat_seeds", 2, "Seed packets, unopened");
         c.set(73, 101, 140, "minecraft:flower_pot");
         // Lupe's note, over the bench.
@@ -307,9 +309,9 @@ public final class Greenhouse {
         Lights.note(Kit.at(b, 71, 102, 140, Direction.NORTH), "but it is/trying harder./Lupe");
         c.set(72, 102, 139, HUNG);
         // Her tools, on their nails.
-        c.hang(69, 102, 140, "minecraft:shears", 1).hang(70, 102, 140, "minecraft:bucket", 0).hang(73, 102, 140, "minecraft:iron_hoe", 1).hang(74, 102, 140, "minecraft:brush", 1).hang(73, 101, 140, "minecraft:string", 0);
+        c.lay(69, 102, 140, Direction.NORTH, "minecraft:shears", 1).lay(70, 102, 140, Direction.NORTH, "minecraft:bucket", 0).lay(73, 102, 140, Direction.NORTH, "minecraft:iron_hoe", 1).lay(74, 102, 140, Direction.NORTH, "minecraft:brush", 1).lay(73, 101, 140, Direction.NORTH, "minecraft:string", 0);
         // Her hat, on the post where she would reach for it.
-        c.worn(68, 100, 137, 0.0, 0xD9B45B, "minecraft:leather_helmet");
+        Kit.at(b, 68, 100, 137, Direction.NORTH).worn(0, 0, 0, 0.0, 0xD9B45B, "minecraft:leather_helmet");
         Lights.sign(Kit.at(b, 68, 100, 137, Direction.NORTH), "LUPE'S HAT");
         // Beside it: pots, plants, a sack of soil.
         c.set(73, 100, 137, "minecraft:potted_azalea_bush").set(74, 100, 137, SACK).set(74, 101, 137, "minecraft:potted_red_mushroom")
