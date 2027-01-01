@@ -41,7 +41,7 @@ final class Cradle {
                 .todo("Walk to the gate of CRADLE-01.")
                 .desc("Something is still turning under a mountain, a long way off.",
                         "",
-                        "Lost the way? Right-click your survey beacon.")
+                        "Right-click any survey beacon. It says in chat how far the gate is, which way, and its x and z.")
                 .event("cradle_heard", "Hear it from your survey beacon")
                 .event("cradle_found", "Walk to the gate of CRADLE-01")
                 .give("minecraft:bread", 8).xp(60);

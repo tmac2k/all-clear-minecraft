@@ -356,7 +356,7 @@
 	quest.2291F3851C171815.title: "The Harbinger"
 	quest.22ABDC3FE37DBA10.quest_desc: ["&e&lTo do:&r &eCraft a Matter Transmitter, a Matter Receiver and a Dialing Device (RFTools Utility); see their recipes in JEI.&r", "&b&lMod:&r &bRFTools Utility&r", "", "A transmitter, a receiver and a dialing device. Your mine, your farm and your relay, one step apart.", "", "&7The walk to the facility is still yours to make: nothing dials into a place you haven't been."]
 	quest.22ABDC3FE37DBA10.title: "A Door Between Bases"
-	quest.22E0305B4ECDA057.quest_desc: ["&e&lTo do:&r &eWalk to the gate of CRADLE-01.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Something is still turning under a mountain, a long way off.", "", "Lost the way? Right-click your survey beacon."]
+	quest.22E0305B4ECDA057.quest_desc: ["&e&lTo do:&r &eWalk to the gate of CRADLE-01.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Something is still turning under a mountain, a long way off.", "", "Right-click any survey beacon. It says in chat how far the gate is, which way, and its x and z."]
 	quest.22E0305B4ECDA057.quest_subtitle: "It isn't ours"
 	quest.22E0305B4ECDA057.title: "Something Still Turning"
 	quest.22FDF646A6D83E76.quest_desc: ["&e&lTo do:&r &eFinish the quests before this one, then right-click your survey beacon with a drill, storage, a furnace and power within 12 blocks. If you already did, it completes itself.&r", "&b&lMods:&r &bCreate (or any mod with a drill and a generator), All Clear Core&r", "", "&bI've marked this site for the colony's first landing.&r", "", "That's what you came here to do. Isn't it?", "", "Next: The Quiet Earth. Its first page is Forty Years."]

@@ -132,6 +132,17 @@ public final class CradleTwoChecks {
                 for (int i = 0; i < 3; i++) CradleStory.look(late, origin, R);
                 want(late.told == 1, "the late joiner was told the way " + late.told + " times");
                 want(Story.has(late, "cradle_heard"), "the late joiner has no cradle_heard");
+                // The beacon gives the way each time it is asked: before the gate is reached and after, and to somebody who placed none.
+                CradleStory.asked(late, origin, R);
+                want(late.told == 2, "the beacon did not give the way before the gate");
+                Story.award(late, "cradle_found");
+                CradleStory.asked(late, origin, R);
+                want(late.told == 3, "the beacon went silent once the gate was reached");
+                Mock guest = player(lab, "cradle-guest", gate.offset(200, 0, 0));
+                CradleStory.asked(guest, origin, R);
+                want(guest.told == 1 && Story.has(guest, "cradle_heard"), "a friend's beacon told a guest nothing");
+                CradleStory.asked(guest, null, R);
+                want(guest.told == 1, "a beacon gave the way in a world with no lab");
             } finally {
                 lab.level.removePlayerImmediately(one, Entity.RemovalReason.DISCARDED);
                 lab.level.removePlayerImmediately(two, Entity.RemovalReason.DISCARDED);

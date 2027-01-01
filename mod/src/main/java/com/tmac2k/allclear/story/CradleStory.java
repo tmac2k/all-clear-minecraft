@@ -216,12 +216,19 @@ public final class CradleStory {
         return gate == null ? otherwise : new Guidance.Objective("cradle", 0, 0, gate, List.of(), 0, -1);
     }
 
-    /** The beacon heard it, so the beacon gives the way again, for as long as the gate is not reached. */
+    /** The beacon heard it, so any beacon gives the way, every time it is asked: also to somebody who has been there, or never placed one. */
     private static void used(PlayerInteractEvent.RightClickBlock e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
                 || !(e.getLevel().getBlockState(e.getPos()).getBlock() instanceof SurveyBeaconBlock)) return;
-        GlobalPos gate = gate(p);
-        if (gate != null) tellWay(p, gate.pos());
+        var d = CradleSite.Data.get(p.server);
+        asked(p, d.origin(), d.rotation());
+    }
+
+    /** A beacon used by this player. Nothing where there is no lab. */
+    public static void asked(ServerPlayer p, @Nullable BlockPos origin, Rotation r) {
+        if (origin == null || p.level().dimension() != Level.OVERWORLD) return;
+        if (Story.award(p, "cradle_heard")) Thoughts.think(p, "cradle_heard");
+        tellWay(p, world(origin, r, GATE));
     }
 
     private static void tellWay(ServerPlayer p, BlockPos gate) {
