@@ -154,7 +154,7 @@ public final class CradleRoomChecks {
             int far = 14;
             for (ChunkPos c : chunks(far)) {
                 Builder b = chunk(c);
-                CradleRooms.box(b, box.x0() - far, box.y0() - 6, box.z0() - far, box.x1() + far, box.y1() + 5, box.z1() + far, Kit.state("minecraft:deepslate"));
+                CradleRooms.box(b, box.x0() - far, box.y0() - 6, box.z0() - far, box.x1() + far, box.y1() + 5, box.z1() + far, Kit.state(id.startsWith("T") ? "minecraft:infested_deepslate" : "minecraft:deepslate"));
                 if (id.startsWith("W")) {
                     CradleRooms.box(b, box.x0() - 2, 70, 112, box.x1() + 2, 76, 120, Kit.state("minecraft:air"));
                     CradleRooms.box(b, box.x0() - 2, 69, 112, box.x1() + 2, 69, 120, Kit.state("minecraft:light_gray_concrete"));
@@ -283,6 +283,11 @@ public final class CradleRoomChecks {
 
         @Override
         String step(CradleLab lab, int t) throws Exception {
+            if (judged != null) {                                                         // a place in the open air: its pictures once the light is right
+                if (t < opened + 60 || t < opened + 2_000 && !settled()) return null;
+                pictures();
+                return done(CradleKitChecks.verdict(judged, "all thirteen measures"));
+            }
             if (t == 1) draw();
             if (t < (CradlePlan.CARDS.get(id).key() ? 400 : 140)) return null;      // light in the big halls takes its time
             if (t < 20_000 && !settled()) return null;
@@ -342,15 +347,41 @@ public final class CradleRoomChecks {
             if (loose > 0) bad.add(loose + " blocks touch nothing");
             if (off > 0) bad.add(off + " blocks will fall off");
             if (spilt() > 0) bad.add(spilt() + " items lying about");
-            if (site == Rotation.NONE) {
+            if (site == Rotation.NONE && id.startsWith("T")) {
+                openAir();
+                judged = bad;
+                opened = t;
+                return null;
+            }
+            if (site == Rotation.NONE) pictures();
+            return done(CradleKitChecks.verdict(bad, "all thirteen measures"));
+        }
+
+        private Set<String> judged;
+        private int opened;
+
+        /** Takes the rock away round a building of the terrace, and lets in something like daylight: only for its pictures. */
+        private void openAir() {
+            var mine = CradlePlan.CARDS.get(id).boxes();
+            int far = 26;      // the filling is a stone nobody builds with, so that what is left of it can be told from the building
+            net.minecraft.world.level.block.state.BlockState lamp = Kit.state("minecraft:light[level=15]"), air = Kit.state("minecraft:air"), grass = Kit.state("minecraft:grass_block");
+            for (int x = box.x0() - far; x <= box.x1() + far; x++) for (int z = box.z0() - far; z <= box.z1() + far; z++) for (int y = 99; y <= box.y1() + 5; y++) {
+                final int px = x, py = y, pz = z;
+                if (lab.level.getBlockState(at(x, y, z)).is(net.minecraft.world.level.block.Blocks.INFESTED_DEEPSLATE) && y > 99) lab.level.setBlock(at(x, y, z), x % 5 == 0 && y % 5 == 0 && z % 5 == 0 ? lamp : air, 2);
+                if (mine.stream().anyMatch(o -> px >= o.x0() - 1 && px <= o.x1() + 1 && py >= o.y0() - 1 && py <= o.y1() + 1 && pz >= o.z0() - 1 && pz <= o.z1() + 1)) continue;
+                lab.level.setBlock(at(x, y, z), y == 99 ? grass : x % 5 == 0 && y % 5 == 0 && z % 5 == 0 ? lamp : air, 2);
+            }
+        }
+
+        private void pictures() throws Exception {
+            BlockPos a = at(box.x0(), box.y0(), box.z0()), z = at(box.x1(), box.y1(), box.z1());
                 CradleViews.draw(lab.level, "room_" + id, a, z, CradleKitChecks.PICTURES);
                 // Every box of the place is in the picture, the pit under the hall and the dam beside the house too.
                 var all = CradlePlan.CARDS.get(id).boxes();
                 BlockPos low = at(all.stream().mapToInt(CradlePlan.Box::x0).min().getAsInt(), all.stream().mapToInt(CradlePlan.Box::y0).min().getAsInt(), all.stream().mapToInt(CradlePlan.Box::z0).min().getAsInt());
                 BlockPos high = at(all.stream().mapToInt(CradlePlan.Box::x1).max().getAsInt(), all.stream().mapToInt(CradlePlan.Box::y1).max().getAsInt(), all.stream().mapToInt(CradlePlan.Box::z1).max().getAsInt());
-                CradleViews.eyes(lab.level, "room_" + id, low, high, eyes(), CradleKitChecks.PICTURES);
-            }
-            return done(CradleKitChecks.verdict(bad, "all thirteen measures"));
+                if (id.startsWith("T")) CradleViews.eyes(lab.level, "room_" + id, low, high, eyes(), CradleKitChecks.PICTURES, 28, 0x9DB9DC);
+            else CradleViews.eyes(lab.level, "room_" + id, low, high, eyes(), CradleKitChecks.PICTURES);
         }
 
         /** The six places every room is judged from, and the builder's own. */
@@ -358,6 +389,11 @@ public final class CradleRoomChecks {
             int y = box.y0(), mx = (box.x0() + box.x1()) / 2, mz = (box.z0() + box.z1()) / 2;
             BlockPos mid = at(mx, y + 1, mz), hero = spec.hero == null ? mid : at(spec.hero);
             List<CradleViews.Eye> out = new ArrayList<>();
+            if (id.startsWith("T")) {                                                     // from the yard, and from behind
+                int front = north() ? box.z1() + 22 : box.z0() - 22, back = north() ? box.z0() - 20 : box.z1() + 20, up = (box.y0() + box.y1()) / 2;
+                out.add(new CradleViews.Eye("0-yard", at(box.x0() - 10, 100, front), at(mx, up, mz)));
+                out.add(new CradleViews.Eye("0-behind", at(box.x1() + 14, 100, back), at(mx, up, mz)));
+            }
             for (var d : CradlePlan.DOORS) if (d.a().equals(id) || d.b().equals(id)) {
                 out.add(new CradleViews.Eye("1-door", doorway(d.gap(), 0), hero));
                 out.add(new CradleViews.Eye("2-middle-to-door", at(mx, y, mz), doorway(d.gap(), 1)));

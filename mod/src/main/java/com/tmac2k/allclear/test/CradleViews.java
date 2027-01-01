@@ -88,9 +88,13 @@ public final class CradleViews {
      * round: each camera moves to the nearest place somebody could stand. {@code a} and {@code b} are the room's open space.
      */
     public static List<Path> eyes(ServerLevel level, String name, BlockPos a, BlockPos b, List<Eye> eyes, Path dir) throws IOException {
+        return eyes(level, name, a, b, eyes, dir, 8, 0x0C0C10);
+    }
+
+    /** The same with more round it, for a place in the open air: how far out is drawn, and the colour behind everything. */
+    public static List<Path> eyes(ServerLevel level, String name, BlockPos a, BlockPos b, List<Eye> eyes, Path dir, int past, int sky) throws IOException {
         System.setProperty("java.awt.headless", "true");
         Files.createDirectories(dir);
-        final int past = 8;                                      // how far out of the room can be seen through its doors
         BlockPos min = new BlockPos(Math.min(a.getX(), b.getX()) - past, Math.min(a.getY(), b.getY()) - 3, Math.min(a.getZ(), b.getZ()) - past);
         BlockPos max = new BlockPos(Math.max(a.getX(), b.getX()) + past, Math.max(a.getY(), b.getY()) + 3, Math.max(a.getZ(), b.getZ()) + past);
         Pen pen = new Pen(level, min, max);
@@ -127,7 +131,7 @@ public final class CradleViews {
                 for (int i = 0; i < W; i++) {
                     double r = (i + 0.5 - W / 2.0) / (H / 2.0) * half, u = (H / 2.0 - j - 0.5) / (H / 2.0) * half;
                     double f = cp - u * sp, up = sp + u * cp;       // ahead and up, before turning
-                    rgb[j * W + i] = ray(cells, light, nx, ny, nz, eye, new double[]{f * sy - r * cy, up, f * cy + r * sy});
+                    rgb[j * W + i] = ray(cells, light, nx, ny, nz, sky, eye, new double[]{f * sy - r * cy, up, f * cy + r * sy});
                 }
             });
             BufferedImage img = new BufferedImage(W, H, BufferedImage.TYPE_INT_RGB);
@@ -169,7 +173,7 @@ public final class CradleViews {
         return new int[]{want.getX(), want.getY(), want.getZ()};
     }
 
-    private static int ray(Sight[][] cells, float[] light, int nx, int ny, int nz, double[] o, double[] d) {
+    private static int ray(Sight[][] cells, float[] light, int nx, int ny, int nz, int sky, double[] o, double[] d) {
         int[] n = {nx, ny, nz}, c = {(int) Math.floor(o[0]), (int) Math.floor(o[1]), (int) Math.floor(o[2])}, step = new int[3];
         double[] next = new double[3], per = new double[3];
         for (int k = 0; k < 3; k++) {
@@ -179,7 +183,7 @@ public final class CradleViews {
         }
         double in = 0;
         while (true) {
-            for (int k = 0; k < 3; k++) if (c[k] < 0 || c[k] >= n[k]) return 0x0C0C10;
+            for (int k = 0; k < 3; k++) if (c[k] < 0 || c[k] >= n[k]) return sky;
             int cell = (c[1] * nz + c[2]) * nx + c[0];
             Sight[] all = cells[cell];
             if (all != null) {
@@ -231,7 +235,7 @@ public final class CradleViews {
             }
             int k = next[0] < next[1] ? next[0] < next[2] ? 0 : 2 : next[1] < next[2] ? 1 : 2;
             in = next[k];
-            if (in > 70) return 0x0C0C10;
+            if (in > 70) return sky;
             next[k] += per[k];
             c[k] += step[k];
         }
