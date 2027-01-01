@@ -37,6 +37,7 @@ public final class CradleRoomChecks {
     static void add(Map<String, Supplier<CradleLab.Check>> to) {
         com.tmac2k.allclear.cradle.rooms.Lifts.checks(to);
         com.tmac2k.allclear.cradle.rooms.Tunneler.checks(to);
+        com.tmac2k.allclear.cradle.rooms.ReactorHall.checks(to);
         for (String id : CradleRooms.SPECS.keySet()) {
             to.put("room-" + id, () -> new Report(id, Rotation.NONE));
             to.put("turned-" + id, () -> new Report(id, Rotation.CLOCKWISE_90));

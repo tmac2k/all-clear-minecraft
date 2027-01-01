@@ -1,6 +1,7 @@
 package com.tmac2k.allclear.cradle.rooms;
 
 import com.tmac2k.allclear.cradle.CradleControls.How;
+import com.tmac2k.allclear.cradle.CradleLab;
 import com.tmac2k.allclear.cradle.CradlePlan;
 import com.tmac2k.allclear.cradle.CradlePlan.Box;
 import com.tmac2k.allclear.cradle.CradleRooms;
@@ -11,6 +12,9 @@ import com.tmac2k.allclear.cradle.kit.Props;
 import com.tmac2k.allclear.cradle.kit.Shells;
 import com.tmac2k.allclear.worldgen.Builder;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -18,6 +22,10 @@ import net.minecraft.server.network.Filterable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.item.DyeColor;
 
 /**
  * H3, Reactor Hall. Its card is in docs/cradle/rooms.md. A still pool with a round island and the cold reactor shell on it; a
@@ -40,7 +48,7 @@ public final class ReactorHall {
             .target("bridge", 29, 15, 157).target("island", 35, 15, 157).target("inside the shell", 41, 16, 157).target("crane switch", 24, 15, 155)
             .target("gallery north-west", 22, 24, 142).target("gallery north", 45, 24, 137).target("gallery south-east", 60, 24, 176).target("crane cabin", 59, 24, 138)
             .target("pumps", 59, 14, 169).target("fuel hoist", 59, 14, 149)
-            .view("bridge", 23, 14, 157, 41, 19, 157).view("gallery", 22, 24, 176, 45, 22, 152).view("pumps", 55, 14, 172, 61, 16, 169);
+            .view("bridge", 23, 14, 157, 41, 19, 157).view("gallery", 22, 24, 176, 45, 22, 152).view("pumps", 55, 14, 172, 61, 16, 169).view("shell", 35, 15, 157, 41, 17, 157);
 
     private ReactorHall() {}
 
@@ -92,16 +100,17 @@ public final class ReactorHall {
             h.set(24, 11, 141 + i, FROG).set(58, 11, 141 + i, FROG).set(25 + i, 11, 140, FROG).set(25 + i, 11, 174, FROG);
         }
         // The low rail on the orange line: a copper bar between dark posts. Open at the bridge, the stair foot and one spot to climb out.
-        for (int z = 140; z <= 174; z++) {
-            if (z > 144 && (z < 155 || z > 159) && (z < 164 || z > 173)) h.set(24, 14, z, z % 4 == 0 ? "minecraft:polished_blackstone_wall" : "minecraft:lightning_rod[facing=south]");
-            h.set(58, 14, z, z % 4 == 0 ? "minecraft:polished_blackstone_wall" : "minecraft:lightning_rod[facing=south]");
+        String post = "minecraft:polished_blackstone_wall";
+        for (int z = 141; z <= 173; z++) {
+            if (z > 144 && (z < 155 || z > 159) && z < 163) h.set(24, 14, z, z % 5 == 0 ? post : "minecraft:lightning_rod[facing=south]");
+            h.set(58, 14, z, z % 5 == 0 ? post : "minecraft:lightning_rod[facing=south]");
         }
         for (int x = 25; x <= 57; x++) {
-            h.set(x, 14, 140, x % 4 == 0 ? "minecraft:polished_blackstone_wall" : "minecraft:lightning_rod[facing=east]");
-            if (x < 40 || x > 42) h.set(x, 14, 174, x % 4 == 0 ? "minecraft:polished_blackstone_wall" : "minecraft:lightning_rod[facing=east]");
+            String rail = x == 29 || x == 34 || x == 39 || x == 43 || x == 48 || x == 53 ? post : "minecraft:lightning_rod[facing=east]";
+            if (x != 54) h.set(x, 14, 140, rail);
+            if (x < 40 || x > 42) h.set(x, 14, 174, rail);
         }
-        h.set(54, 14, 140, "minecraft:air").set(24, 14, 163, "minecraft:air");
-        for (int[] p : new int[][]{{57, 140}, {58, 140}, {58, 173}, {58, 174}, {57, 174}, {43, 174}, {24, 174}}) h.set(p[0], 14, p[1], "minecraft:polished_blackstone_wall");
+        for (int x : new int[]{24, 58}) for (int z : new int[]{140, 174}) h.set(x, 14, z, post);
     }
 
     // ---------------------------------------------------------------- walls
@@ -149,20 +158,9 @@ public final class ReactorHall {
     /** The inspection walk: three wide at y 24, a yellow edge and rail. Over the door it steps out, so the way in stays clear. */
     private static void gallery(Kit w, int s) {
         for (int u = 1; u <= 41; u++) {
-            boolean door = s == 0 && u <= 7;
-            if (s == 3 && u >= 40) continue;
-            if (door) {
-                if (u > 4 && u % 7 != 0) w.set(u, 9, 1, "createdeco:industrial_iron_sheet_metal");
-                if (u > 4) w.set(u, 9, 2, DSLAB + "[type=top]");
-                w.set(u, 9, 3, DSLAB + "[type=top]").set(u, 9, 4, YELLOW);
-                if (u >= 4) w.set(u, 10, 4, PANE + "[east=true,west=true]");
-                continue;
-            }
             if (u % 7 != 0) w.set(u, 9, 1, "createdeco:industrial_iron_sheet_metal").set(u, 9, 2, DSLAB + "[type=top]");
-            if (u >= 3 && u <= 39) {
-                w.set(u, 9, 3, YELLOW);
-                if (!(s == 3 && u >= 38)) w.set(u, 10, 3, u % 7 == 0 ? IRON : PANE + "[east=true,west=true]");
-            } else if (!(s == 3 && u > 37)) w.set(u, 9, 3, DSLAB + "[type=top]");
+            if (u >= 3 && u <= 39) w.set(u, 9, 3, YELLOW).set(u, 10, 3, u % 7 == 0 ? IRON : PANE + "[east=true,west=true]");
+            else w.set(u, 9, 3, DSLAB + "[type=top]");
         }
         for (int k = 1; k <= 5; k++) w.set(7 * k, 8, 2, "allclear:hull_plate_dark_stairs[facing=north,half=top]");
         for (int k = 0; k < 6; k++) {
@@ -189,20 +187,20 @@ public final class ReactorHall {
 
     /** The airlock's door is six over the floor: a landing inside it, and steps down to the west walk. */
     private static void door(Kit north, Kit h) {
-        north.air(1, 6, -1, 4, 9, 2).fill(1, 5, 0, 4, 5, 0, "minecraft:orange_concrete");
+        north.air(1, 6, -1, 4, 8, 2).fill(1, 5, 0, 4, 5, 0, "minecraft:orange_concrete");
         // Open two blocks past the door, so the reactor is not behind a post.
-        north.air(5, 6, 0, 6, 9, 1).fill(5, 5, 0, 6, 5, 0, ORANGE);
-        north.fill(0, 6, 0, 0, 10, 0, ORANGE).fill(1, 10, 0, 6, 10, 0, ORANGE);
-        Lights.sign(north.to(3, 10, 1), "REACTOR HALL");
+        north.air(5, 6, 0, 6, 8, 1).fill(5, 5, 0, 6, 5, 0, ORANGE);
+        north.fill(0, 6, 0, 0, 9, 0, ORANGE).fill(1, 9, 0, 6, 9, 0, ORANGE).set(5, 8, 0, ORANGE);
+        Lights.sign(north.to(5, 8, 1), "REACTOR HALL");
         h.fill(21, 19, 136, 24, 19, 138, "minecraft:polished_andesite").fill(21, 19, 137, 24, 19, 137, "minecraft:light_gray_concrete");
         h.fill(21, 18, 136, 24, 18, 136, "allclear:hull_plate_dark_stairs[facing=north,half=top]");
         h.fill(25, 19, 136, 26, 19, 138, "minecraft:polished_andesite").fill(27, 19, 138, 27, 19, 139, IRON).fill(27, 20, 138, 27, 20, 139, "connectedglass:borderless_glass_pane[north=true,south=true]|minecraft:glass_pane[north=true,south=true]");
         h.fill(24, 19, 139, 26, 19, 139, IRON).fill(24, 20, 139, 26, 20, 139, "connectedglass:borderless_glass_pane[east=true,west=true]|minecraft:glass_pane[east=true,west=true]");
         for (int i = 0; i < 5; i++) {
             h.fill(21, 18 - i, 139 + i, 23, 18 - i, 139 + i, "allclear:hull_plate_dark_stairs[facing=north,half=bottom]");
-            if (i < 4) h.fill(21, 17 - i, 139 + i, 23, 17 - i, 139 + i, "allclear:hull_plate_dark_stairs[facing=south,half=top]");
         }
                 h.fill(24, 14, 138, 24, 18, 138, "create:metal_girder[axis=y]");
+        for (int x : new int[]{21, 23}) h.fill(x, 14, 140, x, 16, 140, "create:metal_girder[axis=y]");
     }
 
     // ---------------------------------------------------------------- island and shell
@@ -226,14 +224,16 @@ public final class ReactorHall {
         }
         h.air(37, 16, 157, 37, 17, 157);
         h.set(36, 15, 157, DSLAB + "[type=bottom]");
-        // The marked floor: orange cloth where fuel goes, a lit strip where each control rod sits on top of it.
-        for (int x = 39; x <= 43; x += 2) for (int z = 155; z <= 159; z += 2) {
-            if ((x + z) % 4 == 0) h.set(x, 16, z, "allclear:light_strip_orange[facing=up,across=false]");
-            else h.set(x, 16, z, "minecraft:orange_carpet");
-        }
-        h.set(41, 22, 157, "minecraft:lantern[hanging=true]");
-        for (int x : new int[]{39, 43}) for (int z : new int[]{155, 159}) h.fill(x, 19, z, x, 22, z, "minecraft:chain[axis=y]").set(x, 18, z, "minecraft:ochre_froglight");
-        for (int x = 39; x <= 43; x += 2) for (int z : new int[]{154, 160}) h.set(x, 16, z, "allclear:light_strip_orange[facing=up,across=true]");
+        // The marked floor, and nothing else inside: a formed reactor allows only fuel and rods in here.
+        for (int x = 39; x <= 43; x += 2) for (int z = 155; z <= 159; z += 2) h.set(x, 15, z, GLASS).set(x, 14, z, FROG);   // lit glass in the floor: nothing in the way of a rod
+        // It glows through the glass: lamps let into the island all round, and strips on the lid.
+        for (int i = 38; i <= 44; i += 2) h.set(i, 14, 152, FROG).set(i, 14, 162, FROG).set(36, 14, i + 116, FROG).set(46, 14, i + 116, FROG);
+        for (int x = 38; x <= 44; x++) h.set(x, 24, 157, "allclear:light_strip_orange[facing=up,across=false]");
+        // Glowing bars on the outside of three faces read as rods from the door; the inside stays empty.
+        for (int i = 39; i <= 43; i += 2) h.fill(i, 18, 152, i, 21, 152, "allclear:light_strip_orange[facing=north,across=false]").fill(i, 18, 162, i, 21, 162, "allclear:light_strip_orange[facing=south,across=false]")
+                .fill(46, 18, i + 116, 46, 21, i + 116, "allclear:light_strip_orange[facing=east,across=false]");
+        // 2: what to do, at the opening.
+        Lights.sign(Kit.at(h.b, 36, 17, 156, Direction.WEST), "FUEL ROD STACKS/ON LIT GLASS/CONTROL ROD/ON TOP");
         // Short rod drives on the lid.
         for (int x = 39; x <= 43; x += 2) for (int z = 155; z <= 159; z += 4) h.set(x, 24, z, IRON).set(x, 25, z, "minecraft:lightning_rod[facing=up]");
     }
@@ -341,7 +341,7 @@ public final class ReactorHall {
         Props.draw("gas-bottles", w[1].to(23, 0, 1), 0);
         Props.draw("hose-reel", w[1].to(39, 0, 1), 0);
         Props.draw("gauge-stand", w[2].to(9, 0, 1), 1);
-        Props.draw("sweeping", w[2].to(16, 0, 1), 0);
+        Props.draw("sweeping", w[2].to(16, 0, 1), 1);
         Props.draw("bench-seat", w[2].to(23, 0, 1), 2);
         Props.draw("tool-cart", w[2].to(30, 0, 1), 1);
         Props.draw("fire-point", w[2].to(36, 0, 1), 0);
@@ -364,20 +364,86 @@ public final class ReactorHall {
         h.fill(23, 36, 157, 59, 36, 157, YELLOW).fill(23, 37, 157, 59, 37, 157, DSLAB + "[type=bottom]");
         for (int x = 25; x <= 57; x += 4) h.set(x, 36, 157, "chipped:hazard_yellow_concrete|" + YELLOW);
         h.fill(40, 35, 156, 42, 35, 158, DARK).fill(40, 36, 156, 42, 36, 156, YELLOW).fill(40, 36, 158, 42, 36, 158, YELLOW);
-        h.set(41, 34, 157, "create:rope_pulley[axis=x]").fill(41, 31, 157, 41, 33, 157, "minecraft:chain[axis=y]").set(41, 30, 157, "minecraft:grindstone[face=ceiling,facing=south]");
-        for (int[] p : new int[][]{{39, 157}, {43, 157}, {41, 155}, {41, 159}}) {
-            int y = p[0] == 41 ? 35 : 35;
-            h.set(p[0], 35, p[1], DARK);
-            h.shows(p[0], y - 1, p[1], ON, LAMP + "[facing=down,lit=false,inverted=false]", LAMP + "[facing=down,lit=true,inverted=true]");
-        }
+        h.set(41, 34, 157, "create:rope_pulley[axis=x]").fill(41, 31, 157, 41, 33, 157, "minecraft:chain[axis=y]").set(41, 30, 157, IRON).set(41, 29, 157, "minecraft:grindstone[face=ceiling,facing=south]");
+        String[][] lamps = {{"40", "157", "west"}, {"42", "157", "east"}, {"41", "156", "north"}, {"41", "158", "south"}};
+        for (String[] l : lamps) h.shows(Integer.parseInt(l[0]), 30, Integer.parseInt(l[1]), ON, LAMP + "[facing=" + l[2] + ",lit=false,inverted=false]", LAMP + "[facing=" + l[2] + ",lit=true,inverted=true]");
     }
 
     // ---------------------------------------------------------------- five finds
 
     private static void finds(Builder b, Kit h) {
-        h.lay(30, 11, 150, "minecraft:gold_nugget", 1);                    // the coin in the pool
-        h.lay(23, 39, 150, "minecraft:paper", 3);                          // the paper bird, high on a rib
+        h.lay(25, 11, 151, "minecraft:gold_nugget", 1);                    // the coin in the pool
+        h.set(25, 12, 150, "farmersdelight:canvas_wall_sign[facing=east,waterlogged=true]").write(25, 12, 150, "LOGGED AS/DEBRIS", DyeColor.BLACK, false);
+        h.lay(22, 36, 150, "minecraft:paper", 3);                          // the paper bird, on the crane rail
         Lights.note(Kit.at(b, 46, 15, 157, Direction.EAST), "T.");         // the last weld
         h.set(28, 26, 177, "allclear:light_strip_white[facing=north,across=false]");   // the only spare he had
+    }
+
+    // ---------------------------------------------------------------- the reactor check
+
+    public static void checks(Map<String, Supplier<CradleLab.Check>> to) {
+        to.put("reactor-hall", Finish::new);
+    }
+
+    /** Draws the hall, then does only what a player would to the shell, and sees the reactor form. */
+    private static final class Finish implements CradleLab.Check {
+        private BlockPos origin;
+        private String added = "";
+
+        /** A lab spot as the lab's hands take it. */
+        private BlockPos rel(CradleLab lab, int x, int y, int z) { return origin.offset(x, y, z).subtract(lab.at); }
+
+        private String id(CradleLab lab, int x, int y, int z) {
+            BlockPos p = rel(lab, x, y, z);
+            return lab.id(p.getX(), p.getY(), p.getZ());
+        }
+
+        private void put(CradleLab lab, int x, int y, int z, String what) {
+            BlockPos p = rel(lab, x, y, z);
+            lab.put(p.getX(), p.getY(), p.getZ(), what);
+        }
+
+        private boolean formed(CradleLab lab) throws ReflectiveOperationException {
+            BlockPos p = rel(lab, 37, 15, 153);
+            var be = lab.be(p.getX(), p.getY(), p.getZ());
+            Object m = be.getClass().getMethod("getMultiblock").invoke(be);
+            return (boolean) m.getClass().getMethod("isFormed").invoke(m);
+        }
+
+        @Override
+        public void start(CradleLab lab) {
+            origin = lab.at.atY(0).offset(-(X0 & ~15), 0, -(Z0 & ~15));
+            BlockPos a = rel(lab, X0 - 4, 0, Z0 - 4), b = rel(lab, X1 + 4, 0, Z1 + 4);
+            lab.hold(a.getX(), a.getZ(), b.getX(), b.getZ());
+        }
+
+        @Override
+        public String tick(CradleLab lab, int t) throws ReflectiveOperationException {
+            if (t == 1) for (int cx = origin.getX() + X0 - 3 >> 4; cx <= origin.getX() + X1 + 3 >> 4; cx++)
+                for (int cz = origin.getZ() + Z0 - 3 >> 4; cz <= origin.getZ() + Z1 + 3 >> 4; cz++) {
+                    ChunkPos c = new ChunkPos(cx, cz);
+                    CradleRooms.room(Builder.live(lab.level, new BoundingBox(c.getMinBlockX(), lab.level.getMinBuildHeight(), c.getMinBlockZ(), c.getMaxBlockX(), lab.level.getMaxBuildHeight() - 1, c.getMaxBlockZ()), origin, Rotation.NONE), "H3");
+                }
+            if (t == 100) {
+                if (formed(lab)) return "FAIL it formed before anybody touched it";
+                int missing = 0, strange = 0;
+                for (int x = 0; x < 9; x++) for (int y = 0; y < 9; y++) for (int z = 0; z < 9; z++) {
+                    boolean shell = x % 8 == 0 || y % 8 == 0 || z % 8 == 0, mark = x % 2 == 0 && z % 2 == 0 && y == 1;
+                    String is = id(lab, 37 + x, 15 + y, 153 + z);
+                    if (shell && is.equals("minecraft:air")) {
+                        missing++;
+                        put(lab, 37 + x, 15 + y, 153 + z, GLASS);
+                    } else if (!shell && !mark && !is.equals("minecraft:air")) strange++;
+                }
+                for (int x = 39; x <= 43; x += 2) for (int z = 155; z <= 159; z += 2) {
+                    for (int y = 16; y <= 21; y++) put(lab, x, y, z, "mekanismgenerators:fission_fuel_assembly");
+                    put(lab, x, 22, z, "mekanismgenerators:control_rod_assembly");
+                }
+                for (int x : new int[]{39, 43}) for (int y : new int[]{16, 17}) put(lab, x, y, 153, "mekanismgenerators:fission_reactor_port");
+                added = missing + " reactor glass for the shell, 54 fuel assemblies, 9 control rods, 4 ports; " + strange + " other things inside";
+            }
+            if (t < 500) return null;
+            return (formed(lab) ? "PASS formed with " : "FAIL did not form with ") + added;
+        }
     }
 }
