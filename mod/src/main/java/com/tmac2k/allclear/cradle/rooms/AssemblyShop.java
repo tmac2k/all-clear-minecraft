@@ -222,11 +222,11 @@ public final class AssemblyShop {
 
     private static void belt(Kit h) {
         h.set(57, 70, 98, IRON).set(75, 70, 98, IRON);
-        // A step over the belt, in line with the door.
-        h.set(67, 70, 99, "allclear:hull_plate_dark_stairs[facing=north,half=bottom]").set(67, 70, 97, "allclear:hull_plate_dark_stairs[facing=south,half=bottom]");
-        h.set(67, 71, 98, "allclear:hull_plate_dark_slab[type=bottom]");
+        // A step over the belt, beside the way in, clear of the sight of the wall.
+        h.set(71, 70, 99, "allclear:hull_plate_dark_stairs[facing=north,half=bottom]").set(71, 70, 97, "allclear:hull_plate_dark_stairs[facing=south,half=bottom]");
+        h.set(71, 71, 98, "allclear:hull_plate_dark_slab[type=bottom]");
         // Held by a post behind the belt.
-        h.fill(68, 70, 97, 68, 71, 97, GIRDER + "[axis=y]").set(68, 71, 98, "allclear:hull_plate_dark_slab[type=bottom]");
+        h.fill(72, 70, 97, 72, 71, 97, GIRDER + "[axis=y]").set(72, 71, 98, "allclear:hull_plate_dark_slab[type=bottom]");
         h.set(62, 70, 99, "farmersdelight:black_canvas_sign[rotation=0]|minecraft:dark_oak_sign[rotation=0]").write(62, 70, 99, "1 PRESS/IRON INGOTS TO/IRON PLATES", net.minecraft.world.item.DyeColor.ORANGE, true);
         Lights.sign(h.to(57, 71, 99), "IRON STOCK");
         Lights.sign(h.to(75, 71, 99), "IRON PLATES");
@@ -280,14 +280,12 @@ public final class AssemblyShop {
         h.set(57, 71, 104, "minecraft:light_weighted_pressure_plate").lay(57, 71, 104, "create:cogwheel", 1);
         h.lay(57, 71, 105, "minecraft:spyglass", 3);
         h.set(57, 71, 107, "supplementaries:candle_holder_orange[candles=3,face=floor,lit=true]|minecraft:orange_candle[candles=3,lit=true]");
-        // The bird, half finished, on the bench: a copper body and head, one wing made and the other still a bare frame.
+        // The bird, half finished, on the bench and looking into the room: a copper body, a beak, one wing made and the other still a bare frame.
         h.set(59, 70, 104, "minecraft:smooth_stone_slab[type=top]").set(59, 70, 105, IRON).set(59, 70, 106, "minecraft:smooth_stone_slab[type=top]");
-        h.set(59, 71, 105, "minecraft:waxed_cut_copper_stairs[facing=south,half=top]").set(59, 72, 105, "minecraft:polished_blackstone_button[face=floor,facing=east]");
-        h.set(59, 71, 104, "minecraft:waxed_copper_trapdoor[facing=north,open=true,half=bottom]|minecraft:iron_trapdoor[facing=north,open=true]");
-        h.set(59, 71, 106, "minecraft:iron_bars[north=true]");
+        h.fill(58, 70, 104, 58, 70, 106, "minecraft:smooth_stone_slab[type=top]").set(58, 71, 105, "minecraft:waxed_cut_copper_slab[type=bottom]").set(59, 71, 105, "minecraft:lightning_rod[facing=east]");
+        h.set(58, 71, 104, "minecraft:waxed_copper_trapdoor[facing=north,open=true,half=bottom]|minecraft:iron_trapdoor[facing=north,open=true]").set(58, 71, 106, "minecraft:iron_trapdoor[facing=south,open=true]");
         // Beside it the 13 mm spanner, and what is still to go in.
-        h.set(58, 70, 105, "minecraft:smooth_stone_slab[type=top]").lay(58, 71, 105, "create:wrench", 2);
-        h.set(58, 70, 104, "minecraft:smooth_stone_slab[type=top]").lay(58, 71, 104, "create:precision_mechanism", 0);
+        h.lay(59, 71, 104, "create:precision_mechanism", 0).lay(59, 71, 106, "create:wrench", 2);
         h.set(58, 70, 107, "create:brown_seat");
         // Three failed birds, each on its own bin.
         for (int x = 59; x <= 61; x++) h.set(x, 70, 107, "chipped:metal_barrel[facing=up]");
@@ -319,12 +317,12 @@ public final class AssemblyShop {
         h.set(57, 70, 100, IRON).set(57, 71, 100, "minecraft:heavy_weighted_pressure_plate").set(57, 70, 101, SLAB + "[type=bottom]").set(58, 70, 100, "minecraft:iron_trapdoor[half=bottom]");
         h.set(74, 70, 97, IRON).set(74, 71, 97, "minecraft:heavy_weighted_pressure_plate").set(75, 70, 97, "chipped:metal_barrel[facing=up]").put(75, 70, 97, "alltheores:iron_plate*9");
         // The product, by the door.
-        Works.sample(h.to(73, 70, 107), "minecraft:iron_ingot", true, false);
-        Works.sample(h.to(75, 70, 107), "alltheores:iron_plate", false, false);
-        h.set(74, 70, 107, IRON);
-        Lights.sign(h.to(74, 70, 108), "THIS ROOM MAKES/IRON PLATES");
-        Lights.sign(h.to(73, 70, 108), "GOES IN/IRON INGOTS");
-        Lights.sign(h.to(75, 70, 108), "COMES OUT/IRON PLATES");
+        Works.sample(h.to(70, 70, 105), "minecraft:iron_ingot", true, false);
+        Works.sample(h.to(72, 70, 105), "alltheores:iron_plate", false, false);
+        h.set(71, 70, 105, IRON);
+        Lights.sign(h.to(71, 70, 106), "THIS ROOM MAKES/IRON PLATES");
+        Lights.sign(h.to(70, 70, 106), "GOES IN/IRON INGOTS");
+        Lights.sign(h.to(72, 70, 106), "COMES OUT/IRON PLATES");
     }
 
     // ---------------------------------------------------------------- the line
