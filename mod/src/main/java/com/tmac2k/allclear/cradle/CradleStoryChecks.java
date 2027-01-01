@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.Rotation;
 public final class CradleStoryChecks {
     private CradleStoryChecks() {}
 
-    static final class Events implements Check {
+    public static final class Events implements Check {
         static final Rotation R = Rotation.CLOCKWISE_90;
         private final List<String> bad = new ArrayList<>();
         private BlockPos origin;

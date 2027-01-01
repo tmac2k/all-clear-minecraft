@@ -310,6 +310,7 @@ public final class AssemblyShop {
         Props.draw("spares-rack", north.to(19, 0, 1), 1);
         Props.draw("tool-wall", east.to(4, 0, 1), 1);
         Props.draw("tool-cart", h.to(74, 70, 96), 0);
+        Lights.sign(h.to(74, 70, 98), "HADDAD'S CART/press work:/parts in the/barrel by it");
         Props.draw("pipe-rack", west.to(8, 0, 1), 0);
         Props.draw("gas-bottles", east.to(19, 0, 1), 0);
         h.set(78, 72, 107, PALE);                                   // behind the cylinders' fire mark
@@ -360,7 +361,7 @@ public final class AssemblyShop {
         h.set(62, 72, 98, "create:mechanical_press[facing=east]");
         // The belt: stock in at the west end, sheets out at the east.
         for (int x = 58; x <= 74; x++) h.set(x, 70, 98, "create:belt[facing=east,slope=horizontal,casing=false,part=" + (x == 58 ? "start" : x == 74 ? "end" : x == 61 ? "pulley" : "middle") + "]");
-        Works.drawer(h.to(57, 71, 98), 1, true, "minecraft:iron_ingot*8192");
+        Works.drawer(h.to(57, 71, 98), 1, true, "minecraft:iron_ingot*128");
         upgrade(h, FEED);
         h.set(58, 71, 98, "create:andesite_belt_funnel[facing=east,shape=pushing]");
         h.set(74, 71, 98, "create:andesite_belt_funnel[facing=west,shape=retracted]");

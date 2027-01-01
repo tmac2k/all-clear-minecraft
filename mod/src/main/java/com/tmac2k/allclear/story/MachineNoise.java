@@ -291,6 +291,9 @@ public final class MachineNoise {
         BlockPos m = BlockPos.of(data.getLong(LOUDEST_KEY));
         if (!level.isLoaded(m) || m.distSqr(p.blockPosition()) > 128 * 128) return null;
         if (StewardOffer.watched(level, m, StewardOffer.PARTY)) return null;   // D1: never a machine at a watched base
+        // CRADLE-01: a machine in the lab is heard at the Ore Hall's front door.
+        BlockPos door = CradleDefence.frontDoor(level, m);
+        if (door != null) return door;
         return m;
     }
 

@@ -54,7 +54,7 @@ public final class CradleSiteChecks {
     public static class Site implements Check {
         CradleSite.Data d;
         List<ChunkPos> chunks;
-        int sited, ready;
+        int sited, ready, fed;
         double worst;
         @Nullable BlockPos hut;
 
@@ -85,7 +85,9 @@ public final class CradleSiteChecks {
             worst = Math.max(worst, lab.mspt());
             if (d.drawn.size() + d.skipped.size() < chunks.size()) return t > sited + 200_000 ? "FAIL only " + d.drawn.size() + " of " + chunks.size() + " chunks drawn" : null;
             if (ready == 0) ready = t;
-            if (t < ready + 100) return null;
+            if (t < ready + 100 || !d.whole.contains("X2:dam_feed") && t < ready + 2000) return null;
+            if (fed == 0) fed = t;
+            if (t < fed + 200) return null;
             CradleSite.on = false;
             int rooms = 0, belts = 0, wrong = 0;
             StringBuilder bad = new StringBuilder();
@@ -105,8 +107,17 @@ public final class CradleSiteChecks {
                     bad.append(' ').append(c.id()).append(' ').append(lab.level.getBlockState(in)).append('/').append(w);
                 }
             }
-            for (int z : new int[]{114, 118}) for (int x = 10; x <= 148; x++)
-                if (lab.level.getBlockState(d.origin.offset(new BlockPos(x, 68, z).rotate(d.rotation))).getBlock().getDescriptionId().equals("block.create.belt")) belts++;
+            StringBuilder gaps = new StringBuilder();
+            for (int z : new int[]{114, 118}) for (int x = 10, from = -1; x <= 149; x++) {
+                boolean there = x == 149 || lab.level.getBlockState(d.origin.offset(new BlockPos(x, 68, z).rotate(d.rotation))).getBlock().getDescriptionId().equals("block.create.belt");
+                if (there && x < 149) belts++;
+                if (!there && from < 0) from = x;
+                if (there && from >= 0) {
+                    gaps.append(" z").append(z).append(" x").append(from).append("..").append(x - 1);
+                    from = -1;
+                }
+            }
+            if (!gaps.isEmpty()) bad.append(" | trunk missing at").append(gaps).append(" | wholes not drawn:").append(CradleSite.WHOLE.stream().map(w -> w.id()).filter(i -> !d.whole.contains(i)).toList());
             // What it looks like from above and in section, for a person to judge.
             BlockPos a = d.origin.offset(new BlockPos(-30, 0, 70).rotate(d.rotation)), z = d.origin.offset(new BlockPos(160, 0, 156).rotate(d.rotation));
             try {

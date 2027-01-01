@@ -216,7 +216,7 @@ public final class DeepHall {
         for (int[] o : ore) {
             h.fill(o[0], o[1], 92, o[0], o[1], 94, "minecraft:deepslate").set(o[0], o[1], 95, "allclear:cradlite_ore");
         }
-        for (int[] o : new int[][]{{180, -30}, {184, -33}, {186, -37}, {156, -29}, {157, -38}}) h.fill(o[0], o[1], 92, o[0], o[1], 94, "minecraft:raw_copper_block").set(o[0], o[1], 95, "minecraft:raw_copper_block");
+        for (int[] o : new int[][]{{180, -30}, {184, -33}, {186, -37}, {156, -29}, {157, -38}}) h.fill(o[0], o[1], 92, o[0], o[1], 94, "minecraft:granite").set(o[0], o[1], 95, "minecraft:granite");
         for (int[] o : new int[][]{{183, -30}, {189, -35}, {152, -28}}) h.fill(o[0], o[1], 92, o[0], o[1], 94, "minecraft:raw_copper_block").set(o[0], o[1], 95, "minecraft:ochre_froglight");
         // A work lamp stood in the foot of the bore.
         Lights.lamp(h.to(168, -41, 93), Lamp.STAND, 0);

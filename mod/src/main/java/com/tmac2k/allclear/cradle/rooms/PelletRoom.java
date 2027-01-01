@@ -262,6 +262,9 @@ public final class PelletRoom {
         Lights.note(Kit.at(b, 56, 23, 108, Direction.NORTH), "Sefa  Pranab/Jun: very safe");
         h.set(57, 23, 108, WARM + "[facing=north,across=true]");
         h.set(59, 21, 108, "minecraft:potted_fern");
+        // Castillo's place (CrewJobs): her metals go in the barrel, the casing in the desk is the station.
+        h.set(59, 20, 108, "chipped:metal_barrel[facing=north]|minecraft:barrel[facing=north]");
+        Lights.sign(Kit.at(b, 59, 20, 107, Direction.NORTH), "CASTILLO'S DESK/4 lead ingots/1 hexium shard/in the barrel");
     }
 
     /** What stands in the two narrow ways beside the benches: low, and never in front of the cabinets. */

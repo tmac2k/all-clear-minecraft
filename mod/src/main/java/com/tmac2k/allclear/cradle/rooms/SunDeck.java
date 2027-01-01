@@ -132,7 +132,7 @@ public final class SunDeck {
         // What the squares are for, what joins and what is still to add: on the back of the middle, facing the court.
         Lights.sign(Kit.at(b, 77, 101, 79, Direction.SOUTH), "YOU ADD: SOLAR/NEUTRON/ACTIVATOR, ONE/ON EACH SQUARE");
         Lights.sign(Kit.at(b, 78, 101, 79, Direction.SOUTH), "WASTE IN: SIDE/OR BACK./POLONIUM OUT:/THE FRONT.");
-        Lights.sign(Kit.at(b, 80, 101, 79, Direction.SOUTH), "THE RISER JOINS/NOTHING. STUBS/ARE FOR SHOW.");
+        Lights.sign(Kit.at(b, 80, 101, 79, Direction.SOUTH), "THE RISER TUBE/COMES FROM THE/PELLET ROOM.");
         Lights.sign(Kit.at(b, 81, 101, 79, Direction.SOUTH), "YOU LAY THE/PRESSURIZED/TUBE: WASTE TO/EACH MACHINE.");
         // A look at what comes out.
         Works.sample(Kit.at(b, 86, 102, 76, Direction.SOUTH), "mekanism:pellet_polonium", false);

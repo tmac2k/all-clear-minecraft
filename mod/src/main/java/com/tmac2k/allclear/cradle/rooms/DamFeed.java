@@ -157,7 +157,6 @@ public final class DamFeed {
             for (String room : new String[]{"T4", "W6"}) for (var w : CradleRooms.SPECS.get(room).whole) w.draw().accept(all);
             for (var p : CradlePlan.PORTS) if (p.kind() == CradlePlan.Kind.SHAFT) CradleRooms.box(all, p.gap().x0(), p.gap().y0(), p.gap().z0(), p.gap().x0(), p.gap().y0(), p.gap().z1(), Kit.state("create:shaft[axis=z]"));
             for (var w : Trunk.wholes()) w.draw().accept(all);
-            for (var w : wholes()) w.draw().accept(all);
             for (BlockPos p : BlockPos.betweenClosed(10, 70, 110, 148, 101, 143)) {
                 String id = id(p);
                 if (id.matches("create:.*(shaft|gearbox|cogwheel|water_wheel|belt|chain_drive)")) drawn.put(p.immutable(), id);
@@ -167,7 +166,8 @@ public final class DamFeed {
         @Override
         public String tick(CradleLab lab, int t) {
             if (t == 1) draw();
-            if (t < 400) return null;
+            if (t == 200) for (var w : wholes()) w.draw().accept(live(-30, 98, 160, 158));      // as in the world: once the belts have settled
+            if (t < 600) return null;
             var bad = new ArrayList<String>();
             BlockPos port = new BlockPos(15, 74, 121), r = rel(port);
             int onZ = site.rotate(Direction.SOUTH).getAxisDirection().getStep();

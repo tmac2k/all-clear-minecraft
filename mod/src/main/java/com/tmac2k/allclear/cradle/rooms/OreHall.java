@@ -450,7 +450,7 @@ public final class OreHall {
         h.set(130, 76, Z, "create:chute[facing=down]").fill(130, 72, Z, 130, 74, Z, "create:chute[facing=down]");
 
         // The feed: raw iron for hours.
-        Works.drawer(h.to(114, 72, Z), 1, true, "minecraft:raw_iron*12000");
+        Works.drawer(h.to(114, 72, Z), 1, true, "minecraft:raw_iron*128");
         upgrade(h, 114, 72, Z);
         h.set(115, 72, Z, "create:andesite_belt_funnel[facing=east,shape=pushing]");
         // Three stores.

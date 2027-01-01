@@ -759,7 +759,7 @@ public final class StoryEvents {
             // inside the Pilgrim's hull: there they come from outside and have to get in.
             if (tunnels) {
                 BlockPos under = QuietEarth.openFloor(level, player.blockPosition(), 14, 30);
-                if (under != null && !com.tmac2k.allclear.world.WorldEvents.inWreck(level, under)) at = under;
+                if (under != null && !com.tmac2k.allclear.world.WorldEvents.inWreck(level, under) && !CradleDefence.room(level, under)) at = under;
             }
             boolean leader = withLeader && i == 0;
             RestlessEntity mob = leader ? StoryItems.PACKLEADER.get().spawn(level, at, MobSpawnType.EVENT)

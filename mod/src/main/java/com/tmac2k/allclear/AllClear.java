@@ -116,6 +116,7 @@ public class AllClear {
         com.tmac2k.allclear.cradle.CradleSite.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.cradle.CradleControls.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.story.CradleStory.register(NeoForge.EVENT_BUS);
+        com.tmac2k.allclear.story.CradleDefence.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.cradle.CradleLab.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.story.Guidance.register(NeoForge.EVENT_BUS);   // visor guidance: the objective card and marker
         com.tmac2k.allclear.story.UplinkTuning.register(NeoForge.EVENT_BUS);   // the Uplink tunes once the Quantum Computer and Assembler Matrix are built

@@ -94,6 +94,7 @@ public final class Shelter {
 
     /** Anything a Restless can get through, given time. */
     public static boolean clawable(BlockGetter level, BlockPos p, BlockState s) {
+        if (level instanceof net.minecraft.world.level.Level world && CradleDefence.keeps(world, p, s)) return false;
         return soft(level, p, s) || wooden(s);
     }
 

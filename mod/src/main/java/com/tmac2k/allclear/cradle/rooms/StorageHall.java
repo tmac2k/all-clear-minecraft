@@ -104,7 +104,7 @@ public final class StorageHall {
     private static final String[] LABELS = {"BOLTS", "SEALS", "FUSES", "FILTERS", "BEARINGS", "GASKETS", "LAMP GLASS", "CABLE ENDS",
             "VALVES", "SPRINGS", "BRUSHES", "GLOVES", "RIVETS", "WASHERS", "MISC", "MISC 2", "NOT MISC", "HOSE CLIPS"};
 
-    private static final String[][] STOCK = {{"minecraft:iron_ingot*32"}, {"minecraft:copper_ingot*32"}, {"create:shaft*24"}, {"create:cogwheel*16"},
+    private static final String[][] STOCK = {{"minecraft:iron_ingot*8"}, {"minecraft:copper_ingot*8"}, {"create:shaft*24"}, {"create:cogwheel*16"},
             {"minecraft:redstone*32"}, {"minecraft:coal*24"}, {"minecraft:string*16"}, {"minecraft:paper*32"}, {"minecraft:glass*24"},
             {"minecraft:torch*32"}, {"create:andesite_alloy*24"}, {"minecraft:iron_nugget*48"}};
     private static final String[] NAMES = {"IRON", "COPPER", "SHAFTS", "COGWHEELS", "REDSTONE", "COAL", "STRING", "PAPER", "GLASS", "TORCHES", "ALLOY", "NUGGETS"};

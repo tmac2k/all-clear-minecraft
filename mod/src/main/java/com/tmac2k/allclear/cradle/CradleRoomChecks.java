@@ -46,6 +46,7 @@ public final class CradleRoomChecks {
         to.put("trunk", () -> new TrunkLoop(Rotation.NONE));
         to.put("trunk-turned", () -> new TrunkLoop(Rotation.CLOCKWISE_90));
         com.tmac2k.allclear.cradle.rooms.DamFeed.checks(to);
+        com.tmac2k.allclear.cradle.rooms.Joins.checks(to);
         for (String id : CradleRooms.SPECS.keySet()) {
             to.put("room-" + id, () -> new Report(id, Rotation.NONE));
             to.put("turned-" + id, () -> new Report(id, Rotation.CLOCKWISE_90));

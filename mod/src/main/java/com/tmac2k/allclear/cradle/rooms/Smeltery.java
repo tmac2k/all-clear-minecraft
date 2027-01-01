@@ -372,8 +372,8 @@ public final class Smeltery {
             h.set(x, 71, 91, "minecraft:blast_furnace[facing=south]");
             h.set(x, 72, 91, "minecraft:hopper[facing=down,enabled=false]");
             h.set(x + 1, 71, 91, "minecraft:hopper[facing=west,enabled=false]");
-            store(h, x, 73, 91, "minecraft:raw_iron*3000");
-            store(h, x + 1, 72, 91, "minecraft:coal*500");
+            store(h, x, 73, 91, "minecraft:raw_iron*32");
+            store(h, x + 1, 72, 91, "minecraft:coal*16");
             // Stopped, these lock the hoppers; running, they are plain.
             h.shows(x, 69, 91, ON, "minecraft:redstone_block", BRICK);
             h.shows(x, 72, 90, ON, "minecraft:redstone_block", IRON);

@@ -283,6 +283,10 @@ public final class ComponentLab {
         c.set(118, 71, 143, "supplementaries:candle_holder_orange[candles=2,face=floor,lit=true]|minecraft:orange_candle[lit=true]");
         c.set(115, 70, 142, "bits_n_bobs:orange_chair[facing=south]|allclear:hull_plate_dark_slab");
         Props.draw("tool-wall", Kit.at(b, 119, 70, 138, Direction.WEST), 1);
+        // Mori's place: the orb at the end of the bench, what to leave in a barrel over it.
+        c.set(112, 70, 143, "powah:energizing_orb|minecraft:lodestone");
+        sign(b, 112, 72, 143, Direction.NORTH, "MORI'S BENCH/1 diamond/1 vigilite/redstone block");
+        c.set(112, 72, 144, "minecraft:black_concrete");
     }
 
     // ---------------------------------------------------------------- cable trays from the power port to booth and bench

@@ -183,8 +183,7 @@ public final class SortingRoom {
         // The shut hatch where the outgoing lane will go through.
         h.fill(251, 70, 108, 251, 72, 108, DARK);
         h.fill(250, 72, 109, 250, 73, 109, DARK).fill(250, 70, 109, 250, 71, 109, "minecraft:iron_bars");
-        Lights.sign(h.to(250, 72, 108).turned(Rotation.CLOCKWISE_180), "TO ORE HALL");
-        Lights.sign(h.to(250, 73, 108).turned(Rotation.CLOCKWISE_180), "NOT JOINED YET");
+        Lights.sign(h.to(250, 73, 108).turned(Rotation.CLOCKWISE_180), "TO THE/ORE HALL");
     }
 
     // ---------------------------------------------------------------- the control booth

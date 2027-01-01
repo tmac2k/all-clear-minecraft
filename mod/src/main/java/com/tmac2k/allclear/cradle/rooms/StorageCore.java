@@ -89,8 +89,8 @@ public final class StorageCore {
         h.set(141, 70, 125, "create:industrial_iron_block").set(141, 71, 125, "create:depot");
     }
 
-    private static final String[] STOCK = {"minecraft:cobblestone*64", "minecraft:clay_ball*48", "minecraft:string*24", "minecraft:iron_nugget*32", "minecraft:sand*40",
-            "minecraft:gravel*12", "minecraft:flint*9", "minecraft:coal*20", "minecraft:bone_meal*56", "minecraft:paper*5"};
+    private static final String[] STOCK = {"minecraft:cobblestone*64", "minecraft:clay_ball*48", "minecraft:string*24", "minecraft:iron_nugget*16", "minecraft:sand*40",
+            "minecraft:gravel*12", "minecraft:flint*9", "minecraft:coal*4", "minecraft:bone_meal*56", "minecraft:paper*5"};
 
     /** One column of the drawer walls: three drawers, a light over them. The hand is on the wall's lining, on the floor it stands on. */
     private static void column(Kit p, int x, int z, int floor) {

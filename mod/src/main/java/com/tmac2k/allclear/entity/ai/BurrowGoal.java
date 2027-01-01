@@ -145,6 +145,7 @@ public class BurrowGoal extends Goal {
      */
     public static boolean mayBreakAt(Entity breaker, BlockPos pos) {
         if (!(breaker.level() instanceof ServerLevel level)) return false;
+        if (com.tmac2k.allclear.story.CradleDefence.keeps(level, pos, level.getBlockState(pos))) return false;
         if (!net.neoforged.neoforge.event.EventHooks.canEntityGrief(level, breaker)) return false;
         var fake = FakePlayerFactory.get(level, BREAKER);
         fake.moveTo(breaker.getX(), breaker.getY(), breaker.getZ(), breaker.getYRot(), breaker.getXRot());

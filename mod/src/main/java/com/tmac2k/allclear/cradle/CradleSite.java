@@ -64,8 +64,13 @@ public final class CradleSite {
     // ---------------------------------------------------------------- saved
 
     public static final class Data extends SavedData {
+        /** When everything the dam drives was standing; only for this run of the game. */
+        long settled;
         @Nullable BlockPos origin;
         Rotation rotation = Rotation.NONE;
+
+        @Nullable public BlockPos origin() { return origin; }
+        public Rotation rotation() { return rotation; }
         final LongOpenHashSet drawn = new LongOpenHashSet(), skipped = new LongOpenHashSet();
         /** Belts and the like, put in whole: see {@link #WHOLE}. */
         final Set<String> whole = new HashSet<>();
@@ -273,6 +278,7 @@ public final class CradleSite {
         for (CradleSpec s : CradleRooms.SPECS.values()) WHOLE.addAll(s.whole);
         WHOLE.addAll(com.tmac2k.allclear.cradle.rooms.Trunk.wholes());
         WHOLE.addAll(com.tmac2k.allclear.cradle.rooms.DamFeed.wholes());
+        WHOLE.addAll(com.tmac2k.allclear.cradle.rooms.Joins.wholes());
         for (var l : CradlePlan.LIFTS) if (l.people()) WHOLE.add(new Whole("lift_" + l.id(), com.tmac2k.allclear.cradle.rooms.Lifts.area(l), b -> com.tmac2k.allclear.cradle.rooms.Lifts.whole(b, l)));
     }
 
@@ -342,6 +348,17 @@ public final class CradleSite {
 
     }
 
+    /** Whether every stretch of the trunk has become one belt, which it does on its first turn of the clock, wherever the player stands. */
+    private static boolean settled(ServerLevel level, Data d) {
+        for (int z : new int[]{114, 118}) for (int x = 10; x <= 148; x++) {
+            BlockPos p = d.origin.offset(new BlockPos(x, 68, z).rotate(d.rotation));
+            if (!level.isLoaded(p)) return false;
+            var be = level.getBlockEntity(p);
+            if (be != null && level.getBlockState(p).getBlock().getDescriptionId().equals("block.create.belt") && be.saveWithoutMetadata(level.registryAccess()).getInt("Length") == 0) return false;
+        }
+        return true;
+    }
+
     static void draw(ServerLevel level, Data d) {
         List<ChunkPos> todo = new ArrayList<>();
         for (ChunkPos c : footprint(d.origin, d.rotation)) {
@@ -364,6 +381,12 @@ public final class CradleSite {
         }
         for (Whole w : WHOLE) {
             if (d.whole.contains(w.id())) continue;
+            if (w.id().equals("X2:dam_feed")) {
+                // The dam's turning comes last, and ten seconds after the rest: a belt just laid is not one belt yet, and breaks if it is turned.
+                if (WHOLE.stream().anyMatch(o -> o != w && o.area().x1() <= 150 && !d.whole.contains(o.id()))) continue;
+                if (d.settled == 0) d.settled = level.getGameTime();
+                if (level.getGameTime() < d.settled + 200 || level.getGameTime() % 20 >= 5 || !settled(level, d)) continue;
+            }
             BlockPos a = d.origin.offset(new BlockPos(w.area().x0(), 0, w.area().z0()).rotate(d.rotation)), b = d.origin.offset(new BlockPos(w.area().x1(), 0, w.area().z1()).rotate(d.rotation));
             boolean ready = true, spoilt = false;
             for (int cx = Math.min(a.getX(), b.getX()) >> 4; cx <= Math.max(a.getX(), b.getX()) >> 4; cx++)
