@@ -210,6 +210,8 @@ public final class CradleRoomChecks {
             lab.use(r.getX(), r.getY(), r.getZ(), Direction.UP);
         }
 
+        private boolean plate(BlockPos p) { return lab.level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.BasePressurePlateBlock; }
+
         private static int differ(Map<BlockPos, net.minecraft.world.level.block.state.BlockState> a, Map<BlockPos, net.minecraft.world.level.block.state.BlockState> b) {
             return (int) a.entrySet().stream().filter(e -> !e.getValue().equals(b.get(e.getKey()))).count();
         }
@@ -232,7 +234,13 @@ public final class CradleRoomChecks {
             int s = t - from;
             if (!skip && s == 0) {
                 before = CradleControls.shown(lab.level, in);
-                hit(p);
+                if (!plate(p)) hit(p);
+            }
+            // A plate is stepped on, not clicked.
+            if (!skip && s < 5 && plate(p)) {
+                var foot = lab.hand();
+                foot.setPos(p.getX() + 0.5, p.getY() + 0.1, p.getZ() + 0.5);
+                CradleControls.stepped(lab.level, foot);
             }
             if (!skip && s == 8 && how == CradleControls.How.PRESS) after = CradleControls.shown(lab.level, in);
             if (!skip && s == 60) {

@@ -228,8 +228,20 @@ public final class CradleControls {
         turn(level, w.id, !was, e.getPos(), player);
     }
 
+    /** Presses the plate a player stands on, if it works a switch. Every tick, so that it stays down under them. */
+    public static void stepped(ServerLevel level, ServerPlayer p) {
+        Data d = Data.get(level);
+        BlockPos at = p.blockPosition();
+        Works w = d.works.get(at);
+        if (w == null || p.isSpectator() || !(level.getBlockState(at).getBlock() instanceof net.minecraft.world.level.block.BasePressurePlateBlock)) return;
+        d.pressed.put(w.id, PRESSED);
+        turn(level, w.id, true, at, p);
+    }
+
     private static void tick(ServerLevel level) {
         Data d = Data.get(level);
+        // A plate on the floor is pressed by whoever stands on it, and stays pressed until they step off.
+        if (!d.works.isEmpty()) for (ServerPlayer p : level.players()) stepped(level, p);
         if (!d.pressed.isEmpty()) {
             List<String> up = new ArrayList<>();
             d.pressed.replaceAll((id, t) -> t - 1);

@@ -8,10 +8,7 @@ import com.tmac2k.allclear.cradle.kit.Lights;
 import com.tmac2k.allclear.cradle.kit.Props;
 import com.tmac2k.allclear.cradle.kit.Works;
 import com.tmac2k.allclear.worldgen.Builder;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -19,7 +16,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.Filterable;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -28,8 +24,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * W10, Component Lab: Jun's. Its card is in docs/cradle/rooms.md, its finds in story.md.
@@ -53,10 +47,6 @@ public final class ComponentLab {
             GLASS = "create:framed_glass|minecraft:glass", BLOCKI = "create:industrial_iron_block|minecraft:gray_concrete",
             TRAY = "createdeco:industrial_iron_catwalk[bottom=false]|minecraft:iron_trapdoor[half=top]", CABLE = "factory_blocks:cables|minecraft:iron_bars",
             PLATE = "minecraft:light_weighted_pressure_plate", NOZZLE = "factory_blocks:old_vents|minecraft:iron_block", ROD = "minecraft:lightning_rod[facing=up]";
-
-    static {
-        NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post e) -> { if (e.getEntity() instanceof ServerPlayer p) Shower.walked(p); });
-    }
 
     private ComponentLab() {}
 
@@ -103,7 +93,8 @@ public final class ComponentLab {
         for (int x = 98; x <= 120; x++) for (int z = 123; z <= 144; z++)
             c.set(x, 78, z, x % 8 == 2 ? BEVEL : x % 8 == 6 ? "minecraft:smooth_quartz" : z % 4 == 1 ? "chipped:pegged_white_concrete|minecraft:white_concrete" : PALE);
         for (int z : new int[]{127, 131, 135, 139}) {
-            c.fill(99, 77, z, 119, 77, z, RIB);
+            c.fill(100, 77, z, 118, 77, z, "minecraft:smooth_quartz");
+            for (int x : new int[]{99, 119}) c.set(x, 77, z, RIB);
             for (int x : new int[]{99, 119}) c.set(x, 76, z, RIB);
             c.set(100, 76, z, GLOW + "[facing=down,across=true]").set(118, 76, z, GLOW + "[facing=down,across=true]");
         }
@@ -145,15 +136,15 @@ public final class ComponentLab {
         for (int x = 112; x <= 119; x++) for (int z = 128; z <= 137; z++) {
             boolean edge = x == 112 || x == 119 || z == 128 || z == 137;
             c.set(x, 69, z, edge ? RIB : "minecraft:smooth_quartz");
-            c.set(x, 75, z, edge ? RIB : PALE);
+            c.set(x, 75, z, edge ? "minecraft:smooth_quartz" : PALE);
             if (!edge) continue;
             boolean post = (x == 112 || x == 119) && (z == 128 || z == 137);
             if (x == 112 && (z == 131 || z == 133)) { c.fill(x, 70, z, x, 74, z, PALE); continue; }
             if (post) c.fill(x, 70, z, x, 74, z, RIB);
             else if (x == 119) c.fill(x, 70, z, x, 74, z, PALE).set(x, 73, z, WARM + "[facing=west,across=true]");
-            else c.set(x, 70, z, BEVEL).fill(x, 71, z, x, 73, z, GLASS).set(x, 74, z, x == 112 ? WARM + "[facing=west,across=true]" : z == 128 && (x == 113 || x == 118) ? WARM + "[facing=north,across=true]" : "minecraft:smooth_quartz");
+            else c.set(x, 70, z, PALE).fill(x, 71, z, x, 73, z, GLASS).set(x, 74, z, x == 112 ? WARM + "[facing=west,across=true]" : z == 128 && (x == 113 || x == 118) ? WARM + "[facing=north,across=true]" : "minecraft:smooth_quartz");
         }
-        for (int x : new int[]{113, 115, 117}) for (int z : new int[]{130, 132, 134, 136}) c.set(x, 75, z, WARM + "[facing=down,across=true]");
+        for (int x : new int[]{114, 116}) for (int z : new int[]{130, 132, 134, 136}) c.set(x, 75, z, WARM + "[facing=down,across=true]");
         c.air(112, 70, 132, 112, 71, 132);
         sign(b, 114, 74, 127, Direction.NORTH, "THE");
         sign(b, 115, 74, 127, Direction.NORTH, "CLEAN BOOTH");
@@ -186,15 +177,16 @@ public final class ComponentLab {
     private static void shower(Builder b, Kit c) {
         for (int z : new int[]{131, 133}) {
             c.fill(110, 70, z, 111, 72, z, PALE);
-            c.fill(110, 70, z, 110, 72, z, RIB).set(111, 71, z, "factory_blocks:vent|minecraft:iron_bars");
+            c.set(111, 71, z, "factory_blocks:vent|minecraft:iron_bars");
         }
         c.fill(110, 73, 131, 111, 73, 133, STEEL);
         c.set(111, 73, 132, NOZZLE).set(110, 73, 132, WARM + "[facing=down,across=true]");
         c.set(111, 72, 132, "minecraft:end_rod[facing=down]");
+        for (int z : new int[]{131, 133}) c.fill(110, 71, z, 110, 72, z, GLASS).set(111, 72, z, GLASS);               // a glass porch
         for (int z : new int[]{131, 133}) c.shows(110, 73, z, "W10:puff", GLOW + "[facing=west,across=true]", WARM + "[facing=west,across=true]");
-        c.set(111, 69, 132, RIB).set(111, 70, 132, PLATE).set(110, 69, 132, "bits_n_bobs:industrial_grating|minecraft:gray_concrete");
-        c.set(109, 71, 131, "minecraft:polished_blackstone_button[face=wall,facing=west]").works(109, 71, 131, "W10:puff", How.PRESS);
-        sign(b, 109, 72, 131, Direction.WEST, "AIR SHOWER/walk through,/or press");
+        c.set(111, 69, 132, RIB).set(111, 70, 132, PLATE).works(111, 70, 132, "W10:puff", How.PRESS).set(110, 69, 132, "bits_n_bobs:industrial_grating|minecraft:gray_concrete");
+        c.set(111, 71, 130, "minecraft:polished_blackstone_button[face=wall,facing=north]").works(111, 71, 130, "W10:puff", How.PRESS);
+        sign(b, 111, 73, 130, Direction.NORTH, "AIR SHOWER/walk through,/or press");
     }
 
     // ---------------------------------------------------------------- the solder bench and the parts drawers
@@ -291,13 +283,13 @@ public final class ComponentLab {
         c.set(118, 71, 143, "supplementaries:candle_holder_orange[candles=2,face=floor,lit=true]|minecraft:orange_candle[lit=true]");
         c.set(115, 70, 142, "bits_n_bobs:orange_chair[facing=south]|allclear:hull_plate_dark_slab");
         Props.draw("tool-wall", Kit.at(b, 119, 70, 138, Direction.WEST), 1);
-        Props.draw("cable-drum", Kit.at(b, 113, 70, 138, Direction.SOUTH), 0);
+        Props.draw("cable-drum", Kit.at(b, 117, 70, 140, Direction.SOUTH), 0);
     }
 
     // ---------------------------------------------------------------- cable trays from the power port to booth and bench
 
     private static void trays(Kit c) {
-        for (int z = 124; z <= 132; z++) c.set(105, 76, z, z % 3 == 0 ? STEEL : TRAY);
+        for (int z = 124; z <= 132; z++) c.set(105, 76, z, TRAY);
         for (int x = 106; x <= 113; x++) c.set(x, 76, 132, x % 3 == 0 ? STEEL : TRAY);
         for (int x = 100; x <= 104; x++) c.set(x, 76, 130, x % 3 == 0 ? STEEL : TRAY);
         for (int z : new int[]{125, 129}) c.set(105, 77, z, CABLE);
@@ -328,17 +320,6 @@ public final class ComponentLab {
 
     /** The air shower: it puffs once as somebody steps on its plate, from either side, and at its button. */
     private static final class Shower {
-        private static final Set<UUID> ON = new HashSet<>();
-
-        static void walked(ServerPlayer p) {
-            BlockPos at = p.blockPosition();
-            ServerLevel level = p.serverLevel();
-            // Known by its own stack, so a turned site works too: the plate, and the nozzle head three over it.
-            boolean in = level.getBlockState(at).is(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE) && level.getBlockState(at.above(3)).equals(Kit.state(NOZZLE));
-            if (!in) ON.remove(p.getUUID());
-            else if (ON.add(p.getUUID())) puff(level, at);
-        }
-
         static void near(ServerLevel level, BlockPos button) {
             for (BlockPos p : BlockPos.betweenClosed(button.offset(-3, -2, -3), button.offset(3, 1, 3)))
                 if (level.getBlockState(p).is(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE)) { puff(level, p); return; }
