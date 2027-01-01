@@ -173,10 +173,16 @@ public final class FluidsPlant {
         // The header pipes: blue for water, red for lava, each with its drop and wheel.
         h.fill(11, 78, 133, 18, 78, 133, BLUE).fill(19, 78, 133, 22, 78, 133, RED).fill(23, 78, 133, 26, 78, 133, BLUE);
         h.fill(20, 79, 133, 20, 80, 133, RED);
-        for (int x : new int[]{12, 16, 24}) h.set(x, 78, 132, "create:blue_valve_handle[facing=north]");
-        h.set(21, 78, 132, "create:red_valve_handle[facing=north]");
+        for (int x : new int[]{12, 16, 24}) wheel(h, x, 78, 132, "blue");
+        wheel(h, 21, 78, 132, "red");
+        // The hero's name, on the lava tank's steel.
+        Lights.sign(h.to(19, 72, 132).turned(Rotation.CLOCKWISE_180), "THE FOUR/TANKS");
+        Lights.sign(h.to(22, 72, 132).turned(Rotation.CLOCKWISE_180), "WATER AND/LAVA");
         for (int x : new int[]{14, 18, 25}) h.set(x, 78, 133, COPPER);
     }
+
+    /** A valve wheel that is only a wheel: hung there, so nobody turns it and wonders. Seen from the north. */
+    private static void wheel(Kit h, int x, int y, int z, String colour) { h.to(x, y, z).turned(Rotation.CLOCKWISE_180).hang(0, 0, 0, "create:" + colour + "_valve_handle", 0); }
 
     // ---------------------------------------------------------------- the valve wall
 
@@ -189,7 +195,7 @@ public final class FluidsPlant {
         String[] paint = {BLUE, RED, BLUE};
         for (int i = 0; i < 3; i++) {
             w.fill(u[i], 0, 1, u[i], 7, 1, paint[i]).set(u[i], 4, 1, COPPER).set(u[i], 6, 1, COPPER);
-            w.set(u[i], 2, 2, "create:" + (i % 2 == 0 ? "blue" : "red") + "_valve_handle[facing=south]");
+            w.hang(u[i], 2, 2, "create:" + (i % 2 == 0 ? "blue" : "red") + "_valve_handle", 0);
         }
         // Tibor says what a pipe is; Jun says what it is really.
         Lights.sign(w.to(3, 3, 2), "WATER");
@@ -228,7 +234,7 @@ public final class FluidsPlant {
     /** From the water port up and along under the roof to the tanks. */
     private static void water(Kit h) {
         h.set(23, 74, 123, COPPER).fill(23, 75, 123, 23, 79, 123, BLUE).fill(23, 79, 124, 23, 79, 132, BLUE).set(23, 79, 133, BLUE);
-        h.set(23, 79, 128, COPPER).set(23, 78, 128, "create:blue_valve_handle[facing=down]");
+        h.set(23, 79, 128, COPPER).lay(23, 78, 128, Direction.DOWN, "create:blue_valve_handle", 0);
     }
 
     // ---------------------------------------------------------------- the catwalk
@@ -240,7 +246,7 @@ public final class FluidsPlant {
         h.fill(11, 70, 138, 11, 75, 138, IRON).fill(11, 70, 137, 11, 75, 137, "createdeco:industrial_iron_ladder[facing=north]");
         for (int x : new int[]{13, 25}) Lights.lamp(h.to(x, 74, 139), Lights.Lamp.PENDANT, 0);
         // Left up there: a coil, a bucket and a lamp.
-        h.set(26, 76, 139, "minecraft:cauldron").set(25, 76, 139, "minecraft:chain[axis=x]").set(14, 76, 139, "supplementaries:sack");
+        h.set(26, 76, 139, "minecraft:cauldron").set(14, 76, 139, "supplementaries:sack");
         Lights.lamp(h.to(27, 76, 139), Lights.Lamp.DESK, 0);
     }
 
@@ -254,7 +260,6 @@ public final class FluidsPlant {
         h.set(25, 71, 127, "supplementaries:jar[facing=north]");
         Lights.note(h.to(25, 70, 128), "MR HOPPS");
         h.set(26, 71, 127, "minecraft:brewing_stand").set(27, 71, 127, "supplementaries:jar[facing=north]").put(27, 71, 127, "minecraft:clay_ball*4");
-        h.lay(26, 70, 126, "minecraft:paper", 3);
         Lights.lamp(h.to(26, 80, 127), Lights.Lamp.PENDANT, 5);                // a pool of light on the table
         h.set(24, 70, 127, "create:orange_seat");
         // The slow drip: water held in copper, a point of stone under it, and the mug that caught one night of it.
@@ -274,7 +279,8 @@ public final class FluidsPlant {
         Works.square(south.to(12, 0, 1), 3, 3, "LAVA TANK");
         Works.square(south.to(3, 0, 1), 3, 3, "SEPARATOR");
         // The lava corner: red risers, a warning, and what is left in the pot behind bars.
-        for (int x : new int[]{11, 14, 16}) h.fill(x, 72, 143, x, 79, 143, RED).set(x, 74, 143, COPPER).set(x, 72, 142, "create:red_valve_handle[facing=north]");
+        for (int x : new int[]{11, 14, 16}) h.fill(x, 72, 143, x, 79, 143, RED).set(x, 74, 143, COPPER);
+        for (int x : new int[]{11, 14, 16}) wheel(h, x, 72, 142, "red");
         h.set(12, 72, 143, "createdeco:decal_warning[face=wall,facing=north]").set(15, 72, 143, "createdeco:decal_fire[face=wall,facing=north]|createdeco:decal_warning[face=wall,facing=north]");
         h.set(11, 70, 140, IRON).set(11, 71, 140, "minecraft:lava_cauldron").set(11, 72, 140, "minecraft:iron_trapdoor[half=bottom]");
         h.set(12, 70, 140, "createdeco:industrial_iron_bars[east=true,west=true]");
