@@ -36,7 +36,7 @@ public final class WasteVault {
             .clear(88, 20, 101, 92, 22, 109, "the way in, through the round door")
             .clear(81, 20, 100, 99, 22, 100, "the walk along the first bays")
             .target("first bay", 81, 20, 100).target("bay thirteen", 93, 20, 97).target("last bay", 99, 20, 94)
-            .target("lever", 94, 20, 105).target("desk", 98, 20, 107).target("round door leaf", 83, 20, 104)
+            .target("lever", 95, 20, 107).target("desk", 98, 20, 107).target("round door leaf", 83, 20, 104)
             .view("bays", 99, 20, 100, 84, 21, 94).view("leaf", 84, 20, 107, 83, 22, 102).view("desk", 94, 21, 105, 99, 20, 109);
 
     private WasteVault() {}
@@ -79,7 +79,7 @@ public final class WasteVault {
         // The sill of the round door.
         h.fill(88, 19, 101, 92, 19, 102, DARK);
         // Yellow leads from the door to the one lever.
-        h.fill(91, 19, 108, 94, 19, 108, "minecraft:yellow_concrete").fill(94, 19, 104, 94, 19, 108, "minecraft:yellow_concrete");
+        h.fill(91, 19, 108, 95, 19, 108, "minecraft:yellow_concrete").fill(95, 19, 106, 95, 19, 108, "minecraft:yellow_concrete");
     }
 
     private static boolean bay(int x) {
@@ -188,9 +188,9 @@ public final class WasteVault {
     }
 
     private static void lever(Kit h) {
-        h.fill(94, 20, 103, 94, 22, 103, DARK).set(94, 20, 104, DARK);
-        h.set(94, 21, 104, "minecraft:lever[face=floor,facing=north]").works(94, 21, 104, BOLTS, How.FLIP);
-        Lights.sign(h.to(94, 22, 104), "DOOR BOLTS/OUT AND IN");
+        h.set(95, 20, 105, DARK);
+        h.set(95, 21, 105, "minecraft:lever[face=floor,facing=north]").works(95, 21, 105, BOLTS, How.FLIP);
+        Lights.sign(h.to(95, 20, 106), "DOOR BOLTS/OUT AND IN");
     }
 
     // ---------------------------------------------------------------- the hoist
