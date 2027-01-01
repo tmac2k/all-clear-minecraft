@@ -344,7 +344,11 @@ public final class CradleRoomChecks {
             if (spilt() > 0) bad.add(spilt() + " items lying about");
             if (site == Rotation.NONE) {
                 CradleViews.draw(lab.level, "room_" + id, a, z, CradleKitChecks.PICTURES);
-                CradleViews.eyes(lab.level, "room_" + id, a, z, eyes(), CradleKitChecks.PICTURES);
+                // Every box of the place is in the picture, the pit under the hall and the dam beside the house too.
+                var all = CradlePlan.CARDS.get(id).boxes();
+                BlockPos low = at(all.stream().mapToInt(CradlePlan.Box::x0).min().getAsInt(), all.stream().mapToInt(CradlePlan.Box::y0).min().getAsInt(), all.stream().mapToInt(CradlePlan.Box::z0).min().getAsInt());
+                BlockPos high = at(all.stream().mapToInt(CradlePlan.Box::x1).max().getAsInt(), all.stream().mapToInt(CradlePlan.Box::y1).max().getAsInt(), all.stream().mapToInt(CradlePlan.Box::z1).max().getAsInt());
+                CradleViews.eyes(lab.level, "room_" + id, low, high, eyes(), CradleKitChecks.PICTURES);
             }
             return done(CradleKitChecks.verdict(bad, "all thirteen measures"));
         }

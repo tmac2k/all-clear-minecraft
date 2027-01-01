@@ -51,7 +51,7 @@ public final class BuilderCavern {
             .target("diggings", 330, 70, 134).target("south walk", 340, 70, 133).target("bottom of the pit", 317, -63, 116)
             .allow("functionalstorage:framed_1")
             .view("rim", 313, 68, 116, 338, 52, 116).view("deck", 318, 70, 97, 309, 72, 106).view("lookout", 350, 71, 113, 318, 69, 118)
-            .view("chests", 329, 70, 98, 325, 71, 92);
+            .view("chests", 329, 70, 98, 325, 71, 92).view("pit", 316, 70, 101, 338, 20, 124);
 
     private BuilderCavern() {}
 
