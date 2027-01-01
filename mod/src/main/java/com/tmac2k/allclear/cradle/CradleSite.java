@@ -175,8 +175,9 @@ public final class CradleSite {
     /** Every place within reach the lab could stand, best first. */
     static List<Spot> spots(Field f, BlockPos lander, int near, int reach, int slack) {
         List<Spot> out = new ArrayList<>();
-        for (int x = lander.getX() - reach; x <= lander.getX() + reach; x += 32) for (int z = lander.getZ() - reach; z <= lander.getZ() + reach; z += 32)
-            for (Rotation r : Rotation.values()) {
+        for (int x = lander.getX() - reach; x <= lander.getX() + reach; x += 16) for (int z = lander.getZ() - reach; z <= lander.getZ() + reach; z += 16)
+            // Never turned: the Tunneler drives true only the way it was drawn. Four times the corners make up for the three ways lost.
+            for (Rotation r : new Rotation[]{Rotation.NONE}) {
                 Spot s = new Spot(x & ~15, z & ~15, r, 0);
                 BlockPos mid = s.at(170, 116);
                 double far = Math.sqrt(Math.pow(mid.getX() - lander.getX(), 2) + Math.pow(mid.getZ() - lander.getZ(), 2));

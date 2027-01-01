@@ -128,7 +128,10 @@ public final class OreHall {
     private static void walls(Builder b, Box r, Kit h) {
         Kit north = Shells.wallOf(b, r, Direction.NORTH), east = Shells.wallOf(b, r, Direction.EAST), south = Shells.wallOf(b, r, Direction.SOUTH), west = Shells.wallOf(b, r, Direction.WEST);
         for (int i = 0; i < 9; i++) panel(north.to(1 + 4 * i, 0, 0), i);
-        for (int i = 0; i < 10; i++) rib(north.to(4 * i, 0, 0));
+        for (int i = 0; i < 10; i++) {
+            rib(north.to(4 * i, 0, 0));
+            Lights.lamp(north.to(4 * i, 9, 2), Lamp.STRIP, 0);           // the wall behind the hero is no dark band
+        }
         for (Kit side : new Kit[]{east, west}) {
             side.fill(0, 0, -1, 21, 14, 0, PALE);
             for (int i = 0; i < 5; i++) panel(side.to(1 + 4 * i, 0, 0), i + (side == east ? 1 : 3));
@@ -203,12 +206,13 @@ public final class OreHall {
         }
         // A plain pale wall behind the wheels, so they stand out.
         h.fill(127, 74, 94, 133, 77, 94, PALE);
+        h.fill(126, 74, 94, 126, 78, 94, ORANGE).fill(134, 74, 94, 134, 78, 94, ORANGE).fill(126, 78, 94, 134, 78, 94, ORANGE);
         for (int x : new int[]{127, 128, 130, 132, 133}) h.set(x, 76, 95, "allclear:light_strip_warm_white[facing=south,across=true]");
         // The deck's front edge is the brightest line in the room.
         for (int x : new int[]{125, 127, 133, 135}) h.set(x, 73, 101, "allclear:light_strip_warm_white[facing=south,across=true]");
         for (int x : new int[]{125, 135}) h.set(x, 72, 101, "allclear:light_strip_warm_white[facing=south,across=true]");
         // The wheels' bearing on the east, and the hood over them with its shaft to the roof.
-        h.fill(132, 74, Z, 132, 76, Z, ORANGE).set(132, 75, 98, SLAB + "[type=bottom]");
+        h.fill(132, 74, Z, 132, 75, Z, IRON);
         for (int x = 128; x <= 132; x++) for (int z = 96; z <= 98; z++) h.set(x, 78, z, x == 128 || x == 132 || z != Z ? ORANGE : DARK);
         h.fill(129, 79, 96, 131, 80, 98, SHEET + "[axis=y]").fill(130, 81, Z, 130, 84, Z, IRON);
         for (int x : new int[]{128, 132}) Lights.lamp(h.to(x, 77, Z), Lamp.CEILING, 0);
@@ -253,7 +257,7 @@ public final class OreHall {
         Lights.sign(h.to(125, 71, 101), "1 CRUSHER/BREAKS ORE");
         // The hero, named on the deck over the way in.
         Lights.sign(h.to(126, 73, 101), "THE CRUSHER/RAW IRON IN");
-        Lights.sign(h.to(134, 73, 101), "THE CRUSHER/CLEAN IRON OUT");
+        Lights.sign(h.to(134, 73, 101), "THE CRUSHER/NUGGETS/AT THE EAST");
         h.fill(140, 70, 99, 140, 71, 99, IRON);
         Lights.sign(h.to(140, 71, 100), "2 WASH/CLEANS IT");
         h.set(142, 72, 99, IRON);
@@ -266,8 +270,8 @@ public final class OreHall {
         h.set(124, 70, 103, IRON).set(136, 70, 103, IRON);
         Works.sample(h.to(124, 71, 103), "minecraft:raw_iron", true);
         Works.sample(h.to(136, 71, 103), "minecraft:iron_nugget", false);
-        Lights.sign(h.to(124, 70, 104), "1 IN/RAW IRON");
-        Lights.sign(h.to(136, 70, 104), "4 OUT/IRON NUGGETS");
+        Lights.sign(h.to(124, 70, 104), "IN/RAW IRON");
+        Lights.sign(h.to(136, 70, 104), "OUT/IRON NUGGETS");
         // The one lever, on its post in front of the deck.
         h.fill(130, 70, 102, 130, 71, 102, ORANGE);
         h.set(130, 71, 103, "minecraft:lever[face=wall,facing=south]").works(130, 71, 103, ON, How.FLIP);
@@ -304,7 +308,6 @@ public final class OreHall {
         for (int z = 104; z <= 108; z++) h.set(119, 72, z, rail(false, true, false, false));
         h.fill(113, 76, 103, 116, 76, 108, "allclear:hull_plate_slab[type=bottom]");
         Lights.lamp(h.to(114, 75, 105), Lamp.PENDANT, 0);
-        h.fill(117, 72, 104, 117, 73, 104, IRON).set(117, 74, 104, ORANGE);
         h.set(117, 76, 106, "allclear:hull_plate_slab[type=bottom]");
         Lights.lamp(h.to(117, 75, 106), Lamp.PENDANT, 0);
         // G.A.'s word, and the desk.

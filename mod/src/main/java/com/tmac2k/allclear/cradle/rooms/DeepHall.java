@@ -35,8 +35,9 @@ public final class DeepHall {
             .clear(150, -40, 111, 150, -36, 115, "the west door").clear(192, -40, 111, 192, -36, 115, "the east door").clear(168, -40, 139, 172, -36, 139, "the lift door")
             .target("landing", 170, -40, 136).target("rock face", 160, -40, 99).target("crew bench", 185, -40, 104).target("tool wall", 156, -40, 126)
             .target("spares", 184, -40, 126).target("lift lever", 175, -40, 137)
-            .allow("create:belt")
+            .allow("create:belt", "offroad:wheel_mount")
             .whole("D1_belt", new Box(148, -41, 108, 163, -37, 110), DeepHall::belt)
+            .whole("dumpling", Tunneler.area(), Tunneler::draw).then(Tunneler.SWITCH, Tunneler::turned)
             .view("from-lift", 170, -40, 137, 170, -36, 95).view("bench", 181, -40, 108, 192, -38, 102).view("spares", 182, -40, 128, 192, -38, 122)
             .view("tools", 160, -40, 127, 150, -38, 126);
 

@@ -63,10 +63,10 @@ public final class StorageCore {
     private static Kit lab(Builder b) { return Kit.at(b, 0, 0, 0, Direction.SOUTH); }
 
     private static void floor(Kit h) {
-        h.fill(124, 69, 123, 148, 69, 144, "minecraft:polished_andesite");
+        h.fill(124, 69, 123, 148, 69, 144, "minecraft:smooth_stone");
         // Edge under the galleries, dark; the way in, worn; an orange line round the tower.
-        h.fill(124, 69, 123, 127, 69, 144, "minecraft:polished_deepslate").fill(145, 69, 123, 148, 69, 144, "minecraft:polished_deepslate")
-                .fill(128, 69, 141, 144, 69, 144, "minecraft:polished_deepslate");
+        h.fill(124, 69, 123, 127, 69, 144, "minecraft:polished_andesite").fill(145, 69, 123, 148, 69, 144, "minecraft:polished_andesite")
+                .fill(128, 69, 141, 144, 69, 144, "minecraft:polished_andesite");
         h.fill(134, 69, 123, 138, 69, 129, IRON);
         for (int z = 123; z <= 129; z++) for (int x = 134; x <= 138; x++) if (h.roll(x, 69, z, 3, 5) == 0) h.set(x, 69, z, "minecraft:andesite");
         h.fill(131, 69, 128, 141, 69, 128, ORANGE).fill(131, 69, 138, 141, 69, 138, ORANGE).fill(131, 69, 128, 131, 69, 138, ORANGE).fill(141, 69, 128, 141, 69, 138, ORANGE);
@@ -198,11 +198,15 @@ public final class StorageCore {
             for (int i = 0; i < 5; i++) {
                 if (i > 0) h.fill(x, 70, 129 + i, x, 69 + i, 129 + i, "minecraft:iron_bars").set(x, 69 + i, 129 + i, DARK);
                 h.set(x, 70 + i, 129 + i, "allclear:hull_plate_dark_stairs[facing=south,half=bottom]");
+                // The flight on up takes only the lane by the tower; the other runs straight through to its foot.
+                if (x == 128 || x == 144) continue;
                 if (i > 0) h.fill(x, 75, 138 - i, x, 74 + i, 138 - i, "minecraft:iron_bars").set(x, 74 + i, 138 - i, DARK);
                 if (i == 4) h.air(x, 75, 134, x, 76, 134);
                 h.set(x, 75 + i, 138 - i, "allclear:hull_plate_dark_stairs[facing=north,half=bottom]");
             }
         }
+        for (int x : new int[]{128, 144}) h.set(x, 79, 134, IRON).set(x, 80, 134, RAIL + "[north=true,south=true]");
+        for (int x : new int[]{129, 143}) rail(h, x, 80, 134, "north");
         // One ladder, up the face of the lift shaft.
         h.fill(134, 70, 139, 134, 80, 139, "createdeco:industrial_iron_ladder[facing=north]|minecraft:ladder[facing=north]");
         // Posts under the gallery corners.
@@ -388,11 +392,12 @@ public final class StorageCore {
         h.set(131, 70, 127, "allclear:hull_plate_dark_stairs[facing=west,half=bottom]").set(129, 70, 127, "allclear:hull_plate_dark_stairs[facing=east,half=bottom]");
         h.set(130, 71, 127, "allclear:hull_plate_dark_slab[type=bottom]");
         h.set(130, 71, 128, RAIL + "[north=true]");
-        // The drawers let into the face of the lift shaft, between two orange posts.
-        h.fill(134, 70, 140, 134, 83, 140, ORANGE).fill(138, 74, 140, 138, 83, 140, ORANGE);
+        h.set(140, 70, 127, "allclear:hull_plate_dark_stairs[facing=east,half=bottom]").set(142, 70, 127, "allclear:hull_plate_dark_stairs[facing=west,half=bottom]");
+        h.set(141, 71, 127, "allclear:hull_plate_dark_slab[type=bottom]");
+        h.set(141, 71, 128, RAIL + "[north=true]");
+        // Drawers before the face of the lift shaft; the shaft's own lining is drawn after this room.
         for (int y : new int[]{75, 80}) for (int x = 135; x <= 137; x++) {
-            column(Kit.at(b, x, y, 140, Direction.NORTH), x, 140, y / 80);
-            h.set(x, y - 1, 140, ORANGE);
+            column(Kit.at(b, x, y, 139, Direction.NORTH), x, 139, y / 80);
         }
         // The shaft: in over the west port, down in the corner, and about under the floor.
         String box = "create:gearbox[axis=";
