@@ -196,7 +196,7 @@ public final class ServiceBay {
         h.set(214, -40, 110, IRON).set(214, -39, 110, IRON);
         Lights.sign(h.to(213, -39, 110).turned(Rotation.CLOCKWISE_90), "CUTTER RACK/spare wheels/for DUMPLING");
         // What this place is, toward the door.
-        h.set(202, -40, 110, DARK).set(202, -39, 110, DARK);
+        h.set(202, -40, 110, ORANGE).set(202, -39, 110, ORANGE);
         Lights.sign(h.to(201, -39, 110).turned(Rotation.CLOCKWISE_90), "DUMPLING'S/GARAGE/the big drill");
         h.set(214, -40, 117, "minecraft:chest[facing=west]").put(214, -40, 117, WHEEL + "*45");
         Lights.sign(h.to(213, -40, 117).turned(Rotation.CLOCKWISE_90), "ONE HEAD/OF CUTTERS/TAKE THEM");
@@ -249,7 +249,8 @@ public final class ServiceBay {
         // Paint pots, low in the corner.
         h.set(217, -40, 124, "minecraft:orange_concrete_powder").set(216, -40, 124, "supplementaries:jar[facing=north]|minecraft:decorated_pot").set(215, -40, 124, "minecraft:cauldron").set(217, -40, 123, "minecraft:cauldron");
         h.set(217, -40, 122, "minecraft:cauldron").set(216, -40, 120, "minecraft:orange_concrete_powder").set(217, -40, 119, "supplementaries:jar[facing=west]|minecraft:decorated_pot");
-        h.set(211, -40, 123, "minecraft:orange_carpet").set(212, -40, 122, "minecraft:orange_carpet");
+        // One drop cloth against the painted wall.
+        for (int[] p : new int[][]{{212, 122}, {212, 123}, {212, 124}, {213, 123}, {213, 124}}) h.set(p[0], -40, p[1], "minecraft:orange_carpet");
         h.set(210, -40, 124, "minecraft:polished_blackstone_wall").set(210, -39, 124, "minecraft:lantern");
     }
 
