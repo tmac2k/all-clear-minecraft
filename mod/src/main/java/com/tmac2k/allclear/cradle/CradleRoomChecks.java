@@ -456,11 +456,13 @@ public final class CradleRoomChecks {
             if (t == 40) for (var p : ports(CradlePlan.Kind.ITEMS_IN)) if (!com.tmac2k.allclear.cradle.rooms.Trunk.ask(lab.level, origin, site, p)) return done("FAIL " + p.room() + "'s tunnel can't be told what to take");
             if (t == 60) {
                 StringBuilder s = new StringBuilder();
+                // In a turned site the lab's z or x may run against the world's, and the same turning counts the other way.
+                int onZ = site.rotate(Direction.SOUTH).getAxisDirection().getStep(), onX = site.rotate(Direction.EAST).getAxisDirection().getStep();
                 for (var p : ports(CradlePlan.Kind.SHAFT)) {
-                    float v = speed(p.gap().x0(), 74, p.gap().z0()), want = p.room().equals("W6") || p.gap().z0() > 116 ? 64 : -64;
+                    float v = speed(p.gap().x0(), 74, p.gap().z0()), want = p.room().equals("W6") || p.gap().z0() > 116 ? 64 * onZ : -64 * onZ;
                     if (v != want) s.append(' ').append(p.room()).append(' ').append(v).append(" not ").append(want);
                 }
-                for (int[] q : new int[][]{{10, 114, -64}, {147, 114, -64}, {148, 118, 64}, {11, 118, 64}, {148, 116, 64}, {10, 116, -64}})
+                for (int[] q : new int[][]{{10, 114, -64 * onZ}, {147, 114, -64 * onZ}, {148, 118, 64 * onZ}, {11, 118, 64 * onZ}, {148, 116, 64 * onX}, {10, 116, -64 * onX}})
                     if (speed(q[0], 68, q[1]) != q[2]) s.append(" belt ").append(q[0]).append(',').append(q[1]).append(' ').append(speed(q[0], 68, q[1])).append(" not ").append(q[2]);
                 if (!s.isEmpty()) return done("FAIL turning:" + s);
                 for (var p : ports(CradlePlan.Kind.ITEMS_OUT)) if (!p.room().equals("W11")) barrel(p).setItem(0, Kit.item("minecraft:copper_ingot*5"));

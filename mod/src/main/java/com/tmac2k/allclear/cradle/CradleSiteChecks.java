@@ -145,11 +145,15 @@ public final class CradleSiteChecks {
             if (t < since + 100) return null;
             StringBuilder out = new StringBuilder();
             boolean good = true;
-            for (var p : CradlePlan.PORTS) if (p.room().equals("W2") && p.kind() == CradlePlan.Kind.SHAFT) {
+            for (var p : CradlePlan.PORTS) if (p.kind() == CradlePlan.Kind.SHAFT) {
                 BlockPos at = d.origin.offset(new BlockPos(p.gap().x0(), p.gap().y0(), p.gap().z0()).rotate(d.rotation)).subtract(lab.at);
-                float speed = lab.speed(at.getX(), at.getY(), at.getZ());
+                float speed = lab.be(at.getX(), at.getY(), at.getZ()) == null ? Float.NaN : lab.speed(at.getX(), at.getY(), at.getZ());
                 good &= Math.abs(speed) == 64;
-                out.append("; First Loop's shaft turns at ").append(speed);
+                out.append("; ").append(p.room()).append(" turns at ").append(speed);
+                if (p.room().equals("W6")) {
+                    var net = lab.tag(at.getX(), at.getY(), at.getZ()).getCompound("Network");
+                    out.append(" (the whole hall draws a force of ").append(net.getFloat("Stress")).append(" of ").append(net.getFloat("Capacity")).append(")");
+                }
                 if (Math.abs(speed) != 64) for (int z = p.gap().z0() - 2; z <= p.gap().z1() + 2; z++) {
                     BlockPos q = d.origin.offset(new BlockPos(p.gap().x0(), p.gap().y0(), z).rotate(d.rotation)).subtract(lab.at);
                     out.append(" | z ").append(z).append(' ').append(lab.level.getBlockState(q.offset(lab.at))).append(' ').append(lab.be(q.getX(), q.getY(), q.getZ()) == null ? "no insides" : lab.tag(q.getX(), q.getY(), q.getZ()).toString());
