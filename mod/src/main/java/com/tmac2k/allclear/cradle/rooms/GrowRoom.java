@@ -183,7 +183,7 @@ public final class GrowRoom {
         // Drip pipes: thin copper over every row, a drip over each second pot, hung from the lamp banks.
         for (int x : new int[]{55, 56, 58, 59, 67, 68, 70, 71}) {
             for (int z = 127; z <= 136; z++) {
-                c.set(x, 73, z, "createdeco:copper_bars[north=true,south=true,east=false,west=false]|minecraft:iron_bars[north=true,south=true]");
+                c.set(x, 73, z, z == 129 || z == 134 ? "createdeco:copper_bars[north=true,south=true,east=false,west=false]|minecraft:iron_bars[north=true,south=true]" : "minecraft:lightning_rod[facing=south]");
                 if (z == 129 || z == 134) c.set(x, 72, z, ROD + "down]");
             }
             for (int z : new int[]{127, 132, 136}) c.set(x, 74, z, "minecraft:chain[axis=y]");
