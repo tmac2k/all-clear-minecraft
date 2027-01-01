@@ -106,7 +106,7 @@ public final class CradleViews {
             int at = (y * nz + z) * nx + x;
             BlockState s = pen.state(c);
             BlockPos p = min.offset(x, y, z);
-            light[at] = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p);
+            light[at] = Math.max(level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p), past > 20 ? level.getBrightness(net.minecraft.world.level.LightLayer.SKY, p) : 0);
             var pieces = pen.pieces(s, c);
             if (pieces.isEmpty()) continue;
             boolean glows = s.getLightEmission(level, p) >= 7;

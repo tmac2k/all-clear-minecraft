@@ -111,6 +111,12 @@ public final class CradleSiteChecks {
             BlockPos a = d.origin.offset(new BlockPos(-30, 0, 70).rotate(d.rotation)), z = d.origin.offset(new BlockPos(160, 0, 156).rotate(d.rotation));
             try {
                 com.tmac2k.allclear.test.CradleViews.draw(lab.level, "terrace", a.atY(97), z.atY(134), Path.of("views"));
+                // As a person would see it: from the air, the gate, the yard and behind.
+                int[][] eye = {{-22, 136, 168, 75, 102, 110}, {166, 138, 66, 70, 102, 115}, {-12, 102, 116, 60, 104, 114}, {76, 101, 92, 62, 108, 126}, {60, 101, 116, 158, 104, 116}, {75, 112, 172, 75, 106, 130}, {132, 116, 64, 100, 104, 110}, {-26, 102, 112, 0, 100, 138}, {44, 101, 114, 63, 112, 130}, {120, 104, 117, 30, 104, 114}, {140, 101, 116, 158, 104, 116}};
+                String[] name = {"01-air-southwest", "02-air-northeast", "03-gate", "04-from-the-pad", "05-road-east", "06-behind-south", "07-behind-north", "08-dam", "09-greenhouse", "10-road-west", "11-mountain"};
+                var eyes = new java.util.ArrayList<com.tmac2k.allclear.test.CradleViews.Eye>();
+                for (int i = 0; i < eye.length; i++) eyes.add(new com.tmac2k.allclear.test.CradleViews.Eye(name[i], d.origin.offset(new BlockPos(eye[i][0], eye[i][1], eye[i][2]).rotate(d.rotation)), d.origin.offset(new BlockPos(eye[i][3], eye[i][4], eye[i][5]).rotate(d.rotation))));
+                com.tmac2k.allclear.test.CradleViews.eyes(lab.level, "site", a.atY(d.origin.getY() + 86), z.atY(d.origin.getY() + 138), eyes, Path.of("views"), 28, 0x9DB9DC);
             } catch (Exception x) {
                 CradleLab.say("NOTE no pictures: " + x);
             }
