@@ -39,7 +39,7 @@ public final class FuelWorks {
             .clear(11, 20, 100, 43, 22, 102, "the walk along the seven cases")
             .clear(27, 20, 103, 31, 22, 109, "the way in from the door")
             .target("enrichment chamber", 12, 20, 98).target("seventh plinth", 46, 20, 98).target("tanks", 45, 20, 104).target("shower", 13, 20, 106)
-            .target("uranium store", 13, 20, 102).target("desk", 35, 20, 105).target("lever", 25, 20, 106)
+            .target("uranium store", 13, 20, 102).target("desk", 35, 20, 105).target("lever", 25, 20, 107)
             .view("tanks", 40, 20, 100, 47, 21, 105).view("acid", 17, 20, 103, 10, 21, 107).view("steps", 14, 20, 103, 44, 23, 95);
 
     private FuelWorks() {}
@@ -86,7 +86,7 @@ public final class FuelWorks {
 
     private static void ceiling(Kit h) {
         h.fill(10, 29, 92, 48, 29, 109, WHITE);
-        for (int x : new int[]{15, 21, 27, 33, 39, 44}) h.fill(x, 28, 93, x, 28, 108, ORANGE);
+        for (int x : new int[]{15, 21, 27, 33, 39, 44}) h.fill(x, 28, 93, x, 28, 108, DARK);
         for (int x = 11; x <= 47; x++) {
             if (x == 15 || x == 21 || x == 27 || x == 33 || x == 39 || x == 44) continue;
             h.set(x, 28, 98, "minecraft:smooth_quartz_slab[type=top]").set(x, 28, 104, "minecraft:smooth_quartz_slab[type=top]");
@@ -101,7 +101,7 @@ public final class FuelWorks {
         h.fill(10, 20, 92, 48, 28, 92, "minecraft:quartz_bricks").fill(10, 20, 92, 48, 20, 92, DARK).fill(10, 26, 92, 48, 26, 92, "minecraft:yellow_concrete");
         for (int x = 11; x <= 47; x += 2) h.set(x, 28, 92, VENT + "[facing=south]");
         for (int x : new int[]{10, 15, 20, 26, 32, 38, 44, 48}) {
-            h.fill(x, 20, 92, x, 28, 92, ORANGE).set(x, 20, 93, "allclear:hull_plate_dark_stairs[facing=north,half=bottom]").set(x, 28, 93, "allclear:hull_plate_dark_stairs[facing=north,half=top]");
+            h.fill(x, 20, 92, x, 28, 92, DARK).set(x, 20, 93, "allclear:hull_plate_dark_stairs[facing=north,half=bottom]").set(x, 28, 93, "allclear:hull_plate_dark_stairs[facing=north,half=top]");
             h.set(x, 22, 93, WARM + "[facing=south,across=true]");
         }
         for (int x : new int[]{14, 19, 21, 25, 31, 33, 39, 43}) {
@@ -127,24 +127,28 @@ public final class FuelWorks {
     private static void plinths(Builder b, Kit h) {
         String[] names = {"1 ENRICHMENT", "2 OXIDIZER", "3 DISSOLUTION", "4 INFUSER", "5 CENTRIFUGE", "6 SPARE", "7 SPARE"};
         String[] does = {"URANIUM TO/YELLOW CAKE", "CAKE TO/OXIDE GAS", "FLUORITE+ACID/TO HF ACID", "HF + OXIDE/TO UF6 GAS", "UF6 TO/REACTOR FUEL", "NOT NEEDED/YET", "NOT NEEDED/YET"};
+        String[] say = {"1/ALREADY HERE/GIVE IT POWER", "PUT THE/CHEMICAL/OXIDIZER/HERE", "PUT THE/DISSOLUTION/CHAMBER HERE", "PUT THE/CHEMICAL/INFUSER HERE", "PUT THE/ISOTOPIC/CENTRIFUGE/HERE", "SPARE", "SPARE"};
         for (int i = 0; i < 7; i++) {
             int x = PLINTH[i];
-            h.fill(x, 20, 94, x + 2, 20, 96, DARK).set(x, 20, 96, ORANGE).set(x + 2, 20, 96, ORANGE);
-            // The splash screen: white, on two legs of steel, its top in the step's colour.
+            // The splash screen: white, its top in the step's colour.
             h.fill(x, 20, 93, x + 2, 22, 93, WHITE).fill(x, 23, 93, x + 2, 23, 93, COLOUR[i]);
             // The hood: a rim round the pipe's dip, a lamp either side of it.
             h.fill(x, 24, 93, x + 2, 24, 96, DTOP).fill(x, 24, 96, x + 2, 24, 96, ORANGE);
             h.set(x, 24, 95, FROG).set(x + 2, 24, 95, FROG).set(x + 1, 25, 95, COLOUR[i]).set(x + 1, 24, 95, COLOUR[i]);
-            Lights.sign(h.to(x + 1, 23, 94), names[i] + "/" + does[i]);
+            Lights.sign(h.to(x + 1, 22, 94), names[i] + "/" + does[i]);
             if (i == 0) {
+                // The one that is here: its own two lamps, and the machine on a dark foot.
+                h.fill(x, 20, 94, x + 2, 20, 96, DARK).set(x, 20, 96, ORANGE).set(x + 2, 20, 96, ORANGE);
                 h.set(x + 1, 21, 95, "mekanism:enrichment_chamber[facing=south]|minecraft:blast_furnace[facing=south]");
-                Lights.sign(h.to(x + 1, 20, 97), "1/STILL HERE/AND WORKING");
+                h.set(x, 22, 93, FROG).set(x + 2, 22, 93, FROG);
             } else {
-                // A marked square on top: the machine goes here.
-                h.set(x + 1, 20, 95, IRON).set(x, 20, 94, "minecraft:white_concrete").set(x + 2, 20, 94, "minecraft:white_concrete");
-                Lights.sign(h.to(x + 1, 20, 97), (i + 1) + " MACHINE GONE/WITH LIFEBOAT/SPACE KEPT/T.");
+                // An empty socket: a ring in the step's colour, waiting for its machine.
+                h.fill(x, 20, 94, x + 2, 20, 96, COLOUR[i]).set(x + 1, 20, 95, IRON);
             }
+            Lights.sign(h.to(x + 1, 20, 97), say[i]);
         }
+        // Tibor's word on the empty ones.
+        Lights.note(h.to(PLINTH[5] + 1, 21, 94), "MACHINE GONE/WITH LIFEBOAT/SPACE KEPT/T.");
     }
 
     /** The one run over all seven, its colour changing at each step. Every third block is glass pipe, and glows on the lever. */
@@ -165,19 +169,19 @@ public final class FuelWorks {
         String[] name = {"Yellow cake", "Uranium oxide (a gas)", "Fluorite, for the acid", "Uranium hexafluoride", "Reactor fuel", "", ""};
         for (int i = 0; i < 7; i++) {
             int x = PLINTH[i] + 1;
-            h.set(x, 20, 99, IRON).shows(x, 20, 99, STEPS, IRON, FROG);
-            h.set(x, 21, 99, LEAD);
-            if (!item[i].isEmpty()) named(h, x, 21, 99, item[i], name[i]);
+            h.set(x, 19, 99, IRON).shows(x, 19, 99, STEPS, IRON, FROG);
+            h.set(x, 20, 99, LEAD);
+            if (!item[i].isEmpty()) named(h, x, 20, 99, item[i], name[i]);
         }
     }
 
     // ---------------------------------------------------------------- the one lever
 
     private static void lever(Builder b, Kit h) {
-        h.set(25, 20, 104, DARK).set(25, 21, 104, DARK);
-        h.set(25, 21, 105, "minecraft:lever[face=wall,facing=south]").works(25, 21, 105, STEPS, How.FLIP);
-        h.set(25, 22, 104, "createdeco:yellow_industrial_iron_lamp[facing=up,lit=false,inverted=false]").shows(25, 22, 104, STEPS, "createdeco:yellow_industrial_iron_lamp[facing=up,lit=false,inverted=false]", "createdeco:yellow_industrial_iron_lamp[facing=up,lit=true,inverted=true]");
-        Lights.sign(h.to(25, 20, 105), "SHOW ME/THE STEPS");
+        h.set(26, 20, 106, DARK);
+        h.set(25, 19, 106, IRON).shows(25, 19, 106, STEPS, IRON, FROG);
+        h.set(26, 21, 106, "minecraft:lever[face=floor,facing=north]").works(26, 21, 106, STEPS, How.FLIP);
+        Lights.sign(h.to(26, 20, 107), "SHOW ME/THE STEPS");
     }
 
     // ---------------------------------------------------------------- the tank row
@@ -229,7 +233,7 @@ public final class FuelWorks {
     // ---------------------------------------------------------------- the uranium store
 
     private static void store(Builder b, Kit h) {
-        h.fill(11, 19, 99, 13, 19, 103, "minecraft:gray_concrete").fill(13, 19, 99, 13, 19, 103, "minecraft:yellow_concrete");
+        h.fill(11, 19, 100, 13, 19, 103, "minecraft:gray_concrete").fill(13, 19, 100, 13, 19, 103, "minecraft:yellow_concrete");
         h.fill(11, 20, 99, 11, 22, 103, "minecraft:light_gray_concrete");
         for (int z = 100; z <= 102; z++) {
             h.set(11, 20, z, "allclear:supply_case[facing=east]").set(11, 21, z, z == 101 ? "allclear:supply_case[facing=east]" : BOXM);
@@ -251,9 +255,9 @@ public final class FuelWorks {
         h.set(33, 20, 108, BARREL + "[facing=up]").set(33, 21, 108, "create:clipboard[face=floor,facing=north]");
         // The list of steps, with the eighth struck out; and the pencil that was sharp when Jun borrowed it.
         h.set(38, 20, 107, IRON).set(38, 21, 107, IRON);
-        Lights.note(h.to(38, 21, 106).turned(net.minecraft.world.level.block.Rotation.CLOCKWISE_180), "6. COOL IT/7. SEAL IT/\u00a7m8. TASTE IT");
-        h.set(33, 20, 105, BARREL + "[facing=up]");
-        named(h, 33, 21, 105, "minecraft:stick", "Chewed pencil");
+        Lights.note(h.to(38, 21, 106).turned(net.minecraft.world.level.block.Rotation.CLOCKWISE_180), "AFTER STEP 5/COOL AND SEAL/\u00a7mTASTE IT");
+        h.set(37, 20, 105, BARREL + "[facing=up]");
+        named(h, 37, 21, 105, "minecraft:stick", "Chewed pencil");
         Props.draw("tool-wall", south.to(6, 0, 1), 1);
         Props.draw("pipe-rack", south.to(1, 0, 1), 0);
         Props.draw("spares-rack", south.to(31, 0, 1), 0);
