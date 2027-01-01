@@ -61,15 +61,15 @@ public final class MountainEdge {
     }
 
     /** {x, z, ledge height} of the small trees. */
-    private static final int[][] TREES = {{157, 111, 107}, {162, 121, 107}, {164, 113, 106}, {158, 122, 104}, {161, 110, 103}, {165, 119, 105}, {156, 121, 106}};
+    private static final int[][] TREES = {{157, 111, 107}, {162, 121, 107}, {164, 113, 106}, {158, 122, 106}, {161, 110, 106}, {165, 119, 105}, {156, 121, 106}};
 
     /** The highest rock block of a column: high behind the collar, ragged to the sides and the back. */
     private static int top(int x, int z) {
         for (int[] t : TREES) if (t[0] == x && t[1] == z) return t[2];
-        if (x <= 155 && z >= 112 && z <= 120) return 110 + (x == 155 && wave(x, z * 2.0, 5.5) > 0.4 ? 1 : 0);
+        if (x <= 155 && z >= 112 && z <= 120) return Math.min(111, 110 + (int) Math.round(wave(x * 2.7, z * 2.2, 5.5) * 0.9));
         int h = 108 + Math.min(2, (x - 154) / 2) + (int) Math.round(wave(x * 2.1, z * 2.3, 0.3));
-        if (z == 111 || z == 121) h -= 1 + (x < 157 ? 1 : 0);
-        if (z == 110 || z == 122) h -= 3 + (x < 158 ? 2 : 0) + (wave(x * 3.1, z, 2.2) > 0.2 ? 1 : 0);
+        int d = Math.max(112 - z, z - 120);
+        if (d > 0) h -= new int[]{0, 1, 3, 5, 7}[Math.min(4, d)] + (wave(x * 3.1, z * 1.7, 2.2) > 0.2 ? 1 : 0);
         if (x > 162) h -= (x - 162) + (wave(x * 1.7, z * 3.0, 4.0) > 0.3 ? 1 : 0);
         return Math.min(111, h);
     }
@@ -80,17 +80,22 @@ public final class MountainEdge {
     /** Where the face stands at a height: it steps back into ledges and juts out again over them. */
     private static int face(int y, int z) {
         if (z >= 112 && z <= 120) return 154;
+        if (z <= 109 || z >= 123) return 154 + Math.floorMod(y / 2 + z, 3);   // the ragged ends of the cliff
         if (z <= 111) return y == 109 ? 153 : y >= 110 ? 155 : 154;                 // north: a brow the net hangs under
         if (y <= 104) return 154;
         return y <= 106 ? 155 : y <= 108 ? 154 : 157;                               // south: a ledge, an overhang
     }
 
     private static void mountain(Kit c) {
-        for (int x = 151; x <= 167; x++) for (int z = 110; z <= 122; z++) {
+        for (int x = 151; x <= 167; x++) for (int z = 108; z <= 124; z++) {
             // Air only as far as the site eases the land: past that the true mountain stays over the rock, so nothing is sliced.
             boolean box = x <= 164 && z >= 111 && z <= 121;
-            if (x == 167 && (z == 110 || z == 122)) continue;
+            if (x == 167 && (z <= 110 || z >= 122)) continue;
             int h = x >= 153 ? height(x, z) : 99;
+            if (z < 110 || z > 122) {   // past the skin: rock only, laid on the land as it is
+                for (int y = 99; y <= Math.min(111, h); y++) if (x >= 154 && x >= face(y, z)) c.set(x, y, z, rock(x, y, z));
+                continue;
+            }
             for (int y = 98; y <= 111; y++) {
                 boolean solid = y <= 99 || x >= face(y, z) && y <= h;
                 if (solid) c.set(x, y, z, rock(x, y, z));
@@ -137,11 +142,16 @@ public final class MountainEdge {
         c.fill(152, 99, 112, 153, 99, 120, PALE);
     }
 
-    private static final String[] NOUGHT = {"###", "#.#", "#.#", "###"}, ONE = {".#.", "##.", ".#.", ".#."};
+    private static final String[] NOUGHT = {"###", "#.#", "#.#", "###"}, ONE = {".#.", "##.", ".#.", "###"};
 
     /** 01 in white on a black board over the collar, and the whole name on the board under it. */
     private static void name(Kit c) {
-        c.fill(153, 108, 112, 153, 111, 120, BOARD);
+        c.fill(153, 108, 113, 153, 111, 119, BOARD);
+        // The board is let into the rock: its ends are stone, not the same height.
+        for (int y = 108; y <= 110; y++) {
+            if (y < 110) c.set(153, y, 112, rock(153, y, 112));
+            c.set(153, y, 120, rock(153, y, 120));
+        }
         for (int r = 0; r < 4; r++) for (int i = 0; i < 3; i++) {
             if (NOUGHT[r].charAt(i) == '#') c.set(153, 111 - r, 113 + i, LETTER);
             if (ONE[r].charAt(i) == '#') c.set(153, 111 - r, 117 + i, LETTER);
@@ -149,7 +159,7 @@ public final class MountainEdge {
         String[] words = {" ", "CRADLE-01", " "};
         for (int i = 0; i < 3; i++) Lights.sign(c.to(151, 106, 115 + i).turned(Rotation.CLOCKWISE_90), words[i]);
         // On the collar's two legs: what it said when it was open, and what it says now.
-        Lights.sign(c.to(151, 102, 120).turned(Rotation.CLOCKWISE_90), "CRADLE-01/HARD HATS/GOOD BOOTS/COME IN");
+        Lights.sign(c.to(151, 102, 120).turned(Rotation.CLOCKWISE_90), "CRADLE-01/HARD HATS/GOOD BOOTS/COME IN BY LIFT");
         Lights.sign(c.to(151, 102, 112).turned(Rotation.CLOCKWISE_90), "TUNNEL CLOSED./USE THE DEEP/LIFT OR ANY/LIFT");
     }
 
@@ -170,13 +180,12 @@ public final class MountainEdge {
         c.set(158, 100, 116, ORANGE);
     }
 
-    /** two leaves, a steel post, a bar across both and a painted sill. No handle, no button, and rock behind. */
+    /** two leaves, a steel post between them, an orange band and a painted sill, all flush. No handle, no button, and rock behind. */
     private static void doors(Kit c) {
         c.fill(160, 100, 114, 160, 104, 118, STEEL);
         c.fill(160, 100, 114, 160, 100, 118, "minecraft:yellow_concrete");
         c.fill(160, 101, 116, 160, 104, 116, "create:industrial_iron_block|minecraft:iron_block");
-        c.fill(159, 103, 114, 159, 103, 118, "create:industrial_iron_block|minecraft:iron_block");
-        c.set(159, 103, 114, ORANGE).set(159, 103, 118, ORANGE);
+        for (int z : new int[]{114, 115, 117, 118}) c.set(160, 103, z, ORANGE);
         for (int z : new int[]{114, 118}) c.set(159, 104, z, "minecraft:lantern[hanging=true]");
         Lights.sign(c.to(159, 102, 116).turned(Rotation.CLOCKWISE_90), "TUNNEL CLOSED./USE THE DEEP/LIFT OR ANY/LIFT");
     }
@@ -208,7 +217,7 @@ public final class MountainEdge {
     private static void net(Kit c) {
         for (int z = 110; z <= 111; z++) c.set(153, 99, z, "minecraft:stone").fill(153, 100, z, 153, 108, z, BARS);
         // The one very large rock it holds.
-        c.fill(153, 101, 110, 153, 103, 111, "minecraft:mossy_cobblestone").set(153, 103, 110, "minecraft:cobblestone").set(153, 102, 111, "minecraft:cobblestone");
+        c.fill(154, 101, 110, 154, 103, 111, "minecraft:mossy_cobblestone").set(153, 102, 111, "minecraft:cobblestone");
         Lights.note(c.to(152, 102, 111).turned(Rotation.CLOCKWISE_90), "LANDSLIDE NET/check after/rain. Tibor");
     }
 
@@ -249,10 +258,10 @@ public final class MountainEdge {
     }
 
     private static void growth(Kit c) {
-        for (int x = 154; x <= 167; x++) for (int z = 110; z <= 122; z++) {
-            if (x == 167 && (z == 110 || z == 122)) continue;
+        for (int x = 154; x <= 167; x++) for (int z = 108; z <= 124; z++) {
+            if (x == 167 && (z <= 110 || z >= 122)) continue;
             int h = height(x, z);
-            if (treed(x, z)) continue;
+            if (h < 100 || treed(x, z)) continue;
             // Bare rock at the brow; soil and grass behind it.
             if (x < face(h, z) || x < 156 && z >= 112 && z <= 120 || wave(x * 2.4, z * 2.0, 3.1) < -0.6 || h > 110) continue;
             c.set(x, h, z, wave(x * 1.9, z * 2.7, 0.8) > 0.7 ? MOSS : GRASS);
