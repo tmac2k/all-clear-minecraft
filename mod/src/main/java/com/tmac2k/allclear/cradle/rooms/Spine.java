@@ -82,8 +82,8 @@ public final class Spine {
         for (int z0 : new int[]{113, 117}) h.air(10, 68, z0, 148, 68, z0 + 2);
         for (int x = 10; x <= 148; x++) {
             boolean joint = x % 7 == 3;
-            h.set(x, 68, 113, joint ? "create:copper_casing" : (x / 7) % 2 == 0 ? "create:glass_fluid_pipe[axis=x]" : "create:metal_girder[axis=x,x=true]");
-            h.set(x, 68, 117, joint ? (x % 21 == 3 ? "create:fluid_tank[shape=window]" : "minecraft:waxed_cut_copper") : "create:fluid_pipe[east=true,west=true,north=false,south=false,up=false,down=false]");
+            h.set(x, 68, 113, joint ? "create:copper_casing" : "minecraft:light_blue_terracotta");
+            h.set(x, 68, 117, joint ? (x % 21 == 3 ? "create:fluid_tank[shape=window]" : "minecraft:waxed_cut_copper") : "minecraft:orange_concrete");
             if (x % 3 == 2) for (int z : new int[]{112, 116, 120}) h.set(x, 68, z, "minecraft:ochre_froglight");
             h.set(x, 67, 113, "minecraft:light_blue_terracotta").set(x, 67, 117, "minecraft:orange_concrete");
         }
@@ -135,8 +135,8 @@ public final class Spine {
             // A duct or a cable tray, turn about, changing sides at every second rib.
             boolean ductNorth = (k / 2) % 2 == 0;
             int duct = ductNorth ? 113 : 119, tray = ductNorth ? 119 : 113;
-            if (k % 2 == 0) h.set(x, 76, duct, x % 6 == 1 ? "allclear:hull_vent[facing=down]" : x % 6 == 4 ? "factory_blocks:metalbox" : "createdeco:iron_sheet_metal[axis=x]");
-            else h.set(x, 76, tray, x % 4 == 0 ? "create:brass_casing" : "minecraft:chain[axis=x]");
+            if (k % 2 == 0) h.set(x, 76, duct, x % 8 == 1 ? "allclear:hull_vent[facing=down]" : "createdeco:iron_sheet_metal[axis=x]");
+            else h.set(x, 76, tray, "minecraft:chain[axis=x]");
         }
         for (int x = FIRST_RIB; x <= 146; x += RIB_STEP) {
             h.fill(x, 76, 112, x, 76, 115, ORANGE).fill(x, 76, 117, x, 76, 120, ORANGE).set(x, 76, 116, "oritech:ceiling_light[face=ceiling,facing=south]");
@@ -379,7 +379,7 @@ public final class Spine {
             int z = side == 0 ? 113 : 119, k = (x - 10) / 6 + side * 2;
             boolean rib = (x - FIRST_RIB) % RIB_STEP == 0, named = name(side == 0 ? NORTH_NAMES : SOUTH_NAMES, x), wallOfHands = side == 0 && x >= 50 && x <= 57;
             h.set(x, 74, z, x % 6 == 0 ? "createdeco:industrial_iron_support[facing=up]" : rail[k % 4]);
-            if (!rib && !named && !wallOfHands) h.set(x, 75, z, x % 6 == 0 ? "minecraft:smooth_quartz_slab[type=top]" : "allclear:hull_plate_slab[type=top]");
+            if (!rib && !named && !wallOfHands) h.set(x, 75, z, x % 4 == 0 ? "minecraft:smooth_quartz_slab[type=top]" : "allclear:hull_plate_slab[type=top]");
         }
         // Signs over the doors hang on their own band.
         for (int side = 0; side < 2; side++) for (int x : side == 0 ? NORTH_NAMES : SOUTH_NAMES) h.set(x, 74, side == 0 ? 113 : 119, "minecraft:chain[axis=x]");
@@ -421,7 +421,7 @@ public final class Spine {
 
     private static void eastJunction(Builder b, Kit h) {
         // A crane beam across, its hook hanging high.
-        h.fill(141, 75, 113, 141, 75, 119, YELLOW).set(141, 74, 117, "minecraft:chain").set(141, 73, 117, "minecraft:grindstone[face=ceiling]");
+        h.fill(141, 75, 114, 141, 75, 118, "create:metal_girder[axis=z,z=true]").set(141, 75, 113, YELLOW).set(141, 75, 119, YELLOW).set(141, 74, 117, "minecraft:chain").set(141, 73, 117, "minecraft:grindstone[face=ceiling]");
         // The signpost to the Drive Hall.
         h.fill(144, 70, 113, 144, 71, 113, "create:metal_girder[axis=y]").set(144, 72, 113, DARK).set(144, 73, 113, "minecraft:lantern");
         Lights.sign(Kit.at(b, 143, 72, 113, Direction.WEST), "DRIVE HALL/------>");

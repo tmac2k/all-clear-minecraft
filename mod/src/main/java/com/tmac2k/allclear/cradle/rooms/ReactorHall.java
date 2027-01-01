@@ -199,8 +199,9 @@ public final class ReactorHall {
         for (int i = 0; i < 5; i++) {
             h.fill(21, 18 - i, 139 + i, 23, 18 - i, 139 + i, "allclear:hull_plate_dark_stairs[facing=north,half=bottom]");
         }
-                h.fill(24, 14, 138, 24, 18, 138, "create:metal_girder[axis=y]");
-        for (int x : new int[]{21, 23}) h.fill(x, 14, 140, x, 16, 140, "create:metal_girder[axis=y]");
+                h.fill(24, 14, 136, 24, 18, 136, "create:metal_girder[axis=y]");
+        // See-through over the door: the first look is at the reactor, not at the underside of the walk.
+        h.fill(21, 23, 137, 26, 23, 139, "connectedglass:borderless_glass").fill(21, 23, 140, 23, 23, 142, "connectedglass:borderless_glass");
     }
 
     // ---------------------------------------------------------------- island and shell
@@ -243,7 +244,7 @@ public final class ReactorHall {
     private static void bridge(Builder b, Kit h) {
         for (int x = 25; x <= 33; x++) {
             h.set(x, 14, 156, "factory_blocks:hazard|" + YELLOW).set(x, 14, 157, DARK).set(x, 14, 158, "factory_blocks:hazard|" + YELLOW);
-            for (int z : new int[]{156, 158}) h.set(x, 15, z, (x - 25) % 4 == 0 ? "minecraft:polished_blackstone_wall" : "minecraft:lightning_rod[facing=east]");
+            for (int z : new int[]{156, 158}) h.set(x, 15, z, x > 25 && (x - 25) % 4 == 0 ? "minecraft:polished_blackstone_wall" : "minecraft:lightning_rod[facing=east]");
             // Pipes in brackets under the deck.
             boolean pier = x == 27 || x == 31;
             h.set(x, 13, 156, pier ? IRON : PIPE + "[axis=x]").set(x, 13, 157, pier ? IRON : "minecraft:orange_concrete").set(x, 13, 158, pier ? IRON : PIPE + "[axis=x]");
