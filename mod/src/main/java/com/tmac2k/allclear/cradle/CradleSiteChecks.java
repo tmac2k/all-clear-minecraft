@@ -123,8 +123,7 @@ public final class CradleSiteChecks {
 
     /**
      * A world for a person to walk the finished rooms in: the whole site with nothing in its way, daylight, creative, no
-     * monsters, no opening film, and First Loop's shaft turned by a creative motor, for the hall that should turn it is
-     * still a grey box. Copy the world from build/cradle/world afterwards.
+     * monsters, no opening film, and a creative motor where the dam's shaft will come in. Copy the world from build/cradle/world afterwards.
      */
     public static final class Walk extends Site {
         private int since;
@@ -165,11 +164,12 @@ public final class CradleSiteChecks {
             var server = lab.level.getServer();
             var b = com.tmac2k.allclear.worldgen.Builder.live(lab.level, net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(
                     d.origin.offset(new BlockPos(0, -60, 80).rotate(d.rotation)), d.origin.offset(new BlockPos(150, 300, 150).rotate(d.rotation))), d.origin, d.rotation);
-            for (var p : CradlePlan.PORTS) if (p.room().equals("W2") && p.kind() == CradlePlan.Kind.SHAFT) {
-                int z = p.gap().z1() + 1;
+            // Until the dam turns it, a motor stands in the Fluids Plant's shaft port and turns the hall, the trunk and every room.
+            for (var p : CradlePlan.PORTS) if (p.room().equals("W6") && p.kind() == CradlePlan.Kind.SHAFT) {
+                int z = p.gap().z0();
                 com.tmac2k.allclear.cradle.kit.Kit.at(b, p.gap().x0(), p.gap().y0(), z, net.minecraft.core.Direction.SOUTH).set(0, 0, 0, "create:creative_motor[facing=north]");
                 BlockPos m = d.origin.offset(new BlockPos(p.gap().x0(), p.gap().y0(), z).rotate(d.rotation)).subtract(lab.at);
-                CradleSpikes.tag(lab, m.getX(), m.getY(), m.getZ(), tag -> tag.putInt("ScrollValue", 64));
+                CradleSpikes.tag(lab, m.getX(), m.getY(), m.getZ(), tag -> tag.putInt("ScrollValue", -64));
             }
             com.tmac2k.allclear.world.AllClearState.get(server).editIntro(i -> i.setWorldEligible(false));
             var rules = server.getGameRules();

@@ -271,30 +271,8 @@ public final class CradleSite {
 
     static {
         for (CradleSpec s : CradleRooms.SPECS.values()) WHOLE.addAll(s.whole);
-        for (int lane = 0; lane < 2; lane++) for (int i = 0; i < 7; i++) {
-            int z = lane == 0 ? 114 : 118, x0 = 10 + i * 20, x1 = Math.min(148, x0 + 19);
-            WHOLE.add(new Whole("trunk" + lane + "_" + i, new Box(x0, 67, z, x1, 69, z + 1), b -> {
-                for (int x = x0; x <= x1; x++) {
-                    BlockState s = Builder.foreign("create:belt", "facing=" + "east" + ",slope=horizontal,casing=false,part=" + (x == x0 ? "start" : x == x1 ? "end" : "middle"));
-                    if (s != null) b.set(x, 68, z, s);
-                }
-                BlockState start = Builder.foreign("create:encased_chain_drive", "axis=z,axis_along_first=true,part=start"), end = Builder.foreign("create:encased_chain_drive", "axis=z,axis_along_first=true,part=end");
-                if (start == null) return;
-                if (x1 < 148) b.set(x1, 68, z + 1, start);
-                if (x0 > 10) b.set(x0, 68, z + 1, end);
-            }));
-        }
+        WHOLE.addAll(com.tmac2k.allclear.cradle.rooms.Trunk.wholes());
         for (var l : CradlePlan.LIFTS) if (l.people()) WHOLE.add(new Whole("lift_" + l.id(), com.tmac2k.allclear.cradle.rooms.Lifts.area(l), b -> com.tmac2k.allclear.cradle.rooms.Lifts.whole(b, l)));
-        // The line shafts along both walls of the hall: every room's shaft port takes its turning from one.
-        for (int z : new int[]{112, 120}) WHOLE.add(new Whole("line_shaft" + z, new Box(11, 74, z, 147, 74, z), b -> {
-            BlockState shaft = Builder.foreign("create:shaft", "axis=x"), box = Builder.foreign("create:gearbox", "axis=y");
-            if (shaft == null || box == null) return;
-            for (int x = 11; x <= 147; x++) {
-                int at = x;
-                boolean port = CradlePlan.PORTS.stream().anyMatch(p -> p.kind() == CradlePlan.Kind.SHAFT && p.gap().x0() == at && Math.abs((p.gap().z0() + p.gap().z1()) / 2.0 - z) < 3);
-                b.set(x, 74, z, port ? box : shaft);
-            }
-        }));
     }
 
     /** A lift's cabin comes to life once its wheel turns; after that it is saved with the world like any other. */
@@ -310,13 +288,28 @@ public final class CradleSite {
         }
     }
 
+    /** Each room's port is told what to take off the trunk, once; after that it is the player's. */
+    private static void ask(ServerLevel level, Data d) {
+        for (var p : CradlePlan.PORTS) {
+            if (p.kind() != CradlePlan.Kind.ITEMS_IN || !d.whole.contains("port_" + p.room() + "_in") || d.whole.contains("asks_" + p.room())) continue;
+            if (!level.isPositionEntityTicking(d.origin.offset(com.tmac2k.allclear.cradle.rooms.Trunk.tunnel(p).rotate(d.rotation)))) continue;
+            if (com.tmac2k.allclear.cradle.rooms.Trunk.ask(level, d.origin, d.rotation, p)) {
+                d.whole.add("asks_" + p.room());
+                d.setDirty();
+            }
+        }
+    }
+
     private static void tick(MinecraftServer server) {
         ServerLevel level = server.overworld();
         Data d = Data.get(server);
         if (d.origin == null) search(level, d);
         else if (server.getTickCount() % 5 == 0) {
             draw(level, d);
-            if (server.getTickCount() % 20 == 0) wake(level, d);
+            if (server.getTickCount() % 20 == 0) {
+                wake(level, d);
+                ask(level, d);
+            }
         }
     }
 

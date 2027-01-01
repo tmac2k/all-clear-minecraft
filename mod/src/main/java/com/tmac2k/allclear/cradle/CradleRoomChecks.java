@@ -43,6 +43,8 @@ public final class CradleRoomChecks {
         com.tmac2k.allclear.cradle.rooms.ControlRoom.checks(to);
         com.tmac2k.allclear.cradle.rooms.DriveHall.checks(to);
         com.tmac2k.allclear.cradle.rooms.Airlock.checks(to);
+        to.put("trunk", () -> new TrunkLoop(Rotation.NONE));
+        to.put("trunk-turned", () -> new TrunkLoop(Rotation.CLOCKWISE_90));
         for (String id : CradleRooms.SPECS.keySet()) {
             to.put("room-" + id, () -> new Report(id, Rotation.NONE));
             to.put("turned-" + id, () -> new Report(id, Rotation.CLOCKWISE_90));
@@ -390,6 +392,101 @@ public final class CradleRoomChecks {
             String s = iron + " of 8 iron in, " + gold + " of 8 gold gone by, " + copper + " of 5 copper out";
             if (iron == 8 && gold == 8 && copper == 5) return done("PASS " + s);
             return t < 1600 ? null : done("FAIL " + s);
+        }
+    }
+
+    /**
+     * X1, the trunk with nothing but the Spine round it: five of a thing put in at every room must all reach Storage, and
+     * what Storage puts on must reach the room that asks for it. Turned by one motor where the dam's shaft will come in.
+     */
+    static final class TrunkLoop extends Standing {
+        private final Map<String, Integer> got = new java.util.TreeMap<>();
+        private int back, kept;
+
+        TrunkLoop(Rotation site) { super("P1", site); }
+
+        private static List<CradlePlan.Port> ports(CradlePlan.Kind kind) { return CradlePlan.PORTS.stream().filter(p -> p.kind() == kind).toList(); }
+
+        private BlockPos depot(CradlePlan.Port p) { return at(com.tmac2k.allclear.cradle.rooms.Trunk.hand(null, p).spot(0, 1, 2)); }
+
+        private net.minecraft.world.Container barrel(CradlePlan.Port p) { return (net.minecraft.world.Container) lab.level.getBlockEntity(at(com.tmac2k.allclear.cradle.rooms.Trunk.hand(null, p).spot(0, 3, 1))); }
+
+        private int holds(CradlePlan.Port p, String item) {
+            var be = lab.level.getBlockEntity(depot(p));
+            if (be == null) return 0;
+            var m = java.util.regex.Pattern.compile("count:(\\d+)[^{}]*id:\"" + item + "\"").matcher(be.saveWithoutMetadata(lab.level.registryAccess()).toString());
+            int n = 0;
+            while (m.find()) n += Integer.parseInt(m.group(1));
+            return n;
+        }
+
+        /** Where things are: still in a barrel, on which belt, or on the floor. */
+        private String where() {
+            StringBuilder s = new StringBuilder();
+            for (var p : ports(CradlePlan.Kind.ITEMS_OUT)) if (!barrel(p).isEmpty()) s.append(" barrel ").append(p.room());
+            for (BlockPos q : BlockPos.betweenClosed(8, 66, 104, 150, 72, 128)) {
+                var be = lab.level.getBlockEntity(at(q));
+                if (be == null || !BuiltInRegistries.BLOCK.getKey(be.getBlockState().getBlock()).getPath().matches("belt|depot|brass_tunnel|chute")) continue;
+                String tag = be.saveWithoutMetadata(lab.level.registryAccess()).toString();
+                var m = java.util.regex.Pattern.compile("count:(\\d+)[^{}]*id:\"minecraft:copper_ingot\"").matcher(tag);
+                int n = 0;
+                while (m.find()) n += Integer.parseInt(m.group(1));
+                if (n > 0) s.append(" | ").append(n).append(" in ").append(BuiltInRegistries.BLOCK.getKey(be.getBlockState().getBlock()).getPath()).append(' ').append(q.toShortString());
+            }
+            for (var e : lab.level.getEntitiesOfClass(ItemEntity.class, AABB.encapsulatingFullBlocks(at(8, 60, 100), at(150, 80, 130)))) s.append(" | loose ").append(e.getItem()).append(" at ").append(e.blockPosition().subtract(origin).toShortString());
+            return s.toString();
+        }
+
+        private float speed(int x, int y, int z) {
+            BlockPos r = at(x, y, z).subtract(lab.at);
+            return lab.be(r.getX(), r.getY(), r.getZ()) == null ? Float.NaN : lab.speed(r.getX(), r.getY(), r.getZ());
+        }
+
+        @Override
+        String step(CradleLab lab, int t) throws Exception {
+            if (t == 1) {
+                draw();
+                for (var p : CradlePlan.PORTS) if (p.kind() == CradlePlan.Kind.SHAFT) CradleRooms.box(all(), p.gap().x0(), p.gap().y0(), p.gap().z0(), p.gap().x0(), p.gap().y0(), p.gap().z1(), Kit.state("create:shaft[axis=z]"));
+                for (var p : CradlePlan.PORTS) if (p.kind() == CradlePlan.Kind.ITEMS_IN || p.kind() == CradlePlan.Kind.ITEMS_OUT) com.tmac2k.allclear.cradle.rooms.Trunk.hand(all(), p).air(-1, 0, 0, 1, 3, 2);
+                for (var w : com.tmac2k.allclear.cradle.rooms.Trunk.wholes()) w.draw().accept(all());
+                Kit.at(all(), 15, 74, 121, Direction.SOUTH).set(0, 0, 0, "create:creative_motor[facing=north]");
+                BlockPos m = at(15, 74, 121).subtract(lab.at);
+                CradleSpikes.tag(lab, m.getX(), m.getY(), m.getZ(), n -> n.putInt("ScrollValue", -64));
+            }
+            if (t == 40) for (var p : ports(CradlePlan.Kind.ITEMS_IN)) if (!com.tmac2k.allclear.cradle.rooms.Trunk.ask(lab.level, origin, site, p)) return done("FAIL " + p.room() + "'s tunnel can't be told what to take");
+            if (t == 60) {
+                StringBuilder s = new StringBuilder();
+                for (var p : ports(CradlePlan.Kind.SHAFT)) {
+                    float v = speed(p.gap().x0(), 74, p.gap().z0()), want = p.room().equals("W6") || p.gap().z0() > 116 ? 64 : -64;
+                    if (v != want) s.append(' ').append(p.room()).append(' ').append(v).append(" not ").append(want);
+                }
+                for (int[] q : new int[][]{{10, 114, -64}, {147, 114, -64}, {148, 118, 64}, {11, 118, 64}, {148, 116, 64}, {10, 116, -64}})
+                    if (speed(q[0], 68, q[1]) != q[2]) s.append(" belt ").append(q[0]).append(',').append(q[1]).append(' ').append(speed(q[0], 68, q[1])).append(" not ").append(q[2]);
+                if (!s.isEmpty()) return done("FAIL turning:" + s);
+                for (var p : ports(CradlePlan.Kind.ITEMS_OUT)) if (!p.room().equals("W11")) barrel(p).setItem(0, Kit.item("minecraft:copper_ingot*5"));
+            }
+            if (t < 100 || t % 20 != 0) return null;
+            var store = ports(CradlePlan.Kind.ITEMS_IN).stream().filter(p -> p.room().equals("W11")).findFirst().orElseThrow();
+            if (back == 0) {
+                // The Storage Core empties its table at once; here the test does.
+                var table = lab.level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, depot(store), Direction.UP);
+                if (table != null) for (int i = 0; i < table.getSlots(); i++) kept += table.extractItem(i, 64, false).getCount();
+                int n = kept;
+                if (n < 50) return t < 4000 ? null : done("FAIL only " + n + " of 50 copper reached Storage;" + where());
+                back = t;
+                var from = barrel(ports(CradlePlan.Kind.ITEMS_OUT).stream().filter(p -> p.room().equals("W11")).findFirst().orElseThrow());
+                int i = 0;
+                for (String item : com.tmac2k.allclear.cradle.rooms.Trunk.ASKS.values()) from.setItem(i++, Kit.item(item + "*4"));
+                return null;
+            }
+            boolean all = true;
+            for (var p : ports(CradlePlan.Kind.ITEMS_IN)) if (!p.room().equals("W11")) {
+                got.put(p.room(), holds(p, com.tmac2k.allclear.cradle.rooms.Trunk.ASKS.get(p.room())));
+                all &= got.get(p.room()) == 4;
+            }
+            String s = "50 of 50 copper from ten rooms in Storage after " + back / 20 + " s; 4 of each asked for came back: " + got + " after " + (t - back) / 20 + " s; " + spilt() + " spilt";
+            if (all) return done((spilt() == 0 ? "PASS " : "FAIL ") + s);
+            return t - back < 6000 ? null : done("FAIL " + s + where());
         }
     }
 
