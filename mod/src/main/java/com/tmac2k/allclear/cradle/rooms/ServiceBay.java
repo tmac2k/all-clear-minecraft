@@ -175,11 +175,11 @@ public final class ServiceBay {
             h.set(216, -38, z, "minecraft:polished_blackstone_slab[type=top]").set(216, -36, z, "minecraft:polished_blackstone_slab[type=top]");
             for (int y : new int[]{-40, -37, -35}) if ((z + y) % 2 == 0) h.set(216, y, z, WHEEL + "[facing=west,axis_along_first=" + (n++ % 2 == 0) + "]|minecraft:stonecutter");
         }
-        // The big wheel, five across, on its stand: one bright rim, a dark inside, an orange hub, teeth.
+        // The big cutter head, five across, on its stand: a bright steel rim, five cutters on a dark face, teeth.
         for (int dz = -2; dz <= 2; dz++) for (int dy = -2; dy <= 2; dy++) {
             if (Math.abs(dz) == 2 && Math.abs(dy) == 2) continue;
             boolean rim = Math.abs(dz) == 2 || Math.abs(dy) == 2;
-            String s = rim ? "minecraft:iron_block" : dz == 0 && dy == 0 ? "minecraft:orange_concrete" : dz == 0 || dy == 0 ? "minecraft:light_gray_concrete" : "minecraft:black_concrete";
+            String s = rim ? "minecraft:iron_block" : DARK;
             h.set(215, -37 + dy, 113 + dz, s);
         }
         for (int d : new int[]{-1, 1}) {
@@ -187,6 +187,7 @@ public final class ServiceBay {
             h.set(215, -34, 113 + d, "minecraft:lightning_rod[facing=up]");
         }
         h.set(214, -37, 113, WHEEL + "[facing=west,axis_along_first=true]|minecraft:stonecutter");
+        for (int dy : new int[]{-1, 1}) for (int dz : new int[]{-1, 1}) h.set(214, -37 + dy, 113 + dz, WHEEL + "[facing=west,axis_along_first=true]|minecraft:stonecutter");
         for (int z : new int[]{112, 114}) h.set(215, -40, z, "minecraft:polished_deepslate_stairs[facing=" + (z == 112 ? "south" : "north") + ",half=bottom]").set(216, -40, z, IRON);
         h.set(215, -40, 113, IRON).set(216, -39, 113, IRON);
         // Lit from above.
@@ -194,6 +195,9 @@ public final class ServiceBay {
         h.set(213, -41, 111, "allclear:light_strip_warm_white[facing=up,across=false]").set(213, -41, 115, "allclear:light_strip_warm_white[facing=up,across=false]");
         h.set(214, -40, 110, IRON).set(214, -39, 110, IRON);
         Lights.sign(h.to(213, -39, 110).turned(Rotation.CLOCKWISE_90), "CUTTER RACK/spare wheels/for DUMPLING");
+        // What this place is, toward the door.
+        h.set(202, -40, 110, DARK).set(202, -39, 110, DARK);
+        Lights.sign(h.to(201, -39, 110).turned(Rotation.CLOCKWISE_90), "DUMPLING'S/GARAGE/the big drill");
         h.set(214, -40, 117, "minecraft:chest[facing=west]").put(214, -40, 117, WHEEL + "*45");
         Lights.sign(h.to(213, -40, 117).turned(Rotation.CLOCKWISE_90), "ONE HEAD/OF CUTTERS/TAKE THEM");
     }
@@ -252,6 +256,7 @@ public final class ServiceBay {
     /** The workbench on the south wall, the tool outlines over it, and what hides round it. */
     private static void bench(Kit h) {
         h.fill(200, -38, 125, 209, -35, 125, PALE);
+        h.air(202, -38, 124, 202, -34, 124);      // no rib in front of the spanner's outline
         // Painted outlines: axe, pick, shears; and the spanner's, orange and empty.
         for (int[] o : new int[][]{{209, -37}, {209, -36}, {209, -35}, {208, -35}, {206, -37}, {206, -36}, {207, -36}, {205, -36}, {204, -35}, {204, -36}}) h.set(o[0], o[1], 125, "minecraft:gray_concrete");
         for (int[] o : new int[][]{{202, -37}, {202, -36}, {202, -35}, {201, -35}, {203, -35}}) h.set(o[0], o[1], 125, "minecraft:orange_concrete");
@@ -265,8 +270,8 @@ public final class ServiceBay {
         // Sefa's radio under the bench, its aerial bent.
         h.set(203, -40, 124, "allclear:short_range_radio[facing=north]|minecraft:note_block").set(202, -40, 124, "minecraft:lightning_rod[facing=up]");
         h.set(206, -40, 124, "supplementaries:jar[facing=north]|minecraft:decorated_pot");
-        // A stool from a bearing.
-        h.set(204, -40, 122, "create:mechanical_bearing[facing=up]|minecraft:grindstone");
+        // A stool, and what is left of a cake.
+        h.set(204, -40, 122, "create:orange_seat").set(202, -38, 124, "minecraft:cake[bites=3]");
     }
 
     /** The rest of the floor: carts, an anvil, cable, gas. */
