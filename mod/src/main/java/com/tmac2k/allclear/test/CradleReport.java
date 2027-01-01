@@ -545,6 +545,7 @@ public final class CradleReport {
                 return mixed && cls(i) == OTHER && !room.allowed().contains(kind[i].id) ? kind[i].id + " " + st[i].getValues().hashCode() + " @" + k : null;
             }
             int s = f.at(a, b, c - 1);
+            if (kind[s].id.equals("minecraft:infested_deepslate")) return null;   // stands for the open air round a terrace building
             if (cls(s) != PLAIN && !(cls(s) == OTHER && kind[s].still && kind[s].full(f.in)) || room.allowed().contains(kind[s].id)) return null;
             return mixed ? "mixed blocks, depth " + c : kind[s].id + ", depth " + c;
         }
