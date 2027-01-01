@@ -74,6 +74,9 @@ public final class PowerHouse {
         int w = WHEEL[2] + SIDE[2];
         c.shows(-1, 105, w, "T4:sluice", WATER, ORANGE);
         for (int x = 0; x <= 2; x++) c.shows(x, 105, w, "T4:sluice", WATER, AIR);
+        // What carries the line shaft and the sluice box.
+        c.fill(5, 98, 124, 5, 100, 124, POST).set(8, 100, 124, POST);
+        c.set(0, 100, 141, "create:metal_girder[axis=x,x=true]|minecraft:iron_bars");
     }
 
     // ---------------------------------------------------------------- the dam, x -17..8
@@ -148,6 +151,16 @@ public final class PowerHouse {
         c.fill(0, 97, 148, 4, 97, 150, STEEL).fill(4, 98, 148, 4, 98, 150, BARS).air(4, 98, 149, 4, 98, 149);
         c.fill(0, 98, 149, 0, 106, 149, "chipped:metal_ladder[facing=east]|minecraft:ladder[facing=east]");
         c.air(0, 107, 149, 0, 109, 149);
+        c.air(5, 98, 149, 5, 98, 149);
+        // Rails beside both flights, and along the platform's open edge.
+        for (int[] s : new int[][]{{128, 98}, {129, 99}, {134, 99}, {135, 98}}) c.set(5, s[1], s[0], STEEL).set(5, s[1] + 1, s[0], BARS);
+        c.fill(0, 98, 148, 3, 98, 148, BARS).fill(-3, 107, 122, -1, 107, 122, BARS);
+        // Out of the tailrace: a ladder up the south-east wall to the walk.
+        for (int y = 84; y <= 97; y++) c.set(7, y, 149, "chipped:metal_ladder[facing=west,waterlogged=" + (y <= 86) + "]|minecraft:ladder[facing=west,waterlogged=" + (y <= 86) + "]");
+        // Out of the reservoir: a pillar under the walk, a ladder on it, and a gap in the rail.
+        c.fill(-4, 102, 127, -4, 105, 127, DAM);
+        for (int y = 102; y <= 106; y++) c.set(-5, y, 127, "chipped:metal_ladder[facing=west,waterlogged=" + (y <= 105) + "]|minecraft:ladder[facing=west,waterlogged=" + (y <= 105) + "]");
+        c.air(-4, 107, 127, -4, 107, 127);
         // Pranab's umbrella, left on the walk.
         c.set(7, 98, 145, "minecraft:lightning_rod[facing=up]").set(7, 99, 145, "minecraft:purple_carpet");
     }
@@ -156,8 +169,8 @@ public final class PowerHouse {
 
     private static void house(Builder b, Kit c) {
         c.air(10, 100, 123, 28, 110, 144);
-        c.fill(9, 99, 122, 29, 99, 145, STEEL).fill(11, 99, 124, 27, 99, 143, "minecraft:polished_deepslate");
-        c.fill(18, 99, 123, 20, 99, 140, "minecraft:smooth_stone").fill(19, 99, 123, 19, 99, 140, ORANGE);
+        c.fill(9, 99, 122, 29, 99, 145, STEEL).fill(11, 99, 124, 27, 99, 143, "minecraft:smooth_stone");
+        c.fill(18, 99, 123, 20, 99, 140, PLATE).fill(19, 99, 123, 19, 99, 140, ORANGE);
         ControlTower.outerWall(Kit.at(b, 29, 100, 122, Direction.NORTH), 21, 8);
         ControlTower.outerWall(Kit.at(b, 9, 100, 145, Direction.SOUTH), 21, 8);
         ControlTower.outerWall(Kit.at(b, 29, 100, 145, Direction.EAST), 24, 8);
@@ -165,7 +178,10 @@ public final class PowerHouse {
         c.fill(9, 100, 122, 9, 107, 145, GLASS);
         c.fill(9, 100, 122, 9, 100, 145, STEEL).fill(9, 106, 122, 9, 106, 145, ORANGE).fill(9, 107, 122, 9, 107, 145, PLATE);
         for (int z : new int[]{122, 126, 132, 138, 144, 145}) c.fill(9, 100, z, 9, 105, z, STEEL);
-        c.air(9, 100, 131, 9, 102, 133).fill(9, 103, 131, 9, 103, 133, STEEL).fill(9, 100, 130, 9, 103, 130, STEEL).fill(9, 100, 134, 9, 103, 134, STEEL);
+        c.air(9, 100, 131, 9, 102, 133);
+        // Down to the floor and wide where the wheels are: they are the sight of the house.
+        c.fill(9, 100, 127, 9, 103, 130, GLASS).fill(9, 100, 134, 9, 103, 137, GLASS).fill(9, 103, 131, 9, 103, 133, GLASS).fill(9, 100, 139, 9, 103, 143, GLASS);
+        c.set(9, 103, 132, STEEL);
         c.fill(9, 99, 131, 9, 99, 133, YELLOW);
         ControlTower.flatRoof(c, 9, 122, 29, 145, 108);
         // The lift's machine house stands through the roof.
@@ -209,7 +225,7 @@ public final class PowerHouse {
     // ---------------------------------------------------------------- the switch room, the north end
 
     private static void switchRoom(Builder b, Kit c) {
-        c.fill(10, 99, 123, 15, 99, 126, YELLOW).fill(11, 99, 124, 14, 99, 125, "minecraft:polished_deepslate");
+        c.fill(10, 99, 123, 15, 99, 126, YELLOW).fill(11, 99, 124, 14, 99, 125, "minecraft:smooth_stone");
         // Switch cabinets with their dials along the north wall, west of the door.
         for (int x = 10; x <= 15; x++) {
             boolean post = x == 10 || x == 13;
@@ -258,12 +274,18 @@ public final class PowerHouse {
         Props.draw("workbench", Kit.at(b, 28, 100, 144, Direction.NORTH), 2);
         Props.draw("spares-rack", Kit.at(b, 28, 100, 139, Direction.WEST), 0);
         Props.draw("pipe-rack", Kit.at(b, 28, 100, 127, Direction.WEST), 1);
-        Props.draw("cable-drum", Kit.at(b, 16, 100, 143, Direction.NORTH), 0);
+        Props.draw("cable-drum", Kit.at(b, 16, 100, 144, Direction.NORTH), 0);
         Props.draw("fire-point", Kit.at(b, 28, 100, 133, Direction.WEST), 0);
         Props.draw("tea", Kit.at(b, 23, 100, 144, Direction.NORTH), 1);
         Props.draw("sawhorse", Kit.at(b, 24, 100, 138, Direction.SOUTH), 1);
         Props.draw("pallet", Kit.at(b, 23, 100, 140, Direction.SOUTH), 2);
         c.set(15, 106, 126, "minecraft:lantern[hanging=true]").set(15, 106, 129, "minecraft:lantern[hanging=true]").set(15, 107, 129, "minecraft:chain[axis=y]");
+        // The second generator, low and opened up: its coils out where Tibor left them.
+        c.fill(15, 100, 139, 16, 100, 142, STEEL);
+        c.fill(15, 101, 140, 16, 101, 141, "create:copper_casing|minecraft:cut_copper");
+        c.fill(15, 101, 139, 16, 101, 139, "allclear:hull_vent[facing=north]").set(15, 101, 142, DARKSLAB + "[type=bottom]");
+        c.lay(16, 101, 142, "create:wrench", 1);
+        Props.draw("tool-cart", Kit.at(b, 13, 100, 139, Direction.SOUTH), 2);
         c.fill(21, 100, 140, 21, 102, 140, STEEL);
         Lights.sign(Kit.at(b, 21, 102, 139, Direction.NORTH), "POWER HOUSE/WHEELS: WEST/SLUICE: BY THE/GLASS");
     }
