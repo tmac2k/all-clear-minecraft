@@ -132,12 +132,25 @@ public final class Kit {
         BlockPos w = b.world(p.getX(), p.getY(), p.getZ());
         s = hand(s);
         BlockState plain = s.rotate(b.level(), w, turn), aimed = aimed(s, w);
+        // A case that something else is drawn over leaves nothing on the floor.
+        if (here(u, v, d) && b.level().getBlockEntity(world(u, v, d)) instanceof com.tmac2k.allclear.block.LabCaseBlock.Case old) old.clearContent();
         b.set(p.getX(), p.getY(), p.getZ(), plain);
         if (aimed != plain.rotate(b.level(), w, b.rotation())) b.raw(p.getX(), p.getY(), p.getZ(), aimed);
         // A Mekanism machine has its sides and settings from the item it was placed from; without them nothing goes in or out of it.
         if (here(u, v, d) && BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace().equals("mekanism") && b.level().getBlockEntity(world(u, v, d)) instanceof net.minecraft.world.level.block.entity.BlockEntity be)
             be.applyComponentsFromItemStack(new ItemStack(s.getBlock()));
+        if (here(u, v, d) && s.getBlock() instanceof com.tmac2k.allclear.block.LabCaseBlock) stock(p, world(u, v, d));
         return this;
+    }
+
+    /** What lay about in a lab of forty-eight: a case nobody gives anything else holds three of these, always the same three in the same place. */
+    private static final String[] STOCK = {"create:andesite_alloy*6", "create:shaft*8", "create:cogwheel*6", "minecraft:iron_ingot*5", "minecraft:copper_ingot*8", "minecraft:redstone*12", "minecraft:coal*12",
+            "minecraft:glass*8", "minecraft:lantern*2", "minecraft:bread*4", "create:iron_sheet*4", "create:copper_sheet*4", "minecraft:string*5", "minecraft:paper*6", "minecraft:lapis_lazuli*6", "create:belt_connector*2", "minecraft:dried_kelp*8", "create:fluid_pipe*6"};
+
+    private void stock(BlockPos p, BlockPos w) {
+        if (!(b.level().getBlockEntity(w) instanceof Container c) || !c.isEmpty()) return;
+        int n = Math.floorMod(p.getX() * 31 + p.getY() * 17 + p.getZ() * 7, STOCK.length);
+        for (int i = 0; i < 3; i++) c.setItem(new int[]{1, 3, 7}[i], item(STOCK[(n + i * 5) % STOCK.length]));
     }
 
     /** The state as it stands in the world, turned with this wall and the whole site. Some mods' blocks don't turn by themselves: those are turned here. */
@@ -223,6 +236,7 @@ public final class Kit {
         BlockPos p = world(u, v, d);
         var be = b.level().getBlockEntity(p);
         if (be instanceof Container c) {
+            if (be instanceof com.tmac2k.allclear.block.LabCaseBlock.Case) c.clearContent();
             for (int i = 0; i < items.length && i < c.getContainerSize(); i++) c.setItem(i, item(items[i]));
             be.setChanged();
         } else if (be != null) {

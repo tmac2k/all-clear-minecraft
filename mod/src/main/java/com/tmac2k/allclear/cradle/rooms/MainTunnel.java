@@ -205,7 +205,7 @@ public final class MainTunnel {
             case 1 -> w.set(0, 2, 0, "create:hose_pulley[facing=south]|minecraft:iron_block").set(0, 1, 0, PIPE).set(0, 0, 0, "minecraft:cauldron").set(1, 2, 0, "createdeco:decal_warning[face=wall,facing=south]");
             case 2 -> w.set(0, 3, 0, "allclear:hull_vent[facing=south]").set(1, 3, 0, "allclear:hull_vent[facing=south]").set(0, 0, 0, DRUM).set(1, 0, 0, DRUM).set(1, 1, 0, DRUM);
             case 3 -> w.set(0, 2, 0, "create:speedometer[facing=south]|create:brass_casing").fill(0, 3, 0, 0, 7, 0, PIPE).fill(0, 0, 0, 0, 1, 0, PIPE);
-            case 4 -> w.set(0, 0, 0, "allclear:supply_case[facing=south]").set(1, 0, 0, "create:orange_toolbox[facing=south]").set(0, 2, 0, "createdeco:decal_warning[face=wall,facing=south]");
+            case 4 -> w.set(0, 0, 0, "allclear:lab_case[facing=south]").set(1, 0, 0, "create:orange_toolbox[facing=south]").set(0, 2, 0, "createdeco:decal_warning[face=wall,facing=south]");
             case 5 -> {
                 w.set(0, 1, 0, DARK_SLAB + "[type=top]").set(1, 1, 0, DARK_SLAB + "[type=top]").set(0, 2, 0, "allclear:crew_helmet[facing=south]|minecraft:gold_block");
                 w.set(1, 2, 0, "supplementaries:candle_holder_orange[candles=1,face=floor,lit=true]|minecraft:orange_candle[lit=true]");
@@ -273,7 +273,7 @@ public final class MainTunnel {
         h.set(280, 70, 111, "create:cogwheel[axis=z]").set(281, 70, 111, "minecraft:polished_blackstone_wall").set(282, 70, 111, "create:cogwheel[axis=z]");
         h.fill(280, 71, 111, 282, 71, 111, "create:item_vault[axis=x]|minecraft:iron_block").set(280, 72, 111, "minecraft:cobblestone_slab[type=bottom]").set(281, 72, 111, "minecraft:cobblestone");
         h.set(284, 70, 111, "create:white_seat|" + DARK_SLAB).set(285, 70, 111, "create:white_seat|" + DARK_SLAB);
-        h.set(286, 70, 111, "allclear:supply_case").lay(286, 71, 111, "minecraft:bread", 1);
+        h.set(286, 70, 111, "allclear:lab_case").lay(286, 71, 111, "minecraft:bread", 1);
         h.set(283, 73, 111, "createdeco:yellow_industrial_iron_lamp[facing=south,lit=true,inverted=true]|minecraft:ochre_froglight");
         h.set(283, 73, 110, DARK);
         for (int x = 280; x <= 286; x += 2) h.set(x, 69, 112, "minecraft:yellow_concrete");

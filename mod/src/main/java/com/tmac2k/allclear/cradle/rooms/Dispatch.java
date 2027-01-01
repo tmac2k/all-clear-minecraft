@@ -28,14 +28,23 @@ public final class Dispatch {
     /** The Works rooms, in the levers' order. */
     private static final String[] ROOMS = {"DISPATCH", "FIRST LOOP", "ASSEMBLY SHOP", "SMELTERY", "ORE HALL", "FLUIDS PLANT", "CREW LOBBY", "GROW ROOM", "ACCORD WORKSHOP", "COMPONENT LAB", "STORAGE CORE"};
 
-    public static final CradleSpec SPEC = new CradleSpec()
+    private static final String[] NAMES = {"Dispatch, where you are", "the First Loop. Andesite alloy", "the Assembly Shop. Machine parts", "the Smeltery. Ingots", "the Ore Hall. Crushing and washing", "the Fluids Plant", "the Crew Lobby", "the Grow Room. Food", "the Accord Workshop", "the Component Lab. Circuits", "the Storage Core. Room for everything"};
+
+    public static final CradleSpec SPEC = told(new CradleSpec()
             .hero(10, 74, 100)
             .clear(16, 70, 96, 20, 78, 108, "the way in, and room to see the whole map from")
             .clear(17, 70, 93, 19, 72, 95, "in front of the lift")
             .target("lever desk", 17, 70, 98).target("behind the desk", 12, 70, 100).target("office", 23, 70, 93).target("bench", 24, 70, 101)
             .target("screen square", 12, 70, 91).target("ticker square", 14, 70, 92)
             .view("map", 20, 70, 100, 10, 74, 100).view("desk", 17, 70, 106, 13, 71, 97).view("office", 22, 70, 99, 24, 71, 89).view("bench", 17, 70, 100, 26, 72, 104)
-            .view("squares", 12, 70, 97, 13, 72, 88);
+            .view("squares", 12, 70, 97, 13, 72, 88));
+
+    /** Each lever says where its room is. */
+    private static CradleSpec told(CradleSpec s) {
+        for (int i = 0; i < 11; i++) s.then("W1:map" + (i + 1), com.tmac2k.allclear.cradle.CradleControls.answers(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_PLING.value(), 0.8F + i * 0.1F,
+                "Door " + (i + 1) + ", " + (i < 5 ? "north" : "south") + " side of the main hall: " + NAMES[i], null));
+        return s;
+    }
 
     private Dispatch() {}
 
@@ -229,7 +238,7 @@ public final class Dispatch {
         h.fill(21, 74, 95, 25, 74, 95, "createdeco:industrial_iron_bars|minecraft:iron_bars").fill(21, 75, 95, 25, 75, 95, TOP);
         // The lift's side: spares on iron shelves.
         h.fill(21, 70, 89, 21, 70, 91, "chipped:metal_barrel[facing=east]").fill(21, 72, 89, 21, 72, 91, DTOP);
-        h.set(21, 71, 89, "supplementaries:jar[facing=south]").put(21, 71, 89, "minecraft:iron_nugget*9").set(21, 71, 91, "allclear:supply_case[facing=east]");
+        h.set(21, 71, 89, "supplementaries:jar[facing=south]").put(21, 71, 89, "minecraft:iron_nugget*9").set(21, 71, 91, "allclear:lab_case[facing=east]");
         h.fill(21, 74, 89, 21, 78, 89, PIPE).fill(21, 74, 92, 21, 78, 92, GIRDER).set(21, 73, 90, "factory_blocks:metalbox").fill(21, 75, 90, 21, 75, 91, VENT + "[facing=east]");
         h.fill(21, 70, 93, 21, 73, 93, ORANGE);
         // Her desk under the rota.
@@ -295,7 +304,7 @@ public final class Dispatch {
         for (int u : new int[]{16, 20}) e.fill(u, 0, 1, u, 3, 1, GIRDER);
         e.fill(17, 1, 1, 19, 1, 1, DTOP).fill(17, 3, 1, 19, 3, 1, DTOP);
         e.set(17, 0, 1, BOX).set(18, 0, 1, "supplementaries:sack").set(19, 0, 1, BOX);
-        e.set(17, 2, 1, "allclear:supply_case[facing=south]").set(18, 2, 1, BOX).set(19, 2, 1, "farmersdelight:wooden_basket[facing=up]");
+        e.set(17, 2, 1, "allclear:lab_case[facing=south]").set(18, 2, 1, BOX).set(19, 2, 1, "farmersdelight:wooden_basket[facing=up]");
         e.set(18, 4, 1, "supplementaries:jar[facing=south]").put(18, 4, 1, "minecraft:string*9");
         e.lay(17, 4, 1, "minecraft:name_tag", 1).lay(19, 4, 1, "minecraft:leather", 2);
     }

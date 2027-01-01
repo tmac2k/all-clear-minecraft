@@ -45,6 +45,7 @@ public final class DriveHall {
             DRUM = "chipped:metal_barrel[facing=up]";
 
     public static final CradleSpec SPEC = new CradleSpec()
+            .then(DOOR, CradleControls.answers(net.minecraft.sounds.SoundEvents.PISTON_EXTEND, 0.5F, "The bolt draws back. The way is open.", "The bolt slides home."))
             .hero(170, 79, 103)
             .clear(150, 70, 111, 191, 72, 121, "the straight way from the Spine to the tunnel, for anything that drives")
             .clear(158, 70, 108, 172, 70, 110, "the laying-out floor before the old head")
@@ -301,7 +302,7 @@ public final class DriveHall {
         h.fill(181, 70, 109, 181, 70, 110, IRON).fill(181, 71, 110, 181, 72, 110, DARK);
         Works.lever(Kit.at(b, 181, 70, 109, Direction.WEST), DOOR, "", false, How.FLIP);
         h.fill(181, 73, 109, 181, 74, 109, DARK);
-        Lights.sign(Kit.at(b, 180, 73, 109, Direction.WEST), "THE GREAT DOOR/PULL");
+        Lights.sign(Kit.at(b, 180, 73, 109, Direction.WEST), "THE GREAT DOOR/PULL TO DRAW/THE BOLT");
         Lights.lamp(Kit.at(b, 180, 74, 109, Direction.WEST), Lamp.BULKHEAD, 0);
     }
 
@@ -419,19 +420,19 @@ public final class DriveHall {
             }
         }
         // The lab's goods.
-        h.set(155, 73, 126, CARTON).set(156, 73, 126, BOUND).set(157, 73, 127, CARTON).set(156, 74, 126, CARTON).set(158, 73, 128, "allclear:supply_case").set(156, 73, 128, "allclear:cradlium_block");
-        h.set(156, 73, 133, "allclear:cradlium_baffle").set(157, 73, 133, "allclear:cradlium_baffle").set(156, 73, 134, "allclear:cradlium_block").set(157, 73, 135, BOUND).set(156, 74, 133, "allclear:supply_case");
+        h.set(155, 73, 126, CARTON).set(156, 73, 126, BOUND).set(157, 73, 127, CARTON).set(156, 74, 126, CARTON).set(158, 73, 128, "allclear:lab_case").set(156, 73, 128, "allclear:cradlium_block");
+        h.set(156, 73, 133, "allclear:cradlium_baffle").set(157, 73, 133, "allclear:cradlium_baffle").set(156, 73, 134, "allclear:cradlium_block").set(157, 73, 135, BOUND).set(156, 74, 133, "allclear:lab_case");
         h.set(155, 73, 135, DRUM).set(158, 73, 134, CARTON);
         // A small crane at the platform's edge.
         h.set(162, 71, 134, "minecraft:yellow_concrete").fill(162, 72, 134, 162, 75, 134, GIRDER).set(162, 76, 134, "minecraft:yellow_concrete");
         h.fill(159, 76, 134, 161, 76, 134, "create:metal_girder[axis=x,x=true]|minecraft:iron_bars").set(163, 76, 134, IRON).fill(160, 74, 134, 160, 75, 134, "minecraft:chain").set(160, 73, 134, "minecraft:grindstone[face=ceiling]");
         h.set(163, 71, 134, "create:copper_valve_handle[facing=east]|minecraft:lever[face=wall,facing=east]");
-        h.fill(161, 71, 130, 162, 71, 131, CARTON).set(161, 72, 130, "allclear:supply_case").set(160, 71, 130, BOUND);
+        h.fill(161, 71, 130, 162, 71, 131, CARTON).set(161, 72, 130, "allclear:lab_case").set(160, 71, 130, BOUND);
         h.fill(151, 71, 127, 151, 74, 137, PLATE);
         Props.draw("pallet", Kit.at(b, 152, 71, 128, Direction.EAST), 0);
         Props.draw("cable-drum", Kit.at(b, 152, 71, 132, Direction.EAST), 1);
         Props.draw("gas-bottles", Kit.at(b, 152, 71, 136, Direction.EAST), 2);
-        h.fill(161, 71, 126, 161, 71, 127, CARTON).set(161, 72, 126, BOUND).set(162, 71, 126, "allclear:supply_case").set(162, 71, 137, SEAT);
+        h.fill(161, 71, 126, 161, 71, 127, CARTON).set(161, 72, 126, BOUND).set(162, 71, 126, "allclear:lab_case").set(162, 71, 137, SEAT);
         for (int z : new int[]{125, 137}) h.set(164, 71, z, "minecraft:polished_blackstone_wall").set(164, 72, z, "minecraft:lantern");
         h.set(164, 70, 138, DARK);
         Lights.sign(h.to(165, 70, 138).turned(Rotation.COUNTERCLOCKWISE_90), "FREIGHT/TO THE TUNNEL");
@@ -504,7 +505,7 @@ public final class DriveHall {
             }
             for (int y : new int[]{71, 73, 75}) h.set(x, y, 95, CATWALK);
             h.set(x, 70, 95, x % 2 == 0 ? WHEEL + "[facing=south,axis_along_first=true]|minecraft:stonecutter" : CARTON);
-            h.set(x, 72, 95, x % 3 == 0 ? "create:crushing_wheel[axis=z]" : x % 3 == 1 ? BOUND : "allclear:supply_case");
+            h.set(x, 72, 95, x % 3 == 0 ? "create:crushing_wheel[axis=z]" : x % 3 == 1 ? BOUND : "allclear:lab_case");
             h.set(x, 74, 95, x % 2 == 0 ? "minecraft:black_wool" : CARTON);
         }
         // Spare tyres, stacked.

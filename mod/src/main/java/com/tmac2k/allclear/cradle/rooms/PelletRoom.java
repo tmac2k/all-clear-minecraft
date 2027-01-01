@@ -29,6 +29,7 @@ public final class PelletRoom {
     private static final String SHUT = "H6:shutters";
 
     public static final CradleSpec SPEC = new CradleSpec()
+            .then(SHUT, com.tmac2k.allclear.cradle.CradleControls.answers(net.minecraft.sounds.SoundEvents.IRON_DOOR_OPEN, 0.8F, null, null))
             .hero(61, 23, 93)
             .clear(61, 20, 95, 67, 24, 109, "the walk from the door to the cabinets, so that nothing stands before them")
             .target("the shutter lever", 64, 20, 98).target("plutonium cabinet", 61, 20, 96).target("polonium cabinet", 67, 20, 96)
@@ -115,7 +116,7 @@ public final class PelletRoom {
         h.fill(x + 1, 21, 93, x + 3, 21, 93, "minecraft:smooth_quartz_slab[type=bottom]");
         h.set(x + 2, 21, 93, "minecraft:orange_wool").set(x + 2, 22, 93, "minecraft:quartz_pillar[axis=y]").set(x + 2, 23, 93, "minecraft:light_weighted_pressure_plate");
         for (int u = 1; u <= 3; u++) for (int y = 21; y <= 24; y++) {
-            h.set(x + u, y, 94, GLASS).shows(x + u, y, 94, SHUT, GLASS, SHEET);
+            h.set(x + u, y, 94, SHEET).shows(x + u, y, 94, SHUT, SHEET, GLASS);
         }
         h.set(x + 1, 20, 94, GUIDE + "[facing=south]").set(x + 3, 20, 94, GUIDE + "[facing=south]");
         Lights.sign(Kit.at(b, x + 2, 25, 95, Direction.SOUTH), name);
@@ -124,7 +125,7 @@ public final class PelletRoom {
     private static void lever(Builder b, Kit h) {
         h.set(64, 20, 97, "minecraft:orange_concrete").set(64, 21, 97, "minecraft:lever[face=floor,facing=north]").works(64, 21, 97, SHUT, How.FLIP);
         h.works(64, 20, 97, SHUT, How.FLIP);
-        Lights.sign(Kit.at(b, 64, 20, 98, Direction.SOUTH), "CABINET/SHUTTERS");
+        Lights.sign(Kit.at(b, 64, 20, 98, Direction.SOUTH), "CABINETS/PULL TO OPEN");
         Lights.sign(Kit.at(b, 64, 23, 93, Direction.SOUTH), "EMPTY STAND/FULL PRIDE/HANDS OFF/LUPE");
     }
 
@@ -171,6 +172,7 @@ public final class PelletRoom {
             putHere(Kit.at(b, 55, 21, z - 1, Direction.EAST), i == 0 ? "3 PUT THE/REACTION/CHAMBER HERE" : "2 PUT THE/ISOTOPIC/CENTRIFUGE/HERE");
             Works.hookups(Kit.at(b, 52, 20, z, Direction.EAST));
         }
+        putHere(Kit.at(b, 55, 21, 97, Direction.EAST), "1 PLUTONIUM:/RUN A TUBE/FROM THE WASTE/AND POWER");
     }
 
     private static void polonium(Builder b, Kit h) {
@@ -187,7 +189,7 @@ public final class PelletRoom {
         Works.drawer(Kit.at(b, 75, 21, 105, Direction.WEST), 1, true, "mekanism:dust_fluorite*64");
         Works.drawer(Kit.at(b, 75, 21, 106, Direction.WEST), 1, true, "mekanism:dust_fluorite*64");
         Works.sample(Kit.at(b, 75, 21, 99, Direction.WEST), "mekanism:dust_fluorite", true);
-        h.set(75, 22, 105, "allclear:supply_case[facing=west]").put(75, 22, 105, "mekanism:dust_fluorite*8");
+        h.set(75, 22, 105, "allclear:lab_case[facing=west]").put(75, 22, 105, "mekanism:dust_fluorite*8");
     }
 
     /** Overhead: orange to the plutonium cabinet; waste up the riser and yellow back down for polonium. */
@@ -208,7 +210,7 @@ public final class PelletRoom {
         // Between the west cabinet and its neighbour: fluorite and water for the chamber.
         Works.drawer(Kit.at(b, 56, 20, 93, Direction.SOUTH), 1, true, "mekanism:dust_fluorite*64");
         h.set(57, 20, 93, "create:fluid_tank|minecraft:cauldron").set(57, 21, 93, "create:fluid_tank|minecraft:cauldron");
-        h.set(56, 21, 93, "allclear:supply_case[facing=south]").put(56, 21, 93, "mekanism:dust_fluorite*16");
+        h.set(56, 21, 93, "allclear:lab_case[facing=south]").put(56, 21, 93, "mekanism:dust_fluorite*16");
         // Birds: on the two cabinets' tops, on the riser side and on the sealed cabinets.
         bird(h, 59, 27, 94, 1);
         bird(h, 69, 27, 94, 7);
@@ -219,7 +221,7 @@ public final class PelletRoom {
     private static void sealed(Builder b, int x, int z, Direction out) {
         Kit c = Kit.at(b, x, 20, z, out);
         c.fill(0, 0, 0, 1, 0, 0, DARK).fill(0, 1, 0, 1, 3, 0, SHEET).fill(0, 4, 0, 1, 4, 0, ORANGE);
-        c.set(0, 2, 0, "allclear:supply_case[facing=south]").put(0, 2, 0, "minecraft:paper*3", "minecraft:glass_bottle*2");
+        c.set(0, 2, 0, "allclear:lab_case[facing=south]").put(0, 2, 0, "minecraft:paper*3", "minecraft:glass_bottle*2");
         c.set(1, 2, 0, IRON).set(1, 3, 0, VENT + "[facing=south]");
     }
 
@@ -238,7 +240,7 @@ public final class PelletRoom {
         s.worn(0, 0, 0, 0.15, 0xF2C230, "minecraft:leather_helmet", "minecraft:leather_chestplate", "minecraft:leather_leggings", "minecraft:leather_boots");
         s.worn(2, 0, 0, 0.15, 0xF2C230, "minecraft:leather_helmet", "minecraft:leather_chestplate", "minecraft:leather_leggings", "minecraft:leather_boots");
         // Lupe's finds: the tin, the plant under its own lamp, the note.
-        h.set(68, 20, 108, "allclear:supply_case[facing=north]").put(68, 20, 108, "minecraft:paper*3", "minecraft:string*2");
+        h.set(68, 20, 108, "allclear:lab_case[facing=north]").put(68, 20, 108, "minecraft:paper*3", "minecraft:string*2");
         named(h, 68, 21, 108, "minecraft:iron_ingot", 0, "First-aid tin");
         Lights.note(Kit.at(b, 69, 20, 108, Direction.NORTH), "WHO CRIED");
         h.set(70, 20, 108, DTOP).set(70, 21, 108, "minecraft:potted_poppy");

@@ -118,9 +118,26 @@ public final class CradleSiteChecks {
                 if (lab.level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.LecternBlockEntity stand && stand.hasBook()) notes++;
                 else bad.append(" | no note at ").append(n[0]).append(' ').append(n[1]).append(' ').append(n[2]).append(": ").append(lab.level.getBlockState(at));
             }
+            // A sign with nothing behind it falls at the first touch; a case with nothing in it is a let-down.
+            int signs = 0, cases = 0;
+            BlockPos p0 = d.origin.offset(new BlockPos(-40, 0, 70).rotate(d.rotation)), p1 = d.origin.offset(new BlockPos(330, 0, 200).rotate(d.rotation));
+            for (int cx = Math.min(p0.getX(), p1.getX()) >> 4; cx <= Math.max(p0.getX(), p1.getX()) >> 4; cx++) for (int cz = Math.min(p0.getZ(), p1.getZ()) >> 4; cz <= Math.max(p0.getZ(), p1.getZ()) >> 4; cz++) {
+                for (var be : List.copyOf(lab.level.getChunk(cx, cz).getBlockEntities().values())) {
+                    var in = be.getBlockPos().subtract(d.origin).rotate(switch (d.rotation) { case CLOCKWISE_90 -> net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90; case COUNTERCLOCKWISE_90 -> net.minecraft.world.level.block.Rotation.CLOCKWISE_90; default -> d.rotation; });
+                    if (be instanceof net.minecraft.world.level.block.entity.SignBlockEntity) {
+                        signs++;
+                        if (!be.getBlockState().canSurvive(lab.level, be.getBlockPos())) { wrong++; bad.append(" | loose sign at ").append(in.toShortString()); }
+                    }
+                    if (be instanceof com.tmac2k.allclear.block.LabCaseBlock.Case box) {
+                        cases++;
+                        if (box.isEmpty()) { wrong++; bad.append(" | empty case at ").append(in.toShortString()); }
+                    }
+                }
+            }
+            CradleLab.say("NOTE " + signs + " signs and " + cases + " cases looked at");
             // Every place a card of the main line points to can be stood in; the Tunneler counts as gone once her lever is.
-            for (String card : new String[]{"cradle", "cradle_deep", "cradle_reactor"}) for (int y : new int[]{100, 70, 20, -40}) {
-                BlockPos way = com.tmac2k.allclear.story.CradleStory.way(card, y), at = d.origin.offset(way.rotate(d.rotation));
+            for (String card : new String[]{"cradle", "cradle_deep", "cradle_reactor"}) for (int[] from : new int[][]{{0, 100}, {60, 100}, {110, 100}, {150, 100}, {220, 100}, {60, 70}, {60, 20}, {60, -40}}) {
+                BlockPos way = com.tmac2k.allclear.story.CradleStory.way(card, new BlockPos(from[0], from[1], 116)), at = d.origin.offset(way.rotate(d.rotation));
                 if (!lab.level.getBlockState(at).getCollisionShape(lab.level, at).isEmpty() || !lab.level.getBlockState(at.above()).getCollisionShape(lab.level, at.above()).isEmpty()
                         || lab.level.getBlockState(at.below()).getCollisionShape(lab.level, at.below()).isEmpty()) {
                     wrong++;

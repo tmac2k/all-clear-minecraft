@@ -293,8 +293,8 @@ public final class TurbineHall {
         for (int z = 124; z <= 148; z += 4) h.set(67, 30, z, WARM + "[facing=east,across=true]");
         for (int x = 71; x <= 91; x += 4) h.set(x, 30, 150, WARM + "[facing=north,across=true]");
         // What a morning round leaves on a gallery.
-        h.set(67, 29, 126, "create:fluid_tank|minecraft:iron_block").set(67, 29, 138, "minecraft:lantern").set(67, 29, 143, "allclear:supply_case[facing=east]");
-        h.set(86, 29, 150, "create:fluid_tank|minecraft:iron_block").set(79, 29, 150, "allclear:supply_case[facing=north]").set(91, 29, 149, "minecraft:lantern");
+        h.set(67, 29, 126, "create:fluid_tank|minecraft:iron_block").set(67, 29, 138, "minecraft:lantern").set(67, 29, 143, "allclear:lab_case[facing=east]");
+        h.set(86, 29, 150, "create:fluid_tank|minecraft:iron_block").set(79, 29, 150, "allclear:lab_case[facing=north]").set(91, 29, 149, "minecraft:lantern");
     }
 
     /** One straight flight across the front of the cage, floor to top landing: high over the walk, so the way under stays free. */
@@ -331,7 +331,7 @@ public final class TurbineHall {
         Props.draw("workbench", Kit.at(b, 68, 20, 122, Direction.SOUTH), 1);
         Props.draw("parts-bins", Kit.at(b, 67, 20, 126, Direction.EAST), 1);
         Props.draw("tool-cart", Kit.at(b, 69, 20, 126, Direction.SOUTH), 2);
-        h.set(71, 20, 124, "create:orange_seat").set(71, 20, 123, "allclear:supply_case[facing=south]");
+        h.set(71, 20, 124, "create:orange_seat").set(71, 20, 123, "allclear:lab_case[facing=south]");
         // The spare rotor, lying in its cradle.
         for (int z : new int[]{128, 131}) h.fill(67, 20, z, 69, 20, z, ORANGE).set(67, 21, z, DSTAIR + "[facing=west]").set(69, 21, z, DSTAIR + "[facing=east]").set(68, 21, z, IRON);
         h.fill(68, 21, 127, 68, 21, 131, "create:shaft[axis=z]|minecraft:iron_block").set(68, 21, 128, IRON).set(68, 21, 131, IRON);

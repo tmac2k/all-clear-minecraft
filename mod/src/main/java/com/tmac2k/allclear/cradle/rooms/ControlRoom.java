@@ -212,7 +212,7 @@ public final class ControlRoom {
         h.fill(51, 30, 127, 51, 30, 132, WARM + "[facing=down,across=false]");
         h.fill(51, 25, 127, 51, 25, 132, DTOP);
         h.set(51, 23, 129, BARREL + "[facing=west]").put(51, 23, 129, "minecraft:paper*6", "create:wrench").set(51, 23, 130, BOXM).set(51, 23, 131, "create:copper_casing");
-        h.set(51, 24, 131, "allclear:supply_case[facing=west]").set(51, 24, 129, "create:nixie_tube|minecraft:lantern");
+        h.set(51, 24, 131, "allclear:lab_case[facing=west]").set(51, 24, 129, "create:nixie_tube|minecraft:lantern");
         h.set(51, 23, 133, "minecraft:potted_fern");
         // North of the panel: the tea corner's wall.
         Kit e = Kit.at(b, 52, 24, 122, Direction.WEST);
@@ -319,7 +319,7 @@ public final class ControlRoom {
 
     /** The logs under the diagram, the plotting table, and the square for the logic adapter. */
     private static void west(Builder b, Kit h) {
-        h.set(31, 24, 122, BARREL + "[facing=east]").put(31, 24, 122, "minecraft:paper*9").set(31, 24, 123, BOXM).set(31, 24, 124, "allclear:supply_case[facing=east]");
+        h.set(31, 24, 122, BARREL + "[facing=east]").put(31, 24, 122, "minecraft:paper*9").set(31, 24, 123, BOXM).set(31, 24, 124, "allclear:lab_case[facing=east]");
         h.set(31, 25, 123, "create:clipboard[face=floor,facing=east]").set(31, 24, 125, "create:copper_casing").set(31, 24, 126, DLOW).set(31, 24, 127, BARREL + "[facing=up]");
         h.set(31, 25, 127, "supplementaries:candle_holder_orange[candles=2,face=floor,lit=true]|minecraft:orange_candle[lit=true]");
         // The plotting table.

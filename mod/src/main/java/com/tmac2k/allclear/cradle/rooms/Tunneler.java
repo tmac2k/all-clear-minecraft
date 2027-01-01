@@ -235,9 +235,11 @@ public final class Tunneler {
         k.set(-4, 6, -1, "minecraft:lever[face=floor,facing=east,powered=false]").works(-4, 6, -1, SWITCH, CradleControls.How.FLIP);
         k.set(-3, 6, -2, "create:speedometer[facing=west]");
         k.set(-3, 6, 2, "create:stressometer[facing=west]");
-        String[] note = {"YOU ARE IN MY/SEAT. GOOD./SOMEONE SHOULD/BE.", "SHE PULLS LEFT./TALK TO HER ON/THE LONG ONES./SEFA"};
-        for (int w = 0; w < 2; w++)
-            k.set(-3, 7, w, "farmersdelight:canvas_wall_sign[facing=west]|minecraft:birch_wall_sign[facing=west]").write(-3, 7, w, note[w], DyeColor.BLACK, false);
+        String[] note = {"YOU ARE IN MY/SEAT. GOOD./SOMEONE SHOULD/BE.", "SHE PULLS LEFT./TALK TO HER ON/THE LONG ONES./SEFA", "COAL GOES IN/HER ENGINES./LEVER FIRST./SEFA"};
+        for (int i = 0; i < 3; i++) {
+            int w = i == 2 ? -1 : i;
+            k.set(-3, 7, w, "farmersdelight:canvas_wall_sign[facing=west]|minecraft:birch_wall_sign[facing=west]").write(-3, 7, w, note[i], DyeColor.BLACK, false);
+        }
         // Up the left flank to the gap in the rail.
         k.fill(-4, 3, -3, -4, 5, -3, "create:andesite_ladder[facing=north]|minecraft:ladder[facing=north]");
     }
@@ -341,7 +343,12 @@ public final class Tunneler {
             });
             BlockEntity bearing = bearing(level, sub);
             if (bearing == null) return;
-            for (BlockEntity e : engines(level, sub)) if (head(e, bearing)) light(level, e);
+            boolean any = false;
+            for (BlockEntity e : engines(level, sub)) if (head(e, bearing)) {
+                light(level, e);
+                any |= burning(level, e) > 0 || !coal(e).isEmpty();
+            }
+            if (!any) say(p, "Her engines are empty. Put coal in them.");
             JOBS.add(new Job(level, sub));
             listen();
         } catch (ReflectiveOperationException e) {
@@ -382,7 +389,7 @@ public final class Tunneler {
             if (bearing == null) return j.t > 2400;
             if (j.spun < 0) {
                 // Her machinery sleeps until the place it now lives in has woken.
-                if (j.t < 40 || CradleSpikes.speedOf(bearing) == 0) return j.t > 2400;
+                if (j.t < 40 || CradleSpikes.speedOf(bearing) == 0) return j.t > 2400 && !CradleControls.on(j.level, SWITCH);   // empty engines: as long as it takes to bring coal
                 j.spun = j.t;
                 if (!bearing.saveWithoutMetadata(j.level.registryAccess()).getBoolean("Running")) {
                     j.held = new Held(SkiffPilot.call(j.sub, "getHeatMapManager"));

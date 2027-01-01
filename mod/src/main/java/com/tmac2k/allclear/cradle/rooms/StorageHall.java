@@ -27,7 +27,7 @@ public final class StorageHall {
             .target("roller door lever", 132, 101, 125).target("rack drawers", 131, 101, 129).target("rack drawers east", 141, 101, 129)
             .target("clerk's desk", 145, 100, 123).target("packing table", 144, 100, 142).target("nap spot", 130, 100, 138)
             .clear(133, 99, 123, 139, 102, 140, "the way from the door to the lift, and the forklift's run")
-            .allow("allclear:hull_plate_orange", "allclear:hull_plate_dark", "create:cardboard_block", "allclear:supply_case", "create:item_vault", "create:industrial_iron_block", "create:metal_girder")
+            .allow("allclear:hull_plate_orange", "allclear:hull_plate_dark", "create:cardboard_block", "allclear:lab_case", "create:item_vault", "create:industrial_iron_block", "create:metal_girder")
             .view("outside-front", 112, 100, 108, 136, 106, 134).view("outside-back", 160, 100, 160, 136, 106, 134)
             .view("aisle", 128, 100, 141, 129, 101, 130).view("dock", 134, 100, 127, 126, 101, 122)
             .view("cage", 138, 100, 127, 146, 100, 123).view("packing", 139, 100, 140, 146, 100, 143)
@@ -40,7 +40,7 @@ public final class StorageHall {
             SHUTTER = "createdeco:industrial_iron_sheet_metal|minecraft:iron_block",
             GIRDER = "create:metal_girder[axis=x,x=true]|minecraft:iron_bars", CHAIN = "minecraft:chain[axis=y]",
             CARTON = "create:cardboard_block|minecraft:brown_wool", BOUND = "create:bound_cardboard_block|minecraft:brown_wool",
-            CASE = "allclear:supply_case", PANEL = "allclear:hull_panel", SACK = "supplementaries:sack|minecraft:brown_wool";
+            CASE = "allclear:lab_case", PANEL = "allclear:hull_panel", SACK = "supplementaries:sack|minecraft:brown_wool";
 
     private StorageHall() {}
 

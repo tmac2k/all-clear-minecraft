@@ -58,9 +58,9 @@ final class Cradle {
         c.quest("lab_drive", 2 * step, 0).title("The Tunneler").icon("create:mechanical_drill").shape("hexagon").size(1.25).after("lab_deep")
                 .subtitle("Start your own mine here")
                 .todo("Climb into the Tunneler's cabin and pull the lever. Pull it again to stop.")
-                .desc("You can run your mining from here. The Tunneler digs a tunnel and keeps the ore in its barrels. When the fuel runs out, feed it coal.",
+                .desc("You can run your mining from here. The Tunneler digs a tunnel and keeps the ore in its barrels. Its engines burn coal.",
                         "",
-                        "The lab is yours to build on. Orange floor squares mark room for your own machines, so you can automate the rest.")
+                        "Orange floor squares mark room for your own machines, so you can automate the rest.")
                 .event("cradle_drive", "Start the Tunneler")
                 .give("create:shaft", 16).xp(100);
 
@@ -85,20 +85,37 @@ final class Cradle {
                 .todo("Optional. Pull the lever beside the reactor in CRADLE-01.")
                 .desc("Pranab kept his morning round for fifty-two days after it went cold. Nothing in there is broken, and there is a cupful of fuel left.",
                         "",
-                        "While it runs, it gives power, and the lab turns its waste into polonium pellets.")
-                .more("&lHow a pellet is made&r",
+                        "While it runs, it gives power, and the lab turns its waste into polonium pellets. There is enough fuel left for the first one.")
+                .more("&lHow to keep it going&r",
                         "",
-                        "&6Fuel:&r the cupful only gets it started. Make Fissile Fuel and pipe it into the tube by machine 5 in the Fuel Works. One pellet takes about 10 buckets.",
+                        "The Fuel Works makes the fuel. Its pipes, power and acid are ready, but four machines are missing. Put each one on its numbered place, with its screen facing you:",
+                        "",
+                        "&62:&r Chemical Oxidizer",
+                        "&63:&r Chemical Dissolution Chamber",
+                        "&64:&r Chemical Infuser",
+                        "&65:&r Isotopic Centrifuge",
+                        "",
+                        "The two drawers hold 10 Uranium Ingots and 5 Fluorite to start with. That makes the fuel for one pellet. Add more of both to keep going.",
+                        "{@pagebreak}",
+                        "&lWhere it all goes&r",
                         "",
                         "&6Power:&r the steam turns the turbine next door and comes back as water. The Battery Room stores the power.",
                         "",
-                        "&6Polonium:&r the waste goes up to the Sun Deck, which only works by day, and comes down to the Pellet Room as polonium.",
+                        "&6Waste:&r it goes up to the Sun Deck, which only works by day, and comes down to the Pellet Room as polonium.",
                         "",
-                        "&6Pellet:&r put Fluorite Dust in the drawer above the chamber in the Pellet Room. Take the pellet out of the chamber.",
+                        "&6Pellets:&r take them out of the chamber in the Pellet Room. Each one uses a Fluorite Dust from the drawer above it.",
                         "",
-                        "&cStart with a low burn rate.&r If it gets too hot or runs dry, it stops itself.")
+                        "&cDon't break the waste pipes while it runs.&r If the reactor gets too hot or runs dry, it stops itself. Pull the lever to start it again.")
                 .event("cradle_lit", "Start the reactor in CRADLE-01")
                 .give("mekanism:alloy_atomic", 8).xp(400);
+
+        c.quest("pellet", far - 0.25, 1.5).title("Small and Heavy").icon("mekanism:pellet_polonium").optional().hidden().after("light")
+                .todo("Optional. Go to the Pellet Room when the first pellet is ready.")
+                .desc("Leave the reactor running. A bell rings when the first pellet drops.",
+                        "",
+                        "The Pellet Room is off the Yellow Hall, outside the reactor's airlock.")
+                .event("cradle_pellet", "See the first polonium pellet")
+                .give("mekanism:dust_fluorite", 8).xp(200);
 
         // ---------------------------------------------------------------- beside it: the Works above, the quiet places below
         c.quest("loop", 2.75, -1.5).title("First Loop").icon("minecraft:lever").optional().hidden().after("ch5.lab_found")

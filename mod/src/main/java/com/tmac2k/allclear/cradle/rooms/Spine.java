@@ -43,7 +43,7 @@ public final class Spine {
     public static final CradleSpec SPEC = spec();
 
     private static CradleSpec spec() {
-        CradleSpec s = new CradleSpec().hero(80, 68, 116)
+        CradleSpec s = new CradleSpec().then(CRANE, Spine::lowered).hero(80, 68, 116)
                 .target("container lever", 11, 70, 119).target("packing list", 12, 70, 119).target("guard desk", 144, 70, 117)
                 .view("west-end", 12, 70, 114, 120, 70, 116).view("east-end", 145, 70, 116, 30, 70, 116)
                 .view("quarter-1", 45, 70, 116, 56, 71, 112).view("quarter-2", 79, 70, 116, 72, 70, 120).view("quarter-3", 113, 70, 116, 126, 71, 112)
@@ -306,10 +306,14 @@ public final class Spine {
         p.set(2, 0, 1, "supplementaries:sack").set(3, 0, 1, "minecraft:cauldron").set(3, 1, 1, "minecraft:red_carpet");
     }
 
+    /** Every sign one way to go. */
+    private static final String[] SITE = {"WEST END/HOT LIFT/TO THE REACTOR/AND FUEL", "EAST END/DEEP LIFT/TO THE/TUNNELER", "GOING OUT/LIFTS IN ROOMS/1 5 6 7 8 9/10 11",
+            "NORTH DOORS/1 2 3 4 5/PARTS, METAL/AND ORE", "SOUTH DOORS/6 7 8 9 10 11/FLUIDS, FOOD/AND STORES", "MAIN TUNNEL/PAST THE/DRIVE HALL"};
+
     private static void siteMap(Kit p) {
         p.fill(0, 1, 0, 3, 3, 0, "allclear:black_glossy_panel");
-        for (int u = 0; u < 3; u++) for (int v = 1; v <= 2; v++) p.hang(u, v, 1, "minecraft:filled_map", 0);
-        Lights.sign(p.to(3, 2, 1), "SITE MAP/YOU ARE HERE");
+        for (int u = 0; u < 3; u++) for (int v = 1; v <= 2; v++) Lights.sign(p.to(u, v, 1), SITE[(2 - v) * 3 + u]);
+        Lights.sign(p.to(3, 2, 1), "MAIN HALL/YOU ARE HERE");
     }
 
     /** The west end: posts either side of the lift's opening, and its name over it. */
@@ -386,7 +390,7 @@ public final class Spine {
 
     // ---------------------------------------------------------------- the west junction
 
-    /** The yellow gantry and the sealed container under it. One click on the lever sets it down, and another takes it up. */
+    /** The yellow gantry and the sealed container under it. One click on the lever sets it down for good, and the case in its foot is full. */
     private static void westJunction(Builder b, Kit h) {
         for (int z : new int[]{113, 119}) h.fill(12, 75, z, 18, 75, z, YELLOW);
         h.fill(13, 76, 114, 13, 76, 118, "minecraft:yellow_terracotta").fill(12, 76, 117, 14, 76, 118, YELLOW);
@@ -395,11 +399,11 @@ public final class Spine {
         for (int x = 12; x <= 14; x++) for (int z = 117; z <= 118; z++) for (int y = 70; y <= 75; y++) {
             boolean high = y >= 74, low = y <= 71, sling = x != 13 && z == 117;
             String body = x != 13 ? ORANGE : y % 2 == 0 ? PALE : YELLOW;
-            String up = high ? body : "minecraft:air", down = low ? body : sling ? "minecraft:chain" : "minecraft:air";
+            String up = high ? body : "minecraft:air", down = x == 13 && y == 70 && z == 118 ? "allclear:lab_case[facing=south]" : low ? body : sling ? "minecraft:chain" : "minecraft:air";
             h.set(x, y, z, up).shows(x, y, z, CRANE, up, down);
         }
         Kit p = Kit.at(b, 13, 70, 120, Direction.NORTH);          // u runs west from x 13
-        Works.lever(p.to(2, 0, 0), CRANE, "LOWER THE/CONTAINER", false, How.FLIP);
+        Works.lever(p.to(2, 0, 0), CRANE, "LOWER THE/CONTAINER", false, How.ONCE);
         Lights.sign(p.to(0, 2, 1), "TO: SHIP TWO/FROM: CRADLE/CONTENTS: A/GOOD START");
         // The hall's own sign, on its board, for whoever steps out of the west lift.
         p.fill(1, 2, 0, 1, 3, 0, "minecraft:orange_concrete");
@@ -407,6 +411,33 @@ public final class Spine {
         h.lectern(12, 70, 119, Direction.NORTH, packingList());
         // Dunnage and slings waiting for it.
         h.set(26, 70, 119, "chipped:metal_barrel[facing=up]").set(26, 71, 119, "minecraft:lantern");
+    }
+
+    /** What Gudrun packed. */
+    private static void lowered(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos at, boolean on, net.minecraft.server.level.ServerPlayer player) {
+        if (!on) return;
+        level.playSound(null, at, net.minecraft.sounds.SoundEvents.CHAIN_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1.5F, 0.6F);
+        level.playSound(null, at, net.minecraft.sounds.SoundEvents.ANVIL_LAND, net.minecraft.sounds.SoundSource.BLOCKS, 0.5F, 0.6F);
+        for (var p : net.minecraft.core.BlockPos.betweenClosed(at.offset(-4, -3, -4), at.offset(4, 1, 4)))
+            if (level.getBlockEntity(p) instanceof com.tmac2k.allclear.block.LabCaseBlock.Case c && c.isEmpty()) {
+                String[] in = {"create:andesite_alloy*48", "create:shaft*32", "create:cogwheel*24", "create:belt_connector*6", "create:brass_casing*12", "create:electron_tube*8", "minecraft:iron_ingot*32", "mekanism:ingot_uranium*10", "mekanism:fluorite_gem*5"};
+                for (int i = 0; i < in.length; i++) c.setItem(i, Kit.item(in[i]));
+                com.tmac2k.allclear.cradle.CradleControls.letGo(level, p.immutable());
+                return;
+            }
+    }
+
+    /** The gate log: who went through, and with what. */
+    private static ItemStack logBook() {
+        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+        String[] days = {"Gate log.\n\n06:10 Pranab in. Good morning to the reactor, he says, not to me.\n\n07:40 Sefa down, with coal and a dumpling. The dumpling is for her, not for it.",
+                "09:15 Cadi through on the skateboard. 33.0. Not a record.\n\n09:16 Cadi again. 31.2.\n\n09:20 G.A. asks who painted a finish line on her floor.",
+                "13:00 Lupe in with two empty pellet stands. Asked what they were for. \"Pride,\" she said.\n\n17:30 Ioan back from the hut. Rain, he says. It was raining on him when he said it.",
+                "22:00 All quiet. Lamps on, lanes running.\n\nI like it best at this hour. You can hear the whole mountain humming."};
+        List<Filterable<Component>> pages = new java.util.ArrayList<>();
+        for (String d : days) pages.add(Filterable.passThrough(Component.literal(d)));
+        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Gate log"), "B.", 0, pages, true));
+        return book;
     }
 
     private static ItemStack packingList() {
@@ -424,8 +455,10 @@ public final class Spine {
         // The signpost to the Drive Hall.
         h.fill(144, 70, 113, 144, 71, 113, "create:metal_girder[axis=y]").set(144, 72, 113, DARK).set(144, 73, 113, "minecraft:lantern");
         Lights.sign(Kit.at(b, 143, 72, 113, Direction.WEST), "DRIVE HALL/------>");
+        h.set(144, 71, 113, DARK);
+        Lights.sign(Kit.at(b, 143, 71, 113, Direction.WEST), "A GOOD START/CONTAINER AT/THE WEST END/<------");
         // The guard's desk: Bet's chair, a lamp, the log book, the radio and a coat on its hook. It stands clear of Storage's port.
-        h.fill(145, 70, 116, 145, 70, 118, SLAB).set(145, 71, 116, "minecraft:lantern").lectern(145, 71, 117, Direction.WEST, new ItemStack(Items.WRITABLE_BOOK))
+        h.fill(145, 70, 116, 145, 70, 118, SLAB).set(145, 71, 116, "minecraft:lantern").lectern(145, 71, 117, Direction.WEST, logBook())
                 .set(145, 71, 118, "allclear:short_range_radio[facing=west]").set(144, 70, 117, "bits_n_bobs:orange_chair[facing=east]").set(145, 70, 119, "chipped:metal_barrel[facing=up]").put(145, 70, 119, "minecraft:bread*2", "minecraft:paper*4")
                 .set(144, 70, 116, "minecraft:yellow_carpet").set(147, 72, 113, "minecraft:tripwire_hook[facing=south]");
         Kit.at(b, 147, 70, 113, Direction.SOUTH).coat(0, 2, 0, 0x6E4B2A);
@@ -455,6 +488,6 @@ public final class Spine {
         h.set(74, 70, 113, PLANTER).set(74, 71, 113, "minecraft:flowering_azalea").set(75, 70, 113, SEAT);
         h.set(102, 70, 113, PLANTER).set(102, 71, 113, "minecraft:oxeye_daisy").set(103, 70, 113, "minecraft:cauldron");
         h.set(70, 70, 119, SEAT).set(71, 70, 119, SEAT);
-        h.set(123, 70, 119, "allclear:supply_case[facing=north]").set(124, 70, 119, "allclear:supply_case[facing=north]").set(127, 70, 119, "create:depot");
+        h.set(123, 70, 119, "allclear:lab_case[facing=north]").set(124, 70, 119, "allclear:lab_case[facing=north]").set(127, 70, 119, "create:depot");
     }
 }

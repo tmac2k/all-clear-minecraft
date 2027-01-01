@@ -127,7 +127,7 @@ public final class Shells {
                 for (int v = 1; v <= t; v += 2) for (int u = 0; u <= r; u++) {
                     int k = p.roll(u, v, 0, 41, 6);
                     p.set(u, v, 0, k == 0 ? "chipped:metal_barrel[facing=south]" : k == 1 ? "farmersdelight:wooden_basket[facing=up]|minecraft:composter" : k == 2 ? "supplementaries:book_pile_horizontal[books=4,facing=south]|minecraft:bookshelf"
-                            : k == 3 ? "supplementaries:jar[facing=south]|minecraft:decorated_pot" : k == 4 ? "allclear:supply_case[facing=south]" : "supplementaries:sack|minecraft:brown_wool");
+                            : k == 3 ? "supplementaries:jar[facing=south]|minecraft:decorated_pot" : k == 4 ? "allclear:lab_case[facing=south]" : "supplementaries:sack|minecraft:brown_wool");
                     if (k == 3) p.put(u, v, 0, "minecraft:glowstone_dust*6");
                     if (v + 1 <= t) p.set(u, v + 1, 0, "allclear:hull_plate_dark_slab[type=top]");
                 }

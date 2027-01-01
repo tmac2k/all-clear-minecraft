@@ -351,7 +351,7 @@ public final class Wild {
         }
         // What they measured with.
         c.fill(4, 100, 77, 4, 100, 79, "allclear:hull_plate_dark_slab[type=top]|minecraft:smooth_stone_slab[type=top]").set(4, 101, 77, "minecraft:lightning_rod[facing=up]");
-        c.set(4, 101, 79, "minecraft:flower_pot").set(5, 100, 77, DRUM).set(4, 100, 81, "allclear:supply_case[facing=east]").set(4, 100, 82, "minecraft:cobweb").set(6, 100, 78, "minecraft:cobweb");
+        c.set(4, 101, 79, "minecraft:flower_pot").set(5, 100, 77, DRUM).set(4, 100, 81, "allclear:lab_case[facing=east]").put(4, 100, 81, "minecraft:spyglass", "minecraft:bread*6", "minecraft:paper*8", "minecraft:lightning_rod*2").set(4, 100, 82, "minecraft:cobweb").set(6, 100, 78, "minecraft:cobweb");
         Lights.note(Kit.at(b, 4, 102, 77, Direction.SOUTH), "RAIN, WIND, SKY/twice a day./Ioan");
         c.set(7, 101, 85, "minecraft:air");
         Lights.sign(Kit.at(b, 7, 101, z1 + 1, Direction.SOUTH), "WEATHER HUT");
@@ -392,7 +392,7 @@ public final class Wild {
         }
         c.fill(129, 101, z, 131, 103, z + 3, ORANGE).air(129, 101, z + 1, 130, 102, z + 2).fill(131, 102, z + 1, 131, 102, z + 2, "minecraft:glass_pane[north=true,south=true]").set(131, 102, z + 2, "minecraft:air");
         c.set(129, 103, z, TORN_ORANGE).set(131, 101, z + 3, RUST).set(130, 103, z + 3, RUST).set(130, 102, z, "minecraft:air").set(130, 102, z + 3, "minecraft:iron_trapdoor[half=bottom,facing=north,open=true]");
-        c.set(129, 101, z + 1, "minecraft:cobweb").set(130, 101, z + 2, "minecraft:fern").set(130, 100, z + 2, MOSS);
+        c.set(129, 101, z + 1, "allclear:lab_case[facing=east]").put(129, 101, z + 1, "create:wrench", "create:brass_ingot*8", "minecraft:coal*32", "minecraft:music_disc_cat").set(130, 101, z + 2, "minecraft:fern").set(130, 100, z + 2, MOSS);
         c.fill(128, 101, z + 1, 128, 101, z + 2, BARS);
         for (int x : new int[]{123, 126, 130}) for (int dz : new int[]{-1, 4}) if (x != 126 || dz != 4) c.set(x, 100, z + dz, "minecraft:polished_blackstone").set(x, 99, z + dz, MUD);
         c.set(125, 100, z + 6, "minecraft:polished_blackstone_slab[type=bottom]");                 // the wheel that came off
@@ -415,7 +415,7 @@ public final class Wild {
                 }
             }
         }
-        c.set(139, 99, 80, DRUM).set(143, 99, 77, "allclear:supply_case[facing=west]").set(142, 99, 77, "minecraft:mangrove_roots");
+        c.set(139, 99, 80, DRUM).set(143, 99, 77, "allclear:lab_case[facing=west]").put(143, 99, 77, "minecraft:fishing_rod", "minecraft:string*12", "minecraft:lily_pad*4", "minecraft:raw_gold*6").set(142, 99, 77, "minecraft:mangrove_roots");
     }
 
     /** A car on the old road, where its whole length lies in one chunk: the land is of any height out there. */

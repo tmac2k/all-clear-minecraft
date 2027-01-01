@@ -47,6 +47,9 @@ public final class CradleRoomChecks {
         com.tmac2k.allclear.cradle.rooms.DamFeed.checks(to);
         com.tmac2k.allclear.cradle.rooms.Joins.checks(to);
         com.tmac2k.allclear.cradle.CradlePlantCheck.add(to);
+        CradlePlantFuel.add(to);
+        CradleRoomLoot.add(to);
+        CradleRoomGifts.add(to);
         CradleRoomWildCheck.add(to);
         for (String id : CradleRooms.SPECS.keySet()) {
             to.put("room-" + id, () -> new Report(id, Rotation.NONE));
@@ -188,6 +191,12 @@ public final class CradleRoomChecks {
         int count(BlockPos where, String item) {
             BlockPos r = at(where).subtract(lab.at);
             return lab.count(r.getX(), r.getY(), r.getZ(), item);
+        }
+
+        String lying() {
+            StringBuilder s = new StringBuilder(":");
+            lab.level.getEntities(net.minecraft.world.entity.EntityType.ITEM, e -> true).stream().limit(40).forEach(e -> s.append(" ").append(e.getItem()).append(" at ").append(e.blockPosition().subtract(origin).toShortString()).append(";"));
+            return s.toString();
         }
 
         int spilt() {
@@ -351,7 +360,7 @@ public final class CradleRoomChecks {
             }
             if (loose > 0) bad.add(loose + " blocks touch nothing");
             if (off > 0) bad.add(off + " blocks will fall off");
-            if (spilt() > 0) bad.add(spilt() + " items lying about");
+            if (spilt() > 0) bad.add(spilt() + " items lying about" + lying());
             if (site == Rotation.NONE && id.startsWith("T")) {
                 openAir();
                 judged = bad;

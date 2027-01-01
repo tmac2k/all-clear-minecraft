@@ -272,6 +272,7 @@ public final class ReactorHall {
         h.lectern(24, 14, 159, Direction.WEST, list);
         // The one click: the crane's lamp.
         h.set(24, 14, 155, IRON).set(24, 15, 155, "minecraft:lever[face=floor,facing=east]").works(24, 15, 155, ON, How.FLIP);
+        Lights.sign(Kit.at(b, 23, 14, 155, Direction.WEST), "CRANE LAMP/REACTOR LEVER/IS OUT ON/THE ISLAND");
     }
 
     // ---------------------------------------------------------------- the ways up

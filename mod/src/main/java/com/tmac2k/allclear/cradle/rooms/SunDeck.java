@@ -126,7 +126,7 @@ public final class SunDeck {
         Lights.sign(Kit.at(b, 79, 101, 79, Direction.SOUTH), "ONLY BY DAY/AND NOT IN/THE SHADE");
         // A look at what comes out.
         Works.sample(Kit.at(b, 86, 102, 76, Direction.SOUTH), "mekanism:pellet_polonium", false);
-        c.set(72, 102, 76, "allclear:supply_case[facing=south]").put(72, 102, 76, "mekanism:basic_pressurized_tube*8");
+        c.set(72, 102, 76, "allclear:lab_case[facing=south]").put(72, 102, 76, "mekanism:basic_pressurized_tube*8");
     }
 
     /** One white square on the dark horseshoe, its orange middle where the machine goes. */
@@ -208,7 +208,7 @@ public final class SunDeck {
         for (int[] p : new int[][]{{67, 80}, {69, 80}, {68, 79}, {68, 81}}) c.set(p[0], 104, p[1], "minecraft:orange_wool");
         for (int[] p : new int[][]{{67, 79}, {69, 79}, {67, 81}, {69, 81}}) c.set(p[0], 104, p[1], "minecraft:white_wool");
         // Within reach: a case with the goggles on it, and a cool drink.
-        c.set(67, 101, 82, PLATE).set(67, 101, 81, "allclear:supply_case[facing=east]").put(67, 101, 81, "create:goggles", "minecraft:honey_bottle*2", "minecraft:paper*3");
+        c.set(67, 101, 82, PLATE).set(67, 101, 81, "allclear:lab_case[facing=east]").put(67, 101, 81, "create:goggles", "minecraft:honey_bottle*2", "minecraft:paper*3");
         c.lay(67, 102, 81, "create:goggles", 2);
         Lights.sign(Kit.at(b, 68, 101, 82, Direction.EAST), "JUNS GOGGLES:/FOR THE PIPE,/OR FOR LOOKS");
         c.set(67, 101, 83, "minecraft:potted_dead_bush");
@@ -240,7 +240,7 @@ public final class SunDeck {
     /** Pranab's seat, his diary on its stand and the glass for the far ones. */
     private static void clouds(Builder b, Kit c) {
         c.set(90, 101, 75, "minecraft:smooth_quartz_stairs[facing=east,half=bottom]");
-        c.set(90, 101, 76, "allclear:supply_case[facing=west]").put(90, 101, 76, "minecraft:spyglass", "minecraft:paper*5", "minecraft:feather", "minecraft:ink_sac");
+        c.set(90, 101, 76, "allclear:lab_case[facing=west]").put(90, 101, 76, "minecraft:spyglass", "minecraft:paper*5", "minecraft:feather", "minecraft:ink_sac");
         c.lay(90, 102, 76, "minecraft:spyglass", 1);
         c.set(90, 101, 74, "supplementaries:globe|minecraft:potted_fern");
         ItemStack diary = book("Cloud diary", "Pranab",

@@ -981,6 +981,22 @@
 			y: 9.0d
 		}
 		{
+			dependencies: ["62353E4E03E3F65C"]
+			hide_until_deps_complete: true
+			icon: { id: "mekanism:pellet_polonium" }
+			id: "535A48CD29221726"
+			optional: true
+			rewards: [
+				{ count: 8, id: "1F2A9878B9D1C1FF", item: { count: 1, id: "mekanism:dust_fluorite" }, type: "item" }
+				{ id: "1F2A9778B9D1C04C", type: "xp", xp: 200 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/cradle_pellet", criterion: "", icon: { id: "mekanism:pellet_polonium" }, id: "1EF0830A624CE9CD", type: "advancement" }
+			]
+			x: 45.875d
+			y: 9.0d
+		}
+		{
 			dependencies: ["22E0305B4ECDA057"]
 			hide_until_deps_complete: true
 			icon: { id: "minecraft:lever" }

@@ -107,6 +107,7 @@ public final class CradleStory {
         if (in("H3", at)) reached(p, "cradle_reactor");
         if (in("T12", at)) reached(p, "cradle_garden");
         if (at.closerThan(REACTOR, WARM) && !Story.has(p, "cradle_lit") && burning(p.level(), world(origin, r, REACTOR))) reached(p, "cradle_lit");
+        if (Story.has(p, "cradle_lit") && !Story.has(p, "cradle_pellet") && p.blockPosition().closerThan(world(origin, r, com.tmac2k.allclear.cradle.rooms.Plant.CHAMBER), 12) && com.tmac2k.allclear.cradle.CradlePlant.pellet(p.serverLevel(), world(origin, r, com.tmac2k.allclear.cradle.rooms.Plant.CHAMBER))) reached(p, "cradle_pellet");
     }
 
     /** Anything done in the lab has found it too: whoever digs in, or never placed a beacon, still gets the quests. */
@@ -118,7 +119,7 @@ public final class CradleStory {
     }
 
     /** The moments of the main path, each with a line of the player's own. */
-    private static final java.util.Set<String> SAID = java.util.Set.of("cradle_found", "cradle_deep", "cradle_drive", "cradle_reactor", "cradle_lit");
+    private static final java.util.Set<String> SAID = java.util.Set.of("cradle_found", "cradle_deep", "cradle_drive", "cradle_reactor", "cradle_lit", "cradle_pellet");
 
     /** Whether the reactor this casing belongs to is whole and burning fuel. Mekanism by name: it is not there to build against. */
     static boolean burning(Level level, BlockPos casing) {
@@ -192,7 +193,7 @@ public final class CradleStory {
             if (id.equals("cradle")) return WayFinder.to(p, WayFinder.Place.CRADLE);
             var d = CradleSite.Data.get(p.server);
             if (d.origin() == null) return null;
-            return GlobalPos.of(Level.OVERWORLD, world(d.origin(), d.rotation(), way(id, lab(d.origin(), d.rotation(), p.blockPosition()).getY())));
+            return GlobalPos.of(Level.OVERWORLD, world(d.origin(), d.rotation(), way(id, lab(d.origin(), d.rotation(), p.blockPosition()))));
         });
     }
 
@@ -208,6 +209,25 @@ public final class CradleStory {
             case "cradle_reactor" -> deep ? DEEP_FOOT : y < 45 ? REACTOR_HALL : HOT_TOP;
             default -> GATE;
         };
+    }
+
+    /** The same from outdoors: the building whose lift is least out of the way, as the lifts down are all in the main hall. */
+    public static BlockPos way(String id, BlockPos at) {
+        BlockPos to = way(id, at.getY());
+        if (at.getY() < 90 || to.getY() > 90) return to;
+        BlockPos best = null;
+        double least = Double.MAX_VALUE;
+        for (var l : CradlePlan.LIFTS) {
+            if (!l.people() || !l.id().matches("L[0-9]+")) continue;
+            boolean north = l.box().z0() < 112;
+            BlockPos door = new BlockPos(l.box().x0() + 1, CradlePlan.TERRACE, north ? l.box().z1() + 2 : l.box().z0() - 2);
+            double d = Math.sqrt(door.distSqr(at)) + Math.sqrt(door.atY(0).distSqr(to.atY(0)));
+            if (d < least) {
+                least = d;
+                best = door;
+            }
+        }
+        return best == null ? to : best;
     }
 
     /** The card when the story has nothing else on it: it never takes the place of a story step. */

@@ -289,7 +289,7 @@ public final class ServiceBay {
         h.set(199, -40, 121, "minecraft:cauldron").set(200, -40, 121, IRON).set(200, -39, 121, "minecraft:lantern");
         // A drive wheel up on blocks, and crates of spare links.
         h.set(210, -40, 121, IRON).set(210, -39, 121, "create:flywheel[axis=x]").set(209, -40, 121, "minecraft:polished_deepslate_slab").set(211, -40, 121, "minecraft:polished_deepslate_slab");
-        h.set(201, -40, 108, "allclear:supply_case[facing=south]").set(202, -40, 108, IRON).set(202, -39, 108, "create:shaft[axis=y]").set(197, -40, 118, "allclear:supply_case[facing=east]");
+        h.set(201, -40, 108, "allclear:lab_case[facing=south]").set(202, -40, 108, IRON).set(202, -39, 108, "create:shaft[axis=y]").set(197, -40, 118, "allclear:lab_case[facing=east]");
         h.set(197, -40, 120, SEAT).set(205, -40, 109, SEAT);
         for (int z = 118; z <= 120; z++) h.set(195, -38, z, "minecraft:chain[axis=z]");
     }

@@ -30,7 +30,7 @@ public final class YellowHall {
             GIRDER = "create:metal_girder", SLAB = "allclear:hull_plate_dark_slab[type=top]", PSLAB = "allclear:hull_plate_slab[type=top]",
             YELLOW = "minecraft:yellow_concrete", FROG = "minecraft:ochre_froglight", BLACK = "allclear:black_glossy_panel|minecraft:black_concrete",
             GRATE = "minecraft:iron_trapdoor[half=top]", BARS = "createdeco:industrial_iron_bars[east=true,west=true]|minecraft:iron_bars[east=true,west=true]",
-            BARREL = "chipped:metal_barrel", CASE = "allclear:supply_case", WARM_DOWN = "allclear:light_strip_warm_white[facing=down,across=false]",
+            BARREL = "chipped:metal_barrel", CASE = "allclear:lab_case", WARM_DOWN = "allclear:light_strip_warm_white[facing=down,across=false]",
             ORANGE_DOWN = "allclear:light_strip_orange[facing=down,across=false]";
     private static final String ALARM = "P2:alarm";
 

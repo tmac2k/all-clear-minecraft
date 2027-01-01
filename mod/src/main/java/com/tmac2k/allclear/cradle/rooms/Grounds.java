@@ -52,7 +52,7 @@ public final class Grounds {
             PALE = "minecraft:smooth_stone", GRAVEL = "minecraft:gravel", GRASS = "minecraft:grass_block", MOSS = "minecraft:moss_block",
             COARSE = "minecraft:coarse_dirt", BARS = "minecraft:iron_bars", LANTERN = "minecraft:lantern", GLOW = "minecraft:ochre_froglight",
             GIRDER = "create:metal_girder[axis=x,x=true]|minecraft:iron_bars", GIRDERZ = "create:metal_girder[axis=z,z=true]|minecraft:iron_bars",
-            CHAIN = "minecraft:chain[axis=y]", CASE = "allclear:supply_case", WALL = "minecraft:andesite_wall";
+            CHAIN = "minecraft:chain[axis=y]", CASE = "allclear:lab_case", WALL = "minecraft:andesite_wall";
 
     /** North doors open on z 110, south doors on z 122: their middles. */
     private static final int[] NORTH = {18, 130}, SOUTH = {19, 40, 63, 86, 109, 136};
@@ -281,8 +281,10 @@ public final class Grounds {
         for (int z : new int[]{111, 120}) {
             c.fill(1, 100, z, 2, 106, z + 1, PLATE);
             c.fill(1, 100, z, 2, 100, z + 1, STEEL).fill(1, 107, z, 2, 107, z + 1, ORANGE).fill(1, 104, z, 2, 104, z + 1, ORANGE);
-            c.set(1, 108, z, LANTERN).set(2, 108, z + 1, LANTERN);
+            c.set(2, 108, z + 1, LANTERN);
         }
+        // Lit while the reactor runs, and seen from the road.
+        for (int z : new int[]{111, 114, 116, 118, 121}) c.shows(1, 108, z, com.tmac2k.allclear.cradle.CradlePlant.START, "minecraft:orange_stained_glass", "minecraft:shroomlight");
         c.fill(1, 106, 113, 2, 106, 119, ORANGE).fill(1, 107, 114, 2, 107, 118, PLATE);
         for (int z : new int[]{114, 118}) c.set(1, 105, z, "minecraft:lantern[hanging=true]");
         Lights.sign(c.to(0, 106, 116).turned(Rotation.CLOCKWISE_90), "CRADLE-01");
@@ -294,6 +296,8 @@ public final class Grounds {
         c.shows(4, 103, 112, INTERCOM, "minecraft:redstone_lamp[lit=false]", "minecraft:redstone_lamp[lit=true]");
         c.set(4, 101, 113, "minecraft:polished_blackstone_button[face=wall,facing=south]").works(4, 101, 113, INTERCOM, How.PRESS);
         Lights.sign(c.to(4, 102, 113), "INTERCOM/ONE CLICK/PRESS BUTTON");
+        Lights.sign(c.to(5, 102, 113), "EVERY BUILDING/HAS A LIFT TO/THE MAIN HALL");
+        Lights.sign(c.to(6, 102, 113), "FROM THE HALL:/WEST: REACTOR/EAST:/TUNNELER");
         Lights.note(c.to(5, 101, 113), "Press once./Someone will/come.");
         Lights.note(c.to(6, 101, 113), "Press twice/and it will/be Sefa.");
         // Left open for the crew of the ship that did not come: the first page of the seven's story.

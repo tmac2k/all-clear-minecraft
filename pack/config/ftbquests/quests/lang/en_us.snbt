@@ -220,7 +220,7 @@
 	quest.12BA16AB179486A5.quest_desc: ["&e&lTo do:&r &eOptional. Find A Letter to Ana on a lectern inside a settlement house. Open it there, or take it: you'll want it later at Lifeboat Field.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A brother writing to a sister he hoped made the last flight to Mars. \"It's the world we always said we wanted.\"", "", "\"Tomorrow is the day of rest. I'll write more after.\""]
 	quest.12BA16AB179486A5.quest_subtitle: "Never sent"
 	quest.12BA16AB179486A5.title: "A Letter to Ana"
-	quest.135082F7EE14A6BF.quest_desc: ["&e&lTo do:&r &eClimb into the Tunneler's cabin and pull the lever. Pull it again to stop.&r", "&b&lMod:&r &bAll Clear Core&r", "", "You can run your mining from here. The Tunneler digs a tunnel and keeps the ore in its barrels. When the fuel runs out, feed it coal.", "", "The lab is yours to build on. Orange floor squares mark room for your own machines, so you can automate the rest."]
+	quest.135082F7EE14A6BF.quest_desc: ["&e&lTo do:&r &eClimb into the Tunneler's cabin and pull the lever. Pull it again to stop.&r", "&b&lMod:&r &bAll Clear Core&r", "", "You can run your mining from here. The Tunneler digs a tunnel and keeps the ore in its barrels. Its engines burn coal.", "", "Orange floor squares mark room for your own machines, so you can automate the rest."]
 	quest.135082F7EE14A6BF.quest_subtitle: "Start your own mine here"
 	quest.135082F7EE14A6BF.title: "The Tunneler"
 	quest.140601BD568B2D1E.quest_desc: ["&e&lTo do:&r &eOptional. Fills in when you answer it: Once you've forged the Concord or entered STEWARD's facility, stand at the first grave and go down the steps that open.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The Restless did. They mourned before anyone told them how."]
@@ -893,6 +893,8 @@
 	quest.5268A90B2F5D881B.quest_desc: ["&e&lTo do:&r &eHave 1 Iron Pickaxe and 8 Iron Ingots in your inventory. Mine iron ore by day and smelt it.&r", "&b&lMod:&r &bMinecraft (no mod)&r", "", "The lockers won't last. Find iron by day and make your own tools.", "", "An &6iron pickaxe&r, and iron to spare."]
 	quest.5268A90B2F5D881B.quest_subtitle: "Your own kit"
 	quest.5268A90B2F5D881B.title: "Iron in the Hills"
+	quest.535A48CD29221726.quest_desc: ["&e&lTo do:&r &eOptional. Go to the Pellet Room when the first pellet is ready.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Leave the reactor running. A bell rings when the first pellet drops.", "", "The Pellet Room is off the Yellow Hall, outside the reactor's airlock."]
+	quest.535A48CD29221726.title: "Small and Heavy"
 	quest.53630565B4C448E0.quest_desc: ["&e&lTo do:&r &eOptional. Hit a settler once.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Everyone bleeds. A scratch is enough: they won't turn on you for it."]
 	quest.53630565B4C448E0.quest_subtitle: "An accident"
 	quest.53630565B4C448E0.title: "No Blood"
@@ -1040,7 +1042,7 @@
 	quest.61E7C3AFD97644D5.quest_desc: ["&e&lTo do:&r &eRight-click any settler in the settlement to talk to them.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Smiles at the gate. Someone takes your arm. Someone says your name.", "", "Talk to a settler."]
 	quest.61E7C3AFD97644D5.quest_subtitle: "They're so glad you came"
 	quest.61E7C3AFD97644D5.title: "The Gate"
-	quest.62353E4E03E3F65C.quest_desc: ["&e&lTo do:&r &eOptional. Pull the lever beside the reactor in CRADLE-01.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Pranab kept his morning round for fifty-two days after it went cold. Nothing in there is broken, and there is a cupful of fuel left.", "", "While it runs, it gives power, and the lab turns its waste into polonium pellets.", "{@pagebreak}", "&lHow a pellet is made&r", "", "&6Fuel:&r the cupful only gets it started. Make Fissile Fuel and pipe it into the tube by machine 5 in the Fuel Works. One pellet takes about 10 buckets.", "", "&6Power:&r the steam turns the turbine next door and comes back as water. The Battery Room stores the power.", "", "&6Polonium:&r the waste goes up to the Sun Deck, which only works by day, and comes down to the Pellet Room as polonium.", "", "&6Pellet:&r put Fluorite Dust in the drawer above the chamber in the Pellet Room. Take the pellet out of the chamber.", "", "&cStart with a low burn rate.&r If it gets too hot or runs dry, it stops itself."]
+	quest.62353E4E03E3F65C.quest_desc: ["&e&lTo do:&r &eOptional. Pull the lever beside the reactor in CRADLE-01.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Pranab kept his morning round for fifty-two days after it went cold. Nothing in there is broken, and there is a cupful of fuel left.", "", "While it runs, it gives power, and the lab turns its waste into polonium pellets. There is enough fuel left for the first one.", "{@pagebreak}", "&lHow to keep it going&r", "", "The Fuel Works makes the fuel. Its pipes, power and acid are ready, but four machines are missing. Put each one on its numbered place, with its screen facing you:", "", "&62:&r Chemical Oxidizer", "&63:&r Chemical Dissolution Chamber", "&64:&r Chemical Infuser", "&65:&r Isotopic Centrifuge", "", "The two drawers hold 10 Uranium Ingots and 5 Fluorite to start with. That makes the fuel for one pellet. Add more of both to keep going.", "{@pagebreak}", "&lWhere it all goes&r", "", "&6Power:&r the steam turns the turbine next door and comes back as water. The Battery Room stores the power.", "", "&6Waste:&r it goes up to the Sun Deck, which only works by day, and comes down to the Pellet Room as polonium.", "", "&6Pellets:&r take them out of the chamber in the Pellet Room. Each one uses a Fluorite Dust from the drawer above it.", "", "&cDon't break the waste pipes while it runs.&r If the reactor gets too hot or runs dry, it stops itself. Pull the lever to start it again."]
 	quest.62353E4E03E3F65C.quest_subtitle: "Turn it back on"
 	quest.62353E4E03E3F65C.title: "Somebody Should Tell Pranab"
 	quest.62414B71CB303B87.quest_desc: ["&e&lTo do:&r &ePlace your Short-Range Radio and right-click it. This opens the next chapter, The Welcome.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Somebody called you home. Call back.", "", "Place the radio and use it. If anyone answers, you get a &6bearing compass&r that points to them."]
@@ -1409,6 +1411,7 @@
 	task.1E87363F7DF8E96F.title: "Walk inside a Heavenly Challenger"
 	task.1E87373F7DF8EB22.title: "Walk inside a Heavenly Rider"
 	task.1E87383F7DF8ECD5.title: "Walk inside a Small Blimp"
+	task.1EF0830A624CE9CD.title: "See the first polonium pellet"
 	task.1F4CC32B4230A7EA.title: "Walk inside a Keystone bunker and wake the Custodian"
 	task.1F71CF8AF881F3D7.title: "Reach the gate of CRADLE-01"
 	task.1F75FACE28A82841.title: "Get close to a Blank in the growth chambers"

@@ -24,6 +24,10 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.tmac2k.allclear.block.RelayServicePortBlockEntity>> RELAY_SERVICE_PORT = TYPES.register("relay_service_port",
             () -> BlockEntityType.Builder.of(com.tmac2k.allclear.block.RelayServicePortBlockEntity::new, ModBlocks.RELAY_SERVICE_PORT.get()).build(null));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.tmac2k.allclear.block.LabCaseBlock.Case>> LAB_CASE = TYPES.register("lab_case",
+            () -> BlockEntityType.Builder.of(com.tmac2k.allclear.block.LabCaseBlock.Case::new, ModBlocks.LAB_CASE.get()).build(null));
+
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
         modBus.addListener(ModBlockEntities::onCapabilities);

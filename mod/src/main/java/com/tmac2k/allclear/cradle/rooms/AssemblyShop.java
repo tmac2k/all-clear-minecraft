@@ -265,8 +265,8 @@ public final class AssemblyShop {
             h.set(x, 72, 89, "minecraft:iron_trapdoor[half=top]");
         }
         h.set(57, 73, 89, "chipped:metal_barrel[facing=south]").set(58, 73, 89, "supplementaries:jar[facing=south]").put(58, 73, 89, "minecraft:iron_nugget*14");
-        h.set(60, 73, 89, "allclear:supply_case[facing=south]").set(57, 70, 92, "chipped:metal_barrel[facing=up]").put(57, 70, 92, "alltheores:iron_plate*6", "create:wrench");
-        h.set(57, 71, 92, "create:orange_toolbox[facing=east]").set(57, 70, 93, "allclear:supply_case[facing=east]");
+        h.set(60, 73, 89, "allclear:lab_case[facing=south]").set(57, 70, 92, "chipped:metal_barrel[facing=up]").put(57, 70, 92, "alltheores:iron_plate*6", "create:wrench");
+        h.set(57, 71, 92, "create:orange_toolbox[facing=east]").set(57, 70, 93, "allclear:lab_case[facing=east]");
     }
 
     // ---------------------------------------------------------------- Jun's bench

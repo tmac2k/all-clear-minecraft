@@ -129,6 +129,9 @@ public final class ModBlocks {
     /** L1: a crew supply case dropped open on the meadow, its orange contents glowing. */
     public static final DeferredBlock<com.tmac2k.allclear.block.MarianFixtureBlock> SUPPLY_CASE = withItem("supply_case",
             () -> new com.tmac2k.allclear.block.MarianFixtureBlock(hullProps(MapColor.COLOR_GRAY).noOcclusion().lightLevel(s -> 8), Block.box(0, 0, 3, 16, 8, 13)));
+    /** CRADLE-01's own supply case: the same look, and it opens. */
+    public static final DeferredBlock<com.tmac2k.allclear.block.LabCaseBlock> LAB_CASE = withItem("lab_case",
+            () -> new com.tmac2k.allclear.block.LabCaseBlock(hullProps(MapColor.COLOR_GRAY).noOcclusion().lightLevel(s -> 8)));
     /** L1: the Pilgrim flight console: a dark desk with an angled screen and amber indicators. */
     public static final DeferredBlock<com.tmac2k.allclear.block.MarianFixtureBlock> FLIGHT_CONSOLE = withItem("flight_console",
             () -> new com.tmac2k.allclear.block.MarianFixtureBlock(fixtureProps(MapColor.COLOR_GRAY).noOcclusion().lightLevel(s -> 4), Block.box(0, 0, 0, 16, 12, 16)));

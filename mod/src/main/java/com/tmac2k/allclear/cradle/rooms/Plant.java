@@ -14,7 +14,7 @@ import net.minecraft.core.Direction;
  * X3: the power plant, whole and joined up, over five rooms. Water goes into the reactor (H3) and comes out as steam; the steam
  * turns the turbine (H4), which gives the water back and power out, to the old bank in H8 and to H6. Spent fuel goes from the
  * reactor through H6 and up the Sun Riser to four activators on the deck (T10); the polonium they make comes back down to the
- * reaction chamber in H6, which presses it into pellets. What is left for the player is fuel, piped in at the Fuel Works (H5).
+ * reaction chamber in H6, which presses it into pellets. The line that makes the fuel (H5) is joined up too, but four of its machines are the player's to bring.
  *
  * <p>Drawn after the rooms, each part in one go. Two runs of the same kind of pipe must never lie side by side: they would join.
  * {@link com.tmac2k.allclear.cradle.CradlePlant} fills it, runs it and keeps it safe.
@@ -37,6 +37,7 @@ public final class Plant {
                 new Whole("X3:turbine", new Box(75, 20, 132, 83, 36, 140), Plant::turbine),
                 new Whole("X3:loop", new Box(45, 11, 136, 76, 31, 161), Plant::loop),
                 new Whole("X3:fuel", new Box(35, 11, 95, 38, 28, 153), Plant::fuel),
+                new Whole("X3:works", new Box(12, 17, 93, 74, 24, 102), Plant::works),
                 new Whole("X3:waste", new Box(44, 11, 93, 76, 28, 153), Plant::waste),
                 new Whole("X3:power", new Box(74, 17, 101, 112, 21, 138), Plant::power),
                 new Whole("X3:pellets", new Box(73, 20, 100, 76, 24, 104), Plant::pellets));
@@ -111,6 +112,55 @@ public final class Plant {
         h.fill(37, 27, 95, 37, 27, 107, TUBE).fill(37, 21, 95, 37, 26, 95, TUBE).fill(36, 21, 95, 36, 21, 96, TUBE).set(35, 21, 96, TUBE);          // a centrifuge gives its fuel out at the front
     }
 
+    /**
+     * H5's five steps joined up: a player sets down the four machines that went with the Lifeboat, and uranium and fluorite become fuel.
+     * Every machine gives out to its right, as it comes from the bench, and the infuser takes one gas from each side. Three gases, three runs that never touch.
+     */
+    private static void works(Builder b) {
+        Kit h = Kit.at(b, 0, 0, 0, Direction.SOUTH);
+        String tube = "mekanism:basic_pressurized_tube", cable = "mekanism:basic_universal_cable";
+        // Power from the chamber's riser in H6, under both floors, and a stub up under each machine.
+        h.set(73, 18, 102, cable).fill(40, 17, 102, 73, 17, 102, cable).fill(40, 17, 95, 40, 17, 101, cable).fill(12, 17, 95, 39, 17, 95, cable);
+        for (int x : new int[]{12, 17, 23, 29, 35}) h.fill(x, 18, 95, x, 20, 95, cable);
+        // 1: the one that stayed, its drawer of uranium over it. It pushes its yellow cake on.
+        h.set(12, 21, 95, "mekanism:enrichment_chamber[facing=south]").data(12, 21, 95, t -> {
+            var c = new net.minecraft.nbt.CompoundTag();
+            c.putIntArray("config0", new int[]{1, 1, 1, 1, 1, 1});
+            c.putIntArray("config3", new int[]{1, 1, 4, 8, 1, 1});
+            c.putBoolean("eject0", false);
+            c.putBoolean("eject3", true);
+            t.put("component_config", c);
+        });
+        feed(b, 12, "mekanism:ingot_uranium*10");
+        h.fill(13, 21, 95, 16, 21, 95, "mekanism:basic_logistical_transporter").set(14, 20, 95, GIRDER);
+        // 2 to 4: uranium oxide, under the floor behind the line, up on the infuser's right.
+        h.fill(18, 18, 95, 18, 21, 95, tube).fill(18, 18, 94, 30, 18, 94, tube).fill(30, 18, 95, 30, 21, 95, tube);
+        // 3: acid in from the left, fluorite from above, and what it makes straight on to 4.
+        h.set(20, 20, 95, IRON).set(20, 21, 95, "mekanism:basic_chemical_tank[facing=east]").data(20, 21, 95, t -> {
+            var held = new net.minecraft.nbt.CompoundTag();
+            held.putString("id", "mekanism:sulfuric_acid");
+            held.putLong("amount", 32_000);
+            var tank = new net.minecraft.nbt.CompoundTag();
+            tank.put("stored", held);
+            tank.putByte("tank", (byte) 0);
+            var all = new net.minecraft.nbt.ListTag();
+            all.add(tank);
+            t.put("chemical_tanks", all);
+        });
+        Lights.sign(h.to(20, 20, 96), "ACID. IF IT IS/EMPTY: SULPHUR/DUST IN LEFT/SLOT OF 3");
+        h.fill(21, 21, 95, 22, 21, 95, tube);
+        feed(b, 23, "mekanism:fluorite_gem*5");
+        h.fill(24, 21, 95, 28, 21, 95, tube).set(26, 20, 95, GIRDER);
+        // 4 to 5: out at the front, and over the oxide's pipe end.
+        h.fill(29, 21, 96, 29, 22, 96, tube).fill(30, 22, 96, 33, 22, 96, tube).fill(33, 21, 95, 33, 22, 95, tube).set(34, 21, 95, tube);
+    }
+
+    /** A drawer over a machine, and the hopper between. */
+    private static void feed(Builder b, int x, String what) {
+        Works.drawer(Kit.at(b, x, 23, 95, Direction.SOUTH), 1, true, what);
+        Kit.at(b, 0, 0, 0, Direction.SOUTH).set(x, 22, 95, "minecraft:hopper[facing=down]");
+    }
+
     /** Over the pool, under the Control Room, over the hall and round H6 under its ceiling, to the foot of the riser. */
     private static void waste(Builder b) {
         Kit h = Kit.at(b, 0, 0, 0, Direction.SOUTH);
@@ -118,6 +168,7 @@ public final class Plant {
         h.fill(44, 21, 130, 44, 21, 152, TUBE).fill(45, 21, 130, 59, 21, 130, TUBE).fill(59, 21, 120, 59, 21, 129, TUBE);
         h.fill(59, 22, 120, 59, 24, 120, TUBE).fill(59, 24, 108, 59, 24, 119, TUBE).fill(59, 25, 108, 59, 27, 108, TUBE).fill(60, 27, 108, 75, 27, 108, TUBE);
         h.fill(75, 27, 94, 75, 27, 107, TUBE);
+        Lights.sign(Kit.at(b, 44, 20, 149, Direction.NORTH), "SPENT FUEL/HOT. LEAVE THIS/TUBE ALONE");
     }
 
     // ---------------------------------------------------------------- power, and water for the chamber
@@ -127,7 +178,7 @@ public final class Plant {
         h.fill(83, 18, 136, 83, 21, 136, CABLE);
         // East: the old bank, and the edge of the matrix's square.
         h.fill(84, 18, 136, 97, 18, 136, CABLE).fill(97, 18, 133, 97, 18, 135, CABLE).set(97, 19, 133, CABLE).fill(97, 20, 126, 97, 20, 133, CABLE);
-        h.fill(98, 18, 135, 112, 18, 135, CABLE).fill(112, 18, 133, 112, 18, 134, CABLE).fill(112, 19, 133, 112, 20, 133, CABLE);
+        h.fill(98, 18, 135, 112, 18, 135, CABLE).fill(112, 18, 133, 112, 18, 134, CABLE).fill(112, 19, 133, 112, 20, 133, CABLE).fill(109, 19, 133, 111, 19, 133, CABLE).fill(109, 20, 133, 110, 20, 133, CABLE).fill(113, 20, 133, 115, 20, 133, CABLE);   // under the knife switch's sign
         // North, under the hall, to the chamber.
         h.fill(83, 18, 111, 83, 18, 135, CABLE).fill(74, 18, 111, 82, 18, 111, CABLE).fill(74, 18, 102, 74, 18, 110, CABLE).fill(74, 19, 102, 74, 20, 102, CABLE);
         // The chamber's water, off the loop, one layer lower.

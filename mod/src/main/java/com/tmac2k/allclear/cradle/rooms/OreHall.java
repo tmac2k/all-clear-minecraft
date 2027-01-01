@@ -320,7 +320,7 @@ public final class OreHall {
         h.set(115, 73, 107, "supplementaries:jar[facing=south]").put(115, 73, 107, "minecraft:amethyst_shard*3");
         // Sefa's bench: she sat on her own lunch for a year.
         h.fill(113, 72, 104, 113, 72, 105, STAIR + "[facing=west,half=bottom]");
-        h.set(113, 73, 104, "allclear:supply_case[facing=east]");
+        h.set(113, 73, 104, "allclear:lab_case[facing=east]");
         h.set(114, 72, 104, IRON);
         Lights.sign(h.to(114, 72, 105), "SEFA/LUNCH/NOT A SEAT");
         // The score, in chalk: tonnes a shift.
@@ -371,7 +371,7 @@ public final class OreHall {
         Props.draw("cat-bed", east.to(4, 0, 1), 0);
         // Under the steps: a drum, a case and a jar put down and not picked up again.
         Kit k = h.to(122, 70, 105);
-        k.set(0, 0, 0, "chipped:metal_barrel[facing=up]").set(1, 0, 0, "allclear:supply_case[facing=south]").set(0, 1, 0, "supplementaries:jar[facing=south]").set(0, 0, 2, "create:orange_seat");
+        k.set(0, 0, 0, "chipped:metal_barrel[facing=up]").set(1, 0, 0, "allclear:lab_case[facing=south]").set(0, 1, 0, "supplementaries:jar[facing=south]").set(0, 0, 2, "create:orange_seat");
         // Ear muffs on a hook by the steps.
         h.fill(120, 70, 108, 120, 72, 108, DARK).set(120, 72, 107, "minecraft:tripwire_hook[facing=north]").lay(120, 71, 107, Direction.NORTH, "minecraft:leather_helmet", 0);
     }

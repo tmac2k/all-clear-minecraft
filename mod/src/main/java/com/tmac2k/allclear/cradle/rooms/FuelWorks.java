@@ -126,8 +126,8 @@ public final class FuelWorks {
 
     private static void plinths(Builder b, Kit h) {
         String[] names = {"1 ENRICHMENT", "2 OXIDIZER", "3 DISSOLUTION", "4 INFUSER", "5 CENTRIFUGE", "6 SPARE", "7 SPARE"};
-        String[] does = {"URANIUM TO/YELLOW CAKE", "CAKE TO/OXIDE GAS", "FLUORITE+ACID/TO HF ACID", "HF + OXIDE/TO UF6 GAS", "UF6 TO/REACTOR FUEL", "NOT NEEDED/YET", "NOT NEEDED/YET"};
-        String[] say = {"1/ALREADY HERE/GIVE IT POWER", "PUT THE/CHEMICAL/OXIDIZER/HERE", "PUT THE/DISSOLUTION/CHAMBER HERE", "PUT THE/CHEMICAL/INFUSER HERE", "PUT THE/ISOTOPIC/CENTRIFUGE/HERE", "SPARE", "SPARE"};
+        String[] does = {"10 URANIUM IN/FOR ONE PELLET", "CAKE TO/OXIDE GAS", "5 FLUORITE IN/FOR ONE PELLET", "HF + OXIDE/TO UF6 GAS", "UF6 TO/REACTOR FUEL", "NOT NEEDED/YET", "NOT NEEDED/YET"};
+        String[] say = {"1 IS HERE./URANIUM INGOTS/IN THE DRAWER", "PUT A CHEMICAL/OXIDIZER HERE,/SCREEN TO YOU", "PUT A DISSOLU-/TION CHAMBER/HERE, SCREEN/TO YOU", "PUT A CHEMICAL/INFUSER HERE,/SCREEN TO YOU", "PUT A CENTRI-/FUGE HERE,/SCREEN TO YOU", "SPARE", "SPARE"};
         for (int i = 0; i < 7; i++) {
             int x = PLINTH[i];
             // The splash screen: white, its top in the step's colour.
@@ -135,7 +135,7 @@ public final class FuelWorks {
             // The hood: a rim round the pipe's dip, a lamp either side of it.
             h.fill(x, 24, 93, x + 2, 24, 96, DTOP).fill(x, 24, 96, x + 2, 24, 96, ORANGE);
             h.set(x, 24, 95, FROG).set(x + 2, 24, 95, FROG).set(x + 1, 25, 95, COLOUR[i]).set(x + 1, 24, 95, COLOUR[i]);
-            Lights.sign(h.to(x + 1, 22, 94), names[i] + "/" + does[i]);
+            Lights.sign(h.to(x + 1, 24, 97), names[i] + "/" + does[i]);
             if (i == 0) {
                 // The one that is here: its own two lamps, and the machine on a dark foot.
                 h.fill(x, 20, 94, x + 2, 20, 96, DARK).set(x, 20, 96, ORANGE).set(x + 2, 20, 96, ORANGE);
@@ -237,9 +237,12 @@ public final class FuelWorks {
         h.fill(11, 19, 100, 13, 19, 103, "minecraft:gray_concrete").fill(13, 19, 100, 13, 19, 103, "minecraft:yellow_concrete");
         h.fill(11, 20, 99, 11, 22, 103, "minecraft:light_gray_concrete");
         for (int z = 100; z <= 102; z++) {
-            h.set(11, 20, z, "allclear:supply_case[facing=east]").set(11, 21, z, z == 101 ? "allclear:supply_case[facing=east]" : BOXM);
+            h.set(11, 20, z, "allclear:lab_case[facing=east]").set(11, 21, z, z == 101 ? "allclear:lab_case[facing=east]" : BOXM);
             h.fill(12, 20, z, 12, 22, z, BARS);
         }
+        // Somebody left the middle one open.
+        h.air(12, 21, 101, 12, 21, 101).put(11, 21, 101, "mekanism:ingot_uranium*20", "mekanism:fluorite_gem*10");
+        for (int z = 100; z <= 102; z++) h.put(11, 20, z, "mekanism:fluorite_gem*3", "mekanism:raw_uranium*6");
         h.fill(11, 23, 99, 12, 23, 103, DTOP).fill(12, 20, 99, 12, 22, 99, IRON).fill(12, 20, 103, 12, 22, 103, IRON);
         h.set(12, 23, 101, FROG);
         Lights.sign(h.to(13, 22, 103).turned(net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90), "URANIUM STORE/COUNT IT IN/COUNT IT OUT");

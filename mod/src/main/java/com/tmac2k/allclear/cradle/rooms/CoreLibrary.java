@@ -22,7 +22,11 @@ import net.minecraft.world.item.component.WrittenBookContent;
  * Core racks on the east wall, the map table between, the cutting bench north-east, the reading room on the gallery.
  */
 public final class CoreLibrary {
-    public static final CradleSpec SPEC = new CradleSpec().hero(80, 105, 130)
+    public static final CradleSpec SPEC = new CradleSpec()
+            .then("T6:soil", core(net.minecraft.sounds.SoundEvents.GRAVEL_BREAK, "The top of the mountain: grass, dirt, clay and gravel."))
+            .then("T6:stone", core(net.minecraft.sounds.SoundEvents.STONE_BREAK, "Stone: coal, copper and iron."))
+            .then("T6:granite", core(net.minecraft.sounds.SoundEvents.STONE_BREAK, "Granite, then deepslate: gold, lapis and redstone."))
+            .then("T6:bedrock", core(net.minecraft.sounds.SoundEvents.DEEPSLATE_BREAK, "The bottom: tuff, and diamonds just above the bedrock.")).hero(80, 105, 130)
             .target("core levers", 80, 100, 126).target("stair foot", 83, 100, 127).target("reading room", 80, 106, 136)
             .target("best window", 80, 106, 139).target("map table", 92, 100, 132).target("core racks", 92, 100, 129)
             .target("cutting bench", 91, 100, 125)
@@ -106,6 +110,8 @@ public final class CoreLibrary {
     }
 
     // ---------------------------------------------------------------- the hero: the drill core
+
+    private static com.tmac2k.allclear.cradle.CradleControls.Then core(net.minecraft.sounds.SoundEvent sound, String what) { return com.tmac2k.allclear.cradle.CradleControls.answers(sound, 1F, what, null); }
 
     private static void core(Builder b, Kit c) {
         for (int y = 100; y <= 113; y++) c.fill(79, y, 130, 81, y, 132, ROCKS[y - 100]);
@@ -235,7 +241,7 @@ public final class CoreLibrary {
         sign(b, 92, 102, 139, Direction.WEST, "TOP IS NOW/BOTTOM IS/LONG AGO/B. PRYS");
         sign(b, 92, 104, 139, Direction.WEST, "CORE RACKS");
         // Empty core boxes waiting on top.
-        for (int z = 128; z <= 138; z += 4) c.set(94, 107, z, "allclear:supply_case").set(94, 107, z + 1, "create:cardboard_block|minecraft:brown_wool");
+        for (int z = 128; z <= 138; z += 4) c.set(94, 107, z, "allclear:lab_case").set(94, 107, z + 1, "create:cardboard_block|minecraft:brown_wool");
     }
 
     // ---------------------------------------------------------------- the map table

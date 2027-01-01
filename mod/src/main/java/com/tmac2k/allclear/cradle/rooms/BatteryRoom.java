@@ -170,7 +170,7 @@ public final class BatteryRoom {
         for (int x : new int[]{109, 115}) for (int z : new int[]{126, 132}) h.set(x, 19, z, FROG);
         // Seen from the door: what belongs on this square.
         h.set(109, 20, 125, DARK);
-        Lights.sign(h.to(109, 20, 124).turned(Rotation.CLOCKWISE_180), "INDUCTION/MATRIX HERE./POWER COMES UP/BY THE SWITCH");
+        Lights.sign(h.to(109, 20, 124).turned(Rotation.CLOCKWISE_180), "MATRIX HERE./ITS PORT GOES/BY THE CABLE,/SOUTH SIDE");
         Lights.sign(h.to(115, 20, 129).turned(Rotation.CLOCKWISE_90), "PUT THE/INDUCTION/MATRIX HERE");
     }
 
@@ -262,7 +262,7 @@ public final class BatteryRoom {
         h.set(100, 20, 122, "create:cardboard_block").set(99, 21, 122, "minecraft:flower_pot");
         h.set(101, 20, 130, IRON).set(101, 21, 130, "minecraft:potted_fern");
         h.set(101, 20, 133, "create:orange_seat");
-        h.set(116, 20, 138, IRON).set(115, 20, 138, "allclear:supply_case[facing=north]").set(114, 20, 138, "allclear:supply_case[facing=north]");
+        h.set(116, 20, 138, IRON).set(115, 20, 138, "allclear:lab_case[facing=north]").set(114, 20, 138, "allclear:lab_case[facing=north]");
         h.set(116, 21, 138, BOXM);
         h.set(113, 20, 138, "minecraft:lightning_rod[facing=up]").set(112, 20, 138, "create:copper_casing").set(112, 22, 138, "minecraft:air");
     }

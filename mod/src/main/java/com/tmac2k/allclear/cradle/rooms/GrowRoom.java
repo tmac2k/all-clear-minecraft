@@ -25,7 +25,8 @@ import net.minecraft.world.entity.decoration.ItemFrame;
 public final class GrowRoom {
     private static final BlockPos LEVER = new BlockPos(60, 71, 126), STORE = new BlockPos(59, 70, 126);
 
-    public static final CradleSpec SPEC = new CradleSpec().hero(59, 71, 131)
+    public static final CradleSpec SPEC = new CradleSpec()
+            .then("W8:harvest", com.tmac2k.allclear.cradle.CradleControls.answers(net.minecraft.sounds.SoundEvents.COMPOSTER_FILL_SUCCESS, 1F, "The ripe wheat drops into the drawer.", "The harvest stops.")).hero(59, 71, 131)
             .clear(61, 70, 123, 65, 73, 138, "the middle way, door to lift")
             .clear(55, 70, 139, 59, 73, 143, "the altar floor, for the player's infusion altar")
             .target("harvest lever", 60, 70, 127).target("drawer", 57, 70, 125).target("potting bench", 55, 70, 141).target("seed store", 72, 70, 141)
@@ -162,7 +163,7 @@ public final class GrowRoom {
         c.set(58, 70, 126, STEEL).set(58, 71, 126, "minecraft:potted_fern");
         // Its gate, under the floor: power there holds the last hopper shut.
         c.shows(59, 69, 127, "W8:harvest", "minecraft:redstone_block", STEEL);
-        c.set(60, 70, 126, RIB).set(60, 71, 126, "minecraft:lever[face=floor,facing=north]").works(60, 71, 126, "W8:harvest", How.FLIP);
+        c.set(60, 70, 126, RIB).shows(60, 70, 126, "W8:harvest", RIB, "minecraft:ochre_froglight").set(60, 71, 126, "minecraft:lever[face=floor,facing=north]").works(60, 71, 126, "W8:harvest", How.FLIP);
         sign(b, 60, 70, 125, Direction.NORTH, "HARVEST/START - STOP/WHEAT TO THE/DRAWER");
         // The other ends of the rows: steel caps with their names.
         for (int x : new int[]{55, 56, 67, 68, 70, 71}) c.set(x, 70, 126, RIB);

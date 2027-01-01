@@ -187,8 +187,8 @@ public final class MountainEdge {
 
     /** What the last shift left by the doors: cases of hard hats, a water drum and the tunnel bell. */
     private static void kit(Kit c) {
-        c.set(155, 100, 114, "allclear:supply_case").set(155, 100, 118, "chipped:metal_barrel[facing=up]|minecraft:cauldron");
-        c.set(159, 100, 114, "minecraft:bell[attachment=floor,facing=west]").set(159, 100, 118, "allclear:supply_case");
+        c.set(155, 100, 114, "allclear:lab_case").set(155, 100, 118, "chipped:metal_barrel[facing=up]|minecraft:cauldron");
+        c.set(159, 100, 114, "minecraft:bell[attachment=floor,facing=west]").set(159, 100, 118, "allclear:lab_case");
     }
 
     // ---------------------------------------------------------------- the stream

@@ -177,7 +177,7 @@ public final class Props {
         // ------------------------------------------------------------ store
         add("pallet", "store", 3, 2, 3, "A delivery nobody has unpacked, strapped down", (p, k) -> {
             p.fill(0, 0, 0, 2, 0, 1, "allclear:hull_plate_dark_slab[type=bottom]");
-            String a = of(k, "chipped:metal_barrel[facing=up]", "create:cardboard_block|minecraft:barrel", "farmersdelight:rice_bag|minecraft:hay_block"), c = of(k, "allclear:supply_case[facing=south]", "chipped:metal_barrel[facing=south]", "farmersdelight:potato_crate|minecraft:barrel");
+            String a = of(k, "chipped:metal_barrel[facing=up]", "create:cardboard_block|minecraft:barrel", "farmersdelight:rice_bag|minecraft:hay_block"), c = of(k, "allclear:lab_case[facing=south]", "chipped:metal_barrel[facing=south]", "farmersdelight:potato_crate|minecraft:barrel");
             p.set(0, 1, 0, a).set(1, 1, 0, c).set(2, 1, 0, a).set(0, 1, 1, c).set(k == 1 ? 2 : 1, 1, 1, a).set(k == 2 ? 2 : 0, 2, 0, c).lay(1, 2, 0, "minecraft:paper", 1).set(k == 1 ? 1 : 2, 1, 1, "create:clipboard[face=floor,facing=south]|minecraft:candle");
         });
         add("barrels", "store", 3, 2, 2, "Oil, water and one marked “ask Tibor”", (p, k) -> {
@@ -202,12 +202,12 @@ public final class Props {
             p.hang(0, 1, 0, "create:fluid_pipe", 0).hang(3, 2, 0, of(k, "create:fluid_valve", "minecraft:copper_ingot", "create:copper_valve_handle"), 0);
         });
         add("shelf-unit", "store", 3, 1, 4, "The shelf everything ends up on", (p, k) -> {
-            String[] on = {JAR, FLATBOOKS, "supplementaries:sack|minecraft:brown_wool", "farmersdelight:wooden_basket[facing=up]|minecraft:composter", "allclear:supply_case[facing=south]", "minecraft:decorated_pot", "supplementaries:lunch_basket[facing=south]|minecraft:flower_pot", BOOKS, "minecraft:lantern"};
+            String[] on = {JAR, FLATBOOKS, "supplementaries:sack|minecraft:brown_wool", "farmersdelight:wooden_basket[facing=up]|minecraft:composter", "allclear:lab_case[facing=south]", "minecraft:decorated_pot", "supplementaries:lunch_basket[facing=south]|minecraft:flower_pot", BOOKS, "minecraft:lantern"};
             for (int v = 0; v < 4; v += 2) for (int u = 0; u < 3; u++) p.set(u, v, 0, on[(u * 2 + v + k * 3) % 9]).set(u, v + 1, 0, "allclear:hull_plate_dark_slab[type=top]");
             p.set(k, 2, 0, "chipped:metal_barrel[facing=south]");
         });
         add("crate-stack", "store", 2, 2, 3, "Three boxes and what was put down on them", (p, k) -> {
-            String a = of(k, "chipped:metal_barrel[facing=south]", "create:cardboard_block|minecraft:barrel", "allclear:supply_case[facing=south]");
+            String a = of(k, "chipped:metal_barrel[facing=south]", "create:cardboard_block|minecraft:barrel", "allclear:lab_case[facing=south]");
             p.set(0, 0, 0, "chipped:metal_barrel[facing=up]").set(1, 0, 0, a).set(0, 1, 0, a).set(of(k, "1", "0", "1").charAt(0) - '0', 0, 1, "chipped:metal_barrel[facing=east]");
             p.set(0, 2, 0, of(k, "minecraft:lantern", BOOKS, "allclear:crew_helmet[facing=south]")).lay(1, 1, 0, of(k, "minecraft:bread", "minecraft:paper", "minecraft:leather_boots"), 1);
         });

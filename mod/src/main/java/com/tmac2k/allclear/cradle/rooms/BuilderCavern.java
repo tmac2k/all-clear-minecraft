@@ -405,7 +405,7 @@ public final class BuilderCavern {
         for (int x : new int[]{320, 330, 341}) for (int z : new int[]{104, 115, 127}) h.set(x, 94, z, "minecraft:light[level=10]");
         // Stores in the south-west corner.
         String card = "create:cardboard_block|minecraft:brown_wool";
-        h.fill(308, 70, 130, 309, 71, 131, "allclear:supply_case[facing=east]|minecraft:gold_block").set(308, 70, 132, card).set(309, 70, 132, "chipped:metal_barrel[facing=up]|minecraft:iron_block").set(308, 72, 130, card);
+        h.fill(308, 70, 130, 309, 71, 131, "allclear:lab_case[facing=east]|minecraft:gold_block").set(308, 70, 132, card).set(309, 70, 132, "chipped:metal_barrel[facing=up]|minecraft:iron_block").set(308, 72, 130, card);
     }
 
     /** A lamp on a spur of rock that reaches it from the wall. */

@@ -206,7 +206,7 @@ public final class Airlock {
             h.set(11, 20, z, z % 2 == 0 ? "create:yellow_seat" : DLOW).set(13, 20, z, z % 2 == 1 ? "create:white_seat" : LOW);
             h.set(12, 20, z, z == 124 || z == 129 ? ORANGE : IRON);
         }
-        h.set(12, 21, 124, "allclear:supply_case[facing=south]").put(12, 21, 124, "mekanism:hazmat_mask", "mekanism:hazmat_gown", "mekanism:hazmat_pants", "mekanism:hazmat_boots", "mekanism:geiger_counter");
+        h.set(12, 21, 124, "allclear:lab_case[facing=south]").put(12, 21, 124, "mekanism:hazmat_mask", "mekanism:hazmat_gown", "mekanism:hazmat_pants", "mekanism:hazmat_boots", "mekanism:geiger_counter");
         h.set(12, 21, 125, "minecraft:white_carpet").set(12, 21, 127, "minecraft:yellow_carpet").set(12, 21, 129, "minecraft:lantern");
         h.lay(12, 21, 126, "mekanism:geiger_counter", 1);
         named(h, 12, 21, 128, "minecraft:string", 1, "Spare lace, 1 of 2");

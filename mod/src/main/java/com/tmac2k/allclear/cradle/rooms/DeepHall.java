@@ -440,7 +440,7 @@ public final class DeepHall {
     /** Four along the wall, three out: high at the back, stepping down. Only whole blocks carry anything. */
     private static void pile(Kit p, int seed) {
         String card = "create:cardboard_block|minecraft:brown_wool";
-        String[] top = {"allclear:supply_case[facing=south]", "chipped:metal_barrel[facing=south]", "farmersdelight:wooden_basket[facing=up]|minecraft:composter", DRUM, card};
+        String[] top = {"allclear:lab_case[facing=south]", "chipped:metal_barrel[facing=south]", "farmersdelight:wooden_basket[facing=up]|minecraft:composter", DRUM, card};
         for (int u = 0; u < 4; u++) {
             p.set(u, 0, 0, (u + seed) % 2 == 0 ? DRUM : card).set(u, 1, 0, (u + seed) % 3 == 0 ? card : DRUM);
             if ((u + seed) % 3 != 2) p.set(u, 2, 0, top[(u + seed) % 5]);

@@ -158,6 +158,18 @@ public final class CradleControls {
     /** Something else to do when the switch turns. Say it once, at start-up. */
     public static void when(String id, Then then) { THEN.computeIfAbsent(id, k -> new ArrayList<>()).add(then); }
 
+    /** That block is the player's from now on: no switch puts it back. */
+    public static void letGo(ServerLevel level, BlockPos p) { Data.get(level).forget(p); }
+
+    /** An answer for a switch that has none to see where it stands: a sound, and a line over the hotbar. */
+    public static Then answers(net.minecraft.sounds.SoundEvent sound, float pitch, @Nullable String on, @Nullable String off) {
+        return (level, at, turned, player) -> {
+            if (!at.equals(BlockPos.ZERO)) level.playSound(null, at, sound, SoundSource.BLOCKS, 1F, turned ? pitch : pitch * 0.8F);
+            String say = turned ? on : off;
+            if (player != null && say != null) player.displayClientMessage(net.minecraft.network.chat.Component.literal(say), true);
+        };
+    }
+
     /** The same for a room's own switch, from its {@link CradleSpec}: one a switch, and a later one takes its place. */
     public static void hears(String id, Then then) { ROOM.put(id, then); }
 
