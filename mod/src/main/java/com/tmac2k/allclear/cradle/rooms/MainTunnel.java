@@ -151,6 +151,10 @@ public final class MainTunnel {
                 int z = north ? 111 : 121, in = north ? 1 : -1;
                 if (door(x, north) || bay(x, north)) continue;
                 h.fill(x, 70, z, x, 79, z, ORANGE).set(x, 79, z + in, ORANGE).set(x, 70, z, DARK);
+                // Three kinds by turns, and no two of a kind alike: a dark leg in orange shoes, a collared one, a plain one with a mended plate.
+                if (n % 3 == 1) h.fill(x, 72, z, x, 77, z, DARK).set(x, 73 + n % 4, z, ORANGE);
+                else h.set(x, 71 + n * 3 % 5, z, n % 2 == 0 ? DARK : IRON);
+                if (n % 3 == 2) h.set(x, 77, z, IRON).set(x, 78, z, DARK);
             }
             h.fill(x, 80, 111, x, 80, 121, ORANGE);
             // Each ring has its own mark on the beam.
@@ -183,6 +187,9 @@ public final class MainTunnel {
             }
             h.fill(x, 78, 112, x, 78, 120, "create:metal_girder[axis=z,z=true]|minecraft:iron_bars").set(x, 78, 111, IRON).set(x, 78, 121, IRON);
             h.fill(x, 79, 113 + k % 3, x, 79, 113 + k % 3, DARK_SLAB + "[type=top]").set(x, 79, 118 + k % 2, IRON);
+            // No two frames alike here either: knee braces on two, and one beam that has given way.
+            if (x == 277 || x == 297) for (int z : new int[]{112, 120}) h.set(x, 78, z, IRON).set(x, 77, z, "allclear:hull_plate_dark_stairs[half=top,facing=" + (z == 112 ? "north" : "south") + "]");
+            if (x == 287) h.air(x, 78, 115, x, 78, 117);
             int lz = k % 2 == 0 ? 113 : 119;
             h.set(x, 78, lz, IRON).set(x, 77, lz, "minecraft:chain");
             if (k % 3 == 1) h.set(x, 76, lz, "minecraft:chain").set(x, 75, lz, "minecraft:lantern[hanging=true]");
@@ -222,6 +229,7 @@ public final class MainTunnel {
         Lights.sign(h.to(x0 - 2, 76, z + 2 * in).turned(Rotation.CLOCKWISE_90), name);
         Lights.sign(h.to(x0, 76, z + 2 * in).turned(Rotation.COUNTERCLOCKWISE_90), name);
         h.fill(x0, 69, z + 2 * in, x1, 69, z + 2 * in, colour);
+        for (int x = x0; x <= x1; x++) if (x != 212) h.set(x, 69, z + 3 * in, colour);      // (212, 114) is a floor lamp
     }
 
     // ---------------------------------------------------------------- the runs
@@ -281,6 +289,7 @@ public final class MainTunnel {
         h.set(269, 70, 121, IRON).set(269, 71, 121, "create:mechanical_pump[facing=east]").set(270, 71, 121, "create:fluid_pipe|minecraft:iron_bars");
         h.set(270, 70, 121, PIPE).set(271, 71, 121, "create:flywheel[axis=z]|create:brass_casing").set(271, 70, 121, IRON);
         h.set(272, 71, 121, "create:fluid_pipe|minecraft:iron_bars").set(272, 70, 121, "create:copper_casing|minecraft:cut_copper").set(273, 71, 121, "create:fluid_pipe|minecraft:iron_bars").set(273, 70, 121, DRUM);
+        h.fill(269, 74, 121, 272, 74, 121, "create:glass_fluid_pipe[axis=x]").set(269, 73, 121, PIPE);
         h.fill(273, 72, 121, 273, 75, 121, PIPE).set(269, 72, 121, "create:speedometer[facing=north]|create:brass_casing");
         for (int x : new int[]{270, 272}) Lights.switched(Kit.at(h.b, x, 73, 121, Direction.NORTH), PUMP);
         Lights.sign(h.to(271, 75, 121).turned(Rotation.CLOCKWISE_180), "PUMP STATION");
@@ -364,7 +373,7 @@ public final class MainTunnel {
     private static void mark(Kit h, int x, int y, boolean north, String text) {
         int z = north ? 111 : 121, in = north ? 1 : -1;
         h.set(x, y, z, "minecraft:yellow_concrete").set(x, y + 1, z, DARK);
-        Lights.sign(h.to(x, y, z + in).turned(north ? Rotation.NONE : Rotation.CLOCKWISE_180), text);
+        Lights.sign(h.to(x - 1, y, z).turned(Rotation.CLOCKWISE_90), text);      // read on the way in
     }
 
     // ---------------------------------------------------------------- the breakthrough
