@@ -34,8 +34,8 @@ public final class ControlRoom {
             .hero(40, 25, 129)
             .clear(38, 20, 121, 42, 25, 127, "the stair up from the door, and room to see the lever from")
             .clear(31, 23, 132, 51, 25, 133, "the walk along the window")
-            .target("the red lever", 40, 24, 127).target("window", 41, 23, 133).target("logic adapter", 33, 23, 132)
-            .target("tea", 48, 24, 127).target("diagram", 32, 24, 126).target("alarms", 50, 23, 130)
+            .target("the red lever", 40, 24, 126).target("window", 41, 23, 133).target("logic adapter", 33, 23, 132)
+            .target("tea", 48, 24, 126).target("diagram", 32, 24, 126).target("alarms", 50, 23, 130)
             .whole("H2:window", new Box(32, 23, 134, 50, 29, 136), ControlRoom::window)
             .view("desk", 35, 24, 123, 42, 24, 132).view("window", 41, 23, 132, 41, 23, 150).view("tea", 44, 24, 128, 49, 24, 123);
 
@@ -63,15 +63,15 @@ public final class ControlRoom {
     // ---------------------------------------------------------------- floor, roof, walls
 
     private static void floor(Kit h) {
-        for (int x = 30; x <= 52; x++) for (int z = 121; z <= 128; z++) {
+        for (int x = 30; x <= 52; x++) for (int z = 121; z <= 127; z++) {
             boolean edge = x == 30 || x == 52 || z == 121;
             h.set(x, 23, z, edge ? "minecraft:polished_blackstone" : x == 38 || x == 42 ? "minecraft:orange_concrete" : x > 38 && x < 42 ? "minecraft:light_gray_concrete" : "minecraft:polished_andesite");
         }
         // One step down to the operators: a row of stairs, and the floor a block lower under the window.
-        h.fill(30, 23, 128, 52, 23, 128, "allclear:hull_plate_dark_stairs[facing=north,half=bottom]");
-        h.fill(30, 23, 129, 52, 25, 133, "minecraft:air");
-        for (int x = 30; x <= 52; x++) for (int z = 129; z <= 133; z++) {
-            h.set(x, 22, z, z == 133 ? "minecraft:gray_concrete" : (x + 2) % 6 == 0 ? "minecraft:light_gray_concrete" : "minecraft:polished_deepslate");
+        h.fill(30, 23, 127, 52, 23, 127, "allclear:hull_plate_dark_stairs[facing=north,half=bottom]");
+        h.fill(30, 23, 128, 52, 25, 133, "minecraft:air");
+        for (int x = 30; x <= 52; x++) for (int z = 128; z <= 133; z++) {
+            h.set(x, 22, z, "minecraft:polished_andesite");
         }
         // Lamps let into the pit's floor along the window, for the feet.
         for (int x = 34; x <= 49; x += 5) h.set(x, 22, 132, FROG);
@@ -83,7 +83,7 @@ public final class ControlRoom {
         CradleRooms.box(b, 38, 20, 121, 42, 23, 125, Kit.state("minecraft:air"));
         for (int x = 38; x <= 42; x++) {
             boolean side = x == 38 || x == 42;
-            h.set(x, 19, 121, side ? "minecraft:orange_concrete" : "minecraft:light_gray_concrete");
+            h.set(x, 19, 121, side ? "minecraft:orange_concrete" : IRON);
             for (int i = 0; i < 4; i++) {
                 if (i > 0) h.fill(x, 20, 122 + i, x, 19 + i, 122 + i, DARK);
                 h.set(x, 20 + i, 122 + i, (side ? "allclear:hull_plate_dark_stairs" : "minecraft:quartz_stairs") + "[facing=south,half=bottom]");
@@ -91,8 +91,7 @@ public final class ControlRoom {
         }
         for (int x : new int[]{37, 43}) {
             h.fill(x, 20, 121, x, 23, 121, ORANGE).fill(x, 22, 122, x, 22, 125, PALE).set(x, 21, 123, GUIDE + "[facing=" + (x == 37 ? "east" : "west") + ",across=true]");
-            h.fill(x, 24, 122, x, 24, 125, "createdeco:industrial_iron_bars|minecraft:iron_bars").set(x, 24, 126, ORANGE);
-            h.set(x, 25, 126, "createdeco:yellow_industrial_iron_lamp[facing=up,lit=true,inverted=true]|minecraft:lantern");
+            h.fill(x, 24, 122, x, 24, 126, "createdeco:industrial_iron_bars|minecraft:iron_bars").set(x, 25, 126, "createdeco:industrial_iron_bars|minecraft:iron_bars");
         }
         sign(b, 38, 22, 122, Direction.EAST, "CONTROL ROOM");
     }
@@ -105,7 +104,7 @@ public final class ControlRoom {
         }
         for (int x = 30; x <= 52; x++) {
             if (x == 35 || x == 41 || x == 47) continue;
-            h.set(x, 30, 125, x % 6 == 2 ? VENT + "[facing=down]" : "createdeco:iron_sheet_metal[axis=x]|minecraft:iron_block");
+            h.set(x, 30, 125, "minecraft:polished_blackstone_slab[type=top]");
         }
         for (int x : new int[]{32, 38, 44, 50}) for (int z : new int[]{123, 127}) h.set(x, 30, z, CEIL);
         // The light trough over the desk.
@@ -113,7 +112,6 @@ public final class ControlRoom {
             if (x == 35 || x == 47) continue;
             h.set(x, 30, 129, DTOP).set(x, 30, 131, DTOP).set(x, 30, 130, x % 3 == 0 ? IRON : WARM + "[facing=down,across=false]");
         }
-        h.fill(30, 30, 132, 52, 30, 132, PIPE + "[axis=x]").set(33, 30, 132, "create:copper_casing").set(49, 30, 132, "create:copper_casing");
     }
 
     private static void north(Builder b, Kit h) {
@@ -147,7 +145,7 @@ public final class ControlRoom {
         // Warning lamps over the window: red lenses, dark until the lever is down.
         for (int x : new int[]{35, 38, 44, 47}) {
             h.set(x, 29, 134, DULL).shows(x, 29, 134, SCRAM, DULL, FROG);
-            h.set(x, 29, 133, LENS);
+            h.set(x, 29, 133, LENS + "_pane[east=true,west=true]");
         }
         h.set(41, 29, 133, "createdeco:decal_electrical[face=wall,facing=north]");
         // The logic adapter's signal, in the wall beside its square.
@@ -169,13 +167,13 @@ public final class ControlRoom {
     /** The reactor loop on the west wall. Seen from the room, north is on the right. */
     private static void diagram(Builder b, Kit h) {
         h.fill(30, 23, 122, 30, 30, 133, PALE).fill(30, 23, 122, 30, 24, 133, DARK);
-        h.fill(30, 25, 123, 30, 29, 131, "minecraft:black_concrete");
+        h.fill(30, 25, 123, 30, 29, 131, "minecraft:smooth_quartz");
         h.fill(30, 29, 122, 30, 29, 132, ORANGE).fill(30, 25, 122, 30, 29, 122, ORANGE).fill(30, 25, 132, 30, 29, 132, ORANGE);
         // The pool under the core, and the pipes round the loop.
         h.fill(30, 25, 124, 30, 25, 129, "minecraft:blue_concrete");
         h.fill(30, 26, 126, 30, 28, 127, "minecraft:orange_terracotta");
-        h.fill(30, 28, 125, 30, 28, 125, "minecraft:orange_concrete").fill(30, 26, 128, 30, 26, 129, "minecraft:orange_concrete").fill(30, 26, 123, 30, 26, 124, "minecraft:light_gray_concrete");
-        h.fill(30, 26, 131, 30, 27, 131, "minecraft:light_gray_concrete");
+        h.fill(30, 28, 125, 30, 28, 125, "minecraft:orange_concrete").fill(30, 26, 128, 30, 26, 129, "minecraft:orange_concrete").fill(30, 26, 123, 30, 26, 124, IRON);
+        h.fill(30, 26, 131, 30, 27, 131, IRON);
         h.fill(30, 27, 123, 30, 28, 124, IRON);
         lamp(h, 130, 26, "H2:pump");
         lamp(h, 127, 27, "H2:core");
@@ -208,7 +206,7 @@ public final class ControlRoom {
         // The warning row: red lenses with their lamps behind.
         for (int z : new int[]{128, 130, 132}) {
             h.set(52, 28, z, DULL).shows(52, 28, z, SCRAM, DULL, FROG);
-            h.set(51, 28, z, LENS);
+            h.set(51, 28, z, LENS + "_pane[north=true,south=true]");
         }
         sign(b, 51, 29, 129, Direction.WEST, "ALARMS");
         h.fill(51, 30, 127, 51, 30, 132, WARM + "[facing=down,across=false]");
@@ -231,13 +229,13 @@ public final class ControlRoom {
 
     /** A shallow curve of slopes in the pit, its instruments behind them. The lever stands in the gap in its middle. */
     private static void desk(Builder b, Kit h) {
-        int[] levers = {35, 38, 44, 47};
+        int[] levers = {35, 38, 44, 48};
         String[] ids = {"H2:pump", "H2:core", "H2:turbine", "H2:pool"}, names = {"PUMP LAMP", "CORE LAMP", "TURBINE LAMP", "POOL LAMP"};
         for (int x = 34; x <= 48; x++) {
             if (x >= 39 && x <= 42) continue;
             int z = x <= 35 || x >= 47 ? 130 : 131;                     // the front row
-            h.set(x, 23, z, "allclear:hull_plate_dark_stairs[facing=south,half=bottom]").set(x, 23, z + 1, x % 4 == 0 ? IRON : PALE);
-            if (x == 36 || x == 46) h.set(x, 23, 130, "allclear:hull_plate_dark_stairs[facing=south,half=bottom]");
+            h.set(x, 23, z, "minecraft:smooth_quartz_stairs[facing=south,half=bottom]").set(x, 23, z + 1, x % 4 == 0 ? IRON : PALE);
+            if (x == 36 || x == 46) h.set(x, 23, 130, "minecraft:smooth_quartz_stairs[facing=south,half=bottom]");
         }
         for (int i = 0; i < 4; i++) {
             int x = levers[i], z = x <= 35 || x >= 47 ? 131 : 132;
@@ -251,7 +249,10 @@ public final class ControlRoom {
         h.set(33, 23, 130, ORANGE).set(33, 23, 131, ORANGE).set(49, 23, 130, ORANGE).set(49, 23, 131, ORANGE);
         h.set(33, 24, 131, "supplementaries:candle_holder_orange[candles=1,face=floor,lit=true]|minecraft:orange_candle[lit=true]");
         h.set(49, 24, 131, "minecraft:lantern");
-        h.set(34, 23, 129, "allclear:hull_plate_dark_stairs[facing=east,half=bottom]").set(48, 23, 129, "allclear:hull_plate_dark_stairs[facing=west,half=bottom]");
+        h.set(34, 23, 129, "minecraft:smooth_quartz_stairs[facing=east,half=bottom]");
+        // What happened to the cushion, beside the brown chair.
+        named(h, 46, 23, 129, "minecraft:charcoal", 1, "Burnt cushion");
+        Lights.note(Kit.at(b, 47, 23, 129, Direction.NORTH), "sorry. P.");
         // Two seats; the brown one's cushion is the burnt one.
         h.set(37, 23, 129, "bits_n_bobs:orange_chair[facing=south]|create:orange_seat").set(45, 23, 129, "bits_n_bobs:brown_chair[facing=south]|create:brown_seat");
         // The button, low on the lamp post at the window.
@@ -260,17 +261,13 @@ public final class ControlRoom {
         Lights.note(Kit.at(b, 50, 23, 132, Direction.NORTH), "not this one");
     }
 
-    /** The oversized red lever: a pedestal two wide, and a red handle that is the lever itself, every block of it. */
+    /** The oversized red lever: an orange pedestal four wide, a red grip between two cheeks, and a slim arm leaning back from it. */
     private static void lever(Builder b, Kit h) {
-        for (int x = 40; x <= 41; x++) {
-            h.set(x, 22, 129, IRON).set(x, 23, 129, RED).set(x, 24, 129, DARK);
-            h.set(x, 26, 129, RED);
-            h.set(x, 25, 128, "minecraft:lever[face=floor,facing=north]").works(x, 25, 128, SCRAM, How.FLIP);
-            h.set(x, 24, 128, DTOP);
-        }
-        h.fill(40, 25, 129, 41, 25, 129, RED);
-        for (int x = 40; x <= 41; x++) for (int y = 25; y <= 26; y++) h.works(x, y, 129, SCRAM, How.FLIP);
-        for (int x : new int[]{39, 42}) h.fill(x, 23, 129, x, 24, 129, ORANGE).set(x, 25, 129, "createdeco:yellow_industrial_iron_lamp[facing=up,lit=true,inverted=true]|minecraft:lantern");
+        h.fill(39, 23, 129, 42, 23, 129, ORANGE).fill(40, 24, 129, 41, 24, 129, RED);
+        h.set(39, 24, 129, "allclear:hull_plate_dark_stairs[facing=east,half=bottom]").set(42, 24, 129, "allclear:hull_plate_dark_stairs[facing=west,half=bottom]");
+        for (int x = 39; x <= 42; x++) for (int y = 23; y <= 24; y++) h.works(x, y, 129, SCRAM, How.FLIP);
+        for (int x = 40; x <= 41; x++) h.set(x, 25, 129, "minecraft:lever[face=floor,facing=north]").works(x, 25, 129, SCRAM, How.FLIP);
+        h.fill(41, 24, 130, 41, 25, 130, "minecraft:red_nether_brick_wall").set(41, 26, 130, RED);
         sign(b, 42, 24, 128, Direction.NORTH, "THE BIG ONE/STOPS IT ALL");
         sign(b, 39, 24, 128, Direction.NORTH, "DO NOT LEAN/P.G.");
     }
@@ -280,12 +277,12 @@ public final class ControlRoom {
     private static void tea(Builder b, Kit h) {
         // The board: a game stopped, and no white bishop.
         for (int x = 47; x <= 49; x++) for (int z = 123; z <= 125; z++) h.set(x, 24, z, (x + z) % 2 == 0 ? "minecraft:smooth_quartz" : "minecraft:polished_blackstone");
-        h.set(47, 25, 123, "minecraft:white_candle[candles=1]").set(49, 25, 123, "minecraft:white_candle[candles=2]").set(48, 25, 124, "minecraft:white_candle[candles=1]");
-        h.set(47, 25, 124, "minecraft:black_candle[candles=1]").set(48, 25, 125, "minecraft:black_candle[candles=3]").set(49, 25, 125, "minecraft:black_candle[candles=1]");
+        h.set(47, 25, 123, "minecraft:end_rod[facing=up]").set(49, 25, 123, "minecraft:white_candle[candles=1]").set(48, 25, 124, "minecraft:birch_button[face=floor]");
+        h.set(47, 25, 124, "minecraft:polished_blackstone_button[face=floor]").set(48, 25, 125, "minecraft:black_candle[candles=1]").set(49, 25, 125, "minecraft:black_candle[candles=1]");
         h.set(46, 24, 124, TOP).set(50, 24, 124, TOP);
         mug(h, 46, 25, 124, "Pranab's mug");
         mug(h, 50, 25, 124, "Gudrun's mug");
-        h.set(45, 24, 124, "create:orange_seat").set(51, 24, 124, "create:gray_seat");
+        h.set(45, 24, 124, "bits_n_bobs:orange_chair[facing=east]|create:orange_seat").set(51, 24, 124, "bits_n_bobs:gray_chair[facing=west]|create:gray_seat");
         // The scrap under his mug.
         Lights.note(Kit.at(b, 46, 24, 123, Direction.WEST), "1. Bishop takes/knight. 2. She/has no answer.");
         Lights.note(Kit.at(b, 46, 24, 125, Direction.WEST), "3. Then what/would we do/at four?");
@@ -363,6 +360,7 @@ public final class ControlRoom {
                 var a = at(14, 0, 115);
                 var z = at(68, 0, 184);
                 if (t == 1) {
+                    for (String s : com.tmac2k.allclear.cradle.CradleControls.allOn(lab.level, "")) com.tmac2k.allclear.cradle.CradleControls.turn(lab.level, s, false, net.minecraft.core.BlockPos.ZERO, null);
                     for (int cx = a.getX() >> 4; cx <= z.getX() >> 4; cx++) for (int cz = a.getZ() >> 4; cz <= z.getZ() >> 4; cz++) {
                         CradleRooms.room(all(lab, cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15), "H2");
                         CradleRooms.room(all(lab, cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15), "H3");
@@ -370,13 +368,40 @@ public final class ControlRoom {
                     window(all(lab, a.getX(), a.getZ(), z.getX(), z.getZ()));
                 }
                 if (t < 400) return null;
+                if (t == 420) {
+                    clicked = lamps(lab);
+                    click(lab, 40, 24, 129);
+                }
+                if (t == 440) {
+                    String back = lamps(lab);
+                    boolean ok = clicked.equals("minecraft:ochre_froglight minecraft:redstone_block") && back.equals("minecraft:redstone_lamp allclear:hull_plate_dark");
+                    com.tmac2k.allclear.cradle.CradleLab.say("NOTE one click: " + clicked + "; second click: " + back);
+                    for (int cx = at(14, 0, 115).getX() >> 4; cx <= at(68, 0, 184).getX() >> 4; cx++) for (int cz = at(14, 0, 115).getZ() >> 4; cz <= at(68, 0, 184).getZ() >> 4; cz++) lab.level.setChunkForced(cx, cz, false);
+                    String walked = walk(lab);
+                    return ok ? walked : "FAIL the lever";
+                }
+                if (t == 410) click(lab, 40, 25, 129);
+                if (t != 400) return null;
                 java.util.List<com.tmac2k.allclear.test.CradleViews.Eye> eyes = java.util.List.of(
                         new com.tmac2k.allclear.test.CradleViews.Eye("1-door", at(40, 24, 120), at(40, 25, 134)),
                         new com.tmac2k.allclear.test.CradleViews.Eye("2-mid", at(45, 24, 127), at(39, 24, 150)),
                         new com.tmac2k.allclear.test.CradleViews.Eye("3-glass", at(44, 23, 133), at(41, 21, 157)));
                 com.tmac2k.allclear.test.CradleViews.eyes(lab.level, "h2window", at(29, 20, 120), at(63, 42, 178), eyes, java.nio.file.Path.of("views"));
-                for (int cx = a.getX() >> 4; cx <= z.getX() >> 4; cx++) for (int cz = a.getZ() >> 4; cz <= z.getZ() >> 4; cz++) lab.level.setChunkForced(cx, cz, false);
-                return walk(lab);
+                return null;
+            }
+
+            /** One click on the lever turns the warning lamps and the adapter's signal on, a second one on its grip turns them off. */
+            private String clicked;
+
+            private String lamps(com.tmac2k.allclear.cradle.CradleLab lab) {
+                var l = at(35, 29, 134).subtract(lab.at);
+                var s = at(31, 23, 134).subtract(lab.at);
+                return lab.id(l.getX(), l.getY(), l.getZ()) + " " + lab.id(s.getX(), s.getY(), s.getZ());
+            }
+
+            private void click(com.tmac2k.allclear.cradle.CradleLab lab, int x, int y, int z) {
+                var p = at(x, y, z).subtract(lab.at);
+                lab.use(p.getX(), p.getY(), p.getZ(), net.minecraft.core.Direction.UP);
             }
 
             /** Measure 11 again, on a box that reaches down to the door: the room report looks only three below the floor, and this door is four. */
