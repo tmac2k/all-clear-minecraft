@@ -17,8 +17,8 @@ import net.minecraft.world.item.component.WrittenBookContent;
 
 /**
  * T10, Sun Deck. Its card is in docs/cradle/rooms.md; Pranab came up here to write down clouds. A steel deck one step
- * over the yard: the flower of the pipe head over the Sun Riser, a raised horseshoe round it with four marked squares
- * for the player's solar neutron activators, Radek's sunbathing spot west, Ioan's sundial east, panels along the north.
+ * over the yard: the flower of the pipe head over the Sun Riser, a raised horseshoe round it with four
+ * solar neutron activators on it (see {@link Plant}), Radek's sunbathing spot west, Ioan's sundial east, panels along the north.
  *
  * <p>The deck's blocks are at y 100 (feet 101), the horseshoe's at y 101 (feet 102). The plan cuts the riser's lining
  * after this is drawn: x 77..81, z 82..86 at y 100 is its lid, so nothing of ours is drawn there below y 101.
@@ -26,12 +26,12 @@ import net.minecraft.world.item.component.WrittenBookContent;
 public final class SunDeck {
     public static final CradleSpec SPEC = new CradleSpec().hero(79, 105, 84)
             .target("the shutter lever", 74, 101, 83)
-            .target("sun machine west", 73, 102, 81).target("sun machine north-west", 75, 102, 77)
-            .target("sun machine north-east", 83, 102, 77).target("sun machine east", 85, 102, 81)
+            .target("sun machine west", 73, 102, 79).target("sun machine north-west", 77, 102, 77)
+            .target("sun machine north-east", 81, 102, 77).target("sun machine east", 85, 102, 79)
             .target("the lounger", 69, 101, 83).target("the sundial", 89, 101, 79).target("cloud watching", 89, 101, 75)
             .clear(72, 101, 84, 75, 103, 84, "the way in from the steps")
-            .clear(72, 101, 74, 86, 104, 75, "behind the machines: room to lay the waste tube")
-            .clear(75, 101, 79, 83, 103, 81, "the court under the pipe head, where the tube stubs lie")
+            .clear(72, 101, 74, 86, 104, 75, "the way round behind the machines")
+            .clear(75, 101, 79, 83, 103, 81, "the court under the pipe head, where the four polonium pipes meet")
             .clear(87, 101, 72, 91, 103, 85, "Ioan's side: the sundial wants nothing near it")
             .clear(66, 101, 72, 71, 103, 79, "Radek's tan line, painted on the deck")
             .allow("allclear:hull_plate", "allclear:hull_plate_dark", "allclear:hull_plate_orange", "create:industrial_iron_block", "allclear:black_glossy_panel", "minecraft:iron_bars")
@@ -120,20 +120,10 @@ public final class SunDeck {
         pad(c, 75, 77);
         pad(c, 83, 77);
         pad(c, 85, 81);
-        // A stub of pipe from the head towards each. For show: nothing runs in them, and the signs say so.
-        for (int x : new int[]{75, 76, 77}) c.set(x, 101, 82, PIPE);
-        for (int x : new int[]{81, 82, 83}) c.set(x, 101, 82, PIPE);
-        for (int x : new int[]{76, 82}) for (int z = 79; z <= 81; z++) c.set(x, 101, z, PIPE);
-        c.set(77, 101, 81, PIPE).set(81, 101, 81, PIPE);
-        Lights.sign(Kit.at(b, 75, 101, 79, Direction.SOUTH), "SUN MACHINE/HERE");
-        Lights.sign(Kit.at(b, 83, 101, 79, Direction.SOUTH), "SUN MACHINE/HERE");
-        Lights.sign(Kit.at(b, 75, 101, 81, Direction.EAST), "SUN MACHINE/HERE");
-        Lights.sign(Kit.at(b, 83, 101, 81, Direction.WEST), "SUN MACHINE/HERE");
-        // What the squares are for, what joins and what is still to add: on the back of the middle, facing the court.
-        Lights.sign(Kit.at(b, 77, 101, 79, Direction.SOUTH), "YOU ADD: SOLAR/NEUTRON/ACTIVATOR, ONE/ON EACH SQUARE");
-        Lights.sign(Kit.at(b, 78, 101, 79, Direction.SOUTH), "WASTE IN: SIDE/OR BACK./POLONIUM OUT:/THE FRONT.");
-        Lights.sign(Kit.at(b, 80, 101, 79, Direction.SOUTH), "THE RISER TUBE/COMES FROM THE/PELLET ROOM.");
-        Lights.sign(Kit.at(b, 81, 101, 79, Direction.SOUTH), "YOU LAY THE/PRESSURIZED/TUBE: WASTE TO/EACH MACHINE.");
+        // The court is left clear: the real pipes cross it, from each machine's front to the head.
+        Lights.sign(Kit.at(b, 78, 101, 79, Direction.SOUTH), "SUN MACHINES:/WASTE COMES UP/FROM UNDER/THE DECK");
+        Lights.sign(Kit.at(b, 80, 101, 79, Direction.SOUTH), "POLONIUM GOES/DOWN TO THE/PELLET ROOM");
+        Lights.sign(Kit.at(b, 79, 101, 79, Direction.SOUTH), "ONLY BY DAY/AND NOT IN/THE SHADE");
         // A look at what comes out.
         Works.sample(Kit.at(b, 86, 102, 76, Direction.SOUTH), "mekanism:pellet_polonium", false);
         c.set(72, 102, 76, "allclear:supply_case[facing=south]").put(72, 102, 76, "mekanism:basic_pressurized_tube*8");

@@ -65,11 +65,11 @@ final class Cradle {
                 .give("create:shaft", 16).xp(100);
 
         c.quest("lab_reactor", 3 * step, 0).title("Cold, Until Now").icon("mekanismgenerators:fission_reactor_casing").shape("hexagon").size(1.25).after("lab_drive")
-                .subtitle("Fuel and rods gone to Mars")
+                .subtitle("Fuel gone to Mars")
                 .todo("Take the Hot Lift down and walk into the Reactor Hall.")
                 .desc("The lab had its own reactor. They shut it down and sent the fuel to Mars, because Mars needed it more.",
                         "",
-                        "The shell stayed, on an island in still water.")
+                        "The rest of it stayed, on an island in still water.")
                 .event("cradle_reactor", "Reach the Reactor Hall")
                 .give("create:brass_casing", 8).xp(150);
 
@@ -79,22 +79,24 @@ final class Cradle {
     private static BuildQuests.Chapter beside(double far) {
         var c = new BuildQuests.Chapter("cradle", BuildQuests.Group.STORY, "allclear:survey_beacon", "CRADLE-01", "The lab under the mountain");
 
-        // The end of the path waits for the Keystone's Block of Source (after Chapter 2), when its parts can be made.
-        c.quest("light", far - 3, 1.5).title("Somebody Should Tell Pranab").icon("mekanism:pellet_plutonium").shape("gear").size(1.5).optional().hidden().after("ch5.lab_reactor", "hub.source").hideLines()
+        // Everything in it is built and piped; what a player brings is the fuel. Its waste ends as the Vesper Seal's polonium.
+        c.quest("light", far - 3, 1.5).title("Somebody Should Tell Pranab").icon("mekanism:pellet_polonium").shape("gear").size(1.5).optional().hidden().after("ch5.lab_reactor").hideLines()
                 .subtitle("Turn it back on")
-                .todo("Optional. Finish the reactor in CRADLE-01, then right-click it and press Activate.")
-                .desc("Pranab kept his morning round for fifty-two days after it went cold. Nothing in there is broken.",
+                .todo("Optional. Pull the lever beside the reactor in CRADLE-01.")
+                .desc("Pranab kept his morning round for fifty-two days after it went cold. Nothing in there is broken, and there is a cupful of fuel left.",
                         "",
-                        "It needs fuel, and water to keep it cool. Lit, it gives power, and the waste that plutonium is made from.")
-                .more("&lWhat the shell is missing&r",
+                        "While it runs, it gives power, and the lab turns its waste into polonium pellets.")
+                .more("&lHow a pellet is made&r",
                         "",
-                        "&6Inside:&r on each of the 9 lit squares, 6 Fission Fuel Assemblies with a Control Rod Assembly on top. That's 54 and 9.",
+                        "&6Fuel:&r the cupful only gets it started. Make Fissile Fuel and pipe it into the tube by machine 5 in the Fuel Works. One pellet takes about 10 buckets.",
                         "",
-                        "&6Walls:&r swap 4 glass blocks for Fission Reactor Ports: water in, fuel in, steam out, waste out.",
+                        "&6Power:&r the steam turns the turbine next door and comes back as water. The Battery Room stores the power.",
                         "",
-                        "&6Last:&r close the doorway with 2 Reactor Glass.",
+                        "&6Polonium:&r the waste goes up to the Sun Deck, which only works by day, and comes down to the Pellet Room as polonium.",
                         "",
-                        "&cStart slowly. Keep the water coming and give the steam somewhere to go, or it overheats.&r The Fuel Works next door is laid out for making the fuel.")
+                        "&6Pellet:&r put Fluorite Dust in the drawer above the chamber in the Pellet Room. Take the pellet out of the chamber.",
+                        "",
+                        "&cStart with a low burn rate.&r If it gets too hot or runs dry, it stops itself.")
                 .event("cradle_lit", "Start the reactor in CRADLE-01")
                 .give("mekanism:alloy_atomic", 8).xp(400);
 

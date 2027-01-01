@@ -77,6 +77,7 @@ public final class PowerHouse {
         // What carries the line shaft and the sluice box.
         c.fill(5, 98, 124, 5, 100, 124, POST).set(8, 100, 124, POST);
         c.set(0, 100, 141, "create:metal_girder[axis=x,x=true]|minecraft:iron_bars");
+        Wild.dam(b);
     }
 
     // ---------------------------------------------------------------- the dam, x -17..8

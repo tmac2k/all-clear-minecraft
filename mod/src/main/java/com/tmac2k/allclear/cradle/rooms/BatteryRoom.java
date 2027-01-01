@@ -170,7 +170,7 @@ public final class BatteryRoom {
         for (int x : new int[]{109, 115}) for (int z : new int[]{126, 132}) h.set(x, 19, z, FROG);
         // Seen from the door: what belongs on this square.
         h.set(109, 20, 125, DARK);
-        Lights.sign(h.to(109, 20, 124).turned(Rotation.CLOCKWISE_180), "INDUCTION/MATRIX/GOES HERE");
+        Lights.sign(h.to(109, 20, 124).turned(Rotation.CLOCKWISE_180), "INDUCTION/MATRIX HERE./POWER COMES UP/BY THE SWITCH");
         Lights.sign(h.to(115, 20, 129).turned(Rotation.CLOCKWISE_90), "PUT THE/INDUCTION/MATRIX HERE");
     }
 

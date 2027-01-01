@@ -962,10 +962,10 @@
 			y: 7.5d
 		}
 		{
-			dependencies: ["24F951D74BBC85C9", "19BE77018FC73F27"]
+			dependencies: ["24F951D74BBC85C9"]
 			hide_dependency_lines: true
 			hide_until_deps_complete: true
-			icon: { id: "mekanism:pellet_plutonium" }
+			icon: { id: "mekanism:pellet_polonium" }
 			id: "62353E4E03E3F65C"
 			optional: true
 			rewards: [
@@ -975,7 +975,7 @@
 			shape: "gear"
 			size: 1.5d
 			tasks: [
-				{ advancement: "allclear:story/cradle_lit", criterion: "", icon: { id: "mekanism:pellet_plutonium" }, id: "6EC25202E4EC09E5", type: "advancement" }
+				{ advancement: "allclear:story/cradle_lit", criterion: "", icon: { id: "mekanism:pellet_polonium" }, id: "6EC25202E4EC09E5", type: "advancement" }
 			]
 			x: 43.125d
 			y: 9.0d

@@ -37,7 +37,6 @@ public final class CradleRoomChecks {
     static void add(Map<String, Supplier<CradleLab.Check>> to) {
         com.tmac2k.allclear.cradle.rooms.Lifts.checks(to);
         com.tmac2k.allclear.cradle.rooms.Tunneler.checks(to);
-        com.tmac2k.allclear.cradle.rooms.ReactorHall.checks(to);
         com.tmac2k.allclear.cradle.rooms.FluidsPlant.checks(to);
         com.tmac2k.allclear.cradle.rooms.AssemblyShop.checks(to);
         com.tmac2k.allclear.cradle.rooms.ControlRoom.checks(to);
@@ -47,6 +46,8 @@ public final class CradleRoomChecks {
         to.put("trunk-turned", () -> new TrunkLoop(Rotation.CLOCKWISE_90));
         com.tmac2k.allclear.cradle.rooms.DamFeed.checks(to);
         com.tmac2k.allclear.cradle.rooms.Joins.checks(to);
+        com.tmac2k.allclear.cradle.CradlePlantCheck.add(to);
+        CradleRoomWildCheck.add(to);
         for (String id : CradleRooms.SPECS.keySet()) {
             to.put("room-" + id, () -> new Report(id, Rotation.NONE));
             to.put("turned-" + id, () -> new Report(id, Rotation.CLOCKWISE_90));

@@ -176,12 +176,12 @@ public final class Grounds {
             if (side <= 2) return side == 2 ? "minecraft:yellow_terracotta" : PALE;
             if (road(x, z)) {
                 if (z == 113 || z == 119) return w > 0.7 ? COARSE : GRAVEL;
-                if (w > 1.15) return v > 0.5 ? GRASS : GRAVEL;
+                if (w > 0.85) return v > 0.3 ? GRASS : v > -0.5 ? GRAVEL : COARSE;
                 if (z == 116 && Math.floorMod(x, 7) < 3 && w < 0.5) return "minecraft:orange_terracotta";
-                return w < -0.9 ? "minecraft:cracked_stone_bricks" : v > 0.7 ? "minecraft:polished_andesite" : PALE;
+                return w < -0.55 ? v > 0.2 ? "minecraft:mossy_stone_bricks" : "minecraft:cracked_stone_bricks" : v > 0.5 ? "minecraft:polished_andesite" : PALE;
             }
             if (x >= 94 && x <= 96 && z >= 103 && z <= 110 || x >= 58 && x <= 59 && z <= 110) return w > 0.8 ? GRAVEL : "minecraft:polished_andesite";
-            if (yard(x, z)) return w > 1.0 ? MOSS : v > 0.9 ? GRAVEL : x == 35 || x == 52 ? "minecraft:yellow_terracotta" : "minecraft:light_gray_concrete";
+            if (yard(x, z)) return w > 0.75 ? MOSS : v > 0.7 ? v > 1.1 ? COARSE : GRAVEL : x == 35 || x == 52 ? "minecraft:yellow_terracotta" : "minecraft:light_gray_concrete";
             if (x >= 64 && x <= 88 && z <= 110) return padR(x, z) < 12.2 ? GRAVEL : w > 0.6 ? MOSS : v > 0.2 ? "minecraft:polished_andesite" : PALE;
             if (z == 112 || z == 120) return w > 0.4 ? COARSE : GRAVEL;
         }
@@ -597,26 +597,26 @@ public final class Grounds {
             int n = c.roll(x, y, z, 11, 100);
             if (soil.is(Blocks.SMOOTH_STONE) || soil.is(Blocks.STONE_BRICKS) || soil.is(Blocks.LIGHT_GRAY_CONCRETE)) {
                 // Moss creeping over old concrete.
-                if (Geode.wave(x * 2.6, z * 2.9, 0.9) > 1.15 && n < 60 && !road(x, z)) c.set(x, y, z, "minecraft:moss_carpet");
+                if (Geode.wave(x * 2.6, z * 2.9, 0.9) > 0.7 && n < 55 && !road(x, z)) c.set(x, y, z, "minecraft:moss_carpet");
                 continue;
             }
             if (!(soil.is(Blocks.GRASS_BLOCK) || soil.is(Blocks.MOSS_BLOCK) || soil.is(Blocks.PODZOL) || soil.is(Blocks.COARSE_DIRT) || soil.is(Blocks.ROOTED_DIRT))) continue;
             if (road(x, z)) {
-                if (n < 35) c.set(x, y, z, "minecraft:short_grass");
+                if (n < 60) c.set(x, y, z, "minecraft:short_grass");
                 continue;
             }
             if (x >= 88 && x <= 91 && z >= 95 && z <= 106) {
                 if (n < 12) c.set(x, y, z, "minecraft:short_grass");
                 continue;   // the seats look over this edge at the pad
             }
-            if (n < 22) c.set(x, y, z, "minecraft:short_grass");
-            else if (n < 33) c.set(x, y, z, "minecraft:fern");
-            else if (n < 39 && !theirs(x, y + 1, z) && b.level().getBlockState(b.world(x, y + 1, z)).isAir()) {
-                String tall = n < 36 ? "minecraft:tall_grass" : "minecraft:large_fern";
+            if (n < 30) c.set(x, y, z, "minecraft:short_grass");
+            else if (n < 42) c.set(x, y, z, "minecraft:fern");
+            else if (n < 54 && !theirs(x, y + 1, z) && b.level().getBlockState(b.world(x, y + 1, z)).isAir()) {
+                String tall = n < 50 ? "minecraft:tall_grass" : "minecraft:large_fern";
                 c.set(x, y, z, tall + "[half=lower]").set(x, y + 1, z, tall + "[half=upper]");
-            } else if (n < 58) c.set(x, y, z, "minecraft:" + FLOWERS[Math.floorMod((x / 4) + (z / 3), FLOWERS.length)]);
-            else if (n < 61) c.set(x, y, z, "minecraft:azalea");
-            else if (n < 66) c.set(x, y, z, "minecraft:moss_carpet");
+            } else if (n < 62) c.set(x, y, z, "minecraft:" + FLOWERS[Math.floorMod((x / 4) + (z / 3), FLOWERS.length)]);
+            else if (n < 67) c.set(x, y, z, "minecraft:azalea");
+            else if (n < 74) c.set(x, y, z, "minecraft:moss_carpet");
         }
     }
 }

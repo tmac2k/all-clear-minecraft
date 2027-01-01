@@ -55,6 +55,7 @@ public final class CradleSiteChecks {
         CradleSite.Data d;
         List<ChunkPos> chunks;
         int sited, ready, fed;
+        long readied;
         double worst;
         @Nullable BlockPos hut;
 
@@ -84,8 +85,12 @@ public final class CradleSiteChecks {
             }
             worst = Math.max(worst, lab.mspt());
             if (d.drawn.size() + d.skipped.size() < chunks.size()) return t > sited + 200_000 ? "FAIL only " + d.drawn.size() + " of " + chunks.size() + " chunks drawn" : null;
-            if (ready == 0) ready = t;
-            if (t < ready + 100 || !d.whole.contains("X2:dam_feed") && t < ready + 2000) return null;
+            if (ready == 0) {
+                ready = t;
+                readied = System.nanoTime();
+            }
+            // By the clock too: a chunk's machines start when its loading is done, and a sprint runs thousands of ticks before that.
+            if (t < ready + 100 || !d.whole.contains("X2:dam_feed") && (t < ready + 2000 || System.nanoTime() - readied < 60_000_000_000L)) return null;
             if (fed == 0) fed = t;
             if (t < fed + 200) return null;
             CradleSite.on = false;
@@ -213,6 +218,7 @@ public final class CradleSiteChecks {
                     out.append(" | z ").append(z).append(' ').append(lab.level.getBlockState(q.offset(lab.at))).append(' ').append(lab.be(q.getX(), q.getY(), q.getZ()) == null ? "no insides" : lab.tag(q.getX(), q.getY(), q.getZ()).toString());
                 }
             }
+            if (!good) out.append("; not put in: ").append(CradleSite.WHOLE.stream().map(w -> w.id()).filter(i -> !d.whole.contains(i)).toList()).append(", settled at ").append(d.settled).append(" of ").append(lab.level.getGameTime()).append(CradleSite.unsettled(lab.level, d));
             out.append("; ").append(levers.size()).append(" switches on");
             for (BlockPos p : levers) CradleControls.turn(lab.level, CradleControls.idAt(lab.level, p), false, p, null);
             for (ChunkPos c : chunks) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) lab.level.setChunkForced(c.x + dx, c.z + dz, false);

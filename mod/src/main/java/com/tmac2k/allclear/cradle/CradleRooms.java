@@ -117,6 +117,7 @@ public final class CradleRooms implements Design {
         CradleSite.ground(b);
         for (Card c : CradlePlan.CARDS.values()) draw(b, c.id());
         cut(b, id -> true);
+        Wild.grow(b);
     }
 
     /** One room by itself, with its doors, ports and lift: for the check of a room. */

@@ -116,6 +116,7 @@ public class AllClear {
         com.tmac2k.allclear.cradle.CradleSite.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.cradle.CradleSound.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.cradle.CradleControls.register(NeoForge.EVENT_BUS);
+        com.tmac2k.allclear.cradle.CradlePlant.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.story.CradleStory.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.story.CradleDefence.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.cradle.CradleLab.register(NeoForge.EVENT_BUS);

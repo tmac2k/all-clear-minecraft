@@ -116,7 +116,7 @@ public final class CradleLab {
                 protected Class<?> loadClass(String n, boolean resolve) throws ClassNotFoundException {
                     synchronized (getClassLoadingLock(n)) {
                         String own = CradleLab.class.getPackageName();
-                        if (!n.startsWith(own + ".CradleSpikes") && !n.startsWith(own + ".CradleKit") && !n.startsWith(own + ".kit.") && !n.startsWith(own + ".rooms.") && !n.startsWith(own + ".CradleRoom") && !n.contains(".test.CradleViews") && !n.contains(".test.CradleReport")) return super.loadClass(n, resolve);
+                        if (!n.startsWith(own + ".CradleSpikes") && !n.startsWith(own + ".CradlePlant") && !n.startsWith(own + ".CradleKit") && !n.startsWith(own + ".kit.") && !n.startsWith(own + ".rooms.") && !n.startsWith(own + ".CradleRoom") && !n.contains(".test.CradleViews") && !n.contains(".test.CradleReport")) return super.loadClass(n, resolve);
                         Class<?> c = findLoadedClass(n);
                         if (c != null) return c;
                         try {

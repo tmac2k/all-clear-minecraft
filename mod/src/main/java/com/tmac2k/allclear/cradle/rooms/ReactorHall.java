@@ -1,7 +1,7 @@
 package com.tmac2k.allclear.cradle.rooms;
 
 import com.tmac2k.allclear.cradle.CradleControls.How;
-import com.tmac2k.allclear.cradle.CradleLab;
+import com.tmac2k.allclear.cradle.CradlePlant;
 import com.tmac2k.allclear.cradle.CradlePlan;
 import com.tmac2k.allclear.cradle.CradlePlan.Box;
 import com.tmac2k.allclear.cradle.CradleRooms;
@@ -12,9 +12,6 @@ import com.tmac2k.allclear.cradle.kit.Props;
 import com.tmac2k.allclear.cradle.kit.Shells;
 import com.tmac2k.allclear.worldgen.Builder;
 import java.util.List;
-import java.util.Map;
-import java.util.function.Supplier;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -22,15 +19,12 @@ import net.minecraft.server.network.Filterable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.item.DyeColor;
 
 /**
  * H3, Reactor Hall. Its card is in docs/cradle/rooms.md. A still pool with a round island and the cold reactor shell on it; a
- * bridge from the west walk; an inspection gallery round all four walls; a bridge crane overhead. The shell never forms: its
- * west side is open as a doorway and it has no ports.
+ * bridge from the west walk; an inspection gallery round all four walls; a bridge crane overhead. The reactor is
+ * whole and waits for fuel: {@link Plant} puts in its insides and its pipes, after the rooms.
  */
 public final class ReactorHall {
     private static final String ON = "H3:crane", PLATE = "allclear:hull_plate", DARK = "allclear:hull_plate_dark", ORANGE = "allclear:hull_plate_orange",
@@ -42,10 +36,9 @@ public final class ReactorHall {
 
     public static final CradleSpec SPEC = new CradleSpec()
             .hero(41, 19, 157)
-            .clear(25, 11, 141, 57, 22, 173, "the reactor's safety gap: still water is the picture")
             .allow("minecraft:water", GLASS, CASING)
             .clear(21, 20, 136, 24, 23, 136, "the doorway from the airlock")
-            .target("bridge", 29, 15, 157).target("island", 35, 15, 157).target("inside the shell", 41, 16, 157).target("crane switch", 24, 15, 155)
+            .target("bridge", 29, 15, 157).target("island", 35, 15, 157).target("reactor lever", 35, 15, 158).target("crane switch", 24, 15, 155)
             .target("gallery north-west", 22, 24, 142).target("gallery north", 45, 24, 137).target("gallery south-east", 60, 24, 176).target("crane cabin", 59, 24, 138)
             .target("pumps", 59, 14, 169).target("fuel hoist", 59, 14, 149)
             .view("bridge", 23, 14, 157, 41, 19, 157).view("gallery", 22, 24, 176, 45, 22, 152).view("pumps", 55, 14, 172, 61, 16, 169).view("shell", 35, 15, 157, 41, 17, 157);
@@ -223,20 +216,32 @@ public final class ReactorHall {
             int edges = (x % 8 == 0 ? 1 : 0) + (y % 8 == 0 ? 1 : 0) + (z % 8 == 0 ? 1 : 0);
             if (edges > 0) h.set(37 + x, 15 + y, 153 + z, edges > 1 || y == 0 ? CASING : GLASS);
         }
-        h.air(37, 16, 157, 37, 17, 157);
         h.set(36, 15, 157, DSLAB + "[type=bottom]");
-        // The marked floor, and nothing else inside: a formed reactor allows only fuel and rods in here.
+        // Lamps under the glass floor, one below each stack of fuel.
         for (int x = 39; x <= 43; x += 2) for (int z = 155; z <= 159; z += 2) h.set(x, 15, z, GLASS).set(x, 14, z, FROG);   // lit glass in the floor: nothing in the way of a rod
         // It glows through the glass: lamps let into the island all round, and strips on the lid.
         for (int i = 38; i <= 44; i += 2) h.set(i, 14, 152, FROG).set(i, 14, 162, FROG).set(36, 14, i + 116, FROG).set(46, 14, i + 116, FROG);
-        for (int x = 38; x <= 44; x++) h.set(x, 24, 157, "allclear:light_strip_orange[facing=up,across=false]");
-        // Glowing bars on the outside of three faces read as rods from the door; the inside stays empty.
-        for (int i = 39; i <= 43; i += 2) h.fill(i, 18, 152, i, 21, 152, "allclear:light_strip_orange[facing=north,across=false]").fill(i, 18, 162, i, 21, 162, "allclear:light_strip_orange[facing=south,across=false]")
-                .fill(46, 18, i + 116, 46, 21, i + 116, "allclear:light_strip_orange[facing=east,across=false]");
-        // 2: what to do, at the opening.
-        Lights.sign(Kit.at(h.b, 36, 17, 156, Direction.WEST), "FUEL ROD STACKS/ON LIT GLASS/CONTROL ROD/ON TOP");
+        // While it runs, a strip on the lid and bars on three faces light up.
+        for (int x = 38; x <= 44; x++) glow(h, x, 24, 157, "up");
+        for (int i = 39; i <= 43; i += 2) for (int y = 18; y <= 21; y++) {
+            glow(h, i, y, 152, "north");
+            glow(h, i, y, 162, "south");
+            glow(h, 46, y, i + 116, "east");
+        }
+        console(h);
         // Short rod drives on the lid.
         for (int x = 39; x <= 43; x += 2) for (int z = 155; z <= 159; z += 4) h.set(x, 24, z, IRON).set(x, 25, z, "minecraft:lightning_rod[facing=up]");
+    }
+
+    private static void glow(Kit h, int x, int y, int z, String way) { h.shows(x, y, z, CradlePlant.START, "minecraft:air", "allclear:light_strip_orange[facing=" + way + ",across=false]"); }
+
+    /** Either side of the bridge's end: the lever, and where its fuel comes from. */
+    private static void console(Kit h) {
+        h.set(36, 15, 159, ORANGE).set(36, 16, 159, "minecraft:lever[face=floor,facing=east]").works(36, 16, 159, CradlePlant.START, How.FLIP).works(36, 15, 159, CradlePlant.START, How.FLIP);
+        Lights.sign(Kit.at(h.b, 35, 15, 159, Direction.WEST), "REACTOR/ON AND OFF");
+        h.set(36, 15, 155, ORANGE);
+        Lights.sign(Kit.at(h.b, 35, 15, 155, Direction.WEST), "MORE FUEL:/PIPE IT IN AT/THE FUEL WORKS,/MACHINE 5");
+        Lights.sign(Kit.at(h.b, 36, 18, 155, Direction.WEST), "SEE INSIDE:/CLICK BELOW");
     }
 
     // ---------------------------------------------------------------- bridge
@@ -258,12 +263,12 @@ public final class ReactorHall {
         Lights.sign(Kit.at(b, 33, 18, 157, Direction.WEST), "REACTOR");
         Lights.sign(Kit.at(b, 41, 23, 152, Direction.NORTH), "REACTOR");
         for (int x : new int[]{37, 45}) for (int z : new int[]{153, 161}) h.set(x, 24, z, "simplylight:lightbulb_orange[facing=up]");     // warning lamps on the lid
-        Lights.sign(Kit.at(b, 33, 16, 155, Direction.WEST), "FUEL AND RODS/GONE TO MARS/SHELL STAYS/P.G.");
+        Lights.sign(Kit.at(b, 33, 16, 155, Direction.WEST), "FUEL WENT TO/MARS. I LEFT/HER A CUPFUL./P.G.");
         // Pranab's checklist at the walk end of the rail.
         ItemStack list = new ItemStack(Items.WRITTEN_BOOK);
         list.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Shutdown"), "P.G.", 0, List.of(Filterable.passThrough(Component.literal(
-                "1. Rods in: P.G.\n2. Fuel out: P.G.\n3. Pumps off: T.\n4. Power off: jun.\n5. Doses read: Lupe.\n6. Hall clear: G.A.\n7. Said thank you to it: P.G.")), Filterable.passThrough(Component.literal(
-                "Round, 24 May.\n\n1. Pool clear.\n2. Shell sound.\n3. Fuel still on Mars, where it is needed.\n4. Nothing here is broken.\n5. Checked it all again, in case.\n\nP.G."))), true));
+                "1. Rods in: P.G.\n2. Fuel out, but for a cupful: P.G.\n3. Pumps off: T.\n4. Power off: jun.\n5. Doses read: Lupe.\n6. Hall clear: G.A.\n7. Said thank you to it: P.G.")), Filterable.passThrough(Component.literal(
+                "Round, 24 May.\n\n1. Pool clear.\n2. Shell sound.\n3. The rest of the fuel still on Mars, where it is needed.\n4. Nothing here is broken.\n5. Checked it all again, in case.\n\nP.G."))), true));
         h.lectern(24, 14, 159, Direction.WEST, list);
         // The one click: the crane's lamp.
         h.set(24, 14, 155, IRON).set(24, 15, 155, "minecraft:lever[face=floor,facing=east]").works(24, 15, 155, ON, How.FLIP);
@@ -379,73 +384,5 @@ public final class ReactorHall {
         h.lay(22, 36, 150, "minecraft:paper", 3);                          // the paper bird, on the crane rail
         Lights.note(Kit.at(b, 46, 15, 157, Direction.EAST), "T.");         // the last weld
         h.set(28, 26, 177, "allclear:light_strip_white[facing=north,across=false]");   // the only spare he had
-    }
-
-    // ---------------------------------------------------------------- the reactor check
-
-    public static void checks(Map<String, Supplier<CradleLab.Check>> to) {
-        to.put("reactor-hall", Finish::new);
-    }
-
-    /** Draws the hall, then does only what a player would to the shell, and sees the reactor form. */
-    private static final class Finish implements CradleLab.Check {
-        private BlockPos origin;
-        private String added = "";
-
-        /** A lab spot as the lab's hands take it. */
-        private BlockPos rel(CradleLab lab, int x, int y, int z) { return origin.offset(x, y, z).subtract(lab.at); }
-
-        private String id(CradleLab lab, int x, int y, int z) {
-            BlockPos p = rel(lab, x, y, z);
-            return lab.id(p.getX(), p.getY(), p.getZ());
-        }
-
-        private void put(CradleLab lab, int x, int y, int z, String what) {
-            BlockPos p = rel(lab, x, y, z);
-            lab.put(p.getX(), p.getY(), p.getZ(), what);
-        }
-
-        private boolean formed(CradleLab lab) throws ReflectiveOperationException {
-            BlockPos p = rel(lab, 37, 15, 153);
-            var be = lab.be(p.getX(), p.getY(), p.getZ());
-            Object m = be.getClass().getMethod("getMultiblock").invoke(be);
-            return (boolean) m.getClass().getMethod("isFormed").invoke(m);
-        }
-
-        @Override
-        public void start(CradleLab lab) {
-            origin = lab.at.atY(0).offset(-(X0 & ~15), 0, -(Z0 & ~15));
-            BlockPos a = rel(lab, X0 - 4, 0, Z0 - 4), b = rel(lab, X1 + 4, 0, Z1 + 4);
-            lab.hold(a.getX(), a.getZ(), b.getX(), b.getZ());
-        }
-
-        @Override
-        public String tick(CradleLab lab, int t) throws ReflectiveOperationException {
-            if (t == 1) for (int cx = origin.getX() + X0 - 3 >> 4; cx <= origin.getX() + X1 + 3 >> 4; cx++)
-                for (int cz = origin.getZ() + Z0 - 3 >> 4; cz <= origin.getZ() + Z1 + 3 >> 4; cz++) {
-                    ChunkPos c = new ChunkPos(cx, cz);
-                    CradleRooms.room(Builder.live(lab.level, new BoundingBox(c.getMinBlockX(), lab.level.getMinBuildHeight(), c.getMinBlockZ(), c.getMaxBlockX(), lab.level.getMaxBuildHeight() - 1, c.getMaxBlockZ()), origin, Rotation.NONE), "H3");
-                }
-            if (t == 100) {
-                if (formed(lab)) return "FAIL it formed before anybody touched it";
-                int missing = 0, strange = 0;
-                for (int x = 0; x < 9; x++) for (int y = 0; y < 9; y++) for (int z = 0; z < 9; z++) {
-                    boolean shell = x % 8 == 0 || y % 8 == 0 || z % 8 == 0, mark = x % 2 == 0 && z % 2 == 0 && y == 1;
-                    String is = id(lab, 37 + x, 15 + y, 153 + z);
-                    if (shell && is.equals("minecraft:air")) {
-                        missing++;
-                        put(lab, 37 + x, 15 + y, 153 + z, GLASS);
-                    } else if (!shell && !mark && !is.equals("minecraft:air")) strange++;
-                }
-                for (int x = 39; x <= 43; x += 2) for (int z = 155; z <= 159; z += 2) {
-                    for (int y = 16; y <= 21; y++) put(lab, x, y, z, "mekanismgenerators:fission_fuel_assembly");
-                    put(lab, x, 22, z, "mekanismgenerators:control_rod_assembly");
-                }
-                for (int x : new int[]{39, 43}) for (int y : new int[]{16, 17}) put(lab, x, y, 153, "mekanismgenerators:fission_reactor_port");
-                added = missing + " reactor glass for the shell, 54 fuel assemblies, 9 control rods, 4 ports; " + strange + " other things inside";
-            }
-            if (t < 500) return null;
-            return (formed(lab) ? "PASS formed with " : "FAIL did not form with ") + added;
-        }
     }
 }

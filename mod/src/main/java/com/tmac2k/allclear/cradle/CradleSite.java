@@ -293,6 +293,7 @@ public final class CradleSite {
         WHOLE.addAll(com.tmac2k.allclear.cradle.rooms.Trunk.wholes());
         WHOLE.addAll(com.tmac2k.allclear.cradle.rooms.DamFeed.wholes());
         WHOLE.addAll(com.tmac2k.allclear.cradle.rooms.Joins.wholes());
+        WHOLE.addAll(com.tmac2k.allclear.cradle.rooms.Plant.wholes());
         for (var l : CradlePlan.LIFTS) if (l.people()) WHOLE.add(new Whole("lift_" + l.id(), com.tmac2k.allclear.cradle.rooms.Lifts.area(l), b -> com.tmac2k.allclear.cradle.rooms.Lifts.whole(b, l)));
     }
 
@@ -328,6 +329,7 @@ public final class CradleSite {
         if (d.origin == null) search(level, d);
         else if (server.getTickCount() % 5 == 0) {
             draw(level, d);
+            CradlePlant.tick(level, d);
             if (server.getTickCount() % 20 == 0) {
                 wake(level, d);
                 ask(level, d);
@@ -374,6 +376,20 @@ public final class CradleSite {
         return true;
     }
 
+    /** For the checks: the trunk's pieces the dam is still waiting for, and why. */
+    static String unsettled(ServerLevel level, Data d) {
+        StringBuilder out = new StringBuilder();
+        int n = 0;
+        for (int z : new int[]{114, 118}) for (int x = 10; x <= 148; x++) {
+            BlockPos p = d.origin.offset(new BlockPos(x, 68, z).rotate(d.rotation));
+            var be = level.isLoaded(p) ? level.getBlockEntity(p) : null;
+            boolean belt = level.isLoaded(p) && level.getBlockState(p).getBlock().getDescriptionId().equals("block.create.belt");
+            if (level.isLoaded(p) && !(belt && be != null && be.saveWithoutMetadata(level.registryAccess()).getInt("Length") == 0)) continue;
+            if (n++ < 6) out.append("; waits for x ").append(x).append(" z ").append(z).append(" loaded ").append(level.isLoaded(p)).append(" ticks ").append(level.isPositionEntityTicking(p)).append(' ').append(level.getBlockState(p));
+        }
+        return out.append("; ").append(n).append(" unsettled").toString();
+    }
+
     static void draw(ServerLevel level, Data d) {
         List<ChunkPos> todo = new ArrayList<>();
         for (ChunkPos c : footprint(d.origin, d.rotation)) {
@@ -400,7 +416,12 @@ public final class CradleSite {
                 // The dam's turning comes last, and ten seconds after the rest: a belt just laid is not one belt yet, and breaks if it is turned.
                 if (WHOLE.stream().anyMatch(o -> o != w && o.area().x1() <= 150 && !d.whole.contains(o.id()))) continue;
                 if (d.settled == 0) d.settled = level.getGameTime();
-                if (level.getGameTime() < d.settled + 200 || level.getGameTime() % 20 >= 5 || !settled(level, d)) continue;
+                long waited = level.getGameTime() - d.settled;
+                if (waited < 200 || level.getGameTime() % 20 >= 5) continue;
+                if (!settled(level, d)) {
+                    if (waited % 600 < 20) AllClear.LOGGER.info("CRADLE-01: the dam still waits after {} ticks{}", waited, unsettled(level, d));
+                    continue;
+                }
             }
             BlockPos a = d.origin.offset(new BlockPos(w.area().x0(), 0, w.area().z0()).rotate(d.rotation)), b = d.origin.offset(new BlockPos(w.area().x1(), 0, w.area().z1()).rotate(d.rotation));
             boolean ready = true, spoilt = false;
@@ -409,11 +430,15 @@ public final class CradleSite {
                     ready &= d.drawn.contains(ChunkPos.asLong(cx, cz)) && Builder.canDraw(level, cx, cz);
                     spoilt |= d.skipped.contains(ChunkPos.asLong(cx, cz));
                 }
-            if (!ready && !spoilt) continue;
+            if (!ready && !spoilt) {
+                if (w.id().equals("X2:dam_feed") && (level.getGameTime() - d.settled) % 600 < 20) AllClear.LOGGER.info("CRADLE-01: the dam waits for its own land");
+                continue;
+            }
             if (!spoilt) {
                 var box = net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(a.atY(level.getMinBuildHeight()), b.atY(level.getMaxBuildHeight()));
                 w.draw().accept(Builder.live(level, box, d.origin, d.rotation));
             }
+            if (w.id().equals("X2:dam_feed")) AllClear.LOGGER.info("CRADLE-01: the dam turns the hall, {} ticks after the rest", level.getGameTime() - d.settled);
             d.whole.add(w.id());
             d.setDirty();
         }

@@ -25,7 +25,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.decoration.ItemFrame;
 
 /**
- * H4, Turbine Hall. Its card is in docs/cradle/rooms.md. From the door, looking south: the marked 7 x 7 base inside a tall
+ * H4, Turbine Hall. Its card is in docs/cradle/rooms.md. From the door, looking south: the turbine inside a tall
  * orange cage, the stair tower winding up round it, the crane over it. Pipes west, the Battery Room's glass east.
  */
 public final class TurbineHall {
@@ -39,12 +39,12 @@ public final class TurbineHall {
 
     public static final CradleSpec SPEC = new CradleSpec()
             .hero(79, 28, 140)
-            .clear(76, 20, 133, 82, 34, 139, "the turbine base: the player's turbine goes here")
             .clear(76, 20, 121, 82, 23, 132, "the way from the door to the base")
             .clear(73, 20, 122, 86, 23, 131, "room to bring turbine parts in and lay them out")
             .clear(86, 20, 124, 89, 23, 141, "the walk along the Battery Room's glass")
             .clear(75, 20, 143, 86, 23, 147, "the walk behind the base")
-            .target("base", 79, 20, 136).target("whistle lever", 73, 20, 123).target("west gallery", 68, 29, 130).target("south gallery", 84, 29, 149)
+            .clear(76, 20, 133, 82, 34, 139, "the turbine: it is put in whole, after the rooms")
+            .target("turbine", 79, 20, 131).target("whistle lever", 73, 20, 123).target("west gallery", 68, 29, 130).target("south gallery", 84, 29, 149)
             .target("top landing", 84, 35, 131).target("front flight", 78, 29, 131).target("workshop", 70, 20, 124).target("warm pipe", 88, 20, 145).target("glass", 90, 20, 129)
             .then(WHISTLE, (level, at, on, player) -> { if (on) blow(level, at); })
             .view("tower", 89, 20, 123, 76, 27, 138).view("gallery", 68, 29, 147, 82, 28, 134);
@@ -70,7 +70,7 @@ public final class TurbineHall {
 
     /** The whistle is on the hot pipe, a long way from its lever: both puff, so it is heard and seen. */
     private static void blow(ServerLevel level, BlockPos lever) {
-        // The lever stands at lab (73,21,122), the whistle at (70,23,142): turned with the site, found by looking.
+        // The lever stands at lab (73,21,122), the whistle at (68,24,142): turned with the site, found by looking.
         BlockPos at = lever;
         for (BlockPos p : BlockPos.betweenClosed(lever.offset(-22, 0, -22), lever.offset(22, 4, 22)))
             if (level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.LIGHTNING_ROD)) { at = p.immutable(); break; }
@@ -199,18 +199,18 @@ public final class TurbineHall {
 
     // ---------------------------------------------------------------- the pipes
 
-    /** Two lagged pipes on the floor, from the south wall round to the base, and a third hung overhead. */
+    /** The beds the steam main and the water main lie on, from the west wall round to the turbine (the pipes themselves are {@link Plant}'s), and a third hung overhead. */
     private static void pipes(Kit h) {
-        h.fill(67, 20, 135, 68, 21, 150, LAG + "[axis=z]").fill(69, 20, 135, 74, 20, 136, LAG + "[axis=x]");
-        h.fill(69, 20, 139, 70, 21, 150, HOT).fill(71, 20, 139, 74, 20, 140, HOT);
-        for (int z : new int[]{138, 143, 148}) h.fill(67, 20, z, 68, 21, z, IRON);
-        for (int z : new int[]{145, 150}) h.fill(69, 20, z, 70, 21, z, IRON);
-        h.fill(67, 20, 135, 68, 21, 136, IRON).fill(69, 20, 139, 70, 21, 140, IRON);
-        h.fill(74, 20, 135, 75, 20, 136, IRON).fill(74, 20, 139, 74, 20, 140, IRON);
-        h.set(68, 22, 141, VALVE).set(73, 21, 135, VALVE).set(72, 21, 140, "create:stressometer[facing=up]|minecraft:lantern");
-        // The whistle, up off the hot pipe, and the lamp that shows it blowing.
-        h.fill(70, 22, 142, 70, 23, 142, "create:fluid_pipe|minecraft:iron_bars").set(70, 24, 142, "minecraft:lightning_rod[facing=up]");
-        h.set(70, 22, 143, DARK).shows(70, 22, 143, WHISTLE, "createdeco:yellow_industrial_iron_lamp[facing=up,lit=false,inverted=false]|minecraft:redstone_lamp[lit=false]",
+        h.fill(67, 20, 135, 68, 20, 150, LAG + "[axis=z]").fill(69, 20, 135, 74, 20, 136, LAG + "[axis=x]");
+        h.fill(69, 20, 138, 70, 20, 150, HOT).fill(71, 20, 138, 74, 20, 139, HOT);
+        for (int z : new int[]{138, 143, 148}) h.fill(67, 20, z, 68, 20, z, IRON).set(67, 21, z, IRON);
+        for (int z : new int[]{141, 145}) h.fill(69, 20, z, 70, 20, z, IRON);
+        h.fill(67, 20, 135, 68, 20, 136, IRON).set(67, 21, 135, IRON).fill(69, 20, 138, 70, 20, 138, IRON).fill(74, 20, 135, 74, 20, 136, IRON);
+        h.set(67, 22, 143, VALVE).set(73, 21, 135, VALVE).set(72, 21, 139, "create:stressometer[facing=up]|minecraft:lantern");
+        sign(h.b, 69, 20, 134, Direction.NORTH, "STEAM IN");
+        // The whistle, up off the steam main, and the lamp that shows it blowing.
+        h.fill(67, 21, 142, 67, 22, 142, IRON).fill(68, 22, 142, 68, 23, 142, "create:fluid_pipe|minecraft:iron_bars").set(68, 24, 142, "minecraft:lightning_rod[facing=up]");
+        h.shows(67, 22, 138, WHISTLE, "createdeco:yellow_industrial_iron_lamp[facing=up,lit=false,inverted=false]|minecraft:redstone_lamp[lit=false]",
                 "createdeco:yellow_industrial_iron_lamp[facing=up,lit=true,inverted=true]|minecraft:ochre_froglight");
         // Overhead, two wide, on hangers from the gallery.
         h.fill(71, 25, 149, 91, 25, 150, LAG + "[axis=x]");
@@ -234,10 +234,10 @@ public final class TurbineHall {
         for (int x : new int[]{77, 81}) h.set(x, 35, 132, FROG).set(x, 35, 140, FROG);
         for (int x : new int[]{75, 83}) for (int z : new int[]{132, 140}) h.set(x, 36, z, IRON).set(x, 37, z, "minecraft:lantern");
         // Its name, on the front post and under the crown.
-        sign(b, 75, 21, 131, Direction.NORTH, "TURBINE 7 x 7");
-        sign(b, 83, 21, 131, Direction.NORTH, "TURBINE 7 x 7");
+        sign(b, 75, 21, 131, Direction.NORTH, "TURBINE");
+        sign(b, 83, 21, 131, Direction.NORTH, "TURBINE");
         h.fill(77, 34, 132, 81, 34, 132, IRON);
-        sign(b, 79, 34, 131, Direction.NORTH, "TURBINE 7 x 7");
+        sign(b, 79, 34, 131, Direction.NORTH, "TURBINE");
         // Flight 1: west side, going south, up to the gallery's height.
         for (int i = 0; i < 9; i++) step(h, 74, 20 + i, 132 + i, -1, 0, "south");
         // Flight 2: south side, going east, three up and then level.
@@ -321,7 +321,7 @@ public final class TurbineHall {
         h.fill(67, 37, 122, 67, 37, 150, DARK).fill(91, 37, 122, 91, 37, 150, DARK);
         h.fill(68, 37, 136, 90, 37, 136, "minecraft:yellow_concrete").fill(67, 37, 136, 67, 37, 136, IRON).set(91, 37, 136, IRON);
         h.fill(78, 36, 136, 80, 36, 136, IRON);
-        h.fill(79, 33, 136, 79, 35, 136, "minecraft:chain[axis=y]").set(79, 32, 136, "minecraft:iron_trapdoor[half=top]");
+        h.set(79, 35, 136, "minecraft:iron_trapdoor[half=top]");
     }
 
     // ---------------------------------------------------------------- the corners

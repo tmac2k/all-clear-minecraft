@@ -31,7 +31,7 @@ public final class Joins {
                 new Whole("X1b:sorting_lane", new Box(249, 68, 99, 250, 73, 112), Joins::lane),
                 new Whole("X1b:ore_lift", new Box(113, -41, 97, 122, 72, 108), Joins::lift),
                 new Whole("X1b:dam_water", new Box(15, 68, 121, 24, 76, 127), Joins::water),
-                new Whole("X1b:sun_riser", new Box(73, 21, 82, 79, 102, 94), Joins::riser));
+                new Whole("X1b:sun_riser", Plant.RISER, Plant::riser));
     }
 
     /** P4's ore belt: a wheel house in the rock north of the tunnel, and a catch drawer at the belt's west end. */
@@ -104,15 +104,6 @@ public final class Joins {
         Lights.sign(Kit.at(b, 24, 74, 123, Direction.SOUTH), "WATER COMES/FROM UNDER/THE FLOOR");
     }
 
-    /** H6 to T10: one pressurized tube from a mouth at the riser's foot up to the deck's first square. */
-    private static void riser(Builder b) {
-        Kit c = Kit.at(b, 0, 0, 0, Direction.SOUTH);
-        String tube = "mekanism:basic_pressurized_tube";
-        c.set(75, 21, 94, tube).fill(75, 21, 93, 75, 29, 93, tube).fill(76, 29, 93, 79, 29, 93, tube);
-        c.fill(79, 29, 84, 79, 29, 92, tube).fill(79, 30, 84, 79, 100, 84, tube).fill(74, 100, 84, 78, 100, 84, tube);
-        c.set(74, 100, 83, tube).set(74, 101, 83, tube).set(73, 101, 83, tube).set(73, 102, 83, tube).set(73, 102, 82, tube);
-    }
-
     // ---------------------------------------------------------------- checks
 
     public static void checks(Map<String, Supplier<CradleLab.Check>> to) {
@@ -170,13 +161,12 @@ public final class Joins {
             String[] rooms = {"C3", "P4", "D2", "W5", "W6", "H6", "T10"};
             for (String room : rooms) CradleRooms.room(all, room);
             for (String room : rooms) for (var w : CradleRooms.SPECS.get(room).whole) w.draw().accept(all);
-            CradleRooms.box(all, 73, 101, 82, 73, 101, 82, Kit.state("mekanism:radioactive_waste_barrel"));
             for (var w : wholes()) w.draw().accept(all);
-            // The dam's turning, which comes down to W6 from above, and the machine a player will stand on the deck's first square.
+            // The dam's turning, which comes down to W6 from above.
             CradleRooms.box(all, 12, 82, 124, 12, 82, 124, Kit.state("create:creative_motor[facing=down]"));
         }
 
-        /** Puts nuclear waste into the tube at its lower mouth (a barrel under its top end stands for the machine); by reflection, as Mekanism is not ours to compile against. */
+        /** Puts nuclear waste into the tube at its lower mouth; by reflection, as Mekanism is not ours to compile against. */
         private String feedTube() {
             try {
                 Object multi = Class.forName("mekanism.common.capabilities.Capabilities").getField("CHEMICAL").get(null);
@@ -219,7 +209,7 @@ public final class Joins {
             var tank = lab.level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, lab.at.offset(w), null);
             int water = tank == null ? -1 : tank.getFluidInTank(0).getAmount();
             if (water <= 0) bad.add("W6's first tank is dry");
-            var g = rel(73, 101, 82);
+            var g = rel(73, 102, 81);
             String deck = lab.tag(g.getX(), g.getY(), g.getZ()).toString();
             if (!deck.contains("nuclear_waste")) bad.add("no waste in the deck's machine (" + gas + ")");
             var r = rel(121, -41, 107);

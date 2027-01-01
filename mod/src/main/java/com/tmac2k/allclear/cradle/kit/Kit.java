@@ -134,6 +134,9 @@ public final class Kit {
         BlockState plain = s.rotate(b.level(), w, turn), aimed = aimed(s, w);
         b.set(p.getX(), p.getY(), p.getZ(), plain);
         if (aimed != plain.rotate(b.level(), w, b.rotation())) b.raw(p.getX(), p.getY(), p.getZ(), aimed);
+        // A Mekanism machine has its sides and settings from the item it was placed from; without them nothing goes in or out of it.
+        if (here(u, v, d) && BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace().equals("mekanism") && b.level().getBlockEntity(world(u, v, d)) instanceof net.minecraft.world.level.block.entity.BlockEntity be)
+            be.applyComponentsFromItemStack(new ItemStack(s.getBlock()));
         return this;
     }
 

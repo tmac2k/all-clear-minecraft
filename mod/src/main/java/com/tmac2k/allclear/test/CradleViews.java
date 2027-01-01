@@ -235,7 +235,7 @@ public final class CradleViews {
             }
             int k = next[0] < next[1] ? next[0] < next[2] ? 0 : 2 : next[1] < next[2] ? 1 : 2;
             in = next[k];
-            if (in > 70) return sky;
+            if (in > (sky == 0x9DB6C8 ? 190 : 70)) return sky;
             next[k] += per[k];
             c[k] += step[k];
         }

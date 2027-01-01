@@ -13,8 +13,8 @@ import net.minecraft.core.Direction;
 
 /**
  * H6, Pellet Room. Its card is in docs/cradle/rooms.md. From the door, looking north: the two lit cabinets with their empty
- * pellet stands and the shutter lever before them. Plutonium west (waste, centrifuges, reaction chamber), polonium east
- * (waste up the riser to the Sun Deck's activator, back down to a reaction chamber), Lupe's desk by the door.
+ * pellet stands and the shutter lever before them. Plutonium west (waste, centrifuges, reaction chamber), polonium east,
+ * finished (waste up the riser to the Sun Deck's activators, polonium back down to the reaction chamber), Lupe's desk by the door.
  */
 public final class PelletRoom {
     private static final String PALE = "allclear:hull_plate|minecraft:white_concrete", DARK = "allclear:hull_plate_dark", ORANGE = "allclear:hull_plate_orange",
@@ -175,9 +175,9 @@ public final class PelletRoom {
 
     private static void polonium(Builder b, Kit h) {
         bench(h, 76, -1);
-        Works.square(Kit.at(b, 75, 21, 101, Direction.WEST), 3, 3, "");
         pad(h, 73, 73, 102);
-        putHere(Kit.at(b, 73, 21, 102, Direction.WEST), "2 PUT THE/REACTION/CHAMBER HERE");
+        // The chamber itself is put in with its pipes: see {@link Plant}.
+        Lights.sign(Kit.at(b, 71, 20, 102, Direction.WEST), "CHAMBER: POLO-/NIUM PELLETS/COME OUT HERE");
         Works.hookups(Kit.at(b, 76, 20, 101, Direction.WEST));
         // Water for the chamber.
         h.set(75, 21, 97, "create:fluid_tank|minecraft:cauldron").set(75, 22, 97, "create:fluid_tank|minecraft:cauldron");
@@ -193,13 +193,11 @@ public final class PelletRoom {
     /** Overhead: orange to the plutonium cabinet; waste up the riser and yellow back down for polonium. */
     private static void pipes(Kit h) {
         h.fill(54, 27, 94, 54, 27, 105, ORANGE).fill(55, 27, 94, 61, 27, 94, ORANGE);
-        h.fill(67, 27, 94, 73, 27, 94, PO).fill(74, 27, 95, 74, 27, 102, PO);
+        h.fill(67, 27, 94, 73, 27, 94, PO);
         for (int x : new int[]{54, 58, 61, 67, 70}) h.set(x, 27, 94, IRON);
         for (int z = 96; z <= 105; z += 3) h.set(54, 27, z, IRON).set(54, 28, z, "minecraft:chain");
-        h.set(74, 27, 98, IRON).set(74, 28, 98, "minecraft:chain").set(74, 28, 102, "minecraft:chain");
         // Down to each machine, stopping well over it.
         for (int z = 96; z <= 105; z += 3) h.set(54, 26, z, "create:fluid_pipe|minecraft:lightning_rod");
-        h.set(74, 26, 102, "create:fluid_pipe|minecraft:lightning_rod").set(74, 27, 102, IRON);
     }
 
     // ---------------------------------------------------------------- the walls' furniture

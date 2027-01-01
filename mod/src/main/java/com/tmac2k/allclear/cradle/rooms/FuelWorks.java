@@ -147,6 +147,7 @@ public final class FuelWorks {
             }
             Lights.sign(h.to(x + 1, 20, 97), say[i]);
         }
+        Lights.sign(h.to(36, 20, 97), "FUEL GOES TO/THE REACTOR/UP THIS TUBE");
         // Tibor's word on the empty ones.
         Lights.note(h.to(PLINTH[5] + 1, 21, 94), "MACHINE GONE/WITH LIFEBOAT/SPACE KEPT/T.");
     }
