@@ -33,7 +33,7 @@ class CardTextTest {
         String[][] named = {{"holds", "ch4.hold"}, {"vigil_ingots", "ch4.vigil_ingot"}, {"vigil_suit", "ch4.suit"}, {"bunker", "ch5.bunkers"}, {"first_listener", "ch5.listener"},
                 {"ear", "ch6.bowl"}, {"ear_turn", "ch6.lock"}, {"ring_aboard", "ch6.climb"}, {"ring_door", "ch6.climb"}, {"ring_offer", "ch6.hold"}, {"first_word", "ch6.report"}, {"first_word_ring", "ch6.report"},
                 {"enter", "ch7.why"}, {"perimeter", "ch7.feed"}, {"inside", "ch7.enter"}, {"lift_off", "ch8.leave"}, {"last_report", "ch8.onward"}, {"last_night", "ch9.night"}, {"home", "ch9.home"},
-                {"station_1", "ch1.repeater"}, {"station_2", "ch3.rooftop"}, {"station_3", "ch3.tower"}, {"station_4", "ch4.hop"}, {"station_5", "ch5.exchange"}};
+                {"station_1", "ch1.repeater"}, {"station_2", "ch3.rooftop"}, {"station_3", "ch3.tower"}, {"station_4", "ch4.hop"}, {"station_5", "ch5.exchange"}, {"cradle", "cradle.found"}};
         for (String[] n : named) QUEST.put(n[0], n[1]);
     }
 
