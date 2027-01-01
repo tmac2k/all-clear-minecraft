@@ -28,7 +28,7 @@ public final class GrowRoom {
     public static final CradleSpec SPEC = new CradleSpec().hero(59, 71, 131)
             .clear(61, 70, 123, 65, 73, 138, "the middle way, door to lift")
             .clear(55, 70, 139, 59, 73, 143, "the altar floor, for the player's infusion altar")
-            .target("harvest lever", 60, 70, 127).target("drawer", 58, 70, 125).target("potting bench", 55, 70, 141).target("seed store", 72, 70, 141)
+            .target("harvest lever", 60, 70, 127).target("drawer", 57, 70, 125).target("potting bench", 55, 70, 141).target("seed store", 72, 70, 141)
             .target("beehive square", 69, 70, 142).target("altar", 57, 70, 141).target("your row", 69, 70, 130).target("red flower", 67, 70, 137)
             .allow("botanypots:terracotta_hopper_botany_pot", "botanypots:terracotta_botany_pot", "minecraft:hopper")
             .view("rows", 57, 70, 124, 57, 71, 134).view("bench", 54, 70, 139, 52, 70, 142).view("bees", 66, 70, 137, 72, 70, 143).view("flower", 65, 70, 136, 67, 71, 140)
@@ -96,7 +96,7 @@ public final class GrowRoom {
         for (int x = 52; x <= 74; x++) for (int z = 123; z <= 144; z++) c.set(x, 78, z, z % 4 == 0 ? "allclear:hull_plate_bevel|minecraft:smooth_quartz" : PALE);
         for (int z : new int[]{125, 141}) {
             c.fill(53, 77, z, 73, 77, z, STEEL);
-            for (int x : new int[]{53, 73}) c.set(x, 76, z, RIB);
+            for (int x : new int[]{53, 73}) c.set(x, 76, z, z == 127 || z == 132 || z == 136 ? RIB : TOP);
         }
         for (int z : new int[]{124, 129, 134, 140, 143}) for (int x : new int[]{53, 63, 73}) c.set(x, 78, z, WARM + "[facing=down,across=true]");
         for (int z : new int[]{124, 139, 143}) for (int x : new int[]{57, 69}) c.set(x, 78, z, WARM + "[facing=down,across=true]");
@@ -169,7 +169,9 @@ public final class GrowRoom {
         sign(b, 67, 70, 125, Direction.NORTH, "PLANTED/LEAVE THEM/TO GROW");
         sign(b, 70, 70, 125, Direction.NORTH, "YOUR ROW");
         sign(b, 71, 70, 125, Direction.NORTH, "SOIL IS IN./BRING A SEED");
-        c.set(56, 71, 126, "minecraft:potted_azure_bluet").set(68, 71, 126, "minecraft:potted_oxeye_daisy").set(71, 71, 126, "supplementaries:jar|minecraft:decorated_pot");
+        c.set(55, 71, 126, LEAF).set(68, 71, 126, LEAF).set(56, 71, 126, BLOOM).set(71, 71, 126, BLOOM);
+        for (int x : new int[]{57, 69}) c.set(x, 78, 127, MOSS).set(x, 77, 127, "minecraft:cave_vines_plant[berries=true]").set(x, 76, 127, "minecraft:cave_vines[berries=true]");
+        sign(b, 58, 70, 125, Direction.NORTH, "WHEAT GROWS/IN THIS ROW./THE LEVER HERE/HARVESTS IT");
         // Tall green at the far end of each double row, so that it climbs.
         for (int x : new int[]{55, 56, 58, 59, 67, 68, 70, 71}) {
             c.set(x, 70, 137, MOSS);
@@ -182,20 +184,19 @@ public final class GrowRoom {
         for (int x : new int[]{55, 56, 58, 59, 67, 68, 70, 71}) {
             for (int z = 127; z <= 136; z++) {
                 c.set(x, 73, z, "createdeco:copper_bars[north=true,south=true,east=false,west=false]|minecraft:iron_bars[north=true,south=true]");
-                if (z % 2 == 0) c.set(x, 72, z, "minecraft:chain[axis=y]");
+                if (z == 129 || z == 134) c.set(x, 72, z, ROD + "down]");
             }
             for (int z : new int[]{127, 132, 136}) c.set(x, 74, z, "minecraft:chain[axis=y]");
         }
     }
 
-    /** The grow lamps: an orange frame at y76 on chains, warm strips under it; half of them wait for the pull. */
+    /** The grow lamps: slabs on orange ribs, on chains. The real row (x 58..59) is always lit; the pull lifts the other three. */
     private static void lamps(Kit c) {
         for (int x0 : new int[]{55, 58, 67, 70}) {
             for (int z = 127; z <= 136; z++) for (int x = x0; x <= x0 + 1; x++) {
-                c.set(x, 76, z, RIB);
-                if (z == 132 && (x0 == 58 || x0 == 67)) c.set(x, 75, z, "createdeco:yellow_industrial_iron_lamp[facing=down,lit=true,inverted=true]|minecraft:ochre_froglight");
-                else if (z == 127 || z == 132 || z == 136) c.set(x, 75, z, RIB);
-                else if ((x + z) % 2 == 0) c.set(x, 75, z, WARM + "[facing=down,across=true]");
+                c.set(x, 76, z, z == 127 || z == 132 || z == 136 ? RIB : TOP);
+                if (z == 127 || z == 132 || z == 136) c.set(x, 75, z, "minecraft:ochre_froglight");
+                else if (x0 == 58 || (x + z) % 2 == 0) c.set(x, 75, z, WARM + "[facing=down,across=true]");
                 else c.shows(x, 75, z, "W8:lamps", DARK + "[facing=down,across=true]", WARM + "[facing=down,across=true]");
             }
             for (int z : new int[]{127, 136}) for (int x = x0; x <= x0 + 1; x++) c.fill(x, 77, z, x, 78, z, "minecraft:chain[axis=y]");
