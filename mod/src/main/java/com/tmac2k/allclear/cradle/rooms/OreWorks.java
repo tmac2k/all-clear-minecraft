@@ -84,7 +84,7 @@ public final class OreWorks {
         // Two doors: to the yard and to the headframe.
         c.fill(115, 100, 99, 119, 103, 99, ORANGE).air(116, 100, 99, 118, 102, 99);
         c.fill(122, 100, 92, 122, 103, 96, ORANGE).air(122, 100, 93, 122, 102, 95);
-        for (int z : new int[]{91, 96}) c.fill(112, 105, z, 121, 105, z, DUCT);
+        for (int z : new int[]{91, 96}) c.fill(112, 105, z, 121, 105, z, ORANGE);
         for (int x : new int[]{114, 119}) for (int z : new int[]{89, 93, 97}) c.set(x, 106, z, LAMPDOWN);
     }
 
@@ -98,7 +98,7 @@ public final class OreWorks {
         outerWall(Kit.at(b, 138, 100, 87, Direction.WEST), 24, 6);
         flatRoof(c, 138, 87, 149, 110, 106);
         c.fill(138, 100, 100, 138, 103, 104, ORANGE).air(138, 100, 101, 138, 102, 103);
-        for (int z : new int[]{92, 97, 102, 106}) c.fill(139, 105, z, 148, 105, z, DUCT);
+        for (int z : new int[]{92, 97, 102, 106}) c.fill(139, 105, z, 148, 105, z, ORANGE);
         for (int x : new int[]{141, 146}) for (int z : new int[]{89, 94, 99, 104, 108}) c.set(x, 106, z, LAMPDOWN);
         Lights.sign(Kit.at(b, 137, 102, 104, Direction.WEST), "CHANGING/ROOM");
         Lights.sign(c.to(120, 102, 100), "DUST HOUSE");
@@ -264,12 +264,15 @@ public final class OreWorks {
         c.set(135, 100, 99, "supplementaries:sack|minecraft:brown_wool").set(136, 100, 99, "supplementaries:sack|minecraft:brown_wool").set(135, 101, 99, "minecraft:lantern").set(135, 100, 100, DARKSLAB + "[type=bottom]").lay(135, 100, 100, "minecraft:raw_copper", 2);
         // A barrow of cores, and the helmet that grows thyme.
         Props.draw("pallet", Kit.at(b, 118, 100, 107, Direction.SOUTH), 1);
-        c.set(125, 100, 101, DUCT).set(125, 101, 101, "minecraft:potted_fern");
-        thing(c, 124, 100, 101, "minecraft:iron_helmet", 1, "A cracked helmet full of thyme. Lupe");
+        c.set(124, 100, 101, DUCT).set(125, 100, 101, DUCT).set(125, 101, 101, "minecraft:potted_fern");
+        thing(c, 124, 101, 101, "minecraft:iron_helmet", 1, "A cracked helmet full of thyme. Lupe");
         Lights.sign(c.to(125, 100, 102), "LUPE'S THYME");
-        thing(c, 119, 100, 100, "minecraft:red_dye", 0, "Painted rock: a ladybird. Cadi");
-        c.set(119, 100, 100, "minecraft:stone_button[face=floor,facing=south]");
-        Props.draw("survey-gear", Kit.at(b, 123, 100, 108, Direction.NORTH), 2);
+        thing(c, 119, 101, 100, "minecraft:red_dye", 0, "Painted rock: a ladybird. Cadi");
+        c.set(119, 100, 100, "minecraft:polished_andesite");
+        Lights.sign(c.to(119, 100, 101), "PAINTED ROCK/BY CADI");
+        Props.draw("core-samples", Kit.at(b, 134, 100, 109, Direction.EAST), 1);
+        c.fill(121, 101, 110, 123, 102, 110, PLATE);       // what the survey gear hangs on
+        Props.draw("survey-gear", Kit.at(b, 123, 100, 109, Direction.NORTH), 2);
         c.fill(125, 100, 106, 126, 100, 106, DUCT).set(125, 101, 106, "minecraft:lantern");
         Works.drawer(c.to(126, 101, 106), 2, false, "minecraft:raw_iron*6", "minecraft:raw_copper*9");
     }
@@ -280,7 +283,7 @@ public final class OreWorks {
         c.set(134, 100, 104, ORANGE).set(134, 101, 104, "minecraft:lever[face=floor,facing=south]").works(134, 101, 104, WHISTLE, How.FLIP);
         c.fill(136, 100, 104, 136, 102, 104, COPPER).shows(136, 103, 104, WHISTLE, "minecraft:redstone_lamp[lit=false]", "minecraft:redstone_lamp[lit=true]");
         c.set(136, 104, 104, "minecraft:lightning_rod[facing=up]");
-        Lights.sign(c.to(134, 100, 105), "ONE LONG:/SHIFT OVER/TWO LONG:/SOUP");
+        Lights.sign(c.to(134, 100, 105), "SHIFT WHISTLE/PULL THE LEVER/1 LONG: SHIFT/2 LONG: SOUP");
     }
 
     private static void roofs(Kit c) {
