@@ -50,7 +50,7 @@ public final class BuilderCavern {
             .target("viewing bay", 312, 68, 116).target("deck", 312, 72, 105).target("chest wall", 325, 70, 95).target("lookout", 350, 71, 116)
             .target("diggings", 330, 70, 134).target("south walk", 340, 70, 133).target("bottom of the pit", 317, -63, 116)
             .allow("functionalstorage:framed_1")
-            .view("rim", 313, 68, 116, 338, 52, 116).view("deck", 318, 70, 97, 309, 72, 106).view("lookout", 350, 71, 113, 318, 69, 118)
+            .view("rim", 313, 68, 116, 338, 52, 116).view("deck", 311, 72, 106, 309, 71, 101).view("lookout", 350, 71, 113, 318, 69, 118)
             .view("chests", 329, 70, 98, 325, 71, 92).view("pit", 316, 70, 101, 338, 20, 124);
 
     private BuilderCavern() {}
@@ -90,6 +90,9 @@ public final class BuilderCavern {
         else if (z <= 99 && x >= 312 && x <= 346 && y <= 77) d = Math.min(d, 1);
         else if (x == 354 && y <= 76 || y <= 74 && x > 350) d = Math.min(d, 1);
         else if (y <= 74) d = Math.min(d, 2);
+        // Behind the feet of the arches, three corners are filled with rock; the fourth holds the switchboard.
+        int a = Math.min(x - 307, 354 - x), c = Math.min(z - 92, 139 - z);
+        if (y <= 90 && a + c <= 5 && !(x < 330 && z < 115)) return true;
         return e < d + (int) up;
     }
 
@@ -210,7 +213,8 @@ public final class BuilderCavern {
         h.set(313, 67, 114, WARM + "[facing=up,across=false]").set(313, 67, 119, WARM + "[facing=up,across=false]");
         // The room's name, beside the way in.
         h.fill(308, 70, 123, 308, 72, 123, DARK);
-        Lights.sign(h.to(308, 71, 122).turned(Rotation.CLOCKWISE_180), "BUILDER PIT/DIG HERE");
+        Lights.sign(h.to(308, 71, 122).turned(Rotation.CLOCKWISE_180), "BUILDER PIT/MIND THE EDGE");
+        standing(h, 308, 70, 111, 4, "MACHINE DECK/LEFT, UP/THE STEPS");
         h.set(308, 73, 123, LAMP + "[facing=up,lit=true,inverted=true]|minecraft:lantern");
         standing(h, 313, 68, 112, 12, "LADDER DOWN/AT THE GAP");
         standing(h, 313, 68, 120, 12, "SHOUT HELLO/IF IT ANSWERS/FIRST, RUN");
@@ -260,13 +264,11 @@ public final class BuilderCavern {
         // Glass rail on the sides that look over the hall and the pit.
         for (int z = 100; z <= 108; z++) h.set(313, 72, z, z % 4 == 0 ? POST : "create:framed_glass_pane|minecraft:glass_pane");
         for (int x = 310; x <= 312; x++) h.set(x, 72, 108, "create:framed_glass_pane|minecraft:glass_pane");
-        // The two squares, framed in yellow, empty inside.
-        for (int[] s : new int[][]{{309, 101}, {309, 105}}) {
-            for (int x = s[0]; x <= s[0] + 2; x++) for (int z = s[1] - 1; z <= s[1] + 1; z++) h.set(x, 71, z, x == s[0] + 1 && z == s[1] ? PLATE : YELLOW);
-        }
-        standing(h, 308, 72, 102, 12, "BUILDER/GOES HERE/ANY DAY NOW/G.A.");
-        standing(h, 308, 72, 105, 12, "CHEST ON TOP/OF THE BUILDER/OR BESIDE IT");
-        standing(h, 308, 72, 103, 12, "CRAFT: BUILDER/+ QUARRY CARD/SET ITS AREA/WITH THE CARD");
+        // The one square, framed in yellow: the Builder on it, its chest on top (it gives to a chest above or below it, never beside it).
+        for (int x = 309; x <= 311; x++) for (int z = 100; z <= 102; z++) h.set(x, 71, z, x == 310 && z == 101 ? PLATE : YELLOW);
+        standing(h, 308, 72, 101, 12, "1. BUILDER/ON THE WHITE/SQUARE. ANY/DAY NOW. G.A.");
+        standing(h, 308, 72, 102, 12, "2. A CHEST/ON TOP OF IT,/NOT BESIDE IT");
+        standing(h, 308, 72, 103, 12, "3. QUARRY CARD/INTO THE/BUILDER. IT/SETS THE AREA");
         // Power corner: an empty cell against the builder's spot, and the cable's end running to it from the wall.
         h.set(311, 72, 101, "powah:energy_cell_basic|minecraft:redstone_block");
         h.set(312, 72, 101, "minecraft:chain[axis=x]");
