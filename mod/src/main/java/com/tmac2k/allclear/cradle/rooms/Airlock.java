@@ -67,7 +67,8 @@ public final class Airlock {
         }
         // The line nobody crosses without a suit, and hazard paint at both doors.
         for (int x = 19; x <= 26; x++) h.set(x, 19, 125, x % 2 == 0 ? RED : WHITE);
-        for (int x = 20; x <= 25; x++) for (int z : new int[]{126, 128, 131, 133}) h.set(x, 19, z, x % 2 == 0 ? YELLOW : BLACK);
+        for (int x = 20; x <= 25; x++) for (int z : new int[]{128, 131}) h.set(x, 19, z, x % 2 == 0 ? YELLOW : BLACK);
+        for (int x = 20; x <= 25; x++) h.set(x, 19, 126, TILE).set(x, 19, 133, TILE);
         for (int[] d : new int[][]{{16, 128}, {22, 129}, {23, 130}, {17, 123}}) h.set(d[0], 19, d[1], "minecraft:iron_trapdoor[half=top]").set(d[0], 18, d[1], BLACK);
     }
 
@@ -110,16 +111,20 @@ public final class Airlock {
         door(h, NORTH_DOOR, false);
         door(h, SOUTH_DOOR, true);
         // Before: a post beside the door. Inside: on the east wall. Beyond: high on the east wall of the landing.
-        h.set(18, 20, 126, ORANGE).set(18, 21, 126, "minecraft:lever[face=floor,facing=north]").works(18, 21, 126, SWAP, How.FLIP);
+        h.set(18, 19, 126, YELLOW).set(18, 19, 125, YELLOW);
+        h.set(26, 20, 130, BLACK).set(26, 21, 130, YELLOW).set(26, 22, 130, BLACK);
+        h.set(18, 20, 126, DARK).set(18, 21, 126, "minecraft:lever[face=floor,facing=north]").works(18, 21, 126, SWAP, How.FLIP);
         h.set(25, 21, 130, "minecraft:lever[face=wall,facing=west]").works(25, 21, 130, SWAP, How.FLIP);
         h.set(25, 22, 133, "minecraft:lever[face=wall,facing=west]").works(25, 22, 133, SWAP, How.FLIP);
-        sign(b, 18, 20, 125, Direction.NORTH, "SWAP DOORS");
+        sign(b, 18, 20, 125, Direction.NORTH, "PULL LEVER/TO SWAP/DOORS");
         sign(b, 25, 22, 130, Direction.WEST, "SWAP DOORS");
         sign(b, 25, 23, 133, Direction.WEST, "SWAP DOORS");
         h.fill(21, 23, 133, 24, 23, 133, DTOP);                  // the hood over the reactor door
         sign(b, 24, 23, 126, Direction.NORTH, "AIRLOCK/ONE DOOR/AT A TIME");
-        sign(b, 21, 23, 126, Direction.NORTH, "NO SUIT?/STOP HERE/YES, YOU/LUPE");
+        sign(b, 21, 23, 126, Direction.NORTH, "LAMP ON/= OPEN");
+        sign(b, 20, 23, 126, Direction.NORTH, "NO SUIT?/STOP HERE/YES, YOU/LUPE");
         sign(b, 22, 23, 128, Direction.SOUTH, "WAIT HERE/THEN SWAP");
+        sign(b, 22, 23, 131, Direction.NORTH, "PULL LEVER/ON YOUR LEFT");
     }
 
     /** Six steel doors two high in a heavy frame: hazard stripes over them and a big lamp, lit while they stand open. */
@@ -154,9 +159,10 @@ public final class Airlock {
             h.fill(8, 24, z, 8, 25, z + (z < 133 ? 1 : 0), PALE);
             boolean take = i == 2 || i == 4;
             suit(h, 8, 20, z, take);
-            sign(b, 10, 23, z, Direction.EAST, Integer.toString(i + 1));
-            if (take) sign(b, 10, 22, z, Direction.EAST, "TAKE ONE");
+            sign(b, 10, 22, z, Direction.EAST, take ? (i + 1) + "/TAKE ONE" : Integer.toString(i + 1));
+            if (take) h.set(8, 19, z, FROG);
         }
+        for (int z : new int[]{122, 124, 128, 130, 132}) h.fill(10, 24, z, 10, 25, z, DARK);
         sign(b, 10, 24, 127, Direction.EAST, "CLEAN SUITS/FOR WHOEVER/COMES NEXT/LUPE");
         // Geiger counters on their hooks, and what else each owner left: no two bays the same.
         h.hang(9, 21, 121, "mekanism:geiger_counter", 0);
