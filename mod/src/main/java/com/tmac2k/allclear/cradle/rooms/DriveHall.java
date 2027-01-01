@@ -1,6 +1,8 @@
 package com.tmac2k.allclear.cradle.rooms;
 
+import com.tmac2k.allclear.cradle.CradleControls;
 import com.tmac2k.allclear.cradle.CradleControls.How;
+import com.tmac2k.allclear.cradle.CradleLab;
 import com.tmac2k.allclear.cradle.CradlePlan;
 import com.tmac2k.allclear.cradle.CradlePlan.Box;
 import com.tmac2k.allclear.cradle.CradleRooms;
@@ -14,7 +16,7 @@ import com.tmac2k.allclear.cradle.kit.Shells.Bay;
 import com.tmac2k.allclear.cradle.kit.Style;
 import com.tmac2k.allclear.cradle.kit.Works;
 import com.tmac2k.allclear.worldgen.Builder;
-import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -23,6 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
  * P3, Drive Hall. Its card is in docs/cradle/rooms.md. The old cutter head stands on its cradle north of the straight way
@@ -83,7 +86,7 @@ public final class DriveHall {
         for (int x = 151; x <= 189; x++) for (int z = 93; z <= 139; z++) {
             boolean way = z >= 111 && z <= 121, joint = x % 6 == 1 || z % 6 == 3;
             String s = way ? (x % 6 == 1 ? "minecraft:smooth_stone" : "minecraft:polished_andesite") : joint ? DARK : "minecraft:light_gray_concrete";
-            if (z == 110 || z == 122) s = x % 2 == 0 ? "minecraft:yellow_concrete" : "minecraft:black_concrete";
+            if (z == 110 || z == 122) s = x % 4 == 0 ? "minecraft:yellow_concrete" : DARK;
             h.set(x, 69, z, s);
         }
         // Two rails let into the floor, from the platform to the tunnel.
@@ -93,7 +96,7 @@ public final class DriveHall {
         }
         for (int z = 119; z <= 125; z++) h.set(160, 69, z, IRON).set(164, 69, z, IRON);
         // Painted loading bays on the marshalling floor.
-        for (int x = 166; x <= 177; x++) for (int z = 124; z <= 132; z++) if (x == 166 || x == 177 || x == 171 || x == 172 || z == 124 || z == 132) h.set(x, 69, z, x == 171 || x == 172 ? "minecraft:smooth_stone" : "minecraft:yellow_concrete");
+        for (int x = 166; x <= 177; x++) for (int z = 124; z <= 132; z++) if (x == 166 || x == 177 || x == 171 || x == 172 || z == 124 || z == 132) h.set(x, 69, z, x == 171 || x == 172 ? "minecraft:smooth_stone" : (x + z) % 4 == 0 ? "minecraft:yellow_concrete" : DARK);
         // Lamps let into the floor.
         for (int x = 154; x <= 189; x += 7) for (int z : new int[]{97, 108, 112, 120, 128, 136}) h.set(x, 69, z, WARM + "[facing=up,across=" + (z % 8 == 0) + "]");
     }
@@ -117,8 +120,9 @@ public final class DriveHall {
         // The great ribs, with bent knees.
         for (int x : new int[]{156, 164, 176, 184}) for (int side : new int[]{0, 1}) {
             int z = side == 0 ? 94 : 138, in = side == 0 ? 1 : -1;
-            h.fill(x, 70, z, x, 89, z, ORANGE);
-            for (int k = 1; k <= 3; k++) h.fill(x, 88 + k, z + (k - 1) * in, x, 89 + k, z + k * in, ORANGE);
+            String upper = side == 0 && (x == 164 || x == 176) ? DARK : ORANGE;     // quiet behind the head
+            h.fill(x, 70, z, x, 71, z, ORANGE).fill(x, 72, z, x, 89, z, upper);
+            for (int k = 1; k <= 3; k++) h.fill(x, 88 + k, z + (k - 1) * in, x, 89 + k, z + k * in, upper);
             h.set(x, 76, z + in, LAMP + "[facing=" + (in > 0 ? "south" : "north") + ",lit=true,inverted=true]|minecraft:ochre_froglight").set(x, 75, z + in, DARK_SLAB + "[type=top]");
             h.set(x, 70, z + in, "allclear:hull_plate_dark_stairs[facing=" + (in > 0 ? "north" : "south") + "]");
         }
@@ -130,7 +134,7 @@ public final class DriveHall {
         // A pale band at head height on all four walls, and a line of lamps above it.
         for (int x = 152; x <= 188; x++) for (int z : new int[]{93, 139}) {
             if (z == 139 && x >= 169 && x <= 173) continue;
-            h.set(x, 78, z, x % 7 == 3 ? "allclear:hull_vent[facing=" + (z == 93 ? "south" : "north") + "]" : PLATE);
+            h.set(x, 78, z, x % 7 == 3 ? "allclear:hull_vent[facing=" + (z == 93 ? "south" : "north") + "]" : z == 93 && x >= 161 && x <= 179 ? DARK : PLATE);
             h.set(x, 85, z, x % 5 == 2 ? "allclear:light_strip_orange[facing=" + (z == 93 ? "south" : "north") + ",across=true]" : DARK);
         }
         for (int z = 94; z <= 138; z++) for (int x : new int[]{151, 189}) {
@@ -175,7 +179,15 @@ public final class DriveHall {
 
     // ---------------------------------------------------------------- the old cutter head
 
+    /** The head is turned to the west door by shearing it: each column stands this far south of where a flat disc would. */
+    private static int shear(int x) { return (int) Math.round((x - 170) / 3.0); }
+
     private static void cradle(Kit h) {
+        // The deck along its face, with a stair at either end; the saddle is drawn over it where the two meet.
+        for (int x = 164; x <= 176; x++) {
+            h.set(x, 71, 104, CATWALK).set(x, 71, 105, CATWALK);
+            if (x % 4 == 0) h.set(x, 70, 105, GIRDER).set(x, 70, 104, GIRDER);
+        }
         // The saddle follows the curve of the disc.
         for (int x = 164; x <= 176; x++) {
             int dx = x - 170, top = (int) Math.floor(79 - Math.sqrt(Math.max(0, 42.25 - dx * dx))) - 1;
@@ -183,17 +195,14 @@ public final class DriveHall {
             for (int z = 99; z <= 103; z++) {
                 boolean frame = z == 99 || z == 103;
                 for (int y = 70; y <= top; y++) {
-                    if (z == 101 || z == 102) h.set(x, y, z, y == top ? ORANGE : x % 3 == 2 ? IRON : GIRDER);
-                    else if (frame && x % 3 == 2) h.set(x, y, z, y == top ? ORANGE : IRON);
-                    else if (y == 70) h.set(x, y, z, DARK);
+                    if (z == 101 || z == 102) h.set(x, y, z + shear(x), y == top ? ORANGE : x % 3 == 2 ? IRON : GIRDER);
+                    else if (frame && x % 3 == 2) h.set(x, y, z + shear(x), y == top ? ORANGE : IRON);
+                    else if (y == 70) h.set(x, y, z + shear(x), DARK);
                 }
             }
         }
-        // The deck along its face, with a stair at either end.
-        for (int x = 164; x <= 176; x++) {
-            h.set(x, 71, 104, CATWALK).set(x, 71, 105, CATWALK);
-            if (x % 4 == 0) h.set(x, 70, 105, GIRDER).set(x, 70, 104, GIRDER);
-        }
+        // Lamps in the deck that look up her face.
+        for (int x : new int[]{165, 168, 172, 175}) h.set(x, 71, 105, WARM + "[facing=up,across=false]");
         for (int z = 104; z <= 105; z++) {
             String east = "createdeco:industrial_iron_catwalk_stairs[facing=east]|minecraft:stone_brick_stairs[facing=east]", west = "createdeco:industrial_iron_catwalk_stairs[facing=west]|minecraft:stone_brick_stairs[facing=west]";
             h.set(162, 70, z, east).set(163, 70, z, IRON).set(163, 71, z, east);
@@ -211,7 +220,7 @@ public final class DriveHall {
         }
     }
 
-    /** Thirteen across, two deep: dark back, six arms, a white and orange rim, twenty four cutters (stone and steel) and a yellow hub. */
+    /** Thirteen across, two deep: dark back, six pale arms, an orange rim, twenty four cutters (stone and steel) and a yellow hub. */
     private static void head(Kit h) {
         for (int x = 163; x <= 177; x++) for (int y = 72; y <= 86; y++) {
             double dx = x - 170, dy = y - 79, d = Math.hypot(dx, dy);
@@ -219,29 +228,34 @@ public final class DriveHall {
             double turn = (Math.atan2(dy, dx) + Math.PI * 2) % (Math.PI * 2);
             double off = Math.abs(turn % (Math.PI / 3) - Math.PI / 6);
             boolean arm = d * Math.sin(Math.PI / 6 - off) < 0.8;
-            h.set(x, y, 101, d > 5.3 ? DARK : arm ? IRON : "minecraft:gray_concrete");
+            String back = d > 5.3 ? DARK : arm ? IRON : "minecraft:black_concrete";
+            h.set(x, y, 101 + shear(x), back);
+            // Where the next column west stands a block further north, its back row is closed too.
+            if (x > 163 && shear(x - 1) != shear(x)) h.set(x, y, 101 + shear(x - 1), back);
             String front = null;
-            if (d > 5.3) front = new String[]{ORANGE, PLATE, WARM + "[facing=south,across=false]", PLATE}[(int) Math.floor(turn * 24 / (Math.PI * 2) + 0.5) % 4];
+            if (d > 5.3) front = ORANGE;                                 // one unbroken rim: that is what makes her a wheel
             else if (d < 2.0) front = "minecraft:yellow_concrete";
-            else if (arm) front = d > 3.6 && d < 4.6 ? "allclear:light_strip_warm_white[facing=south,across=true]" : PLATE;
-            else if (d > 4.4) front = ORANGE;
-            if (front != null) h.set(x, y, 102, front);
+            else if (d < 2.8) front = WARM + "[facing=south,across=true]";
+            else if (arm) front = PLATE;
+            if (front != null) h.set(x, y, 102 + shear(x), front);
         }
         for (int i = 0; i < 12; i++) {
-            double a = i * Math.PI / 6 + Math.PI / 12;
-            if (i % 2 == 0) h.set(170 + (int) Math.round(Math.cos(a) * 5.8), 79 + (int) Math.round(Math.sin(a) * 5.8), 103, "minecraft:grindstone[face=wall,facing=south]");
-            else h.set(170 + (int) Math.round(Math.cos(a) * 7.1), 79 + (int) Math.round(Math.sin(a) * 7.1), 101, DARK).set(170 + (int) Math.round(Math.cos(a) * 7.1), 79 + (int) Math.round(Math.sin(a) * 7.1), 102, "minecraft:grindstone[face=wall,facing=south]");
+            double a = i * Math.PI / 6 + Math.PI / 12, r = i % 2 == 0 ? 5.8 : 7.1;
+            int x = 170 + (int) Math.round(Math.cos(a) * r), y = 79 + (int) Math.round(Math.sin(a) * r);
+            h.set(x, y, (i % 2 == 0 ? 102 : 101) + shear(x), i % 2 == 0 ? ORANGE : DARK);     // something to hang on
+            h.set(x, y, (i % 2 == 0 ? 103 : 102) + shear(x), "minecraft:grindstone[face=wall,facing=south]");
         }
         for (int i = 0; i < 6; i++) {
             double a = i * Math.PI / 3;
             wheel(h, 170 + (int) Math.round(Math.cos(a) * 3.4), 79 + (int) Math.round(Math.sin(a) * 3.4), i);
-            h.set(170 + (int) Math.round(Math.cos(a + Math.PI / 6) * 3.6), 79 + (int) Math.round(Math.sin(a + Math.PI / 6) * 3.6), 102, "minecraft:grindstone[face=wall,facing=south]");
+            int x = 170 + (int) Math.round(Math.cos(a + Math.PI / 6) * 3.6);
+            h.set(x, 79 + (int) Math.round(Math.sin(a + Math.PI / 6) * 3.6), 102 + shear(x), "minecraft:grindstone[face=wall,facing=south]");
         }
         h.set(170, 79, 103, "create:brass_casing|minecraft:gold_block");
     }
 
     private static void wheel(Kit h, int x, int y, int i) {
-        h.set(x, y, 102, IRON).set(x, y, 103, WHEEL + "[facing=south,axis_along_first=" + (i % 2 == 0) + "]|minecraft:stonecutter");
+        h.set(x, y, 102 + shear(x), IRON).set(x, y, 103 + shear(x), WHEEL + "[facing=south,axis_along_first=" + (i % 2 == 0) + "]|minecraft:stonecutter");
     }
 
     // ---------------------------------------------------------------- the great door
@@ -285,7 +299,78 @@ public final class DriveHall {
         h.set(185, 70, 107, "create:orange_toolbox[facing=west]").set(181, 70, 104, "minecraft:grindstone[face=floor,facing=west]");
         // The one lever, in plain sight from the west door.
         h.fill(181, 70, 109, 181, 70, 110, IRON).fill(181, 71, 110, 181, 72, 110, DARK);
-        Works.lever(Kit.at(b, 181, 70, 109, Direction.WEST), DOOR, "THE GREAT DOOR/PULL TO DRAW/THE BOLT", false, How.FLIP);
+        Works.lever(Kit.at(b, 181, 70, 109, Direction.WEST), DOOR, "", false, How.FLIP);
+        h.fill(181, 73, 109, 181, 74, 109, DARK);
+        Lights.sign(Kit.at(b, 180, 73, 109, Direction.WEST), "THE GREAT DOOR/PULL");
+        Lights.lamp(Kit.at(b, 180, 74, 109, Direction.WEST), Lamp.BULKHEAD, 0);
+    }
+
+    // ---------------------------------------------------------------- the winch's check
+
+    /** P3-door: one click lights the door's lamps, draws the bolt and drops the counterweight; a second puts all back. */
+    public static void checks(java.util.Map<String, java.util.function.Supplier<CradleLab.Check>> to) {
+        to.put("P3-door", () -> new CradleLab.Check() {
+            private BlockPos o;
+            private String off, on;
+
+            private BlockPos at(CradleLab lab, int x, int y, int z) { return o.offset(x, y, z).subtract(lab.at); }
+
+            @Override
+            public void start(CradleLab lab) {
+                o = lab.at.atY(0).offset(-144, 0, -80);
+                BlockPos a = at(lab, 147, 0, 89), z = at(lab, 193, 0, 143);
+                lab.hold(a.getX(), a.getZ(), z.getX(), z.getZ());
+            }
+
+            /** The door's lamps, the lever's lamp, the bolt and the counterweight, as one line each. */
+            private String seen(CradleLab lab) {
+                var spots = new java.util.ArrayList<int[]>();
+                for (int z : new int[]{110, 122}) for (int y : new int[]{72, 76, 80}) spots.add(new int[]{187, y, z});
+                for (int z = 113; z <= 119; z += 2) spots.add(new int[]{187, 82, z});
+                spots.add(new int[]{180, 72, 109});
+                for (int z = 111; z <= 121; z++) spots.add(new int[]{187, 81, z});
+                for (int y = 71; y <= 83; y++) spots.add(new int[]{183, y, 108});
+                StringBuilder s = new StringBuilder();
+                for (int[] p : spots) {
+                    s.append(lab.level.getBlockState(o.offset(p[0], p[1], p[2]))).append(';');
+                }
+                return s.toString();
+            }
+
+            private void click(CradleLab lab) {
+                BlockPos r = at(lab, 180, 71, 109);
+                lab.use(r.getX(), r.getY(), r.getZ(), Direction.UP);
+            }
+
+            @Override
+            public String tick(CradleLab lab, int t) {
+                BlockPos a = o.offset(147, 0, 89), z = o.offset(193, 0, 143);
+                if (t == 1) {
+                    CradleControls.turn(lab.level, DOOR, false, BlockPos.ZERO, null);
+                    for (int cx = a.getX() >> 4; cx <= z.getX() >> 4; cx++) for (int cz = a.getZ() >> 4; cz <= z.getZ() >> 4; cz++)
+                        CradleRooms.room(Builder.live(lab.level, new BoundingBox(cx << 4, lab.level.getMinBuildHeight(), cz << 4, (cx << 4) + 15, lab.level.getMaxBuildHeight() - 1, (cz << 4) + 15), o, Rotation.NONE), "P3");
+                }
+                if (t == 60) {
+                    off = seen(lab);
+                    click(lab);
+                }
+                if (t == 100) {
+                    on = seen(lab);
+                    click(lab);
+                }
+                if (t < 140) return null;
+                String[] was = off.split(";"), now = on.split(";"), back = seen(lab).split(";");
+                int lamps = 0, bolts = 0, weight = 0;
+                for (int i = 0; i < was.length; i++) if (!was[i].equals(now[i])) {
+                    if (i < 11) lamps++;
+                    else if (i < 22) bolts++;
+                    else weight++;
+                }
+                for (int cx = a.getX() >> 4; cx <= z.getX() >> 4; cx++) for (int cz = a.getZ() >> 4; cz <= z.getZ() >> 4; cz++) lab.level.setChunkForced(cx, cz, false);
+                String s = lamps + " of 11 lamps, " + bolts + " of 11 bolt blocks, " + weight + " counterweight blocks changed; " + (String.join(";", back).equals(String.join(";", was)) ? "back as before" : "NOT back as before");
+                return (lamps == 11 && bolts == 11 && weight > 0 && String.join(";", back).equals(String.join(";", was)) ? "PASS " : "FAIL ") + s;
+            }
+        });
     }
 
     // ---------------------------------------------------------------- the defended front
@@ -320,7 +405,7 @@ public final class DriveHall {
     private static void platform(Builder b, Kit h) {
         for (int x = 152; x <= 164; x++) for (int z = 124; z <= 137; z++) {
             boolean edge = x == 164 || z == 124;
-            h.set(x, 70, z, edge ? ((x + z) % 2 == 0 ? "minecraft:yellow_concrete" : "minecraft:black_concrete") : z == 127 || z == 133 ? "minecraft:polished_deepslate" : DARK);
+            h.set(x, 70, z, edge ? ((x + z) % 4 == 0 ? "minecraft:yellow_concrete" : DARK) : z == 127 || z == 133 ? "minecraft:polished_deepslate" : DARK);
         }
         for (int z = 129; z <= 131; z++) h.set(165, 70, z, "allclear:hull_plate_dark_stairs[facing=west]");
         // Rails on the deck and two flat wagons.
@@ -379,7 +464,7 @@ public final class DriveHall {
 
     private static void guardPost(Kit h) {
         for (int x = 152; x <= 156; x++) for (int z = 104; z <= 109; z++) {
-            h.set(x, 73, z, x == 152 || x == 156 || z == 104 || z == 109 ? ORANGE : DARK_SLAB + "[type=bottom]");
+            h.set(x, 73, z, (x == 152 || x == 156) && (z == 104 || z == 109) ? ORANGE : x == 152 || x == 156 || z == 104 || z == 109 ? DARK : DARK_SLAB + "[type=bottom]");
             boolean post = (x == 152 || x == 156) && (z == 104 || z == 109);
             if (z == 109 || x == 156) h.set(x, 70, z, post ? ORANGE : DARK).set(x, 71, z, post ? GIRDER : "minecraft:glass_pane").set(x, 72, z, post ? GIRDER : PLATE);
             else if (z == 104) h.fill(x, 70, z, x, 72, z, x % 3 == 0 ? GIRDER : PLATE);
@@ -390,7 +475,9 @@ public final class DriveHall {
         // The desk: visitor book, the gate book, the guard's novel, a lamp.
         for (int x = 153; x <= 155; x++) h.set(x, 70, 108, DARK_SLAB + "[type=top]");
         h.lectern(155, 70, 108, Direction.NORTH, written("Gate book", "G.A.", "3 April: 41 out, 7 in. B. Kuipers, gate.\n\n25 May, 09:40: 7 out, 1 dog. Lights off. G.A."));
-        h.lectern(153, 70, 105, Direction.SOUTH, new ItemStack(Items.WRITABLE_BOOK));
+        h.lectern(153, 70, 105, Direction.SOUTH, written("Visitor book", "Gate", "4 April. Gudrun Asplund. Visitors: none. Reason for visit: work.",
+                "18 April. Ioan Prys. Came to see a cavern. Stayed.", "29 April. Sefa. One dog. Would not sign.", "3 May. Tibor. Supper at six. Visitors welcome.",
+                "13 May. jun. i signed so the page has something on it.", "25 May. Gudrun Asplund. Out: seven. Lights checked."));
         h.lay(154, 71, 108, "minecraft:book", 1).lay(153, 71, 108, "minecraft:paper", 3);
         h.set(152, 71, 108, "supplementaries:candle_holder_orange[candles=1,face=floor,lit=true]|minecraft:orange_candle[lit=true]");
         h.set(154, 70, 107, "create:orange_seat|" + DARK_SLAB).set(155, 70, 105, "create:orange_toolbox[facing=south]");
@@ -399,10 +486,10 @@ public final class DriveHall {
         Lights.sign(h.to(154, 72, 110), "GATE/ALL VISITORS/SIGN THE BOOK");
     }
 
-    private static ItemStack written(String title, String author, String text) {
+    private static ItemStack written(String title, String author, String... pages) {
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
         book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(title), author, 0,
-                List.of(Filterable.passThrough(Component.literal(text))), true));
+                java.util.Arrays.stream(pages).map(p -> Filterable.passThrough((Component) Component.literal(p))).toList(), true));
         return book;
     }
 
@@ -422,7 +509,7 @@ public final class DriveHall {
         }
         // Spare tyres, stacked.
         for (int y = 70; y <= 72; y++) h.set(186, y, 98, "minecraft:black_wool").set(187, y, 98, "minecraft:gray_wool");
-        h.fill(186, 70, 99, 186, 71, 99, "minecraft:black_wool").set(185, 70, 98, "minecraft:gray_wool");
+        h.set(186, 70, 99, DRUM).set(185, 70, 98, CARTON);
         Props.draw("workbench", Kit.at(b, 188, 70, 103, Direction.WEST), 2);
         Props.draw("parts-bins", Kit.at(b, 170, 70, 94, Direction.SOUTH), 2);
         h.set(179, 70, 99, "create:orange_toolbox[facing=south]").set(180, 70, 99, "minecraft:anvil[facing=east]").set(183, 70, 101, SEAT);
@@ -453,7 +540,7 @@ public final class DriveHall {
         // The goal, chalked on the wall: posts, bar and net.
         for (int x = 178; x <= 186; x++) for (int y = 70; y <= 74; y++) {
             boolean frame = x == 178 || x == 186 || y == 74;
-            h.fill(x, y, 137, x, y, 138, "minecraft:air").set(x, y, 139, frame ? "minecraft:white_concrete" : (x + y) % 2 == 0 ? "minecraft:light_gray_concrete" : DARK);
+            h.fill(x, y, 137, x, y, 138, "minecraft:air").set(x, y, 139, frame ? "minecraft:white_concrete" : x % 2 == 0 ? "minecraft:gray_concrete" : DARK);
         }
         h.lay(181, 70, 135, "minecraft:slime_ball", 2);
         for (int x : new int[]{180, 184}) Lights.lamp(Kit.at(b, x, 72, 138, Direction.NORTH), Lamp.BULKHEAD, 0);
