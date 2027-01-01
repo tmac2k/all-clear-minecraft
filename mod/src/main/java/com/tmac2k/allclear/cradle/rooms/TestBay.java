@@ -134,7 +134,7 @@ public final class TestBay {
         for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
             int far = Math.max(Math.abs(dx), Math.abs(dz)), both = Math.abs(dx) + Math.abs(dz);
             if (far <= 2 && both < 4) c.set(116 + dx, 108, 133 + dz, "createdeco:industrial_iron_trapdoor[half=top,open=false,facing=north]|minecraft:iron_trapdoor[half=top]");
-            else if (both < 6) c.set(116 + dx, 109, 133 + dz, STEEL).set(116 + dx, 110, 133 + dz, SLAB + "[type=bottom]");
+            else if (both < 6) c.fill(116 + dx, 109, 133 + dz, 116 + dx, 111, 133 + dz, STEEL).set(116 + dx, 112, 133 + dz, BLACK);
         }
         // Beams and lamps under the roof.
         for (int z : new int[]{129, 137}) c.fill(113, 107, z, 119, 107, z, PLATE);
@@ -144,7 +144,7 @@ public final class TestBay {
         c.fill(113, 99, 127, 119, 99, 139, "minecraft:smooth_stone");
         for (int x = 113; x <= 119; x++) for (int z = 129; z <= 137; z++) {
             int far = Math.abs(x - 116) + Math.abs(z - 133);
-            if (far <= 4) c.set(x, 99, z, far == 4 || (x * 5 + z * 3) % 7 == 0 ? CRACKED : SOOT);
+            if (far <= 3) c.set(x, 99, z, far == 3 || (x * 5 + z * 3) % 7 == 0 ? CRACKED : SOOT);
         }
         for (int x : new int[]{113, 118}) for (int z : new int[]{128, 138}) c.set(x, 99, z, LAMP);
         // Soot up the east wall, one tall flame of it.
@@ -165,6 +165,7 @@ public final class TestBay {
         for (int z : new int[]{130, 134, 138}) c.set(112, 106, z, ORANGE);
         // The long slot, scorched round its middle.
         c.fill(112, 101, 127, 112, 102, 138, GLASS);
+        c.fill(112, 101, 127, 112, 104, 129, GLASS);          // taller at the corner: the engine shows from the front door
         c.set(112, 103, 132, BLACK).set(112, 103, 133, BLACK).set(112, 103, 134, SOOT).set(112, 100, 133, BLACK).set(112, 100, 134, BLACK);
         // Its thickness: two ribs, a hood over the slot, the bench under it.
         c.fill(111, 100, 139, 111, 103, 139, ORANGE);
@@ -186,8 +187,8 @@ public final class TestBay {
         // The drill motor, hung nose down over what it did to the floor.
         c.set(116, 103, 133, "create:fluid_tank|minecraft:copper_block").set(116, 102, 133, "create:fluid_tank|minecraft:copper_block");
         c.set(116, 101, 133, "create:mechanical_drill[facing=down]|minecraft:pointed_dripstone[vertical_direction=down]");
-        c.set(115, 102, 133, "create:cogwheel[axis=x]|minecraft:lightning_rod[facing=west]").set(117, 102, 133, "minecraft:lightning_rod[facing=east]");
-        c.set(116, 103, 132, "allclear:hull_vent[facing=north]").set(116, 103, 134, "allclear:hull_vent[facing=south]");
+        // Its body: a fat copper drum, three wide, lit from above and from the crater.
+        c.fill(115, 103, 132, 117, 103, 134, "minecraft:waxed_copper_block").fill(115, 102, 133, 117, 102, 133, "minecraft:waxed_cut_copper").fill(116, 102, 132, 116, 102, 134, "minecraft:waxed_cut_copper");
         c.set(116, 105, 133, LAMP).set(115, 104, 133, LAMP).set(117, 104, 133, LAMP);
         // The crater: the floor is gone under the nozzle.
         int[][] hole = {{115, 132}, {115, 133}, {115, 134}, {116, 132}, {116, 133}, {116, 134}, {117, 132}, {117, 133}, {117, 134}, {116, 131}, {117, 135}};
@@ -195,7 +196,7 @@ public final class TestBay {
             c.set(h[0], 99, h[1], AIR);
             c.set(h[0], 98, h[1], (h[0] + h[1]) % 3 == 0 ? CRACKED : BLACK);
         }
-        c.set(116, 98, 133, "minecraft:magma_block");
+        c.set(116, 98, 133, "minecraft:shroomlight").set(116, 99, 131, DARKSLAB + "[type=bottom]");
     }
 
     // ---------------------------------------------------------------- the finds and the cell's ends
@@ -292,7 +293,7 @@ public final class TestBay {
     // ---------------------------------------------------------------- outside
 
     private static void outside(Builder b, Kit c) {
-        ControlTower.frontDoor(Kit.at(b, 110, 100, 122, Direction.NORTH), "TEST BAY");
+        ControlTower.frontDoor(Kit.at(b, 110, 100, 122, Direction.NORTH), "TEST BAY/ENGINE TESTS");
         // Buttresses against the blast, on the cell's outer side.
         for (int z : new int[]{126, 130, 136, 140}) {
             c.fill(121, 99, z, 121, 104, z, STEEL).set(121, 105, z, ORANGE).set(121, 106, z, DARKSLAB + "[type=bottom]");
