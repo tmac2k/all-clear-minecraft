@@ -199,7 +199,7 @@ public final class Tunneler {
         // The back wall and its window; the front wall, its window, and the header the ceiling's note hangs on.
         for (int w = -2; w <= 2; w++) {
             boolean pane = Math.abs(w) < 2;
-            k.set(-7, 6, w, PLATE);
+            k.set(-7, 6, w, pane ? ORANGE : PLATE);
             k.set(-7, 7, w, pane ? "minecraft:glass_pane" : PLATE);
             k.set(-2, 6, w, pane ? "minecraft:glass_pane" : PLATE);
             k.set(-2, 7, w, pane ? ORANGE : PLATE);

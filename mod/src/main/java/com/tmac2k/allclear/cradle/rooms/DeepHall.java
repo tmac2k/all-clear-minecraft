@@ -260,8 +260,8 @@ public final class DeepHall {
         for (int z = 98; z <= 122; z += 4) h.set(170, -43, z, "allclear:light_strip_orange[facing=up,across=true]");
         // Its south end: two work lamps and whose place it is.
         for (int x : new int[]{163, 177}) Lights.lamp(h.to(x, -40, 125), Lamp.STAND, 0);
-        h.fill(173, -40, 125, 175, -39, 125, DARK).fill(173, -38, 125, 175, -38, 125, ORANGE);
-        Lights.sign(h.to(174, -39, 126), "DUMPLING/PARKS HERE");
+        h.set(175, -40, 125, ORANGE);
+        Lights.sign(h.to(175, -40, 126), "DUMPLING/PARKS HERE");
         // Where the nose stops.
         h.fill(167, -41, 125, 173, -41, 125, "minecraft:yellow_concrete");
     }
