@@ -124,7 +124,7 @@ public final class TestBay {
         for (int z : new int[]{128, 137}) c.fill(120, 101, z, 120, 102, z + 1, GLASS);
         // The way in from the north, and the one to the store behind. Glass beside it, so the stand shows from the front door.
         for (int z : new int[]{126, 140}) c.fill(114, 100, z, 117, 103, z, STEEL).fill(114, 103, z, 117, 103, z, ORANGE).air(115, 100, z, 116, 102, z);
-        c.fill(112, 101, 126, 113, 103, 126, GLASS).fill(118, 101, 126, 119, 103, 126, GLASS);
+        c.fill(112, 101, 126, 114, 104, 126, GLASS).fill(118, 101, 126, 119, 103, 126, GLASS);
         sign(b, 115, 103, 125, Direction.NORTH, "TEST CELL");
         sign(b, 116, 103, 125, Direction.NORTH, "GLASSES ON");
         // Roof, its rim, and the round hole with a grille under a chimney collar.
@@ -189,6 +189,7 @@ public final class TestBay {
         c.set(116, 101, 133, "create:mechanical_drill[facing=down]|minecraft:pointed_dripstone[vertical_direction=down]");
         // Its body: a fat copper drum, three wide, lit from above and from the crater.
         c.fill(115, 103, 132, 117, 103, 134, "minecraft:waxed_copper_block").fill(115, 102, 133, 117, 102, 133, "minecraft:waxed_cut_copper").fill(116, 102, 132, 116, 102, 134, "minecraft:waxed_cut_copper");
+        c.set(115, 104, 131, LAMP).set(117, 104, 131, LAMP);          // shining out at the front door
         c.set(116, 105, 133, LAMP).set(115, 104, 133, LAMP).set(117, 104, 133, LAMP);
         // The crater: the floor is gone under the nozzle.
         int[][] hole = {{115, 132}, {115, 133}, {115, 134}, {116, 132}, {116, 133}, {116, 134}, {117, 132}, {117, 133}, {117, 134}, {116, 131}, {117, 135}};
