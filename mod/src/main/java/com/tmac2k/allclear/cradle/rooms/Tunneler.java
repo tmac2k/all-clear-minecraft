@@ -76,21 +76,21 @@ public final class Tunneler {
         int flip = faces == Direction.WEST || faces == Direction.NORTH ? 1 : 0;
         if (dressed) body(k);
         // A body on her back: the springs stiffer by as much, or she sits down on them and cannot pull.
-        parts(b, k, flip, dressed ? 12 : 10);
+        parts(b, k, flip, 10);
         // The recipe's own glue, then one more box for what of the body stands outside it.
         glue(b, -7, 1, -3, 9, CY + 4, 3);
         glue(b, 10, CY - 5, -5, 11, CY + 5, 5);
         for (int u : new int[]{-6, 8}) glue(b, u, CY, -6, u, CY, 6);
         for (int w : new int[]{-6, 6}) glue(b, -7, CY, w, 12, CY, w);
         // Row by row inside the round of the bore, so that no rock of it is ever taken along; then each row to the next.
-        if (dressed) for (int v = 3; v <= CY + 5; v++) {
+        if (dressed) for (int v = 3; v <= CY + 4; v++) {
             glue(b, -7, v, -across(v), 9, v, across(v));
-            if (v < CY + 5) glue(b, -7, v, -across(v + 1), 9, v + 1, across(v + 1));
+            if (v < CY + 4) glue(b, -7, v, -across(v + 1), 9, v + 1, across(v + 1));
         }
     }
 
     /** Half the width of the body at a height: a whole cell inside the round of the bore (6.3), sideways and up, or it wedges. */
-    private static int across(int v) { return v <= CY + 1 ? 5 : v <= CY + 3 ? 4 : v == CY + 4 ? 3 : 1; }
+    private static int across(int v) { return v <= CY + 2 ? 4 : v == CY + 3 ? 3 : 2; }
 
     private static void glue(Builder b, int u0, int v0, int w0, int u1, int v1, int w1) {
         BlockPos p = lab(u0, v0, w0), q = lab(u1, v1, w1);
@@ -151,20 +151,20 @@ public final class Tunneler {
     /** The hull's bands, what you see between them, and the driver's cabin on the counterweight. Alike left and right. */
     private static void body(Kit k) {
         // Four hoops over the top half, open between.
-        for (int u : new int[]{-7, -2, 4, 9}) for (int v = 3; v <= CY + 5; v++) for (int w = -across(v); w <= across(v); w++) {
+        for (int u : new int[]{-7, -2, 4, 9}) for (int v = 3; v <= CY + 4; v++) for (int w = -across(v); w <= across(v); w++) {
             // Only the rim: the ends of each row, and what the row above does not cover.
-            if (v < CY + 5 && Math.abs(w) < across(v) && Math.abs(w) < across(v + 1)) continue;
+            if (v < CY + 4 && Math.abs(w) < across(v) && Math.abs(w) < across(v + 1)) continue;
             boolean orange = u == -7 || u == 4 || u == 9 && (v + w & 1) == 0;
             k.set(u, v, w, orange ? ORANGE : PLATE);
         }
         // Stringers between the hoops, and the spine with its lamps.
         for (int u = -6; u <= 8; u++) {
             if (u == -2 || u == 4) continue;
-            for (int w : new int[]{-3, 3}) k.set(u, CY + 4, w, WHITE);
+            for (int w : new int[]{-2, 2}) k.set(u, CY + 4, w, WHITE);
             for (int w : new int[]{-4, 4}) k.set(u, CY + 2, w, u % 3 == 0 ? ORANGE : WHITE);
-            k.set(u, CY + 5, 0, u == 0 ? LAMP : u % 3 == 0 ? GLOW : DARK);
+            k.set(u, CY + 4, 0, u == 0 ? LAMP : u % 3 == 0 ? GLOW : DARK);
         }
-        for (int u : new int[]{-2, 4}) for (int w : new int[]{-5, 5}) k.set(u, CY + 1, w, GLOW);
+        for (int u : new int[]{-2, 4}) for (int w : new int[]{-4, 4}) k.set(u, CY + 1, w, GLOW);
         // The engines' chimneys: two pairs up from the floor engines.
         for (int u : new int[]{1, 7}) for (int w : new int[]{-1, 1}) {
             k.fill(u, 3, w, u, CY + 1, w, BARS);
@@ -416,7 +416,6 @@ public final class Tunneler {
         to.put("dumpling-parked", Parked::new);
         to.put("dumpling", () -> new Drive(Rotation.NONE, 20));
         to.put("dumpling-turned", () -> new Drive(Rotation.CLOCKWISE_90, 8));
-        for (int v = 1; v <= 4; v++) { int vv = v; to.put("bal" + v, () -> { var d = new Drive(Rotation.NONE, 12); d.variant = vv; return d; }); }
         to.put("dumpling-turned-back",() -> new Drive(Rotation.COUNTERCLOCKWISE_90, 8));
     }
 
@@ -519,14 +518,6 @@ public final class Tunneler {
                     new CradleViews.Eye("2-side", at(182, -40, 108), at(170, -36, 107)),
                     new CradleViews.Eye("3-cabin", at(170, -34, 113), at(170, -33, 109)),
                     new CradleViews.Eye("4-back-left", at(160, -40, 125), at(170, -36, 110))), Path.of("views"));
-            var getMass = Class.forName("dev.ryanhcode.sable.physics.config.block_properties.PhysicsBlockPropertyHelper").getMethod("getMass", net.minecraft.world.level.BlockGetter.class, BlockPos.class, BlockState.class);
-            var heavy = new java.util.TreeMap<String, Double>();
-            for (int dx : new int[]{0, BARE}) for (BlockPos q : BlockPos.betweenClosed(at(163 + dx, -43, 95), at(177 + dx, -29, 118))) {
-                BlockState s = lab.level.getBlockState(q);
-                if (!s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.DEEPSLATE)) heavy.merge(id(lab.level, q), (dx == 0 ? 1 : -1) * (double) getMass.invoke(null, lab.level, q, s), Double::sum);
-            }
-            heavy.values().removeIf(v -> Math.abs(v) < 0.01);
-            CradleLab.say("NOTE body's weight: " + heavy);
             String full = weigh(0), bare = weigh(BARE);
             return done((bad.isEmpty() ? "PASS " : "FAIL " + bad + "; ") + drawn.size() + " blocks drawn; dressed " + full + "; bare recipe " + bare);
         }
@@ -573,7 +564,6 @@ public final class Tunneler {
         private Vec3 from;
         private double last = -99, stopped, far;
         private int parked, began;
-        int variant;
 
         Drive(Rotation site, int want) {
             super(site);
@@ -596,18 +586,7 @@ public final class Tunneler {
             if (t == 1) {
                 quiet();
                 hall(0);
-                if (variant == 0) Tunneler.draw(builder(origin));
-                else {
-                    Builder b = builder(origin);
-                    Tunneler.draw(b, false);
-                    Kit k = Kit.at(b, X, Y, Z, Direction.EAST);
-                    k.set(-4, 6, -1, "minecraft:lever[face=floor,facing=east,powered=false]").works(-4, 6, -1, SWITCH, CradleControls.How.FLIP);
-                    // rear: on the counterweight. mid: on the floor amidships.
-                    int rear = variant == 1 ? 10 : variant == 2 ? 30 : 0, mid = variant == 3 ? 10 : variant == 4 ? 30 : 0;
-                    for (int u = -7; u <= -5; u++) for (int w = -2; w <= 2; w++) { if (rear > 0) { k.set(u, 6, w, "minecraft:stone"); rear--; } if (rear > 0) { k.set(u, 7, w, "minecraft:stone"); rear--; } }
-                    for (int u = 2; u <= 6; u++) for (int v = 3; v <= 5; v++) for (int w : new int[]{-2, 2}) if (mid > 0) { k.set(u, v, w, "minecraft:stone"); mid--; }
-                    glue(b, -7, 2, -2, 8, 7, 2);
-                }
+                Tunneler.draw(builder(origin));
             }
             if (t == 100) {
                 var had = new ArrayList<Object>(SkiffPilot.subLevels(lab.level));
