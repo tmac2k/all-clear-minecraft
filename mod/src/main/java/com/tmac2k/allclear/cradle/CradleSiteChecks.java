@@ -128,6 +128,7 @@ public final class CradleSiteChecks {
     public static final class Walk extends Site {
         private int since;
         private String site;
+        private java.util.List<BlockPos> levers;
 
         @Override
         void meddle(CradleLab lab) {}
@@ -143,6 +144,17 @@ public final class CradleSiteChecks {
                 return null;
             }
             if (t < since + 100) return null;
+            // Then everything a hand can switch on in the Works rooms at once: how much force must the dam give?
+            if (levers == null) {
+                levers = new java.util.ArrayList<>();
+                for (var c : CradlePlan.CARDS.values()) if (c.id().startsWith("W")) {
+                    var b = c.box();
+                    levers.addAll(CradleControls.switches(lab.level, net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(d.origin.offset(new BlockPos(b.x0() - 1, b.y0() - 4, b.z0() - 1).rotate(d.rotation)), d.origin.offset(new BlockPos(b.x1() + 1, b.y1() + 1, b.z1() + 1).rotate(d.rotation)))));
+                }
+                levers.removeIf(p -> CradleControls.howAt(lab.level, p) != CradleControls.How.FLIP);
+                for (BlockPos p : levers) CradleControls.turn(lab.level, CradleControls.idAt(lab.level, p), true, p, null);
+            }
+            if (t < since + 700) return null;
             StringBuilder out = new StringBuilder();
             boolean good = true;
             for (var p : CradlePlan.PORTS) if (p.kind() == CradlePlan.Kind.SHAFT) {
@@ -159,6 +171,8 @@ public final class CradleSiteChecks {
                     out.append(" | z ").append(z).append(' ').append(lab.level.getBlockState(q.offset(lab.at))).append(' ').append(lab.be(q.getX(), q.getY(), q.getZ()) == null ? "no insides" : lab.tag(q.getX(), q.getY(), q.getZ()).toString());
                 }
             }
+            out.append("; ").append(levers.size()).append(" switches on");
+            for (BlockPos p : levers) CradleControls.turn(lab.level, CradleControls.idAt(lab.level, p), false, p, null);
             for (ChunkPos c : chunks) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) lab.level.setChunkForced(c.x + dx, c.z + dz, false);
             BlockPos hall = d.origin.offset(new BlockPos(40, 70, 116).rotate(d.rotation));
             return (good ? "PASS" : "FAIL") + " walk: hall between the rooms at " + hall.toShortString() + out + "; " + site;
