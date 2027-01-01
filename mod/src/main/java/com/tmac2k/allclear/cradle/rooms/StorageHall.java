@@ -169,7 +169,7 @@ public final class StorageHall {
         c.fill(132, 112, 137, 140, 112, 138, ORANGE);
         c.set(136, 111, 137, STEEL);
         for (int x : new int[]{135, 137}) c.set(x, 111, 137, CHAIN);
-        c.fill(135, 110, 137, 137, 110, 137, PANEL);
+        c.fill(135, 109, 137, 137, 110, 137, CARTON);
     }
 
     // ---------------------------------------------------------------- the loading dock
@@ -182,18 +182,21 @@ public final class StorageHall {
         for (int x = 125; x <= 130; x++) for (int y = 100; y <= 104; y++) c.shows(x, y, 122, "T3:roller", SHUTTER, AIR);
         c.fill(124, 99, 123, 131, 99, 126, "minecraft:smooth_stone").fill(124, 99, 127, 131, 99, 127, YELLOW).fill(131, 99, 123, 131, 99, 127, YELLOW);
         // Wendell's forklift, nose to the door, one fork a little bent.
-        c.fill(126, 100, 125, 127, 100, 126, ORANGE).fill(126, 101, 126, 127, 101, 126, STEEL);
-        c.set(126, 101, 125, "bits_n_bobs:orange_chair[facing=south]|allclear:hull_plate_dark_slab").set(127, 101, 125, "minecraft:lever[face=floor,facing=north]");
+        c.fill(126, 100, 125, 127, 100, 126, ORANGE).fill(126, 101, 126, 127, 102, 126, BARS);
+        c.set(126, 101, 125, "bits_n_bobs:orange_chair[facing=south]|allclear:hull_plate_dark_slab").set(127, 101, 125, "minecraft:end_rod[facing=up]");
         c.fill(126, 100, 124, 127, 102, 124, "create:metal_girder[axis=y]|minecraft:iron_bars");
         c.fill(126, 100, 123, 127, 100, 123, "createdeco:industrial_iron_trapdoor[half=bottom,open=false,facing=north]|minecraft:iron_trapdoor[half=bottom]");
-        for (int z : new int[]{125, 126}) c.set(125, 100, z, "minecraft:polished_blackstone_button[face=wall,facing=west]").set(128, 100, z, "minecraft:polished_blackstone_button[face=wall,facing=east]");
-        c.set(126, 102, 126, "minecraft:lantern");
+        for (int z : new int[]{125, 126}) c.set(125, 100, z, "createdeco:industrial_iron_trapdoor[half=bottom,open=true,facing=west]|minecraft:iron_trapdoor[half=bottom,open=true,facing=west]")
+                .set(128, 100, z, "createdeco:industrial_iron_trapdoor[half=bottom,open=true,facing=east]|minecraft:iron_trapdoor[half=bottom,open=true,facing=east]");
+        // A cage over the driver, with a lamp on it.
+        c.fill(126, 103, 125, 127, 103, 126, DARKSLAB + "[type=top]").set(126, 104, 126, "minecraft:lantern");
+
         // Deliveries nobody has unpacked.
         c.fill(130, 100, 123, 130, 101, 123, CARTON).set(129, 100, 123, BOUND).set(124, 100, 123, CASE).set(124, 101, 123, CASE).set(124, 100, 124, SACK);
         // The lever, on its own post by the way in.
         c.fill(132, 99, 124, 134, 99, 126, YELLOW);
         c.set(132, 100, 125, ORANGE).set(132, 101, 125, "minecraft:lever[face=floor,facing=south]").works(132, 101, 125, "T3:roller", How.FLIP);
-        Lights.sign(c.to(132, 101, 123), "ROLLER DOOR/LEVER");
+        Lights.sign(c.to(132, 101, 123), "ROLLER DOOR/PULL THE LEVER");
         Lights.sign(c.to(132, 102, 123), "LOAD SLOWLY/THE WALL HAS/HAD ENOUGH/G.A.");
         Lights.sign(c.to(127, 106, 123), "LOADING DOCK");
     }
@@ -225,8 +228,9 @@ public final class StorageHall {
         Works.drawer(Kit.at(b, 148, 100, 123, Direction.WEST), 2, false);
         Works.drawer(Kit.at(b, 148, 101, 123, Direction.WEST), 4, false);
         c.set(148, 100, 124, PLATE).set(148, 101, 124, "supplementaries:globe_sepia[facing=west]|minecraft:flower_pot");
-        Props.draw("clock", Kit.at(b, 141, 100, 123, Direction.SOUTH), 1);
+        c.fill(141, 100, 123, 141, 101, 123, STEEL).set(141, 102, 123, "create:cuckoo_clock[facing=south]|minecraft:stripped_oak_log");
         c.set(147, 102, 123, "minecraft:air");
+        Lights.note(c.to(147, 102, 123), "WHITE BISHOP/IN THE PENCIL/TIN. WHY?");
         Lights.sign(c.to(146, 102, 123), "COUNT TWICE/SIGN ONCE");
     }
 
@@ -242,8 +246,9 @@ public final class StorageHall {
         thing(c, 147, 101, 143, "minecraft:white_dye", 0, "Bubble wrap: every bubble popped, in rows");
         // The sheet of it, on its roll, hanging down.
         c.set(146, 102, 144, "minecraft:end_rod[facing=east]").set(145, 102, 144, "minecraft:end_rod[facing=east]");
-        c.fill(145, 101, 144, 146, 101, 144, "minecraft:white_stained_glass_pane[east=true,west=true]");
+        c.fill(145, 100, 144, 146, 101, 144, "minecraft:white_stained_glass_pane[east=true,west=true]");
         Lights.sign(c.to(144, 103, 144).turned(net.minecraft.world.level.block.Rotation.CLOCKWISE_180), "PACKING");
+        Lights.note(c.to(147, 102, 144).turned(net.minecraft.world.level.block.Rotation.CLOCKWISE_180), "BUBBLE WRAP/ALL POPPED/IN ROWS");
         c.fill(148, 100, 143, 148, 101, 144, CARTON).set(148, 100, 142, BOUND);
         Props.draw("scales", Kit.at(b, 141, 100, 144, Direction.NORTH), 0);
     }
@@ -260,6 +265,8 @@ public final class StorageHall {
         Props.draw("pallet", Kit.at(b, 129, 100, 144, Direction.NORTH), 2);
         Props.draw("hard-hats", Kit.at(b, 133, 100, 144, Direction.NORTH), 0);
         c.fill(124, 100, 128, 124, 102, 128, CARTON).set(148, 100, 140, BOUND).set(148, 101, 140, CASE);
+        // Lamps in the floor of the aisles.
+        for (int x : new int[]{128, 144}) for (int z : new int[]{130, 134, 138}) c.set(x, 99, z, "minecraft:ochre_froglight");
         // At the lift: a post with the hall's name.
         c.fill(139, 100, 141, 139, 103, 141, ORANGE);
         Lights.sign(c.to(139, 102, 140).turned(net.minecraft.world.level.block.Rotation.CLOCKWISE_180), "STORAGE HALL/RACKS A TO D/DOOR AHEAD");
