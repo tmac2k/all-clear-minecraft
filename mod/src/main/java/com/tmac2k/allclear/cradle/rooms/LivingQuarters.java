@@ -104,9 +104,9 @@ public final class LivingQuarters {
         // Plinth and the orange band at the upper floor.
         for (int x = 31; x <= 49; x++) for (int z : new int[]{126, 145}) {
             if (z == 145 && x > 37 && x < 43) continue;
-            c.set(x, 100, z, STEEL).set(x, 104, z, ORANGE);
+            c.set(x, 100, z, z == 126 ? PLATE : STEEL).set(x, 104, z, ORANGE);
         }
-        for (int z = 126; z <= 145; z++) for (int x : new int[]{31, 49}) c.set(x, 100, z, STEEL).set(x, 104, z, ORANGE);
+        for (int z = 126; z <= 145; z++) for (int x : new int[]{31, 49}) c.set(x, 100, z, z == 126 ? PLATE : STEEL).set(x, 104, z, ORANGE);
         // Corner posts and ribs.
         for (int x : new int[]{31, 37, 43, 49}) c.fill(x, 100, 126, x, 109, 126, ORANGE);
         for (int x : new int[]{31, 49}) for (int z : new int[]{132, 138}) c.fill(x, 100, z, x, 109, z, ORANGE);
@@ -154,10 +154,11 @@ public final class LivingQuarters {
     private static void porch(Builder b, Kit c) {
         // The deep roof, its orange posts and its edge.
         c.fill(31, 104, 122, 49, 104, 125, PLATE).fill(31, 104, 122, 49, 104, 122, ORANGE);
-        for (int x : new int[]{31, 37, 43, 49}) c.fill(x, 100, 122, x, 103, 122, ORANGE);
+        for (int x : new int[]{31, 49}) c.fill(x, 100, 122, x, 103, 122, ORANGE);
+        for (int x : new int[]{37, 43}) c.fill(x, 100, 122, x, 103, 122, "create:metal_girder[axis=y]|minecraft:iron_bars");
         for (int x : new int[]{31, 49}) c.fill(x, 104, 123, x, 104, 125, ORANGE);
         for (int x = 31; x <= 49; x++) c.set(x, 105, 122, DSLAB);
-        for (int x : new int[]{31, 37, 43, 49}) c.set(x, 105, 122, ORANGE);
+        for (int x : new int[]{31, 49}) c.set(x, 105, 122, ORANGE);
         c.fill(40, 99, 122, 40, 99, 125, ORANGE);
         // Seven chairs facing the valley, no two alike. Gudrun's is pulled out.
         String[][] seats = {{"32", "123", "white", ""}, {"34", "124", "red", ""}, {"36", "124", "brown", ",left_arm=true,right_arm=true"}, {"38", "124", "purple", ""},
@@ -175,6 +176,11 @@ public final class LivingQuarters {
         }
         thing(b, 47, 100, 124, Direction.UP, "minecraft:bowl", 0, "A cup, handle left");
         c.set(31, 100, 125, "minecraft:potted_fern").set(49, 100, 125, "minecraft:potted_spruce_sapling");
+        // Each chair has its own warm light, day and night: a strip over it and one in the pale skirting behind.
+        for (String[] s : seats) {
+            int x = Integer.parseInt(s[0]);
+            c.set(x, 103, 124, WARM + "[facing=down,across=true]").set(x, 100, 126, WARM + "[facing=north,across=true]");
+        }
         // Lamps that stay lit, under the roof.
         for (int x : new int[]{33, 37, 43, 47}) c.set(x, 103, 123, LANTERN);
         // The porch lamp: one lever on its own low post, yellow floor beside it.
@@ -266,15 +272,25 @@ public final class LivingQuarters {
 
         /** Bed, coloured walls and cloth, rug, lamp, name plate and banner outside the door. */
         void basics(int number, String name, boolean wide) {
-            for (int w = 0; w < (wide ? 2 : 1); w++) set(0, 0, w, "minecraft:" + dye + "_bed[facing=" + out + ",part=head]").set(1, 0, w, "minecraft:" + dye + "_bed[facing=" + out + ",part=foot]");
             String wool = "minecraft:" + dye + "_wool";
             int wallIn = west ? 37 : 43, far = z == 127 ? 126 : 138;
-            for (int w = 0; w < 5; w++) c.set(wallIn, y + 3, z + w, wool);
-            for (int u = 0; u < 5; u++) c.set(x(u), y, far, STEEL);
+            boolean bare = number == 1;
+            if (!bare) for (int u = 1; u <= 3; u++) for (int w = 1; w <= 3; w++) set(u, 0, w, "minecraft:" + dye + "_carpet");
+            for (int w = 0; w < (wide ? 2 : 1); w++) set(0, 0, w, "minecraft:" + dye + "_bed[facing=" + out + ",part=head]").set(1, 0, w, "minecraft:" + dye + "_bed[facing=" + out + ",part=foot]");
+            for (int w = 0; w < 5; w++) {
+                c.set(wallIn, y + 3, z + w, wool);
+                if (!bare) {
+                    c.set(wallIn, y + 2, z + w, wool);
+                    if (w != 2) c.set(wallIn, y + 1, z + w, wool);
+                }
+            }
+            if (far != 126 || y != 100) for (int u = 0; u < 5; u++) c.set(x(u), y, far, STEEL);
             for (int w = 0; w < 5; w++) if (w != 2) c.set(wallIn, y, z + w, STEEL);
             c.set(wallIn, y + 2, z + 2, wool);
-            for (int u = 1; u <= 3; u++) set(u, 0, 2, "minecraft:" + dye + "_carpet");
-            set(2, 0, wide ? 2 : 1, "minecraft:" + dye + "_carpet");
+            if (bare) {
+                for (int u = 1; u <= 3; u++) set(u, 0, 2, "minecraft:" + dye + "_carpet");
+                set(2, 0, 1, "minecraft:" + dye + "_carpet");
+            }
             set(2, 3, 2, LANTERN);
             // Outside: the number and the name, and a banner in the cabin's colour.
             int hx = west ? 38 : 42;
@@ -313,9 +329,8 @@ public final class LivingQuarters {
         k.set(2, 1, 4, "farmersdelight:cooking_pot[facing=north]|minecraft:cauldron");
         k.pin(0, 2, "farmersdelight:skillet|minecraft:bowl", "A pan");
         k.pin(1, 2, "minecraft:bucket", "A pan");
+        k.pin(3, 2, "farmersdelight:skillet|minecraft:bowl", "A pan");
         k.note(2, 2, 4, "north", "SOUP/OVER: FIRST/LOOP");
-        // Pans on chains, against the window wall, out of the way of heads.
-        k.set(0, 3, 2, CHAIN).set(0, 2, 2, "minecraft:cauldron").set(0, 3, 3, CHAIN).set(0, 2, 3, "minecraft:cauldron");
         k.set(3, 0, 0, "farmersdelight:onion_crate|minecraft:hay_block").set(3, 1, 0, "minecraft:potted_dandelion");
         k.drawer(4, 0, 2, "minecraft:bread*5", "minecraft:potato*9");
         k.set(3, 0, 4, "farmersdelight:rice_bag|minecraft:hay_block");
@@ -327,8 +342,8 @@ public final class LivingQuarters {
     /** 3: brown and crowded. A drill core for a night lamp, a small second bed, pebbles on every edge, a dog's blanket. */
     private static void ioan(Cabin k) {
         k.basics(3, "I. PRYS", false);
-        // Cadi's bed: low and short.
-        k.set(0, 0, 1, "create:white_seat|minecraft:white_carpet").set(1, 0, 1, "create:brown_seat|minecraft:brown_carpet");
+        // Cadi's bed: a child's, with a white pillow and a pink blanket, and room beside her father's.
+        k.set(0, 0, 2, "minecraft:quartz_slab[type=bottom]").set(1, 0, 2, "create:pink_table_cloth|minecraft:pink_carpet");
         k.set(2, 0, 0, "minecraft:polished_basalt[axis=y]").set(2, 1, 0, "minecraft:lantern");
         k.note(2, 2, 0, "south", "A DRILL CORE/NIGHT LAMP");
         k.desk();
@@ -352,11 +367,15 @@ public final class LivingQuarters {
         k.basics(4, "LUPE", false);
         k.desk();
         k.chair();
-        k.set(0, 1, 4, "minecraft:potted_fern").set(1, 1, 4, "minecraft:potted_blue_orchid").set(2, 1, 4, "minecraft:potted_azalea_bush");
+        k.set(0, 1, 4, "minecraft:potted_fern").set(1, 1, 4, "minecraft:white_candle[candles=4]").set(2, 1, 4, "minecraft:potted_azalea_bush");
         k.set(4, 0, 4, "minecraft:quartz_pillar").set(4, 1, 4, "minecraft:potted_poppy");
         k.note(4, 2, 4, "north", "THE RED FLOWER");
-        k.set(3, 0, 4, "minecraft:potted_flowering_azalea_bush").set(3, 0, 0, "minecraft:potted_azalea_bush").set(2, 0, 0, TOP).set(2, 1, 0, "minecraft:potted_allium");
-        k.set(0, 2, 2, "minecraft:azalea_leaves[persistent=true]").set(0, 2, 3, "minecraft:flowering_azalea_leaves[persistent=true]").set(0, 3, 4, "minecraft:flowering_azalea_leaves[persistent=true]");
+        // The medic: her white case, rolled bandages on the desk and her bottles.
+        k.set(3, 0, 4, "minecraft:white_shulker_box[facing=up]");
+        k.note(3, 1, 4, "north", "BANDAGES/TEA/PATIENCE");
+        k.set(4, 0, 3, "minecraft:brewing_stand[has_bottle_0=true,has_bottle_1=true,has_bottle_2=true]");
+        k.set(3, 0, 0, "minecraft:potted_azalea_bush").set(2, 0, 0, TOP).set(2, 1, 0, "minecraft:potted_allium");
+        k.set(0, 3, 2, "minecraft:azalea_leaves[persistent=true]").set(0, 3, 3, "minecraft:flowering_azalea_leaves[persistent=true]").set(0, 3, 4, "minecraft:flowering_azalea_leaves[persistent=true]");
         k.set(3, 3, 1, CHAIN);
         k.thing(3, 2, 1, Direction.DOWN, "minecraft:paper", 1, "A paper bird on a thread");
         k.drawer(4, 0, 2, "minecraft:paper*8", "minecraft:wheat_seeds*6");
@@ -369,8 +388,8 @@ public final class LivingQuarters {
     private static void sefa(Cabin k) {
         k.basics(5, "SEFA", true);
         k.desk();
-        // Dumpling, carved: a yellow body and her drill nose.
-        k.set(1, 1, 4, "create:yellow_seat|minecraft:yellow_carpet").set(0, 1, 4, "minecraft:end_rod[facing=" + k.out + "]");
+        // Dumpling, carved: a little drill lying crooked on the desk.
+        k.set(1, 1, 4, "create:mechanical_drill[facing=west]|minecraft:yellow_carpet");
         k.note(1, 2, 4, "north", "DUMPLING/PULLS LEFT");
         k.set(2, 1, 4, "supplementaries:book_pile[books=1]|minecraft:candle");
         k.pin(3, 2, "minecraft:book", "Sefa's book about whales");
@@ -416,8 +435,8 @@ public final class LivingQuarters {
         for (int u = 0; u <= 4; u++) k.set(u, 3, 4, "minecraft:chain[axis=x]");
         for (int w = 1; w <= 3; w++) k.set(0, 3, w, "minecraft:chain[axis=z]");
         k.set(4, 2, 4, CHAIN).set(4, 1, 4, CHAIN).set(4, 0, 4, "create:andesite_alloy_block|minecraft:iron_block");
-        // The clock: its case, its glass door open, nothing inside.
-        k.set(1, 2, 4, "createdeco:industrial_iron_trapdoor[facing=north,half=bottom,open=true]|minecraft:iron_trapdoor[facing=north,open=true]");
+        // The clock, with no works in it.
+        k.set(1, 2, 4, "create:cuckoo_clock[facing=north]|minecraft:iron_trapdoor[facing=north,open=true]");
         k.note(2, 2, 4, "north", "WALL CLOCK/NO WORKS");
         coat(k.c, k.x(3), k.y + 2, k.z + 4);
         k.note(3, 1, 4, "north", "A PURPLE COAT");
@@ -483,7 +502,7 @@ public final class LivingQuarters {
         for (int z : new int[]{127, 133, 138}) for (int x : new int[]{38, 42}) c.fill(x, 100, z, x, 102, z, ORANGE);
         // Boots, coats and a green thing by the door and between the doors.
         c.set(38, 100, 128, "minecraft:potted_flowering_azalea_bush").set(42, 100, 128, "supplementaries:sack|minecraft:brown_wool");
-        thing(b, 38, 100, 131, Direction.UP, "minecraft:leather_boots", 0, "Jun's size: large");
+        thing(b, 38, 100, 131, Direction.UP, "minecraft:leather_boots", 0, "Boots");
         thing(b, 38, 100, 132, Direction.UP, "minecraft:leather_boots", 1, "Boots");
         c.set(42, 100, 131, DTOP).set(42, 100, 132, DTOP);
         c.set(42, 101, 131, "allclear:short_range_radio[facing=west]|minecraft:note_block").set(42, 101, 132, "minecraft:potted_red_tulip");
