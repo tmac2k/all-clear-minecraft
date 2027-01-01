@@ -101,9 +101,9 @@ neoForge {
         cradleCheck {
             server()
             programArgument '--nogui'
-            gameDirectory = project.file('build/cradle')
+            gameDirectory = project.file(project.findProperty('cradleDir') ?: 'build/cradle')
             systemProperty 'allclear.cradle', (project.findProperty('cradle') ?: '').toString()
-            jvmArgument '-Xmx8G'
+            jvmArgument '-Xmx' + (project.findProperty('cradleHeap') ?: '8G')
         }
 
         data {

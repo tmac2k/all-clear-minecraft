@@ -247,6 +247,10 @@ public final class Lifts {
         to.put("lifts-hot", () -> new Ride("HOT", Rotation.NONE));
         to.put("lifts-turned", () -> new Ride("L7", Rotation.CLOCKWISE_90));
         to.put("lifts-north", () -> new Ride("L1", Rotation.NONE));       // doors looking south, as the north rooms' do
+        for (String id : List.of("HOT", "DEEP", "L7", "L1")) {
+            to.put("lifts-new-" + id, () -> new Unridden(id));
+            to.put("lifts-new-" + id + "-again", () -> new UnriddenAgain(id));
+        }
     }
 
     /** The same ride, but called from both floors within a second (X9): it comes to rest, and still answers. */
@@ -257,7 +261,7 @@ public final class Lifts {
     }
 
     /** A lift drawn in rock with a little room before each door; a pig goes down by the lower button and up by the upper one. */
-    private static final class Ride implements CradleLab.Check {
+    private static class Ride implements CradleLab.Check {
         final Lift l;
         final Rotation site;
         final Frame f;
@@ -440,6 +444,29 @@ public final class Lifts {
                 }
             }
             return t - since > 6000 ? "FAIL stuck in phase " + phase + ", " + gone + " of " + depth + " down; " + why() : null;
+        }
+    }
+    /** A lift nobody has ridden yet, left for a restart: then {@link UnriddenAgain}. */
+    private static final class Unridden extends Ride {
+        Unridden(String id) { super(id, Rotation.NONE); }
+
+        @Override
+        public String tick(CradleLab lab, int t) throws Exception {
+            if (t < 200) return super.tick(lab, t);
+            pig.discard();
+            return (open(1) && !open(0) ? "PASS " : "FAIL ") + l.name() + " waits with its door open; " + why();
+        }
+    }
+
+    /** After a restart its door must still stand open where the cabin is, and the ride must work. */
+    private static final class UnriddenAgain extends Ride {
+        UnriddenAgain(String id) { super(id, Rotation.NONE); }
+
+        @Override
+        public String tick(CradleLab lab, int t) throws Exception {
+            if (t < 100) return null;
+            if (t == 100) return open(1) && !open(0) ? null : "FAIL after a restart the door is shut with the cabin behind it; " + why();
+            return super.tick(lab, t + 59);
         }
     }
 }
