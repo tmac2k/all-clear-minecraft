@@ -174,10 +174,10 @@ public final class QuietRoom {
     /** Screens between the bunks, the cards, the dog's basket. */
     private static void bunkside(Kit c) {
         // Curtains between the bays, and one runner along them all.
-        for (int z : new int[]{128, 132}) c.fill(121, -40, z, 122, -37, z, "chipped:knitted_yellow_wool|minecraft:yellow_wool").fill(121, -40, z, 122, -40, z, "chipped:knitted_brown_wool|minecraft:brown_wool");
+        for (int z : new int[]{128, 132}) c.fill(121, -40, z, 122, -37, z, "chipped:knitted_brown_wool|minecraft:brown_wool").fill(121, -40, z, 122, -40, z, "chipped:knitted_brown_wool|minecraft:brown_wool");
         for (int z = 129; z <= 137; z++) c.set(124, -40, z, "minecraft:gray_carpet");
         for (int z : new int[]{135}) {
-            c.fill(121, -40, z, 121, -37, z, "chipped:knitted_yellow_wool|minecraft:yellow_wool").fill(122, -38, z, 122, -37, z, "chipped:knitted_yellow_wool|minecraft:yellow_wool");
+            c.fill(121, -40, z, 121, -37, z, "chipped:knitted_brown_wool|minecraft:brown_wool").fill(122, -38, z, 122, -37, z, "chipped:knitted_brown_wool|minecraft:brown_wool");
             // A reading lamp on the curtain at the foot of the beds.
             for (int at : new int[]{131, 134}) c.set(122, -37, at, "allclear:light_strip_warm_white[facing=north,across=true]");
             c.set(122, -40, z, LOCKER).put(122, -40, z, "minecraft:leather_boots", "minecraft:paper*3").set(122, -39, z, BOOKS);
