@@ -370,6 +370,8 @@ public final class CradleRoomChecks {
                 final int px = x, py = y, pz = z;
                 if (lab.level.getBlockState(at(x, y, z)).is(net.minecraft.world.level.block.Blocks.INFESTED_DEEPSLATE) && y > 99) lab.level.setBlock(at(x, y, z), x % 5 == 0 && y % 5 == 0 && z % 5 == 0 ? lamp : air, 2);
                 if (mine.stream().anyMatch(o -> px >= o.x0() - 1 && px <= o.x1() + 1 && py >= o.y0() - 1 && py <= o.y1() + 1 && pz >= o.z0() - 1 && pz <= o.z1() + 1)) continue;
+                // What the place puts outside its box stays: its roof plant, the sign over its door.
+                if (y > 99 && Math.abs(2 * x - box.x0() - box.x1()) <= box.x1() - box.x0() + 20 && Math.abs(2 * z - box.z0() - box.z1()) <= box.z1() - box.z0() + 20) continue;
                 lab.level.setBlock(at(x, y, z), y == 99 ? grass : x % 5 == 0 && y % 5 == 0 && z % 5 == 0 ? lamp : air, 2);
             }
         }

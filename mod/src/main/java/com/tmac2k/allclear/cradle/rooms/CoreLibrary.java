@@ -291,6 +291,11 @@ public final class CoreLibrary {
         sign(b, 86, 105, 121, Direction.NORTH, "ROCK SAMPLES");
         // One tall window, floor to roof, and the core behind it: the sign of the place from the yard.
         c.fill(78, 102, 122, 82, 112, 122, GLASS);
+        // The same beside the door, small: a core as tall as a man, in its orange clamps.
+        String[] rock = {"minecraft:deepslate", "minecraft:deepslate_gold_ore", "minecraft:granite", "minecraft:stone", "minecraft:grass_block"};
+        c.set(83, 100, 121, ORANGE).set(83, 106, 121, ORANGE);
+        for (int i = 0; i < 5; i++) c.set(83, 101 + i, 121, rock[i]);
+        c.fill(79, 99, 129, 81, 99, 129, GLOW);
         ControlTower.roofVent(c.to(79, 115, 126));
         ControlTower.roofVent(c.to(91, 115, 126));
         ControlTower.roofVent(c.to(91, 115, 140));

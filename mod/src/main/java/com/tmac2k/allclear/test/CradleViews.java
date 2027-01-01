@@ -96,7 +96,7 @@ public final class CradleViews {
         System.setProperty("java.awt.headless", "true");
         Files.createDirectories(dir);
         BlockPos min = new BlockPos(Math.min(a.getX(), b.getX()) - past, Math.min(a.getY(), b.getY()) - 3, Math.min(a.getZ(), b.getZ()) - past);
-        BlockPos max = new BlockPos(Math.max(a.getX(), b.getX()) + past, Math.max(a.getY(), b.getY()) + 3, Math.max(a.getZ(), b.getZ()) + past);
+        BlockPos max = new BlockPos(Math.max(a.getX(), b.getX()) + past, Math.max(a.getY(), b.getY()) + (past > 20 ? 7 : 3), Math.max(a.getZ(), b.getZ()) + past);
         Pen pen = new Pen(level, min, max);
         int nx = pen.size[0], ny = pen.size[1], nz = pen.size[2];
         Sight[][] cells = new Sight[nx * ny * nz][];
