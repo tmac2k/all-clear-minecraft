@@ -158,6 +158,7 @@ public final class Smeltery {
                 h.set(u, y, z, h.roll(u, y, z, 7 + i, 4) == 0 ? wear[i] : brick[i]);
             h.fill(x, 70, 91, x, 73, 91, "minecraft:air");
             h.set(x - 1, 70, 91, "minecraft:magma_block").set(x - 1, 71, 91, GLASS).set(x - 1, 71, 90, GLOW);
+            h.set(x - 1, 72, 91, GLASS).set(x - 1, 72, 90, GLOW);                // the fire stands two high, to be seen from the door
             Lights.sign(h.to(x - 1, 73, 92), "FURNACE/" + (i + 1));
         }
         // The charging gantry at the back: what was waiting to go in, and a chute down to each bin.
@@ -180,7 +181,7 @@ public final class Smeltery {
         for (int x = 86; x <= 100; x++) {
             if (x >= 91 && x <= 95) continue;
             h.set(x, 77, 92, GLOW);
-            h.shows(x, 77, 93, VENTS, "minecraft:iron_trapdoor[facing=south,open=true,half=bottom]", "minecraft:iron_trapdoor[facing=south,open=false,half=top]");
+            h.shows(x, 77, 93, VENTS, "createdeco:industrial_iron_trapdoor[facing=south,open=true,half=bottom]", "createdeco:industrial_iron_trapdoor[facing=south,open=false,half=top]");
         }
         // The name of the room's work, on the hood's own front.
         Lights.sign(h.to(93, 77, 93), "THE SMELTERY");
@@ -324,7 +325,7 @@ public final class Smeltery {
         h.set(101, 71, 89, SLAB + "[type=top]");
         named(h, 101, 72, 89, Direction.UP, "farmersdelight:bacon_sandwich", 0, "A burnt sandwich");
         // The last pour, on its own lit stand.
-        h.set(104, 70, 98, GLOW);
+        h.set(104, 70, 98, IRON).set(104, 70, 99, "allclear:light_strip_warm_white[facing=south,across=true]");
         named(h, 104, 71, 98, Direction.UP, "minecraft:iron_ingot", 2, "G T I L S P J");
         h.set(103, 70, 98, "farmersdelight:canvas_wall_sign[facing=west]|minecraft:birch_wall_sign[facing=west]")
                 .write(103, 70, 98, "G T I L S P J", net.minecraft.world.item.DyeColor.BLACK, false);
