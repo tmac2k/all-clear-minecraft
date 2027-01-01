@@ -196,8 +196,8 @@ public final class ReactorHall {
         Lights.sign(north.to(3, 10, 1), "REACTOR HALL");
         h.fill(21, 19, 136, 24, 19, 138, "minecraft:polished_andesite").fill(21, 19, 137, 24, 19, 137, "minecraft:light_gray_concrete");
         h.fill(21, 18, 136, 24, 18, 136, "allclear:hull_plate_dark_stairs[facing=north,half=top]");
-        h.fill(25, 19, 136, 26, 19, 138, "minecraft:polished_andesite").fill(27, 19, 138, 27, 19, 139, IRON).fill(27, 20, 138, 27, 20, 139, "minecraft:lightning_rod[facing=south]");
-        h.fill(24, 19, 139, 26, 19, 139, IRON).fill(24, 20, 139, 26, 20, 139, "minecraft:lightning_rod[facing=east]");
+        h.fill(25, 19, 136, 26, 19, 138, "minecraft:polished_andesite").fill(27, 19, 138, 27, 19, 139, IRON).fill(27, 20, 138, 27, 20, 139, "connectedglass:borderless_glass_pane[north=true,south=true]|minecraft:glass_pane[north=true,south=true]");
+        h.fill(24, 19, 139, 26, 19, 139, IRON).fill(24, 20, 139, 26, 20, 139, "connectedglass:borderless_glass_pane[east=true,west=true]|minecraft:glass_pane[east=true,west=true]");
         for (int i = 0; i < 5; i++) {
             h.fill(21, 18 - i, 139 + i, 23, 18 - i, 139 + i, "allclear:hull_plate_dark_stairs[facing=north,half=bottom]");
             if (i < 4) h.fill(21, 17 - i, 139 + i, 23, 17 - i, 139 + i, "allclear:hull_plate_dark_stairs[facing=south,half=top]");
@@ -255,6 +255,8 @@ public final class ReactorHall {
         h.fill(34, 18, 155, 34, 18, 159, ORANGE).set(34, 18, 157, DARK);
         h.set(34, 17, 157, LAMP + "[facing=down,lit=true,inverted=true]");
         Lights.sign(Kit.at(b, 33, 18, 157, Direction.WEST), "REACTOR");
+        Lights.sign(Kit.at(b, 41, 23, 152, Direction.NORTH), "REACTOR");
+        for (int x : new int[]{37, 45}) for (int z : new int[]{153, 161}) h.set(x, 24, z, "simplylight:lightbulb_orange[facing=up]");     // warning lamps on the lid
         Lights.sign(Kit.at(b, 33, 16, 155, Direction.WEST), "FUEL AND RODS/GONE TO MARS/SHELL STAYS/P.G.");
         // Pranab's checklist at the walk end of the rail.
         ItemStack list = new ItemStack(Items.WRITTEN_BOOK);
