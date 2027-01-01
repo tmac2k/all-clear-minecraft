@@ -79,7 +79,11 @@ public final class Tunneler {
         parts(b, k, flip, 10);
         // The recipe's own glue, then one more box for what of the body stands outside it.
         glue(b, -7, 1, -3, 9, CY + 4, 3);
-        glue(b, 10, CY - 5, -5, 11, CY + 5, 5);
+        // The head's, row by row inside its round: a square box would take the hall's floor from under its corners.
+        for (int v = -5; v <= 5; v++) {
+            glue(b, 10, CY + v, -disc(v), 11, CY + v, disc(v));
+            if (v < 5) glue(b, 10, CY + v, -Math.min(disc(v), disc(v + 1)), 11, CY + v + 1, Math.min(disc(v), disc(v + 1)));
+        }
         for (int u : new int[]{-6, 8}) glue(b, u, CY, -6, u, CY, 6);
         for (int w : new int[]{-6, 6}) glue(b, -7, CY, w, 12, CY, w);
         // Row by row inside the round of the bore, so that no rock of it is ever taken along; then each row to the next.
@@ -88,6 +92,9 @@ public final class Tunneler {
             if (v < CY + 4) glue(b, -7, v, -across(v + 1), 9, v + 1, across(v + 1));
         }
     }
+
+    /** Half the width of the head at a height over its middle. */
+    private static int disc(int v) { return (int) Math.sqrt(5.4 * 5.4 - v * v); }
 
     /** Half the width of the body at a height: a whole cell inside the round of the bore (6.3), sideways and up, or it wedges. */
     private static int across(int v) { return v <= CY + 2 ? 4 : v == CY + 3 ? 3 : 2; }
@@ -414,9 +421,8 @@ public final class Tunneler {
     /** Lab checks, by name. */
     public static void checks(Map<String, Supplier<CradleLab.Check>> to) {
         to.put("dumpling-parked", Parked::new);
+        to.put("dumpling-hall", Hall::new);
         to.put("dumpling", () -> new Drive(Rotation.NONE, 20));
-        to.put("dumpling-turned", () -> new Drive(Rotation.CLOCKWISE_90, 8));
-        to.put("dumpling-turned-back",() -> new Drive(Rotation.COUNTERCLOCKWISE_90, 8));
     }
 
     /** A stand-in for the Deep Hall: the half-pipe trench, the floor over it, and rock to the north with the bore begun. */
@@ -649,6 +655,159 @@ public final class Tunneler {
             var b = bearing(lab.level, sub);
             var tag = b.saveWithoutMetadata(lab.level.registryAccess());
             return "; head at " + head().subtract(Vec3.atLowerCornerOf(origin)) + " running " + tag.getBoolean("Running") + " at " + tag.getFloat("Speed") + ", stalled " + tag.getBoolean("Stalled");
+        }
+    }
+
+    /** In the real Deep Hall, as the lab draws it: she comes away from it cleanly, bores out through the face, and parks. */
+    private static final class Hall implements CradleLab.Check {
+        private static final int FAR = 30;
+        private final List<ChunkPos> held = new ArrayList<>();
+        private final Map<BlockPos, BlockState> before = new LinkedHashMap<>(), machine = new LinkedHashMap<>();
+        private final List<String> bad = new ArrayList<>();
+        private CradleLab lab;
+        private BlockPos origin;
+        private CradlePlan.Box box;
+        private Object sub;
+        private Vec3 from;
+        private double far, last = -99, stopped;
+        private int parked, began;
+
+        @Override
+        public void start(CradleLab lab) {
+            this.lab = lab;
+            box = CradlePlan.CARDS.get("D1").box();
+            origin = lab.at.atY(0).offset(-(box.x0() & ~15), 0, -(box.z0() & ~15));
+            BlockPos a = at(box.x0() - FAR, 0, box.z0() - FAR).subtract(lab.at), b = at(box.x1() + FAR, 0, box.z1() + FAR).subtract(lab.at);
+            lab.hold(a.getX(), a.getZ(), b.getX(), b.getZ());
+            for (ChunkPos c : chunks(FAR)) held.add(c);
+        }
+
+        private BlockPos at(int x, int y, int z) { return origin.offset(x, y, z); }
+
+        private List<ChunkPos> chunks(int by) {
+            BlockPos a = at(box.x0() - by, 0, box.z0() - by), b = at(box.x1() + by, 0, box.z1() + by);
+            List<ChunkPos> out = new ArrayList<>();
+            for (int x = a.getX() >> 4; x <= b.getX() >> 4; x++) for (int z = a.getZ() >> 4; z <= b.getZ() >> 4; z++) out.add(new ChunkPos(x, z));
+            return out;
+        }
+
+        private Builder over(int x0, int z0, int x1, int z1) {
+            return Builder.live(lab.level, new BoundingBox(x0, lab.level.getMinBuildHeight(), z0, x1, lab.level.getMaxBuildHeight() - 1, z1), origin, Rotation.NONE);
+        }
+
+        private Builder all() {
+            BlockPos a = at(box.x0() - FAR, 0, box.z0() - FAR), b = at(box.x1() + FAR, 0, box.z1() + FAR);
+            return over(a.getX(), a.getZ(), b.getX(), b.getZ());
+        }
+
+        private Builder chunk(ChunkPos c) { return over(c.getMinBlockX(), c.getMinBlockZ(), c.getMaxBlockX(), c.getMaxBlockZ()); }
+
+        /** All of the hall that she could be taking, or meeting. */
+        private Iterable<BlockPos> region() { return BlockPos.betweenClosed(at(158, -44, 90), at(182, -26, 128)); }
+
+        private String done(String answer) {
+            for (ChunkPos c : held) lab.level.setChunkForced(c.x, c.z, false);
+            return answer;
+        }
+
+        private void pull() {
+            BlockPos r = at(169, -34, 112).subtract(lab.at);
+            if (parked == 0 && sub == null) lab.use(r.getX(), r.getY(), r.getZ(), Direction.UP);
+        }
+
+        private Vec3 world(Vec3 inPlot) throws ReflectiveOperationException {
+            Object pose = SkiffPilot.call(sub, "logicalPose");
+            return (Vec3) pose.getClass().getMethod("transformPosition", Vec3.class).invoke(pose, inPlot);
+        }
+
+        private BlockPos lever() throws ReflectiveOperationException {
+            for (BlockPos q : inside(sub)) if (id(lab.level, q).equals("minecraft:lever")) return q.immutable();
+            return null;
+        }
+
+        /** Hall blocks a hand's breadth ahead of any part of her that is not a cutter. */
+        private String inTheWay() throws ReflectiveOperationException {
+            var out = new java.util.LinkedHashSet<String>();
+            for (BlockPos q : inside(sub)) {
+                if (lab.level.getBlockState(q).isAir() || id(lab.level, q).startsWith("offroad:rockcutting")) continue;
+                Vec3 c = world(q.getCenter());
+                for (int sx = -1; sx <= 1; sx++) for (int sy = -1; sy <= 1; sy++) {
+                    BlockPos w = BlockPos.containing(c.x + sx * 0.6, c.y + sy * 0.3, c.z - 0.7);
+                    BlockState s = lab.level.getBlockState(w);
+                    if (!s.getCollisionShape(lab.level, w).isEmpty() && w.getY() - origin.getY() > -41)
+                        out.add(w.subtract(origin).toShortString() + " " + id(lab.level, w));
+                }
+            }
+            return out.stream().limit(16).toList().toString();
+        }
+
+        @Override
+        public String tick(CradleLab lab, int t) throws Exception {
+            if (t == 1) {
+                for (String s : CradleControls.allOn(lab.level, "")) CradleControls.turn(lab.level, s, false, BlockPos.ZERO, null);
+                var spec = com.tmac2k.allclear.cradle.CradleRooms.SPECS.get("D1");
+                spec.then.forEach(CradleControls::hears);
+                for (ChunkPos c : chunks(FAR)) com.tmac2k.allclear.cradle.CradleRooms.box(chunk(c), box.x0() - FAR, box.y0() - 6, box.z0() - FAR, box.x1() + FAR, box.y1() + 5, box.z1() + FAR, Kit.state("minecraft:deepslate"));
+                List<ChunkPos> todo = chunks(3);
+                java.util.Collections.shuffle(todo, new java.util.Random(7));
+                for (ChunkPos c : todo) com.tmac2k.allclear.cradle.CradleRooms.room(chunk(c), "D1");
+                for (var l : CradlePlan.LIFTS) if (l.people() && l.stops().contains("D1")) Lifts.whole(all(), l);
+                for (var w : spec.whole) if (!w.id().equals("dumpling")) w.draw().accept(all());
+                for (BlockPos q : region()) before.put(q.immutable(), lab.level.getBlockState(q));
+                for (var w : spec.whole) if (w.id().equals("dumpling")) w.draw().accept(all());
+                for (var e : before.entrySet()) {
+                    BlockState s = lab.level.getBlockState(e.getKey());
+                    if (s.getBlock() == e.getValue().getBlock()) continue;
+                    machine.put(e.getKey(), s);
+                    if (!e.getValue().isAir()) bad.add("drawn over " + e.getKey().subtract(origin).toShortString() + " " + e.getValue().getBlock());
+                }
+            }
+            if (t == 100) {
+                var view = com.tmac2k.allclear.cradle.CradleRooms.SPECS.get("D1").views.stream().filter(v -> v.name().equals("from-lift")).findFirst().orElseThrow();
+                CradleViews.eyes(lab.level, "dumpling-hall", at(box.x0() - 1, box.y0() - 4, box.z0() - 1), at(box.x1() + 1, box.y1() + 1, box.z1() + 1),
+                        List.of(new CradleViews.Eye("from-lift", origin.offset(view.from()), origin.offset(view.to()))), Path.of("views"));
+                var had = new ArrayList<Object>(SkiffPilot.subLevels(lab.level));
+                pull();
+                sub = newest(lab.level, had);
+                if (sub == null) return done("FAIL one click did not let her come away; switch on " + CradleControls.on(lab.level, SWITCH));
+                if (bearing(lab.level, sub) == null) return done("FAIL the head was left behind");
+                from = world(bearing(lab.level, sub).getBlockPos().getCenter());
+                for (var e : before.entrySet()) {
+                    BlockState now = lab.level.getBlockState(e.getKey());
+                    if (machine.containsKey(e.getKey())) {
+                        if (!now.isAir()) bad.add("left behind " + e.getKey().subtract(origin).toShortString() + " " + now.getBlock());
+                    } else if (now.getBlock() != e.getValue().getBlock() && !e.getValue().isAir())
+                        bad.add("taken from the hall " + e.getKey().subtract(origin).toShortString() + " " + e.getValue().getBlock());
+                }
+                CradleLab.say("NOTE mass " + SkiffPilot.call(SkiffPilot.call(sub, "getMassTracker"), "getMass") + ", " + machine.size() + " blocks of hers");
+                if (!bad.isEmpty()) return done("FAIL " + bad.stream().limit(16).toList() + " (" + bad.size() + ")");
+            }
+            if (t <= 100) return null;
+            Vec3 d = world(bearing(lab.level, sub).getBlockPos().getCenter()).subtract(from);
+            far = -d.z;
+            boolean lit = false;
+            for (BlockEntity e : engines(lab.level, sub)) lit |= !Tunneler.head(e, bearing(lab.level, sub)) && e.getBlockState().toString().contains("lit=true");
+            if (lit && began == 0) began = t;
+            if (parked == 0) {
+                if (far >= 20) {
+                    var r = lever().subtract(lab.at);
+                    lab.use(r.getX(), r.getY(), r.getZ(), Direction.UP);
+                    if (CradleControls.on(lab.level, SWITCH)) return done("FAIL the second click did nothing");
+                    parked = t;
+                } else if (began != 0 && t > began && (t - began) % 1200 == 0) {
+                    if (far - last < 0.2) return done(String.format("FAIL jammed after %.1f blocks, aside %+.1f, height %+.1f; in the way: ", far, d.x, d.y) + inTheWay());
+                    last = far;
+                }
+                if (t > 30_000 || Math.abs(d.y) > 4 || far < -3 || began == 0 && t > 4_000)
+                    return done(String.format("FAIL %.1f ahead, %+.1f aside, height %+.1f after %d s; in the way: ", far, d.x, d.y, t / 20) + inTheWay());
+                return null;
+            }
+            if (t == parked + 200) stopped = far;
+            if (t < parked + 800) return null;
+            int burning = 0;
+            for (BlockEntity e : engines(lab.level, sub)) if (e.getBlockState().toString().contains("lit=true")) burning++;
+            String s = String.format("through the face, %.1f blocks, aside %+.1f, height %+.1f; parked, moved %.2f in 30 s, %d engines burning; nothing of the hall came with her", far, d.x, d.y, far - stopped, burning);
+            return done((Math.abs(far - stopped) < 0.3 && burning == 0 ? "PASS " : "FAIL ") + s);
         }
     }
 }
