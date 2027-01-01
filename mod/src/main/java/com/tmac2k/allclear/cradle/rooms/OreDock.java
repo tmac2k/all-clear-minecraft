@@ -95,9 +95,9 @@ public final class OreDock {
     private static void walls(Kit h) {
         for (int x = 121; x <= 147; x++) { face(h, x, 103); face(h, x, 125); }
         for (int z = 104; z <= 124; z++) { face(h, 120, z); face(h, 148, z); }
-        h.fill(141, -38, 104, 141, -31, 104, ORANGE);
+        h.fill(141, -38, 104, 141, -31, 104, DARK);
         // Orange ribs, and a lamp on every other one.
-        for (int x : new int[]{121, 125, 129, 133, 137, 143, 147}) h.fill(x, -40, 104, x, -31, 104, ORANGE);
+        for (int x : new int[]{121, 125, 129, 133, 137, 143, 147}) h.fill(x, -40, 104, x, -31, 104, x >= 125 && x <= 137 ? DARK : ORANGE);
         for (int x : new int[]{121, 125, 129, 135, 139, 143, 147}) h.fill(x, -40, 124, x, -31, 124, ORANGE);
         for (int z : new int[]{110, 114, 118, 122}) h.fill(121, -40, z, 121, -31, z, DARK);
         for (int z : new int[]{116, 120}) h.fill(147, -40, z, 147, -31, z, ORANGE);
@@ -126,7 +126,7 @@ public final class OreDock {
             else if ((x + z) % 5 == 0) h.set(x, -29, z, "allclear:hull_vent[facing=down]");
         }
         for (int x = 121; x <= 145; x += 4) for (int z = 104; z <= 124; z++)
-            if (!(x <= 124 && z >= 105 && z <= 109)) h.set(x, -30, z, ORANGE);
+            if (!(x <= 124 && z >= 105 && z <= 109)) h.set(x, -30, z, x >= 125 && x <= 141 ? DARK : ORANGE);
         h.fill(147, -30, 104, 147, -30, 124, ORANGE);
         for (int x : new int[]{129, 137, 145}) for (int z : new int[]{108, 113, 120}) h.set(x, -31, z, "oritech:ceiling_light[face=ceiling,facing=south]|minecraft:ochre_froglight");
         // The shaft mouth: a lit throat the belt goes up into.
@@ -154,16 +154,16 @@ public final class OreDock {
         // An orange stringer up the near side of the belt, so its slope reads from the door.
         for (int x = 122; x <= 133; x++) {
             int y = x >= 125 ? -39 + (133 - x) : -31;
-            h.set(x, y, 108, "minecraft:waxed_cut_copper_slab[type=bottom]").set(x, y - 1, 108, "minecraft:orange_concrete");
-            if (y - 2 >= -40 && x >= 125) h.set(x, y - 2, 108, DARK);
+            if (y - 1 >= -40) h.set(x, y - 1, 108, "minecraft:waxed_cut_copper_slab[type=bottom]");
+            if (y - 2 >= -40) h.set(x, y - 2, 108, "minecraft:orange_concrete");
         }
         String leg = "create:metal_girder[axis=y]|minecraft:iron_bars";
-        for (int x : new int[]{123, 125, 128, 131}) {
+        for (int x : new int[]{123, 125, 127, 128, 130, 131}) {
             int y = x >= 125 ? -39 + (133 - x) : -31;
             h.fill(x, -40, 107, x, y - 1, 107, leg);
             h.set(x, -40, 108, "allclear:hull_plate_dark_slab[type=bottom]");
         }
-        for (int x : new int[]{127, 130}) h.set(x, -39 + (133 - x) - 2, 109, LAMP + "[facing=south,lit=true,inverted=true]|minecraft:ochre_froglight");
+        for (int x : new int[]{124, 127, 129, 130}) h.set(x, -39 + (133 - x) - 2, 109, LAMP + "[facing=south,lit=true,inverted=true]|minecraft:ochre_froglight");
         // The second belt: its feet are down, the rest is still to come.
         for (int x : new int[]{125, 128, 131}) h.set(x, -40, 110, "minecraft:polished_deepslate_slab[type=bottom]");
     }
@@ -177,7 +177,9 @@ public final class OreDock {
         h.set(141, -40, 110, ORANGE).set(141, -41, 110, "minecraft:yellow_concrete").set(141, -41, 111, "minecraft:yellow_concrete");
         h.set(LEVER.getX(), LEVER.getY(), LEVER.getZ(), "minecraft:lever[face=floor,facing=north]").works(LEVER.getX(), LEVER.getY(), LEVER.getZ(), RUN, How.FLIP);
         Lights.sign(h.to(141, -40, 111), "ORE BELT/START / STOP");
-        Lights.sign(h.to(122, -39, 110).turned(Rotation.COUNTERCLOCKWISE_90), "ORE COMES/BACK DOWN/HERE");
+        for (int z : new int[]{106, 108}) h.set(121, -38, z, ORANGE);
+        h.set(122, -41, 107, "minecraft:yellow_concrete").set(122, -41, 108, WARM + "[facing=up,across=true]");
+        Lights.sign(h.to(122, -38, 108).turned(Rotation.COUNTERCLOCKWISE_90), "AND COMES/OUT HERE");
     }
 
     // ---------------------------------------------------------------- the weigh booth
@@ -298,10 +300,12 @@ public final class OreDock {
         belt(h, 133, -39, "upward", 9);
         belt(h, 124, -31, "horizontal", 3);
         // The bin: a player's ore goes in here, and a funnel lays it on the belt.
-        h.fill(139, -40, 107, 139, -39, 107, IRON);
-        Works.drawer(h.to(BIN.getX(), BIN.getY(), BIN.getZ()), 1, false);
+        h.fill(139, -40, 107, 139, -39, 107, ORANGE);
+        h.fill(139, -41, 108, 139, -41, 110, "minecraft:yellow_concrete");
+        Lights.sign(h.to(140, -39, 107).turned(Rotation.COUNTERCLOCKWISE_90), "ORE IN HERE/IT RIDES UP/THE BELT");
+        Works.drawer(h.to(BIN.getX(), BIN.getY(), BIN.getZ()), 1, false, "minecraft:raw_iron*128");      // the last load, still waiting
         h.set(138, -38, 107, "create:andesite_belt_funnel[facing=west,shape=pushing]");
-        Lights.sign(h.to(139, -39, 108), "ORE IN HERE/THEN PULL/THE LEVER");
+        Lights.sign(h.to(139, -39, 108), "THEN PULL/THE LEVER");
         // At the top a funnel turns it down the chute, into the store at the foot of the wall.
         Works.drawer(h.to(STORE.getX(), STORE.getY(), STORE.getZ()), 4, false);
         h.fill(121, -39, 107, 121, -30, 107, "create:chute[facing=down]");
