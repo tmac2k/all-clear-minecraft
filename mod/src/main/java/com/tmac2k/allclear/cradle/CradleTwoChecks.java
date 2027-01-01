@@ -31,7 +31,10 @@ public final class CradleTwoChecks {
 
         Mock(CradleLab lab, com.mojang.authlib.GameProfile profile) {
             super(lab.level.getServer(), lab.level, profile, ClientInformation.createDefault());
-            connection = net.neoforged.neoforge.common.util.FakePlayerFactory.get(lab.level, profile).connection;
+            var wire = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+            new io.netty.channel.embedded.EmbeddedChannel(wire);
+            net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(wire);
+            connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(lab.level.getServer(), wire, this, net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false));
         }
 
         @Override
