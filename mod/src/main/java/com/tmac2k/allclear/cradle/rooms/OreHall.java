@@ -22,7 +22,7 @@ import net.minecraft.core.Direction;
  * two crushing wheels over the platform's gap, chute, washing belt past two fans, three-way sorter.
  *
  * <p>Its turning comes from the hall's shaft: along the south wall, down it, under the floor north to z 92. From there one
- * branch goes through the foreman's clutch and two pairs of cogs (64 down to 16) to a chain drive behind the belts, and the
+ * branch goes through two pairs of cogs (64 down to 16) to a chain drive behind the belts, and the
  * other feeds a chain drive under the floor whose risers turn the wheels and the fans.
  */
 public final class OreHall {
@@ -40,13 +40,13 @@ public final class OreHall {
             .clear(119, 70, 89, 123, 72, 92, "machine bay 2, empty for the player")
             .clear(137, 70, 89, 141, 72, 92, "machine bay 3, empty for the player")
             .clear(143, 70, 89, 147, 72, 92, "machine bay 4, empty for the player")
-            .target("stop lever", 117, 72, 106).target("feed", 114, 70, 99).target("stores", 144, 70, 100).target("deck", 126, 74, 99)
+            .target("lever", 129, 70, 104).target("foreman's box", 117, 72, 106).target("east deck", 134, 74, 98).target("feed", 114, 70, 99).target("stores", 144, 70, 100).target("deck", 126, 74, 99)
             .target("bay 1", 115, 70, 91).target("bay 2", 121, 70, 91).target("bay 3", 139, 70, 91).target("bay 4", 145, 70, 91)
             .target("defended front", 143, 70, 105)
             .allow("create:belt")
             .whole("W5_line", new Box(108, 64, 86, 152, 86, 112), OreHall::line)
             .view("platform", 122, 70, 104, 131, 74, 97).view("stores", 146, 70, 102, 141, 72, 97).view("foreman", 118, 72, 106, 113, 73, 104)
-            .line(new BlockPos(117, 73, 105),
+            .line(new BlockPos(130, 71, 103),
                     Map.of(new BlockPos(114, 72, Z), "minecraft:raw_iron"),
                     Map.of(new BlockPos(143, 72, 98), "minecraft:iron_nugget", new BlockPos(144, 72, 98), "minecraft:redstone",
                             new BlockPos(146, 72, Z), "create:experience_nugget"));
@@ -102,7 +102,7 @@ public final class OreHall {
                 p.fill(1, 1, 0, 1, 3, 0, "allclear:cradlium_baffle|minecraft:gray_wool");
             }
             case 1 -> {                                                      // painted pipes with a valve
-                p.fill(0, 2, 0, 2, 2, 0, PIPE + "[axis=x]").set(1, 2, 0, "create:copper_casing").set(1, 2, 1, "create:copper_valve_handle[facing=south]");
+                p.fill(0, 2, 0, 2, 2, 0, PIPE + "[axis=x]").set(1, 2, 0, "create:copper_casing");
                 p.fill(0, 1, 0, 2, 1, 0, SLAB + "[type=bottom]");
             }
             case 2 -> {                                                      // girder and junction box
@@ -155,9 +155,9 @@ public final class OreHall {
         for (int x = 114; x <= 146; x += 4) h.set(x, 83, 98, "oritech:ceiling_light[face=ceiling,facing=south]");
         // Ducts beside it.
         h.fill(113, 83, 94, 147, 83, 94, SHEET + "[axis=x]").fill(113, 83, 102, 147, 83, 102, PIPE + "[axis=x]");
-        for (int x = 115; x <= 145; x += 6) h.set(x, 82, 94, "allclear:hull_vent[facing=down]").set(x, 83, 104, "create:metal_girder[axis=x,x=true]");
+        for (int x = 115; x <= 145; x += 6) h.set(x, 82, 94, "allclear:hull_vent[facing=down]");
         // Lamps on long chains, so the floor is lit.
-        for (int x : new int[]{115, 121, 127, 133, 139, 145}) for (int z : new int[]{92, 104}) Lights.lamp(h.to(x, 83, z), Lamp.PENDANT, 6);
+        for (int x : new int[]{115, 121, 127, 133, 139, 145}) for (int z : new int[]{92, 104}) Lights.lamp(h.to(z == 104 && x == 127 ? 124 : z == 104 && x == 133 ? 136 : x, 83, z), Lamp.PENDANT, 6);
         for (int x : new int[]{118, 142}) Lights.lamp(h.to(x, 83, 100), Lamp.PENDANT, 6);
         // The travelling crane, parked over the east half.
         h.fill(113, 81, 106, 147, 81, 106, "minecraft:orange_concrete").fill(113, 81, 90, 147, 81, 90, "minecraft:orange_concrete");
@@ -180,7 +180,10 @@ public final class OreHall {
             h.set(x, 74, 95, rail(x == 125, x == 135, true, false));
             if (x < 128 || x > 132) h.set(x, 74, 100, rail(x == 125 || x == 133, x == 127 || x == 135, false, true));
         }
-        for (int z = 96; z <= 99; z++) h.set(135, 74, z, rail(false, true, false, false));
+        for (int z = 96; z <= 97; z++) h.set(135, 74, z, rail(false, true, false, false));
+        // Nobody falls into the slot where the belt climbs to the wheels.
+        h.set(126, 74, 96, rail(false, false, false, true)).set(127, 74, 96, rail(false, false, false, true)).set(125, 74, 97, rail(false, true, false, false));
+        h.set(126, 74, 98, rail(false, false, true, false)).set(127, 74, 98, rail(false, true, true, false));
         h.set(125, 74, 96, rail(true, false, false, false));
         // Steps at the south-west, up to the deck.
         for (int i = 0; i < 4; i++) {
@@ -190,11 +193,24 @@ public final class OreHall {
             }
             h.set(121 + i, 70 + i, 100, "createdeco:industrial_iron_bars").set(121 + i, 71 + i, 100, "createdeco:industrial_iron_bars");
         }
+        // And the same at the east, to the half of the deck the gears cut off.
+        for (int i = 0; i < 4; i++) {
+            for (int z = 98; z <= 99; z++) {
+                h.set(139 - i, 70 + i, z, STAIR + "[facing=west,half=bottom]");
+                if (i > 0) h.fill(139 - i, 70, z, 139 - i, 69 + i, z, DARK);
+            }
+            h.set(139 - i, 70 + i, 100, "createdeco:industrial_iron_bars").set(139 - i, 71 + i, 100, "createdeco:industrial_iron_bars");
+        }
+        // A plain pale wall behind the wheels, so they stand out.
+        h.fill(127, 74, 94, 133, 77, 94, PALE);
+        for (int x : new int[]{127, 128, 130, 132, 133}) h.set(x, 76, 95, "allclear:light_strip_warm_white[facing=south,across=true]");
+        // The deck's front edge is the brightest line in the room.
+        for (int x : new int[]{125, 127, 133, 135}) h.set(x, 73, 101, "allclear:light_strip_warm_white[facing=south,across=true]");
+        for (int x : new int[]{125, 135}) h.set(x, 72, 101, "allclear:light_strip_warm_white[facing=south,across=true]");
         // The wheels' bearing on the east, and the hood over them with its shaft to the roof.
         h.fill(132, 74, Z, 132, 76, Z, ORANGE).set(132, 75, 98, SLAB + "[type=bottom]");
         for (int x = 128; x <= 132; x++) for (int z = 96; z <= 98; z++) h.set(x, 78, z, x == 128 || x == 132 || z != Z ? ORANGE : DARK);
-        h.fill(128, 77, 96, 132, 77, 96, STAIR + "[facing=south,half=top]").fill(128, 77, 98, 132, 77, 98, STAIR + "[facing=north,half=top]");
-        h.fill(129, 79, 96, 131, 80, 98, SHEET + "[axis=y]").fill(130, 81, Z, 130, 84, Z, IRON).set(130, 77, Z, IRON);
+        h.fill(129, 79, 96, 131, 80, 98, SHEET + "[axis=y]").fill(130, 81, Z, 130, 84, Z, IRON);
         for (int x : new int[]{128, 132}) Lights.lamp(h.to(x, 77, Z), Lamp.CEILING, 0);
         h.set(127, 74, 99, "create:brown_seat").set(134, 74, 99, "create:orange_toolbox[facing=south]");
     }
@@ -226,7 +242,7 @@ public final class OreHall {
         tank(h, 134, 135, 72);
         tank(h, 140, 142, 73);
         h.fill(140, 74, 95, 142, 74, 95, PIPE + "[axis=x]").set(143, 74, 95, "create:copper_casing").fill(143, 75, 95, 143, 83, 95, PIPE + "[axis=y]");
-        h.set(139, 74, 95, "create:copper_casing").set(139, 74, 96, "create:copper_valve_handle[facing=south]");
+        h.set(139, 74, 95, "create:copper_casing");
         // A hood over the sorter, with a lamp for each store.
         for (int x : new int[]{142, 147}) h.fill(x, 70, 98, x, 74, 98, ORANGE);
         h.fill(142, 74, 98, 147, 74, 98, "minecraft:orange_concrete").fill(142, 75, 98, 147, 75, 98, SLAB + "[type=bottom]");
@@ -235,16 +251,28 @@ public final class OreHall {
 
     private static void signs(Kit h) {
         Lights.sign(h.to(125, 71, 101), "1 CRUSHER/BREAKS ORE");
-        h.fill(137, 70, 99, 137, 71, 99, IRON);
-        Lights.sign(h.to(137, 71, 100), "2 WASH/CLEANS IT");
+        // The hero, named on the deck over the way in.
+        Lights.sign(h.to(126, 73, 101), "THE CRUSHER/RAW IRON IN");
+        Lights.sign(h.to(134, 73, 101), "THE CRUSHER/CLEAN IRON OUT");
+        h.fill(140, 70, 99, 140, 71, 99, IRON);
+        Lights.sign(h.to(140, 71, 100), "2 WASH/CLEANS IT");
         h.set(142, 72, 99, IRON);
         Lights.sign(h.to(142, 72, 100), "3 SORTER");
         Lights.sign(h.to(143, 74, 99), "1 NUGGETS");
         Lights.sign(h.to(144, 74, 99), "2 RED DUST");
         Lights.sign(h.to(146, 74, 99), "3 THE REST");
         // What goes in and what comes out.
-        Works.sample(h.to(117, 70, 99), "minecraft:raw_iron", true);
-        Works.sample(h.to(141, 70, 99), "minecraft:iron_nugget", false);
+        // At the door: what goes in on the left, what comes out on the right.
+        h.set(124, 70, 103, IRON).set(136, 70, 103, IRON);
+        Works.sample(h.to(124, 71, 103), "minecraft:raw_iron", true);
+        Works.sample(h.to(136, 71, 103), "minecraft:iron_nugget", false);
+        Lights.sign(h.to(124, 70, 104), "1 IN/RAW IRON");
+        Lights.sign(h.to(136, 70, 104), "4 OUT/IRON NUGGETS");
+        // The one lever, on its post in front of the deck.
+        h.fill(130, 70, 102, 130, 71, 102, ORANGE);
+        h.set(130, 71, 103, "minecraft:lever[face=wall,facing=south]").works(130, 71, 103, ON, How.FLIP);
+        Lights.sign(h.to(130, 70, 103), "ORE HALL/START/STOP");
+        h.shows(130, 72, 102, ON, "createdeco:yellow_industrial_iron_lamp[facing=up,lit=false,inverted=false]", "createdeco:yellow_industrial_iron_lamp[facing=up,lit=true,inverted=true]");
         h.set(115, 70, 99, IRON);
         Lights.sign(h.to(115, 70, 100), "RAW IRON IN/IT FEEDS THE/CRUSHER");
         // The best sample anybody brought up.
@@ -269,21 +297,18 @@ public final class OreHall {
         // Steps up from the lane.
         for (int x = 117; x <= 118; x++) h.set(x, 70, 101, STAIR + "[facing=south,half=bottom]").set(x, 70, 102, DARK).set(x, 71, 102, STAIR + "[facing=south,half=bottom]");
         for (int x : new int[]{116, 119}) h.fill(x, 70, 102, x, 72, 102, "createdeco:industrial_iron_bars");
-        h.fill(112, 72, 103, 112, 75, 108, DARK);
+        h.fill(112, 72, 103, 112, 75, 103, DARK).fill(112, 72, 104, 112, 75, 108, PALE);
         // Window and rail.
         for (int x = 113; x <= 115; x++) h.set(x, 72, 103, SHEET + "[axis=x]").set(x, 73, 103, "minecraft:glass_pane").set(x, 74, 103, "minecraft:glass_pane").set(x, 75, 103, ORANGE);
         h.fill(116, 72, 103, 116, 75, 103, ORANGE).set(119, 72, 103, "createdeco:industrial_iron_bars");
         for (int z = 104; z <= 108; z++) h.set(119, 72, z, rail(false, true, false, false));
         h.fill(113, 76, 103, 116, 76, 108, "allclear:hull_plate_slab[type=bottom]");
         Lights.lamp(h.to(114, 75, 105), Lamp.PENDANT, 0);
-        // The stop post.
-        h.set(117, 72, 104, IRON).fill(117, 73, 104, 117, 74, 104, "minecraft:red_concrete");
-        h.set(117, 73, 105, "minecraft:lever[face=wall,facing=south]").works(117, 73, 105, ON, How.FLIP);
-        Lights.switched(h.to(117, 74, 105), ON);
-        h.set(118, 73, 104, IRON).set(118, 72, 104, IRON);
-        Lights.sign(h.to(118, 73, 105), "CRUSHER/LEVER DOWN: GO/UP: STOP");
+        h.fill(117, 72, 104, 117, 73, 104, IRON).set(117, 74, 104, ORANGE);
+        h.set(117, 76, 106, "allclear:hull_plate_slab[type=bottom]");
+        Lights.lamp(h.to(117, 75, 106), Lamp.PENDANT, 0);
         // G.A.'s word, and the desk.
-        h.fill(113, 72, 108, 115, 73, 108, DARK);
+        h.fill(113, 72, 108, 119, 75, 108, PALE);
         Lights.note(h.turned(net.minecraft.world.level.block.Rotation.CLOCKWISE_180).to(-113, 73, -107), "Baffles stay on/the crushers./People are/asleep up");
         Lights.note(h.turned(net.minecraft.world.level.block.Rotation.CLOCKWISE_180).to(-114, 73, -107), "there, and one/of them cooks./G.A.");
         h.fill(113, 72, 107, 115, 72, 107, SLAB + "[type=top]");
@@ -334,7 +359,6 @@ public final class OreHall {
         Kit west = Shells.wallOf(b, r, Direction.WEST), east = Shells.wallOf(b, r, Direction.EAST), south = Shells.wallOf(b, r, Direction.SOUTH);
         west.fill(8, 1, 0, 10, 4, 0, DARK).fill(14, 1, 0, 15, 4, 0, DARK).fill(17, 1, 0, 18, 4, 0, DARK);
         east.fill(7, 1, 0, 10, 4, 0, DARK).fill(4, 1, 0, 5, 4, 0, DARK);
-        south.fill(28, 1, 0, 30, 4, 0, DARK);
         // West, between the feed and the bays: spares and the cart. (u runs north from z 109.)
         Props.draw("spares-rack", west.to(8, 0, 1), 0);
         Props.draw("tool-cart", west.to(14, 0, 1), 1);
@@ -345,8 +369,6 @@ public final class OreHall {
         // Under the steps: a drum, a case and a jar put down and not picked up again.
         Kit k = h.to(122, 70, 105);
         k.set(0, 0, 0, "chipped:metal_barrel[facing=up]").set(1, 0, 0, "allclear:supply_case[facing=south]").set(0, 1, 0, "supplementaries:jar[facing=south]").set(0, 0, 2, "create:orange_seat");
-        // Beside the way in, on the west of it.
-        Props.draw("bench-seat", south.to(28, 0, 1), 2);
         // Ear muffs on a hook by the steps.
         h.fill(120, 70, 108, 120, 72, 108, DARK).set(120, 72, 107, "minecraft:tripwire_hook[facing=north]").lay(120, 71, 107, Direction.NORTH, "minecraft:leather_helmet", 0);
     }
@@ -389,7 +411,7 @@ public final class OreHall {
         h.fill(121, 70, 108, 121, 73, 108, casing + "y]");
         shaft(h, "y", 121, 68, 108, 121, 69, 108);
         h.set(121, 67, 108, box + "x]").set(121, 67, 100, box + "y]").set(121, 67, 92, box + "y]");
-        // The foreman's stop: one clutch on the whole run, so the crusher and all with it halt.
+        // The stop (the lever in front of the deck): one clutch on the whole run, so the crusher and all with it halt.
         h.set(121, 67, 104, "create:clutch[axis=z,powered=true]").shows(121, 68, 104, ON, "minecraft:redstone_block", "factory_blocks:metalbox");
         shaft(h, "z", 121, 67, 105, 121, 67, 107);
         shaft(h, "z", 121, 67, 101, 121, 67, 103);

@@ -235,7 +235,7 @@ public final class CradleRoomChecks {
                 String l = CradleKitChecks.loose(lab.level, q.immutable());
                 BlockPos in = q.subtract(origin).rotate(site == Rotation.NONE ? site : Rotation.values()[4 - site.ordinal() & 3]);
                 if (l != null && loose++ < 12) CradleLab.say("NOTE touches nothing at " + in.toShortString() + ": " + l);
-                if (!state.canSurvive(lab.level, q) && off++ < 12) CradleLab.say("NOTE will fall off at " + in.toShortString() + ": " + state);
+                if (!state.canSurvive(lab.level, q) && !com.tmac2k.allclear.test.CradleReport.crushing(lab.level, q, state) && off++ < 12) CradleLab.say("NOTE will fall off at " + in.toShortString() + ": " + state);
             }
             if (loose > 0) bad.add(loose + " blocks touch nothing");
             if (off > 0) bad.add(off + " blocks will fall off");

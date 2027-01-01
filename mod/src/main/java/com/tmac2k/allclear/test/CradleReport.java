@@ -68,6 +68,14 @@ import net.minecraft.world.phys.AABB;
  * walkway, a wall-sized map). They must reach the surface they excuse: the cell in front of it is what is looked up.
  */
 public final class CradleReport {
+    /** Create won't let a crushing wheel be put down beside a pair that works already, so each wheel of a working pair says it can't stay. It can. */
+    public static boolean crushing(net.minecraft.world.level.LevelReader level, BlockPos p, BlockState s) {
+        if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString().equals("create:crushing_wheel")) return false;
+        for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL)
+            if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(p.relative(d)).getBlock()).toString().equals("create:crushing_wheel_controller")) return true;
+        return false;
+    }
+
     private CradleReport() {}
 
     /** A stretch excused from the empty-patch measures, and why. */
@@ -824,7 +832,7 @@ public final class CradleReport {
                 if (s.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF))
                     ok &= st[i + step(s.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER ? Direction.DOWN : Direction.UP)].is(s.getBlock());
                 try {
-                    ok &= s.canSurvive(level, pos(i));
+                    ok &= (s.canSurvive(level, pos(i)) || crushing(level, pos(i), s));
                 } catch (RuntimeException ignored) {}
                 if (ok) continue;
                 cut++;
