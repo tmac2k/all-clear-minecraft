@@ -18,13 +18,13 @@ final class Chapters {
                         // files name their sections.
                         .row(BAND + "amber.png", Ch0MissionBrief.build(), Ch1Wake.build(), Ch2Welcome.build())
                         .banner("Chapter 1: Stranded", 0xF0A060),
-                new BuildQuests.Chapter("story2", BuildQuests.Group.STORY, "allclear:monitor", "Chapter 2: Keystone",
+                Cradle.beside(new BuildQuests.Chapter("story2", BuildQuests.Group.STORY, "allclear:monitor", "Chapter 2: Keystone",
                         "Dig in, rebuild your suit, and learn what Earth signed")
                         // Cradle orange, then Vigil green, then the bunker's grey: the two rungs read as strata, left to right.
                         .row(BAND + "cradle.png", Ch3DigIn.build())
                         .row(BAND + "vigil.png", Ch4QuietEarth.build())
                         .row(BAND + "slate.png", Ch5Keystone.build())
-                        .banner("Chapter 2: Keystone", 0xFFA766),
+                        .banner("Chapter 2: Keystone", 0xFFA766)),
                 // Line of Sight: milestone 6 grown into a page of its own, between Keystone and the hub (which becomes chapter 4).
                 new BuildQuests.Chapter("line_of_sight", BuildQuests.Group.STORY, "allclear:long_range_relay", "Chapter 3: Line of Sight",
                         "A voice of your own, an ear to hear with, and what is sitting on the channel")

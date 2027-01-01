@@ -524,7 +524,7 @@ public final class Guidance {
         };
         if (steps == null) return Objective.NONE;
         Objective o = first(p, steps);
-        return o == null ? Objective.NONE : o;
+        return o == null ? CradleStory.idle(p, Objective.NONE) : o;
     }
 
 

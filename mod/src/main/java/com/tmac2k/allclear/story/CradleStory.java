@@ -1,0 +1,167 @@
+package com.tmac2k.allclear.story;
+
+import com.tmac2k.allclear.block.SurveyBeaconBlock;
+import com.tmac2k.allclear.cradle.CradleControls;
+import com.tmac2k.allclear.cradle.CradlePlan;
+import com.tmac2k.allclear.cradle.CradleSite;
+import com.tmac2k.allclear.cradle.rooms.Tunneler;
+import java.util.Collection;
+import java.util.List;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * CRADLE-01 in the story: nine optional quests and the way there. The story never waits for the lab. The lab becomes
+ * known once a player has placed a Survey Beacon and the world has a place for it; without one, nothing is said.
+ * Boxes are in the lab's own frame ({@link CradlePlan}) and turned with the site.
+ */
+public final class CradleStory {
+    private CradleStory() {}
+
+    static final BlockPos GATE = new BlockPos(-4, CradlePlan.TERRACE, 116);
+    /** Walking into this has reached the gate. */
+    private static final CradlePlan.Box AT_GATE = new CradlePlan.Box(-14, 97, 106, 8, 108, 126);
+    /** Nobody further than this from the middle of the site is looked at. */
+    static final int NEAR = 300;
+    /** How near a switch a player stands to be there when it is pulled. */
+    static final int BY = 32;
+    static final String LOOP = "W2:main", ORE = "W5:line";
+
+    public static void register(IEventBus bus) {
+        bus.addListener((ServerTickEvent.Post e) -> {
+            int now = e.getServer().getTickCount();
+            CradleSite.Data d = null;
+            for (ServerPlayer p : e.getServer().getPlayerList().getPlayers()) {
+                if ((now + p.getId()) % 20 != 0 || p.level().dimension() != Level.OVERWORLD || p.isSpectator()) continue;
+                if (d == null) d = CradleSite.Data.get(e.getServer());
+                look(p, d.origin(), d.rotation());
+            }
+        });
+        bus.addListener(CradleStory::placed);
+        bus.addListener(CradleStory::used);
+        for (String id : List.of(LOOP, Tunneler.SWITCH, ORE))
+            CradleControls.when(id, (level, at, on, player) -> pulled(id, at, player, level.players()));
+    }
+
+    // ---------------------------------------------------------------- where
+
+    static BlockPos world(BlockPos origin, Rotation r, BlockPos lab) {
+        return origin.offset(lab.rotate(r));
+    }
+
+    static BlockPos lab(BlockPos origin, Rotation r, BlockPos world) {
+        Rotation back = r == Rotation.CLOCKWISE_90 ? Rotation.COUNTERCLOCKWISE_90 : r == Rotation.COUNTERCLOCKWISE_90 ? Rotation.CLOCKWISE_90 : r;
+        return world.subtract(origin).rotate(back);
+    }
+
+    private static boolean in(CradlePlan.Box b, BlockPos p) {
+        return p.getX() >= b.x0() && p.getX() <= b.x1() && p.getY() >= b.y0() && p.getY() <= b.y1() && p.getZ() >= b.z0() && p.getZ() <= b.z1();
+    }
+
+    private static boolean in(String card, BlockPos p) {
+        return CradlePlan.CARDS.get(card).boxes().stream().anyMatch(b -> in(b, p));
+    }
+
+    // ---------------------------------------------------------------- the events
+
+    /** One look at a player: the lab heard of, and where they are in it. */
+    public static void look(ServerPlayer p, @Nullable BlockPos origin, Rotation r) {
+        if (origin == null) return;
+        if (!Story.has(p, "cradle_heard") && Story.has(p, "beacon_placed")) {
+            Story.award(p, "cradle_heard");
+            Thoughts.think(p, "cradle_heard");
+            tellWay(p, world(origin, r, GATE));
+        }
+        BlockPos middle = world(origin, r, new BlockPos((CradlePlan.X0 + CradlePlan.X1) / 2, 0, (CradlePlan.Z0 + CradlePlan.Z1) / 2));
+        double dx = p.getX() - middle.getX(), dz = p.getZ() - middle.getZ();
+        if (dx * dx + dz * dz > NEAR * NEAR) return;
+        BlockPos at = lab(origin, r, p.blockPosition());
+        if (in(AT_GATE, at)) Story.award(p, "cradle_found");
+        if (in("D1", at)) Story.award(p, "cradle_deep");
+        if (in("H3", at)) Story.award(p, "cradle_reactor");
+        if (in("T12", at)) Story.award(p, "cradle_garden");
+    }
+
+    /** A switch pulled by somebody, either way: everyone near it was there. */
+    public static void pulled(String id, BlockPos at, @Nullable ServerPlayer by, Collection<ServerPlayer> others) {
+        if (by == null) return;
+        var there = new java.util.HashSet<ServerPlayer>();
+        there.add(by);
+        for (ServerPlayer p : others) if (p.blockPosition().closerThan(at, BY)) there.add(p);
+        for (ServerPlayer p : there) {
+            if (id.equals(LOOP)) Story.award(p, "cradle_loop");
+            else if (id.equals(ORE)) Story.award(p, "cradle_ore");
+            else if (id.equals(Tunneler.SWITCH)) Story.award(p, "cradle_drive");
+        }
+    }
+
+    private static void placed(BlockEvent.EntityPlaceEvent e) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || p.level().dimension() != Level.OVERWORLD || !e.getPlacedBlock().hasBlockEntity()) return;
+        var d = CradleSite.Data.get(p.server);
+        put(p, e.getPos(), e.getPlacedBlock(), d.origin(), d.rotation());
+    }
+
+    /** A block with insides set down by a player: a Builder in the pit, or a machine on a marked square. */
+    public static void put(ServerPlayer p, BlockPos pos, BlockState state, @Nullable BlockPos origin, Rotation r) {
+        if (origin == null) return;
+        BlockPos at = lab(origin, r, pos);
+        if (at.getX() < CradlePlan.X0 || at.getX() > CradlePlan.X1 || at.getZ() < CradlePlan.Z0 || at.getZ() > CradlePlan.Z1) return;
+        if (BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals("rftoolsbuilder:builder") && in("C4", at))
+            Story.award(p, "cradle_pit");
+        if (onSquare(p.level(), pos.below())) Story.award(p, "cradle_square");
+    }
+
+    /** A marked square is a small plate in a white line with orange corners, so there is orange within two of any of it. */
+    private static boolean onSquare(Level level, BlockPos floor) {
+        BlockState f = level.getBlockState(floor);
+        if (!f.is(Blocks.ORANGE_CONCRETE) && !f.is(Blocks.WHITE_CONCRETE) && !f.is(Blocks.GRAY_CONCRETE)
+                && !BuiltInRegistries.BLOCK.getKey(f.getBlock()).toString().equals("create:industrial_iron_block")) return false;
+        for (BlockPos q : BlockPos.betweenClosed(floor.offset(-2, 0, -2), floor.offset(2, 0, 2)))
+            if (level.getBlockState(q).is(Blocks.ORANGE_CONCRETE)) return true;
+        return false;
+    }
+
+    // ---------------------------------------------------------------- the way there
+
+    /** The gate, while there is a lab this player has heard of and not reached; else null. */
+    @Nullable
+    static GlobalPos gate(ServerPlayer p) {
+        if (!Story.has(p, "cradle_heard") || Story.has(p, "cradle_found")) return null;
+        var d = CradleSite.Data.get(p.server);
+        return d.origin() == null ? null : GlobalPos.of(Level.OVERWORLD, world(d.origin(), d.rotation(), GATE));
+    }
+
+    /** The card when the story has nothing else on it: it never takes the place of a story step. */
+    static Guidance.Objective idle(ServerPlayer p, Guidance.Objective otherwise) {
+        GlobalPos gate = WayFinder.to(p, WayFinder.Place.CRADLE);
+        return gate == null ? otherwise : new Guidance.Objective("cradle", 0, 0, gate, List.of(), 0, -1);
+    }
+
+    /** The beacon heard it, so the beacon gives the way again, for as long as the gate is not reached. */
+    private static void used(PlayerInteractEvent.RightClickBlock e) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
+                || !(e.getLevel().getBlockState(e.getPos()).getBlock() instanceof SurveyBeaconBlock)) return;
+        GlobalPos gate = gate(p);
+        if (gate != null) tellWay(p, gate.pos());
+    }
+
+    private static void tellWay(ServerPlayer p, BlockPos gate) {
+        double dx = gate.getX() - p.getX(), dz = gate.getZ() - p.getZ();
+        int bearing = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(dx, -dz))), 360);
+        p.sendSystemMessage(Component.translatable("message.allclear.cradle.way", (int) Math.round(Math.sqrt(dx * dx + dz * dz) / 10) * 10,
+                Component.translatable("message.allclear.radio.dir." + com.tmac2k.allclear.block.RadioBlock.compass(bearing)),
+                gate.getX(), gate.getZ()).withStyle(net.minecraft.ChatFormatting.AQUA));
+    }
+}

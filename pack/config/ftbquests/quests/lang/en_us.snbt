@@ -77,6 +77,8 @@
 	quest.043C68E8DDA7A8C6.title: "One Line"
 	quest.04F215A42AFD6C29.quest_desc: ["&e&lTo do:&r &eCraft a Metallurgic Infuser (Mekanism); see its recipe in JEI.&r", "&b&lMod:&r &bMekanism&r", "", "Infuses metals with carbon or redstone. Steel and infused alloy start here."]
 	quest.04F215A42AFD6C29.title: "Metallurgic Infuser"
+	quest.0548F7E1AF59631E.quest_desc: ["&e&lTo do:&r &eOptional. Walk into the Reactor Hall of CRADLE-01 and look at the reactor.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A reactor shell on an island in still water. Nobody ever lit it."]
+	quest.0548F7E1AF59631E.title: "Cold, Until Now"
 	quest.055FF49B3471C346.quest_desc: ["&e&lTo do:&r &eWalk inside a Heavenly Challenger, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Higher still. Whatever they're climbing toward, it's up."]
 	quest.055FF49B3471C346.quest_subtitle: "The Sky"
 	quest.055FF49B3471C346.title: "Heavenly Challenger"
@@ -200,6 +202,8 @@
 	quest.11487EA42322A6E7.quest_desc: ["&e&lTo do:&r &eWear the full Vigil suit (or better) and follow the arrow into STEWARD's facility, once all 3 shield relays are cut.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Get inside. Its sentries see in a cone in front of them: stay out of it, or be ready.", "{@pagebreak}", "Bring a &6shield&r and good food. Each time the alarm rises, it can bring a squad.", "", "&6Sneak&r as you break a Crew Pod and the noise won't raise the alarm. Be ready for a fight when the first one opens."]
 	quest.11487EA42322A6E7.quest_subtitle: "STEWARD's facility"
 	quest.11487EA42322A6E7.title: "Black Glass"
+	quest.119BBE1EF0F60A50.quest_desc: ["&e&lTo do:&r &eOptional. Switch on the Ore Hall.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Ore can walk to the machines on its own."]
+	quest.119BBE1EF0F60A50.title: "Ore Without Legs"
 	quest.11A8B9F977CEDD78.quest_desc: ["&e&lTo do:&r &eOptional. In STEWARD's facility at the end, choose [Destroy STEWARD] or [Stay, and take Earth back]. Its last defence starts.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Every settler, every android, all at once and on its side. They hit hard up close and fire bolts from range, and they move as a group.", "", "&6Break line of sight&r from the bolts. Make them come to me one at a time.", "", "When STEWARD goes dark, so do they."]
 	quest.11A8B9F977CEDD78.quest_subtitle: "When STEWARD fights back"
 	quest.11A8B9F977CEDD78.title: "The Squad"
@@ -385,6 +389,8 @@
 	quest.2557D44D6241F121.quest_desc: ["&e&lTo do:&r &eHave 2 Quantum Entangled Singularities (AE2): make a Singularity in a Matter Condenser, drop it on the ground with Ender Dust, and blow them up with TNT.&r", "&b&lMod:&r &bApplied Energistics 2 (AE2)&r", "", "Two quantum entangled singularities: one thing in two places. See the AE2 manual: a singularity from a condenser, then a controlled explosion.", "", "&7STEWARD may offer a pair in chat, after you send an all-is-well report. Put it in the Keystone and you lose one ending, One Line."]
 	quest.2557D44D6241F121.quest_subtitle: "AE2"
 	quest.2557D44D6241F121.title: "Entangled Pair"
+	quest.25616C1F44CE8305.quest_desc: ["&e&lTo do:&r &eOptional. Place an RFTools Builder in the cavern of CRADLE-01's Builder Pit.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A pit cut square and left for a Builder that never came."]
+	quest.25616C1F44CE8305.title: "The Builder Pit"
 	quest.25B34678CB2E9DEA.quest_desc: ["&e&lTo do:&r &eHave 12 Pilgrim Hull Plates. Break plating off the Pilgrim with a pickaxe or the Hull Cutter, or craft 8 from 8 iron ingots around white dye.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Hull plate is the toughest thing you can build with. Nothing on this planet claws through it.", "", "Break loose plating with a pick, or cut it with the &6hull cutter&r: faster, and torn plate gives two clean plates. The cutter is &cvery loud&r.", "{@pagebreak}", "Plate can be made too: eight iron (ingots or Create sheets) round a white dye make eight. Dye it orange, grey or dark; smelt it to scorch it."]
 	quest.25B34678CB2E9DEA.quest_subtitle: "Plate for walls"
 	quest.25B34678CB2E9DEA.title: "Cut It Free"
@@ -404,6 +410,9 @@
 	quest.268E3A572E07C4B9.title: "Thrower"
 	quest.26C8150857BE6F32.quest_desc: ["&e&lTo do:&r &eCraft a Furnator (Starter) (Powah); see its recipe in JEI.&r", "&b&lMod:&r &bPowah&r", "", "Burns anything that burns, for power."]
 	quest.26C8150857BE6F32.title: "Furnator"
+	quest.26CD48074FF04B1C.quest_desc: ["&e&lTo do:&r &eOptional. Walk to the gate of CRADLE-01.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Something is still turning under a mountain, a long way off.", "", "Lost the way? Right-click your survey beacon."]
+	quest.26CD48074FF04B1C.quest_subtitle: "It isn't ours"
+	quest.26CD48074FF04B1C.title: "Something Still Turning"
 	quest.26DFD51AD24F7A33.quest_desc: ["&e&lTo do:&r &eCraft a Basic Generator and 8 Energy Pipes (Oritech). Energy Pipes are 3 Electrum Ingots in a row; see JEI for the generator.&r", "&b&lMod:&r &bOritech&r", "", "Burns fuel for power. Oritech machines run on energy, carried by energy pipes."]
 	quest.26DFD51AD24F7A33.title: "Basic Generator"
 	quest.270DC236C8950D04.quest_desc: ["&e&lTo do:&r &eOptional. Use your radio and pick Tower 3. Throw the starter lever, then beat everything that comes to the noise.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A lattice tower about 1,100 m out, and a generator in its hut. The engine charges the tower's bank, and it is very loud.", "", "Stop the pack she calls and the bank fills. Then the tower gives up its spare &6Cradlium Mast&r."]
@@ -612,6 +621,8 @@
 	quest.39EF77E083C76C45.quest_desc: ["&e&lTo do:&r &eOptional. In the Scorch (the Nether), walk into the halls of a Nether fortress. An Explorer's Compass can point to one.&r", "&b&lMod:&r &bMinecraft (no mod)&r", "", "Nether brick halls nobody on Earth remembers building. Blazes guard them.", "", "&6Find a fortress.&r Blaze rods make eyes of ender, and the Keystone will want one."]
 	quest.39EF77E083C76C45.quest_subtitle: "What the war left standing"
 	quest.39EF77E083C76C45.title: "Black Brick"
+	quest.3A21511031DBF291.quest_desc: ["&e&lTo do:&r &eOptional. Climb to the garden above the greenhouse.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Somebody kept a garden up here, out of the way of the work."]
+	quest.3A21511031DBF291.title: "Seven Cups"
 	quest.3A38D3B62775D60D.quest_desc: ["&e&lTo do:&r &eCollect 4 Vigilite Shards. Follow the arrow to a hold and search its chests, or mine Vigilite Ore in the Scorch (the Nether) with a Cradlium Pickaxe.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "A crystal the Truce edit lays down wherever the Restless have gathered for decades. It's in the holds' stores, and sometimes on them. The Scorch has the most: pale green ore in the netherrack, at almost any height. Diamond won't take it: bring a Cradlium pickaxe.", "{@pagebreak}", "The arrow moves on to a new hold once you have left the last one behind.", "", "Bring home all you find: the whole Vigil suit takes 56 shards. Much later, the Keystone's parts take about 84 more. Take every &6Vigil Suit Upgrade&r you see in a chest too."]
 	quest.3A38D3B62775D60D.quest_subtitle: "Pale green"
 	quest.3A38D3B62775D60D.title: "Vigilite"
@@ -653,6 +664,8 @@
 	quest.3CA195E2A88BD893.quest_desc: ["&e&lTo do:&r &eFollow the arrow into a hold. A glowing green heart grows there, with six Restless round it. Break the heart.&r", "&b&lMods:&r &bWhen Dungeons Arise, All Clear Core&r", "", "It grows 10 to 18 blocks from you once you're inside. The arrow shows it. No heart? &6Try another hold.&r", "", "While the &aheart&r stands they heal and shrug off blows. Break the heart."]
 	quest.3CA195E2A88BD893.quest_subtitle: "Inside any hold"
 	quest.3CA195E2A88BD893.title: "The Choir"
+	quest.3CFBE61FC5480627.quest_desc: ["&e&lTo do:&r &eOptional. Put any machine on an orange square in CRADLE-01.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The marked squares are floor kept free for your own machines."]
+	quest.3CFBE61FC5480627.title: "An Orange Square"
 	quest.3D154D2613D6449A.quest_desc: ["&e&lTo do:&r &eOptional. Get a Keystone-Band Core: right-click the Comms Rack in a bunker's archive, or craft one from a Steel Casing (Mekanism), 2 Cradlium Ingots and 2 Redstone.&r", "&b&lMods:&r &bMekanism, All Clear Core&r", "", "In the archive, a rack of dead pre-war military radios. One of them still works.", "{@pagebreak}", "&7No rack? A Mekanism steel casing, two Cradlium ingots and two redstone make a rough one."]
 	quest.3D154D2613D6449A.quest_subtitle: "The third part of a radio"
 	quest.3D154D2613D6449A.title: "Built Not to Trust"
@@ -682,6 +695,8 @@
 	quest.3F579EAD3896B552.quest_desc: ["&e&lTo do:&r &eCraft a Sky Vane: 6 Desh Plates (Ad Astra) and 2 Hexium Ingots around a Silo Key (this pack's Eye of Ender). Have it in your inventory.&r", "&b&lMods:&r &bAd Astra, All Clear Core&r", "", "Six desh plates and two Hexium ingots around a Silo Key.", "", "STEWARD's order to Marian Colony was to come home. Yours can say anything, now that something can leave."]
 	quest.3F579EAD3896B552.quest_subtitle: "Proof the sky is open"
 	quest.3F579EAD3896B552.title: "Sky Vane"
+	quest.3FB71D7B22D4FE96.quest_desc: ["&e&lTo do:&r &eOptional. Pull the main lever in the First Loop.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The lab's first line, standing still."]
+	quest.3FB71D7B22D4FE96.title: "First Loop"
 	quest.4052B36B8B77E902.quest_desc: ["&e&lTo do:&r &eFollow the arrow to HORIZON-01, a giant radio dish. Right-click the glowing lever on the desk in the control room, then beat the Restless that come out of the dish.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The relay speaks. Nothing hears it.", "", "Its survey table lists one dish big enough to say why: &6HORIZON-01&r, a deep-space ear in a valley, left as it stood.", "", "The Restless have nested in it. Starting it up will wake them.", "", "&6Pack a weapon.&r", "{@pagebreak}", "They come to the control room's south door, and you can see them glow through the walls. If you fall, they will still be there when you come back."]
 	quest.4052B36B8B77E902.quest_subtitle: "One lever, one fight"
 	quest.4052B36B8B77E902.title: "The Big Dish"
@@ -783,6 +798,8 @@
 	quest.477DE14D2830A057.quest_desc: ["&e&lTo do:&r &eOptional. In the settlement's Hall, take The Gift of the Truce off its lectern into your inventory. Reading it on the lectern doesn't count.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The war, STEWARD, and a gentle change in the mist and the water. Six days of calm. On the seventh, many didn't wake, and many more woke changed.", "", "\"They will not hurt us. They know their own. We were the lucky ones.\""]
 	quest.477DE14D2830A057.quest_subtitle: "The Hall's account"
 	quest.477DE14D2830A057.title: "The Gift of the Truce"
+	quest.48AE6D5BE0AA4B40.quest_desc: ["&e&lTo do:&r &eOptional. Pull the lever that starts the Tunneler.&r", "&b&lMod:&r &bAll Clear Core&r", "", "It has been waiting with its cutting head to the rock."]
+	quest.48AE6D5BE0AA4B40.title: "The Tunneler"
 	quest.48D089E4419A370D.quest_desc: ["&e&lTo do:&r &eFinish Walls That Hold, Keep a Light On, A Door That Holds, A Place to Sleep and Iron in the Hills, then click the checkmark under Tasks.&r", "", "Walls that hold, a light, a hatch, a bunk, and iron in your hands. The Pilgrim is a place to come back to.", "", "&7The Welcome opens on the radio. Hunt Night comes when it comes: be home for it."]
 	quest.48D089E4419A370D.quest_subtitle: "Somewhere to come back to"
 	quest.48D089E4419A370D.title: "A Pilgrim That Holds"
@@ -792,6 +809,8 @@
 	quest.4ABAE0F033692EFC.quest_desc: ["&e&lTo do:&r &eWalk inside a Typhon, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "A monster of a ship, half sunk. The deep ones live in its hold."]
 	quest.4ABAE0F033692EFC.quest_subtitle: "The Coast"
 	quest.4ABAE0F033692EFC.title: "Typhon"
+	quest.4AEE83BCB976F156.quest_desc: ["&e&lTo do:&r &eOptional. Ride a lift down to the Deep Hall.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The lab goes a long way below its gate."]
+	quest.4AEE83BCB976F156.title: "The Deep Lift"
 	quest.4B3A982F483B9B1B.quest_desc: ["&e&lTo do:&r &eOptional. Craft a Suit Sensor (glass pane, 2 copper ingots, redstone), place it, and be nearby when a Restless comes within 8 blocks of it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A &6suit sensor&r pings your visor, silently, when one of them comes within eight blocks. It gives a redstone signal too."]
 	quest.4B3A982F483B9B1B.quest_subtitle: "Day two: a silent trip line"
 	quest.4B3A982F483B9B1B.title: "Know Before They Knock"
@@ -1297,12 +1316,14 @@
 	task.025C2FDE37CAA976.title: "Use the intercom after an ending, with the truth told"
 	task.028C5C1E17240105.title: "Stop Ancient Remnant"
 	task.02F5CE6DDAEE11DB.title: "Read this, then click here to complete"
+	task.048DE22C7DF01451.title: "Pull the main lever in the First Loop"
 	task.06539115CD4AC7F6.title: "Get inside STEWARD's facility"
 	task.06795E35224DA65B.title: "Use the beacon with smelting and power within 12 blocks"
 	task.071570B76862B858.title: "Break a pod to free a crew member"
 	task.0727D412A0BB426C.title: "Hear what the dish finds"
 	task.07A1B6CAD925AF8F.title: "Read this, then click here to complete"
 	task.081B496A2A353FAF.title: "Use the crash seat with no soft or wooden walls"
+	task.083A75C433A535C6.title: "Reach the roof garden"
 	task.08B444A1682CD475.title: "Use the crash seat with a light inside"
 	task.08CBFFF488989DC9.title: "Use the beacon with a drill, storage, smelting and power"
 	task.09A356229227AE08.title: "Marian Colony launches: launch readiness reaches 100"
@@ -1459,6 +1480,7 @@
 	task.3EB90BB0685D7EA1.title: "Read this, then click here to complete"
 	task.3F005843247B72B6.title: "Pick this ending after giving the Keystone order"
 	task.3F8D9EF447FD086A.title: "Read this, then click here to complete"
+	task.3FCB9248470DD3BD.title: "Start the Tunneler"
 	task.403FABECA3CAC999.title: "Find the Household Notes"
 	task.40D162808092914C.title: "Stop The Harbinger"
 	task.4133F90578A8230B.title: "Enter a Keystone bunker, wake the Custodian"
@@ -1474,6 +1496,7 @@
 	task.41FE470F2E1FCD47.title: "Walk inside a Thornborn Towers"
 	task.41FE480F2E1FCEFA.title: "Walk inside a Bandit Towers"
 	task.41FE490F2E1FD0AD.title: "Walk inside a Bandit Village"
+	task.42B9164499E6DC03.title: "Reach the Reactor Hall"
 	task.42FB8D5A85A78408.title: "Walk inside a Illager Corsair"
 	task.42FB8E5A85A785BB.title: "Walk inside a Illager Galley"
 	task.42FB8F5A85A7876E.title: "Walk inside a Lighthouse"
@@ -1582,8 +1605,11 @@
 	task.6B787E27B4205884.title: "Transmit 3 survey beacons as landing sites"
 	task.6BA45EB50CABE37C.title: "Take the forged sheet My Walks, Reported"
 	task.6BB7E0544CF0F31C.title: "Befriend an edited creature"
+	task.6CF1FB1389ADEB79.title: "Switch on the Ore Hall"
 	task.6D85EDBBA0147BFB.title: "Find the first torn page"
 	task.6E4A633E6535070D.title: "Kill a Restless"
+	task.6FAAA0B6F62CD742.title: "Walk to the gate of CRADLE-01"
+	task.6FAAA1B6F62CD8F5.title: "Hear it from your survey beacon"
 	task.6FD76FC79182B542.title: "Use the intercom in the arrivals room"
 	task.7022540A352268E1.title: "Kill a Bloom"
 	task.7034ACD72290A7F0.title: "Place your Short-Range Radio in the settlement, right-click it and pick a reply"
@@ -1593,6 +1619,7 @@
 	task.70D59BA3BC8684E2.title: "Place the radio and use it"
 	task.70E27C6A84117396.title: "Kill 12 Restless"
 	task.7114B6E6628A1980.title: "Read this, then click here to complete"
+	task.71B25CE67BA1CE74.title: "Put a machine on an orange square"
 	task.7242B7AA7019E064.title: "Fly up to the ring and go aboard"
 	task.72C8346A00024C56.title: "Ride the lighter"
 	task.7394EB721DDC67AD.title: "Hold the base until dawn"
@@ -1620,12 +1647,14 @@
 	task.7A2C2078483D24B0.title: "Walk inside a Jungle Tree House"
 	task.7ABA062A3C026EC6.title: "Live until dawn"
 	task.7AD5285E0696F62C.title: "Right-click the hand wheel on the near dish"
+	task.7AE4503B1C2542FD.title: "Reach the Deep Hall"
 	task.7AEBD6DD59B0E6E5.title: "Defeat the First Edit"
 	task.7B76A4DCBDF69F51.title: "Find Remembering the Seven Days"
 	task.7BD5DB3A36283B21.title: "Stand by the monitor wall in a bunker"
 	task.7BE5984A3DA11625.title: "Go through the lock into the returnee wing"
 	task.7C9CFAD0ADE5F082.title: "Make a crash seat your bunk"
 	task.7D7148AF6488394B.title: "Take the forged sheet My Base, Reported"
+	task.7F03D3E9AE0A6EC8.title: "Place a Builder by the pit"
 	task.7F06566CE3537000.title: "Enter a Restless hold"
 	task.7FC3E1CE320B597D.title: "Kill 5 Restless"
 }

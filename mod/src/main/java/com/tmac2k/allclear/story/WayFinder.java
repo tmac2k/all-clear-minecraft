@@ -56,7 +56,9 @@ public final class WayFinder {
         CITY(s -> id(s).equals("minecraft:ancient_city")),
         /** A Lifeboat silo: whatever a Silo Key (the Eye of Ender) would fly to. */
         SILO(s -> s.is(StructureTags.EYE_OF_ENDER_LOCATED)),
-        METEORITE(s -> id(s).equals("ae2:meteorite"));
+        METEORITE(s -> id(s).equals("ae2:meteorite")),
+        /** CRADLE-01, its gate: this mod's own site, so nothing is searched for ({@link CradleStory#gate}). */
+        CRADLE(s -> false);
 
         final Predicate<Holder<Structure>> is;
 
@@ -120,6 +122,7 @@ public final class WayFinder {
     /** The nearest one, once it is known; null while it is being looked for, or if there is none in range. */
     @Nullable
     public static GlobalPos to(ServerPlayer p, Place place) {
+        if (place == Place.CRADLE) return CradleStory.gate(p);
         GlobalPos known = Guidance.recall(p, place.key());
         if (known != null) return known;
         look(p, place);
@@ -287,12 +290,13 @@ public final class WayFinder {
             BlockPos from = left.peek();
             if (ticks[0]++ == 0) p.setPos(from.getX(), from.getY(), from.getZ());
             long t = System.nanoTime();
-            for (Place place : Place.values()) to(p, place);
+            for (Place place : Place.values()) if (place != Place.CRADLE) to(p, place);
             step(p);
             ticks[1] = Math.max(ticks[1], System.nanoTime() - t);
             boolean searching = !SEARCHES.getOrDefault(p.getUUID(), Map.of()).isEmpty();
             if (searching && ticks[0] < 6000) return;
             for (Place place : Place.values()) {
+                if (place == Place.CRADLE) continue;
                 GlobalPos at = Guidance.recall(p, place.key());
                 String all = check(level, from, place);
                 boolean same = at != null && all.contains(" at " + at.pos().toShortString() + ",");

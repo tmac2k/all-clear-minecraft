@@ -15,6 +15,8 @@
 		{ height: 9.75d, id: "2666C03F4036A576", image: "allclear:textures/gui/quests/band_slate.png", order: -2, rotation: 0.0d, width: 9.5d, x: 42.625d, y: -0.625d }
 		{ height: 0.5d, id: "53C33C3C09C39E87", image: "allclear:textures/gui/quests/labels/story2_ch5_3.png", order: 1, rotation: 0.0d, width: 4.107142857142857d, x: 40.37857142857143d, y: -5.5d }
 		{ height: 1.1d, id: "627D2A8B4F6A11F0", image: "allclear:textures/gui/quests/labels/banner_story2.png", order: -1, rotation: 0.0d, width: 9.223076923076924d, x: 23.125d, y: -6.7d }
+		{ dependency: "26CD48074FF04B1C", height: 9.75d, id: "45C9BD8485E919A9", image: "allclear:textures/gui/quests/band_slate.png", order: -2, rotation: 0.0d, width: 9.5d, x: 52.875d, y: -0.625d }
+		{ dependency: "26CD48074FF04B1C", height: 0.5d, id: "2ED160A27DAC025A", image: "allclear:textures/gui/quests/labels/story2_cradle_lab.png", order: 1, rotation: 0.0d, width: 2.0357142857142856d, x: 49.59285714285715d, y: -5.5d }
 	]
 	order_index: 1
 	quest_links: [ ]
@@ -893,6 +895,156 @@
 			]
 			x: 39.125d
 			y: -1.5d
+		}
+		{
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "create:cogwheel" }
+			id: "26CD48074FF04B1C"
+			optional: true
+			rewards: [
+				{ count: 8, id: "150B361F7D90057F", item: { count: 1, id: "minecraft:bread" }, type: "item" }
+				{ id: "150B351F7D9003CC", type: "xp", xp: 60 }
+			]
+			shape: "hexagon"
+			size: 1.25d
+			tasks: [
+				{ advancement: "allclear:story/cradle_heard", criterion: "", icon: { id: "create:cogwheel" }, id: "6FAAA1B6F62CD8F5", type: "advancement" }
+				{ advancement: "allclear:story/cradle_found", criterion: "", icon: { id: "create:cogwheel" }, id: "6FAAA0B6F62CD742", type: "advancement" }
+			]
+			x: 48.875d
+			y: 0.0d
+		}
+		{
+			dependencies: ["26CD48074FF04B1C"]
+			hide_until_deps_complete: true
+			icon: { id: "minecraft:lever" }
+			id: "3FB71D7B22D4FE96"
+			optional: true
+			rewards: [
+				{ count: 8, id: "35C88862E66747EB", item: { count: 1, id: "create:andesite_alloy" }, type: "item" }
+				{ id: "35C88762E6674638", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/cradle_loop", criterion: "", icon: { id: "minecraft:lever" }, id: "048DE22C7DF01451", type: "advancement" }
+			]
+			x: 50.875d
+			y: -1.0d
+		}
+		{
+			dependencies: ["26CD48074FF04B1C"]
+			hide_until_deps_complete: true
+			icon: { id: "create:rope_pulley" }
+			id: "4AEE83BCB976F156"
+			optional: true
+			rewards: [
+				{ count: 8, id: "6A25F9D01ED5C48F", item: { count: 1, id: "minecraft:lantern" }, type: "item" }
+				{ id: "6A25F8D01ED5C2DC", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/cradle_deep", criterion: "", icon: { id: "create:rope_pulley" }, id: "7AE4503B1C2542FD", type: "advancement" }
+			]
+			x: 50.875d
+			y: 1.0d
+		}
+		{
+			dependencies: ["4AEE83BCB976F156"]
+			hide_until_deps_complete: true
+			icon: { id: "create:mechanical_drill" }
+			id: "48AE6D5BE0AA4B40"
+			optional: true
+			rewards: [
+				{ count: 16, id: "36E1BCF92B7012AB", item: { count: 1, id: "create:shaft" }, type: "item" }
+				{ id: "36E1BBF92B7010F8", type: "xp", xp: 100 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/cradle_drive", criterion: "", icon: { id: "create:mechanical_drill" }, id: "3FCB9248470DD3BD", type: "advancement" }
+			]
+			x: 52.875d
+			y: 1.0d
+		}
+		{
+			dependencies: ["3FB71D7B22D4FE96"]
+			hide_until_deps_complete: true
+			icon: { id: "create:crushing_wheel" }
+			id: "119BBE1EF0F60A50"
+			optional: true
+			rewards: [
+				{ count: 8, id: "3F63519AD2ED9AF7", item: { count: 1, id: "create:andesite_alloy" }, type: "item" }
+				{ id: "3F63509AD2ED9944", type: "xp", xp: 80 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/cradle_ore", criterion: "", icon: { id: "create:crushing_wheel" }, id: "6CF1FB1389ADEB79", type: "advancement" }
+			]
+			x: 52.875d
+			y: -1.0d
+		}
+		{
+			dependencies: ["119BBE1EF0F60A50"]
+			hide_until_deps_complete: true
+			icon: { id: "minecraft:orange_concrete" }
+			id: "3CFBE61FC5480627"
+			optional: true
+			rewards: [
+				{ count: 16, id: "243827A385C625BE", item: { count: 1, id: "create:cogwheel" }, type: "item" }
+				{ id: "243828A385C62771", type: "xp", xp: 60 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/cradle_square", criterion: "", icon: { id: "minecraft:orange_concrete" }, id: "71B25CE67BA1CE74", type: "advancement" }
+			]
+			x: 54.875d
+			y: -1.0d
+		}
+		{
+			dependencies: ["3CFBE61FC5480627", "6D667C1BB19B36B8"]
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
+			icon: { id: "rftoolsbuilder:builder" }
+			id: "25616C1F44CE8305"
+			optional: true
+			rewards: [
+				{ count: 8, id: "5F92B2C5AF95842E", item: { count: 1, id: "minecraft:redstone_lamp" }, type: "item" }
+				{ id: "5F92B3C5AF9585E1", type: "xp", xp: 120 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/cradle_pit", criterion: "", icon: { id: "rftoolsbuilder:builder" }, id: "7F03D3E9AE0A6EC8", type: "advancement" }
+			]
+			x: 54.875d
+			y: 1.0d
+		}
+		{
+			dependencies: ["48AE6D5BE0AA4B40", "19BE77018FC73F27"]
+			hide_dependency_lines: true
+			hide_until_deps_complete: true
+			icon: { id: "mekanismgenerators:fission_reactor_casing" }
+			id: "0548F7E1AF59631E"
+			optional: true
+			rewards: [
+				{ count: 8, id: "508235ED3487A081", item: { count: 1, id: "create:brass_casing" }, type: "item" }
+				{ id: "508234ED34879ECE", type: "xp", xp: 150 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/cradle_reactor", criterion: "", icon: { id: "mekanismgenerators:fission_reactor_casing" }, id: "42B9164499E6DC03", type: "advancement" }
+			]
+			x: 56.875d
+			y: 0.0d
+		}
+		{
+			dependencies: ["26CD48074FF04B1C"]
+			invisible: true
+			invisible_until_tasks: 1
+			icon: { id: "minecraft:flower_pot" }
+			id: "3A21511031DBF291"
+			optional: true
+			rewards: [
+				{ count: 16, id: "5B0892BC12BDE824", item: { count: 1, id: "minecraft:bread" }, type: "item" }
+				{ id: "5B0893BC12BDE9D7", type: "xp", xp: 40 }
+			]
+			tasks: [
+				{ advancement: "allclear:story/cradle_garden", criterion: "", icon: { id: "minecraft:flower_pot" }, id: "083A75C433A535C6", type: "advancement" }
+			]
+			x: 48.875d
+			y: 2.0d
 		}
 	]
 }

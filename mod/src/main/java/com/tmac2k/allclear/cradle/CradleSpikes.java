@@ -42,6 +42,7 @@ public final class CradleSpikes {
         to.put("attack", Attack::new);
         to.put("loop-hour-full", () -> new Loop(72_000, true));
         to.put("reactor-again", ReactorAgain::new);
+        to.put("cradle-story", CradleStoryChecks.Events::new);
     }
 
     /** F2: the mods are really here, their blocks keep their insides, and every block the room cards name exists. */
