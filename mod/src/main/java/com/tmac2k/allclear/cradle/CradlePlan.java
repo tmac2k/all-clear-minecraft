@@ -170,7 +170,9 @@ public final class CradlePlan {
     private static void works(String id, int x, int z, int wide) {
         doorZ("P1", id, x, z, wide, WORKS, 4);
         int l = x - 2, r = x + wide + 1;
-        for (Object[] p : new Object[][]{{Kind.ITEMS_IN, l, 70, 71}, {Kind.ITEMS_OUT, r, 70, 71}, {Kind.SHAFT, l, 74, 74}, {Kind.WATER, r, 74, 74}, {Kind.POWER, l, 76, 76}})
+        // The trunk is a loop: east along z 114, back west along z 118. Storage takes everything off it before it puts anything on.
+        boolean store = id.equals("W11");
+        for (Object[] p : new Object[][]{{Kind.ITEMS_IN, store ? r : l, 70, 71}, {Kind.ITEMS_OUT, store ? l : r, 70, 71}, {Kind.SHAFT, l, 74, 74}, {Kind.WATER, r, 74, 74}, {Kind.POWER, l, 76, 76}})
             PORTS.add(new Port(id, (Kind) p[0], new Box((int) p[1], (int) p[2], z, (int) p[1], (int) p[3], z + 1)));
     }
 

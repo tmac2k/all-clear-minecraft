@@ -105,7 +105,7 @@ public final class CradleSiteChecks {
                 }
             }
             for (int z : new int[]{114, 118}) for (int x = 10; x <= 148; x++)
-                if (lab.level.getBlockState(d.origin.offset(new BlockPos(x, 69, z).rotate(d.rotation))).getBlock().getDescriptionId().equals("block.create.belt")) belts++;
+                if (lab.level.getBlockState(d.origin.offset(new BlockPos(x, 68, z).rotate(d.rotation))).getBlock().getDescriptionId().equals("block.create.belt")) belts++;
             // What it looks like from above and in section, for a person to judge.
             BlockPos a = d.origin.offset(new BlockPos(-30, 0, 70).rotate(d.rotation)), z = d.origin.offset(new BlockPos(160, 0, 156).rotate(d.rotation));
             try {

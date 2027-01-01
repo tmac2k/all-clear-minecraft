@@ -272,17 +272,27 @@ public final class CradleSite {
         for (CradleSpec s : CradleRooms.SPECS.values()) WHOLE.addAll(s.whole);
         for (int lane = 0; lane < 2; lane++) for (int i = 0; i < 7; i++) {
             int z = lane == 0 ? 114 : 118, x0 = 10 + i * 20, x1 = Math.min(148, x0 + 19);
-            WHOLE.add(new Whole("trunk" + lane + "_" + i, new Box(x0, 68, z, x1, 70, z + 1), b -> {
+            WHOLE.add(new Whole("trunk" + lane + "_" + i, new Box(x0, 67, z, x1, 69, z + 1), b -> {
                 for (int x = x0; x <= x1; x++) {
                     BlockState s = Builder.foreign("create:belt", "facing=" + "east" + ",slope=horizontal,casing=false,part=" + (x == x0 ? "start" : x == x1 ? "end" : "middle"));
-                    if (s != null) b.set(x, 69, z, s);
+                    if (s != null) b.set(x, 68, z, s);
                 }
                 BlockState start = Builder.foreign("create:encased_chain_drive", "axis=z,axis_along_first=true,part=start"), end = Builder.foreign("create:encased_chain_drive", "axis=z,axis_along_first=true,part=end");
                 if (start == null) return;
-                if (x1 < 148) b.set(x1, 69, z + 1, start);
-                if (x0 > 10) b.set(x0, 69, z + 1, end);
+                if (x1 < 148) b.set(x1, 68, z + 1, start);
+                if (x0 > 10) b.set(x0, 68, z + 1, end);
             }));
         }
+        // The line shafts along both walls of the hall: every room's shaft port takes its turning from one.
+        for (int z : new int[]{112, 120}) WHOLE.add(new Whole("line_shaft" + z, new Box(11, 74, z, 147, 74, z), b -> {
+            BlockState shaft = Builder.foreign("create:shaft", "axis=x"), box = Builder.foreign("create:gearbox", "axis=y");
+            if (shaft == null || box == null) return;
+            for (int x = 11; x <= 147; x++) {
+                int at = x;
+                boolean port = CradlePlan.PORTS.stream().anyMatch(p -> p.kind() == CradlePlan.Kind.SHAFT && p.gap().x0() == at && Math.abs((p.gap().z0() + p.gap().z1()) / 2.0 - z) < 3);
+                b.set(x, 74, z, port ? box : shaft);
+            }
+        }));
     }
 
     private static void tick(MinecraftServer server) {

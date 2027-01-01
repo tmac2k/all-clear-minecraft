@@ -367,7 +367,7 @@ public final class CradleSpikes {
         tag(lab, x, y, z, t -> t.putInt("ScrollValue", rpm));
     }
 
-    static void tag(CradleLab lab, int x, int y, int z, java.util.function.Consumer<net.minecraft.nbt.CompoundTag> edit) {
+    public static void tag(CradleLab lab, int x, int y, int z, java.util.function.Consumer<net.minecraft.nbt.CompoundTag> edit) {
         var tag = lab.tag(x, y, z);
         edit.accept(tag);
         lab.be(x, y, z).loadWithComponents(tag, lab.level.registryAccess());
@@ -456,7 +456,7 @@ public final class CradleSpikes {
         }
     }
 
-    static float speedOf(net.minecraft.world.level.block.entity.BlockEntity be) {
+    public static float speedOf(net.minecraft.world.level.block.entity.BlockEntity be) {
         return be.saveWithoutMetadata(be.getLevel().registryAccess()).getFloat("Speed");
     }
 

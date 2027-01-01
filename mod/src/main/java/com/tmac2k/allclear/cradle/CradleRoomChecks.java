@@ -35,6 +35,8 @@ public final class CradleRoomChecks {
     private CradleRoomChecks() {}
 
     static void add(Map<String, Supplier<CradleLab.Check>> to) {
+        com.tmac2k.allclear.cradle.rooms.Lifts.checks(to);
+        com.tmac2k.allclear.cradle.rooms.Tunneler.checks(to);
         for (String id : CradleRooms.SPECS.keySet()) {
             to.put("room-" + id, () -> new Report(id, Rotation.NONE));
             to.put("turned-" + id, () -> new Report(id, Rotation.CLOCKWISE_90));
@@ -263,15 +265,15 @@ public final class CradleRoomChecks {
     }
 
     /** The card's numbers for the rooms that have a card with one. */
-    static final Map<String, Integer> DRESSING = Map.ofEntries(Map.entry("W2", 440), Map.entry("W7", 340), Map.entry("W5", 670), Map.entry("W11", 470), Map.entry("H3", 710), Map.entry("D1", 1340), Map.entry("P1", 1190));
+    static final Map<String, Integer> DRESSING = Map.ofEntries(Map.entry("W1", 340), Map.entry("W2", 440), Map.entry("W3", 440), Map.entry("W4", 500), Map.entry("W5", 670), Map.entry("W6", 370), Map.entry("W7", 340), Map.entry("W8", 440), Map.entry("W9", 310), Map.entry("W10", 440), Map.entry("W11", 470), Map.entry("H1", 240), Map.entry("H2", 290), Map.entry("H3", 710), Map.entry("H4", 650), Map.entry("H5", 590), Map.entry("H6", 400), Map.entry("H7", 340), Map.entry("H8", 360), Map.entry("D1", 1340), Map.entry("D2", 480), Map.entry("D3", 420), Map.entry("D4", 240), Map.entry("P1", 1190), Map.entry("P2", 830), Map.entry("P3", 1360), Map.entry("P4", 1120), Map.entry("C1", 530), Map.entry("C2", 670), Map.entry("C3", 450), Map.entry("C4", 1060), Map.entry("T1", 40), Map.entry("T2", 25), Map.entry("T3", 25), Map.entry("T4", 40), Map.entry("T5", 25), Map.entry("T6", 25), Map.entry("T7", 25), Map.entry("T8", 40), Map.entry("T9", 25), Map.entry("T10", 25), Map.entry("T11", 25), Map.entry("T12", 25));
 
     static final class Port extends Standing {
         Port(String id) { super(id, Rotation.NONE); }
 
         @Override
         String step(CradleLab lab, int t) throws Exception {
-            boolean right = !north();                            // the trunk runs east
-            int lane = north() ? 114 : 118, x0 = box.x0() - 2, x1 = box.x1() + 2;
+            boolean right = false, east = north();             // the trunk runs east past the north rooms and back west past the south ones
+            int lane = north() ? 114 : 118, x0 = box.x0() - 2, x1 = box.x1() + 2, from0 = east ? x0 : x1, to0 = east ? x1 : x0;
             Kit in = null, out = null;
             if (t == 1) {
                 draw();
@@ -280,7 +282,11 @@ public final class CradleRoomChecks {
                 int pi = in.spot(right ? 1 : -1, 0, 0).getX(), po = out.spot(right ? -1 : 1, 0, 0).getX();
                 Kit k = Kit.at(all(), 0, 68, lane, Direction.SOUTH);
                 for (int x = x0; x <= x1; x++) k.set(x, 0, 0, "create:belt[facing=east,slope=horizontal,casing=false,part=" + (x == x0 ? "start" : x == x1 ? "end" : x == pi || x == po ? "pulley" : "middle") + "]").set(x, 1, 0, "minecraft:air");
-                k.set(x0, 0, 1, "create:creative_motor[facing=north]").set(x0, 1, 0, "create:chute[facing=down]").set(x0, 2, 0, "minecraft:barrel[facing=up]").fill(x1 + 1, 0, 0, x1 + 3, 3, 0, "minecraft:air");
+                k.set(x0, 0, 1, "create:creative_motor[facing=north]").set(from0, 1, 0, "create:chute[facing=down]").set(from0, 2, 0, "minecraft:barrel[facing=up]").fill(east ? x1 + 1 : x0 - 3, 0, 0, east ? x1 + 3 : x0 - 1, 3, 0, "minecraft:air");
+                if (!east) {
+                    BlockPos m = at(x0, 68, lane + 1).subtract(lab.at);
+                    CradleSpikes.tag(lab, m.getX(), m.getY(), m.getZ(), tag -> tag.putInt("ScrollValue", -16));
+                }
                 Works.bringsIn(in, right);
                 Works.takesOut(out, right);
             }
@@ -291,7 +297,7 @@ public final class CradleRoomChecks {
                 if (tunnel == null || !CradleKitChecks.filter(tunnel, in.out, Kit.item("minecraft:iron_ingot"))) return done("FAIL the tunnel's filter can't be set");
                 if (!(lab.level.getBlockEntity(at(out.spot(0, 3, 1))) instanceof net.minecraft.world.Container barrel)) return done("FAIL no barrel to put things in");
                 barrel.setItem(0, Kit.item("minecraft:copper_ingot*5"));
-                var from = (net.minecraft.world.Container) lab.level.getBlockEntity(at(x0, 70, lane));
+                var from = (net.minecraft.world.Container) lab.level.getBlockEntity(at(from0, 70, lane));
                 from.setItem(0, Kit.item("minecraft:iron_ingot*8"));
                 from.setItem(1, Kit.item("minecraft:gold_ingot*8"));
             }
@@ -302,7 +308,7 @@ public final class CradleRoomChecks {
             int iron = 0;
             while (m.find()) iron += Integer.parseInt(m.group(1));
             int gold = 0, copper = 0;
-            for (var e : lab.level.getEntitiesOfClass(ItemEntity.class, new AABB(at(x1, 68, lane)).inflate(5))) {
+            for (var e : lab.level.getEntitiesOfClass(ItemEntity.class, new AABB(at(to0, 68, lane)).inflate(5))) {
                 String what = BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).getPath();
                 if (what.equals("gold_ingot")) gold += e.getItem().getCount();
                 if (what.equals("copper_ingot")) copper += e.getItem().getCount();

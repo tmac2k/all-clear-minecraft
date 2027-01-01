@@ -74,6 +74,42 @@ public final class CradleRooms implements Design {
         SPECS.put("H3", ReactorHall.SPEC);
         SPECS.put("D1", DeepHall.SPEC);
         SPECS.put("P1", Spine.SPEC);
+        SPECS.put("W9", AccordWorkshop.SPEC);
+        SPECS.put("H1", Airlock.SPEC);
+        SPECS.put("W3", AssemblyShop.SPEC);
+        SPECS.put("H8", BatteryRoom.SPEC);
+        SPECS.put("C4", BuilderCavern.SPEC);
+        SPECS.put("W10", ComponentLab.SPEC);
+        SPECS.put("H2", ControlRoom.SPEC);
+        SPECS.put("T1", ControlTower.SPEC);
+        SPECS.put("T6", CoreLibrary.SPEC);
+        SPECS.put("W1", Dispatch.SPEC);
+        SPECS.put("P3", DriveHall.SPEC);
+        SPECS.put("W6", FluidsPlant.SPEC);
+        SPECS.put("H5", FuelWorks.SPEC);
+        SPECS.put("C1", Geode.SPEC);
+        SPECS.put("T5", Greenhouse.SPEC);
+        SPECS.put("T9", Grounds.SPEC);
+        SPECS.put("W8", GrowRoom.SPEC);
+        SPECS.put("C2", LakeCavern.SPEC);
+        SPECS.put("T8", LivingQuarters.SPEC);
+        SPECS.put("P4", MainTunnel.SPEC);
+        SPECS.put("T11", MountainEdge.SPEC);
+        SPECS.put("D2", OreDock.SPEC);
+        SPECS.put("T2", OreWorks.SPEC);
+        SPECS.put("H6", PelletRoom.SPEC);
+        SPECS.put("T4", PowerHouse.SPEC);
+        SPECS.put("D4", QuietRoom.SPEC);
+        SPECS.put("T12", RoofGarden.SPEC);
+        SPECS.put("D3", ServiceBay.SPEC);
+        SPECS.put("W4", Smeltery.SPEC);
+        SPECS.put("C3", SortingRoom.SPEC);
+        SPECS.put("T3", StorageHall.SPEC);
+        SPECS.put("T10", SunDeck.SPEC);
+        SPECS.put("T7", TestBay.SPEC);
+        SPECS.put("H4", TurbineHall.SPEC);
+        SPECS.put("H7", WasteVault.SPEC);
+        SPECS.put("P2", YellowHall.SPEC);
     }
 
     @Override
