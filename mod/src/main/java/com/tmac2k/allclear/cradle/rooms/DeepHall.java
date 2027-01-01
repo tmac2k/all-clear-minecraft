@@ -12,6 +12,7 @@ import com.tmac2k.allclear.cradle.kit.Props;
 import com.tmac2k.allclear.cradle.kit.Works;
 import com.tmac2k.allclear.worldgen.Builder;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Rotation;
 
 /**
@@ -29,6 +30,8 @@ public final class DeepHall {
     public static final CradleSpec SPEC = new CradleSpec()
             .hero(170, -36, 95)
             .clear(163, -42, 96, 177, -29, 124, "the Tunneler's parking place")
+            .clear(151, -40, 96, 161, -40, 138, "the walk west of the bay").clear(179, -40, 96, 191, -40, 138, "the walk east of the bay")
+            .clear(150, -40, 111, 192, -40, 115, "the cross way").clear(162, -40, 125, 178, -40, 138, "the way from the lift")
             .clear(150, -40, 111, 150, -36, 115, "the west door").clear(192, -40, 111, 192, -36, 115, "the east door").clear(168, -40, 139, 172, -36, 139, "the lift door")
             .target("landing", 170, -40, 136).target("rock face", 160, -40, 99).target("crew bench", 185, -40, 104).target("tool wall", 156, -40, 126)
             .target("spares", 184, -40, 126).target("lift lever", 175, -40, 137)
@@ -56,8 +59,8 @@ public final class DeepHall {
         spares(b, h);
         crewBench(b, h);
         landing(b, h);
-        yard(h);
-        loose(b, h);
+        yard(b);
+        loose(h);
     }
 
     // ---------------------------------------------------------------- shell
@@ -76,10 +79,11 @@ public final class DeepHall {
         for (int x = 150; x <= 192; x++) for (int z = 92; z <= 139; z++) {
             boolean way = z >= 111 && z <= 115 || z >= 127 && z <= 133 || x >= 159 && x <= 162 || x >= 178 && x <= 181;
             String s = way ? WALK : x <= 151 || x >= 191 ? (h.roll(x, -41, z, 3, 3) == 0 ? "minecraft:cobbled_deepslate" : "minecraft:gravel") : TILES;
+            if (x >= 155 && x <= 161 || x >= 179 && x <= 185 || z >= 111 && z <= 115) s = "minecraft:polished_andesite";
             if ((z == 110 || z == 116) && (x < 159 || x > 181)) s = ORANGE;
             h.set(x, -41, z, s);
-            // A grid of drains.
-            if (z >= 96 && !kept(x, z) && x % 5 == 2 && z % 5 == 2) h.set(x, -41, z, "minecraft:iron_trapdoor[half=top]").set(x, -42, z, "minecraft:black_concrete");
+            // Drains along the two walls.
+            if (z >= 96 && (x == 151 || x == 191) && z % 5 == 2) h.set(x, -41, z, "minecraft:iron_trapdoor[half=top]").set(x, -42, z, "minecraft:black_concrete");
         }
         // Long lamps let into the floor.
         for (int x : new int[]{155, 160, 180, 186}) for (int z = 101; z <= 137; z += 9) h.set(x, -41, z, WARM + "[facing=up,across=" + (x % 2 == 0) + "]");
@@ -152,6 +156,7 @@ public final class DeepHall {
         h.fill(150, -40, 139, 150, -23, 139, ORANGE).fill(192, -40, 139, 192, -23, 139, ORANGE);
         for (int x : new int[]{156, 179, 187}) h.set(x, -36, 139, LAMP + "[facing=north,lit=true,inverted=true]|minecraft:ochre_froglight");
         h.set(183, -30, 139, "factory_blocks:fan_four_on[facing=north]|minecraft:observer[facing=north]").set(152, -30, 139, "allclear:hull_vent[facing=north]");
+        paleBand(h);
     }
 
     /** The three ways in: orange posts, a lintel with its hood and a lamp either side. */
@@ -181,8 +186,9 @@ public final class DeepHall {
                 // The started bore: four deep, with the cut rings left in it.
                 h.fill(x, y, 92, x, y, 95, "minecraft:air");
                 if (d > 5.3) h.set(x, y, 92, POLISHED).set(x, y, 94, h.roll(x, y, 94, 5, 3) == 0 ? "minecraft:polished_tuff" : "minecraft:chiseled_deepslate");
-                String end = d < 1.2 ? "minecraft:ochre_froglight" : d < 2.3 ? "minecraft:polished_tuff" : d < 3.5 ? "minecraft:cobbled_deepslate" : d < 4.5 ? POLISHED : "minecraft:deepslate";
+                String end = d < 1.2 ? "minecraft:cobbled_deepslate" : d < 2.3 ? "minecraft:tuff" : d < 3.5 ? "minecraft:cobbled_deepslate" : d < 4.5 ? POLISHED : "minecraft:deepslate";
                 h.set(x, y, 91, end);
+                if (d >= 2.8 && d < 3.8) h.set(x, y, 92, "minecraft:cobbled_deepslate");       // a ring the cutters left
                 continue;
             }
             if (y < -40) continue;
@@ -203,13 +209,15 @@ public final class DeepHall {
             h.set(x, y, 95, paint ? "minecraft:orange_concrete" : "minecraft:polished_andesite");
         }
         for (int[] o : new int[][]{{170, -28}, {163, -35}, {177, -35}}) h.fill(o[0], o[1], 92, o[0], o[1], 94, "minecraft:deepslate").set(o[0], o[1], 95, LAMP + "[facing=south,lit=true,inverted=true]|minecraft:ochre_froglight");
-        // Cradlite in the face: two veins, twelve pieces in all, and the orange rock that runs with them.
-        int[][] ore = {{181, -33}, {182, -32}, {183, -32}, {184, -31}, {185, -30}, {187, -29}, {155, -36}, {156, -35}, {157, -34}, {158, -34}, {159, -33}, {160, -32}};
+        // Cradlite in the face: four uneven clumps, twelve pieces in all, and the orange rock that runs with them.
+        int[][] ore = {{181, -31}, {182, -31}, {182, -30}, {183, -32}, {187, -37}, {188, -37}, {188, -36}, {154, -29}, {155, -30}, {153, -30}, {158, -38}, {159, -37}};
         for (int[] o : ore) {
             h.fill(o[0], o[1], 92, o[0], o[1], 94, "minecraft:deepslate").set(o[0], o[1], 95, "allclear:cradlite_ore");
-            h.set(o[0], o[1] - 1, 94, "minecraft:raw_copper_block");
         }
-        for (int[] o : new int[][]{{180, -34}, {186, -30}, {188, -28}, {154, -37}, {161, -31}, {153, -27}, {189, -38}}) h.fill(o[0], o[1], 92, o[0], o[1], 94, "minecraft:raw_copper_block").set(o[0], o[1], 95, "minecraft:ochre_froglight");
+        for (int[] o : new int[][]{{180, -30}, {184, -33}, {186, -37}, {156, -29}, {157, -38}}) h.fill(o[0], o[1], 92, o[0], o[1], 94, "minecraft:raw_copper_block").set(o[0], o[1], 95, "minecraft:raw_copper_block");
+        for (int[] o : new int[][]{{183, -30}, {189, -35}, {152, -28}}) h.fill(o[0], o[1], 92, o[0], o[1], 94, "minecraft:raw_copper_block").set(o[0], o[1], 95, "minecraft:ochre_froglight");
+        // A work lamp stood in the foot of the bore.
+        Lights.lamp(h.to(168, -41, 93), Lamp.STAND, 0);
         // Lamps spiked into the rock.
         for (int[] o : new int[][]{{152, -34}, {159, -26}, {170, -27}, {181, -26}, {190, -34}}) {
             h.fill(o[0], o[1], 92, o[0], o[1], 95, "minecraft:deepslate").set(o[0], o[1], 96, LAMP + "[facing=south,lit=true,inverted=true]|minecraft:lantern");
@@ -241,14 +249,18 @@ public final class DeepHall {
             String edge = z % 6 == 4 ? "allclear:light_strip_orange[facing=up,across=false]" : "minecraft:orange_concrete";
             h.set(166, -41, z, edge).set(174, -41, z, edge);
             h.set(165, -41, z, z % 2 == 0 ? "minecraft:yellow_concrete" : "minecraft:black_concrete").set(175, -41, z, z % 2 == 0 ? "minecraft:black_concrete" : "minecraft:yellow_concrete");
-            if (z >= 109 && z <= 117) continue;                 // open where the cross way comes to look
-            String kerb = z % 2 == 0 ? "minecraft:waxed_cut_copper_slab[type=bottom]" : "minecraft:polished_blackstone_slab[type=bottom]";
-            if (z % 7 == 0) kerb = "allclear:light_strip_orange[facing=up,across=true]";
+            if (z >= 111 && z <= 115) continue;                 // open where the cross way comes to look
+            String kerb = z % 4 < 2 ? ORANGE : DARK;
             h.set(162, -40, z, kerb).set(178, -40, z, kerb);
         }
-        for (int z : new int[]{101, 120}) h.set(161, -40, z, "minecraft:polished_blackstone_stairs[facing=east,half=bottom]").set(179, -40, z, "minecraft:polished_blackstone_stairs[facing=west,half=bottom]");
         // One chock painted like cheese, so nobody would lose it.
         h.set(179, -40, 104, "minecraft:waxed_cut_copper_stairs[facing=west,half=bottom]");
+        // The bay's floor, lit from end to end.
+        for (int z = 98; z <= 122; z += 4) h.set(170, -43, z, "allclear:light_strip_orange[facing=up,across=true]");
+        // Its south end: two work lamps and whose place it is.
+        for (int x : new int[]{163, 177}) Lights.lamp(h.to(x, -40, 125), Lamp.STAND, 0);
+        h.fill(173, -40, 125, 175, -39, 125, DARK).fill(173, -38, 125, 175, -38, 125, ORANGE);
+        Lights.sign(h.to(174, -39, 126), "DUMPLING/PARKS HERE");
         // Where the nose stops.
         h.fill(167, -41, 125, 173, -41, 125, "minecraft:yellow_concrete");
     }
@@ -301,16 +313,17 @@ public final class DeepHall {
         Props.draw("tool-wall", w.to(17, 0, 0).mirrored(4), 1);     // z 120..117
         for (int z : new int[]{121, 125, 129, 133, 138}) h.fill(150, -40, z, 150, -35, z, "create:metal_girder[axis=y]|minecraft:iron_bars");
         for (int z = 118; z <= 136; z += 3) h.lay(150, -36, z, Direction.EAST, z % 2 == 0 ? "create:wrench" : "minecraft:chain", z % 3);
-        // Spare cutter wheels stood along a sill.
-        for (int z : new int[]{119, 122, 135}) h.set(153, -40, z, "create:crushing_wheel[axis=x]").set(153, -40, z + 1, "allclear:hull_plate_dark_slab[type=bottom]");
+        // Spare cutter wheels hung on the board.
+        for (int z : new int[]{119, 126, 134}) h.lay(150, -36, z, Direction.EAST, "create:crushing_wheel", z % 8);
         // Oil drums in a rack.
         for (int z = 128; z <= 133; z++) {
-            h.set(155, -40, z, z % 3 == 0 ? IRON : DRUM).set(155, -39, z, z % 3 == 1 ? "chipped:metal_barrel[facing=east]" : "allclear:hull_plate_dark_slab[type=bottom]");
+            h.set(154, -40, z, z % 3 == 0 ? IRON : DRUM).set(154, -39, z, z % 3 == 1 ? "chipped:metal_barrel[facing=east]" : "allclear:hull_plate_dark_slab[type=bottom]");
         }
-        h.put(155, -40, 128, "minecraft:dried_kelp*8").lay(154, -40, 134, "minecraft:bucket", 1);
-        h.set(153, -40, 127, "minecraft:anvil[facing=north]").set(153, -40, 129, "minecraft:smithing_table").set(153, -40, 131, "create:orange_toolbox[facing=east]");
-        h.set(154, -40, 125, SEAT);
-        for (int z : new int[]{119, 127, 135}) h.set(150, -32, z, IRON).set(151, -32, z, LAMP + "[facing=east,lit=true,inverted=true]|minecraft:ochre_froglight");
+        h.put(154, -40, 128, "minecraft:dried_kelp*8");
+        h.set(152, -40, 127, "minecraft:anvil[facing=north]").set(152, -40, 129, "minecraft:smithing_table").set(152, -40, 131, "create:orange_toolbox[facing=east]");
+        h.set(153, -40, 125, SEAT);
+        for (int z : new int[]{119, 127}) h.set(150, -32, z, IRON).set(151, -32, z, LAMP + "[facing=east,lit=true,inverted=true]|minecraft:ochre_froglight");
+        h.set(151, -32, 135, "amendments:wall_lantern[facing=east,attachment=wall,lit=true,light_level=15]|minecraft:lantern");
     }
 
     // ---------------------------------------------------------------- spares, east
@@ -321,10 +334,10 @@ public final class DeepHall {
         for (int z = 117; z <= 125; z++) for (int y = -40; y <= -32; y++) {
             double d = Math.hypot(z - 121, y + 36);
             if (d > 4.3) continue;
-            if (d > 2.4) h.set(192, y, z, "minecraft:black_concrete").set(191, y, z, d > 3.4 ? "minecraft:black_wool" : "minecraft:gray_concrete");
+            if (d > 2.4) h.set(192, y, z, "minecraft:gray_concrete").set(191, y, z, d > 3.4 ? "minecraft:gray_wool" : "minecraft:light_gray_concrete");
             else h.set(192, y, z, d < 1.1 ? IRON : (z + y) % 2 == 0 ? "minecraft:iron_bars" : "create:metal_girder[axis=y]|minecraft:iron_bars");
         }
-        h.set(191, -36, 121, "create:brass_casing|minecraft:cut_copper").set(190, -36, 121, "create:shaft[axis=x]");
+        h.set(191, -36, 121, "allclear:hull_plate|minecraft:white_concrete").set(190, -36, 121, "create:shaft[axis=x]");
         for (int z : new int[]{117, 125}) h.set(190, -40, z, "allclear:hull_plate_dark_slab[type=bottom]").set(191, -40, z, "minecraft:polished_deepslate_stairs[facing=" + (z == 117 ? "south" : "north") + "]");
         // An engine on its stand.
         for (int z = 127; z <= 130; z++) {
@@ -333,13 +346,12 @@ public final class DeepHall {
             h.set(186, -38, z, z == 127 ? "minecraft:lightning_rod" : z == 130 ? "minecraft:iron_trapdoor[half=bottom]" : "create:fluid_pipe|minecraft:iron_bars");
         }
         h.set(186, -39, 131, "create:flywheel[axis=z]").set(185, -39, 128, "create:copper_valve_handle[facing=west]|minecraft:lever[facing=west]").set(187, -39, 129, "create:copper_casing|minecraft:copper_block");
-        h.lay(185, -40, 132, "create:wrench", 2).set(184, -40, 129, SEAT);
+        h.set(184, -40, 129, SEAT);
         // The chain hoist, and what came out of the delivery.
         Props.draw("hoist", Kit.at(b, 192, -40, 132, Direction.WEST), 0);     // z 132..134
         Props.draw("pallet", Kit.at(b, 192, -40, 136, Direction.WEST), 1);    // z 136..138
         Props.draw("pipe-rack", Kit.at(b, 190, -40, 139, Direction.NORTH), 0);
         for (int z : new int[]{119, 125, 132}) h.set(192, -30, z, IRON).set(191, -30, z, LAMP + "[facing=west,lit=true,inverted=true]|minecraft:ochre_froglight");
-        for (int z = 118; z <= 120; z++) h.lay(184, -40, z, "create:crushing_wheel", z % 8);
     }
 
     // ---------------------------------------------------------------- the crew bench
@@ -359,7 +371,7 @@ public final class DeepHall {
         for (int z : new int[]{102, 104, 106}) h.set(186, -40, z, SEAT);
         h.set(190, -40, 103, SEAT);
         Props.draw("scales", Kit.at(b, 192, -40, 98, Direction.WEST), 0);
-        h.set(190, -40, 108, DRUM).put(190, -40, 108, "minecraft:bread*3", "minecraft:paper*4").set(190, -39, 108, "supplementaries:book_pile[books=2]|minecraft:candle");
+        h.set(189, -40, 99, DRUM).put(189, -40, 99, "minecraft:bread*3", "minecraft:paper*4").set(189, -39, 99, "supplementaries:book_pile[books=2]|minecraft:candle");
         h.fill(187, -35, 104, 187, -23, 104, "minecraft:chain").set(187, -22, 104, POLISHED).set(187, -36, 104, "minecraft:lantern[hanging=true]");
     }
 
@@ -386,37 +398,65 @@ public final class DeepHall {
         Props.draw("boot-rack", Kit.at(b, 158, -40, 139, Direction.NORTH), 0);
     }
 
-    /** What stands about in the open floor either side. */
-    private static void yard(Kit h) {
-        // Sacks, drums and cases waiting by the belt and the walls.
-        int[][] stacks = {{153, 103}, {156, 105}, {183, 97}, {185, 109}, {183, 123}, {156, 136}, {183, 136}, {153, 100}, {189, 111}};
-        String[] things = {DRUM, "allclear:supply_case[facing=south]", "supplementaries:sack|minecraft:brown_wool", "farmersdelight:wooden_basket[facing=up]|minecraft:composter", "create:cardboard_block|minecraft:brown_wool"};
-        for (int i = 0; i < stacks.length; i++) {
-            int x = stacks[i][0], z = stacks[i][1];
-            h.set(x, -40, z, things[i % 5]).set(x + 1, -40, z, things[(i + 2) % 5]).set(x, -40, z + 1, "allclear:hull_plate_dark_slab[type=bottom]");
-            if (i % 2 == 0 && i != 6) h.set(x, -39, z, i % 4 == 0 ? DRUM : "create:cardboard_block|minecraft:brown_wool");
+    /** Between the ribs the walls go pale from y -33 to -29, with the rail, the decals and the fan standing in front. */
+    private static void paleBand(Kit h) {
+        String pale = "allclear:hull_plate|minecraft:white_concrete", rail = "minecraft:polished_blackstone_slab[type=top]";
+        for (int[] side : new int[][]{{150, 1}, {192, -1}}) {
+            int x = side[0], in = side[1];
+            String face = in > 0 ? "east" : "west";
+            for (int z = 96; z <= 138; z++) {
+                if (isRib(z)) continue;
+                h.fill(x, -33, z, x, -29, z, pale).set(x + in, -31, z, rail);
+            }
+            for (int z : new int[]{98, 106, 118, 130, 137}) h.set(x - in, -30, z, pale).set(x, -30, z, "createdeco:decal_" + (z % 4 == 2 ? "electrical" : "warning") + "[face=wall,facing=" + face + "]");      // flush: a chunk edge runs along x 192
         }
-        // A rail along the cross way, by the drums.
-        for (int x = 153; x <= 158; x++) h.set(x, -40, 117, x % 5 == 3 ? "minecraft:polished_blackstone_wall" : "minecraft:iron_bars");
-        h.set(157, -41, 108, ORANGE).set(157, -40, 108, "minecraft:lever[face=floor,facing=east]");
+        for (int x = 151; x <= 191; x++) {
+            if (x == 163 || x == 170) continue;                       // the orange posts
+            h.fill(x, -33, 139, x, -29, 139, pale).set(x, -31, 138, rail);
+        }
+        h.set(183, -30, 138, "factory_blocks:fan_four_on[facing=north]|minecraft:observer[facing=north]").set(152, -30, 138, "allclear:hull_vent[facing=north]");
+        for (int x : new int[]{156, 160, 167, 173, 176, 180, 184, 188}) h.fill(x, -33, 138, x, -28, 138, "create:glass_fluid_pipe[axis=y]");
     }
 
-    /** Work lamps on their stands, and what was set down between them and the walls. */
-    private static void loose(Builder b, Kit h) {
+    /** Three piles of stores, each against a wall. */
+    private static void yard(Builder b) {
+        pile(Kit.at(b, 151, -40, 103, Direction.EAST), 0);      // z 100..103
+        pile(Kit.at(b, 186, -40, 138, Direction.NORTH), 1);     // x 183..186
+        pile(Kit.at(b, 191, -40, 106, Direction.WEST), 2);      // z 106..109
+        // A rail along the cross way, by the drums.
+        Kit h = Kit.at(b, 0, 0, 0, Direction.SOUTH);
+        for (int x = 153; x <= 158; x++) h.set(x, -40, 117, x % 5 == 3 ? "minecraft:polished_blackstone_wall" : "minecraft:iron_bars");
+    }
+
+    /** Four along the wall, three out: high at the back, stepping down. Only whole blocks carry anything. */
+    private static void pile(Kit p, int seed) {
+        String card = "create:cardboard_block|minecraft:brown_wool";
+        String[] top = {"allclear:supply_case[facing=south]", "chipped:metal_barrel[facing=south]", "farmersdelight:wooden_basket[facing=up]|minecraft:composter", DRUM, card};
+        for (int u = 0; u < 4; u++) {
+            p.set(u, 0, 0, (u + seed) % 2 == 0 ? DRUM : card).set(u, 1, 0, (u + seed) % 3 == 0 ? card : DRUM);
+            if ((u + seed) % 3 != 2) p.set(u, 2, 0, top[(u + seed) % 5]);
+            p.set(u, 0, 1, (u + seed) % 2 == 0 ? card : DRUM);
+            if (u == 1 || u == 2) p.set(u, 1, 1, top[(u + seed + 2) % 5]);
+            if ((u + seed) % 2 == 0) p.set(u, 0, 2, top[(u + 2 * seed + 1) % 5]);
+        }
+    }
+
+    /** Work lamps on their stands. */
+    private static void loose(Kit h) {
         for (int[] s : new int[][]{{183, 106}, {183, 129}, {156, 101}, {156, 122}}) Lights.lamp(h.to(s[0], -40, s[1]), Lamp.STAND, 0);
-        Props.draw("cable-drum", Kit.at(b, 182, -40, 134, Direction.SOUTH), 0);
-        Props.draw("cable-drum", Kit.at(b, 153, -40, 105, Direction.SOUTH), 1);
-        Props.draw("crate-stack", Kit.at(b, 184, -40, 100, Direction.SOUTH), 0);
     }
 
     // ---------------------------------------------------------------- the belt
 
-    /** The ore's way out: a stub of belt to the west wall, fed by a chute at the bay's side. */
+    /** The ore's way out: a stub of belt to a hopper and chest by the west door, fed by a chute at the bay's side. Unpowered. */
     private static void belt(Builder b) {
         Kit h = Kit.at(b, 0, 0, 0, Direction.SOUTH);
-        for (int x = 150; x <= 161; x++) h.set(x, -40, 109, "create:belt[facing=west,slope=horizontal,casing=false,part=" + (x == 161 ? "start" : x == 150 ? "end" : "middle") + "]");
+        for (int x = 152; x <= 161; x++) h.set(x, -40, 109, "create:belt[facing=west,slope=horizontal,casing=false,part=" + (x == 161 ? "start" : x == 152 ? "end" : "middle") + "]");
         h.set(161, -39, 109, "create:chute[facing=down]").set(161, -38, 109, DRUM);
-        h.fill(162, -40, 109, 162, -38, 109, "create:metal_girder[axis=y]|minecraft:iron_bars").set(161, -37, 109, "minecraft:iron_trapdoor[half=bottom]");
-        for (int x : new int[]{153, 157}) h.set(x, -40, 108, "allclear:hull_plate_dark_slab[type=bottom]");
+        h.fill(162, -39, 109, 162, -38, 109, "create:metal_girder[axis=y]|minecraft:iron_bars").set(161, -37, 109, "minecraft:iron_trapdoor[half=bottom]");
+        h.set(151, -40, 109, "minecraft:hopper[facing=west]").set(150, -40, 109, "minecraft:chest[facing=east]");
+        // Nothing drives it yet: the free end waits, marked, for its shaft.
+        h.set(161, -41, 108, ORANGE).set(161, -40, 108, "create:shaft[axis=z]");
+        h.set(161, -40, 107, "farmersdelight:black_canvas_sign[rotation=0]|minecraft:dark_oak_sign[rotation=0]").write(161, -40, 107, "POWER/GOES HERE", DyeColor.ORANGE, true);
     }
 }
