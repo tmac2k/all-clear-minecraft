@@ -181,7 +181,7 @@ public final class CradleReport {
     private static final class Scan {
         final ServerLevel level;
         final Room room;
-        final int x0, y0, z0, nx, ny, nz, bx, by, bz;            // the scanned box's corner and size; the room's size
+        final int D, x0, y0, z0, nx, ny, nz, bx, by, bz;            // the scanned box's corner and size; the room's size
         final BlockState[] st;
         final Kind[] kind;
         final boolean[] view, shell, relief, dress, run, covered, exempt;
@@ -204,10 +204,12 @@ public final class CradleReport {
             by = room.max().getY() - room.min().getY() + 1;
             bz = room.max().getZ() - room.min().getZ() + 1;
             x0 = room.min().getX() - M;
-            y0 = room.min().getY() - M;
+            // As deep as the lowest door or other target: a room may be entered by a stair from under its floor.
+            D = Math.max(M, room.min().getY() - room.targets().stream().mapToInt(q -> q.at().getY()).min().orElse(room.min().getY()) + 2);
+            y0 = room.min().getY() - D;
             z0 = room.min().getZ() - M;
             nx = bx + 2 * M;
-            ny = by + 2 * M;
+            ny = by + M + D;
             nz = bz + 2 * M;
             int n = nx * ny * nz;
             st = new BlockState[n];
@@ -224,11 +226,11 @@ public final class CradleReport {
         // ---- cells
 
         int cell(int x, int y, int z) {                          // room coordinates: 0, 0, 0 is the box's corner
-            return ((y + M) * nz + z + M) * nx + x + M;
+            return ((y + D) * nz + z + M) * nx + x + M;
         }
         int cx(int i) { return i % nx - M; }
         int cz(int i) { return i / nx % nz - M; }
-        int cy(int i) { return i / nx / nz - M; }
+        int cy(int i) { return i / nx / nz - D; }
         BlockPos pos(int i) { return room.min().offset(cx(i), cy(i), cz(i)); }
         byte cls(int i) { return kind[i].cls; }
         boolean within(int i, int margin) {
@@ -715,7 +717,7 @@ public final class CradleReport {
                 for (int z = -1; z <= bz; z++) {
                     List<AABB> boxes = new ArrayList<>();
                     List<Integer> rungs = new ArrayList<>();
-                    for (int y = -M; y < by + M; y++) {
+                    for (int y = -D; y < by + M; y++) {
                         int i = cell(x, y, z);
                         if (st[i].isAir() || kind[i].fluid || door(st[i], kind[i].id)) continue;
                         if (st[i].is(BlockTags.CLIMBABLE)) {
@@ -749,7 +751,7 @@ public final class CradleReport {
         /** Up or down a stair by its half step, which needs less headroom than a jump. */
         boolean stairs(Node n, Node m) {
             Node low = n.t < m.t ? n : m, high = low == n ? m : n;
-            int under = cell(high.x, Math.max(-M, (int) Math.ceil(high.t) - 1), high.z);
+            int under = cell(high.x, Math.max(-D, (int) Math.ceil(high.t) - 1), high.z);
             return high.t - low.t > 0.9 && st[under].is(BlockTags.STAIRS) && free(low.x, low.z, low.x, low.z, low.t + 0.5);
         }
 
@@ -758,7 +760,7 @@ public final class CradleReport {
             int x = p.getX() - room.min().getX(), y = p.getY() - room.min().getY(), z = p.getZ() - room.min().getZ();
             List<Node> out = new ArrayList<>();
             for (Node n : nodes.getOrDefault(key(x, z), List.of())) if (n.t >= y - 1.01 && n.t <= y + 1.01) out.add(n);
-            boolean solid = x >= -M && y >= -M && z >= -M && x < bx + M && y < by + M && z < bz + M && cls(cell(x, y, z)) != AIR && !door(st[cell(x, y, z)], kind[cell(x, y, z)].id);
+            boolean solid = x >= -M && y >= -D && z >= -M && x < bx + M && y < by + M && z < bz + M && cls(cell(x, y, z)) != AIR && !door(st[cell(x, y, z)], kind[cell(x, y, z)].id);
             if (solid) for (Direction d : Direction.Plane.HORIZONTAL)
                 for (Node n : nodes.getOrDefault(key(x + d.getStepX(), z + d.getStepZ()), List.of())) if (n.t >= y - 2.01 && n.t <= y + 1.01) out.add(n);
             return out;

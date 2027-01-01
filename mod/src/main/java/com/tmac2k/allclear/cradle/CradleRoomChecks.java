@@ -40,6 +40,7 @@ public final class CradleRoomChecks {
         com.tmac2k.allclear.cradle.rooms.ReactorHall.checks(to);
         com.tmac2k.allclear.cradle.rooms.FluidsPlant.checks(to);
         com.tmac2k.allclear.cradle.rooms.AssemblyShop.checks(to);
+        com.tmac2k.allclear.cradle.rooms.ControlRoom.checks(to);
         for (String id : CradleRooms.SPECS.keySet()) {
             to.put("room-" + id, () -> new Report(id, Rotation.NONE));
             to.put("turned-" + id, () -> new Report(id, Rotation.CLOCKWISE_90));
