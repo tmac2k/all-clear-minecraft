@@ -196,6 +196,7 @@ public final class MusicCues {
         MusicContext.Place seventh = seventh(level, at);
         if (seventh != MusicContext.Place.NONE) return seventh;
         if (Keystone.inBunker(p, level)) return MusicContext.Place.BUNKER;
+        if (com.tmac2k.allclear.cradle.CradleSound.below(level, at)) return MusicContext.Place.CRADLE;
         var centre = com.tmac2k.allclear.worldgen.Anchors.block(level.getSeed(), com.tmac2k.allclear.worldgen.Anchors.SETTLEMENT);
         if (centre.isPresent()) {
             double dx = at.getX() - centre.get().getX(), dz = at.getZ() - centre.get().getZ();

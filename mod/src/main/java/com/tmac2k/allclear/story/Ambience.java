@@ -144,6 +144,11 @@ public final class Ambience {
                 p.getBoundingBox().inflate(REAL_RESTLESS_RANGE), net.minecraft.world.entity.LivingEntity::isAlive).isEmpty();
     }
 
+    /** No bed now: not playing, in a cinematic or a motif, or under a score. */
+    public static boolean hushed(ServerPlayer p) {
+        return !awake(p) || MusicCues.scoring(p);
+    }
+
     /** Outdoors in the overworld, playing, and not in the middle of a cinematic or a motif. */
     static boolean fits(ServerPlayer p) {
         return awake(p) && outdoors(p);

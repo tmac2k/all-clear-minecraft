@@ -74,7 +74,9 @@ public enum MusicContext {
     public enum Mode { ALL, STORY_ONLY, OFF }
 
     /** Places only the server can see; sent in {@code MusicCue.place}. */
-    public enum Place { NONE, SETTLEMENT, HOLD, BUNKER, FACILITY, HEX_HALL, SEVENTH, SEVENTH_AFTER;
+    public enum Place { NONE, SETTLEMENT, HOLD, BUNKER, FACILITY, HEX_HALL, SEVENTH, SEVENTH_AFTER,
+        /** CRADLE-01 below its terrace: the Facility's music. */
+        CRADLE;
         public static Place of(int ordinal) {
             Place[] all = values();
             return ordinal >= 0 && ordinal < all.length ? all[ordinal] : NONE;
@@ -147,6 +149,7 @@ public enum MusicContext {
         // Place beats time of day.
         switch (in.place()) {
             case FACILITY: return in.has(ALARM) ? FACILITY_ALARM : FACILITY;
+            case CRADLE: return FACILITY;
             case BUNKER: return HOLD;
             case HOLD: return in.night() ? HOLD : SILENCE;
             case SETTLEMENT: return in.has(REVEALED) ? SETTLEMENT_AFTER : SETTLEMENT;

@@ -44,7 +44,11 @@ public final class CradleSpikes {
         to.put("loop-hour-full", () -> new Loop(72_000, true));
         to.put("reactor-again", ReactorAgain::new);
         // Not read afresh: its class is closed to the fresh loader, so it runs only on a server started for it.
-        if (CradleSpikes.class.getClassLoader() == CradleLab.class.getClassLoader()) to.put("cradle-story", CradleStoryChecks.Events::new);
+        if (CradleSpikes.class.getClassLoader() == CradleLab.class.getClassLoader()) {
+            to.put("cradle-story", CradleStoryChecks.Events::new);
+            to.put("cradle-two", CradleTwoChecks.Two::new);
+            to.put("cradle-speed", CradleSiteChecks.Speed::new);
+        }
     }
 
     /** F2: the mods are really here, their blocks keep their insides, and every block the room cards name exists. */

@@ -61,7 +61,7 @@ public final class CradleStory {
         return origin.offset(lab.rotate(r));
     }
 
-    static BlockPos lab(BlockPos origin, Rotation r, BlockPos world) {
+    public static BlockPos lab(BlockPos origin, Rotation r, BlockPos world) {
         Rotation back = r == Rotation.CLOCKWISE_90 ? Rotation.COUNTERCLOCKWISE_90 : r == Rotation.COUNTERCLOCKWISE_90 ? Rotation.CLOCKWISE_90 : r;
         return world.subtract(origin).rotate(back);
     }

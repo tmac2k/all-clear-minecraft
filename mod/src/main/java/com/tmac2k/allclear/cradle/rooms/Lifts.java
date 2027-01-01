@@ -222,6 +222,13 @@ public final class Lifts {
         to.put("lifts-north", () -> new Ride("L1", Rotation.NONE));       // doors looking south, as the north rooms' do
     }
 
+    /** The same ride, but called from both floors within a second (X9): it comes to rest, and still answers. */
+    public static CradleLab.Check twoCalls() {
+        Ride r = new Ride("L7", Rotation.NONE);
+        r.both = true;
+        return r;
+    }
+
     /** A lift drawn in rock with a little room before each door; a pig goes down by the lower button and up by the upper one. */
     private static final class Ride implements CradleLab.Check {
         final Lift l;
@@ -232,6 +239,8 @@ public final class Lifts {
         Entity pig;
         float up;
         int phase, since, travelled;
+        boolean both;
+        int rested, sent = -1;
 
         Ride(String id, Rotation site) {
             l = CradlePlan.LIFTS.stream().filter(x -> x.id().equals(id)).findFirst().orElseThrow();
@@ -360,6 +369,19 @@ public final class Lifts {
                 return null;
             }
             float gone = tag().getFloat("Offset") - up;
+            if (both) {
+                if (sent < 0 && t == since + 15) press(1);
+                int here = Math.abs(gone - depth) < 0.05 ? 0 : Math.abs(gone) < 0.05 ? 1 : -1;
+                rested = here >= 0 && open(here) && !open(1 - here) ? rested + 1 : 0;
+                if (sent < 0 && t > since + 100 && rested >= 200) {
+                    sent = 1 - here;
+                    press(sent);
+                    since = t;
+                    rested = 0;
+                } else if (sent >= 0 && here == sent && rested >= 40)
+                    return "PASS " + l.name() + " called from both floors came to rest, then answered the next call";
+                return t - since > 6000 ? "FAIL two calls: " + (sent < 0 ? "it never came to rest" : "it did not answer after") + ", " + gone + " of " + depth + " down; " + why() : null;
+            }
             if (gone > 2 && gone < depth - 2) {
                 travelled++;
                 if (open(0) || open(1)) return "FAIL a door is open while the cabin is " + gone + " blocks down; " + why();

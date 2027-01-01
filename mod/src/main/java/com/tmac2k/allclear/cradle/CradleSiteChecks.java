@@ -214,6 +214,76 @@ public final class CradleSiteChecks {
         }
     }
 
+    /** What the whole site costs a tick (X11), over 600 ticks with every switch off and again with every one on. */
+    public static final class Speed extends Site {
+        /** docs/cradle/gate-a.md, S8. */
+        private static final double LIMIT = 40;
+        private static final int SETTLE = 200, TICKS = 600;
+        private int since = -1, switches;
+        private double sum, most;
+        private String off;
+
+        @Override
+        void meddle(CradleLab lab) {}
+
+        @Nullable
+        @Override
+        public String tick(CradleLab lab, int t) throws Exception {
+            if (since < 0) {
+                String site = super.tick(lab, t);
+                if (site == null || !site.startsWith("PASS")) return site;
+                since = t;
+                for (String id : CradleControls.allOn(lab.level, "")) CradleControls.turn(lab.level, id, false, BlockPos.ZERO, null);
+                return null;
+            }
+            int at = t - since;
+            if (at <= SETTLE) return null;
+            var server = lab.level.getServer();
+            // The tick before this one, whole: its own work, not the wait after it.
+            double ms = server.getTickTimesNanos()[Math.floorMod(server.getTickCount() - 1, 100)] / 1e6;
+            sum += ms;
+            most = Math.max(most, ms);
+            if (at < SETTLE + TICKS) return null;
+            double mean = sum / TICKS;
+            String line = String.format("mean %.1f ms, worst %.1f ms", mean, most);
+            if (off == null) {
+                off = "all off: " + line + (mean > LIMIT ? ", over; dearest " + dearest(lab) : "");
+                var ids = new java.util.LinkedHashMap<String, BlockPos>();
+                var all = net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(
+                        d.origin.offset(new BlockPos(CradlePlan.X0 - 4, -70, CradlePlan.Z0 - 4).rotate(d.rotation)),
+                        d.origin.offset(new BlockPos(CradlePlan.X1 + 4, 200, CradlePlan.Z1 + 4).rotate(d.rotation)));
+                for (BlockPos p : CradleControls.switches(lab.level, all))
+                    if (CradleControls.howAt(lab.level, p) == CradleControls.How.FLIP) ids.putIfAbsent(CradleControls.idAt(lab.level, p), p);
+                ids.forEach((id, p) -> CradleControls.turn(lab.level, id, true, p, null));
+                switches = ids.size();
+                sum = most = 0;
+                since = t;
+                return null;
+            }
+            String on = "; " + switches + " switches on: " + line + (mean > LIMIT ? ", over; dearest " + dearest(lab) : "");
+            boolean good = mean <= LIMIT && !off.contains(", over");
+            for (String id : CradleControls.allOn(lab.level, "")) CradleControls.turn(lab.level, id, false, BlockPos.ZERO, null);
+            for (ChunkPos c : chunks) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) lab.level.setChunkForced(c.x + dx, c.z + dz, false);
+            return (good ? "PASS " : "FAIL ") + off + on + " (limit " + (int) LIMIT + " ms mean)";
+        }
+
+        /** The three kinds of block entity whose ticks take longest: each ticked twenty times more by hand and timed. */
+        @SuppressWarnings("unchecked")
+        private String dearest(CradleLab lab) {
+            var cost = new java.util.HashMap<String, Long>();
+            for (ChunkPos c : chunks) for (var be : java.util.List.copyOf(lab.level.getChunk(c.x, c.z).getBlockEntities().values())) {
+                var type = (net.minecraft.world.level.block.entity.BlockEntityType<net.minecraft.world.level.block.entity.BlockEntity>) be.getType();
+                var ticker = be.getBlockState().getTicker(lab.level, type);
+                if (ticker == null) continue;
+                long from = System.nanoTime();
+                for (int i = 0; i < 20 && !be.isRemoved(); i++) ticker.tick(lab.level, be.getBlockPos(), be.getBlockState(), be);
+                cost.merge(String.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type)), System.nanoTime() - from, Long::sum);
+            }
+            return cost.entrySet().stream().sorted((a, b) -> Long.compare(b.getValue(), a.getValue())).limit(3)
+                    .map(e -> String.format("%s %.1f ms", e.getKey(), e.getValue() / 20e6)).collect(java.util.stream.Collectors.joining(", "));
+        }
+    }
+
     /** An old world: somebody's house already stands in the best place there is. Saved, for {@link OldDrawn} after a restart. */
     public static final class Old implements Check {
         CradleSite.Data d;
