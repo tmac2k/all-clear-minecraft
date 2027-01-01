@@ -120,6 +120,71 @@ public final class CradleSiteChecks {
         }
     }
 
+    /**
+     * A world for a person to walk the finished rooms in: the whole site with nothing in its way, daylight, creative, no
+     * monsters, no opening film, and First Loop's shaft turned by a creative motor, for the hall that should turn it is
+     * still a grey box. Copy the world from build/cradle/world afterwards.
+     */
+    public static final class Walk extends Site {
+        private int since;
+        private String site;
+
+        @Override
+        void meddle(CradleLab lab) {}
+
+        @Nullable
+        @Override
+        public String tick(CradleLab lab, int t) throws Exception {
+            if (site == null) {
+                site = super.tick(lab, t);
+                if (site == null || !site.startsWith("PASS")) return site;
+                since = t;
+                ready(lab);
+                return null;
+            }
+            if (t < since + 100) return null;
+            StringBuilder out = new StringBuilder();
+            boolean good = true;
+            for (var p : CradlePlan.PORTS) if (p.room().equals("W2") && p.kind() == CradlePlan.Kind.SHAFT) {
+                BlockPos at = d.origin.offset(new BlockPos(p.gap().x0(), p.gap().y0(), p.gap().z0()).rotate(d.rotation)).subtract(lab.at);
+                float speed = lab.speed(at.getX(), at.getY(), at.getZ());
+                good &= Math.abs(speed) == 64;
+                out.append("; First Loop's shaft turns at ").append(speed);
+                if (Math.abs(speed) != 64) for (int z = p.gap().z0() - 2; z <= p.gap().z1() + 2; z++) {
+                    BlockPos q = d.origin.offset(new BlockPos(p.gap().x0(), p.gap().y0(), z).rotate(d.rotation)).subtract(lab.at);
+                    out.append(" | z ").append(z).append(' ').append(lab.level.getBlockState(q.offset(lab.at))).append(' ').append(lab.be(q.getX(), q.getY(), q.getZ()) == null ? "no insides" : lab.tag(q.getX(), q.getY(), q.getZ()).toString());
+                }
+            }
+            for (ChunkPos c : chunks) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) lab.level.setChunkForced(c.x + dx, c.z + dz, false);
+            BlockPos hall = d.origin.offset(new BlockPos(40, 70, 116).rotate(d.rotation));
+            return (good ? "PASS" : "FAIL") + " walk: hall between the rooms at " + hall.toShortString() + out + "; " + site;
+        }
+
+        private void ready(CradleLab lab) throws Exception {
+            var server = lab.level.getServer();
+            var b = com.tmac2k.allclear.worldgen.Builder.live(lab.level, net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(
+                    d.origin.offset(new BlockPos(0, -60, 80).rotate(d.rotation)), d.origin.offset(new BlockPos(150, 300, 150).rotate(d.rotation))), d.origin, d.rotation);
+            for (var p : CradlePlan.PORTS) if (p.room().equals("W2") && p.kind() == CradlePlan.Kind.SHAFT) {
+                int z = p.gap().z1() + 1;
+                com.tmac2k.allclear.cradle.kit.Kit.at(b, p.gap().x0(), p.gap().y0(), z, net.minecraft.core.Direction.SOUTH).set(0, 0, 0, "create:creative_motor[facing=north]");
+                BlockPos m = d.origin.offset(new BlockPos(p.gap().x0(), p.gap().y0(), z).rotate(d.rotation)).subtract(lab.at);
+                CradleSpikes.tag(lab, m.getX(), m.getY(), m.getZ(), tag -> tag.putInt("ScrollValue", 64));
+            }
+            com.tmac2k.allclear.world.AllClearState.get(server).editIntro(i -> i.setWorldEligible(false));
+            var rules = server.getGameRules();
+            rules.getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, server);
+            rules.getRule(net.minecraft.world.level.GameRules.RULE_WEATHER_CYCLE).set(false, server);
+            rules.getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, server);
+            lab.level.setDayTime(6000);
+            lab.level.setDefaultSpawnPos(d.origin.offset(new BlockPos(40, 70, 116).rotate(d.rotation)), 0F);
+            // A server's world has neither a name nor commands of its own; a player's has both.
+            var f = net.minecraft.world.level.storage.PrimaryLevelData.class.getDeclaredField("settings");
+            f.setAccessible(true);
+            f.set(server.getWorldData(), new net.minecraft.world.level.LevelSettings("CRADLE-01 walk", net.minecraft.world.level.GameType.CREATIVE, false,
+                    net.minecraft.world.Difficulty.PEACEFUL, true, rules, server.getWorldData().getDataConfiguration()));
+        }
+    }
+
     /** An old world: somebody's house already stands in the best place there is. Saved, for {@link OldDrawn} after a restart. */
     public static final class Old implements Check {
         CradleSite.Data d;
