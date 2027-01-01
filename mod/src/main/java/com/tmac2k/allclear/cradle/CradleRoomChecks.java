@@ -312,6 +312,19 @@ public final class CradleRoomChecks {
                 if (WOOD.matcher(b).find()) wood.merge(b, 1, Integer::sum);
                 // A drawer is drawn only with facing=down and its front in subfacing; any other pair is invisible.
                 if (b.startsWith("functionalstorage:") && lab.level.getBlockState(p).toString().matches(".*[\\[,]facing=(north|south|east|west).*")) bad.add("invisible drawer: " + b);
+                // And its front must not stand against a wall, a funnel or a belt: then a player sees only its blank back.
+                var sub = b.startsWith("functionalstorage:") ? java.util.regex.Pattern.compile("subfacing=(north|south|east|west)").matcher(lab.level.getBlockState(p).toString()) : null;
+                if (sub != null && sub.find()) {
+                    BlockPos f = p.relative(net.minecraft.core.Direction.byName(sub.group(1)));
+                    var s = lab.level.getBlockState(f);
+                    String n = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+                    if (s.isSolidRender(lab.level, f) || n.contains("funnel") || n.equals("belt")) {
+                        BlockPos in = p.subtract(origin).rotate(site == Rotation.NONE ? site : Rotation.values()[4 - site.ordinal() & 3]);
+                        CradleLab.say("NOTE hidden drawer front at " + in.toShortString() + ": " + n);
+                        // Goods standing about before a rack are only noted: a player can move them.
+                        if (!n.matches(".*(barrel|cardboard).*") && !id.equals("W11")) bad.add("hidden drawer front");
+                    }
+                }
             }
             int woods = wood.values().stream().mapToInt(i -> i).sum();
             CradleLab.say("NOTE 13 " + (woods <= WOOD_LIMIT ? "PASS" : "FAIL") + " wood               " + woods + " " + wood + "  (limit: " + WOOD_LIMIT + ")");

@@ -169,8 +169,8 @@ public final class SortingRoom {
         top(h, 260, 98, "IRON");
         top(h, 258, 98, "COPPER");
         top(h, 256, 98, "GOLD");
-        top(h, 254, 98, "YOUR FILTER/HERE");
-        top(h, 252, 98, "YOUR FILTER/HERE");
+        top(h, 254, 98, "YOUR FILTER/BRASS FUNNEL/ON THE BELT/IN FRONT");
+        top(h, 252, 98, "YOUR FILTER/BRASS FUNNEL/ON THE BELT/IN FRONT");
         top(h, 249, 99, "REJECT/WHAT NO/FILTER TAKES");
         // Where ore goes in: a marked floor in front of the only orange stack.
         h.fill(262, 69, 100, 264, 69, 102, "minecraft:yellow_concrete");
@@ -310,7 +310,7 @@ public final class SortingRoom {
 
     private static void filter(Builder b, Kit h, int x, String item) {
         h.set(x, 71, 99, "create:brass_belt_funnel[facing=south,shape=pulling]").data(x, 71, 99, t -> t.put("Filter", Kit.item(item).save(b.level().registryAccess())));
-        Works.drawer(h.to(x, 71, 98), 1, true, item + "*1");
+        Works.drawer(h.to(x, 71, 98).turned(net.minecraft.world.level.block.Rotation.CLOCKWISE_180), 1, true, item + "*1");
     }
 
     /** The water, the wheel, the clutch, the cogs, the belt and all that stands on it: drawn once, in one piece. */
@@ -329,14 +329,21 @@ public final class SortingRoom {
         // The bin: a player's ore goes in here, and a funnel lays it on the belt. Some is waiting already.
         h.set(263, 70, 99, ORANGE);
         Works.drawer(h.to(BIN.getX(), BIN.getY(), BIN.getZ()), 4, false, "minecraft:raw_copper*48", "minecraft:raw_gold*48", "minecraft:cobblestone*32");
+        // A chute over it, to be seen from the door.
+        h.fill(263, 74, 99, 263, 79, 99, "createdeco:iron_sheet_metal[axis=y]|minecraft:iron_block").set(263, 73, 99, ORANGE).set(263, 72, 99, "minecraft:iron_trapdoor[half=top]");
+        Lights.sign(h.to(263, 73, 100), "ORE GOES IN/HERE");
+        Lights.sign(h.to(265, 72, 101), "SORTED ORE/COLLECT BEHIND/GO ROUND HERE >");
+        h.fill(266, 69, 95, 267, 69, 101, "minecraft:polished_andesite");
+        // Two places still waiting for their ore, like the three that have it.
+        for (int x : new int[]{252, 254}) h.set(x, 75, 98, "minecraft:chain").set(x, 74, 98, glass);
         h.set(262, 71, 99, "create:andesite_belt_funnel[facing=west,shape=pushing]");
         // The three stores, each behind its filter, and two more for a player's own.
         for (int x = 252; x <= 260; x += 2) h.set(x, 70, 98, DARK);
         filter(b, h, 260, "minecraft:raw_iron");
         filter(b, h, 258, "minecraft:raw_copper");
         filter(b, h, 256, "minecraft:raw_gold");
-        Works.drawer(h.to(254, 71, 98), 1, false);
-        Works.drawer(h.to(252, 71, 98), 1, false);
+        Works.drawer(h.to(254, 71, 98).turned(net.minecraft.world.level.block.Rotation.CLOCKWISE_180), 1, false);
+        Works.drawer(h.to(252, 71, 98).turned(net.minecraft.world.level.block.Rotation.CLOCKWISE_180), 1, false);
         // The end of the belt: everything no filter took.
         h.set(249, 70, 99, DARK);
         Works.drawer(h.to(249, 71, 99), 4, false);
