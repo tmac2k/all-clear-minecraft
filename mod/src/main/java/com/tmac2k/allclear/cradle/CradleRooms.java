@@ -125,6 +125,11 @@ public final class CradleRooms implements Design {
         cut(b, id::equals);
     }
 
+    /** A builder for all of a box at once, in a world that is there already. */
+    static Builder around(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos origin, net.minecraft.world.level.block.Rotation site, Box a) {
+        return Builder.live(level, net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(origin.offset(new net.minecraft.core.BlockPos(a.x0() - 2, a.y0() - 2, a.z0() - 2).rotate(site)), origin.offset(new net.minecraft.core.BlockPos(a.x1() + 2, a.y1() + 2, a.z1() + 2).rotate(site))), origin, site);
+    }
+
     private static void draw(Builder b, String id) {
         Card c = CradlePlan.CARDS.get(id);
         if (c.boxes().stream().anyMatch(x -> here(b, x))) ROOMS.get(id).accept(b, c);
@@ -152,6 +157,8 @@ public final class CradleRooms implements Design {
             BlockState shaft = p.kind() == CradlePlan.Kind.SHAFT ? Builder.foreign("create:shaft", "axis=z") : null;
             box(b, g.x0(), g.y0(), g.z0(), g.x1(), g.y1(), g.z1(), shaft != null ? shaft : Blocks.ORANGE_TERRACOTTA.defaultBlockState());
         }
+        // Last, for a door cut afterwards would take its frames away.
+        for (var l : CradlePlan.LIFTS) if (l.people() && l.stops().stream().anyMatch(of) && here(b, new Box(l.box().x0() - 6, 0, l.box().z0() - 6, l.box().x1() + 6, 0, l.box().z1() + 6))) Lifts.draw(b, l);
     }
 
     /** Whether any of a box, skin and all, is in the chunk being drawn. */

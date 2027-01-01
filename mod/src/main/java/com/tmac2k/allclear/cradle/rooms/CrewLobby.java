@@ -336,7 +336,6 @@ public final class CrewLobby {
         Kit p = c.to(42, 74, 138).turned(net.minecraft.world.level.block.Rotation.CLOCKWISE_180);
         // Gudrun's clock, right every noon, among the drawings.
         p.hang(2, 0, 0, "minecraft:clock", 0).hang(0, 0, 0, "minecraft:filled_map", 0).hang(1, 1, 0, "minecraft:paper", 1).hang(3, 1, 0, "minecraft:map", 0).hang(4, 0, 0, "minecraft:paper", 7).hang(3, 0, 0, "minecraft:feather", 0).hang(1, 0, 0, "minecraft:map", 1);
-        Lights.sign(p.to(2, -1, 0), "LIFT/LIVING/QUARTERS");
         for (int x : new int[]{38, 42}) c.fill(x, 71, 139, x, 72, 139, GLOW + "[facing=north,across=false]");
         // The alcoves' own beams.
         c.fill(33, 76, 138, 36, 76, 138, RIB).fill(44, 76, 138, 47, 76, 138, RIB);

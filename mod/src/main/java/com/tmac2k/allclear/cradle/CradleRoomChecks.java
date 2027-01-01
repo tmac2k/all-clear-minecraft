@@ -156,6 +156,7 @@ public final class CradleRoomChecks {
             List<ChunkPos> todo = new ArrayList<>(chunks(3));
             java.util.Collections.shuffle(todo, new java.util.Random(7));
             for (ChunkPos c : todo) CradleRooms.room(chunk(c), id);
+            for (var l : CradlePlan.LIFTS) if (l.people() && l.stops().contains(id)) com.tmac2k.allclear.cradle.rooms.Lifts.whole(CradleRooms.around(lab.level, origin, site, com.tmac2k.allclear.cradle.rooms.Lifts.area(l)), l);
             for (var w : spec.whole) w.draw().accept(all());
             // The hall's line shaft: 64 turns a minute at every room's shaft port.
             if (id.startsWith("W")) for (var p : CradlePlan.PORTS) if (p.room().equals(id) && p.kind() == CradlePlan.Kind.SHAFT) {

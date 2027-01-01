@@ -283,6 +283,7 @@ public final class CradleSite {
                 if (x0 > 10) b.set(x0, 68, z + 1, end);
             }));
         }
+        for (var l : CradlePlan.LIFTS) if (l.people()) WHOLE.add(new Whole("lift_" + l.id(), com.tmac2k.allclear.cradle.rooms.Lifts.area(l), b -> com.tmac2k.allclear.cradle.rooms.Lifts.whole(b, l)));
         // The line shafts along both walls of the hall: every room's shaft port takes its turning from one.
         for (int z : new int[]{112, 120}) WHOLE.add(new Whole("line_shaft" + z, new Box(11, 74, z, 147, 74, z), b -> {
             BlockState shaft = Builder.foreign("create:shaft", "axis=x"), box = Builder.foreign("create:gearbox", "axis=y");
@@ -295,11 +296,27 @@ public final class CradleSite {
         }));
     }
 
+    /** A lift's cabin comes to life once its wheel turns; after that it is saved with the world like any other. */
+    private static void wake(ServerLevel level, Data d) {
+        for (var l : CradlePlan.LIFTS) {
+            if (!l.people() || !d.whole.contains("lift_" + l.id()) || d.whole.contains("awake_" + l.id())) continue;
+            BlockPos p = d.origin.offset(com.tmac2k.allclear.cradle.rooms.Lifts.pulley(l).rotate(d.rotation));
+            if (!level.isPositionEntityTicking(p) || level.getBlockEntity(p) == null) continue;
+            if (level.getBlockEntity(p).saveWithoutMetadata(level.registryAccess()).getBoolean("Running")) {
+                d.whole.add("awake_" + l.id());
+                d.setDirty();
+            } else com.tmac2k.allclear.cradle.rooms.Lifts.wake(level, p);
+        }
+    }
+
     private static void tick(MinecraftServer server) {
         ServerLevel level = server.overworld();
         Data d = Data.get(server);
         if (d.origin == null) search(level, d);
-        else if (server.getTickCount() % 5 == 0) draw(level, d);
+        else if (server.getTickCount() % 5 == 0) {
+            draw(level, d);
+            if (server.getTickCount() % 20 == 0) wake(level, d);
+        }
     }
 
     /**
