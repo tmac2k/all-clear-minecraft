@@ -213,7 +213,9 @@ public final class AccordWorkshop {
         sign(b, 89, 76, 137, Direction.NORTH, "3 M/DIRT");
         sign(b, 89, 74, 137, Direction.NORTH, "40 M/STONE");
         sign(b, 89, 73, 137, Direction.NORTH, "90 M GRANITE/220 M DEEPSLATE/300 M TUFF");
-        c.fill(89, 70, 138, 89, 72, 138, STEEL).set(89, 72, 137, "createdeco:yellow_industrial_iron_lamp[facing=north,lit=true,inverted=true]|minecraft:ochre_froglight");
+        // The back of the return, as the nook sees it: padded like the walls.
+        c.set(92, 70, 140, PADB).fill(92, 71, 140, 92, 74, 140, PAD);
+        c.set(89, 72, 137, "createdeco:yellow_industrial_iron_lamp[facing=north,lit=true,inverted=true]|minecraft:ochre_froglight");
         c.set(89, 71, 137, "minecraft:lever[face=wall,facing=north]").works(89, 71, 137, "W9:cases", How.FLIP);
         sign(b, 89, 70, 137, Direction.NORTH, "LIGHT THE ROCKS");
         // Names on the posts, black on black until the lever is pulled.
