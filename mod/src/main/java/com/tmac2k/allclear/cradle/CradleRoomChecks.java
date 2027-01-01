@@ -314,7 +314,8 @@ public final class CradleRoomChecks {
             java.util.Map<String, Integer> wood = new java.util.TreeMap<>();
             for (BlockPos p : BlockPos.betweenClosed(at(box.x0() - 1, box.y0() - 4, box.z0() - 1), at(box.x1() + 1, box.y1() + 1, box.z1() + 1))) {
                 String b = BuiltInRegistries.BLOCK.getKey(lab.level.getBlockState(p).getBlock()).toString();
-                if (WOOD.matcher(b).find()) wood.merge(b, 1, Integer::sum);
+                if (WOOD.matcher(b).find() && !(id.equals("T5") && b.equals("minecraft:oak_wood")))   // the one old tree
+                    wood.merge(b, 1, Integer::sum);
                 // A drawer is drawn only with facing=down and its front in subfacing; any other pair is invisible.
                 if (b.startsWith("functionalstorage:") && lab.level.getBlockState(p).toString().matches(".*[\\[,]facing=(north|south|east|west).*")) bad.add("invisible drawer: " + b);
                 // And its front must not stand against a wall, a funnel or a belt: then a player sees only its blank back.
