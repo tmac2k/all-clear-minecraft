@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Rotation;
 
 /**
  * H7, Waste Vault. Its card is in docs/cradle/rooms.md. From the door, looking north: the great round door standing open,
- * its leaf swung aside to the west, and behind it four rows of six empty numbered bays under the barrel hoist.
+ * its leaf swung aside to the west, and behind it three rows of eight empty numbered bays under the barrel hoist.
  */
 public final class WasteVault {
     private static final String PALE = "allclear:hull_plate|minecraft:white_concrete", DARK = "allclear:hull_plate_dark", ORANGE = "allclear:hull_plate_orange",
@@ -25,19 +25,19 @@ public final class WasteVault {
             LAMP = "allclear:light_strip_orange[facing=south,across=true]", WARM = "allclear:light_strip_warm_white";
     /** The one lever. */
     private static final String BOLTS = "H7:bolts";
-    /** The six bays of a row: three either side of the middle way. */
-    private static final int[] BAY = {83, 85, 87, 93, 95, 97};
+    /** The eight bays of a row: four either side of the middle way. */
+    private static final int[] BAY = {81, 83, 85, 87, 93, 95, 97, 99};
     /** The back panel of each row, the row nearest the door first. */
-    private static final int[] ROW = {101, 98, 95, 92};
+    private static final int[] ROW = {98, 95, 92};
 
     public static final CradleSpec SPEC = new CradleSpec()
-            .hero(90, 22, 106)
-            .clear(89, 20, 93, 91, 22, 104, "the hoist's way")
-            .clear(88, 20, 107, 92, 22, 109, "the way in from the door")
-            .clear(82, 20, 103, 98, 22, 104, "the walk along the first bays")
-            .target("first bay", 83, 20, 103).target("bay thirteen", 83, 20, 97).target("last bay", 97, 20, 94)
-            .target("lever", 94, 20, 108).target("desk", 98, 20, 107).target("round door leaf", 83, 20, 107)
-            .view("bays", 99, 20, 104, 85, 21, 95).view("leaf", 84, 20, 109, 83, 22, 106).view("desk", 94, 21, 105, 99, 20, 109);
+            .hero(90, 22, 102)
+            .clear(89, 20, 93, 91, 22, 100, "the hoist's way")
+            .clear(88, 20, 101, 92, 22, 109, "the way in, through the round door")
+            .clear(81, 20, 100, 99, 22, 100, "the walk along the first bays")
+            .target("first bay", 81, 20, 100).target("bay thirteen", 93, 20, 97).target("last bay", 99, 20, 94)
+            .target("lever", 94, 20, 105).target("desk", 98, 20, 107).target("round door leaf", 83, 20, 104)
+            .view("bays", 99, 20, 100, 84, 21, 94).view("leaf", 84, 20, 107, 83, 22, 102).view("desk", 94, 21, 105, 99, 20, 109);
 
     private WasteVault() {}
 
@@ -56,7 +56,7 @@ public final class WasteVault {
         hoist(h);
         desk(b, h);
         finds(h);
-        sides(b, h);
+        sides(b, r, h);
     }
 
     // ---------------------------------------------------------------- floor and roof
@@ -65,18 +65,21 @@ public final class WasteVault {
         h.fill(80, 19, 92, 100, 19, 109, "minecraft:polished_andesite");
         h.fill(89, 19, 92, 91, 19, 109, "minecraft:smooth_stone");
         // Hazard floor: yellow where a barrel stands, black between.
-        for (int z : ROW) for (int x = 82; x <= 98; x++) {
+        for (int z : ROW) for (int x = 81; x <= 99; x++) {
             if (x >= 89 && x <= 91) continue;
             h.set(x, 19, z + 1, bay(x) ? "minecraft:yellow_concrete" : "minecraft:black_concrete");
         }
+        // Lamps in the floor by the middle way, so the bays read from the round door.
+        for (int z : ROW) h.set(87, 19, z + 1, FROG).set(93, 19, z + 1, FROG);
         // The line in front of the first bays: the paint ran out, and was finished in another yellow.
-        for (int x = 82; x <= 88; x++) h.set(x, 19, 104, x % 2 == 0 ? "minecraft:yellow_concrete" : "minecraft:black_concrete");
-        for (int x = 92; x <= 95; x++) h.set(x, 19, 104, x % 2 == 0 ? "minecraft:yellow_concrete" : "minecraft:black_concrete");
-        for (int x = 97; x <= 98; x++) h.set(x, 19, 104, x % 2 == 0 ? "minecraft:yellow_terracotta" : "minecraft:black_concrete");
+        for (int x = 81; x <= 99; x++) {
+            if (x >= 89 && x <= 91 || x == 96) continue;
+            h.set(x, 19, 100, x % 2 == 0 ? "minecraft:black_concrete" : x > 96 ? "minecraft:yellow_terracotta" : "minecraft:yellow_concrete");
+        }
         // The sill of the round door.
-        h.fill(88, 19, 105, 92, 19, 106, DARK);
+        h.fill(88, 19, 101, 92, 19, 102, DARK);
         // Yellow leads from the door to the one lever.
-        h.fill(91, 19, 108, 94, 19, 108, "minecraft:yellow_concrete").fill(94, 19, 107, 94, 19, 108, "minecraft:yellow_concrete");
+        h.fill(91, 19, 108, 94, 19, 108, "minecraft:yellow_concrete").fill(94, 19, 104, 94, 19, 108, "minecraft:yellow_concrete");
     }
 
     private static boolean bay(int x) {
@@ -104,7 +107,7 @@ public final class WasteVault {
             h.fill(79, 20 + i, 92, 79, 20 + i, 109, band[i]).fill(101, 20 + i, 92, 101, 20 + i, 109, band[i]);
         }
         for (int z : new int[]{94, 98, 102}) for (int x : new int[]{80, 100}) {
-            h.fill(x, 20, z, x, 26, z, GIRDER + "[axis=y]").set(x, 20, z, ORANGE).set(x, 26, z, ORANGE);
+            h.fill(x, 20, z, x, 26, z, GIRDER + "[axis=y]").set(x, 20, z, ORANGE);
             h.set(x, 22, z + 1, WARM + (x == 80 ? "[facing=east,across=true]" : "[facing=west,across=true]"));
         }
         // The north wall stands out in piers over the last row.
@@ -113,8 +116,6 @@ public final class WasteVault {
         for (int z = 95; z <= 97; z++) h.set(80, 24, z, PIPE + "[axis=z]").set(100, 24, z, PIPE + "[axis=z]");
         for (int z = 99; z <= 101; z++) h.set(80, 25, z, "minecraft:lightning_rod[facing=south]").set(100, 25, z, "minecraft:lightning_rod[facing=south]");
         h.set(80, 23, 96, "create:copper_casing").set(100, 23, 96, "createdeco:decal_electrical[face=wall,facing=west]");
-        h.set(80, 20, 96, "factory_blocks:metalbox").set(100, 20, 100, "factory_blocks:metalbox").set(80, 21, 96, "minecraft:flower_pot");
-        h.set(100, 20, 96, "supplementaries:sack").set(80, 20, 100, "create:cardboard_block");
         // South: the door in its frame, plate and a fan either side.
         Kit south = Shells.wallOf(b, r, Direction.SOUTH);                       // u = 100 - x
         Shells.wall(south, 8, 7, Style.HOT, Shells.Bay.PANEL);
@@ -128,20 +129,21 @@ public final class WasteVault {
     private static void bays(Kit h) {
         int n = 1;
         for (int z : ROW) {
-            for (int side : new int[]{82, 92}) {
+            for (int side : new int[]{80, 92}) {
                 // Posts, a dark back and the lintel over it.
-                h.fill(side, 20, z, side + 6, 22, z, DARK);
-                for (int x = side; x <= side + 6; x += 2) h.fill(x, 20, z + 1, x, 21, z + 1, "createdeco:industrial_iron_bars|minecraft:iron_bars");
-                h.fill(side, 22, z + 1, side + 6, 22, z + 1, DARK);
+                h.fill(side, 20, z, side + 8, 22, z, DARK);
+                for (int x = side; x <= side + 8; x += 2) h.fill(x, 20, z + 1, x, 21, z + 1, "createdeco:industrial_iron_bars|minecraft:iron_bars");
+                h.fill(side, 22, z + 1, side + 8, 22, z + 1, DARK);
             }
+            // Orange posts mark the middle way.
+            for (int x : new int[]{88, 92}) h.fill(x, 20, z + 1, x, 22, z + 1, ORANGE);
             for (int x : BAY) {
                 h.set(x, 21, z + 1, LAMP);
                 Lights.sign(h.to(x, 22, z + 2), "/" + n++);
             }
         }
-        h.set(88, 21, 102, DARK).set(92, 21, 102, DARK);
         // Two hold an empty drum, for the look of it. The rest wait.
-        h.set(85, 20, 99, DRUM).set(95, 20, 96, DRUM);
+        h.set(85, 20, 96, DRUM).set(95, 20, 93, DRUM);
         Lights.sign(h.to(88, 21, 103), "PUT THE WASTE/BARREL HERE/ANY OF THE/24 BAYS");
         Lights.sign(h.to(92, 21, 103), "NEVER BREAK/A FULL BARREL/IT ALL COMES/OUT. P.G.");
     }
@@ -153,14 +155,14 @@ public final class WasteVault {
         String[] ring = {".#####.", "##...##", "#.....#", "#.....#", "##...##", ".#...#."};
         for (int row = 0; row < 6; row++) for (int i = 0; i < 7; i++) {
             if (ring[row].charAt(i) != '#') continue;
-            h.set(87 + i, 25 - row, 106, DARK).set(87 + i, 25 - row, 105, ORANGE);
+            h.set(87 + i, 25 - row, 102, DARK).set(87 + i, 25 - row, 101, ORANGE);
         }
-        h.set(87, 20, 106, DARK).set(93, 20, 106, DARK).set(87, 20, 105, ORANGE).set(93, 20, 105, ORANGE);
-        h.set(87, 25, 106, FROG).set(93, 25, 106, FROG);
-        h.set(89, 26, 106, FROG).set(91, 26, 106, FROG).set(90, 26, 106, IRON);
+        h.set(87, 20, 102, DARK).set(93, 20, 102, DARK).set(87, 20, 101, ORANGE).set(93, 20, 101, ORANGE);
+        h.set(87, 25, 102, FROG).set(93, 25, 102, FROG);
+        h.set(89, 26, 102, FROG).set(91, 26, 102, FROG).set(90, 26, 102, IRON);
         // Warm strips down the face of the ring, so it is the brightest thing in the dark.
-        for (int y : new int[]{22, 23}) h.set(87, y, 107, WARM + "[facing=south,across=false]").set(93, y, 107, WARM + "[facing=south,across=false]");
-        Lights.sign(h.to(90, 25, 107), "THE ROUND DOOR/STANDING OPEN");
+        for (int y : new int[]{22, 23}) h.set(87, y, 103, WARM + "[facing=south,across=false]").set(93, y, 103, WARM + "[facing=south,across=false]");
+        Lights.sign(h.to(90, 25, 103), "24 BAYS/ONE WASTE/BARREL EACH");
     }
 
     /** The leaf, swung aside to the west: two deep, orange round the edge, a wheel in the middle. */
@@ -169,34 +171,32 @@ public final class WasteVault {
         for (int row = 0; row < 6; row++) for (int i = 0; i < 5; i++) {
             char c = disc[row].charAt(i);
             if (c == '.') continue;
-            h.fill(81 + i, 25 - row, 105, 81 + i, 25 - row, 106, c == 'o' ? ORANGE : IRON);
+            h.fill(81 + i, 25 - row, 101, 81 + i, 25 - row, 102, c == 'o' ? ORANGE : IRON);
         }
         // Bolt heads round the rim.
         for (int[] p : new int[][]{{82, 25}, {84, 25}, {81, 23}, {85, 23}, {81, 21}, {85, 21}, {82, 20}, {84, 20}})
-            h.set(p[0], p[1], 107, "minecraft:polished_blackstone_button[face=wall,facing=south]");
-        h.set(83, 23, 107, "create:orange_valve_handle[facing=south]|minecraft:iron_trapdoor[facing=south,half=bottom,open=true]");
+            h.set(p[0], p[1], 103, "minecraft:polished_blackstone_button[face=wall,facing=south]");
+        h.set(83, 23, 103, "create:orange_valve_handle[facing=south]|minecraft:iron_trapdoor[facing=south,half=bottom,open=true]");
         // The hinge arms.
-        h.set(86, 21, 105, IRON).set(86, 24, 105, IRON);
+        h.set(86, 21, 101, IRON).set(86, 24, 101, IRON);
         // The bolts themselves, which the lever shoots out.
         for (int y : new int[]{22, 23}) {
-            h.shows(80, y, 106, BOLTS, "minecraft:air", "minecraft:lightning_rod[facing=west]");
-            h.shows(86, y, 106, BOLTS, "minecraft:air", "minecraft:lightning_rod[facing=east]");
+            h.shows(80, y, 102, BOLTS, "minecraft:air", "minecraft:lightning_rod[facing=west]");
+            h.shows(86, y, 102, BOLTS, "minecraft:air", "minecraft:lightning_rod[facing=east]");
         }
-        for (int x : new int[]{82, 84}) h.shows(x, 26, 106, BOLTS, "minecraft:air", "minecraft:lightning_rod[facing=up]");
+        for (int x : new int[]{82, 84}) h.shows(x, 26, 102, BOLTS, "minecraft:air", "minecraft:lightning_rod[facing=up]");
     }
 
     private static void lever(Kit h) {
-        h.set(94, 20, 107, DARK);
-        h.set(94, 21, 107, "minecraft:lever[face=floor,facing=north]").works(94, 21, 107, BOLTS, How.FLIP);
-        h.set(94, 20, 106, DARK).set(94, 21, 106, DARK);
-        Lights.sign(h.to(94, 22, 107), "DOOR BOLTS/OUT AND IN");
-        h.set(94, 22, 106, DARK);
+        h.fill(94, 20, 103, 94, 22, 103, DARK).set(94, 20, 104, DARK);
+        h.set(94, 21, 104, "minecraft:lever[face=floor,facing=north]").works(94, 21, 104, BOLTS, How.FLIP);
+        Lights.sign(h.to(94, 22, 104), "DOOR BOLTS/OUT AND IN");
     }
 
     // ---------------------------------------------------------------- the hoist
 
     private static void hoist(Kit h) {
-        h.fill(90, 26, 92, 90, 26, 104, GIRDER + "[axis=z,z=true]");
+        h.fill(90, 26, 92, 90, 26, 100, GIRDER + "[axis=z,z=true]");
         h.set(90, 25, 98, "minecraft:chain").set(90, 24, 98, "minecraft:hopper[facing=down]").set(90, 23, 98, DRUM);
     }
 
@@ -219,9 +219,9 @@ public final class WasteVault {
     }
 
     private static void finds(Kit h) {
-        // Bay 13: the west end of the third row.
-        h.set(82, 21, 96, DARK);
-        Lights.note(h.to(82, 21, 97), "BAY 13/NO BARREL WILL/STAY HERE/WE ASKED");
+        // Bay 13: in the middle row, just east of the way.
+        h.set(92, 21, 96, DARK);
+        Lights.note(h.to(92, 21, 97), "BAY 13/NO BARREL WILL/STAY HERE/WE ASKED");
         // Where the paint ran out: the tin and the brush, left there.
         h.set(100, 20, 104, "minecraft:cauldron");
         named(h, 99, 20, 104, "minecraft:brush", "Brush, yellow (the other yellow)");
@@ -229,18 +229,22 @@ public final class WasteVault {
         h.set(81, 20, 104, IRON);
         named(h, 81, 21, 104, "supplementaries:key|minecraft:tripwire_hook", "Spare key (no lock). Inspected weekly.");
         // Pranab's stool, one leg packed.
-        h.set(99, 20, 106, "create:orange_seat");
-        named(h, 99, 20, 107, "minecraft:paper", "Card, for the stool's short leg");
+        h.set(96, 20, 105, "create:orange_seat");
+        named(h, 96, 20, 106, "minecraft:paper", "Card, for the stool's short leg");
     }
 
-    /** What stands either side of the round door. */
-    private static void sides(Builder b, Kit h) {
-        // East: a low rail, a spare drum cradle and the gauge.
-        h.fill(95, 20, 105, 97, 20, 105, "createdeco:industrial_iron_bars|minecraft:iron_bars");
+    /** The anteroom: the rail that sends you through the ring, the suit hooks and the bench. */
+    private static void sides(Builder b, Box r, Kit h) {
+        String bars = "createdeco:industrial_iron_bars|minecraft:iron_bars";
+        h.fill(94, 20, 102, 100, 21, 102, bars).fill(80, 20, 102, 80, 21, 102, bars).fill(86, 20, 102, 86, 21, 102, bars);
         h.set(100, 20, 105, "create:fluid_tank|minecraft:cauldron");
-        Props.draw("gauge-stand", Kit.at(b, 95, 20, 101, Direction.SOUTH).to(3, 0, 5), 1);
-        // West, before the leaf: the grease for its hinge.
-        h.set(80, 20, 107, "minecraft:cauldron").set(80, 20, 108, "factory_blocks:metalbox").set(80, 21, 108, "minecraft:lantern");
+        Props.draw("gauge-stand", Kit.at(b, 98, 20, 106, Direction.SOUTH), 1);
+        // Suits come off here: hooks on the west wall, a bench to pull the boots off.
+        Props.draw("coat-rail", Shells.wallOf(b, r, Direction.WEST).to(2, 0, 0), 1);
+        h.fill(83, 19, 105, 85, 19, 107, "minecraft:gray_concrete");
+        h.set(83, 20, 106, "create:orange_seat").set(84, 20, 106, "create:orange_seat").set(85, 20, 106, "create:orange_seat");
+        h.set(82, 20, 106, "factory_blocks:metalbox").set(82, 21, 106, "minecraft:flower_pot");
+        h.set(80, 20, 108, "factory_blocks:metalbox").set(80, 21, 108, "minecraft:lantern");
         h.set(86, 20, 108, "supplementaries:sack").set(87, 20, 108, "minecraft:grindstone[face=floor,facing=east]");
     }
 
