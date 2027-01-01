@@ -111,7 +111,7 @@ public final class Spine {
                 String s;
                 if (end) s = (x + z) % 2 == 0 ? SHEET : "minecraft:polished_deepslate";
                 else if (cross) s = !crossing(x - 1) || !crossing(x + 1) ? "allclear:hull_plate_grimy" : (x + z) % 2 == 0 ? SHEET : IRON;
-                else s = (z == 113 || z == 119) && x >= 13 && x <= 145 ? "minecraft:yellow_stained_glass" : x % 5 == 0 ? IRON : GLASS;
+                else s = (z == 113 || z == 119) && x >= 13 && x <= 145 && x % 3 == 0 ? "minecraft:yellow_stained_glass" : x % 5 == 0 ? IRON : GLASS;
                 h.set(x, 69, z, s);
             }
         }
@@ -371,15 +371,14 @@ public final class Spine {
 
     // ---------------------------------------------------------------- the line shaft's housing
 
-    /** A guard rail and a hood over the shaft the site lays along both walls, a different make in each stretch; open below. */
+    /** A guard rail and a hood over the shaft the site lays along both walls; every third block of the hood is open. */
     private static void shaftHousing(Kit h) {
-        String[] rail = {"minecraft:chain[axis=x]", "minecraft:lightning_rod[facing=east]", "create:metal_girder[axis=x,x=true]", "minecraft:iron_bars[east=true,west=true]"};
         h.air(11, 74, 112, 147, 74, 112).air(11, 74, 120, 147, 74, 120);
         for (int x = 11; x <= 147; x++) for (int side = 0; side < 2; side++) {
-            int z = side == 0 ? 113 : 119, k = (x - 10) / 6 + side * 2;
+            int z = side == 0 ? 113 : 119;
             boolean rib = (x - FIRST_RIB) % RIB_STEP == 0, named = name(side == 0 ? NORTH_NAMES : SOUTH_NAMES, x), wallOfHands = side == 0 && x >= 50 && x <= 57;
-            h.set(x, 74, z, x % 6 == 0 ? "createdeco:industrial_iron_support[facing=up]" : rail[k % 4]);
-            if (!rib && !named && !wallOfHands) h.set(x, 75, z, x % 4 == 0 ? "minecraft:smooth_quartz_slab[type=top]" : "allclear:hull_plate_slab[type=top]");
+            h.set(x, 74, z, x % 6 == 0 ? "createdeco:industrial_iron_support[facing=up]" : side == 0 ? "minecraft:chain[axis=x]" : "minecraft:lightning_rod[facing=east]");
+            if (!rib && !named && !wallOfHands && x % 3 != 0) h.set(x, 75, z, "allclear:hull_plate_slab[type=top]");
         }
         // Signs over the doors hang on their own band.
         for (int side = 0; side < 2; side++) for (int x : side == 0 ? NORTH_NAMES : SOUTH_NAMES) h.set(x, 74, side == 0 ? 113 : 119, "minecraft:chain[axis=x]");
