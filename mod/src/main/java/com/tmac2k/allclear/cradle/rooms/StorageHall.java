@@ -183,7 +183,7 @@ public final class StorageHall {
         c.fill(124, 99, 123, 131, 99, 126, "minecraft:smooth_stone").fill(124, 99, 127, 131, 99, 127, YELLOW).fill(131, 99, 123, 131, 99, 127, YELLOW);
         // Wendell's forklift, nose to the door, one fork a little bent.
         c.fill(126, 100, 125, 127, 100, 126, ORANGE).fill(126, 101, 126, 127, 102, 126, BARS);
-        c.set(126, 101, 125, "bits_n_bobs:orange_chair[facing=south]|allclear:hull_plate_dark_slab").set(127, 101, 125, "minecraft:end_rod[facing=up]");
+        c.set(126, 101, 125, "bits_n_bobs:orange_chair[facing=south]|allclear:hull_plate_dark_slab").set(127, 101, 125, "minecraft:lightning_rod[facing=up]");
         c.fill(126, 100, 124, 127, 102, 124, "create:metal_girder[axis=y]|minecraft:iron_bars");
         c.fill(126, 100, 123, 127, 100, 123, "createdeco:industrial_iron_trapdoor[half=bottom,open=false,facing=north]|minecraft:iron_trapdoor[half=bottom]");
         for (int z : new int[]{125, 126}) c.set(125, 100, z, "createdeco:industrial_iron_trapdoor[half=bottom,open=true,facing=west]|minecraft:iron_trapdoor[half=bottom,open=true,facing=west]")
