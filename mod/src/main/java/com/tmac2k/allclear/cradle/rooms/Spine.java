@@ -43,7 +43,7 @@ public final class Spine {
     public static final CradleSpec SPEC = spec();
 
     private static CradleSpec spec() {
-        CradleSpec s = new CradleSpec().hero(19, 68, 117)
+        CradleSpec s = new CradleSpec().hero(80, 68, 116)
                 .target("container lever", 11, 70, 119).target("packing list", 12, 70, 119).target("guard desk", 144, 70, 117)
                 .view("west-end", 12, 70, 114, 120, 70, 116).view("east-end", 145, 70, 116, 30, 70, 116)
                 .view("quarter-1", 45, 70, 116, 56, 71, 112).view("quarter-2", 79, 70, 116, 72, 70, 120).view("quarter-3", 113, 70, 116, 126, 71, 112)
@@ -84,7 +84,8 @@ public final class Spine {
             boolean joint = x % 7 == 3;
             h.set(x, 68, 113, joint ? "create:copper_casing" : (x / 7) % 2 == 0 ? "create:glass_fluid_pipe[axis=x]" : "create:metal_girder[axis=x,x=true]");
             h.set(x, 68, 117, joint ? (x % 21 == 3 ? "create:fluid_tank[shape=window]" : "minecraft:waxed_cut_copper") : "create:fluid_pipe[east=true,west=true,north=false,south=false,up=false,down=false]");
-            if (x % 5 == 2) for (int z : new int[]{112, 116, 120}) h.set(x, 68, z, "minecraft:ochre_froglight");
+            if (x % 3 == 2) for (int z : new int[]{112, 116, 120}) h.set(x, 68, z, "minecraft:ochre_froglight");
+            h.set(x, 67, 113, "minecraft:light_blue_terracotta").set(x, 67, 117, "minecraft:orange_concrete");
         }
     }
 
@@ -93,17 +94,24 @@ public final class Spine {
         return false;
     }
 
+    /** Whether a door's sill is there, in its own colour: the two wide doors are the last of their side. */
+    private static boolean sill(int[] names, int x) {
+        for (int n : names) if (Math.abs(x - n) <= (n == 130 || n == 136 ? 4 : 2)) return true;
+        return false;
+    }
+
     private static void floor(Kit h) {
         for (int x = 10; x <= 148; x++) {
             boolean end = x <= 12 || x >= 146, cross = crossing(x);
-            h.set(x, 69, 112, ORANGE).set(x, 69, 120, ORANGE);
+            if (!sill(NORTH_NAMES, x)) h.set(x, 69, 112, ORANGE);
+            if (!sill(SOUTH_NAMES, x)) h.set(x, 69, 120, ORANGE);
             h.set(x, 69, 116, h.roll(x, 69, 116, 3, 9) == 0 ? "allclear:hull_plate_grimy" : DARK);
             for (int z = 113; z <= 119; z++) {
                 if (z == 116) continue;
                 String s;
                 if (end) s = (x + z) % 2 == 0 ? SHEET : "minecraft:polished_deepslate";
                 else if (cross) s = !crossing(x - 1) || !crossing(x + 1) ? "allclear:hull_plate_grimy" : (x + z) % 2 == 0 ? SHEET : IRON;
-                else s = x % 5 == 0 ? IRON : GLASS;
+                else s = (z == 113 || z == 119) && x >= 13 && x <= 145 ? "minecraft:yellow_stained_glass" : x % 5 == 0 ? IRON : GLASS;
                 h.set(x, 69, z, s);
             }
         }
@@ -124,18 +132,18 @@ public final class Spine {
             // The light channel.
             if (x % 3 == 1) h.set(x, 76, 116, "oritech:ceiling_light[face=ceiling,facing=south]");
             else if (x % 3 == 2) h.set(x, 76, 116, "allclear:light_strip_warm_white[facing=down,across=false]");
-            // A duct on one side and a cable tray on the other, changing over at every second rib.
+            // A duct or a cable tray, turn about, changing sides at every second rib.
             boolean ductNorth = (k / 2) % 2 == 0;
             int duct = ductNorth ? 113 : 119, tray = ductNorth ? 119 : 113;
-            h.set(x, 76, duct, x % 6 == 1 ? "allclear:hull_vent[facing=down]" : x % 6 == 4 ? "factory_blocks:metalbox" : "createdeco:iron_sheet_metal[axis=x]");
-            h.set(x, 76, tray, x % 4 == 0 ? "create:brass_casing" : "minecraft:chain[axis=x]");
+            if (k % 2 == 0) h.set(x, 76, duct, x % 6 == 1 ? "allclear:hull_vent[facing=down]" : x % 6 == 4 ? "factory_blocks:metalbox" : "createdeco:iron_sheet_metal[axis=x]");
+            else h.set(x, 76, tray, x % 4 == 0 ? "create:brass_casing" : "minecraft:chain[axis=x]");
         }
         for (int x = FIRST_RIB; x <= 146; x += RIB_STEP) {
             h.fill(x, 76, 112, x, 76, 115, ORANGE).fill(x, 76, 117, x, 76, 120, ORANGE).set(x, 76, 116, "oritech:ceiling_light[face=ceiling,facing=south]");
             // The bent knees.
             if (!name(NORTH_NAMES, x)) h.set(x, 75, 113, ORANGE);
             if (!name(SOUTH_NAMES, x)) h.set(x, 75, 119, ORANGE);
-            h.set(x, 75, 114, "allclear:hull_plate_dark_stairs[facing=north,half=top]").set(x, 75, 118, "allclear:hull_plate_dark_stairs[facing=south,half=top]");
+            h.set(x, 75, 114, "allclear:hull_plate_slab[type=top]").set(x, 75, 118, "allclear:hull_plate_slab[type=top]");
         }
     }
 
@@ -343,6 +351,8 @@ public final class Spine {
             q.fill(-1, 3, 0, 1, 3, 0, PALE);                      // its lintel in the wall's own plate
             top(q.to(-1, 0, 0), 3);
         }
+        // The door's own colour, up both sides of the opening.
+        p.fill(-1, 0, 0, -1, 3, 0, colour).fill(wide, 0, 0, wide, 3, 0, colour);
     }
 
     private static void doors(Builder b) {
@@ -364,13 +374,12 @@ public final class Spine {
     /** A guard rail and a hood over the shaft the site lays along both walls, a different make in each stretch; open below. */
     private static void shaftHousing(Kit h) {
         String[] rail = {"minecraft:chain[axis=x]", "minecraft:lightning_rod[facing=east]", "create:metal_girder[axis=x,x=true]", "minecraft:iron_bars[east=true,west=true]"};
-        String[] hood = {SLAB, "bits_n_bobs:industrial_grating_panel[facing=down]", "minecraft:iron_trapdoor[half=top]", "createdeco:industrial_iron_trapdoor[half=top]", "allclear:hull_plate_slab[type=bottom]"};
         h.air(11, 74, 112, 147, 74, 112).air(11, 74, 120, 147, 74, 120);
         for (int x = 11; x <= 147; x++) for (int side = 0; side < 2; side++) {
             int z = side == 0 ? 113 : 119, k = (x - 10) / 6 + side * 2;
             boolean rib = (x - FIRST_RIB) % RIB_STEP == 0, named = name(side == 0 ? NORTH_NAMES : SOUTH_NAMES, x), wallOfHands = side == 0 && x >= 50 && x <= 57;
             h.set(x, 74, z, x % 6 == 0 ? "createdeco:industrial_iron_support[facing=up]" : rail[k % 4]);
-            if (!rib && !named && !wallOfHands) h.set(x, 75, z, x % 6 == 0 ? "allclear:hull_plate_dark_stairs[facing=" + (side == 0 ? "north" : "south") + ",half=top]" : hood[k % 5]);
+            if (!rib && !named && !wallOfHands) h.set(x, 75, z, x % 6 == 0 ? "minecraft:smooth_quartz_slab[type=top]" : "allclear:hull_plate_slab[type=top]");
         }
         // Signs over the doors hang on their own band.
         for (int side = 0; side < 2; side++) for (int x : side == 0 ? NORTH_NAMES : SOUTH_NAMES) h.set(x, 74, side == 0 ? 113 : 119, "minecraft:chain[axis=x]");
@@ -381,21 +390,21 @@ public final class Spine {
     /** The yellow gantry and the sealed container under it. One click on the lever sets it down, and another takes it up. */
     private static void westJunction(Builder b, Kit h) {
         for (int z : new int[]{113, 119}) h.fill(12, 75, z, 18, 75, z, YELLOW);
-        h.fill(15, 75, 114, 15, 75, 118, "minecraft:yellow_terracotta").set(14, 75, 116, YELLOW).set(16, 75, 116, YELLOW).set(15, 75, 116, "create:rope_pulley[axis=x]");
-        for (int z : new int[]{113, 119}) h.set(15, 76, z, "create:metal_girder[axis=y]");
-        for (int x = 14; x <= 16; x++) for (int z = 115; z <= 116; z++) for (int y = 70; y <= 73; y++) {
-            String body = x == 15 && z == 116 ? "factory_blocks:metalbox" : x != 15 && z != 116 ? "createdeco:industrial_iron_hull[facing=south]" : y % 2 == 0 ? "minecraft:yellow_terracotta" : ORANGE;
-            String up = y >= 72 ? body : "minecraft:air", down = y <= 71 ? body : "minecraft:air";
+        h.fill(13, 76, 114, 13, 76, 118, "minecraft:yellow_terracotta").fill(12, 76, 117, 14, 76, 118, YELLOW);
+        for (int z : new int[]{113, 119}) h.set(13, 76, z, "create:metal_girder[axis=y]");
+        // One crate beside the middle walk: high under the trolley, or on the floor with its two chains let out. Never between.
+        for (int x = 12; x <= 14; x++) for (int z = 117; z <= 118; z++) for (int y = 70; y <= 75; y++) {
+            boolean high = y >= 74, low = y <= 71, sling = x != 13 && z == 117;
+            String body = x != 13 ? ORANGE : y % 2 == 0 ? PALE : YELLOW;
+            String up = high ? body : "minecraft:air", down = low ? body : sling ? "minecraft:chain" : "minecraft:air";
             h.set(x, y, z, up).shows(x, y, z, CRANE, up, down);
-        }
-        // The two slings: chain to the container when it is up, and all the way down to it when it is not.
-        for (int x : new int[]{14, 16}) {
-            h.set(x, 74, 116, "minecraft:chain");
-            for (int y = 72; y <= 73; y++) h.set(x, y, 116, "factory_blocks:metalbox").shows(x, y, 116, CRANE, "factory_blocks:metalbox", "minecraft:chain");
         }
         Kit p = Kit.at(b, 13, 70, 120, Direction.NORTH);          // u runs west from x 13
         Works.lever(p.to(2, 0, 0), CRANE, "LOWER THE/CONTAINER", false, How.FLIP);
         Lights.sign(p.to(0, 2, 1), "TO: SHIP TWO/FROM: CRADLE/CONTENTS: A/GOOD START");
+        // The hall's own sign, on its board, for whoever steps out of the west lift.
+        p.fill(1, 2, 0, 1, 3, 0, "minecraft:orange_concrete");
+        Lights.sign(p.to(1, 2, 1), "THE SPINE/EVERY ROOM/OPENS HERE");
         h.lectern(12, 70, 119, Direction.NORTH, packingList());
         // Dunnage and slings waiting for it.
         h.set(26, 70, 119, "chipped:metal_barrel[facing=up]").set(26, 71, 119, "minecraft:lantern");
@@ -416,10 +425,11 @@ public final class Spine {
         // The signpost to the Drive Hall.
         h.fill(144, 70, 113, 144, 71, 113, "create:metal_girder[axis=y]").set(144, 72, 113, DARK).set(144, 73, 113, "minecraft:lantern");
         Lights.sign(Kit.at(b, 143, 72, 113, Direction.WEST), "DRIVE HALL/------>");
-        // The guard's desk: Bet's chair, a lamp, the log and the radio. It stands clear of Storage's port.
-        h.fill(145, 70, 116, 145, 70, 118, SLAB).set(145, 71, 116, "supplementaries:candle_holder_orange[candles=3,face=floor,lit=true]").set(145, 71, 117, "supplementaries:book_pile[books=1]")
-                .set(145, 71, 118, "allclear:short_range_radio[facing=west]").set(144, 70, 117, SEAT).set(145, 70, 119, "chipped:metal_barrel[facing=up]").put(145, 70, 119, "minecraft:bread*2", "minecraft:paper*4")
-                .set(144, 70, 116, "minecraft:yellow_carpet");
+        // The guard's desk: Bet's chair, a lamp, the log book, the radio and a coat on its hook. It stands clear of Storage's port.
+        h.fill(145, 70, 116, 145, 70, 118, SLAB).set(145, 71, 116, "minecraft:lantern").lectern(145, 71, 117, Direction.WEST, new ItemStack(Items.WRITABLE_BOOK))
+                .set(145, 71, 118, "allclear:short_range_radio[facing=west]").set(144, 70, 117, "bits_n_bobs:orange_chair[facing=east]").set(145, 70, 119, "chipped:metal_barrel[facing=up]").put(145, 70, 119, "minecraft:bread*2", "minecraft:paper*4")
+                .set(144, 70, 116, "minecraft:yellow_carpet").set(147, 72, 113, "minecraft:tripwire_hook[facing=south]");
+        Kit.at(b, 147, 70, 113, Direction.SOUTH).coat(0, 2, 0, 0x6E4B2A);
     }
 
     // ---------------------------------------------------------------- finds and odds
