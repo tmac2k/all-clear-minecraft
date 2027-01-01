@@ -125,8 +125,8 @@ public final class BatteryRoom {
         for (int x : new int[]{103, 105, 107, 109}) h.set(x, 20, 135, BLOCK).shows(x, 20, 135, RISER, BLOCK, FROG);
         // The bundle, through the roof.
         h.fill(104, 22, 138, 108, 31, 139, BLACK);
-        h.fill(104, 22, 137, 104, 31, 137, "minecraft:orange_concrete").fill(105, 22, 136, 105, 31, 137, BLACK).fill(106, 22, 137, 106, 31, 137, ORANGE);
-        h.fill(107, 22, 137, 107, 31, 137, "minecraft:shroomlight").fill(108, 22, 136, 108, 31, 137, ORANGE).fill(107, 22, 136, 107, 31, 136, "minecraft:shroomlight");
+        h.fill(104, 22, 137, 104, 31, 137, "minecraft:orange_concrete").fill(105, 22, 136, 105, 31, 136, CABLES).fill(105, 22, 137, 105, 31, 137, BLACK).fill(106, 22, 137, 106, 31, 137, "minecraft:shroomlight");
+        h.fill(107, 22, 137, 107, 31, 137, BLACK).fill(108, 22, 136, 108, 31, 137, ORANGE).fill(107, 22, 136, 107, 31, 136, CABLES);
         for (int y = 22; y <= 29; y++) {
             h.set(106, y, 136, CORE).shows(106, y, 136, RISER, CORE, FROG);
             h.set(104, y, 137, "minecraft:orange_concrete").shows(104, y, 137, RISER, "minecraft:orange_concrete", FROG);
@@ -150,6 +150,8 @@ public final class BatteryRoom {
     private static void lever(Kit h) {
         h.set(111, 20, 134, IRON);
         h.set(111, 21, 134, "minecraft:lever[face=floor,facing=north]").works(111, 21, 134, RISER, How.FLIP);
+        // The riser's roots, creeping over the floor.
+        for (int[] p : new int[][]{{100, 135}, {101, 135}, {101, 134}, {111, 136}, {112, 136}, {113, 136}}) h.set(p[0], 20, p[1], "minecraft:waxed_cut_copper_slab[type=bottom]");
         Lights.sign(h.to(111, 20, 133).turned(Rotation.CLOCKWISE_180), "KNIFE SWITCH/LIGHTS THE/RISER");
         // The blades, on the pillar behind.
         h.fill(112, 20, 135, 112, 22, 135, DARK).set(112, 23, 135, BLOCK).set(112, 24, 135, "minecraft:lightning_rod[facing=up]");
@@ -162,9 +164,13 @@ public final class BatteryRoom {
     private static void matrix(Kit h) {
         for (int x = 109; x <= 115; x++) for (int z = 126; z <= 132; z++) {
             boolean edge = x == 109 || x == 115 || z == 126 || z == 132;
-            h.set(x, 19, z, edge ? "minecraft:orange_concrete" : "minecraft:light_gray_concrete");
+            h.set(x, 19, z, edge ? "minecraft:orange_concrete" : "minecraft:gray_concrete");
         }
         h.set(116, 20, 129, IRON);
+        for (int x : new int[]{109, 115}) for (int z : new int[]{126, 132}) h.set(x, 19, z, FROG);
+        // Seen from the door: what belongs on this square.
+        h.set(109, 20, 125, DARK);
+        Lights.sign(h.to(109, 20, 124).turned(Rotation.CLOCKWISE_180), "INDUCTION/MATRIX/GOES HERE");
         Lights.sign(h.to(115, 20, 129).turned(Rotation.CLOCKWISE_90), "PUT THE/INDUCTION/MATRIX HERE");
     }
 
@@ -211,7 +217,7 @@ public final class BatteryRoom {
         h.set(97, 22, 125, "minecraft:lantern");
         h.set(97, 22, 134, "create:stressometer[facing=east]");
         Lights.sign(h.to(98, 21, 134).turned(Rotation.COUNTERCLOCKWISE_90), "STILL GOING/DAY 52/NOBODY WINS/JUN");
-        Lights.sign(h.to(98, 20, 129).turned(Rotation.COUNTERCLOCKWISE_90), "OLD BANK");
+        Lights.sign(h.to(97, 21, 124).turned(Rotation.CLOCKWISE_180), "OLD BANK/8 CUBES/NEARLY FLAT");
         // The bet.
         h.fill(97, 20, 136, 97, 22, 136, DARK);
         Lights.note(h.to(98, 22, 136).turned(Rotation.COUNTERCLOCKWISE_90), "days until/flat:/gudrun 14./tibor 9.");
