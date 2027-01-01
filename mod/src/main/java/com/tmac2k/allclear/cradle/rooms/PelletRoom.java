@@ -23,7 +23,7 @@ public final class PelletRoom {
             WARM = "allclear:light_strip_warm_white", GUIDE = "allclear:light_strip_orange", GLASS = "connectedglass:borderless_glass|minecraft:glass",
             PANE = "minecraft:glass_pane", FROG = "minecraft:ochre_froglight", PO = "minecraft:yellow_terracotta", GIRDER = "create:metal_girder",
             CEIL = "oritech:ceiling_light[face=ceiling,facing=south]|minecraft:ochre_froglight", BARS = "createdeco:industrial_iron_bars|minecraft:iron_bars",
-            STONE = "minecraft:calcite", CASING = "mekanismgenerators:fission_reactor_casing|minecraft:iron_block",
+            CASING = "mekanismgenerators:fission_reactor_casing|minecraft:iron_block",
             LAMP = "createdeco:yellow_industrial_iron_lamp[facing=up,lit=true,inverted=true]|minecraft:ochre_froglight";
     /** The one click. */
     private static final String SHUT = "H6:shutters";
@@ -32,8 +32,8 @@ public final class PelletRoom {
             .hero(61, 23, 93)
             .clear(61, 20, 95, 67, 24, 109, "the walk from the door to the cabinets, so that nothing stands before them")
             .target("the shutter lever", 64, 20, 98).target("plutonium cabinet", 61, 20, 96).target("polonium cabinet", 67, 20, 96)
-            .target("centrifuge 1", 54, 21, 96).target("centrifuge 2", 54, 21, 99).target("centrifuge 3", 54, 21, 102)
-            .target("plutonium chamber", 54, 21, 105).target("polonium chamber", 74, 21, 102).target("the desk", 57, 20, 106).target("riser", 74, 21, 96)
+            .target("centrifuge 1", 54, 21, 99).target("centrifuge 2", 54, 21, 102).target("centrifuge 3", 54, 21, 105)
+            .target("plutonium chamber", 54, 21, 96).target("polonium chamber", 74, 21, 102).target("the desk", 57, 20, 106).target("riser", 74, 21, 96)
             .view("desk", 60, 20, 104, 55, 20, 109).view("plutonium", 60, 20, 95, 54, 21, 104).view("riser", 68, 20, 101, 75, 23, 93);
 
     private PelletRoom() {}
@@ -110,10 +110,10 @@ public final class PelletRoom {
     private static void cabinet(Builder b, Kit h, int x, String name) {
         h.fill(x, 20, 93, x + 4, 25, 94, DARK);
         h.set(x, 22, 94, GUIDE + "[facing=south]").set(x + 4, 22, 94, GUIDE + "[facing=south]").fill(x, 26, 94, x + 4, 26, 94, ORANGE).fill(x, 26, 93, x + 4, 26, 93, DARK);
-        h.fill(x + 1, 21, 93, x + 3, 24, 93, "minecraft:air").fill(x + 1, 21, 92, x + 3, 24, 92, FROG);
+        h.fill(x + 1, 21, 93, x + 3, 24, 93, "minecraft:air").fill(x + 1, 21, 92, x + 3, 23, 92, DARK).fill(x + 1, 24, 92, x + 3, 25, 92, FROG);
         h.fill(x + 1, 25, 93, x + 3, 25, 93, FROG);
         h.fill(x + 1, 21, 93, x + 3, 21, 93, "minecraft:smooth_quartz_slab[type=bottom]");
-        h.set(x + 2, 21, 93, STONE).set(x + 2, 22, 93, "minecraft:polished_blackstone_wall").set(x + 2, 23, 93, "minecraft:light_weighted_pressure_plate");
+        h.set(x + 2, 21, 93, "minecraft:orange_wool").set(x + 2, 22, 93, "minecraft:quartz_pillar[axis=y]").set(x + 2, 23, 93, "minecraft:light_weighted_pressure_plate");
         for (int u = 1; u <= 3; u++) for (int y = 21; y <= 24; y++) {
             h.set(x + u, y, 94, GLASS).shows(x + u, y, 94, SHUT, GLASS, SHEET);
         }
@@ -122,7 +122,7 @@ public final class PelletRoom {
     }
 
     private static void lever(Builder b, Kit h) {
-        h.set(64, 20, 97, "minecraft:polished_blackstone").set(64, 21, 97, "minecraft:lever[face=floor,facing=north]").works(64, 21, 97, SHUT, How.FLIP);
+        h.set(64, 20, 97, "minecraft:orange_concrete").set(64, 21, 97, "minecraft:lever[face=floor,facing=north]").works(64, 21, 97, SHUT, How.FLIP);
         h.works(64, 20, 97, SHUT, How.FLIP);
         Lights.sign(Kit.at(b, 64, 20, 98, Direction.SOUTH), "CABINET/SHUTTERS");
         Lights.sign(Kit.at(b, 64, 23, 93, Direction.SOUTH), "EMPTY STAND/FULL PRIDE/HANDS OFF/LUPE");
@@ -137,7 +137,7 @@ public final class PelletRoom {
         h.fill(75, 21, 92, 75, 28, 92, ORANGE).fill(75, 21, 93, 75, 28, 93, "minecraft:air").fill(76, 21, 92, 76, 28, 92, PO);
         for (int y : new int[]{23, 26}) h.set(75, y, 92, IRON).set(76, y, 92, IRON);
         h.set(75, 22, 94, DARK);
-        Lights.sign(Kit.at(b, 75, 22, 95, Direction.SOUTH), "TO THE/SUN DECK");
+        Lights.sign(Kit.at(b, 75, 22, 95, Direction.SOUTH), "1 SUN DECK");
     }
 
     // ---------------------------------------------------------------- the two lines
@@ -152,27 +152,41 @@ public final class PelletRoom {
         for (int z : new int[]{94, 107}) h.set(wall + 5 * step, 20, z, SHEET).set(wall + 5 * step, 21, z, LAMP);
     }
 
+    /** One pad of its own: a dark ring round the iron, and one orange mark at the middle of its front. */
+    private static void pad(Kit h, int x0, int front, int zc) {
+        for (int x = x0; x <= x0 + 2; x++) for (int z = zc - 1; z <= zc + 1; z++) if (x != x0 + 1 || z != zc) h.set(x, 20, z, DARK);
+        h.set(front, 20, zc, "minecraft:orange_concrete");
+    }
+
+    private static void putHere(Kit p, String text) {
+        p.set(0, 0, 0, "farmersdelight:black_canvas_sign[rotation=0]|minecraft:dark_oak_sign[rotation=0]").write(0, 0, 0, text, net.minecraft.world.item.DyeColor.ORANGE, true);
+    }
+
     private static void plutonium(Builder b, Kit h) {
         bench(h, 52, 1);
         for (int i = 0; i < 4; i++) {
             int z = 97 + 3 * i;
-            Works.square(Kit.at(b, 53, 21, z, Direction.EAST), 3, 3, i < 3 ? "CENTRIFUGE" : "REACTION/CHAMBER");
+            Works.square(Kit.at(b, 53, 21, z, Direction.EAST), 3, 3, "");
+            pad(h, 53, 55, z - 1);
+            putHere(Kit.at(b, 55, 21, z - 1, Direction.EAST), i == 0 ? "3 PUT THE/REACTION/CHAMBER HERE" : "2 PUT THE/ISOTOPIC/CENTRIFUGE/HERE");
             Works.hookups(Kit.at(b, 52, 20, z, Direction.EAST));
         }
     }
 
     private static void polonium(Builder b, Kit h) {
         bench(h, 76, -1);
-        Works.square(Kit.at(b, 75, 21, 101, Direction.WEST), 3, 3, "REACTION/CHAMBER");
+        Works.square(Kit.at(b, 75, 21, 101, Direction.WEST), 3, 3, "");
+        pad(h, 73, 73, 102);
+        putHere(Kit.at(b, 73, 21, 102, Direction.WEST), "2 PUT THE/REACTION/CHAMBER HERE");
         Works.hookups(Kit.at(b, 76, 20, 101, Direction.WEST));
         // Water for the chamber.
         h.set(75, 21, 97, "create:fluid_tank|minecraft:cauldron").set(75, 22, 97, "create:fluid_tank|minecraft:cauldron");
-        h.set(75, 21, 98, "create:copper_casing|minecraft:copper_block").set(75, 21, 99, "create:fluid_pipe|minecraft:lightning_rod").set(75, 21, 96, "minecraft:cauldron");
-        h.set(75, 22, 98, "create:nixie_tube|minecraft:lantern").set(74, 21, 99, "create:clipboard[face=floor,facing=west]|minecraft:paper");
+        h.set(75, 21, 98, "create:copper_casing|minecraft:copper_block").set(75, 21, 96, "minecraft:cauldron");
+        h.set(75, 22, 98, "create:nixie_tube|minecraft:lantern").set(75, 21, 95, "create:clipboard[face=floor,facing=west]|minecraft:paper");
         // Fluorite for the chamber, and a look at it.
         Works.drawer(Kit.at(b, 75, 21, 105, Direction.WEST), 1, true, "mekanism:dust_fluorite*64");
         Works.drawer(Kit.at(b, 75, 21, 106, Direction.WEST), 1, true, "mekanism:dust_fluorite*64");
-        Works.sample(Kit.at(b, 74, 21, 104, Direction.WEST), "mekanism:dust_fluorite", true);
+        Works.sample(Kit.at(b, 75, 21, 99, Direction.WEST), "mekanism:dust_fluorite", true);
         h.set(75, 22, 105, "allclear:supply_case[facing=west]").put(75, 22, 105, "mekanism:dust_fluorite*8");
     }
 
@@ -215,7 +229,7 @@ public final class PelletRoom {
         // The way in: the skin is cut later, the lining is ours to open.
         h.fill(62, 20, 109, 66, 23, 109, "minecraft:air");
         // The thick inner frame of the door.
-        for (int x : new int[]{61, 67}) h.fill(x, 20, 109, x, 25, 109, ORANGE).set(x, 23, 109, GUIDE + "[facing=north]");
+        for (int x : new int[]{61, 67}) h.fill(x, 20, 109, x, 25, 109, DARK).set(x, 23, 109, GUIDE + "[facing=north]");
         h.fill(61, 26, 108, 67, 26, 108, ORANGE).fill(62, 25, 108, 66, 25, 108, DTOP);
         sealed(b, 54, 108, Direction.NORTH);
         sealed(b, 73, 108, Direction.NORTH);
@@ -253,7 +267,6 @@ public final class PelletRoom {
     /** What stands in the two narrow ways beside the benches: low, and never in front of the cabinets. */
     private static void aisles(Kit h) {
         h.set(59, 20, 100, "mekanism:radioactive_waste_barrel|minecraft:cauldron").set(69, 20, 103, "mekanism:radioactive_waste_barrel|minecraft:cauldron");
-        h.set(59, 20, 104, "mekanism:steel_casing|minecraft:iron_block").set(59, 21, 104, "minecraft:heavy_weighted_pressure_plate");
         h.set(69, 20, 99, "create:item_vault|minecraft:iron_block");
         bird(h, 59, 21, 100, 5);
         bird(h, 54, 25, 108, 6);
