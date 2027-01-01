@@ -101,7 +101,7 @@ public final class Tunneler {
     private static void skin(Builder b, Kit k) {
         // Broad white panels between the hoops, thin and set inward, a window left by the ore drawers.
         for (int u = -1; u <= 8; u++) for (int v = 3; v <= 5; v++) for (int w : new int[]{-4, 4}) {
-            if (u == 4 || u == 3 && v < 5) continue;
+            if (u == 4 || u == 3 && v < 5 || u == 8 && v == CY) continue;        // u 8: the beam that carries the side chains
             k.set(u, v, w, (v == CY ? STRIPE : PANEL) + (w < 0 ? "[facing=north]" : "[facing=south]"));
         }
         // The tail, as it is seen from the lift: a chevron over the counterweight, a lamp each side, her name.
@@ -148,7 +148,7 @@ public final class Tunneler {
         k.fill(8, CY, -1, 8, CY, 1, "allclear:hull_plate");
         for (int v = -5; v <= 5; v++) for (int w = -5; w <= 5; w++) {
             if (Math.sqrt(v * v + w * w) > 5.4) continue;
-            k.set(10, CY + v, w, Math.abs(v) == 2 && Math.abs(w) == 2 ? "minecraft:barrel" : "allclear:hull_plate_dark");
+            k.set(10, CY + v, w, Math.abs(v) == 2 && Math.abs(w) == 2 ? "minecraft:barrel" : Math.sqrt(v * v + w * w) <= 4.4 ? "allclear:hull_plate_dark" : (v + w & 1) == 0 ? ORANGE : "allclear:hull_plate");   // a toothed rim
             if ((v + w & 1) == 0) k.set(11, CY + v, w, "offroad:rockcutting_wheel[facing=east,axis_along_first=" + (v != 0) + "]");
         }
         k.fill(8, CY, -5, 8, CY, 5, "allclear:hull_plate");

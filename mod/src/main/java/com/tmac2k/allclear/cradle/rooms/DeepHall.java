@@ -263,6 +263,10 @@ public final class DeepHall {
         for (int x : new int[]{163, 177}) Lights.lamp(h.to(x, -40, 125), Lamp.STAND, 0);
         h.set(175, -40, 125, ORANGE);
         Lights.sign(h.to(175, -40, 126), "DUMPLING/PARKS HERE");
+        // What she is and that one may get in, on the kerb: nothing of it is hers, so nothing of it weighs on her.
+        for (int x : new int[]{162, 178}) h.set(x, -39, 117, ORANGE).set(x, -38, 117, "minecraft:lantern");
+        Lights.sign(h.to(162, -39, 118), "CLIMB IN/ONE LEVER/STARTS HER");
+        Lights.sign(h.to(178, -39, 118), "SHE DRILLS/STRAIGHT INTO/THE ROCK");
         // Where the nose stops.
         h.fill(167, -41, 125, 173, -41, 125, "minecraft:yellow_concrete");
     }
