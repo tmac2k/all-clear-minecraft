@@ -205,7 +205,9 @@ public final class CradleSiteChecks {
             rules.getRule(net.minecraft.world.level.GameRules.RULE_WEATHER_CYCLE).set(false, server);
             rules.getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, server);
             lab.level.setDayTime(6000);
-            lab.level.setDefaultSpawnPos(d.origin.offset(new BlockPos(40, 70, 116).rotate(d.rotation)), 0F);
+            // Before the gate, looking up the road.
+            rules.getRule(net.minecraft.world.level.GameRules.RULE_SPAWN_RADIUS).set(0, server);
+            lab.level.setDefaultSpawnPos(d.origin.offset(new BlockPos(-10, 100, 116).rotate(d.rotation)), d.rotation.rotate(net.minecraft.core.Direction.EAST).toYRot());
             // A server's world has neither a name nor commands of its own; a player's has both.
             var f = net.minecraft.world.level.storage.PrimaryLevelData.class.getDeclaredField("settings");
             f.setAccessible(true);
