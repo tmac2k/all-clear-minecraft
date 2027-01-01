@@ -45,6 +45,7 @@ public final class CradleRoomChecks {
         for (String id : CradleRooms.SPECS.keySet()) {
             to.put("room-" + id, () -> new Report(id, Rotation.NONE));
             to.put("turned-" + id, () -> new Report(id, Rotation.CLOCKWISE_90));
+            to.put("clicks-" + id, () -> new Clicks(id));
             if (id.startsWith("W")) to.put("port-" + id, () -> new Port(id));
             if (CradleRooms.SPECS.get(id).line == null) continue;
             to.put("line-" + id, () -> new Line(id, Rotation.NONE, 9_600));
@@ -192,6 +193,64 @@ public final class CradleRoomChecks {
             for (var p : CradlePlan.PORTS) if (p.room().equals(id) && p.kind() == kind)
                 return Kit.at(all(), p.gap().x0(), box.y0(), north() ? box.z1() : box.z0(), north() ? Direction.NORTH : Direction.SOUTH);
             throw new IllegalStateException("no port");
+        }
+    }
+
+    /** Turns every switch of a room by hand, one after another, and again: each must do something, and a second click must put back what the first did. */
+    static final class Clicks extends Standing {
+        private List<BlockPos> switches;
+        private int next, from;
+        private Map<BlockPos, net.minecraft.world.level.block.state.BlockState> before, after;
+        private final List<String> bad = new ArrayList<>(), good = new ArrayList<>();
+
+        Clicks(String id) { super(id, Rotation.NONE); }
+
+        private void hit(BlockPos p) {
+            BlockPos r = p.subtract(lab.at);
+            lab.use(r.getX(), r.getY(), r.getZ(), Direction.UP);
+        }
+
+        private static int differ(Map<BlockPos, net.minecraft.world.level.block.state.BlockState> a, Map<BlockPos, net.minecraft.world.level.block.state.BlockState> b) {
+            return (int) a.entrySet().stream().filter(e -> !e.getValue().equals(b.get(e.getKey()))).count();
+        }
+
+        @Override
+        String step(CradleLab lab, int t) {
+            var in = BoundingBox.fromCorners(at(box.x0() - 2, box.y0() - 6, box.z0() - 2), at(box.x1() + 2, box.y1() + 2, box.z1() + 2));
+            if (t == 1) draw();
+            if (t < 80) return null;
+            if (switches == null) {
+                switches = CradleControls.switches(lab.level, in);
+                if (switches.isEmpty()) return done("FAIL nothing to click in this room");
+                from = t;
+            }
+            BlockPos p = switches.get(next);
+            String name = CradleControls.idAt(lab.level, p);
+            var how = CradleControls.howAt(lab.level, p);
+            // The Tunneler's own lever has checks of its own: here she would drive off.
+            boolean skip = name.startsWith("M1:");
+            int s = t - from;
+            if (!skip && s == 0) {
+                before = CradleControls.shown(lab.level, in);
+                hit(p);
+            }
+            if (!skip && s == 8 && how == CradleControls.How.PRESS) after = CradleControls.shown(lab.level, in);
+            if (!skip && s == 60) {
+                if (how != CradleControls.How.PRESS) after = CradleControls.shown(lab.level, in);
+                if (how == CradleControls.How.FLIP) hit(p);
+            }
+            if (!skip && s < 120) return null;
+            if (!skip) {
+                int did = differ(before, after), left = how == CradleControls.How.ONCE ? 0 : differ(before, CradleControls.shown(lab.level, in));
+                String where = name + " at " + p.subtract(origin).toShortString();
+                if (did == 0 && !CradleControls.heard(name)) bad.add(where + " does nothing");
+                else if (left > 0) bad.add(where + " leaves " + left + " of " + did + " blocks changed");
+                else good.add(name + " " + (did == 0 ? "heard only" : did + " blocks"));
+            }
+            next++;
+            from = t + 1;
+            if (next < switches.size()) return null;
+            return done((bad.isEmpty() ? "PASS " : "FAIL " + bad + "; fine: ") + good);
         }
     }
 

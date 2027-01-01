@@ -161,7 +161,29 @@ public final class CradleControls {
     /** The same for a room's own switch, from its {@link CradleSpec}: one a switch, and a later one takes its place. */
     public static void hears(String id, Then then) { ROOM.put(id, then); }
 
+    // ---------------------------------------------------------------- for the checks
+
+    /** Every switch a hand can turn in a box, in a fixed order. */
+    public static List<BlockPos> switches(ServerLevel level, net.minecraft.world.level.levelgen.structure.BoundingBox in) {
+        return Data.get(level).works.keySet().stream().filter(in::isInside).sorted().toList();
+    }
+
+    public static String idAt(ServerLevel level, BlockPos p) { return Data.get(level).works.get(p).id; }
+
+    public static How howAt(ServerLevel level, BlockPos p) { return Data.get(level).works.get(p).how; }
+
+    /** Somebody besides the lamps listens to it: a bell, a whistle, a machine. */
+    public static boolean heard(String id) { return ROOM.containsKey(id) || THEN.containsKey(id); }
+
+    /** What every block that shows a switch looks like now. */
+    public static Map<BlockPos, BlockState> shown(ServerLevel level, net.minecraft.world.level.levelgen.structure.BoundingBox in) {
+        Map<BlockPos, BlockState> out = new HashMap<>();
+        Data.get(level).shows.keySet().stream().filter(in::isInside).forEach(p -> out.put(p, level.getBlockState(p)));
+        return out;
+    }
+
     // ---------------------------------------------------------------- turning
+
 
     public static boolean on(ServerLevel level, String id) { return Data.get(level).on.contains(id); }
 
