@@ -45,7 +45,7 @@ public final class TurbineHall {
             .clear(86, 20, 124, 89, 23, 141, "the walk along the Battery Room's glass")
             .clear(75, 20, 143, 86, 23, 147, "the walk behind the base")
             .target("base", 79, 20, 136).target("whistle lever", 73, 20, 123).target("west gallery", 68, 29, 130).target("south gallery", 84, 29, 149)
-            .target("top landing", 84, 35, 131).target("front deck", 76, 29, 131).target("workshop", 70, 20, 124).target("warm pipe", 88, 20, 145).target("glass", 90, 20, 129)
+            .target("top landing", 84, 35, 131).target("front flight", 78, 29, 131).target("workshop", 70, 20, 124).target("warm pipe", 88, 20, 145).target("glass", 90, 20, 129)
             .then(WHISTLE, (level, at, on, player) -> { if (on) blow(level, at); })
             .view("tower", 89, 20, 123, 76, 27, 138).view("gallery", 68, 29, 147, 82, 28, 134);
 
@@ -297,19 +297,22 @@ public final class TurbineHall {
         h.set(86, 29, 150, "create:fluid_tank|minecraft:iron_block").set(79, 29, 150, "allclear:supply_case[facing=north]").set(91, 29, 149, "minecraft:lantern");
     }
 
-    /** The deck and stair across the front, seen from the door, and the way up marked at the stair's foot. */
+    /** One straight flight across the front of the cage, floor to top landing: high over the walk, so the way under stays free. */
     private static void front(Builder b, Kit h) {
-        h.fill(70, 28, 131, 84, 28, 131, DTOP).fill(69, 28, 130, 69, 28, 131, DTOP).air(69, 29, 130, 69, 29, 131);
-        for (int x = 70; x <= 84; x++) h.set(x, 28, 130, x == 75 || x == 83 ? FROG : x < 75 || x > 83 ? DARK : "allclear:hull_plate");
-        h.fill(70, 29, 130, 77, 29, 130, BARS);
-        for (int i = 0; i < 6; i++) {
-            int x = 78 + i, y = 29 + i;
-            h.set(x, y, 131, DSTAIR + "[facing=east,half=bottom]").set(x, y, 130, "minecraft:yellow_concrete").set(x, y + 1, 130, BARS);
-            if (i > 0) h.set(x, y - 1, 131, DARK).set(x, y - 1, 130, "minecraft:yellow_concrete");
+        for (int i = 0; i <= 14; i++) {
+            int x = 70 + i, y = 20 + i;
+            h.fill(x, y, 130, x, y, 131, DSTAIR + "[facing=east,half=bottom]");
+            if (i > 0) h.fill(x, y - 1, 130, x, y - 1, 131, DSTAIR + "[facing=west,half=top]");
+            h.set(x, y, 129, i % 4 == 2 ? FROG : "minecraft:yellow_concrete").set(x, y + 1, 129, BARS);
+            // The far rail, clear of the cage's posts and crown.
+            for (int v = y; v <= y + 1; v++)
+                if (x != 75 && x != 83 && !(x >= 76 && x <= 82 && (v == 31 || v == 32))) h.set(x, v, 132, BARS);
         }
-        // The foot of the way up, on the floor: a lit post and its sign.
-        h.fill(73, 20, 132, 73, 22, 132, ORANGE).set(73, 23, 132, FROG).set(73, 19, 131, FROG).set(74, 19, 131, FROG);
-        sign(b, 73, 22, 131, Direction.NORTH, "UP THE TOWER");
+        h.air(84, 35, 130, 84, 35, 131);                               // the top landing's rail opens to the flight
+        h.fill(75, 27, 129, 75, 37, 129, "minecraft:chain[axis=y]").fill(81, 33, 129, 81, 37, 129, "minecraft:chain[axis=y]");
+        // The foot, beside the first step and facing the door.
+        h.fill(71, 20, 128, 71, 22, 128, ORANGE).set(71, 23, 128, FROG).set(70, 19, 128, FROG).set(70, 19, 129, FROG);
+        sign(b, 71, 22, 127, Direction.NORTH, "UP THE TOWER");
     }
 
     // ---------------------------------------------------------------- the crane
@@ -330,20 +333,19 @@ public final class TurbineHall {
         Props.draw("tool-cart", Kit.at(b, 69, 20, 126, Direction.SOUTH), 2);
         h.set(71, 20, 124, "create:orange_seat").set(71, 20, 123, "allclear:supply_case[facing=south]");
         // The spare rotor, lying in its cradle.
-        for (int z : new int[]{128, 131}) h.fill(67, 20, z, 71, 20, z, ORANGE).set(67, 21, z, DSTAIR + "[facing=west]").set(71, 21, z, DSTAIR + "[facing=east]").set(69, 21, z, IRON);
-        h.fill(69, 21, 127, 69, 21, 133, "create:shaft[axis=z]|minecraft:iron_block").set(69, 21, 128, IRON).set(69, 21, 131, IRON);
+        for (int z : new int[]{128, 131}) h.fill(67, 20, z, 69, 20, z, ORANGE).set(67, 21, z, DSTAIR + "[facing=west]").set(69, 21, z, DSTAIR + "[facing=east]").set(68, 21, z, IRON);
+        h.fill(68, 21, 127, 68, 21, 131, "create:shaft[axis=z]|minecraft:iron_block").set(68, 21, 128, IRON).set(68, 21, 131, IRON);
         for (int z : new int[]{129, 130}) {
-            h.set(69, 21, z, "create:industrial_iron_block|minecraft:gray_concrete");
-            h.set(68, 21, z, "minecraft:iron_trapdoor[half=top]").set(70, 21, z, "minecraft:iron_trapdoor[half=top]");
-            h.set(69, 22, z, "minecraft:iron_trapdoor[half=top]").set(69, 20, z, "minecraft:iron_trapdoor[half=top]");
+            h.set(68, 21, z, "create:industrial_iron_block|minecraft:gray_concrete");
+            h.set(67, 21, z, "minecraft:iron_trapdoor[half=top]").set(69, 21, z, "minecraft:iron_trapdoor[half=top]");
+            h.set(68, 22, z, "minecraft:iron_trapdoor[half=top]").set(68, 20, z, "minecraft:iron_trapdoor[half=top]");
         }
         h.fill(67, 20, 133, 67, 22, 133, "mekanismgenerators:turbine_rotor|minecraft:iron_bars");
         String blade = "mekanismgenerators:turbine_blade";
         for (int y = 20; y <= 22; y++) h.lay(68, y, 133, Direction.EAST, blade, y % 2).lay(67, y, 132, Direction.NORTH, blade, y % 2).lay(67, y, 134, Direction.SOUTH, blade, y % 2);
-        for (int z = 129; z <= 130; z++) h.lay(68, 22, z, Direction.UP, blade, 1).lay(70, 22, z, Direction.UP, blade, 3).lay(69, 23, z, Direction.UP, blade, 0).lay(72, 21, z, Direction.EAST, blade, 2);
-        h.set(71, 20, 133, "mekanismgenerators:turbine_rotor|minecraft:iron_bars");
-        sign(b, 72, 21, 131, Direction.EAST, "SPARE ROTOR");
-        h.set(71, 21, 131, IRON);
+        for (int z = 129; z <= 130; z++) h.lay(67, 22, z, Direction.UP, blade, 1).lay(69, 22, z, Direction.UP, blade, 3).lay(68, 23, z, Direction.UP, blade, 0);
+        h.set(69, 20, 133, "mekanismgenerators:turbine_rotor|minecraft:iron_bars");
+        sign(b, 68, 21, 132, Direction.SOUTH, "SPARE ROTOR");
         // North-east, by the glass.
         Props.draw("notices", Kit.at(b, 83, 20, 122, Direction.SOUTH), 2);
         Props.draw("gauge-stand", Kit.at(b, 91, 20, 136, Direction.WEST), 1);
