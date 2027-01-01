@@ -97,7 +97,9 @@ public final class OreDock {
         for (int z = 104; z <= 124; z++) { face(h, 120, z); face(h, 148, z); }
         h.fill(141, -38, 104, 141, -31, 104, DARK);
         // Orange ribs, and a lamp on every other one.
-        for (int x : new int[]{121, 125, 129, 133, 137, 143, 147}) h.fill(x, -40, 104, x, -31, 104, x >= 125 && x <= 137 ? DARK : ORANGE);
+        for (int x : new int[]{121, 125, 129, 133, 137, 143, 147}) h.fill(x, -40, 104, x, -31, 104, x >= 125 && x <= 143 ? DARK : ORANGE);
+        // A light band behind the belt, so that the grey belt stands out on its way up.
+        for (int x : new int[]{129, 133, 137}) h.fill(x, -38, 104, x, -35, 104, PALE);
         for (int x : new int[]{121, 125, 129, 135, 139, 143, 147}) h.fill(x, -40, 124, x, -31, 124, ORANGE);
         for (int z : new int[]{110, 114, 118, 122}) h.fill(121, -40, z, 121, -31, z, DARK);
         for (int z : new int[]{116, 120}) h.fill(147, -40, z, 147, -31, z, ORANGE);
@@ -174,7 +176,7 @@ public final class OreDock {
         h.set(134, -40, 109, IRON);
         Lights.sign(h.to(134, -40, 110), "SECOND BELT");
         // The lever on its own low post with a yellow mark.
-        h.set(141, -40, 110, ORANGE).set(141, -41, 110, "minecraft:yellow_concrete").set(141, -41, 111, "minecraft:yellow_concrete");
+        h.set(141, -40, 110, IRON).set(141, -41, 110, "minecraft:yellow_concrete").set(141, -41, 111, "minecraft:yellow_concrete");
         h.set(LEVER.getX(), LEVER.getY(), LEVER.getZ(), "minecraft:lever[face=floor,facing=north]").works(LEVER.getX(), LEVER.getY(), LEVER.getZ(), RUN, How.FLIP);
         Lights.sign(h.to(141, -40, 111), "ORE BELT/START / STOP");
         for (int z : new int[]{106, 108}) h.set(121, -38, z, ORANGE);
@@ -303,7 +305,7 @@ public final class OreDock {
         h.fill(139, -40, 107, 139, -39, 107, ORANGE);
         h.fill(139, -41, 108, 139, -41, 110, "minecraft:yellow_concrete");
         Lights.sign(h.to(140, -39, 107).turned(Rotation.COUNTERCLOCKWISE_90), "ORE IN HERE/IT RIDES UP/THE BELT");
-        Works.drawer(h.to(BIN.getX(), BIN.getY(), BIN.getZ()), 1, false, "minecraft:raw_iron*128");      // the last load, still waiting
+        Works.drawer(h.to(BIN.getX(), BIN.getY(), BIN.getZ()), 4, false, "minecraft:raw_iron*128");      // the last load, still waiting; three compartments free for other ores
         h.set(138, -38, 107, "create:andesite_belt_funnel[facing=west,shape=pushing]");
         Lights.sign(h.to(139, -39, 108), "THEN PULL/THE LEVER");
         // At the top a funnel turns it down the chute, into the store at the foot of the wall.
