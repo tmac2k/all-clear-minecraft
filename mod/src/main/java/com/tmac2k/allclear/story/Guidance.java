@@ -219,7 +219,7 @@ public final class Guidance {
      * whose rewards are claimed by hand, and Marked for Landing's reward is what opens chapter 4, so the
      * last step stays up until it's claimed.
      */
-    static final List<Step> DIG_IN = List.of(
+    static final List<Step> DIG_IN = withLab(List.of(
             PORCHLIGHT,
             SHIP_BUNK,
             naming(Step.items("edge", () -> net.minecraft.world.item.Items.DIAMOND_PICKAXE, 1, "cradlite_found", "beacon_placed")),
@@ -229,14 +229,14 @@ public final class Guidance {
             Step.when("base", p -> Story.has(p, "landing_marked") || (Story.has(p, "base_mining") && Story.has(p, "base_power")))
                     .at(Guidance::beacon).ticking(Guidance::baseChecks, 4),
             Step.when("suit", p -> suitPieces(p) == 4).counting(4, Guidance::suitPieces),
-            page("landing"));
+            page("landing")));
 
     /**
      * Chapter 5, Keystone (13.6): into the bunker and out with the two documents. The bunker is marked once
      * chapter 4's last quest has told the player where it is ({@code /allclear nearest bunker}). Signed's
      * reward opens chapter 6, so the chapter ends asking for it to be claimed.
      */
-    static final List<Step> KEYSTONE = List.of(
+    static final List<Step> KEYSTONE = withLab(List.of(
             Step.events("bunker", "bunker_found", "seven_days_seen", "protocol_read", "field_log_read", "keystone_signed")
                     .at(p -> recall(p, BUNKER_KEY)),
             Step.events("seven", "seven_days_seen", "protocol_read", "field_log_read", "keystone_signed").at(p -> bunkerSpot(p, 0, 36)),
@@ -246,7 +246,7 @@ public final class Guidance {
             Step.events("field_log", "field_log_read", "keystone_signed").at(p -> bunkerSpot(p, 6, com.tmac2k.allclear.worldgen.design.Bunker.DESKS)),
             // The Warden, recast: Signed waits on it (boss pass, Dec 9).
             Step.event("first_listener", "listener_down").at(p -> WayFinder.to(p, WayFinder.Place.CITY)),
-            page("signed"));
+            page("signed")));
 
     /**
      * Chapter 6, Our Own Voice (13.6): build the relay and bring it online. The site step reads the relay's
@@ -342,6 +342,16 @@ public final class Guidance {
     static Checklist fluixChecks(ServerPlayer p) {
         boolean made = holds(p, "ae2:fluix_crystal"), charged = made || holds(p, "ae2:charged_certus_quartz_crystal");
         return new Checklist(FLUIX_CHECKS, (certus(p) ? 1 : 0) | (charged ? 2 : 0) | (made || holds(p, "minecraft:redstone") && holds(p, "minecraft:quartz") ? 4 : 0));
+    }
+
+    /**
+     * CRADLE-01's four steps before a chapter's last page: in Dig In, where its workshops help most, and again in Keystone,
+     * whose last page waits for them. The book lets a player go on past Dig In without them.
+     */
+    private static List<Step> withLab(List<Step> steps) {
+        List<Step> out = new java.util.ArrayList<>(steps);
+        out.addAll(out.size() - 1, CradleStory.steps());
+        return List.copyOf(out);
     }
 
     /** How many of the quests still open the card names at once. */

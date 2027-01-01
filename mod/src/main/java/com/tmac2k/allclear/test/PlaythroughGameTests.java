@@ -296,6 +296,30 @@ public final class PlaythroughGameTests {
         });
     }
 
+    /** A save past Signed from before CRADLE-01 joined the main line: Signed stays done, and the lab is left there to be found, not ticked unseen. */
+    @GameTest(template = PLATFORM, batch = "book_before_lab", timeoutTicks = 400)
+    public static void aSavePastSignedKeepsItAndTheLabStaysOpen(GameTestHelper h) {
+        ServerPlayer p = player(h, 0);
+        AllClearState.get(h.getLevel().getServer()).setChapter(6);
+        List<Quest> all = spine().stream().filter(q -> q.chapter() <= 6).toList();
+        List<String> lab = List.of("ch5.lab_found", "ch5.lab_deep", "ch5.lab_drive", "ch5.lab_reactor");
+        h.runAfterDelay(1, () -> {
+            for (Quest q : all) if (q.chapter() < 6 && !lab.contains(q.key())) q.tasks().forEach(t -> tick(p, t.id()));
+            markDone(p, id(all, "ch5.signed"));
+        });
+        h.runAfterDelay(30, () -> {
+            // Not the beacon: this world has no lab, and there a placed beacon rightly gives all four.
+            for (Quest q : all) if (!lab.contains(q.key())) q.tasks().stream().filter(t -> t.type().equals("advancement") && !t.target().endsWith("/beacon_placed")).forEach(t -> Story.award(p, t.target().substring(EVENT.length())));
+            QuestBook.catchUp(p);
+        });
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(complete(p, id(all, "ch5.signed")), "Signed was done and has to stay done");
+            h.assertTrue(lab.stream().noneMatch(k -> complete(p, id(all, k))), "lab quests nobody did were ticked: still open " + open(p, all));
+            h.assertTrue(open(p, all).stream().allMatch(lab::contains), "only the lab may be open, got " + open(p, all));
+            h.succeed();
+        });
+    }
+
     /** A save already stuck, as /allclear play left it in 0.1.7: the events happened, no item quest or page before them was done. Logging in moves it on. */
     @GameTest(template = PLATFORM, batch = "book_stuck", timeoutTicks = 1200)
     public static void aStuckSaveMovesOnAtLogin(GameTestHelper h) {

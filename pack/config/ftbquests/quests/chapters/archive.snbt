@@ -1164,7 +1164,7 @@
 			y: 18.75d
 		}
 		{
-			dependencies: ["26CD48074FF04B1C"]
+			dependencies: ["22E0305B4ECDA057"]
 			invisible: true
 			invisible_until_tasks: 1
 			icon: { id: "minecraft:written_book" }
@@ -1180,7 +1180,7 @@
 			y: 23.0d
 		}
 		{
-			dependencies: ["4AEE83BCB976F156"]
+			dependencies: ["5EB2CC6F006BBE77"]
 			invisible: true
 			invisible_until_tasks: 1
 			icon: { id: "minecraft:written_book" }
@@ -1196,7 +1196,7 @@
 			y: 23.0d
 		}
 		{
-			dependencies: ["48AE6D5BE0AA4B40"]
+			dependencies: ["135082F7EE14A6BF"]
 			invisible: true
 			invisible_until_tasks: 1
 			icon: { id: "minecraft:written_book" }
@@ -1212,7 +1212,7 @@
 			y: 23.0d
 		}
 		{
-			dependencies: ["0548F7E1AF59631E"]
+			dependencies: ["24F951D74BBC85C9"]
 			invisible: true
 			invisible_until_tasks: 1
 			icon: { id: "minecraft:written_book" }

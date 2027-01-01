@@ -173,7 +173,7 @@ final class Ch3DigIn {
                 .event("beacon_placed", "Place a survey beacon")
                 .xp(60);
 
-        c.quest("gift", 0, 1.5).title("Another Gift").icon("minecraft:chest").optional().after("beacon")
+        c.quest("gift", 0, -1.5).title("Another Gift").icon("minecraft:chest").optional().after("beacon")
                 .subtitle("From a friend")
                 .todo("Optional. Place your first survey beacon. About 10 seconds later a chest with a cyan light appears beside it.")
                 .desc("A chest that wasn't there a minute ago, with a cyan light on top. Exactly what you needed.",

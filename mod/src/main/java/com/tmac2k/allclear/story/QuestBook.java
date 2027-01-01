@@ -35,6 +35,9 @@ public final class QuestBook {
      * lists is taken by {@code ch6.armistice_passed}, which opens the relay's page just as well.
      */
     static final String LINE_OF_SIGHT = "1F5401F75CE2EB00", ARMISTICE_QUEST = "644CCC4E29F916A3", ARMISTICE_TASK = "3C4F221C9340A368", PASSED_TASK = "0AF5DBA9597AEB99";
+    /** Signed, and the tasks of CRADLE-01's four required quests. */
+    static final String SIGNED_QUEST = "29C6705D23310BD1";
+    static final Set<String> LAB_TASKS = Set.of("3C10EB669A240378", "3C10EC669A24052B", "1C913524B1734066", "4B3963A1A42A27B0", "2C879E3C6E679D2A");
     /** Per player: the tasks already ticked for them. */
     static final String TICKED = "BookTicked";
 
@@ -77,7 +80,10 @@ public final class QuestBook {
     }
 
     /** The list with the Armistice left open for a player who hasn't destroyed it. */
-    private static List<String> honest(ServerPlayer p, List<String> tasks) {
+    private static List<String> honest(ServerPlayer p, List<String> all) {
+        // A save already past Signed when CRADLE-01 joined the main line: nothing waits for the lab, so it stays there to be found.
+        boolean before = !Story.has(p, "cradle_reactor") && ModList.get().isLoaded("ftbquests") && complete(p, SIGNED_QUEST);
+        List<String> tasks = before ? all.stream().filter(t -> !LAB_TASKS.contains(t)).toList() : all;
         if (Story.has(p, "armistice_down")) return List.copyOf(tasks);
         return tasks.stream().map(t -> t.equals(ARMISTICE_TASK) ? PASSED_TASK : t).toList();
     }

@@ -51,6 +51,8 @@ public final class Tunneler {
 
     /** The cabin lever's switch. */
     public static final String SWITCH = "M1:dumpling";
+    /** Her lever, where she is parked. */
+    public static final BlockPos LEVER = new BlockPos(169, -34, 112);
     /** A quarter of an hour in each engine, once. After that somebody feeds them. */
     private static final int FUEL = 18_000;
     private static final String FUEL_KEY = "DumplingFuel", COAL_KEY = "DumplingCoal";

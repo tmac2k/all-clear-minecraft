@@ -1,4 +1,4 @@
 {
-  "events": ["bunker_found", "seven_days_seen", "protocol_read", "field_log_read", "listener_down", "keystone_signed"],
-  "tasks": ["285709C17D2723B2", "7BD5DB3A36283B21", "2D277C55DB01ECF4", "1E476BF9A03193D5", "20B8D63931D6F158", "0020778A29EC5A68"]
+  "events": ["bunker_found", "seven_days_seen", "protocol_read", "field_log_read", "listener_down", "keystone_signed", "cradle_heard", "cradle_found", "cradle_deep", "cradle_drive", "cradle_reactor"],
+  "tasks": ["285709C17D2723B2", "7BD5DB3A36283B21", "2D277C55DB01ECF4", "1E476BF9A03193D5", "20B8D63931D6F158", "0020778A29EC5A68", "3C10EB669A240378", "3C10EC669A24052B", "1C913524B1734066", "4B3963A1A42A27B0", "2C879E3C6E679D2A"]
 }

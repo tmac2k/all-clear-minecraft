@@ -63,8 +63,16 @@ public final class CradleStoryChecks {
             CradleStory.look(p, origin, R);
             want(p, "cradle_heard", false, "with no beacon");
             Story.award(p, "beacon_placed");
-            CradleStory.look(p, null, R);
-            want(p, "cradle_heard", false, "with no site");
+            // A world with no lab: nothing before the beacon, then all the main line waits for, and nothing of the rest.
+            ServerPlayer none = player(lab);
+            CradleStory.look(none, null, R);
+            want(none, "cradle_reactor", false, "in a world with no lab, before the beacon");
+            Story.award(none, "beacon_placed");
+            CradleStory.look(none, null, R);
+            // Run beside the walk this world does have a lab, and then nobody is given anything.
+            boolean noLab = CradleSite.none(lab.level.getServer());
+            for (String e : new String[]{"cradle_heard", "cradle_found", "cradle_deep", "cradle_drive", "cradle_reactor"}) want(none, e, noLab, noLab ? "in a world with no lab" : "while the lab is there to be walked");
+            want(none, "cradle_lit", false, "in a world with no lab");
             CradleStory.look(p, origin, R);
             want(p, "cradle_heard", true, "with a beacon and a site");
 
@@ -109,7 +117,7 @@ public final class CradleStoryChecks {
             CradleStory.put(p, p(310, 70, 100), CradleLab.state("rftoolsbuilder:builder"), origin, R);
             want(p, "cradle_pit", true, "by a Builder in the pit hall");
 
-            return bad.isEmpty() ? "PASS all ten place and switch events, turned " + R + "; nothing without a site" : "FAIL " + bad;
+            return bad.isEmpty() ? "PASS all ten place and switch events, turned " + R + "; the main line " + (noLab ? "goes on by itself where there is no lab" : "waits where there is a lab") : "FAIL " + bad;
         }
     }
 }

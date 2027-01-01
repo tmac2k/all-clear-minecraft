@@ -1,38 +1,42 @@
 /**
- * CRADLE-01, the mountain laboratory: ten optional quests, five along a main path and five beside it, their own section at the right end of Chapter 2's page.
- * Each is one action, and the whole section stays off the page until there is a lab and the player has heard of it
- * (the mod's CradleStory gives the events). Added after the page is laid out, so nothing already on it moves.
+ * CRADLE-01, the mountain laboratory, on a plate of its own under Chapter 2's page: below ground, as it is. Four required
+ * quests run left to right from the Survey Beacon, which hears the lab, to Signed, which waits for them: the gate, the Deep
+ * Hall, the Tunneler, the Reactor Hall. Any of it can be done at any time in the chapter. Lighting the reactor and five
+ * quests beside the path stay optional. The mod's CradleStory gives the events, and gives the four by itself in a world
+ * that has no lab.
+ *
+ * <p>The four are keyed as part of ch5, the part whose last page waits for them, so landing points, the card's list of open
+ * quests and the playthrough all count them there.
  */
 final class Cradle {
     private Cradle() {}
 
-    static BuildQuests.Chapter beside(BuildQuests.Chapter page) {
-        double right = -Double.MAX_VALUE, top = 0, bottom = 0;
+    static BuildQuests.Chapter under(BuildQuests.Chapter page) {
+        double left = Double.MAX_VALUE, right = -Double.MAX_VALUE, bottom = -Double.MAX_VALUE, beacon = 0, signed = 0;
         for (var im : page.images) {
             if (!im.key().contains(".band_")) continue;
             right = Math.max(right, im.x() + im.w() / 2);
-            top = im.y() - im.h() / 2;
-            bottom = im.y() + im.h() / 2;
+            bottom = Math.max(bottom, im.y() + im.h() / 2);
         }
-        double x0 = right + 0.75, width = 10;
-        page.place(build(), x0 + 0.9, 0);
-        // The plate and its title show once the gate is reached: an empty one would give the lab away.
-        page.backdrop("band_cradle_lab", Chapters.BAND + "slate.png", x0 + width / 2, (top + bottom) / 2, width, bottom - top, -2, "cradle.found");
-        var label = new Labels.Label(page.key + "_cradle_lab", "CRADLE-01", Labels.colourFor(Chapters.BAND + "slate.png"), false);
-        BuildQuests.LABELS.add(label);
-        double w = 0.5 * label.aspect();
-        page.backdrop("title_cradle_lab", Labels.RES + label.name() + ".png", x0 + 0.45 + w / 2, top, w, 0.5, 1, "cradle.found");
-        return page;
+        for (var q : page.quests) {
+            if (q.key.equals("ch3.beacon")) beacon = q.x;
+            if (q.key.equals("ch5.signed")) signed = q.x;
+        }
+        left = beacon - 1.5;
+        double top = bottom + 0.75, high = 5, y = top + high / 2;
+        page.place(path((signed - beacon) / 3), beacon, y);
+        page.place(beside(signed - beacon), beacon, y);
+        page.backdrop("band_cradle_lab", Chapters.BAND + "slate.png", (left + right) / 2, y, right - left, high, -2, null);
+        // Right of the line that comes down from the beacon.
+        return page.tab("cradle_lab", "CRADLE-01", Labels.colourFor(Chapters.BAND + "slate.png"), beacon + 1, top);
     }
 
-    private static BuildQuests.Chapter build() {
-        var c = new BuildQuests.Chapter("cradle", BuildQuests.Group.STORY, "allclear:survey_beacon", "CRADLE-01", "The lab under the mountain");
-
-        // ---------------------------------------------------------------- the main path: gate, underground, Tunneler, reactor, power
-        // Two tasks, and secret: it appears when the first is done, which is the beacon hearing the lab.
-        c.quest("found", 0, 0).title("Something Still Turning").icon("create:cogwheel").shape("hexagon").size(1.25).optional().secret()
+    /** The main path, a {@code step} apart: the last stands right under Signed. */
+    private static BuildQuests.Chapter path(double step) {
+        var c = new BuildQuests.Chapter("ch5", BuildQuests.Group.STORY, "allclear:survey_beacon", "CRADLE-01", "The lab under the mountain");
+        c.quest("lab_found", 0, 0).title("Something Still Turning").icon("create:cogwheel").shape("hexagon").size(1.25).after("ch3.beacon")
                 .subtitle("It isn't ours")
-                .todo("Optional. Walk to the gate of CRADLE-01.")
+                .todo("Walk to the gate of CRADLE-01.")
                 .desc("Something is still turning under a mountain, a long way off.",
                         "",
                         "Lost the way? Right-click your survey beacon.")
@@ -40,35 +44,41 @@ final class Cradle {
                 .event("cradle_found", "Walk to the gate of CRADLE-01")
                 .give("minecraft:bread", 8).xp(60);
 
-        c.quest("deep", 2, 0).title("The Deep Lift").icon("create:rope_pulley").shape("hexagon").size(1.25).optional().hidden().after("found")
+        c.quest("lab_deep", step, 0).title("The Deep Lift").icon("create:rope_pulley").shape("hexagon").size(1.25).after("lab_found")
                 .subtitle("Seven stayed behind")
-                .todo("Optional. Ride the Deep Lift down to the Deep Hall.")
+                .todo("Ride the Deep Lift down to the Deep Hall.")
                 .desc("Forty-one people left here on the Lifeboat. Seven stayed, to fill the hold of a second ship.",
                         "",
                         "Their work went on a long way below the gate.")
                 .event("cradle_deep", "Reach the Deep Hall")
                 .give("minecraft:lantern", 8).xp(80);
 
-        c.quest("drive", 4, 0).title("The Tunneler").icon("create:mechanical_drill").shape("hexagon").size(1.25).optional().hidden().after("deep")
+        c.quest("lab_drive", 2 * step, 0).title("The Tunneler").icon("create:mechanical_drill").shape("hexagon").size(1.25).after("lab_deep")
                 .subtitle("Her last drive")
-                .todo("Optional. Climb into the Tunneler's cabin and pull the lever.")
+                .todo("Climb into the Tunneler's cabin and pull the lever.")
                 .desc("The ship was late, then it had no date at all. They voted to finish the load anyway, and this is what they dug it with.",
                         "",
                         "She's parked with her cutting head to the rock.")
                 .event("cradle_drive", "Start the Tunneler")
                 .give("create:shaft", 16).xp(100);
 
-        c.quest("reactor", 6, 0).title("Cold, Until Now").icon("mekanismgenerators:fission_reactor_casing").shape("hexagon").size(1.25).optional().hidden().after("drive")
+        c.quest("lab_reactor", 3 * step, 0).title("Cold, Until Now").icon("mekanismgenerators:fission_reactor_casing").shape("hexagon").size(1.25).after("lab_drive")
                 .subtitle("Fuel and rods gone to Mars")
-                .todo("Optional. Take the Hot Lift down and walk into the Reactor Hall.")
+                .todo("Take the Hot Lift down and walk into the Reactor Hall.")
                 .desc("The lab had its own reactor. They shut it down and sent the fuel to Mars, because Mars needed it more.",
                         "",
                         "The shell stayed, on an island in still water.")
                 .event("cradle_reactor", "Reach the Reactor Hall")
                 .give("create:brass_casing", 8).xp(150);
 
-        // The end of the path waits for late Chapter 2, when its parts can be made.
-        c.quest("light", 8, 0).title("Somebody Should Tell Pranab").icon("mekanism:pellet_plutonium").shape("gear").size(1.5).optional().hidden().after("reactor", "hub.source").hideLines()
+        return c;
+    }
+
+    private static BuildQuests.Chapter beside(double far) {
+        var c = new BuildQuests.Chapter("cradle", BuildQuests.Group.STORY, "allclear:survey_beacon", "CRADLE-01", "The lab under the mountain");
+
+        // The end of the path waits for the Keystone's Block of Source (after Chapter 2), when its parts can be made.
+        c.quest("light", far - 3, 1.5).title("Somebody Should Tell Pranab").icon("mekanism:pellet_plutonium").shape("gear").size(1.5).optional().hidden().after("ch5.lab_reactor", "hub.source").hideLines()
                 .subtitle("Turn it back on")
                 .todo("Optional. Finish the reactor in CRADLE-01, then right-click it and press Activate.")
                 .desc("Pranab kept his morning round for fifty-two days after it went cold. Nothing in there is broken.",
@@ -87,31 +97,31 @@ final class Cradle {
                 .give("mekanism:alloy_atomic", 8).xp(400);
 
         // ---------------------------------------------------------------- beside it: the Works above, the quiet places below
-        c.quest("loop", 1, -1.5).title("First Loop").icon("minecraft:lever").optional().hidden().after("found")
+        c.quest("loop", 2.75, -1.5).title("First Loop").icon("minecraft:lever").optional().hidden().after("ch5.lab_found")
                 .todo("Optional. Pull the main lever in the First Loop.")
                 .desc("The lab's first line, standing still.")
                 .event("cradle_loop", "Pull the main lever in the First Loop")
                 .give("create:andesite_alloy", 8).xp(60);
 
-        c.quest("ore", 3, -1.5).title("Ore Without Legs").icon("create:crushing_wheel").optional().hidden().after("loop")
+        c.quest("ore", 5.5, -1.5).title("Ore Without Legs").icon("create:crushing_wheel").optional().hidden().after("loop")
                 .todo("Optional. Switch on the Ore Hall.")
                 .desc("Ore can walk to the machines on its own.")
                 .event("cradle_ore", "Switch on the Ore Hall")
                 .give("create:andesite_alloy", 8).xp(80);
 
-        c.quest("square", 5, -1.5).title("An Orange Square").icon("minecraft:orange_concrete").optional().hidden().after("ore")
+        c.quest("square", 8.25, -1.5).title("An Orange Square").icon("minecraft:orange_concrete").optional().hidden().after("ore")
                 .todo("Optional. Put any machine on an orange square in CRADLE-01.")
                 .desc("The marked squares are floor kept free for your own machines.")
                 .event("cradle_square", "Put a machine on an orange square")
                 .give("create:cogwheel", 16).xp(60);
 
-        c.quest("pit", 7, -1.5).title("The Builder Pit").icon("rftoolsbuilder:builder").optional().hidden().after("square", "ch6.voice").hideLines()
+        c.quest("pit", 11, -1.5).title("The Builder Pit").icon("rftoolsbuilder:builder").optional().hidden().after("square", "ch6.voice").hideLines()
                 .todo("Optional. Place an RFTools Builder in the cavern of CRADLE-01's Builder Pit.")
                 .desc("A pit cut square and left for a Builder that never came.")
                 .event("cradle_pit", "Place a Builder by the pit")
                 .give("minecraft:redstone_lamp", 8).xp(120);
 
-        c.quest("garden", 1, 1.5).title("Seven Cups").icon("minecraft:flower_pot").optional().secret().after("found")
+        c.quest("garden", 2.75, 1.5).title("Seven Cups").icon("minecraft:flower_pot").optional().secret().after("ch5.lab_found")
                 .todo("Optional. Climb to the garden above the greenhouse.")
                 .desc("Somebody kept a garden up here, out of the way of the work.")
                 .event("cradle_garden", "Reach the roof garden")

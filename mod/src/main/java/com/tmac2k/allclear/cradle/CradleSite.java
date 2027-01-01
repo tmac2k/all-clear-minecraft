@@ -61,6 +61,20 @@ public final class CradleSite {
         });
     }
 
+    /** Whether this world has no lab and will not get one: the search is over, or the lab is switched off. */
+    public static boolean none(MinecraftServer server) {
+        Data d = Data.get(server);
+        return d.origin == null && (!on || d.stage >= STAGES);
+    }
+
+    /** Whether there is no Tunneler left to start: somebody drove her off or took her apart, or she was never drawn because something of a player's stood there. */
+    public static boolean tunnelerGone(ServerLevel level) {
+        Data d = Data.get(level.getServer());
+        if (d.origin == null || !d.whole.contains("dumpling") && d.skipped.isEmpty()) return false;
+        BlockPos lever = d.origin.offset(com.tmac2k.allclear.cradle.rooms.Tunneler.LEVER.rotate(d.rotation));
+        return level.isLoaded(lever) && !level.getBlockState(lever).is(net.minecraft.world.level.block.Blocks.LEVER);
+    }
+
     // ---------------------------------------------------------------- saved
 
     public static final class Data extends SavedData {

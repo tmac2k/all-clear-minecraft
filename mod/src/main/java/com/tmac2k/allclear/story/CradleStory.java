@@ -23,7 +23,9 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * CRADLE-01 in the story: ten optional quests and the way there. The story never waits for the lab. The lab becomes
+ * CRADLE-01 in the story: ten quests and the way there. Four of them are on the story's main line, and Chapter 2's last
+ * page waits for them: the gate, the Deep Hall, the Tunneler, the Reactor Hall. Nobody can be stuck on them: a world with no lab
+ * gives all four, and a Tunneler already driven off counts as started. The lab becomes
  * known once a player has placed a Survey Beacon and the world has a place for it; without one, nothing is said.
  * Boxes are in the lab's own frame ({@link CradlePlan}) and turned with the site.
  */
@@ -41,6 +43,8 @@ public final class CradleStory {
     public static final BlockPos REACTOR = new BlockPos(37, 15, 153);
     /** How near a running reactor a player has to be to have been there. */
     static final int WARM = 64;
+    /** What the main line waits for. */
+    static final List<String> REQUIRED = List.of("cradle_heard", "cradle_found", "cradle_deep", "cradle_drive", "cradle_reactor");
     static final String LOOP = "W2:main", ORE = "W5:line";
 
     public static void register(IEventBus bus) {
@@ -82,7 +86,10 @@ public final class CradleStory {
 
     /** One look at a player: the lab heard of, and where they are in it. */
     public static void look(ServerPlayer p, @Nullable BlockPos origin, Rotation r) {
-        if (origin == null) return;
+        if (origin == null) {
+            if (Story.has(p, "beacon_placed") && CradleSite.none(p.server)) for (String e : REQUIRED) Story.award(p, e);
+            return;
+        }
         if (!Story.has(p, "cradle_heard") && Story.has(p, "beacon_placed")) {
             Story.award(p, "cradle_heard");
             Thoughts.think(p, "cradle_heard");
@@ -93,7 +100,10 @@ public final class CradleStory {
         if (dx * dx + dz * dz > NEAR * NEAR) return;
         BlockPos at = lab(origin, r, p.blockPosition());
         if (in(AT_GATE, at)) reached(p, "cradle_found");
-        if (in("D1", at)) reached(p, "cradle_deep");
+        if (in("D1", at)) {
+            reached(p, "cradle_deep");
+            if (!Story.has(p, "cradle_drive") && CradleSite.tunnelerGone(p.serverLevel())) reached(p, "cradle_drive");
+        }
         if (in("H3", at)) reached(p, "cradle_reactor");
         if (in("T12", at)) reached(p, "cradle_garden");
         if (at.closerThan(REACTOR, WARM) && !Story.has(p, "cradle_lit") && burning(p.level(), world(origin, r, REACTOR))) reached(p, "cradle_lit");
@@ -170,6 +180,34 @@ public final class CradleStory {
         if (!Story.has(p, "cradle_heard") || Story.has(p, "cradle_found")) return null;
         var d = CradleSite.Data.get(p.server);
         return d.origin() == null ? null : GlobalPos.of(Level.OVERWORLD, world(d.origin(), d.rotation(), GATE));
+    }
+
+    /** The four cards of the main line, each with the way to the next place. Done by themselves where there is no lab. */
+    static List<Guidance.Step> steps() {
+        return List.of(step("cradle", "cradle_found"), step("cradle_deep", "cradle_deep"), step("cradle_drive", "cradle_drive"), step("cradle_reactor", "cradle_reactor"));
+    }
+
+    private static Guidance.Step step(String id, String event) {
+        return Guidance.Step.when(id, p -> Story.has(p, event) || CradleSite.none(p.server)).at(p -> {
+            if (id.equals("cradle")) return WayFinder.to(p, WayFinder.Place.CRADLE);
+            var d = CradleSite.Data.get(p.server);
+            if (d.origin() == null) return null;
+            return GlobalPos.of(Level.OVERWORLD, world(d.origin(), d.rotation(), way(id, lab(d.origin(), d.rotation(), p.blockPosition()).getY())));
+        });
+    }
+
+    private static final BlockPos DEEP_TOP = new BlockPos(171, CradlePlan.WORKS, 139), DEEP_FOOT = new BlockPos(170, CradlePlan.DEEP, 138), HOT_TOP = new BlockPos(7, CradlePlan.WORKS, 116),
+            REACTOR_HALL = new BlockPos(29, 15, 157);
+
+    /** Where a card points from this height in the lab: the lift to take, or the place itself once on its level. */
+    public static BlockPos way(String id, int y) {
+        boolean deep = y < -10;
+        return switch (id) {
+            case "cradle_deep" -> deep ? DEEP_FOOT : DEEP_TOP;
+            case "cradle_drive" -> deep ? Tunneler.LEVER : DEEP_TOP;
+            case "cradle_reactor" -> deep ? DEEP_FOOT : y < 45 ? REACTOR_HALL : HOT_TOP;
+            default -> GATE;
+        };
     }
 
     /** The card when the story has nothing else on it: it never takes the place of a story step. */

@@ -18,7 +18,7 @@ final class Chapters {
                         // files name their sections.
                         .row(BAND + "amber.png", Ch0MissionBrief.build(), Ch1Wake.build(), Ch2Welcome.build())
                         .banner("Chapter 1: Stranded", 0xF0A060),
-                Cradle.beside(new BuildQuests.Chapter("story2", BuildQuests.Group.STORY, "allclear:monitor", "Chapter 2: Keystone",
+                Cradle.under(new BuildQuests.Chapter("story2", BuildQuests.Group.STORY, "allclear:monitor", "Chapter 2: Keystone",
                         "Dig in, rebuild your suit, and learn what Earth signed")
                         // Cradle orange, then Vigil green, then the bunker's grey: the two rungs read as strata, left to right.
                         .row(BAND + "cradle.png", Ch3DigIn.build())

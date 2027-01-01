@@ -106,9 +106,9 @@ final class Ch5Keystone {
                 .event("listener_down", "Put down the First Listener")
                 .give("minecraft:golden_apple", 2).choice("allclear:vigilite_ingot*4", "minecraft:echo_shard*4", "minecraft:enchanted_golden_apple*1").xp(500);
 
-        c.quest("signed", 7, 0).title("Signed").icon("minecraft:paper").shape("hexagon").size(1.5).after("protocol", "field_log", "listener")
+        c.quest("signed", 7, 0).title("Signed").icon("minecraft:paper").shape("hexagon").size(1.5).after("protocol", "field_log", "listener", "lab_reactor")
                 .subtitle("Full authority")
-                .todo("Open or take both books in a bunker, The Keystone Protocol and Project Truce: Field Log, and kill The First Listener. Completing this opens Chapter 3: Line of Sight.")
+                .todo("Read both books in a bunker, The Keystone Protocol and Project Truce: Field Log, kill The First Listener, and reach CRADLE-01's Reactor Hall. This opens Chapter 3: Line of Sight.")
                 .desc("Your own government gave STEWARD the authority. On day three STEWARD saw what the Truce was doing, wrote \"Continue\", and let day seven happen.",
                         "",
                         "And STEWARD called Marian Colony home anyway. You need a radio that doesn't go through it.",

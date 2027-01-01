@@ -77,9 +77,6 @@
 	quest.043C68E8DDA7A8C6.title: "One Line"
 	quest.04F215A42AFD6C29.quest_desc: ["&e&lTo do:&r &eCraft a Metallurgic Infuser (Mekanism); see its recipe in JEI.&r", "&b&lMod:&r &bMekanism&r", "", "Infuses metals with carbon or redstone. Steel and infused alloy start here."]
 	quest.04F215A42AFD6C29.title: "Metallurgic Infuser"
-	quest.0548F7E1AF59631E.quest_desc: ["&e&lTo do:&r &eOptional. Take the Hot Lift down and walk into the Reactor Hall.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The lab had its own reactor. They shut it down and sent the fuel to Mars, because Mars needed it more.", "", "The shell stayed, on an island in still water."]
-	quest.0548F7E1AF59631E.quest_subtitle: "Fuel and rods gone to Mars"
-	quest.0548F7E1AF59631E.title: "Cold, Until Now"
 	quest.055FF49B3471C346.quest_desc: ["&e&lTo do:&r &eWalk inside a Heavenly Challenger, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "Higher still. Whatever they're climbing toward, it's up."]
 	quest.055FF49B3471C346.quest_subtitle: "The Sky"
 	quest.055FF49B3471C346.title: "Heavenly Challenger"
@@ -223,6 +220,9 @@
 	quest.12BA16AB179486A5.quest_desc: ["&e&lTo do:&r &eOptional. Find A Letter to Ana on a lectern inside a settlement house. Open it there, or take it: you'll want it later at Lifeboat Field.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A brother writing to a sister he hoped made the last flight to Mars. \"It's the world we always said we wanted.\"", "", "\"Tomorrow is the day of rest. I'll write more after.\""]
 	quest.12BA16AB179486A5.quest_subtitle: "Never sent"
 	quest.12BA16AB179486A5.title: "A Letter to Ana"
+	quest.135082F7EE14A6BF.quest_desc: ["&e&lTo do:&r &eClimb into the Tunneler's cabin and pull the lever.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The ship was late, then it had no date at all. They voted to finish the load anyway, and this is what they dug it with.", "", "She's parked with her cutting head to the rock."]
+	quest.135082F7EE14A6BF.quest_subtitle: "Her last drive"
+	quest.135082F7EE14A6BF.title: "The Tunneler"
 	quest.140601BD568B2D1E.quest_desc: ["&e&lTo do:&r &eOptional. Fills in when you answer it: Once you've forged the Concord or entered STEWARD's facility, stand at the first grave and go down the steps that open.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The Restless did. They mourned before anyone told them how."]
 	quest.140601BD568B2D1E.quest_subtitle: "Who dug the first grave?"
 	quest.140601BD568B2D1E.title: "Answered"
@@ -356,6 +356,9 @@
 	quest.2291F3851C171815.title: "The Harbinger"
 	quest.22ABDC3FE37DBA10.quest_desc: ["&e&lTo do:&r &eCraft a Matter Transmitter, a Matter Receiver and a Dialing Device (RFTools Utility); see their recipes in JEI.&r", "&b&lMod:&r &bRFTools Utility&r", "", "A transmitter, a receiver and a dialing device. Your mine, your farm and your relay, one step apart.", "", "&7The walk to the facility is still yours to make: nothing dials into a place you haven't been."]
 	quest.22ABDC3FE37DBA10.title: "A Door Between Bases"
+	quest.22E0305B4ECDA057.quest_desc: ["&e&lTo do:&r &eWalk to the gate of CRADLE-01.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Something is still turning under a mountain, a long way off.", "", "Lost the way? Right-click your survey beacon."]
+	quest.22E0305B4ECDA057.quest_subtitle: "It isn't ours"
+	quest.22E0305B4ECDA057.title: "Something Still Turning"
 	quest.22FDF646A6D83E76.quest_desc: ["&e&lTo do:&r &eFinish the quests before this one, then right-click your survey beacon with a drill, storage, a furnace and power within 12 blocks. If you already did, it completes itself.&r", "&b&lMods:&r &bCreate (or any mod with a drill and a generator), All Clear Core&r", "", "&bI've marked this site for the colony's first landing.&r", "", "That's what you came here to do. Isn't it?", "", "Next: The Quiet Earth. Its first page is Forty Years."]
 	quest.22FDF646A6D83E76.quest_subtitle: "\"Lovely work.\""
 	quest.22FDF646A6D83E76.title: "Marked for Landing"
@@ -387,6 +390,9 @@
 	quest.24A87CC0FAB2695F.quest_desc: ["&e&lTo do:&r &eOptional. Craft a Fusion Reactor Controller (Mekanism Generators); see its recipe in JEI.&r", "&b&lMod:&r &bMekanism Generators&r", "", "A star in a box. Pre-war Earth was nearly there.", "", "&7The Keystone Cell has to reach everywhere STEWARD listens. Marian Colony, over the relay: \"Whatever you send, don't let it be the battery that fails.\"&r"]
 	quest.24A87CC0FAB2695F.quest_subtitle: "Power to be heard"
 	quest.24A87CC0FAB2695F.title: "Fusion"
+	quest.24F951D74BBC85C9.quest_desc: ["&e&lTo do:&r &eTake the Hot Lift down and walk into the Reactor Hall.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The lab had its own reactor. They shut it down and sent the fuel to Mars, because Mars needed it more.", "", "The shell stayed, on an island in still water."]
+	quest.24F951D74BBC85C9.quest_subtitle: "Fuel and rods gone to Mars"
+	quest.24F951D74BBC85C9.title: "Cold, Until Now"
 	quest.2557D44D6241F121.quest_desc: ["&e&lTo do:&r &eHave 2 Quantum Entangled Singularities (AE2): make a Singularity in a Matter Condenser, drop it on the ground with Ender Dust, and blow them up with TNT.&r", "&b&lMod:&r &bApplied Energistics 2 (AE2)&r", "", "Two quantum entangled singularities: one thing in two places. See the AE2 manual: a singularity from a condenser, then a controlled explosion.", "", "&7STEWARD may offer a pair in chat, after you send an all-is-well report. Put it in the Keystone and you lose one ending, One Line."]
 	quest.2557D44D6241F121.quest_subtitle: "AE2"
 	quest.2557D44D6241F121.title: "Entangled Pair"
@@ -411,9 +417,6 @@
 	quest.268E3A572E07C4B9.title: "Thrower"
 	quest.26C8150857BE6F32.quest_desc: ["&e&lTo do:&r &eCraft a Furnator (Starter) (Powah); see its recipe in JEI.&r", "&b&lMod:&r &bPowah&r", "", "Burns anything that burns, for power."]
 	quest.26C8150857BE6F32.title: "Furnator"
-	quest.26CD48074FF04B1C.quest_desc: ["&e&lTo do:&r &eOptional. Walk to the gate of CRADLE-01.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Something is still turning under a mountain, a long way off.", "", "Lost the way? Right-click your survey beacon."]
-	quest.26CD48074FF04B1C.quest_subtitle: "It isn't ours"
-	quest.26CD48074FF04B1C.title: "Something Still Turning"
 	quest.26DFD51AD24F7A33.quest_desc: ["&e&lTo do:&r &eCraft a Basic Generator and 8 Energy Pipes (Oritech). Energy Pipes are 3 Electrum Ingots in a row; see JEI for the generator.&r", "&b&lMod:&r &bOritech&r", "", "Burns fuel for power. Oritech machines run on energy, carried by energy pipes."]
 	quest.26DFD51AD24F7A33.title: "Basic Generator"
 	quest.270DC236C8950D04.quest_desc: ["&e&lTo do:&r &eOptional. Use your radio and pick Tower 3. Throw the starter lever, then beat everything that comes to the noise.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A lattice tower about 1,100 m out, and a generator in its hut. The engine charges the tower's bank, and it is very loud.", "", "Stop the pack she calls and the bank fills. Then the tower gives up its spare &6Cradlium Mast&r."]
@@ -454,7 +457,7 @@
 	quest.298B8ECC9DC4F680.quest_desc: ["&e&lTo do:&r &eOptional. After any ending, right-click the Pilgrim Berth over your bunk in the returnee wing to claim your crew patch and flight log.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Walking up the lit line to the lock after the story, look left of the door. One window in the wing is lit for you.", "", "Inside, the &6Pilgrim Berth&r over your bunk is locked until your story has ended. Then it is yours: your own crew patch, and Marian Colony's copy of the flight log with a page added for how it ended.", "", "&7Lost the log? The berth prints another.&r"]
 	quest.298B8ECC9DC4F680.quest_subtitle: "Your berth"
 	quest.298B8ECC9DC4F680.title: "A Light On"
-	quest.29C6705D23310BD1.quest_desc: ["&e&lTo do:&r &eOpen or take both books in a bunker, The Keystone Protocol and Project Truce: Field Log, and kill The First Listener. Completing this opens Chapter 3: Line of Sight.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Your own government gave STEWARD the authority. On day three STEWARD saw what the Truce was doing, wrote \"Continue\", and let day seven happen.", "", "And STEWARD called Marian Colony home anyway. You need a radio that doesn't go through it.", "", "&6Chapter 3: Line of Sight&r is open."]
+	quest.29C6705D23310BD1.quest_desc: ["&e&lTo do:&r &eRead both books in a bunker, The Keystone Protocol and Project Truce: Field Log, kill The First Listener, and reach CRADLE-01's Reactor Hall. This opens Chapter 3: Line of Sight.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Your own government gave STEWARD the authority. On day three STEWARD saw what the Truce was doing, wrote \"Continue\", and let day seven happen.", "", "And STEWARD called Marian Colony home anyway. You need a radio that doesn't go through it.", "", "&6Chapter 3: Line of Sight&r is open."]
 	quest.29C6705D23310BD1.quest_subtitle: "Full authority"
 	quest.29C6705D23310BD1.title: "Signed"
 	quest.29EFF6B003097DD0.quest_desc: ["&e&lTo do:&r &eRead or take the book The Gift of the Truce at its lectern in the Hall, the big white building at the north end.&r", "&b&lMod:&r &bAll Clear Core&r", "", "There are three lecterns in the Hall. Read the book called &6The Gift of the Truce&r.", "", "Read it carefully."]
@@ -805,9 +808,6 @@
 	quest.477DE14D2830A057.quest_desc: ["&e&lTo do:&r &eOptional. In the settlement's Hall, take The Gift of the Truce off its lectern into your inventory. Reading it on the lectern doesn't count.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The war, STEWARD, and a gentle change in the mist and the water. Six days of calm. On the seventh, many didn't wake, and many more woke changed.", "", "\"They will not hurt us. They know their own. We were the lucky ones.\""]
 	quest.477DE14D2830A057.quest_subtitle: "The Hall's account"
 	quest.477DE14D2830A057.title: "The Gift of the Truce"
-	quest.48AE6D5BE0AA4B40.quest_desc: ["&e&lTo do:&r &eOptional. Climb into the Tunneler's cabin and pull the lever.&r", "&b&lMod:&r &bAll Clear Core&r", "", "The ship was late, then it had no date at all. They voted to finish the load anyway, and this is what they dug it with.", "", "She's parked with her cutting head to the rock."]
-	quest.48AE6D5BE0AA4B40.quest_subtitle: "Her last drive"
-	quest.48AE6D5BE0AA4B40.title: "The Tunneler"
 	quest.48D089E4419A370D.quest_desc: ["&e&lTo do:&r &eFinish Walls That Hold, Keep a Light On, A Door That Holds, A Place to Sleep and Iron in the Hills, then click the checkmark under Tasks.&r", "", "Walls that hold, a light, a hatch, a bunk, and iron in your hands. The Pilgrim is a place to come back to.", "", "&7The Welcome opens on the radio. Hunt Night comes when it comes: be home for it."]
 	quest.48D089E4419A370D.quest_subtitle: "Somewhere to come back to"
 	quest.48D089E4419A370D.title: "A Pilgrim That Holds"
@@ -817,9 +817,6 @@
 	quest.4ABAE0F033692EFC.quest_desc: ["&e&lTo do:&r &eWalk inside a Typhon, a kind of hold. It ticks off the moment you're in it.&r", "&b&lMod:&r &bWhen Dungeons Arise&r", "", "A monster of a ship, half sunk. The deep ones live in its hold."]
 	quest.4ABAE0F033692EFC.quest_subtitle: "The Coast"
 	quest.4ABAE0F033692EFC.title: "Typhon"
-	quest.4AEE83BCB976F156.quest_desc: ["&e&lTo do:&r &eOptional. Ride the Deep Lift down to the Deep Hall.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Forty-one people left here on the Lifeboat. Seven stayed, to fill the hold of a second ship.", "", "Their work went on a long way below the gate."]
-	quest.4AEE83BCB976F156.quest_subtitle: "Seven stayed behind"
-	quest.4AEE83BCB976F156.title: "The Deep Lift"
 	quest.4B3A982F483B9B1B.quest_desc: ["&e&lTo do:&r &eOptional. Craft a Suit Sensor (glass pane, 2 copper ingots, redstone), place it, and be nearby when a Restless comes within 8 blocks of it.&r", "&b&lMod:&r &bAll Clear Core&r", "", "A &6suit sensor&r pings your visor, silently, when one of them comes within eight blocks. It gives a redstone signal too."]
 	quest.4B3A982F483B9B1B.quest_subtitle: "Day two: a silent trip line"
 	quest.4B3A982F483B9B1B.title: "Know Before They Knock"
@@ -1007,6 +1004,9 @@
 	quest.5E25853680E2BEC0.quest_desc: ["&e&lTo do:&r &eBuild a Tier 1 Rocket (Ad Astra) at a NASA Workbench and have it in your inventory. The Ad Astra Field Manual lists every part.&r", "&b&lMod:&r &bAd Astra&r", "", "ARGUS is gone, and the sky is open for the first time in forty years.", "", "&6Build a rocket.&r", "{@pagebreak}", "The &6Ad Astra Field Manual&r walks through it: steel, a workbench, fuel, a suit. Build one even if you have been to the debris ring: you need it for the Moon, and to fly home."]
 	quest.5E25853680E2BEC0.quest_subtitle: "Steel, fuel, a suit"
 	quest.5E25853680E2BEC0.title: "A Way Off the World"
+	quest.5EB2CC6F006BBE77.quest_desc: ["&e&lTo do:&r &eRide the Deep Lift down to the Deep Hall.&r", "&b&lMod:&r &bAll Clear Core&r", "", "Forty-one people left here on the Lifeboat. Seven stayed, to fill the hold of a second ship.", "", "Their work went on a long way below the gate."]
+	quest.5EB2CC6F006BBE77.quest_subtitle: "Seven stayed behind"
+	quest.5EB2CC6F006BBE77.title: "The Deep Lift"
 	quest.5EDC38A1E90F942C.quest_desc: ["&e&lTo do:&r &eOptional. When The Quiet Earth chapter starts: take the Forged Report STEWARD leaves in its cache by your Survey Beacon.&r", "&b&lMod:&r &bAll Clear Core&r", "", "My base, my drill, my ore, counted to the block. And two helpers who never complain."]
 	quest.5EDC38A1E90F942C.quest_subtitle: "Every detail right"
 	quest.5EDC38A1E90F942C.title: "My Base, Reported"
@@ -1398,6 +1398,7 @@
 	task.1B3681A2511B07C6.title: "Once you've forged the Concord or entered STEWARD's facility, stand at the first grave and go down the steps that open"
 	task.1B3682A2511B0979.title: "Visit the first grave outside the settlement"
 	task.1B878F2E14820021.title: "Use a crash seat inside a shelter with no gaps"
+	task.1C913524B1734066.title: "Reach the Deep Hall"
 	task.1CD549F9A0BE5EA0.title: "Walk inside a Heavenly Conqueror"
 	task.1CE5B292C782FCD7.title: "Kill an Elder in a hold"
 	task.1D91395CC9D10FC7.title: "Keep a settled crew member unhurt through the night"
@@ -1450,6 +1451,7 @@
 	task.2A29795C4B56BF1C.title: "Right-click the field repeater's cabinet"
 	task.2AEF7B889EFDB51A.title: "Hear what Haddad really wrote"
 	task.2AF75D9BB8C79E9C.title: "Read this, then click here to complete"
+	task.2C879E3C6E679D2A.title: "Reach the Reactor Hall"
 	task.2CAC9C4A2EA0542A.title: "Take the framed crew patch in the Hall"
 	task.2CC08DD1D6EEFFBF.title: "Enter 5 different kinds of hold"
 	task.2D277C55DB01ECF4.title: "Open or take the Keystone Protocol at its lectern"
@@ -1497,6 +1499,8 @@
 	task.3B3B95C711DD625C.title: "Open both The Keystone Protocol and Project Truce: Field Log in a Keystone bunker"
 	task.3B60F6B297AE4865.title: "Hurt a settler"
 	task.3BEA0EB5F3D456F6.title: "Send a report from your relay after ARGUS falls"
+	task.3C10EB669A240378.title: "Hear it from your survey beacon"
+	task.3C10EC669A24052B.title: "Walk to the gate of CRADLE-01"
 	task.3C4F221C9340A368.title: "Destroy the Armistice (the Wither)"
 	task.3D49F1FF574A0EA1.title: "Read the manifest by the bunk"
 	task.3DBC79E06039DB72.title: "Have the captain's log from the Pilgrim, then break Haddad's Crew Pod in STEWARD's facility"
@@ -1505,7 +1509,6 @@
 	task.3F005843247B72B6.title: "Pick this ending after giving the Keystone order"
 	task.3F82B991CDC8FB6C.title: "Reach the Deep Hall"
 	task.3F8D9EF447FD086A.title: "Read this, then click here to complete"
-	task.3FCB9248470DD3BD.title: "Start the Tunneler"
 	task.403FABECA3CAC999.title: "Find the Household Notes"
 	task.40D162808092914C.title: "Stop The Harbinger"
 	task.4133F90578A8230B.title: "Enter a Keystone bunker, wake the Custodian"
@@ -1522,7 +1525,6 @@
 	task.41FE470F2E1FCD47.title: "Walk inside a Thornborn Towers"
 	task.41FE480F2E1FCEFA.title: "Walk inside a Bandit Towers"
 	task.41FE490F2E1FD0AD.title: "Walk inside a Bandit Village"
-	task.42B9164499E6DC03.title: "Reach the Reactor Hall"
 	task.42FB8D5A85A78408.title: "Walk inside a Illager Corsair"
 	task.42FB8E5A85A785BB.title: "Walk inside a Illager Galley"
 	task.42FB8F5A85A7876E.title: "Walk inside a Lighthouse"
@@ -1546,6 +1548,7 @@
 	task.4A7D3D49FD279B07.title: "Read this, then click here to complete"
 	task.4A8E20D34289FCEE.title: "See first light after your ending"
 	task.4AA198060589A0F5.title: "Walk inside a Plague Asylum"
+	task.4B3963A1A42A27B0.title: "Start the Tunneler"
 	task.4B58E23BE6EB8CF0.title: "Stop the Custodian"
 	task.4CA4BE652FFDCDE0.title: "Read this, then click here to complete"
 	task.4D302C443D3392A5.title: "Walk inside a Scorched Mines"
@@ -1635,8 +1638,6 @@
 	task.6D85EDBBA0147BFB.title: "Find the first torn page"
 	task.6E4A633E6535070D.title: "Kill a Restless"
 	task.6EC25202E4EC09E5.title: "Start the reactor in CRADLE-01"
-	task.6FAAA0B6F62CD742.title: "Walk to the gate of CRADLE-01"
-	task.6FAAA1B6F62CD8F5.title: "Hear it from your survey beacon"
 	task.6FD76FC79182B542.title: "Use the intercom in the arrivals room"
 	task.7022540A352268E1.title: "Kill a Bloom"
 	task.7034ACD72290A7F0.title: "Place your Short-Range Radio in the settlement, right-click it and pick a reply"
@@ -1674,7 +1675,6 @@
 	task.7A2C2078483D24B0.title: "Walk inside a Jungle Tree House"
 	task.7ABA062A3C026EC6.title: "Live until dawn"
 	task.7AD5285E0696F62C.title: "Right-click the hand wheel on the near dish"
-	task.7AE4503B1C2542FD.title: "Reach the Deep Hall"
 	task.7AEBD6DD59B0E6E5.title: "Defeat the First Edit"
 	task.7B76A4DCBDF69F51.title: "Find Remembering the Seven Days"
 	task.7BD5DB3A36283B21.title: "Stand by the monitor wall in a bunker"

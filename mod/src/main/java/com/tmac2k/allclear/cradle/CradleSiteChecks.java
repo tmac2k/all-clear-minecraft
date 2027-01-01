@@ -113,6 +113,25 @@ public final class CradleSiteChecks {
                 if (lab.level.getBlockEntity(at) instanceof net.minecraft.world.level.block.entity.LecternBlockEntity stand && stand.hasBook()) notes++;
                 else bad.append(" | no note at ").append(n[0]).append(' ').append(n[1]).append(' ').append(n[2]).append(": ").append(lab.level.getBlockState(at));
             }
+            // Every place a card of the main line points to can be stood in; the Tunneler counts as gone once her lever is.
+            for (String card : new String[]{"cradle", "cradle_deep", "cradle_reactor"}) for (int y : new int[]{100, 70, 20, -40}) {
+                BlockPos way = com.tmac2k.allclear.story.CradleStory.way(card, y), at = d.origin.offset(way.rotate(d.rotation));
+                if (!lab.level.getBlockState(at).getCollisionShape(lab.level, at).isEmpty() || !lab.level.getBlockState(at.above()).getCollisionShape(lab.level, at.above()).isEmpty()
+                        || lab.level.getBlockState(at.below()).getCollisionShape(lab.level, at.below()).isEmpty()) {
+                    wrong++;
+                    bad.append(" | ").append(card).append(" points to ").append(way.toShortString()).append(", no place to stand: ").append(lab.level.getBlockState(at));
+                }
+            }
+            BlockPos lever = d.origin.offset(com.tmac2k.allclear.cradle.rooms.Tunneler.LEVER.rotate(d.rotation));
+            var was = lab.level.getBlockState(lever);
+            boolean parked = was.is(Blocks.LEVER) && !CradleSite.tunnelerGone(lab.level);
+            lab.level.setBlock(lever, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            boolean gone = CradleSite.tunnelerGone(lab.level);
+            lab.level.setBlock(lever, was, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            if (!parked || !gone) {
+                wrong++;
+                bad.append(" | the Tunneler: parked ").append(parked).append(", gone without her lever ").append(gone).append(", there ").append(was);
+            }
             StringBuilder gaps = new StringBuilder();
             for (int z : new int[]{114, 118}) for (int x = 10, from = -1; x <= 149; x++) {
                 boolean there = x == 149 || lab.level.getBlockState(d.origin.offset(new BlockPos(x, 68, z).rotate(d.rotation))).getBlock().getDescriptionId().equals("block.create.belt");
