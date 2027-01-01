@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.Rotation;
  */
 public final class StorageCore {
     private static final String DARK = "allclear:hull_plate_dark", PALE = "allclear:hull_plate", ORANGE = "allclear:hull_plate_orange",
-            IRON = "create:industrial_iron_block", LIP = "minecraft:smooth_red_sandstone_slab[type=top]", RAIL = "createdeco:copper_catwalk_railing",
+            IRON = "create:industrial_iron_block", LIP = "allclear:hull_plate_orange", RAIL = "createdeco:copper_catwalk_railing",
             GIRDER = "create:metal_girder[axis=y]", LIFT = "W11:lift";
 
     public static final CradleSpec SPEC = new CradleSpec()
@@ -35,7 +35,7 @@ public final class StorageCore {
             .target("west gallery", 126, 75, 130).target("east gallery", 146, 75, 130).target("top west", 126, 80, 130).target("top east", 146, 80, 130)
             .target("drives", 141, 75, 142).target("hammock", 130, 80, 142).target("returns", 144, 70, 140).target("low drawer", 127, 70, 125)
             .allow("functionalstorage:framed_1", "functionalstorage:framed_2", "functionalstorage:framed_4", "create:belt", DARK)
-            .whole("W11_line", new Box(123, 67, 122, 149, 82, 137), StorageCore::line)
+            .whole("W11_line", new Box(123, 67, 122, 149, 83, 140), StorageCore::line)
             .view("cadi", 129, 70, 128, 125, 70, 125).view("returns", 140, 70, 139, 145, 71, 142).view("drives", 133, 75, 139, 143, 76, 143)
             .view("gallery", 146, 80, 141, 132, 76, 130);
 
@@ -89,15 +89,19 @@ public final class StorageCore {
         h.set(141, 70, 125, "create:industrial_iron_block").set(141, 71, 125, "create:depot");
     }
 
-    private static final String[] STOCK = {"minecraft:cobblestone*64", "minecraft:clay_ball*48", "minecraft:string*24", "minecraft:iron_nugget*32"};
+    private static final String[] STOCK = {"minecraft:cobblestone*64", "minecraft:clay_ball*48", "minecraft:string*24", "minecraft:iron_nugget*32", "minecraft:sand*40",
+            "minecraft:gravel*12", "minecraft:flint*9", "minecraft:coal*20", "minecraft:bone_meal*56", "minecraft:paper*5"};
 
     /** One column of the drawer walls: three drawers, a light over them. The hand is on the wall's lining, on the floor it stands on. */
     private static void column(Kit p, int x, int z, int floor) {
         for (int v = 0; v < 3; v++) {
             int k = p.roll(0, v, 0, 7, 10);
             int kinds = k < 5 ? 4 : k < 8 ? 2 : 1;
-            int s = p.roll(0, v, 0, 8, 12);
-            Works.drawer(p.to(0, v, 0), kinds, false, s < 4 ? new String[]{STOCK[s]} : new String[0]);
+            // About every other one holds something, a different thing in each of its parts.
+            String[] in = new String[p.roll(0, v, 0, 9, 2) == 0 ? kinds : 0];
+            int first = p.roll(0, v, 0, 8, STOCK.length);
+            for (int i = 0; i < in.length; i++) in[i] = STOCK[(first + i * 3) % STOCK.length];
+            Works.drawer(p.to(0, v, 0), kinds, false, in);
         }
         Lights.lamp(p.to(0, 3, 0), Lamp.STRIP, 0);
     }
@@ -181,7 +185,7 @@ public final class StorageCore {
         for (int x : new int[]{128, 129, 143, 144}) for (int z = 134; z <= 140; z++) h.set(x, 74, z, IRON);
         for (int y : new int[]{75, 80}) {
             for (int z = 125; z <= 141; z++) {
-                if (y == 75 && (z == 133 || z == 139) || y == 80 && z == 134) continue;
+                if (y == 75 && (z == 133 || z == 134 || z == 139) || y == 80 && z == 134) continue;
                 rail(h, 127, y, z, "east");
                 rail(h, 145, y, z, "west");
             }
@@ -195,13 +199,12 @@ public final class StorageCore {
                 if (i > 0) h.fill(x, 70, 129 + i, x, 69 + i, 129 + i, "minecraft:iron_bars").set(x, 69 + i, 129 + i, DARK);
                 h.set(x, 70 + i, 129 + i, "allclear:hull_plate_dark_stairs[facing=south,half=bottom]");
                 if (i > 0) h.fill(x, 75, 138 - i, x, 74 + i, 138 - i, "minecraft:iron_bars").set(x, 74 + i, 138 - i, DARK);
+                if (i == 4) h.air(x, 75, 134, x, 76, 134);
                 h.set(x, 75 + i, 138 - i, "allclear:hull_plate_dark_stairs[facing=north,half=bottom]");
             }
         }
         // One ladder, up the face of the lift shaft.
         h.fill(134, 70, 139, 134, 80, 139, "createdeco:industrial_iron_ladder[facing=north]|minecraft:ladder[facing=north]");
-        // Bands of light across the bare face of the lift shaft.
-        for (int x = 135; x <= 138; x++) h.set(x, 77, 139, "allclear:light_strip_orange[facing=north,across=true]").set(x, 82, 139, "allclear:light_strip_warm_white[facing=north,across=true]");
         // Posts under the gallery corners.
         for (int y : new int[]{70, 71, 72, 73, 75, 76, 77, 78}) for (int[] p : new int[][]{{127, 129}, {127, 142}, {145, 130}, {145, 142}, {133, 138}, {139, 138}})
             h.set(p[0], y, p[1], GIRDER);
@@ -229,6 +232,12 @@ public final class StorageCore {
             for (int x = 134; x <= 138; x++) h.set(x, y, 129, LIP).set(x, y, 137, LIP);
             for (int z = 131; z <= 135; z++) h.set(132, y, z, LIP).set(140, y, z, LIP);
         }
+        // The rings closed at the corners, and light behind the front slots so the vaults show.
+        for (int y : new int[]{73, 76, 79}) for (int cx : new int[]{133, 139}) h.set(cx, y, 130, LIP).set(cx, y, 136, LIP);
+        for (int y : new int[]{70, 73, 76, 79}) for (int sx : new int[]{135, 137}) h.set(sx, y, 131, "minecraft:ochre_froglight");
+        // The tower's name, and a lamp each side of it.
+        Lights.sign(Kit.at(h.b, 136, 72, 128, Direction.NORTH), "VAULT/EVERYTHING FROM/THE TRUNK/LANDS HERE");
+        h.set(135, 72, 129, "minecraft:ochre_froglight").set(137, 72, 129, "minecraft:ochre_froglight");
         // The cap, stepped, and the fourth ring.
         for (int x = 133; x <= 139; x++) for (int z = 130; z <= 136; z++) if (!((x == 133 || x == 139) && (z == 130 || z == 136))) h.set(x, 80, z, DARK);
         h.fill(134, 81, 131, 138, 81, 135, DARK);
@@ -369,22 +378,33 @@ public final class StorageCore {
         belt(h, 141, 70, 133, "west", 4, 1);
         h.set(141, 71, 126, "create:andesite_belt_funnel[facing=south,shape=pushing]");
         h.set(138, 71, 133, "create:andesite_belt_funnel[facing=east,shape=pulling]");
-        // Out: only what the funnel's filter names, set by the player; west, then north into the port.
-        belt(h, 134, 71, 133, "west", 4, 2);
-        belt(h, 130, 71, 133, "north", 9, 4);
-        h.set(134, 72, 133, "create:brass_belt_funnel[facing=west,shape=pushing]").data(134, 72, 133, t -> t.put("Filter", Kit.item("minecraft:paper").save(b.level().registryAccess())));
-        for (int z = 126; z <= 132; z += 3) h.set(130, 70, z, IRON);
-        h.set(132, 70, 133, IRON);
+        // Out: only what the funnel's filter names, set by the player; west along the floor, north, and up into the port.
+        belt(h, 134, 70, 133, "west", 4, 2);
+        belt(h, 130, 70, 133, "north", 7, 5);
+        h.set(130, 70, 126, "create:belt[facing=north,slope=upward,casing=false,part=start]").set(130, 71, 125, "create:belt[facing=north,slope=upward,casing=false,part=end]");
+        h.set(134, 71, 133, "create:brass_belt_funnel[facing=west,shape=pushing]").data(134, 71, 133, t -> t.put("Filter", Kit.item("minecraft:paper").save(b.level().registryAccess())));
+        h.set(130, 70, 125, "allclear:hull_plate_dark_slab[type=top]");
+        // A step over the belt, with a rail on each side, so the west side is reached without jumping.
+        h.set(131, 70, 127, "allclear:hull_plate_dark_stairs[facing=west,half=bottom]").set(129, 70, 127, "allclear:hull_plate_dark_stairs[facing=east,half=bottom]");
+        h.set(130, 71, 127, "allclear:hull_plate_dark_slab[type=bottom]");
+        h.set(130, 71, 128, RAIL + "[north=true]");
+        // The drawers let into the face of the lift shaft, between two orange posts.
+        h.fill(134, 70, 140, 134, 83, 140, ORANGE).fill(138, 74, 140, 138, 83, 140, ORANGE);
+        for (int y : new int[]{75, 80}) for (int x = 135; x <= 137; x++) {
+            column(Kit.at(b, x, y, 140, Direction.NORTH), x, 140, y / 80);
+            h.set(x, y - 1, 140, ORANGE);
+        }
         // The shaft: in over the west port, down in the corner, and about under the floor.
         String box = "create:gearbox[axis=";
         h.set(130, 74, 123, box + "y]").set(129, 74, 123, "create:brass_encased_shaft[axis=x]").set(128, 74, 123, box + "z]");
         h.fill(128, 69, 123, 128, 73, 123, "create:brass_encased_shaft[axis=y]").set(128, 68, 123, box + "x]");
-        h.fill(128, 68, 124, 128, 68, 134, "create:shaft[axis=z]").set(128, 68, 126, box + "y]").set(128, 68, 129, box + "y]").set(128, 68, 132, box + "y]").set(128, 68, 135, box + "y]");
+        h.fill(128, 68, 124, 128, 68, 134, "create:shaft[axis=z]").set(128, 68, 125, box + "y]").set(128, 68, 126, box + "y]").set(128, 68, 127, box + "y]").set(128, 68, 128, box + "y]").set(128, 68, 132, box + "y]").set(128, 68, 135, box + "y]");
         h.fill(129, 68, 135, 142, 68, 135, "create:shaft[axis=x]");
         for (int x : new int[]{132, 136, 140, 142}) h.set(x, 68, 135, box + "y]");
         h.set(143, 68, 135, box + "y]").fill(143, 68, 130, 143, 68, 134, "create:shaft[axis=z]").set(143, 68, 129, box + "y]");
-        chain(h, 129, 129, 71, "x");
-        chain(h, 132, 134, 71, "z");
+        chain(h, 129, 126, 70, "x");
+        chain(h, 129, 128, 70, "x");
+        chain(h, 132, 134, 70, "z");
         chain(h, 140, 134, 70, "z");
         chain(h, 142, 129, 70, "x");
     }
