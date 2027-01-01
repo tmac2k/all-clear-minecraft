@@ -34,7 +34,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * Behind the rock wall's return, the reading nook.
  */
 public final class AccordWorkshop {
-    public static final CradleSpec SPEC = new CradleSpec().hero(91, 73, 138)
+    public static final CradleSpec SPEC = new CradleSpec().hero(93, 73, 134)
             .clear(82, 70, 129, 88, 73, 135, "the ring, for the player's apparatus")
             .clear(83, 70, 123, 89, 73, 128, "the way from the door to the ring")
             .clear(83, 70, 136, 89, 73, 138, "the way round the ring to the lift")
@@ -77,7 +77,7 @@ public final class AccordWorkshop {
             boolean post = (x == 78 || x == 94) ? z == 123 || z == 128 || z == 137 || z == 144 : x == 78 || x == 94 || x == 80 || x == 92;
             if (post) { c.fill(x, 70, z, x, 78, z, RIB); continue; }
             c.set(x, 70, z, STEEL);
-            for (int y = 71; y <= 74; y++) c.set(x, y, z, (x + z) % 3 == 0 ? PADB : PAD);
+            for (int y = 71; y <= 74; y++) c.set(x, y, z, y == 71 ? PADB : PAD);
             c.set(x, 75, z, RIB).fill(x, 76, z, x, 78, z, PALE);
         }
     }
@@ -89,11 +89,13 @@ public final class AccordWorkshop {
             else if ((x == 83 || x == 89) && z >= 124 && z <= 138) s = RIB;                  // two lines round the ring, door to lift
             if (x >= 82 && x <= 88 && z >= 129 && z <= 135) {                                // the ring: rings of light and dark, one orange
                 int r = Math.max(Math.abs(x - 85), Math.abs(z - 132));
-                s = r == 3 ? "minecraft:smooth_quartz" : r == 2 ? "minecraft:light_gray_concrete" : r == 1 ? (x == 85 || z == 132 ? "minecraft:smooth_quartz" : RIB) : "minecraft:chiseled_quartz_block";
+                s = r == 3 ? RIB : r > 0 ? "minecraft:smooth_quartz" : "minecraft:chiseled_quartz_block";
             }
             c.set(x, 69, z, s);
         }
         c.set(85, 69, 127, "bits_n_bobs:industrial_grating|minecraft:gray_concrete").set(85, 69, 124, "minecraft:orange_concrete");
+        c.set(89, 70, 129, "create:industrial_iron_block|minecraft:gray_concrete");
+        sign(c.b, 89, 70, 128, Direction.NORTH, "YOUR CIRCLE/SET YOUR TABLE/HERE");
     }
 
     private static void ceiling(Kit c) {
@@ -174,7 +176,9 @@ public final class AccordWorkshop {
     private static void column(Kit c, int x, int z, int bx, int bz, String pane, String way) {
         for (int y = 70; y <= 78; y++) {
             if (y == 72 || y == 75) {
-                c.set(bx, y, bz, STEEL).shows(x, y, z, y == 75 ? "W9:band1" : "W9:band2", GLOW + "[facing=" + way + ",across=true]", WARM + "[facing=" + way + ",across=true]");
+                c.set(bx, y, bz, STEEL);
+                if (y == 75 && z >= 137) continue;                         // a lamp or the name beam sits here: no rail to switch
+                c.shows(x, y, z, y == 75 ? "W9:band1" : "W9:band2", GLOW + "[facing=" + way + ",across=true]", WARM + "[facing=" + way + ",across=true]");
             } else if (y == 78) {
                 c.set(bx, y, bz, STEEL).set(x, y, z, WARM + "[facing=" + way + ",across=true]");
             } else {
@@ -192,13 +196,14 @@ public final class AccordWorkshop {
         c.fill(93, 70, 128, 94, 78, 128, RIB);
         for (int z : new int[]{132, 136}) c.set(92, 75, z, "createdeco:yellow_industrial_iron_lamp[facing=west,lit=true,inverted=true]|minecraft:ochre_froglight");
         // The return, turned to face the door, with the corner post and the scale's own post.
-        for (int x = 90; x <= 92; x++) column(c, x, 138, x, 139, north, "north");
+        column(c, 92, 138, 92, 139, north, "north");
+        c.fill(90, 76, 138, 91, 78, 138, RIB);                                    // the way through to the nook, under a lintel
         c.fill(93, 70, 139, 94, 78, 139, RIB);
         c.fill(89, 70, 138, 89, 78, 138, RIB).fill(89, 70, 139, 89, 78, 139, "minecraft:air");
         c.fill(89, 75, 138, 93, 75, 138, RIB);                                    // a solid beam to carry the name
         // Uplights along the foot: the third band.
         for (int z = 129; z <= 137; z++) if (z % 4 != 0) c.shows(92, 69, z, "W9:band3", STEEL, "minecraft:ochre_froglight");
-        for (int x = 90; x <= 92; x++) c.shows(x, 69, 137, "W9:band3", STEEL, "minecraft:ochre_froglight");
+        c.shows(92, 69, 137, "W9:band3", STEEL, "minecraft:ochre_froglight");
         for (int x : new int[]{89, 93}) c.set(x, 75, 137, "createdeco:yellow_industrial_iron_lamp[facing=north,lit=true,inverted=true]|minecraft:ochre_froglight");
         // The name, big, and the depth scale beside the return.
         sign(b, 90, 75, 137, Direction.NORTH, "THE");
@@ -207,10 +212,10 @@ public final class AccordWorkshop {
         sign(b, 89, 77, 137, Direction.NORTH, "0 M/GRASS");
         sign(b, 89, 76, 137, Direction.NORTH, "3 M/DIRT");
         sign(b, 89, 74, 137, Direction.NORTH, "40 M/STONE");
-        sign(b, 89, 73, 137, Direction.NORTH, "90 M/GRANITE");
-        sign(b, 89, 72, 137, Direction.NORTH, "ONE LEVER/LIGHTS THE/ROCKS");
+        sign(b, 89, 73, 137, Direction.NORTH, "90 M GRANITE/220 M DEEPSLATE/300 M TUFF");
+        c.fill(89, 70, 138, 89, 72, 138, STEEL).set(89, 72, 137, "createdeco:yellow_industrial_iron_lamp[facing=north,lit=true,inverted=true]|minecraft:ochre_froglight");
         c.set(89, 71, 137, "minecraft:lever[face=wall,facing=north]").works(89, 71, 137, "W9:cases", How.FLIP);
-        sign(b, 89, 70, 137, Direction.NORTH, "220 M DEEPSLATE/300 M TUFF");
+        sign(b, 89, 70, 137, Direction.NORTH, "LIGHT THE ROCKS");
         // Names on the posts, black on black until the lever is pulled.
         name(b, 92, 77, 132, "GRASS");
         name(b, 92, 76, 136, "DIRT");
@@ -232,13 +237,9 @@ public final class AccordWorkshop {
     // ---------------------------------------------------------------- the strata mural
 
     private static void mural(Kit c) {
-        String[] layer = {"minecraft:black_concrete", "minecraft:gray_terracotta", "minecraft:gray_concrete", "minecraft:brown_terracotta", "minecraft:light_gray_terracotta", "minecraft:terracotta",
-                "minecraft:white_terracotta", "minecraft:brown_concrete", "minecraft:green_concrete", "minecraft:light_blue_terracotta"};
-        int[] lift = {0, 0, 1, 1, 1, 0, -1, -1, 0, 1, 1, 0, 0};
-        for (int z = 127; z <= 137; z++) for (int y = 70; y <= 77; y++) {
-            int k = y - 70 + lift[(z - 127 + (y > 73 ? 3 : 0)) % lift.length] + 1;
-            c.set(78, y, z, layer[Math.max(0, Math.min(layer.length - 1, k))]);
-        }
+        String[] layer = {"minecraft:gray_concrete", "minecraft:gray_concrete", "minecraft:gray_terracotta", "minecraft:brown_terracotta", "minecraft:terracotta", "minecraft:terracotta",
+                "minecraft:white_terracotta", "minecraft:brown_concrete", "minecraft:green_concrete"};
+        for (int z = 127; z <= 137; z++) for (int y = 70; y <= 77; y++) c.set(78, y, z, layer[y - 70 + (z - 130 > y - 71 ? 1 : 0)]);      // one fault
         // An orange fault line through it, and the frame.
         for (int i = 0; i < 6; i++) c.set(78, 71 + i, 130 + i, "minecraft:orange_terracotta");
         c.fill(78, 70, 126, 78, 78, 126, RIB).fill(78, 70, 138, 78, 78, 138, RIB).fill(78, 78, 127, 78, 78, 137, RIB);
@@ -293,7 +294,7 @@ public final class AccordWorkshop {
     // ---------------------------------------------------------------- the core racks
 
     private static void racks(Builder b, Kit c) {
-        String[] core = {"minecraft:polished_basalt[axis=z]", "minecraft:quartz_pillar[axis=z]", "minecraft:deepslate[axis=z]", "minecraft:bone_block[axis=z]", "minecraft:basalt[axis=z]", "minecraft:purpur_pillar[axis=z]"};
+        String[] core = {"minecraft:polished_basalt[axis=z]", "minecraft:quartz_pillar[axis=z]", "minecraft:deepslate[axis=z]", "minecraft:bone_block[axis=z]", "minecraft:basalt[axis=z]", "create:granite_pillar[axis=z]|minecraft:polished_granite"};
         for (int z = 139; z <= 143; z++) {
             for (int y : new int[]{70, 72, 74}) c.set(78, y, z, "create:metal_girder[axis=z,z=true]|minecraft:iron_bars").set(79, y, z, SHELF + "east]");
             for (int y : new int[]{71, 73, 75}) {
@@ -328,10 +329,11 @@ public final class AccordWorkshop {
         c.set(93, 73, 140, ROW).set(93, 73, 141, "minecraft:potted_fern").set(93, 73, 142, PILE).set(93, 73, 143, "supplementaries:jar|minecraft:decorated_pot").put(93, 73, 143, "minecraft:cookie*4");
         c.set(93, 70, 140, "chipped:metal_barrel[facing=west]|minecraft:barrel[facing=west]").put(93, 70, 140, "minecraft:book*2", "minecraft:string").set(93, 71, 140, PILE2);
         // Mot's cushion, and the hook with no lead.
-        c.set(92, 70, 144, "chipped:knitted_brown_wool|minecraft:brown_wool").set(92, 71, 144, "minecraft:brown_carpet");
-        thing(c, 92, 71, 144, Direction.UP, "minecraft:bone", 1, "Mot's cushion");
-        c.set(90, 72, 144, "minecraft:tripwire_hook[facing=north]").set(91, 73, 144, "supplementaries:sconce_wall[facing=north,lit=true]|minecraft:wall_torch[facing=north]");
+        c.set(92, 70, 143, "chipped:knitted_brown_wool|minecraft:brown_wool").set(92, 71, 143, "minecraft:brown_carpet");
+        thing(c, 92, 71, 143, Direction.UP, "minecraft:bone", 1, "Mot's cushion");
+        c.set(90, 72, 143, "minecraft:tripwire_hook[facing=north]").set(91, 73, 143, "supplementaries:sconce_wall[facing=north,lit=true]|minecraft:wall_torch[facing=north]");
         sign(b, 92, 72, 143, Direction.NORTH, "MOT");
+        c.fill(90, 73, 143, 90, 73, 143, SHELF + "north]").set(90, 74, 143, PILE);
     }
 
     // ---------------------------------------------------------------- things
