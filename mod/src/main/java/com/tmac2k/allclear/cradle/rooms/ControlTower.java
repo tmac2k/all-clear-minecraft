@@ -153,7 +153,7 @@ public final class ControlTower {
 
     private static boolean in(int x, int z, int r) {
         int dx = Math.abs(x - CX), dz = Math.abs(z - CZ);
-        return dx <= r && dz <= r && dx + dz <= r * 2 - 3;
+        return dx <= r && dz <= r && dx + dz <= r * 2 - 1;
     }
 
     private static boolean rim(int x, int z, int r) { return in(x, z, r) && !(in(x + 1, z, r) && in(x - 1, z, r) && in(x, z + 1, r) && in(x, z - 1, r)); }
@@ -173,15 +173,17 @@ public final class ControlTower {
             if (!((x == 11 || x == 25) && (z == 93 || z == 109))) c.set(x, 118, z, PLATE);
         }
         disc(c, 9, 119, ORANGE, "minecraft:smooth_stone");
+        disc(c, 6, 119, ORANGE, null);
         disc(c, 8, 119, PLATE, null);
         disc(c, 9, 120, PLATE, AIR);
-        for (int y = 121; y <= 123; y++) disc(c, 9, y, y == 121 ? "minecraft:glass" : y == 122 ? "create:horizontal_framed_glass|minecraft:glass" : "create:tiled_glass|minecraft:glass", AIR);
-        for (int[] m : new int[][]{{9, 5}, {5, 9}}) for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1}) c.fill(CX + sx * m[0], 121, CZ + sz * m[1], CX + sx * m[0], 123, CZ + sz * m[1], STEEL);
+        for (int y = 121; y <= 123; y++) disc(c, 9, y, GLASS, AIR);
+        for (int[] m : new int[][]{{9, 5}, {5, 9}, {9, 8}, {8, 9}, {9, 2}, {2, 9}}) for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1}) c.fill(CX + sx * m[0], 121, CZ + sz * m[1], CX + sx * m[0], 123, CZ + sz * m[1], STEEL);
         disc(c, 9, 124, ORANGE, PLATE);
+        disc(c, 5, 124, ORANGE, null);
         disc(c, 9, 125, SLAB, null);
         disc(c, 6, 125, ORANGE, PLATE);
         // Light in the ceiling, round the ring.
-        for (int[] l : new int[][]{{-3, 0}, {3, 0}, {0, -3}, {0, 3}, {0, -6}, {0, 6}, {-6, 0}, {6, 0}, {-4, -4}, {4, -4}, {-4, 4}, {4, 4}}) c.set(CX + l[0], 124, CZ + l[1], WARM + "[facing=down,across=true]");
+        for (int[] l : new int[][]{{-3, 0}, {3, 0}, {0, -3}, {0, 3}, {2, 2}, {-2, 2}, {2, -2}, {-2, -2}, {0, -7}, {0, 7}, {-7, 0}, {7, 0}, {0, -6}, {0, 6}, {-6, 0}, {6, 0}, {-4, -4}, {4, -4}, {-4, 4}, {4, 4}}) c.set(CX + l[0], 124, CZ + l[1], WARM + "[facing=down,across=true]");
         // The beacon: a lamp of six on the roof, dark glass until somebody throws the lever.
         for (int[] l : new int[][]{{0, 126, 0}, {1, 126, 0}, {-1, 126, 0}, {0, 126, 1}, {0, 126, -1}, {0, 127, 0}})
             c.shows(CX + l[0], l[1], CZ + l[2], "T1:beacon", "minecraft:orange_stained_glass", "minecraft:shroomlight");
@@ -194,7 +196,7 @@ public final class ControlTower {
     private static void step(Kit c, int x, int y, int z, String up, boolean under, int rail) {
         c.air(x, y + 1, z, x + 1, y + 3, z).fill(x, y, z, x + 1, y, z, DARKSTAIRS + "[half=bottom,facing=" + up + "]");
         if (under) c.fill(x, y - 1, z, x + 1, y - 1, z, PLATE);
-        c.set(rail, y, z, STEEL).set(rail, y + 1, z, BARS);
+        c.set(rail, y, z, ORANGE).set(rail, y + 1, z, BARS);
     }
 
     private static void stair(Kit c) {
@@ -228,7 +230,7 @@ public final class ControlTower {
         Lights.sign(c.to(16, 101, 106), "STAIRS/TO THE RADIO/AND THE WATCH");
         c.fill(14, 99, 105, 15, 99, 106, YELLOW);
         // At the lift.
-        Lights.sign(c.to(22, 102, 92), "CONTROL TOWER/RADIO: STAIRS/WATCH: THE TOP");
+        Lights.sign(c.to(22, 102, 92), "CONTROL TOWER/RADIO: STAIRS/BEACON LEVER:/THE TOP");
         // Reception, west of the door: a desk, a chair, the visitors' book.
         c.fill(11, 100, 104, 13, 100, 104, DARKSLAB + "[type=top]").set(11, 100, 104, STEEL).set(13, 100, 105, STEEL);
         c.set(12, 100, 102, "bits_n_bobs:white_chair[facing=south]|allclear:hull_plate_dark_slab");
@@ -267,7 +269,7 @@ public final class ControlTower {
 
     private static void radio(Kit c) {
         // Gudrun's bench along the north wall: two sets, the headphones, her sign between them.
-        for (int x = 16; x <= 20; x++) c.set(x, 111, 96, x == 18 ? STEEL : DARKSLAB + "[type=top]");
+        for (int x = 16; x <= 20; x++) c.set(x, 111, 96, x == 18 ? ORANGE : DARKSLAB + "[type=top]");
         c.set(16, 112, 96, "allclear:short_range_radio[facing=south]").set(20, 112, 96, "ad_astra:radio[facing=south]|allclear:short_range_radio[facing=south]");
         c.set(19, 112, 96, "supplementaries:candle_holder_orange[candles=2,face=floor,lit=true]|minecraft:orange_candle[lit=true]");
         c.lay(17, 112, 96, "minecraft:leather_helmet", 0);
@@ -306,7 +308,7 @@ public final class ControlTower {
         c.set(CX - 8, 121, CZ - 4, "supplementaries:candle_holder_orange[candles=2,face=floor,lit=true]|minecraft:orange_candle[lit=true]");
         c.set(CX + 8, 121, CZ - 3, "allclear:short_range_radio[facing=west]").set(CX + 8, 121, CZ + 3, "minecraft:potted_fern").set(CX - 3, 121, CZ - 8, "supplementaries:globe_sepia[facing=south]|minecraft:flower_pot");
         c.set(CX + 4, 121, CZ - 8, "minecraft:lantern").set(CX + 8, 121, CZ, "supplementaries:book_pile[books=3]|minecraft:candle");
-        c.lay(CX - 8, 121, CZ + 3, "farmersdelight:hot_cocoa", 0).lay(CX + 8, 121, CZ + 1, "minecraft:clock", 0).lay(CX - 5, 121, CZ - 7, "minecraft:compass", 0).lay(CX + 2, 121, CZ - 8, "minecraft:paper", 1).lay(CX + 5, 121, CZ + 7, "minecraft:map", 0);
+        c.lay(CX - 8, 121, CZ + 3, "farmersdelight:hot_cocoa", 0).lay(CX + 8, 121, CZ + 1, "minecraft:clock", 0).lay(CX - 5, 121, CZ - 8, "minecraft:compass", 0).lay(CX + 2, 121, CZ - 8, "minecraft:paper", 1).lay(CX + 5, 121, CZ + 8, "minecraft:map", 0);
         c.set(CX - 6, 120, CZ - 2, "bits_n_bobs:orange_chair[facing=west]|allclear:hull_plate_dark_slab").set(CX + 6, 120, CZ + 3, "bits_n_bobs:orange_chair[facing=east]|allclear:hull_plate_dark_slab")
                 .set(CX - 2, 120, CZ + 6, "bits_n_bobs:white_chair[facing=south]|allclear:hull_plate_dark_slab").set(CX + 4, 120, CZ - 5, "bits_n_bobs:orange_chair[facing=north]|allclear:hull_plate_dark_slab");
         // The chart table in the middle, under the mast, the sheets still spread.
@@ -316,6 +318,11 @@ public final class ControlTower {
         c.set(20, 120, 105, DARKSLAB + "[type=top]").set(20, 121, 105, "supplementaries:candle_holder_orange[candles=1,face=floor,lit=true]|minecraft:orange_candle[lit=true]").set(21, 120, 105, "bits_n_bobs:white_chair[facing=west]|allclear:hull_plate_dark_slab");
         // The chart drawers, their fronts to the room.
         c.set(12, 120, 104, "functionalstorage:framed_2[facing=down,subfacing=east,locked=false]|minecraft:barrel[facing=east]").put(12, 120, 104, "minecraft:paper*12", "minecraft:map*3").set(12, 121, 104, "minecraft:potted_fern");
+        // The corners: the landing console, the survey gear, something green.
+        c.fill(22, 121, 93, 24, 122, 93, STEEL);
+        Props.draw("console", Kit.at(b, 23, 120, 94, Direction.SOUTH), 0);
+        Props.draw("survey-gear", Kit.at(b, 12, 120, 95, Direction.SOUTH), 0);
+        Props.draw("plants", Kit.at(b, 24, 120, 107, Direction.NORTH), 1);
         // Binoculars on the south desk, looking out over the door the way the second ship was to come.
         c.set(CX + 1, 120, CZ + 8, STEEL).set(CX + 1, 121, CZ + 8, "minecraft:end_rod[facing=south]");
         thing(c, CX, 121, CZ + 8, "minecraft:spyglass", 0, "Binoculars");
