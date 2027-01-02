@@ -69,7 +69,11 @@ public final class CradleSiteChecks {
             BlockPos at = d.origin.offset(new BlockPos(60, 0, 100).rotate(d.rotation));
             lab.level.getChunk(at);
             hut = at.atY(lab.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
+            var before = net.neoforged.neoforge.common.util.BlockSnapshot.create(lab.level.dimension(), lab.level, hut);
             lab.level.setBlock(hut, Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
+            // As the game tells it when a player puts one down.
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent(before, lab.level.getBlockState(hut.below()),
+                    net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(lab.level)));
         }
 
         @Nullable
@@ -77,6 +81,11 @@ public final class CradleSiteChecks {
             if (d.origin == null) return t > 40_000 || d.stage >= CradleSite.STAGES ? "FAIL no place found" : null;
             if (chunks == null) {
                 sited = t;
+                // What looks for a place later keeps off it, end to end and no farther.
+                for (int[] q : new int[][]{{170, 116, 1}, {CradlePlan.X0, CradlePlan.Z0, 1}, {CradlePlan.X1, CradlePlan.Z1, 1}, {CradlePlan.X1 + 60, 116, 1}, {CradlePlan.X1 + 70, 116, 0}, {170, CradlePlan.Z0 - 70, 0}}) {
+                    BlockPos at = d.origin.offset(new BlockPos(q[0], 0, q[1]).rotate(d.rotation));
+                    if (CradleSite.near(lab.level, at.getX(), at.getZ(), 64) != (q[2] == 1)) return "FAIL near() is wrong at " + q[0] + ", " + q[1];
+                }
                 meddle(lab);
                 chunks = CradleSite.footprint(d.origin, d.rotation);
                 // Its edge too: a chunk is drawn once all its neighbours are there.
@@ -126,7 +135,10 @@ public final class CradleSiteChecks {
                     var in = be.getBlockPos().subtract(d.origin).rotate(switch (d.rotation) { case CLOCKWISE_90 -> net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90; case COUNTERCLOCKWISE_90 -> net.minecraft.world.level.block.Rotation.CLOCKWISE_90; default -> d.rotation; });
                     if (be instanceof net.minecraft.world.level.block.entity.SignBlockEntity) {
                         signs++;
-                        if (!be.getBlockState().canSurvive(lab.level, be.getBlockPos())) { wrong++; bad.append(" | loose sign at ").append(in.toShortString()); }
+                        // What it hung on may be part of a machine that was left out for somebody's chest.
+                        if (!be.getBlockState().canSurvive(lab.level, be.getBlockPos()) && CradleSite.WHOLE.stream().noneMatch(w -> CradleSite.spoilt(d, w)
+                                && in.getX() >= w.area().x0() - 1 && in.getX() <= w.area().x1() + 1 && in.getZ() >= w.area().z0() - 1 && in.getZ() <= w.area().z1() + 1)) { wrong++; bad.append(" | loose sign at ").append(in.toShortString()).append(", ").append(be.getBlockState()).append(" round it");
+                            for (var side : net.minecraft.core.Direction.values()) bad.append(' ').append(side.getName()).append('=').append(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lab.level.getBlockState(be.getBlockPos().relative(side)).getBlock())); }
                     }
                     if (be instanceof com.tmac2k.allclear.block.LabCaseBlock.Case box) {
                         cases++;
@@ -192,6 +204,8 @@ public final class CradleSiteChecks {
     public static final class Walk extends Site {
         private int since;
         private String site;
+        @Nullable private String last;
+        private int rest;
         private java.util.List<BlockPos> levers;
 
         @Override
@@ -218,6 +232,7 @@ public final class CradleSiteChecks {
                 levers.removeIf(p -> CradleControls.howAt(lab.level, p) != CradleControls.How.FLIP);
                 for (BlockPos p : levers) CradleControls.turn(lab.level, CradleControls.idAt(lab.level, p), true, p, null);
             }
+            if (last != null) return t < rest ? null : last;
             if (t < since + 700) return null;
             StringBuilder out = new StringBuilder();
             boolean good = true;
@@ -237,10 +252,16 @@ public final class CradleSiteChecks {
             }
             if (!good) out.append("; not put in: ").append(CradleSite.WHOLE.stream().map(w -> w.id()).filter(i -> !d.whole.contains(i)).toList()).append(", settled at ").append(d.settled).append(" of ").append(lab.level.getGameTime()).append(CradleSite.unsettled(lab.level, d));
             out.append("; ").append(levers.size()).append(" switches on");
+            String over = CradleStress.tell(CradleStress.live(lab, d), true);
+            good &= over.isEmpty();
+            out.append(over.isEmpty() ? ", no line overstressed" : ", OVERSTRESSED: " + over);
             for (BlockPos p : levers) CradleControls.turn(lab.level, CradleControls.idAt(lab.level, p), false, p, null);
             for (ChunkPos c : chunks) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) lab.level.setChunkForced(c.x + dx, c.z + dz, false);
             BlockPos hall = d.origin.offset(new BlockPos(40, 70, 116).rotate(d.rotation));
-            return (good ? "PASS" : "FAIL") + " walk: hall between the rooms at " + hall.toShortString() + out + "; " + site;
+            last = (good ? "PASS" : "FAIL") + " walk: hall between the rooms at " + hall.toShortString() + out + "; " + site;
+            // Saved while the lines are still stopping, the world would count their force twice from then on: see CradleDrive.
+            rest = t + 100;
+            return null;
         }
 
         private void ready(CradleLab lab) throws Exception {
@@ -311,7 +332,9 @@ public final class CradleSiteChecks {
                 return null;
             }
             String on = "; " + switches + " switches on: " + line + (mean > LIMIT ? ", over; dearest " + dearest(lab) : "");
-            boolean good = mean <= LIMIT && !off.contains(", over");
+            String over = CradleStress.tell(CradleStress.live(lab, d), true);
+            if (!over.isEmpty()) on += "; OVERSTRESSED: " + over;
+            boolean good = mean <= LIMIT && !off.contains(", over") && over.isEmpty();
             for (String id : CradleControls.allOn(lab.level, "")) CradleControls.turn(lab.level, id, false, BlockPos.ZERO, null);
             for (ChunkPos c : chunks) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) lab.level.setChunkForced(c.x + dx, c.z + dz, false);
             return (good ? "PASS " : "FAIL ") + off + on + " (limit " + (int) LIMIT + " ms mean)";
@@ -331,6 +354,15 @@ public final class CradleSiteChecks {
             }
             return cost.entrySet().stream().sorted((a, b) -> Long.compare(b.getValue(), a.getValue())).limit(3)
                     .map(e -> String.format("%s %.1f ms", e.getKey(), e.getValue() / 20e6)).collect(java.util.stream.Collectors.joining(", "));
+        }
+    }
+
+    /** Every place in the first three rings is taken: it goes on outward, and stands just as well there. */
+    public static final class Far extends Site {
+        @Override
+        public void start(CradleLab lab) {
+            super.start(lab);
+            d.stage = CradleSite.FAR.length * 3;
         }
     }
 

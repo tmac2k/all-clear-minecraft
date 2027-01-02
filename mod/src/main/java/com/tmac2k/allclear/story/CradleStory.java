@@ -175,6 +175,11 @@ public final class CradleStory {
 
     // ---------------------------------------------------------------- the way there
 
+    /** Where the gate of a lab sited here stands. */
+    public static BlockPos gateAt(BlockPos origin, Rotation r) {
+        return world(origin, r, GATE);
+    }
+
     /** The gate, while there is a lab this player has heard of and not reached; else null. */
     @Nullable
     static GlobalPos gate(ServerPlayer p) {

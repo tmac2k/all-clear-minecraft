@@ -146,11 +146,17 @@ public final class Wild {
                 if (g != null && one < 0.35) b.set(x, y, z, g.setValue(net.minecraft.world.level.block.SlabBlock.TYPE, was.getValue(net.minecraft.world.level.block.SlabBlock.TYPE)));
             }
             case "framed_glass", "horizontal_framed_glass", "vertical_framed_glass", "tiled_glass" -> {
-                // Panes gone in patches, and only where nothing could climb in; the dam's wheel house keeps its glass.
-                if (y >= 104 && !in(x, z, -20, 118, 29, 152) && n(Math.floorDiv(x, 2), Math.floorDiv(y, 2), Math.floorDiv(z, 2), 3) < 0.2) c.set(x, y, z, "minecraft:air");
+                // Panes gone in patches, and only where nothing could climb in; the dam's wheel house keeps its glass, and so does a sign.
+                if (y >= 104 && !signed(x, y, z) && !in(x, z, -20, 118, 29, 152) && n(Math.floorDiv(x, 2), Math.floorDiv(y, 2), Math.floorDiv(z, 2), 3) < 0.2) c.set(x, y, z, "minecraft:air");
             }
             default -> { }
         }
+    }
+
+    /** Whether a sign may be hanging on this block: one stands beside it. */
+    private boolean signed(int x, int y, int z) {
+        for (Direction s : SIDES) if (b.get(x + s.getStepX(), y, z + s.getStepZ()).getBlock() instanceof net.minecraft.world.level.block.SignBlock) return true;
+        return false;
     }
 
     /** Curtains from the edge of a roof, and runs up from the soil. Both stop at whatever is no plain wall: a door, a window sill, a sign. */
@@ -352,7 +358,7 @@ public final class Wild {
         // What they measured with.
         c.fill(4, 100, 77, 4, 100, 79, "allclear:hull_plate_dark_slab[type=top]|minecraft:smooth_stone_slab[type=top]").set(4, 101, 77, "minecraft:lightning_rod[facing=up]");
         c.set(4, 101, 79, "minecraft:flower_pot").set(5, 100, 77, DRUM).set(4, 100, 81, "allclear:lab_case[facing=east]").put(4, 100, 81, "minecraft:spyglass", "minecraft:bread*6", "minecraft:paper*8", "minecraft:lightning_rod*2").set(4, 100, 82, "minecraft:cobweb").set(6, 100, 78, "minecraft:cobweb");
-        Lights.note(Kit.at(b, 4, 102, 77, Direction.SOUTH), "RAIN, WIND, SKY/twice a day./Ioan");
+        c.set(4, 101, 78, "farmersdelight:canvas_sign[rotation=12]|minecraft:birch_sign[rotation=12]").write(4, 101, 78, "RAIN, WIND, SKY/twice a day./Ioan", net.minecraft.world.item.DyeColor.BLACK, false);
         c.set(7, 101, 85, "minecraft:air");
         Lights.sign(Kit.at(b, 7, 101, z1 + 1, Direction.SOUTH), "WEATHER HUT");
         // The oak.

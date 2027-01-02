@@ -727,6 +727,13 @@ public final class CanopyStation {
         return FIXED.get(BlockPos.asLong(x, y, z));
     }
 
+    /** Whether this cell was fitted with a machine that can be taken: not one laid in the floor or a wall, nor one the story is worked by. */
+    public static boolean machine(ServerLevel level, int x, int y, int z) {
+        Block f = fitting(level, x, y, z);
+        return f != null && com.tmac2k.allclear.world.Fixtures.fromAnotherMod(f.defaultBlockState()) && zone(x, y, z) < 0 && at(x, y, z) == null
+                && com.tmac2k.allclear.sky.CanopyStory.fixture(new BlockPos(x, y, z)) < 0;
+    }
+
     private static final java.util.Map<Long, Block> FIXED = new java.util.concurrent.ConcurrentHashMap<>();
     private static volatile boolean planned;
 

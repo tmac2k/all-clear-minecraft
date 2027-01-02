@@ -741,6 +741,21 @@ public final class Canopy {
         return level.dimension() == Level.OVERWORLD && hull(level, Data.get(level.getServer()), pos);
     }
 
+    /**
+     * Whether a player is refused this block: the hull, the doors, the lights and the story's fixtures. The machines are
+     * theirs to take, but still the station's own to a blast, a piston or the hold (which clears away what is not).
+     */
+    public static boolean keeps(ServerLevel level, BlockPos pos) {
+        if (level.dimension() != Level.OVERWORLD) return false;
+        Data d = Data.get(level.getServer());
+        return hull(level, d, pos) && !machine(level, d, pos);
+    }
+
+    private static boolean machine(ServerLevel level, Data d, BlockPos pos) {
+        int[] l = local(d, pos);
+        return CanopyStation.machine(level, l[0], l[1], l[2]) && com.tmac2k.allclear.world.Fixtures.fromAnotherMod(level.getBlockState(pos));
+    }
+
     private static boolean hull(ServerLevel level, Data d, BlockPos pos) {
         if (d.origin == null) return false;
         int[] l = local(d, pos);
@@ -759,7 +774,10 @@ public final class Canopy {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         if (event.getPlayer() != null && event.getPlayer().isCreative() && event.getPlayer().hasPermissions(2)) return;   // operators building
         Data d = Data.get(level.getServer());
-        if (hull(level, d, event.getPos())) event.setCanceled(true);
+        if (keeps(level, event.getPos())) {
+            event.setCanceled(true);
+            if (event.getPlayer() != null) com.tmac2k.allclear.world.Fixtures.tell(event.getPlayer());
+        }
         else if (event.isCanceled()) return;                                       // somebody else kept the block: nothing was cut
         else if (d.origin != null && event.getState() == CanopyStation.JAMMER) CanopyStory.coreCut(level, d, event.getPos());
     }

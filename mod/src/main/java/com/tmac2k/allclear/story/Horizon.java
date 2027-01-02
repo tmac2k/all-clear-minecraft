@@ -421,6 +421,7 @@ public final class Horizon {
         long seed = level.getSeed();
         if (!far(x, z, Anchors.block(seed, Anchors.SETTLEMENT).orElse(null), KEEP_FROM_SETTLEMENT)) return false;
         if (!far(x, z, Anchors.block(seed, Anchors.FACILITY).orElse(null), KEEP_FROM_FACILITY)) return false;
+        if (com.tmac2k.allclear.cradle.CradleSite.near(level, x, z, CLEARANCE)) return false;
         if (!far(x, z, Anchors.block(seed, Anchors.NEAR_BUNKER).orElse(null), CLEARANCE + 100)) return false;
         if (com.tmac2k.allclear.world.Net.near(seed, x, z, CLEARANCE) || com.tmac2k.allclear.world.Net.nearStation(level, x, z, CLEARANCE)) return false;
         for (BlockPos pylon : com.tmac2k.allclear.world.Waypoints.targets(seed)) if (!far(x, z, pylon, CLEARANCE)) return false;
@@ -1311,7 +1312,7 @@ public final class Horizon {
     }
 
     /** Whether a cell is one the site keeps: a control, the block a control hangs on, or the fitted lens. */
-    static boolean kept(Data d, BlockPos pos) {
+    public static boolean kept(Data d, BlockPos pos) {
         if (d.origin == null) return false;
         if (d.controls.containsKey(pos.asLong())) return true;
         for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) if (d.controls.containsKey(pos.relative(side).asLong())) return true;

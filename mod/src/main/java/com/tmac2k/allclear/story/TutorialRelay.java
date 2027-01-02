@@ -226,7 +226,7 @@ public final class TutorialRelay {
     }
 
     /** Inside a sealed locker, its floor included (it could be dug into from below: code review). Overworld only. */
-    static boolean sealedAt(net.minecraft.world.level.Level level, BlockPos pos) {
+    public static boolean sealedAt(net.minecraft.world.level.Level level, BlockPos pos) {
         if (SEALED.isEmpty() || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return false;
         Vec3 c = Vec3.atCenterOf(pos);
         for (AABB b : SEALED) if (b.contains(c)) return true;

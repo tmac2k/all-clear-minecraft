@@ -96,6 +96,13 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', 'allclear_drawers'
         }
 
+        // The machines on the Porchlight and CANOPY can be taken, the hull and controls can't, with the mods that have wrenches loaded (tools/wrench-check.sh sets the folder up).
+        wrenchCheck {
+            type = "gameTestServer"
+            gameDirectory = project.file('build/wrench')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'allclear_wrench'
+        }
+
         // A real world with the pack's structure mods, no window: do the cards' arrows find real places? (tools/way-check.sh)
         wayCheck {
             server()

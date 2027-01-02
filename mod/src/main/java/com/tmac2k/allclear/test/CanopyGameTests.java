@@ -120,6 +120,8 @@ public final class CanopyGameTests {
     // ---------------------------------------------------------------- the design, walked
 
     private static boolean lockShut;
+    /** Walk it as it is once every machine that can be taken has been. */
+    private static boolean stripped;
 
     private static boolean blocks(ServerLevel level, int x, int y, int z) {
         if (lockShut && x == CanopyStation.LOCK_OUTER_X && Math.abs(z) <= 1 && y >= 9 && y <= 11) return true;
@@ -127,6 +129,7 @@ public final class CanopyGameTests {
         BlockState s;
         if (zone >= 0) s = CanopyStation.state(zone, CanopyStation.PRISTINE);
         else {
+            if (stripped && CanopyStation.machine(level, x, y, z)) return false;
             var fitting = CanopyStation.fitting(level, x, y, z);
             s = fitting != null ? fitting.defaultBlockState() : CanopyStation.at(x, y, z);
         }
@@ -157,6 +160,20 @@ public final class CanopyGameTests {
                 }
         }
         return seen;
+    }
+
+    /** With every machine gone and the airlock shut, the hull still holds: where a walker gets out, or null. */
+    static BlockPos wayOutWhenStripped(ServerLevel level) {
+        lockShut = stripped = true;
+        try {
+            for (long cell : walk(level)) {
+                BlockPos p = BlockPos.of(cell);
+                if (!CanopyStation.inside(p.getX(), p.getY(), p.getZ())) return p;
+            }
+            return null;
+        } finally {
+            lockShut = stripped = false;
+        }
     }
 
     private static boolean reached(java.util.Set<Long> seen, BlockPos target, int within) {
@@ -222,6 +239,47 @@ public final class CanopyGameTests {
             BlockPos p = BlockPos.of(cell);
             h.assertTrue(CanopyStation.inside(p.getX(), p.getY(), p.getZ()), "a walker gets outside the hull at " + p.toShortString());
         }
+        h.succeed();
+    }
+
+    /** /locate allclear: knows every place by name, gives the ring's own position, and the game's own /locate is still there. */
+    @GameTest(template = PLATFORM, batch = "canopy_locate")
+    public static void locateKnowsOurPlaces(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos o = h.absolutePos(new BlockPos(0, 0, 0)).above(300);
+        BlockPos was = Canopy.origin(level.getServer());
+        Canopy.place(level, o);
+        java.util.List<net.minecraft.network.chat.Component> said = new java.util.ArrayList<>();
+        var source = new net.minecraft.commands.CommandSource() {
+            @Override public void sendSystemMessage(net.minecraft.network.chat.Component c) { said.add(c); }
+            @Override public boolean acceptsSuccess() { return true; }
+            @Override public boolean acceptsFailure() { return true; }
+            @Override public boolean shouldInformAdmins() { return false; }
+        };
+        var commands = level.getServer().getCommands();
+        var stack = level.getServer().createCommandSourceStack().withSource(source);
+        var lang = net.minecraft.locale.Language.getInstance();
+        for (String place : com.tmac2k.allclear.command.LocateCommand.places()) {
+            said.clear();
+            commands.performPrefixedCommand(stack, "locate allclear " + place);
+            h.assertTrue(said.size() == 1, place + " has one answer, got " + said);
+            h.assertTrue(lang.has("command.allclear.locate.place." + place), place + " has a name");
+            var line = said.get(0).getSiblings().isEmpty() ? said.get(0) : said.get(0).getSiblings().get(0);   // a refusal comes wrapped, in red
+            h.assertTrue(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents, place + " is answered in words, got " + said);
+            var key = ((net.minecraft.network.chat.contents.TranslatableContents) line.getContents()).getKey();
+            h.assertTrue(key.startsWith("command.allclear.locate."), place + " is answered by our command, got " + said);
+            if (place.equals("cradle_01") && com.tmac2k.allclear.cradle.CradleSite.none(level.getServer()))
+                h.assertTrue(key.endsWith(".never"), "a world without the lab says so, got " + said);
+            if (place.equals("canopy")) {
+                h.assertTrue(key.endsWith(".here"), "the ring is found, got " + said);
+                h.assertTrue(said.get(0).toString().contains(String.valueOf(o.getX())) && said.get(0).toString().contains(String.valueOf(o.getZ())), "at its own place " + o + ", got " + said);
+            }
+        }
+        for (String to : new String[]{"lab", "horizon", "canopy", "place"})
+            h.assertTrue(commands.getDispatcher().findNode(java.util.List.of("allclear", "goto", to)) != null, "/allclear goto has " + to);
+        h.assertTrue(commands.getDispatcher().findNode(java.util.List.of("locate", "structure")) != null, "the game's own /locate is still there");
+        if (was != null) Canopy.place(level, was);
+        else Canopy.forgetForTests(level);
         h.succeed();
     }
 

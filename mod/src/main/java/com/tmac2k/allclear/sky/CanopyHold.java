@@ -561,6 +561,8 @@ public final class CanopyHold {
     /** Until the carrier is down nothing is put down in the core (nor, during a hold, in the hub): no walls round the lever, no box to sit in. */
     private static void onPlace(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getLevel() instanceof Level level) || !guarded(level, event.getPos())) return;
+        // A wrench that takes a block up is told here as putting air down. Refused, the block comes back and the player keeps the item too.
+        if (event.getPlacedBlock().isAir()) return;
         if (event.getEntity() instanceof ServerPlayer p && p.gameMode.isCreative() && p.hasPermissions(2)) return;
         event.setCanceled(true);
         refuse(event.getEntity());

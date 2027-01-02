@@ -502,6 +502,7 @@ public final class Net {
             BlockPos at = slotPosition(level, o);
             if (at != null && flat(c, at) < KEEP_STATION) return false;
         }
+        if (com.tmac2k.allclear.cradle.CradleSite.near(level, c.getX(), c.getZ(), 64)) return false;
         // The big dish and its valley, wherever it was sited (or is meant to be).
         Optional<BlockPos> horizon = Anchors.block(seed, HORIZON_ANCHOR);
         if (horizon.isPresent() && flat(c, horizon.get()) < KEEP_HORIZON) return false;

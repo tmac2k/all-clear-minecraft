@@ -1787,8 +1787,13 @@ public final class Monolith {
         return c != null && lockBox(c).contains(Vec3.atCenterOf(pos)) ? c : null;
     }
 
+    /** Inside a vault that holds still while the tower stands. */
+    public static boolean held(ServerLevel level, BlockPos pos) {
+        return lockAt(level, pos) != null;
+    }
+
     /** STEWARD's AE2 hardware in a vault: not loot. Its drives can't be opened or its blocks taken, ever. */
-    static boolean guarded(ServerLevel level, BlockPos pos) {
+    public static boolean guarded(ServerLevel level, BlockPos pos) {
         return MonolithHardware.hardware(level.getBlockState(pos)) && vaultAt(level, pos) != null;
     }
 

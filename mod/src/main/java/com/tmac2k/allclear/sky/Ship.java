@@ -1538,12 +1538,31 @@ public final class Ship {
         return design != null && have.is(design.getBlock());
     }
 
-    /** The hull can't be quarried. What a player builds aboard, and the furniture, are theirs to move. */
+    /**
+     * Whether a player is refused this block: the hull, the doors, the lights and the controls. The ship's machines are
+     * theirs to take, but still the ship's own to a blast or a piston; one that fills a cell of the hull itself stays.
+     */
+    public static boolean keeps(ServerLevel level, BlockPos pos) {
+        Data d = Data.get(level.getServer());
+        if (level.dimension() != Level.OVERWORLD) return false;
+        return hull(level, d, pos) && !machine(level, d, pos) || inGroundPod(d, pos);
+    }
+
+    private static boolean machine(ServerLevel level, Data d, BlockPos pos) {
+        int[] l = local(d, pos);
+        BlockState have = level.getBlockState(pos);
+        if (isControl(l) || label(l) != 0 || Porchlight.lightZone(l[0], l[1], l[2]) >= 0 || Porchlight.at(l[0], l[1], l[2]) != null) return false;
+        var plant = Porchlight.plant(level, l[0], l[1], l[2]);
+        return plant != null && have.is(plant) && com.tmac2k.allclear.world.Fixtures.fromAnotherMod(have);
+    }
+
+    /** The hull can't be quarried. The machines, the furniture and what a player builds aboard are theirs to move. */
     private static void onBreak(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         if (event.getPlayer() != null && event.getPlayer().isCreative() && event.getPlayer().hasPermissions(2)) return;   // operators building
-        Data d = Data.get(level.getServer());
-        if (hull(level, d, event.getPos()) || inGroundPod(d, event.getPos())) event.setCanceled(true);
+        if (!keeps(level, event.getPos())) return;
+        event.setCanceled(true);
+        if (event.getPlayer() != null) com.tmac2k.allclear.world.Fixtures.tell(event.getPlayer());
     }
 
     private static void onDetonate(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate event) {

@@ -106,6 +106,7 @@ public class AllClear {
         com.tmac2k.allclear.world.PilgrimEvents.register(NeoForge.EVENT_BUS);   // the Pilgrim refit: Lattice Keels handed to the wreck's console
         com.tmac2k.allclear.worldgen.GenTimings.register(NeoForge.EVENT_BUS);   // /allclear timings: chunk generation rate   // the parked skiff put right once its ground has generated
         com.tmac2k.allclear.worldgen.Drawers.register(NeoForge.EVENT_BUS);   // drawers our stations stood the wrong way, which could not be seen
+        com.tmac2k.allclear.world.Fixtures.register(NeoForge.EVENT_BUS);   // no wrench takes what our sites keep
         com.tmac2k.allclear.port.Port.register(NeoForge.EVENT_BUS);   // Lifeboat Field, the Mars port
         com.tmac2k.allclear.sky.Ship.register(NeoForge.EVENT_BUS);   // the Porchlight, above the clouds
         com.tmac2k.allclear.story.Horizon.register(NeoForge.EVENT_BUS);   // HORIZON-01, the ear
@@ -115,6 +116,7 @@ public class AllClear {
         com.tmac2k.allclear.story.Seventh.register(NeoForge.EVENT_BUS);   // the first grave, and the Seventh under it
         com.tmac2k.allclear.story.WayFinder.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.cradle.CradleSite.register(NeoForge.EVENT_BUS);
+        com.tmac2k.allclear.cradle.CradleDrive.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.cradle.CradleSound.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.cradle.CradleControls.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.cradle.CradlePlant.register(NeoForge.EVENT_BUS);

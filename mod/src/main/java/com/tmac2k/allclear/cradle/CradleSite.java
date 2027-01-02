@@ -43,22 +43,29 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class CradleSite {
     private CradleSite() {}
 
-    /** Until the rooms are more than grey boxes no player's world gets one: only the lab server turns this on. */
-    public static boolean on;
+    /** Every world gets one. Off only for the lab checks, which switch it themselves, and for the game tests, whose flat world has no place for it. */
+    public static boolean on = System.getProperty("allclear.cradle", "").isEmpty();
     static final int NEAR = 600, WANTED = 1000, STEP = 64;
     /** How far out it looks, and farther only when there is nothing nearer: some worlds have no mountain close by. */
     static final int[] FAR = {1700, 2600, 3600};
+    /** Past those, rings this wide, until this many have been looked at: crowded and flat worlds have a place too, only farther off. */
+    static final int WIDER = 1200, RINGS = 9;
+
+    /** How far out a ring reaches. */
+    static int reach(int ring) { return ring < FAR.length ? FAR[ring] : FAR[FAR.length - 1] + (ring - FAR.length + 1) * WIDER; }
     static final int DRAWS_PER_PASS = 6;
 
     public static void register(IEventBus bus) {
         // Not before: the blocks it draws with are not there yet when the mod is first read.
         bus.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent e) -> {
+            if (e.getServer() instanceof net.minecraft.gametest.framework.GameTestServer) on = false;
             Designs.register(CradleRooms.NAME, new CradleRooms());
             for (CradleSpec s : CradleRooms.SPECS.values()) s.then.forEach(CradleControls::hears);
         });
         bus.addListener((ServerTickEvent.Post e) -> {
             if (on) tick(e.getServer());
         });
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, CradleSite::placed);
     }
 
     /** Whether this world has no lab and will not get one: the search is over, or the lab is switched off. */
@@ -73,6 +80,16 @@ public final class CradleSite {
         if (d.origin == null || !d.whole.contains("dumpling") && d.skipped.isEmpty()) return false;
         BlockPos lever = d.origin.offset(com.tmac2k.allclear.cradle.rooms.Tunneler.LEVER.rotate(d.rotation));
         return level.isLoaded(lever) && !level.getBlockState(lever).is(net.minecraft.world.level.block.Blocks.LEVER);
+    }
+
+    /** Whether a column is within {@code r} blocks of the lab, for whatever looks for a place after it has one. */
+    public static boolean near(ServerLevel level, int x, int z, int r) {
+        Data d = Data.get(level.getServer());
+        if (d.origin == null) return false;
+        BlockPos a = d.origin.offset(new BlockPos(CradlePlan.X0, 0, CradlePlan.Z0).rotate(d.rotation)), b = d.origin.offset(new BlockPos(CradlePlan.X1, 0, CradlePlan.Z1).rotate(d.rotation));
+        int dx = Math.max(0, Math.max(Math.min(a.getX(), b.getX()) - x, x - Math.max(a.getX(), b.getX())));
+        int dz = Math.max(0, Math.max(Math.min(a.getZ(), b.getZ()) - z, z - Math.max(a.getZ(), b.getZ())));
+        return Math.hypot(dx, dz) < r;
     }
 
     // ---------------------------------------------------------------- saved
@@ -99,6 +116,8 @@ public final class CradleSite {
         static Data load(CompoundTag tag, HolderLookup.Provider registries) {
             Data d = new Data();
             d.origin = NbtUtils.readBlockPos(tag, "Origin").orElse(null);
+            // All of it looked through before, by the same rules: it is not done again at every start.
+            if (tag.getInt("Searched") == STAGES) d.stage = STAGES;
             d.rotation = Rotation.values()[tag.getInt("Rotation") & 3];
             for (long c : tag.getLongArray("Drawn")) d.drawn.add(c);
             for (long c : tag.getLongArray("Skipped")) d.skipped.add(c);
@@ -109,6 +128,7 @@ public final class CradleSite {
         @Override
         public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
             if (origin != null) tag.put("Origin", NbtUtils.writeBlockPos(origin));
+            if (origin == null && stage >= STAGES) tag.putInt("Searched", STAGES);
             tag.putInt("Rotation", rotation.ordinal());
             tag.putLongArray("Drawn", drawn.toLongArray());
             tag.putLongArray("Skipped", skipped.toLongArray());
@@ -138,9 +158,10 @@ public final class CradleSite {
             z0 = cz - (N / 2) * STEP;
         }
 
-        /** Reads all of it, on as many threads as the caller's pool gives. */
-        void read() {
-            java.util.stream.IntStream.range(0, floor.length).parallel().forEach(i -> floor[i] = (short) floor(level, state, x0 + i % N * STEP, z0 + i / N * STEP));
+        /** Reads all of it from {@code inside} blocks out, on as many threads as the caller's pool gives. */
+        void read(int inside) {
+            double mid = N / 2;
+            java.util.stream.IntStream.range(0, floor.length).parallel().filter(i -> Math.hypot(i % N - mid, i / N - mid) * STEP >= inside).forEach(i -> floor[i] = (short) floor(level, state, x0 + i % N * STEP, z0 + i / N * STEP));
         }
 
         double height(int x, int z) {
@@ -214,15 +235,16 @@ public final class CradleSite {
     }
 
     /** Each step of the search looks at one ring with one set of rules: nearest and strictest first. */
-    static final int STAGES = FAR.length * 3;
+    static final int STAGES = RINGS * 3;
 
     /** The places one step finds that hold up when their true ground is read, best first, and none within 96 blocks of a better one. */
     static List<Spot> find(ServerLevel level, RandomState state, BlockPos lander, int stage) {
-        int k = stage / 3, slack = stage % 3 * 8, near = k == 0 ? NEAR : FAR[k - 1];
-        Field f = new Field(level, state, lander.getX(), lander.getZ(), FAR[k]);
-        f.read();
+        int k = stage / 3, slack = stage % 3 * 8, near = k == 0 ? NEAR : reach(k - 1), far = reach(k);
+        Field f = new Field(level, state, lander.getX(), lander.getZ(), far);
+        // The far rings are wide: the land inside them, which no lab there can touch, is not read again.
+        f.read(k < FAR.length ? 0 : near - 600);
         List<Spot> out = new ArrayList<>();
-        for (Spot s : spots(f, lander, near, FAR[k], slack).stream().limit(1500).parallel().filter(s -> truly(level, state, s, slack)).toList()) {
+        for (Spot s : spots(f, lander, near, far, slack).stream().limit(1500).parallel().filter(s -> truly(level, state, s, slack)).toList()) {
             BlockPos mid = s.at(170, 116);
             if (out.stream().allMatch(o -> o.at(170, 116).distManhattan(mid) >= 96)) out.add(s);
         }
@@ -241,12 +263,15 @@ public final class CradleSite {
 
     /** Anything of this mod's own that must not be built over. */
     static boolean clear(ServerLevel level, Spot s) {
+        for (int lx : new int[]{CradlePlan.X0 - 30, CradlePlan.X1 + 2}) for (int lz : new int[]{CradlePlan.Z0 - 30, CradlePlan.Z1 + 30})
+            if (!level.getWorldBorder().isWithinBounds(s.at(lx, lz))) return false;
         BlockPos mid = s.at(170, 116);
         for (String anchor : new String[]{Anchors.SETTLEMENT, Anchors.FACILITY, Anchors.NEAR_BUNKER, Horizon.ANCHOR}) {
             BlockPos p = Anchors.block(level.getSeed(), anchor).orElse(null);
             if (p != null && Math.hypot(p.getX() - mid.getX(), p.getZ() - mid.getZ()) < 400) return false;
         }
-        return !com.tmac2k.allclear.world.Net.near(level.getSeed(), mid.getX(), mid.getZ(), 240);
+        // Where the stations were meant to go, and where they went.
+        return !com.tmac2k.allclear.world.Net.near(level.getSeed(), mid.getX(), mid.getZ(), 240) && !com.tmac2k.allclear.world.Net.nearStation(level, mid.getX(), mid.getZ(), 240);
     }
 
     private static void search(ServerLevel level, Data d) {
@@ -264,7 +289,9 @@ public final class CradleSite {
         List<Spot> spots = d.search.join();
         if (d.next >= spots.size()) {
             d.search = null;
-            if (++d.stage == STAGES) AllClear.LOGGER.warn("CRADLE-01: nowhere to stand within {} blocks of the lander", FAR[FAR.length - 1]);
+            if (++d.stage < STAGES) return;
+            AllClear.LOGGER.warn("CRADLE-01: nowhere to stand within {} blocks of the lander", reach(RINGS - 1));
+            d.setDirty();
             return;
         }
         Spot s = spots.get(d.next++);
@@ -352,6 +379,25 @@ public final class CradleSite {
             if (hand > 0 && !ruin(level, be.getBlockPos()) && (hand == 2 || ++machines >= 3)) return true;
         }
         return false;
+    }
+
+    /** A chest, a bed or a machine, any mod's, set down by hand where the lab is still to be drawn: that chunk is theirs from then on, in a ruin or not. */
+    private static void placed(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent e) {
+        if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player) || !(e.getLevel() instanceof ServerLevel level) || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return;
+        var be = level.getBlockEntity(e.getPos());
+        var id = be == null ? null : net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType());
+        if (id == null) return;
+        Data d = Data.get(level.getServer());
+        ChunkPos c = new ChunkPos(e.getPos());
+        if (d.origin == null || d.drawn.contains(c.toLong()) || !footprint(d.origin, d.rotation).contains(c) || !d.skipped.add(c.toLong())) return;
+        d.setDirty();
+        AllClear.LOGGER.info("CRADLE-01: {} set down in chunk {}; left as it is", id, c);
+    }
+
+    /** Whether a machine laid across several chunks was left out, because one of them is somebody's. */
+    static boolean spoilt(Data d, Whole w) {
+        BlockPos a = d.origin.offset(new BlockPos(w.area().x0(), 0, w.area().z0()).rotate(d.rotation)), b = d.origin.offset(new BlockPos(w.area().x1(), 0, w.area().z1()).rotate(d.rotation));
+        return ChunkPos.rangeClosed(new ChunkPos(a), new ChunkPos(b)).anyMatch(c -> d.skipped.contains(c.toLong()));
     }
 
     /** Whether a block stands inside a structure the world made. Lying over a mineshaft does not count. */

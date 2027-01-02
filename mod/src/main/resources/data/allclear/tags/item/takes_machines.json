@@ -1,0 +1,9 @@
+{
+  "values": [
+    { "id": "mekanism:basic_tier_installer", "required": false },
+    { "id": "mekanism:advanced_tier_installer", "required": false },
+    { "id": "mekanism:elite_tier_installer", "required": false },
+    { "id": "mekanism:ultimate_tier_installer", "required": false },
+    { "id": "extendedae:me_packing_tape", "required": false }
+  ]
+}

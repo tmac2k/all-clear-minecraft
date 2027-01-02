@@ -20,6 +20,7 @@ public final class GameEvents {
 
     private static void onRegisterCommands(RegisterCommandsEvent event) {
         AllClearCommand.register(event.getDispatcher());
+        com.tmac2k.allclear.command.LocateCommand.register(event.getDispatcher());
         com.tmac2k.allclear.story.OwnVoice.registerCommand(event.getDispatcher());
         com.tmac2k.allclear.story.StewardOffer.registerCommand(event.getDispatcher());
         com.tmac2k.allclear.story.Bribes.registerCommand(event.getDispatcher());
