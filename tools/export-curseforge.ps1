@@ -48,6 +48,7 @@ $AllClearCoreFiles = @{
     '0.1.0'   = 10529000
     '0.2.0'   = 10605800
     '0.3.0'   = 10738809
+    '0.4.0'   = 10815948
 }
 
 function Get-Toml([string] $path, [string] $key) {

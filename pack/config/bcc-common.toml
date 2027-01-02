@@ -4,6 +4,6 @@
 	#The name of the modpack
 	modpackName = "All Clear"
 	#The version of the modpack: bump it with pack.toml (the export scripts check that they match)
-	modpackVersion = "0.3.3"
+	modpackVersion = "0.4.0"
 	#Use the metadata.json to determine the modpack version
 	useMetadata = false

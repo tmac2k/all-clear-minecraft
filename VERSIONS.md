@@ -19,6 +19,57 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.4.0 (2027-01-01, beta)
+
+**All Clear 0.4.0: Drawers you can see**
+
+This covers everything added since 0.3.0.
+
+### MAJOR NEW FEATURES
+
+- **The invisible storage drawers are fixed.** Drawers on the Porchlight, HORIZON-01 and CANOPY now show up, in existing
+  worlds as well as new ones.
+- **The Armistice fight is part of the main story.** It now has its own place in the Line of Sight chapter and its own card
+  on your visor.
+- **Vigilite has a new color.** The ore, metal, tools and Vigil suit are now a soft pastel green.
+
+### Detailed release notes
+
+**Fixes**
+
+- Some of the storage drawers on the Porchlight, HORIZON-01 and CANOPY only showed an outline when you looked at them. They
+  now show up and face the right way. In an existing world they are put right as you come near them, and anything stored
+  in them stays there.
+
+**Quests and story**
+
+- The Armistice fight now comes between Fluix and the Long-Range Relay in the Line of Sight chapter. Everyone within 64
+  blocks gets credit for the kill.
+- If your world's statistics show that you've already killed a Wither, the quest is marked done.
+- You can still bring the relay online first and carry on with the story. The quest stays open, and a note in the quest
+  book reminds you that it's there to do. You need the star it drops to craft the Keystone Cell.
+- The Launch is optional, so it now sits with the chapter's other optional quests. The main line ends at What They Hear.
+
+**Vigilite**
+
+- Vigilite used to be a bright yellow-green, except for the block, nugget and plating. The ore, ingot, shard, tools, lens
+  and Vigil suit now match those.
+- Items made with Vigilite match too: the Concord and Vesper ingots and seals, the Concord Bell, the Vesper Cloak, the
+  Keystone and its cell.
+- Vigilite ore glows green with shaders on.
+
+**If you're updating a server**
+
+- Everyone who joins needs 0.4.0, the same as the server.
+
+## 0.3.4 (2027-01-01, beta)
+
+**All Clear 0.3.4: Drawers you can see**
+
+- **The stations' storage drawers are no longer invisible.** Some drawers on the Porchlight, HORIZON-01 and CANOPY only
+  showed an outline when you looked at them. They now show up and face the right way.
+- **Existing worlds are fixed too.** The drawers are put right as you come near them, and anything stored in them stays there.
+
 ## 0.3.3 (2026-12-30, beta)
 
 **All Clear 0.3.3: Line of Sight, put straight**
