@@ -14,7 +14,7 @@ hash = "b1a7e267eac38e5dab7a225798f854333eb45a405e1caee6e895af1cc51b006f"
 
 [[files]]
 file = "config/bcc-common.toml"
-hash = "247e15965020c70f347a6bcfbd4666c355222c729d1b6745a557cb564b9e17df"
+hash = "04786a6a3c3880eee53a856852f2e258eaf245fb5d88a4fe990904469450e562"
 
 [[files]]
 file = "config/botanypots-mysticalagriculture/general.json"
@@ -562,8 +562,8 @@ hash = "95cd0b1f7c1130320e0eb1069a17de194e785cfdbc903abd1237e287c459f031"
 metafile = true
 
 [[files]]
-file = "mods/allclear-0.3.3.jar"
-hash = "a3ab02e36404980dc06d7a8a26a8e6ac298b5d14c27e1b4421bbe8b8cb179355"
+file = "mods/allclear-0.3.4.jar"
+hash = "2998f38be46c95a7417f0de7fe8ebc286a27f06a51aae4e3cc2c7c3afceb56ad"
 
 [[files]]
 file = "mods/allthecompressed.pw.toml"

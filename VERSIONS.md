@@ -19,6 +19,14 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.3.4 (2027-01-01, beta)
+
+**All Clear 0.3.4: Drawers you can see**
+
+- **The stations' storage drawers are no longer invisible.** Some drawers on the Porchlight, HORIZON-01 and CANOPY only
+  showed an outline when you looked at them. They now show up and face the right way.
+- **Existing worlds are fixed too.** The drawers are put right as you come near them, and anything stored in them stays there.
+
 ## 0.3.3 (2026-12-30, beta)
 
 **All Clear 0.3.3: Line of Sight, put straight**
