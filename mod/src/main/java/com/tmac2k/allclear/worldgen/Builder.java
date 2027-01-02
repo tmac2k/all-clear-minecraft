@@ -191,7 +191,7 @@ public final class Builder {
     public void set(int x, int y, int z, BlockState state) {
         BlockPos p = world(x, y, z);
         if (!in(p)) return;
-        level.setBlock(p, state.rotate(level, p, rotation), FLAGS);
+        level.setBlock(p, rotation != Rotation.NONE && Drawers.is(state) ? Drawers.rotated(state, rotation) : state.rotate(level, p, rotation), FLAGS);
         // Structure placement skips shape updates, so bars and panes would stand as lone posts:
         // reconnect this block and its neighbors to whatever is beside them now.
         connect(p);

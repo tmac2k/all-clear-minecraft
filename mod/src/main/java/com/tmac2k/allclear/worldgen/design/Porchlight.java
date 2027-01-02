@@ -572,6 +572,7 @@ public final class Porchlight implements Design {
     /** Turns a machine to face a way, whatever its mod calls the property. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static BlockState turned(BlockState s, Direction face) {
+        if (com.tmac2k.allclear.worldgen.Drawers.is(s)) return com.tmac2k.allclear.worldgen.Drawers.turned(s, face);
         for (var p : s.getProperties())
             if (p.getValueClass() == Direction.class && ((java.util.Collection) p.getPossibleValues()).contains(face))
                 return s.setValue((net.minecraft.world.level.block.state.properties.Property) p, face);
