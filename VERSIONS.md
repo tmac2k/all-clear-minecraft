@@ -19,6 +19,61 @@ CurseForge upload (the modpack zip and the All Clear Core jar) is marked Release
 
 ---
 
+## 0.5.0 (2027-01-02, beta)
+
+**All Clear 0.5.0: The lab under the mountain**
+
+This covers everything added since 0.4.0.
+
+### MAJOR NEW FEATURES
+
+- **CRADLE-01, a laboratory built into a mountain.** It has 39 rooms to explore, with working machines you can use and floor
+  space for your own. Reaching it is now part of Chapter 2.
+- **You can take the machines on the Porchlight and CANOPY.** They come up with a pickaxe or a wrench. The hull, the doors,
+  the lights and anything the story needs stay where they are.
+- **The locate command knows All Clear's places.** Type `/locate allclear` and pick one, such as the Pilgrim, CRADLE-01 or
+  the Porchlight.
+
+### Detailed release notes
+
+**CRADLE-01**
+
+- Every world gets one lab, in a mountain at least 600 blocks from the Pilgrim. Right-click a survey beacon and it tells you
+  in chat where the gate is.
+- You can ride the lifts, start the Tunneler and mine with it, run the First Loop and the Ore Hall, and turn the reactor
+  back on.
+- Orange floor squares mark the space that is kept free for your own machines.
+- The people who stayed behind left notes around the lab. The ones you find are kept in the Archive.
+
+**Quests and story**
+
+- Chapter 2 has four new main quests: find the gate, ride the Deep Lift, start the Tunneler and reach the Reactor Hall. You
+  need them to finish Signed, which opens Chapter 3. If you have already finished Signed, it stays finished.
+- There are optional quests for the reactor, the first polonium pellet, the First Loop, the Ore Hall, the Builder Pit and
+  the roof garden.
+
+**The Porchlight and CANOPY**
+
+- Machines and storage from other mods can now be taken from both stations. Taking them doesn't stop the story.
+- If you try to take something that has to stay, the game now tells you so. Before, a wrench from some mods could pull out
+  parts that a pickaxe couldn't.
+- On CANOPY, using Create's wrench on some blocks could give you a copy while the block stayed in place. That is fixed.
+- The cutting torch no longer cuts CANOPY's hull.
+
+**Commands**
+
+- `/locate allclear` covers the Pilgrim, the settlement, the nearest bunker, the STEWARD facility, CRADLE-01, HORIZON-01, the
+  Porchlight, CANOPY, the five ground stations and Lifeboat Field on Mars. It needs cheats, like the normal locate command.
+- `/allclear goto lab` takes you to the gate of CRADLE-01.
+
+**If you're updating an existing world**
+
+- Make a backup first. The lab is added to your world too, and it is built when somebody comes near it.
+- It stays away from places where players have spent a lot of time or left chests, beds, rails or machines. It can't
+  recognise a small build without any of those, so put a chest in anything you want to keep.
+- If there is no room nearby, it looks up to 10,800 blocks out, so the walk can be long. A world with no mountain at all, such
+  as a superflat one, has no lab, and the four main quests are marked done for you.
+
 ## 0.4.0 (2027-01-01, beta)
 
 **All Clear 0.4.0: Drawers you can see**
