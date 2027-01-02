@@ -34,6 +34,8 @@ public final class CradleSpikes {
         to.put("seeds", CradleSiteChecks.Seeds::new);
         to.put("site", CradleSiteChecks.Site::new);
         to.put("walk", CradleSiteChecks.Walk::new);
+        to.put("stress-saved", () -> new CradleStress.Saved(true));
+        to.put("stress-bare", () -> new CradleStress.Saved(false));
         to.put("site-old", CradleSiteChecks.Old::new);
         to.put("site-old-drawn", CradleSiteChecks.OldDrawn::new);
         to.put("load", Load::new);

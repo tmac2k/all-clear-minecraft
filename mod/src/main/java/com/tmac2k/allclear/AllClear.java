@@ -115,6 +115,7 @@ public class AllClear {
         com.tmac2k.allclear.story.Seventh.register(NeoForge.EVENT_BUS);   // the first grave, and the Seventh under it
         com.tmac2k.allclear.story.WayFinder.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.cradle.CradleSite.register(NeoForge.EVENT_BUS);
+        com.tmac2k.allclear.cradle.CradleDrive.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.cradle.CradleSound.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.cradle.CradleControls.register(NeoForge.EVENT_BUS);
         com.tmac2k.allclear.cradle.CradlePlant.register(NeoForge.EVENT_BUS);

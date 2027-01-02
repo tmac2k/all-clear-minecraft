@@ -192,6 +192,8 @@ public final class CradleSiteChecks {
     public static final class Walk extends Site {
         private int since;
         private String site;
+        @Nullable private String last;
+        private int rest;
         private java.util.List<BlockPos> levers;
 
         @Override
@@ -218,6 +220,7 @@ public final class CradleSiteChecks {
                 levers.removeIf(p -> CradleControls.howAt(lab.level, p) != CradleControls.How.FLIP);
                 for (BlockPos p : levers) CradleControls.turn(lab.level, CradleControls.idAt(lab.level, p), true, p, null);
             }
+            if (last != null) return t < rest ? null : last;
             if (t < since + 700) return null;
             StringBuilder out = new StringBuilder();
             boolean good = true;
@@ -237,10 +240,16 @@ public final class CradleSiteChecks {
             }
             if (!good) out.append("; not put in: ").append(CradleSite.WHOLE.stream().map(w -> w.id()).filter(i -> !d.whole.contains(i)).toList()).append(", settled at ").append(d.settled).append(" of ").append(lab.level.getGameTime()).append(CradleSite.unsettled(lab.level, d));
             out.append("; ").append(levers.size()).append(" switches on");
+            String over = CradleStress.tell(CradleStress.live(lab, d), true);
+            good &= over.isEmpty();
+            out.append(over.isEmpty() ? ", no line overstressed" : ", OVERSTRESSED: " + over);
             for (BlockPos p : levers) CradleControls.turn(lab.level, CradleControls.idAt(lab.level, p), false, p, null);
             for (ChunkPos c : chunks) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) lab.level.setChunkForced(c.x + dx, c.z + dz, false);
             BlockPos hall = d.origin.offset(new BlockPos(40, 70, 116).rotate(d.rotation));
-            return (good ? "PASS" : "FAIL") + " walk: hall between the rooms at " + hall.toShortString() + out + "; " + site;
+            last = (good ? "PASS" : "FAIL") + " walk: hall between the rooms at " + hall.toShortString() + out + "; " + site;
+            // Saved while the lines are still stopping, the world would count their force twice from then on: see CradleDrive.
+            rest = t + 100;
+            return null;
         }
 
         private void ready(CradleLab lab) throws Exception {
@@ -311,7 +320,9 @@ public final class CradleSiteChecks {
                 return null;
             }
             String on = "; " + switches + " switches on: " + line + (mean > LIMIT ? ", over; dearest " + dearest(lab) : "");
-            boolean good = mean <= LIMIT && !off.contains(", over");
+            String over = CradleStress.tell(CradleStress.live(lab, d), true);
+            if (!over.isEmpty()) on += "; OVERSTRESSED: " + over;
+            boolean good = mean <= LIMIT && !off.contains(", over") && over.isEmpty();
             for (String id : CradleControls.allOn(lab.level, "")) CradleControls.turn(lab.level, id, false, BlockPos.ZERO, null);
             for (ChunkPos c : chunks) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) lab.level.setChunkForced(c.x + dx, c.z + dz, false);
             return (good ? "PASS " : "FAIL ") + off + on + " (limit " + (int) LIMIT + " ms mean)";
